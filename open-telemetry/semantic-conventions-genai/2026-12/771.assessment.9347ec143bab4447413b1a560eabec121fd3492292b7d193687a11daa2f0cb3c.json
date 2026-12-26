@@ -1,0 +1,105 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "dfb45a80dbac07e46a405e0fe4e93968a85ed62131a80d787a232d42500f9f85",
+  "input_digest": "9347ec143bab4447413b1a560eabec121fd3492292b7d193687a11daa2f0cb3c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f49f04580609aa6f45efbb16ae96185bed7388ab/docs/gen-ai/non-normative/tests/test_schemas.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7211a3e9dd12dfcb5dbc9b60665f32dd61eb4397/docs/gen-ai/non-normative/tests/test_schemas.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f49f04580609aa6f45efbb16ae96185bed7388ab/docs/gen-ai/non-normative/tests/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7211a3e9dd12dfcb5dbc9b60665f32dd61eb4397/docs/gen-ai/non-normative/tests/README.md"
+      ],
+      "id": "PRRT_kwDOSUeMrM69STJ8",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f49f04580609aa6f45efbb16ae96185bed7388ab/docs/gen-ai/non-normative/models.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7211a3e9dd12dfcb5dbc9b60665f32dd61eb4397/docs/gen-ai/non-normative/models.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7211a3e9dd12dfcb5dbc9b60665f32dd61eb4397/docs/gen-ai/non-normative/tests/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/7211a3e9dd12dfcb5dbc9b60665f32dd61eb4397"
+      ],
+      "id": "PRRT_kwDOSUeMrM69STKD",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f49f04580609aa6f45efbb16ae96185bed7388ab/docs/gen-ai/non-normative/tests/test_schemas.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7211a3e9dd12dfcb5dbc9b60665f32dd61eb4397/docs/gen-ai/non-normative/tests/test_schemas.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f49f04580609aa6f45efbb16ae96185bed7388ab/docs/gen-ai/non-normative/tests/cases/input-messages-null-properties.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7211a3e9dd12dfcb5dbc9b60665f32dd61eb4397/docs/gen-ai/non-normative/tests/cases/input-messages-null-properties.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f49f04580609aa6f45efbb16ae96185bed7388ab/docs/gen-ai/non-normative/tests/cases/memory-records-null-properties.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7211a3e9dd12dfcb5dbc9b60665f32dd61eb4397/docs/gen-ai/non-normative/tests/cases/memory-records-null-properties.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM69STKI",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f49f04580609aa6f45efbb16ae96185bed7388ab/reference/scenarios/anthropic/uv.lock",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7211a3e9dd12dfcb5dbc9b60665f32dd61eb4397/reference/scenarios/anthropic/uv.lock",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f49f04580609aa6f45efbb16ae96185bed7388ab/reference/scenarios/anthropic/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7211a3e9dd12dfcb5dbc9b60665f32dd61eb4397/reference/scenarios/anthropic/conformance.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM69STKQ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6-b02h",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM69STJ8",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6-b03r",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM69STKI",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/088b7386a629bcdf6c3e1a9e4f2cb70908eb2ae7/docs/gen-ai/non-normative/models.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7211a3e9dd12dfcb5dbc9b60665f32dd61eb4397/docs/gen-ai/non-normative/models.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class NonNullableOptionalJsonSchema(GenerateJsonSchema):\n    \"\"\"\n    Emits `Optional[...] = Field(default=None)` fields as non-required and\n    non-nullable.\n    \"\"\"",
+          "path": "docs/gen-ai/non-normative/models.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/7211a3e9dd12dfcb5dbc9b60665f32dd61eb4397/docs/gen-ai/non-normative/models.py"
+        },
+        "reviewed": {
+          "excerpt": "class NonNullableOptionalJsonSchema(GenerateJsonSchema):\n    \"\"\"\n    Emits `Optional[...] = Field(default=None)` fields as non-required and\n    non-nullable: values are recorded as OTLP `AnyValue`, where a null value\n    is equivalent to an absent property, so the schema describes only the\n    shape of populated values.\n    \"\"\"",
+          "path": "docs/gen-ai/non-normative/models.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/088b7386a629bcdf6c3e1a9e4f2cb70908eb2ae7/docs/gen-ai/non-normative/models.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6-b04v",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6-9olj",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

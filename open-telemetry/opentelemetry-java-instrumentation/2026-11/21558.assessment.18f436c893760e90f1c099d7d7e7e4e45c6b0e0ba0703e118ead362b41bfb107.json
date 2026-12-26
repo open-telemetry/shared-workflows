@@ -1,0 +1,318 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "dcfad7da36d8b8c706c141e039519262b803c51ac1790c96dceb7d7013927582",
+  "input_digest": "18f436c893760e90f1c099d7d7e7e4e45c6b0e0ba0703e118ead362b41bfb107",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/36c8e6ed94e0ba8e612d26b1eb468c7045a99dda/instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/36c8e6ed94e0ba8e612d26b1eb468c7045a99dda/instrumentation/restlet/restlet-2.5/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModuleTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cbc6fe0bdf003028351b602154c9224863004d/instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1a16a13a893c1ea36594642456e954efd83b9ed0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public ElementMatcher.Junction<ClassLoader> classLoaderMatcher() {\n    return hasClassesNamed(\"org.restlet.Request\")\n        // removed in 2.5.0\n        .and(not(hasClassesNamed(\"org.restlet.engine.component.ComponentXmlParser\")));\n  }",
+          "path": "instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cbc6fe0bdf003028351b602154c9224863004d/instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public ElementMatcher.Junction<ClassLoader> classLoaderMatcher() {\n    return hasClassesNamed(\"org.restlet.Request\")\n        .and(loader ->\n            supportedLoaders.computeIfAbsent(\n                loader, RestletInstrumentationModule::hasSupportedVersion));\n  }",
+          "path": "instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/36c8e6ed94e0ba8e612d26b1eb468c7045a99dda/instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX8688TFF",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/36c8e6ed94e0ba8e612d26b1eb468c7045a99dda/.github/instructions/instrumentation-list.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/36c8e6ed94e0ba8e612d26b1eb468c7045a99dda/docs/instrumentation-list.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cbc6fe0bdf003028351b602154c9224863004d/docs/instrumentation-list.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/717d37444f2c4c4521bdbe8923619b71d441ebec"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- name: restlet-1.1\n  display_name: Restlet\n  description: This instrumentation enables HTTP server spans and HTTP server metrics\n    for Restlet servers.\n  semantic_conventions:\n  - HTTP_SERVER_SPANS\n  - HTTP_SERVER_METRICS\n  library_link: https://restlet.github.io/\n  features:\n  - HTTP_ROUTE\n  source_path: instrumentation/restlet/restlet-1.1\n  scope:\n    name: io.opentelemetry.restlet-1.1\n  has_standalone_library: true\n  has_javaagent: true\n  javaagent_target_versions:\n  - org.restlet:org.restlet:[1.1.0, 1.2-M1)\n  configuration_refs:\n  - http.known-methods\n  - http.server.capture-request-headers\n  - http.server.capture-response-headers\n  - http.server.emit-experimental-telemetry\n- name: restlet-2.0\n  display_name: Restlet",
+          "path": "docs/instrumentation-list.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cbc6fe0bdf003028351b602154c9224863004d/docs/instrumentation-list.yaml"
+        },
+        "reviewed": {
+          "excerpt": "- name: restlet-2.5\n  display_name: Restlet\n  description: This instrumentation enables HTTP server spans and HTTP server metrics\n    for Restlet 2.5.0 and later 2.x releases.\n  semantic_conventions:\n  - HTTP_SERVER_SPANS\n  - HTTP_SERVER_METRICS\n  library_link: https://restlet.github.io/\n  features:\n  - HTTP_ROUTE\n  source_path: instrumentation/restlet/restlet-2.5",
+          "path": "docs/instrumentation-list.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/36c8e6ed94e0ba8e612d26b1eb468c7045a99dda/docs/instrumentation-list.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX8688TFj",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX8688U6h",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX8688TFF",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/717d37444f2c4c4521bdbe8923619b71d441ebec/instrumentation/restlet/restlet-2.5/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModuleTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cbc6fe0bdf003028351b602154c9224863004d/instrumentation/restlet/restlet-2.5/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModuleTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cbc6fe0bdf003028351b602154c9224863004d/instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6b0aabc16097d4740f80b3599807c37ae575c73e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/restlet/restlet-2.5/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModuleTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cbc6fe0bdf003028351b602154c9224863004d/instrumentation/restlet/restlet-2.5/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModuleTest.java"
+        },
+        "reviewed": {
+          "excerpt": "import java.util.stream.Stream;\nimport javax.annotation.Nullable;\nimport org.junit.jupiter.api.io.TempDir;\nimport org.junit.jupiter.params.ParameterizedTest;\nimport org.junit.jupiter.params.provider.Arguments;\nimport org.junit.jupiter.params.provider.MethodSource;\n\nclass RestletInstrumentationModuleTest {\n\n  @ParameterizedTest\n  @MethodSource(\"manifests\")\n  void matchesManifestFallback(@Nullable String manifest, boolean expected, @TempDir Path tempDir)\n      throws IOException {",
+          "path": "instrumentation/restlet/restlet-2.5/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModuleTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/717d37444f2c4c4521bdbe8923619b71d441ebec/instrumentation/restlet/restlet-2.5/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModuleTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX8688i4U",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX8688moO",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX8688i4U",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6b0aabc16097d4740f80b3599807c37ae575c73e/instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cbc6fe0bdf003028351b602154c9224863004d/instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3210e0483632b8080fa7e7da75f32675e04e030a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public ElementMatcher.Junction<ClassLoader> classLoaderMatcher() {\n    return hasClassesNamed(\"org.restlet.Request\")\n        // removed in 2.5.0\n        .and(not(hasClassesNamed(\"org.restlet.engine.component.ComponentXmlParser\")));\n  }",
+          "path": "instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cbc6fe0bdf003028351b602154c9224863004d/instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public ElementMatcher.Junction<ClassLoader> classLoaderMatcher() {\n    return hasClassesNamed(\"org.restlet.Request\")\n        .and(loader ->\n            supportedLoaders.computeIfAbsent(\n                loader, RestletInstrumentationModule::hasSupportedVersion));\n  }",
+          "path": "instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6b0aabc16097d4740f80b3599807c37ae575c73e/instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX8688_o6",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3210e0483632b8080fa7e7da75f32675e04e030a/instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cbc6fe0bdf003028351b602154c9224863004d/instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3210e0483632b8080fa7e7da75f32675e04e030a/instrumentation/restlet/restlet-2.5/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cbc6fe0bdf003028351b602154c9224863004d/instrumentation/restlet/restlet-2.5/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1a16a13a893c1ea36594642456e954efd83b9ed0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public ElementMatcher.Junction<ClassLoader> classLoaderMatcher() {\n    return hasClassesNamed(\"org.restlet.Request\")\n        // removed in 2.5.0\n        .and(not(hasClassesNamed(\"org.restlet.engine.component.ComponentXmlParser\")));\n  }",
+          "path": "instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cbc6fe0bdf003028351b602154c9224863004d/instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public ElementMatcher.Junction<ClassLoader> classLoaderMatcher() {\n    return hasClassesNamed(\"org.restlet.Request\")\n        .and(loader ->\n            supportedLoaders\n                .computeIfAbsent(loader, unused -> new SupportedVersion())\n                .isSupported(loader));\n  }",
+          "path": "instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3210e0483632b8080fa7e7da75f32675e04e030a/instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX868-l96",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1a16a13a893c1ea36594642456e954efd83b9ed0/instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cbc6fe0bdf003028351b602154c9224863004d/instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1a16a13a893c1ea36594642456e954efd83b9ed0/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cbc6fe0bdf003028351b602154c9224863004d/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1a16a13a893c1ea36594642456e954efd83b9ed0/instrumentation/restlet/restlet-2.5/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cbc6fe0bdf003028351b602154c9224863004d/instrumentation/restlet/restlet-2.5/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/cc9c2f11e78b63b90243bf69c46a960fb119193c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public RestletInstrumentationModule() {\n    super(\"restlet-2.5\", \"restlet\");\n  }\n\n  @Override\n  public ElementMatcher.Junction<ClassLoader> classLoaderMatcher() {\n    return hasClassesNamed(\"org.restlet.Request\")\n        // removed in 2.5.0\n        .and(not(hasClassesNamed(\"org.restlet.engine.component.ComponentXmlParser\")));\n  }",
+          "path": "instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cbc6fe0bdf003028351b602154c9224863004d/instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java"
+        },
+        "reviewed": {
+          "excerpt": "  public RestletInstrumentationModule() {\n    super(\"restlet-2.5\", \"restlet-2.0\", \"restlet\");\n  }\n\n  @Override\n  public ElementMatcher.Junction<ClassLoader> classLoaderMatcher() {\n    return hasClassesNamed(\"org.restlet.Request\")\n        .and(not(hasClassesNamed(\"org.restlet.engine.component.ComponentXmlParser\")));\n  }",
+          "path": "instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1a16a13a893c1ea36594642456e954efd83b9ed0/instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX868-wsA",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX868-x8S",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX868-wsA",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cc9c2f11e78b63b90243bf69c46a960fb119193c/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cbc6fe0bdf003028351b602154c9224863004d/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/fe82a2f24cd329b5f79d7ec3c1ce3d56f0647e46"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Restlet versions before 2.5.0 are no longer supported. Use `opentelemetry-restlet-2.5`\n  and imports under `io.opentelemetry.instrumentation.restlet.v2_5`. Update telemetry filters\n  to the `io.opentelemetry.restlet-2.5` scope. The\n  `otel.instrumentation.restlet-1.1.enabled` and `otel.instrumentation.restlet-2.0.enabled`\n  properties are removed; use `otel.instrumentation.restlet.enabled` to enable or disable the\n  instrumentation.",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cbc6fe0bdf003028351b602154c9224863004d/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- Restlet versions before 2.5.0 are no longer supported. Use `opentelemetry-restlet-2.5`\n  and imports under `io.opentelemetry.instrumentation.restlet.v2_5`. Update telemetry filters\n  to the `io.opentelemetry.restlet-2.5` scope. The `restlet-1.1` and `restlet-2.0` agent\n  selectors are removed; use `otel.instrumentation.restlet.enabled` to enable or disable\n  the instrumentation.",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cc9c2f11e78b63b90243bf69c46a960fb119193c/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX868_Fef",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX868_F8n",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX868_Fef",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fe82a2f24cd329b5f79d7ec3c1ce3d56f0647e46/instrumentation/restlet/restlet-2.5/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModuleTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cbc6fe0bdf003028351b602154c9224863004d/instrumentation/restlet/restlet-2.5/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModuleTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fe82a2f24cd329b5f79d7ec3c1ce3d56f0647e46/instrumentation/restlet/restlet-2.5/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cbc6fe0bdf003028351b602154c9224863004d/instrumentation/restlet/restlet-2.5/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fe82a2f24cd329b5f79d7ec3c1ce3d56f0647e46/instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cbc6fe0bdf003028351b602154c9224863004d/instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9c4f7ba4592764c4fac16e83eb6a7a491e825c80"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/restlet/restlet-2.5/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModuleTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cbc6fe0bdf003028351b602154c9224863004d/instrumentation/restlet/restlet-2.5/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModuleTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static Stream<Arguments> classLoaders() {\n    return Stream.of(\n        argumentSet(\n            \"Restlet 2.4 core classes\",\n            new String[] {\n              \"org/restlet/Request.class\", \"org/restlet/engine/component/ComponentXmlParser.class\"\n            },\n            false),\n        argumentSet(\"Restlet 2.5 core classes\", new String[] {\"org/restlet/Request.class\"}, true),\n        argumentSet(\"missing Restlet Request\", new String[0], false));\n  }",
+          "path": "instrumentation/restlet/restlet-2.5/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModuleTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fe82a2f24cd329b5f79d7ec3c1ce3d56f0647e46/instrumentation/restlet/restlet-2.5/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModuleTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX868_K18",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9c4f7ba4592764c4fac16e83eb6a7a491e825c80/instrumentation/restlet/restlet-2.5/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cbc6fe0bdf003028351b602154c9224863004d/instrumentation/restlet/restlet-2.5/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9c4f7ba4592764c4fac16e83eb6a7a491e825c80/instrumentation/restlet/restlet-2.5/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cbc6fe0bdf003028351b602154c9224863004d/instrumentation/restlet/restlet-2.5/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9c4f7ba4592764c4fac16e83eb6a7a491e825c80/instrumentation/restlet/restlet-2.5/testing/src/main/java/io/opentelemetry/instrumentation/restlet/v2_5/AbstractRestletServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cbc6fe0bdf003028351b602154c9224863004d/instrumentation/restlet/restlet-2.5/testing/src/main/java/io/opentelemetry/instrumentation/restlet/v2_5/AbstractRestletServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/compare/9c4f7ba4592764c4fac16e83eb6a7a491e825c80...5a8a1f87938ec8f1d60f1dd29fe80dd614c12977",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e3cbc6fe0bdf003028351b602154c9224863004d",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a6839177e56dbfa2452fbb56ca8aa4ced0ac9394"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  testLibrary(\"org.restlet:org.restlet.ext.spring:2.5.0\")\n  if (!otelProps.testLatestDeps) {\n    // The JDK connector in Restlet 2.5 times out in the shared high-concurrency server tests.\n    testRuntimeOnly(\"org.restlet:org.restlet.ext.jetty:2.5.0\")\n  }\n}",
+          "path": "instrumentation/restlet/restlet-2.5/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cbc6fe0bdf003028351b602154c9224863004d/instrumentation/restlet/restlet-2.5/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  testLibrary(\"org.restlet:org.restlet.ext.spring:2.5.0\")\n  if (!otelProps.testLatestDeps) {\n    // The JDK connector in Restlet 2.5 times out in the shared high-concurrency server tests.\n    testRuntimeOnly(\"org.restlet:org.restlet.ext.jetty:2.5.0\")\n  }\n  latestDepTestLibrary(\"org.restlet:org.restlet:2.+\")\n  latestDepTestLibrary(\"org.restlet:org.restlet.ext.spring:2.+\")\n}",
+          "path": "instrumentation/restlet/restlet-2.5/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9c4f7ba4592764c4fac16e83eb6a7a491e825c80/instrumentation/restlet/restlet-2.5/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX868_Uf9",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a6839177e56dbfa2452fbb56ca8aa4ced0ac9394/instrumentation/restlet/restlet-2.5/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cbc6fe0bdf003028351b602154c9224863004d/instrumentation/restlet/restlet-2.5/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/930f217eeabbdb8104b38273b917b6095b8aede6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "dependencies {\n  bootstrap(project(\":instrumentation:servlet:servlet-common:bootstrap\"))\n\n  library(\"org.restlet:org.restlet:2.5.0\")\n  implementation(project(\":instrumentation:restlet:restlet-2.5:library\"))",
+          "path": "instrumentation/restlet/restlet-2.5/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cbc6fe0bdf003028351b602154c9224863004d/instrumentation/restlet/restlet-2.5/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "dependencies {\n  api(project(\":instrumentation:restlet:restlet-2.5:library\"))\n  bootstrap(project(\":instrumentation:servlet:servlet-common:bootstrap\"))\n\n  library(\"org.restlet:org.restlet:2.5.0\")\n  implementation(project(\":instrumentation:restlet:restlet-2.5:library\"))",
+          "path": "instrumentation/restlet/restlet-2.5/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a6839177e56dbfa2452fbb56ca8aa4ced0ac9394/instrumentation/restlet/restlet-2.5/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX869GF2g",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX869ILuR",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX869GF2g",
+      "status": "duplicate"
+    }
+  ]
+}

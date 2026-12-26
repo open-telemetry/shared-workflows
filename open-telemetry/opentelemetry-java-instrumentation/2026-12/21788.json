@@ -1,0 +1,46 @@
+{
+  "head": "4fc1de85ec7fc6e25310e13ef97f8e6be0881208",
+  "merge": "beefb225b3b1c31b7056a55baded8398792afcd9",
+  "merged": "2026-12-02T02:37:32Z",
+  "missing_roots": 0,
+  "number": 21788,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR directly. Revert every test change introduced by this PR and leave the production changes untouched. Remove the newly added Netty 3.8 ChannelPipelineTest.java and restore the Netty 4.0 and 4.1 ChannelPipelineTest.java files to their pre-PR contents. The final PR diff against its base should have no test changes and should retain all three NettyChannelPipelineInstrumentation.java fixes: decrement call depth on exceptional exits and do not install tracing handlers when the pipeline operation throws. Verify the resulting diff and run relevant existing Netty tests if feasible without changing them. Commit to the verified PR head open-telemetry/opentelemetry-java-instrumentation:otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-1f018f313f7ed0053895c3c2c4b03f16d015869dbd9baa25ba50f95eb6f7276e. Do not create a follow-up PR as a workaround. Keep the branch assigned by GitHub Copilot cloud agent, including any platform-assigned follow-up branch if GitHub creates one; do not rename it or create a replacement branch.",
+      "created": "2026-12-02T01:47:29Z",
+      "hunk": "@@ -0,0 +1,54 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.netty.v3_8;\n+\n+import static org.assertj.core.api.Assertions.assertThat;\n+import static org.assertj.core.api.Assertions.assertThatThrownBy;\n+\n+import io.opentelemetry.instrumentation.testing.junit.AgentInstrumentationExtension;\n+import io.opentelemetry.instrumentation.testing.junit.InstrumentationExtension;\n+import java.util.ArrayList;\n+import java.util.List;\n+import org.jboss.netty.channel.ChannelPipeline;\n+import org.jboss.netty.channel.Channels;\n+import org.jboss.netty.channel.SimpleChannelHandler;\n+import org.jboss.netty.handler.codec.http.HttpClientCodec;\n+import org.junit.jupiter.api.extension.RegisterExtension;\n+import org.junit.jupiter.params.ParameterizedTest;\n+import org.junit.jupiter.params.provider.ValueSource;\n+\n+class ChannelPipelineTest {\n+\n+  @RegisterExtension\n+  static final InstrumentationExtension testing = AgentInstrumentationExtension.create();\n+\n+  @ParameterizedTest\n+  @ValueSource(booleans = {false, true})",
+      "id": "PRRT_kwDODJKVX86-Yzdv",
+      "opened": "2026-12-02T01:47:29Z",
+      "path": "instrumentation/netty/netty-3.8/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/netty/v3_8/ChannelPipelineTest.java",
+      "replies": [
+        {
+          "at": "2026-12-02T01:55:46Z",
+          "body": "Done in 4fc1de85. The existing Netty 3.8, 4.0, and 4.1 javaagent tests passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21788#discussion_r4763688239"
+        }
+      ],
+      "reviewed": "d092e5f6816fad295eed5375adff2a46343a3a11",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21788#discussion_r4763617439"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The throwable guard and call-depth cleanup have no failure-path regression coverage. Add installed-agent tests for Netty 3.8, 4.0, and 4.1 (including both 3.8 advice signatures) that reject an add/replace and then successfully add a traced handler of the same class on the same thread. Inspect actual handlers, not the filtered `toMap()`, to verify that the rejected handler gets no tracing companion and the later addition does.",
+      "created": "2026-12-02T02:01:59Z",
+      "hunk": "@@ -70,9 +71,10 @@ public static void addHandler(\n         @Advice.This ChannelPipeline pipeline,\n         @Advice.Argument(1) String handlerName,\n         @Advice.Argument(2) ChannelHandler handler,\n-        @Advice.Enter CallDepth callDepth) {\n+        @Advice.Enter CallDepth callDepth,\n+        @Advice.Thrown @Nullable Throwable throwable) {\n \n-      if (callDepth.decrementAndGet() > 0) {\n+      if (callDepth.decrementAndGet() > 0 || throwable != null) {",
+      "id": "PRRT_kwDODJKVX86-ZE2O",
+      "opened": "2026-12-02T02:01:59Z",
+      "path": "instrumentation/netty/netty-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/netty/v4_1/NettyChannelPipelineInstrumentation.java",
+      "replies": [],
+      "reviewed": "4fc1de85ec7fc6e25310e13ef97f8e6be0881208",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21788#discussion_r4763734271"
+    }
+  ]
+}

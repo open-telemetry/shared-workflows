@@ -1,0 +1,73 @@
+{
+  "head": "b440a6659e1ad196d1ce26e8b0fe8f54b008b9ac",
+  "merge": "5136c83525a6f7a7b2faf8adf295d2522f887f29",
+  "merged": "2026-12-15T16:15:08Z",
+  "missing_roots": 0,
+  "number": 618,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this PR directly to keep the Restlet 2.7.0 migration without the unrelated OBI host metadata diff.\n\nThe only OBI snapshot change is that `scenarios/http/java/restlet/obi/server/data.json` loses `entities.host.description`'s `host.type`. OBI derives that attribute from the execution host when its metadata is available, not from the Restlet server. The other Java OBI server snapshots retain it. Compare the 2.4.4 base and the 2.7.0 head with the same OBI environment and the normal runner, using separate temporary output files. If there is no Restlet-dependent difference, preserve the base's committed OBI snapshot rather than recording a host-specific result. If you cannot run the comparison, report why and do not keep an unexplained host-only diff. Do not weaken expectations or change shared OBI or CI configuration.\n\nKeep the official Restlet dependency, current instrumentation pins, the Restlet-specific Jetty isolation, and the other scenarios unchanged. Fix this directly on `open-telemetry/semantic-conventions-conformance` branch `copilot/upgrade-restlet-to-270` for this PR. Keep the cloud-assigned branch and any platform-assigned follow-up branch; do not rename a branch, create a replacement branch, or open a separate PR as a workaround.",
+      "created": "2026-12-12T00:58:58Z",
+      "hunk": "@@ -54,8 +54,7 @@\n         \"host.id\"\n       ],\n       \"description\": [\n-        \"host.name\",\n-        \"host.type\"",
+      "id": "PRRT_kwDOTuzK5c7DKOlm",
+      "opened": "2026-12-12T00:58:58Z",
+      "path": "scenarios/http/java/restlet/obi/server/data.json",
+      "replies": [
+        {
+          "at": "2026-12-12T01:04:19Z",
+          "body": "Restored the committed baseline in 535a32c. Normal OBI runs of 2.4.4 and 2.7.0 produced identical temporary snapshots; both omitted `host.type` on this host. Both runs completed with the same telemetry warnings.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/618#discussion_r4895884118"
+        }
+      ],
+      "reviewed": "821e3dfd18ab801dc26cea0acbbbb516f6631b03",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/618#discussion_r4895854904"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot In `scenarios/http/java/restlet/opentelemetry-javaagent/server/conformance.yaml`, remove `OTEL_INSTRUMENTATION_JETTY_ENABLED: \"false\"` and its explanatory comment. Measure what the Java agent emits for Restlet 2.7.0 on its default Jetty connector, regardless of which module emits it. Leave Restlet and Jetty instrumentation at the agent defaults. Do not add a different module override, scope assertion, or workaround to preserve the old telemetry.\n\nKeep `org.restlet:org.restlet:2.7.0`, the instrumentation pins, runtime-telemetry exclusion, shared server driver, Restlet workload, and all non-agent packages unchanged. Run the Restlet Java-agent server package with the repository conformance runner. Commit the sibling `data.json` only if the new measured report changes it. Report actual differences or any concrete validation blocker; do not hand-edit snapshots or alter other packages.\n\nUpdate this existing ready-for-review PR #618 directly in `open-telemetry/semantic-conventions-conformance` on `copilot/upgrade-restlet-to-270`. Keep the cloud-assigned branch and any platform-assigned follow-up branch. Do not rename the branch, create a replacement branch or a separate PR, change the base or ready state, or merge another PR.",
+      "created": "2026-12-12T17:23:59Z",
+      "hunk": "@@ -8,8 +8,8 @@ instrumentation_library: io.opentelemetry.javaagent:opentelemetry-javaagent\n env:\n   # Keep Java runtime metrics out of this HTTP-only conformance report.\n   OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED: \"false\"\n-  # Restlet can run over connectors other than its built-in JDK HTTP server.\n-  OTEL_INSTRUMENTATION_JAVA_HTTP_SERVER_ENABLED: \"false\"\n+  # Restlet 2.7 uses Jetty as its default HTTP connector.\n+  OTEL_INSTRUMENTATION_JETTY_ENABLED: \"false\"",
+      "id": "PRRT_kwDOTuzK5c7DTR8x",
+      "opened": "2026-12-12T17:23:59Z",
+      "path": "scenarios/http/java/restlet/opentelemetry-javaagent/server/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-12T17:27:41Z",
+          "body": "Removed the Jetty override and explanatory comment in b440a66. The targeted Restlet Java-agent server run completed with Jetty instrumentation at its default and emitted the `io.opentelemetry.jetty-12.0` scope; the generated `data.json` matched the committed snapshot, so it remains unchanged.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/618#discussion_r4899680561"
+        }
+      ],
+      "reviewed": "38f2555604ad1a722186e543fa1591c0bc2f6b4e",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/618#discussion_r4899666398"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The description requires disabling Jetty instrumentation for Restlet 2.7, but this hunk only removes the JDK HTTP server override. Neither this environment nor the launcher disables Jetty, leaving the new connector instrumented in the Restlet scenario. Add `OTEL_INSTRUMENTATION_JETTY_ENABLED: \"false\"` here to isolate Restlet telemetry as intended.",
+      "created": "2026-12-12T17:30:53Z",
+      "hunk": "@@ -8,8 +8,6 @@ instrumentation_library: io.opentelemetry.javaagent:opentelemetry-javaagent\n env:\n   # Keep Java runtime metrics out of this HTTP-only conformance report.\n   OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED: \"false\"\n-  # Restlet can run over connectors other than its built-in JDK HTTP server.\n-  OTEL_INSTRUMENTATION_JAVA_HTTP_SERVER_ENABLED: \"false\"\n ",
+      "id": "PRRT_kwDOTuzK5c7DTV7c",
+      "opened": "2026-12-12T17:30:53Z",
+      "path": "scenarios/http/java/restlet/opentelemetry-javaagent/server/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-12T17:35:07Z",
+          "body": "Jetty instrumentation stays enabled intentionally. The Restlet scenario measures what the full Java agent emits with Restlet 2.7's default Jetty connector, regardless of which module emits it. The PR description now reflects that, and the run on `b440a66` reproduced the existing snapshot.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/618#discussion_r4899718377"
+        }
+      ],
+      "reviewed": "b440a6659e1ad196d1ce26e8b0fe8f54b008b9ac",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/618#discussion_r4899692852"
+    }
+  ]
+}

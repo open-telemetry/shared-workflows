@@ -1,0 +1,100 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d6a631d23eae55e31c19d1e3314446c4042777359baded136743ce5e82305015",
+  "input_digest": "2be2ebddf92339075ee1959bad5ffc049c169dc71a0942021d6ae503ad6c51f1",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/890c3be5fa8145b0e480f47e0e97208104a5b17c/.github/skills/reference/SKILL.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/6318398dca554328c4d5ff3e228d2a5181c1c69f/.github/skills/reference/SKILL.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/9ead12b7a400dde325f0cad8f646c3b695d22e97"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Under `Capture gaps`, list each library left without a reference implementation and the exact missing current-call source that prevented a credible implementation.",
+          "path": ".github/skills/reference/SKILL.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/6318398dca554328c4d5ff3e228d2a5181c1c69f/.github/skills/reference/SKILL.md"
+        },
+        "reviewed": {
+          "excerpt": "Under `Capture gaps`, list each library left without a reference implementation and the exact missing current-call source that prevented a credible implementation. This is the content that belongs in the PR description's `Capture gaps` section.",
+          "path": ".github/skills/reference/SKILL.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/890c3be5fa8145b0e480f47e0e97208104a5b17c/.github/skills/reference/SKILL.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6BjlzA",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/890c3be5fa8145b0e480f47e0e97208104a5b17c/.github/AGENTS.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/6318398dca554328c4d5ff3e228d2a5181c1c69f/.github/AGENTS.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/890c3be5fa8145b0e480f47e0e97208104a5b17c/.github/skills/reference/SKILL.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/6318398dca554328c4d5ff3e228d2a5181c1c69f/.github/skills/reference/SKILL.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/9ead12b7a400dde325f0cad8f646c3b695d22e97"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "For reviews of resulting reference coverage, capturability, and honest capture gaps, see the evaluation rubric in `.github/instructions/evaluate-reference.instructions.md`. It is an instruction file that applies automatically to model, docs, and scenario changes — not a skill to invoke.",
+          "path": ".github/AGENTS.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/6318398dca554328c4d5ff3e228d2a5181c1c69f/.github/AGENTS.md"
+        },
+        "reviewed": {
+          "excerpt": "For reviews of resulting reference coverage, capturability, and honest capture gaps, use the `evaluate-reference` skill under `.github/skills/evaluate-reference/`.",
+          "path": ".github/AGENTS.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/890c3be5fa8145b0e480f47e0e97208104a5b17c/.github/AGENTS.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6Bjlzh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9ead12b7a400dde325f0cad8f646c3b695d22e97/.github/instructions/reference-scenarios.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/6318398dca554328c4d5ff3e228d2a5181c1c69f/.github/instructions/reference-scenarios.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/bba7909449b64a116f3a85b0e8a5482cc233555b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "## Attribute emission\n\n- Set emitted attributes inline at the instrumentation site. Do not move\n  emission into helper methods such as `_set_request_attributes`,\n  `_set_response_attributes`, or similar wrappers.",
+          "path": ".github/instructions/reference-scenarios.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/6318398dca554328c4d5ff3e228d2a5181c1c69f/.github/instructions/reference-scenarios.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "## Attribute and tag emission\n\n- Set emitted attributes inline at the instrumentation site. Do not move\n  emission into helper methods such as `_set_request_attributes`,\n  `_set_response_attributes`, or similar wrappers.",
+          "path": ".github/instructions/reference-scenarios.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/9ead12b7a400dde325f0cad8f646c3b695d22e97/.github/instructions/reference-scenarios.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6Bjzxs",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/bba7909449b64a116f3a85b0e8a5482cc233555b/.github/instructions/evaluate-reference.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/6318398dca554328c4d5ff3e228d2a5181c1c69f/.github/instructions/evaluate-reference.instructions.md"
+      ],
+      "id": "PRRT_kwDOSUeMrM6BkBA3",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

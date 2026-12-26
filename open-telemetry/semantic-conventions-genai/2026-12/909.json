@@ -1,0 +1,51 @@
+{
+  "head": "252f1f973572772d58a2a02918ffc6dad595f760",
+  "merge": "153147e26dd8d4a1c930b593228837bd88eca853",
+  "merged": "2026-12-24T18:34:09Z",
+  "missing_roots": 0,
+  "number": 909,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "This duplicates the existing token aggregation section and adds dashboard guidance that doesn't belong in the agent span examples, so I'd rather close this or tighten the existing section in place if anything is missing.\n\nhttps://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/docs/README.md#L337-L365",
+      "created": "2026-12-23T22:02:57Z",
+      "hunk": "@@ -122,3 +123,47 @@ Content capturing is disabled.\n | `gen_ai.operation.name` | `\"invoke_agent\"` |\n | `gen_ai.agent.name` | `\"agent-b\"` |\n | `gen_ai.request.model` | `\"gpt-4o-mini\"` |\n+\n+## Aggregating token usage for dashboards",
+      "id": "PRRT_kwDOSUeMrM7IVZDE",
+      "opened": "2026-12-23T22:03:37Z",
+      "path": "docs/gen-ai/non-normative/examples-agent-calls.md",
+      "replies": [
+        {
+          "at": "2026-12-23T22:27:53Z",
+          "body": "Thanks for the feedback! I've removed the separate dashboard section and tightened the existing token aggregation guidance in 6c9c2acb. The change is now limited to a short worked example illustrating how agent rollups can double-count inference usage. Happy to adjust further if needed.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/909#discussion_r5039372949"
+        },
+        {
+          "at": "2026-12-24T00:54:56Z",
+          "body": "Thanks, this is much easier to scan! Applied your suggestion in 252f1f97.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/909#discussion_r5040512213"
+        }
+      ],
+      "reviewed": "d732e41237fb01d1723ef3dee0071c72c97cff8f",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/909#discussion_r5039147077"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "The inline input/output pairs are hard to scan - a small span tree with just input tokens is easier to read:\n\n````suggestion\nFor example, in a trace where a coordinator delegates to a specialist:\n\n```text\ninvoke_agent coordinator      (150 input tokens, own calls only)\n├── chat                      (70 input tokens)\n├── invoke_agent specialist   (50 input tokens)\n│   └── chat                  (50 input tokens)\n└── chat                      (80 input tokens)\n```\n\nSum `chat` spans for the trace total (200), or use `invoke_agent` spans for a\nper-agent breakdown (150 and 50). Summing all spans double-counts them (400).\n````",
+      "created": "2026-12-23T23:12:59Z",
+      "hunk": "@@ -364,6 +364,13 @@ sum(gen_ai.usage.input_tokens)\n > A `fetch_response` span can report the same usage as another fetch of that\n > response or as the original inference span.\n \n+For example, in one trace a coordinator makes two `chat` calls (70/15 and\n+80/20 input/output tokens) and a specialist makes one (50/15). Sum all three\n+calls for a total of 200 input and 50 output tokens. Use the\n+[`gen_ai.invoke_agent.internal` spans](/docs/gen-ai/registry/spans/gen_ai.invoke_agent.internal.md)\n+for the per-agent breakdown (150/35 for the coordinator and 50/15 for the\n+specialist). Adding those counts to the trace total would double it to 400/100.",
+      "id": "PRRT_kwDOSUeMrM7IWwwW",
+      "opened": "2026-12-23T23:13:25Z",
+      "path": "docs/README.md",
+      "replies": [],
+      "reviewed": "6c9c2acb373d03560b27fa97c31a1729b498d5d7",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/909#discussion_r5039760588"
+    }
+  ]
+}

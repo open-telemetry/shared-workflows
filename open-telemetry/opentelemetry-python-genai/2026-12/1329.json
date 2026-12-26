@@ -1,0 +1,151 @@
+{
+  "head": "677eff67f55a4b874ab1de5776b4b241cb6d6d4f",
+  "merge": "413c62ae7a007b40d2349ad6071cab11a38d616e",
+  "merged": "2026-12-24T20:18:25Z",
+  "missing_roots": 0,
+  "number": 1329,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new raw-response tests replay only float arrays, leaving reconstruction of base64 embeddings before SDK post-processing untested. Add sync and async public-client cases without calling `parse()`, asserting the exact decoded float32 dimension count, response model, and input tokens, as required by the [test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests). This would catch encoded-response dimension regressions that the current fixtures cannot detect.",
+      "created": "2026-12-19T18:23:32Z",
+      "hunk": "@@ -402,7 +408,14 @@ def _safe_set_embeddings_response_properties(\n     rather than propagated.\n     \"\"\"\n     try:\n-        _set_embeddings_response_properties(invocation, result)\n+        # with_raw_response: read the buffered body without calling parse().\n+        # with_streaming_response is returned unchanged, so nothing is recorded.\n+        parsed = _parse_raw_response(\n+            result, request_kwargs, CreateEmbeddingResponse\n+        )",
+      "id": "PRRT_kwDOSbspP87GirjM",
+      "opened": "2026-12-19T18:23:33Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-19T19:18:25Z",
+          "body": "Thank you, I have added base64 cases to the sync and async headers-only tests, using the existing `with_encoding_format` cassettes. They don't call `parse()` and check the exact dimension count (1536), response model and input tokens, in 1769b7d.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1329#discussion_r4989535630"
+        }
+      ],
+      "reviewed": "a7c6ae5cb3e089cbe46c666468c9eecb8b757dc4",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1329#discussion_r4989318501"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The conformance suite still calls only plain `embeddings.create()` in `tests/conformance/embedding.py:43`, leaving the newly fixed raw-response mode unvalidated by Weaver. Please exercise `with_raw_response.create()` without parsing in the embedding scenario, update its exact expected span count, and assert the three response attributes. The [conformance review rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md#top-checks) requires coverage of new modes.",
+      "created": "2026-12-19T18:23:32Z",
+      "hunk": "@@ -273,7 +274,9 @@ def traced_method(wrapped, instance, args, kwargs):\n             handler, kwargs, instance\n         ) as invocation:\n             result = wrapped(*args, **kwargs)\n-            _safe_set_embeddings_response_properties(invocation, result)\n+            _safe_set_embeddings_response_properties(\n+                invocation, result, kwargs\n+            )",
+      "id": "PRRT_kwDOSbspP87GirjX",
+      "opened": "2026-12-19T18:23:33Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-19T19:18:40Z",
+          "body": "I have added an unparsed `with_raw_response.create()` call to the embedding scenario, set `expected_spans` to 2 and check the three attributes on both spans, in 1769b7d. On main, Weaver reports `gen_ai.embeddings.dimension.count` as missing for the raw span, with the fix it passes.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1329#discussion_r4989536429"
+        }
+      ],
+      "reviewed": "a7c6ae5cb3e089cbe46c666468c9eecb8b757dc4",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1329#discussion_r4989318523"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "`model_construct()` walks every float of every vector, so this adds a lot of latency on batch calls, and the caller still pays it again in `parse()`. On a 2048 x 1536 float response it takes ~6s on top of ~0.9s for `json.loads`. We only need `model`, `usage` and the first vector, so how about building just that?\n\n```suggestion\n        if isinstance(\n            result, RawResponseLike\n        ) and not is_streamed_raw_response(request_kwargs):\n            payload = json.loads(result.http_response.content)\n            payload[\"data\"] = payload.get(\"data\", [])[:1]\n            result = CreateEmbeddingResponse.model_construct(**payload)\n        _set_embeddings_response_properties(\n            invocation, cast(CreateEmbeddingResponse, result)\n        )\n```\n\nThat way `_parse_raw_response` can stay unchanged.",
+      "created": "2026-12-19T21:26:19Z",
+      "hunk": "@@ -402,7 +408,14 @@ def _safe_set_embeddings_response_properties(\n     rather than propagated.\n     \"\"\"\n     try:\n-        _set_embeddings_response_properties(invocation, result)\n+        # with_raw_response: read the buffered body without calling parse().\n+        # with_streaming_response is returned unchanged, so nothing is recorded.\n+        parsed = _parse_raw_response(\n+            result, request_kwargs, CreateEmbeddingResponse\n+        )\n+        _set_embeddings_response_properties(\n+            invocation, cast(CreateEmbeddingResponse, parsed)\n+        )",
+      "id": "PRRT_kwDOSbspP87GkUcv",
+      "opened": "2026-12-19T21:33:59Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-21T12:11:06Z",
+          "body": "Thank you, that makes sense. I have applied your suggestion in 7114a9b, it now builds only `model`, `usage` and the first vector, and `_parse_raw_response` is unchanged. On a 2048 x 1536 float response, `model_construct()` went from ~5.2s to ~3ms here.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1329#discussion_r5000920613"
+        }
+      ],
+      "reviewed": "1769b7dcb319cf5a644fa43e3d8bbe93c81f09f6",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1329#discussion_r4990013974"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: if this param stays, could it be typed (e.g. `type[BaseModel] | None`) rather than `Any`, and have the Responses callers pass `Response` explicitly instead of falling back to it?",
+      "created": "2026-12-19T21:26:19Z",
+      "hunk": "@@ -954,8 +954,14 @@ def is_streamed_raw_response(\n def _parse_raw_response(\n     response: object,\n     request_kwargs: dict[str, object] | None,\n+    response_type: Any = None,",
+      "id": "PRRT_kwDOSbspP87GkUcz",
+      "opened": "2026-12-19T21:33:59Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+      "replies": [
+        {
+          "at": "2026-12-21T12:13:11Z",
+          "body": "With the change above the param is not needed anymore, so `response_extractors.py` is back to what it is on main (7114a9b).",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1329#discussion_r5000942396"
+        }
+      ],
+      "reviewed": "1769b7dcb319cf5a644fa43e3d8bbe93c81f09f6",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1329#discussion_r4990013980"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This duplicates the raw-response guard, buffered JSON decoding, and model reconstruction in `response_extractors._parse_raw_response` (lines 954–973), leaving two implementations to maintain. Generalize the shared helper for both response models while preserving embeddings' first-vector-only reconstruction.",
+      "created": "2026-12-21T09:21:42Z",
+      "hunk": "@@ -402,7 +413,17 @@ def _safe_set_embeddings_response_properties(\n     rather than propagated.\n     \"\"\"\n     try:\n-        _set_embeddings_response_properties(invocation, result)\n+        # with_raw_response: build only what telemetry reads (model, usage and\n+        # the first vector) from the buffered body, without calling parse().\n+        if isinstance(\n+            result, RawResponseLike\n+        ) and not is_streamed_raw_response(request_kwargs):\n+            payload = json.loads(result.http_response.content)\n+            payload[\"data\"] = payload.get(\"data\", [])[:1]\n+            result = CreateEmbeddingResponse.model_construct(**payload)",
+      "id": "PRRT_kwDOSbspP87G53at",
+      "opened": "2026-12-21T09:21:42Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-21T12:39:20Z",
+          "body": "I kept this separate on purpose, following lmolkova's suggestion to leave `_parse_raw_response` unchanged. The embeddings path trims `data` to the first vector before `model_construct()`, which the Responses helper does not need, so sharing it would mean adding a parameter back. Happy to generalize it if the maintainers prefer.\r\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1329#discussion_r5001210149"
+        }
+      ],
+      "reviewed": "7114a9b8e06862096f9ffa109219503fe01af369",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1329#discussion_r4999131191"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new `dict[str, Any]` parameter bypasses checking of request values, contrary to the repository's [typing guidelines](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/AGENTS.md#guidelines). This helper only needs the streamed-response decision; pass that as a `bool` rather than introducing another untyped request mapping.",
+      "created": "2026-12-22T04:26:55Z",
+      "hunk": "@@ -393,7 +403,8 @@ def _set_embeddings_response_properties(\n \n def _safe_set_embeddings_response_properties(\n     invocation: EmbeddingInvocation,\n-    result: CreateEmbeddingResponse,\n+    result: CreateEmbeddingResponse | ParsableResponse,\n+    request_kwargs: dict[str, Any],",
+      "id": "PRRT_kwDOSbspP87HW2fC",
+      "opened": "2026-12-22T04:26:56Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+      "replies": [],
+      "reviewed": "86df1ee0468048f8a8ad128607556259d5a9026f",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1329#discussion_r5011703526"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The raw-body/span assertion block duplicates `tests/test_embeddings.py:464–474` verbatim. Please extract these common checks into `test_utils.py` and call them from both tests, keeping only the client calls sync/async-specific. This avoids two copies of the same response contract drifting and follows the [shared-helper guidance](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/AGENTS.md#guidelines).",
+      "created": "2026-12-22T04:26:55Z",
+      "hunk": "@@ -291,3 +303,51 @@ async def test_async_embeddings_with_encoding_format(\n         in spans[0].attributes\n     )\n     assert isinstance(response.data[0].embedding, str)\n+\n+\n+@pytest.mark.asyncio\n+@pytest.mark.parametrize(\n+    \"cassette, extra_kwargs\",\n+    [\n+        (\"test_async_embeddings_no_content.yaml\", {}),\n+        (\n+            \"test_async_embeddings_with_encoding_format.yaml\",\n+            {\"encoding_format\": \"base64\"},\n+        ),\n+    ],\n+    ids=[\"float\", \"base64\"],\n+)\n+async def test_async_embeddings_with_raw_response_without_parse(\n+    span_exporter,\n+    async_openai_client,\n+    instrument_no_content,\n+    vcr,\n+    cassette,\n+    extra_kwargs,\n+):\n+    \"\"\"Recorded when the caller only reads headers, without running parse().\"\"\"\n+    with (\n+        vcr.use_cassette(cassette),\n+        mock.patch.object(LegacyAPIResponse, \"parse\", autospec=True) as parse,\n+    ):\n+        raw_response = (\n+            await async_openai_client.embeddings.with_raw_response.create(\n+                model=DEFAULT_EMBEDDING_MODEL,\n+                input=\"This is a test for async embeddings\",\n+                **extra_kwargs,\n+            )\n+        )\n+        assert raw_response.headers\n+    parse.assert_not_called()\n+\n+    body = raw_response.http_response.json()\n+    (span,) = span_exporter.get_finished_spans()\n+    assert (\n+        span.attributes[GenAIAttributes.GEN_AI_RESPONSE_MODEL] == body[\"model\"]\n+    )",
+      "id": "PRRT_kwDOSbspP87HW2fk",
+      "opened": "2026-12-22T04:26:56Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_embeddings.py",
+      "replies": [
+        {
+          "at": "2026-12-22T06:52:33Z",
+          "body": "Both tests now use the existing `assert_embedding_attributes` from `test_utils.py` on `raw_response.parse()`, called after the spy check, so no new helper is needed. I kept one explicit dimension-count check because the helper skips it when the attribute is missing. In 5bcd700.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1329#discussion_r5012848195"
+        }
+      ],
+      "reviewed": "86df1ee0468048f8a8ad128607556259d5a9026f",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1329#discussion_r5011703575"
+    }
+  ]
+}

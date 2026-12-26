@@ -1,0 +1,94 @@
+{
+  "head": "ae1e06c3c4c914ddc0b2a9d08986b31c995d2d1f",
+  "merge": "4e06259b01536113d8f24c40d48618f6d78b3829",
+  "merged": "2026-12-15T18:07:50Z",
+  "missing_roots": 0,
+  "number": 21984,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** Limit this rule to system-specific attributes and metrics defined by the instrumentation. Its current condition also covers application-supplied `@SpanAttribute` and MDC keys, so following it would rename keys that these integrations must preserve.\n\n**Why:** The [pinned naming specification](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/general/naming.md#system-specific-naming) conditions system prefixes on the attribute or metric being specific to a particular system. The [annotation integration test](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b4975950e94f4916776fd366dfd518de231d448d/instrumentation/opentelemetry-instrumentation-annotations-1.16/javaagent/src/test/java/io/opentelemetry/test/annotation/WithSpanInstrumentationTest.java#L315-L326) requires application-selected `implicitName` and `explicitName` unchanged, while the [MDC test](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b4975950e94f4916776fd366dfd518de231d448d/instrumentation/logback/logback-appender-1.0/testing/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/AbstractLogbackTest.java#L190-L206) requires `key1` and `key2` without a Logback prefix. None of these keys is defined by semantic conventions, so the new condition includes them.\n\n```suggestion\n- If an instrumentation-defined attribute or metric is specific to a system and semantic\n  conventions don't define it, start its name with the\n  [system name](https://opentelemetry.io/docs/specs/semconv/general/naming/#system-specific-naming).\n```",
+      "created": "2026-12-14T00:08:01Z",
+      "hunk": "@@ -23,6 +23,13 @@ SDK support, agent support, and extension modules.\n   type, and meaning match; otherwise use the general attribute-naming guidance and the repository's\n   experimental telemetry conventions.\n \n+## Attribute and metric naming\n+\n+- If semantic conventions don't define an attribute or metric, start its name with the\n+  [system name](https://opentelemetry.io/docs/specs/semconv/general/naming/#system-specific-naming).",
+      "id": "PRRT_kwDODJKVX87Dkrue",
+      "opened": "2026-12-14T00:08:01Z",
+      "path": ".github/instructions/emitted-telemetry.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-15T01:47:22Z",
+          "body": "Updated the rule in `ae1e06c3` to cover only new, system-specific attributes and metrics defined by the instrumentation. Application-supplied names such as `@SpanAttribute` names and MDC keys stay unchanged.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21984#discussion_r4923047663"
+        }
+      ],
+      "reviewed": "b4975950e94f4916776fd366dfd518de231d448d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21984#discussion_r4907027881"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** The last sentence tells authors to propose a new attribute or metric upstream *instead* of adding it when semantic conventions already use the system's namespace. Reviewers applying it would reject experimental, opt-in telemetry that this repository already ships in such namespaces, and it does not say what the code should use.\n\n**Why:** The repository already ships experimental attributes in namespaces that semantic conventions use. Examples are `aws.queue.name` in [AwsExperimentalAttributes](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b4975950e94f4916776fd366dfd518de231d448d/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/AwsExperimentalAttributes.java#L14) and [AwsSdkRequestType](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b4975950e94f4916776fd366dfd518de231d448d/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/AwsSdkRequestType.java#L25), and `graphql.field.name` in [GraphqlDataFetcherAttributesExtractor](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b4975950e94f4916776fd366dfd518de231d448d/instrumentation/graphql-java/graphql-java-20.0/library/src/main/java/io/opentelemetry/instrumentation/graphql/v20_0/GraphqlDataFetcherAttributesExtractor.java#L20). The 'Stability and safety' section in the same file already allows such telemetry behind an experimental opt-in. Proposing upstream is a process step that a reviewer cannot check in the code. The repository's instruction-authoring guidance asks rules to state what must be true of the code. The semconv naming guide's warning against reusing an existing namespace is addressed to application developers. For OpenTelemetry authors, it suggests checking existing namespaces, which supports proposing upstream alongside the experimental attribute, not instead of it.\n\n```suggestion\n  For example, use `elasticjob.job.name`. If semantic conventions already use that system\n  namespace, also propose the attribute or metric upstream.\n```",
+      "created": "2026-12-14T00:08:01Z",
+      "hunk": "@@ -23,6 +23,13 @@ SDK support, agent support, and extension modules.\n   type, and meaning match; otherwise use the general attribute-naming guidance and the repository's\n   experimental telemetry conventions.\n \n+## Attribute and metric naming\n+\n+- If semantic conventions don't define an attribute or metric, start its name with the\n+  [system name](https://opentelemetry.io/docs/specs/semconv/general/naming/#system-specific-naming).\n+  For example, use `elasticjob.job.name`. If semantic conventions already use that system\n+  namespace, propose the attribute or metric upstream instead.",
+      "id": "PRRT_kwDODJKVX87Dkruq",
+      "opened": "2026-12-14T00:08:01Z",
+      "path": ".github/instructions/emitted-telemetry.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-15T01:47:21Z",
+          "body": "Clarified in `ae1e06c3` that the rule doesn't apply retroactively to existing experimental telemetry. I kept the upstream-first policy for new definitions in namespaces already used by semantic conventions.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21984#discussion_r4923047640"
+        }
+      ],
+      "reviewed": "b4975950e94f4916776fd366dfd518de231d448d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21984#discussion_r4907027900"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update PR #21984 directly on `open-telemetry/opentelemetry-java-instrumentation:trask-custom-attribute-naming` to clarify the proposed attribute and metric naming rule. Do not create a follow-up PR as a workaround. If GitHub assigns a follow-up branch, keep that branch; do not rename or replace it.\n\nEdit only the new \"Attribute and metric naming\" section in `.github/instructions/emitted-telemetry.instructions.md`. Scope the rule to new system-specific attributes and metrics defined by the instrumentation that semantic conventions do not already define. For a system namespace that semantic conventions do not already use, keep the system-prefix rule and the `elasticjob.job.name` example. Preserve the upstream-first rule when semantic conventions already use the system namespace: propose a new definition upstream instead of adding a new local definition in that namespace. Do not switch \"instead\" to \"also\".\n\nMake clear the rule does not require changes to existing experimental telemetry or application-supplied names such as `@SpanAttribute` names and MDC keys. This is a docs-only change. Check the edited Markdown with the repository's documented linting workflow where available. Leave the original dashboard threads and unrelated changes alone.\n\nContext: https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21984#discussion_r4907027881 and https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21984#discussion_r4907027900.",
+      "created": "2026-12-15T00:59:01Z",
+      "hunk": "@@ -23,6 +23,13 @@ SDK support, agent support, and extension modules.\n   type, and meaning match; otherwise use the general attribute-naming guidance and the repository's\n   experimental telemetry conventions.\n \n+## Attribute and metric naming\n+\n+- If semantic conventions don't define an attribute or metric, start its name with the\n+  [system name](https://opentelemetry.io/docs/specs/semconv/general/naming/#system-specific-naming).",
+      "id": "PRRT_kwDODJKVX87EJCeP",
+      "opened": "2026-12-15T00:59:01Z",
+      "path": ".github/instructions/emitted-telemetry.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-15T01:01:45Z",
+          "body": "Updated the requested section on `trask-custom-attribute-naming` in commit `ae1e06c3`. The rule now applies to new instrumentation-defined system-specific telemetry, preserves the upstream-first guidance, and clarifies that existing experimental and application-supplied names need not change. `mise` is unavailable here, so I couldn't run the documented Markdown lint workflow.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21984#discussion_r4922681598"
+        }
+      ],
+      "reviewed": "b4975950e94f4916776fd366dfd518de231d448d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21984#discussion_r4922660435"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "does this mean that we would have to hold merging PRs like https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19822 before the semconv PR is merged?",
+      "created": "2026-12-15T08:18:24Z",
+      "hunk": "@@ -23,6 +23,17 @@ SDK support, agent support, and extension modules.\n   type, and meaning match; otherwise use the general attribute-naming guidance and the repository's\n   experimental telemetry conventions.\n \n+## Attribute and metric naming\n+\n+- For new system-specific attributes and metrics defined by the instrumentation that semantic\n+  conventions do not already define, start the name with the\n+  [system name](https://opentelemetry.io/docs/specs/semconv/general/naming/#system-specific-naming).\n+  For example, use `elasticjob.job.name`. If semantic conventions already use that system\n+  namespace, propose the attribute or metric upstream instead of adding a new local definition in",
+      "id": "PRRT_kwDODJKVX87ERSS0",
+      "opened": "2026-12-15T08:18:24Z",
+      "path": ".github/instructions/emitted-telemetry.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-15T14:11:40Z",
+          "body": "yeah, at least this should flag it. I don't mind us deciding to merge our PR first, but it's also a good motivation for me to push on the semconv PR and get it merged.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21984#discussion_r4930749136"
+        }
+      ],
+      "reviewed": "ae1e06c3c4c914ddc0b2a9d08986b31c995d2d1f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21984#discussion_r4926206096"
+    }
+  ]
+}

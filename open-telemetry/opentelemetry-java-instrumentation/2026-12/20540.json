@@ -1,0 +1,67 @@
+{
+  "head": "25733b303358dcdfe67dbbface5985c80deab3a6",
+  "merge": "923568737a9db89d2f4ddd083088a7cbf9cb36c8",
+  "merged": "2026-12-17T17:59:36Z",
+  "missing_roots": 0,
+  "number": 20540,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "[General] The linked Low-level definition permits this declaration only after every prerequisite is met, but the current top-level README has no Security section/link, and the PR description says a maintainer's `slackMemberId` is still outstanding. As merged, this would therefore claim a commitment level the repository does not yet satisfy. Land those prerequisites with or before this declaration, or defer the declaration until they are complete.",
+      "created": "2026-10-12T16:20:09Z",
+      "hunk": "@@ -0,0 +1,34 @@\n+# Security policy\n+\n+The [OpenTelemetry security policy](https://github.com/open-telemetry/.github/blob/main/SECURITY.md)\n+applies to this repository, including its security model and supported-version policy.\n+\n+## Scope\n+\n+This policy covers the source code and published artifacts produced by this repository, including:\n+\n+- The OpenTelemetry Java agent JAR and its bundled instrumentation.\n+- Maven artifacts, including standalone instrumentation libraries, Spring Boot starters,\n+  instrumentation and Java agent extension APIs, annotations, and BOMs.\n+- The Gradle plugins published from this repository.\n+\n+This repository does not operate a production service or website.\n+Report vulnerabilities in the OpenTelemetry website to the\n+[website repository](https://github.com/open-telemetry/opentelemetry.io/security/advisories/new).\n+\n+## Reporting\n+\n+For suspected vulnerabilities, use\n+[Report a vulnerability](https://github.com/open-telemetry/opentelemetry-java-instrumentation/security/advisories/new)\n+to contact the maintainers privately. Do not disclose vulnerability details in public issues.\n+If you cannot use GitHub's private reporting workflow, contact\n+[security@opentelemetry.io](mailto:security@opentelemetry.io).\n+\n+For non-sensitive security questions or concerns, anyone with a GitHub account can\n+[open a public issue](https://github.com/open-telemetry/opentelemetry-java-instrumentation/issues/new/choose).\n+\n+## Security commitment level\n+\n+This repository provides the\n+[Low security commitment level](https://github.com/open-telemetry/sig-security/blob/7b709b89616af7ac17964d427570d069f2e54b1e/docs/security-commitments-level.md#low)\n+proposed in [open-telemetry/sig-security#324](https://github.com/open-telemetry/sig-security/pull/324).",
+      "id": "PRRT_kwDODJKVX86rikY3",
+      "opened": "2026-10-12T16:20:10Z",
+      "path": "SECURITY.md",
+      "replies": [
+        {
+          "at": "2026-10-12T17:26:11Z",
+          "body": "removed",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20540#discussion_r4250683783"
+        }
+      ],
+      "reviewed": "67f42be260144a86703856f22f87eb8b0d49bd77",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20540#discussion_r4250171777"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n- The OpenTelemetry Java agent and its bundled instrumentation.\n```",
+      "created": "2026-10-12T16:27:55Z",
+      "hunk": "@@ -0,0 +1,24 @@\n+# Security policy\n+\n+The [OpenTelemetry security policy](https://github.com/open-telemetry/.github/blob/main/SECURITY.md)\n+applies to this repository, including its security model and supported-version policy.\n+\n+## Scope\n+\n+This policy covers the source code and published artifacts produced by this repository, including:\n+\n+- The OpenTelemetry Java agent JAR and its bundled instrumentation.",
+      "id": "PRRT_kwDODJKVX86riuHU",
+      "opened": "2026-10-12T16:27:55Z",
+      "path": "SECURITY.md",
+      "replies": [],
+      "reviewed": "3a688977063690ecd9976f0be2ca192dc0ab93fc",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20540#discussion_r4250234727"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "Imo could be slightly misleading as the word commitment could leave an impression that this is similar to a legally binding commitment that a commercial vendor might offer to its customers while in our case it is really best effort. Just my thoughts, can ignore.",
+      "created": "2026-12-04T08:09:33Z",
+      "hunk": "@@ -0,0 +1,31 @@\n+# Security policy\n+\n+The [OpenTelemetry security policy](https://github.com/open-telemetry/.github/blob/main/SECURITY.md)\n+applies to this repository, including its security model and supported-version policy.\n+\n+This repository provides the\n+[Standard security commitments](https://github.com/open-telemetry/sig-security/blob/main/docs/security-commitments-level.md#standard)",
+      "id": "PRRT_kwDODJKVX86_mB9r",
+      "opened": "2026-12-04T08:09:33Z",
+      "path": "SECURITY.md",
+      "replies": [
+        {
+          "at": "2026-12-04T16:45:12Z",
+          "body": "reworded it slightly",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20540#discussion_r4802814170"
+        }
+      ],
+      "reviewed": "b20628944208e25adf926c35ea17416fa90b1401",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20540#discussion_r4797149298"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "head": "75159776b2f0f2fc7929b5d0eb73c7315d5cc19a",
+  "merge": "77aa703807b419d357a1fad371a3f1c80fe933e6",
+  "merged": "2026-12-01T06:40:00Z",
+  "missing_roots": 0,
+  "number": 21696,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing draft PR directly on open-telemetry/opentelemetry-java-instrumentation:copilot/simplify-trace-assertions. The user reviewed the new empty span-assertion callbacks and explicitly requested keeping the original simpler form for count-only tests: testing.waitForTraces(n); assertThat(testing.spans()).hasSize(n);. These tests intentionally assert span counts rather than span contents. Do not invent extra attribute/name assertions merely to justify the trace DSL.\n\nIn instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsTracingListTest.java, restore that original two-statement form for all seven count-only conversions introduced by this PR: otherTraversalApisRemainUntracedWithoutClaimingFirstIterator (2), firstRootIteratorTracesOnlyOnce (1), emptySubListForEachDoesNotPreventRootProcessing (1), rootAndSubListCrossApiTraversalsTraceOnlyFirstRootIterator (2), processingHandoffStopsLaterTraversals (1), subListsKeepArrayListEqualityAndMutationWithoutTracing (2), and abandonedIteratorDoesNotSuppressUnrelatedDelivery (2). Remove the corresponding hasSpansSatisfyingExactly(span -> {}) calls.\n\nKeep the meaningful DSL assertions in this file that check message IDs or error status, and keep all Jedis/JMS conversions, callback/context checks, synchronized absence checks, cross-trace filtering, parent relationships, metrics, and other existing PR changes unchanged. This corrects the earlier overbroad instruction to convert count-only cases. The expected incremental change is confined to these seven count-only blocks, with no empty span callbacks remaining in this file. Apply the narrowest applicable spotlessApply directly and run the focused SqsTracingListTest where feasible. Do not make production changes, add sleeps/polling, introduce helpers, or create another PR.\n\nKeep the branch assigned by GitHub Copilot cloud agent. Do not rename it or create a replacement branch or a follow-up PR as a workaround. Keep any platform-assigned follow-up branch if GitHub creates one.",
+      "created": "2026-12-01T00:12:43Z",
+      "hunk": "@@ -104,8 +105,9 @@ void otherTraversalApisRemainUntracedWithoutClaimingFirstIterator() {\n     assertThat(testing.spans()).isEmpty();\n \n     tracingList.forEach(unused -> assertThat(Span.current().getSpanContext().isValid()).isTrue());\n-    testing.waitForTraces(2);\n-    assertThat(testing.spans()).hasSize(2);\n+    testing.waitAndAssertTraces(\n+        trace -> trace.hasSpansSatisfyingExactly(span -> {}),",
+      "id": "PRRT_kwDODJKVX869zS4u",
+      "opened": "2026-12-01T00:12:43Z",
+      "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsTracingListTest.java",
+      "replies": [
+        {
+          "at": "2026-12-01T00:18:55Z",
+          "body": "Updated in 75159776. The focused Spotless task and SqsTracingListTest passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21696#discussion_r4747432889"
+        }
+      ],
+      "reviewed": "e6c99c015b89d2a55043a41a1d2a1f9f9f29f4e9",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21696#discussion_r4747382188"
+    }
+  ]
+}

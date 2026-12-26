@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d8ba47212d4721f6ec269c5a2bfa0a03362a3db52f8d59717e6a528245939da3",
+  "input_digest": "59e2b60abb018d131f722739cbc0ad8c088baf229e252bf9b4ff5e111685db40",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bc0c77c4cc69d08d72326d2982493bbb1487272b/.github/agents/knowledge/javaagent-module-patterns.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/30dff698e4b2ef38b339eaeabd2ec1e9b80bac2b/.github/agents/knowledge/javaagent-module-patterns.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7ad18bc8e9feddc10e68d9216e3fdd6ea1142cd9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "`optional = true` permits the indexed argument to be absent; it does not relax type compatibility\nwhen the argument is present. A concretely typed optional argument still needs a compatible matcher\nfor every signature that includes it. A binding typed as `Object` can intentionally cover broad\nreference types and does not require an exact type matcher. `typing = Assigner.Typing.DYNAMIC`\ninstead permits otherwise-incompatible assignment by inserting a runtime cast. Use it without an\nexplicit type constraint only when every matched signature has a separate runtime contract that\nguarantees the value is assignable to the advice parameter. Otherwise, constrain the matcher to\nprevent `ClassCastException`.",
+          "path": ".github/agents/knowledge/javaagent-module-patterns.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/30dff698e4b2ef38b339eaeabd2ec1e9b80bac2b/.github/agents/knowledge/javaagent-module-patterns.md"
+        },
+        "reviewed": {
+          "excerpt": "Broad bindings such as `optional = true`, `Object`, or `typing = Assigner.Typing.DYNAMIC` can be\nintentional. They do not require an exact type matcher, but the matcher as a whole must keep the\nadvice binding valid.",
+          "path": ".github/agents/knowledge/javaagent-module-patterns.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bc0c77c4cc69d08d72326d2982493bbb1487272b/.github/agents/knowledge/javaagent-module-patterns.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86hU1CE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ad18bc8e9feddc10e68d9216e3fdd6ea1142cd9/.github/agents/knowledge/javaagent-module-patterns.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/30dff698e4b2ef38b339eaeabd2ec1e9b80bac2b/.github/agents/knowledge/javaagent-module-patterns.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ceb5fc9364bb5f8503f7e353468160f3623ef2ed"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "`optional = true` permits the indexed argument to be absent; it does not relax type compatibility\nwhen the argument is present. A concretely typed optional argument still needs a compatible matcher\nfor every signature that includes it. A binding typed as `Object` can intentionally cover broad\nreference types and does not require an exact type matcher. `typing = Assigner.Typing.DYNAMIC`\ninstead permits otherwise-incompatible assignment by inserting a runtime cast. Use it without an\nexplicit type constraint only when every matched signature has a separate runtime contract that\nguarantees the value is assignable to the advice parameter. Otherwise, constrain the matcher to\nprevent `ClassCastException`.",
+          "path": ".github/agents/knowledge/javaagent-module-patterns.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/30dff698e4b2ef38b339eaeabd2ec1e9b80bac2b/.github/agents/knowledge/javaagent-module-patterns.md"
+        },
+        "reviewed": {
+          "excerpt": "`optional = true` permits the indexed argument to be absent; it does not relax type compatibility\nwhen the argument is present. A concretely typed optional argument still needs a compatible matcher\nfor every signature that includes it. Bindings typed as `Object` or using\n`typing = Assigner.Typing.DYNAMIC` can intentionally cover broader types and do not require an exact\ntype matcher, but the matcher as a whole must keep the advice binding valid.",
+          "path": ".github/agents/knowledge/javaagent-module-patterns.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ad18bc8e9feddc10e68d9216e3fdd6ea1142cd9/.github/agents/knowledge/javaagent-module-patterns.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86hgcQ6",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

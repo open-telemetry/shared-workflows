@@ -1,0 +1,57 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "657f3cf855468d4f42e5f929c0cd7781c154347925568cc24e4b9cd55878f182",
+  "input_digest": "cbda17757099ed452d5a5f0d96e6ec0f1d76c6d4e4cf2b9f5eb6c1350ac273b5",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b26bc87ff3a0c5e4f7d79e7b246b7038258d6026/reference/scenarios/langchain/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/bd856c81aec359aba71c0740f730663f6424f963/reference/scenarios/langchain/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM7FbgFI",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b26bc87ff3a0c5e4f7d79e7b246b7038258d6026/reference/scenarios/langchain/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/bd856c81aec359aba71c0740f730663f6424f963/reference/scenarios/langchain/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            if tool_message.status == \"error\":\n                if tool_message.artifact.get(\"timed_out\"):\n                    error_type = \"timeout\"\n                else:\n                    error_type = str(exit_code) if exit_code else \"_OTHER\"\n                metric_attributes[\"error.type\"] = error_type\n                tool_span.set_attribute(\"error.type\", error_type)\n                tool_span.set_status(StatusCode.ERROR)",
+          "path": "reference/scenarios/langchain/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/bd856c81aec359aba71c0740f730663f6424f963/reference/scenarios/langchain/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "            if tool_message.status == \"error\":\n                error_type = str(exit_code) if exit_code else \"_OTHER\"\n                metric_attributes[\"error.type\"] = error_type\n                tool_span.set_attribute(\"error.type\", error_type)\n                tool_span.set_status(StatusCode.ERROR)",
+          "path": "reference/scenarios/langchain/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/b26bc87ff3a0c5e4f7d79e7b246b7038258d6026/reference/scenarios/langchain/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7GZpkx",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/19417adc2053f353591bcf0645372842c3ef9923/reference/scenarios/langchain/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/19417adc2053f353591bcf0645372842c3ef9923/model/gen-ai/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/bd856c81aec359aba71c0740f730663f6424f963/reference/scenarios/langchain/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM7GiZZk",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

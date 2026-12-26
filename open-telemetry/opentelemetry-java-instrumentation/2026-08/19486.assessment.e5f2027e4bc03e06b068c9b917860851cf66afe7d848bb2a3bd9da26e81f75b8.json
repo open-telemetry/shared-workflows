@@ -1,0 +1,34 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "5b4ae4d790bd74bd5932df92d6b18f412250ba2227741f62470242649ecc6381",
+  "input_digest": "e5f2027e4bc03e06b068c9b917860851cf66afe7d848bb2a3bd9da26e81f75b8",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c059790c2893cf350bed3dc292bdbf18b9805bf/instrumentation/aws-lambda/aws-lambda-events-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awslambdaevents/v2_2/AwsLambdaSqsMetricsAssertions.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f3b4a2c339ce064beafbcff6dfefe14ea2f42a6e/instrumentation/aws-lambda/aws-lambda-events-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awslambdaevents/v2_2/AwsLambdaSqsMetricsAssertions.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "public class AwsLambdaSqsMetricsAssertions {\n\n  public static void assertMetrics(\n      InstrumentationExtension testing,\n      String instrumentationName,\n      String destination,\n      long processCount,\n      long consumedMessageCount,\n      String errorType) {",
+          "path": "instrumentation/aws-lambda/aws-lambda-events-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awslambdaevents/v2_2/AwsLambdaSqsMetricsAssertions.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f3b4a2c339ce064beafbcff6dfefe14ea2f42a6e/instrumentation/aws-lambda/aws-lambda-events-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awslambdaevents/v2_2/AwsLambdaSqsMetricsAssertions.java"
+        },
+        "reviewed": {
+          "excerpt": "@SuppressWarnings(\"deprecation\") // using deprecated semconv\npublic class AwsLambdaSqsMetricsAssertions {\n\n  public static void assertMetrics(\n      InstrumentationExtension testing,\n      String instrumentationName,\n      String destination,\n      long processCount,\n      long consumedMessageCount,\n      String errorType) {",
+          "path": "instrumentation/aws-lambda/aws-lambda-events-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awslambdaevents/v2_2/AwsLambdaSqsMetricsAssertions.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c059790c2893cf350bed3dc292bdbf18b9805bf/instrumentation/aws-lambda/aws-lambda-events-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awslambdaevents/v2_2/AwsLambdaSqsMetricsAssertions.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YEq_k",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

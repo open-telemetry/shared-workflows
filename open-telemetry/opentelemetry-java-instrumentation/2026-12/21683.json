@@ -1,0 +1,145 @@
+{
+  "head": "e6175f43864e4c702465a85ad13d9db053c4f091",
+  "merge": "ba21a5932d242d9435a97bb4217a375d81455cec",
+  "merged": "2026-12-02T07:19:46Z",
+  "missing_roots": 0,
+  "number": 21683,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this draft PR directly on its existing head, open-telemetry/opentelemetry-java-instrumentation:copilot/simplify-experimental-span-checks. Do not open a new PR as a workaround. Keep the branch GitHub assigns you, including any platform-assigned follow-up branch; do not rename it or create a replacement branch.\n\nMake fixture bindings compact. Add `public static ExperimentalAttributeAssertions fromSystemProperty(String propertyName)` to the shared helper in `testing/testing-common`. Read the full JVM system property with `Boolean.getBoolean(propertyName)` and delegate to the existing boolean constructor. Keep the boolean constructor for the focused unit tests. Do not infer the property name from a short module name.\n\nIn `instrumentation/grpc-1.6/testing`, have `AbstractGrpcTest` and `AbstractGrpcStreamingTest` each statically import `fromSystemProperty` and initialize the existing `experimental` field with `fromSystemProperty(\"otel.instrumentation.grpc.experimental-span-attributes\")`. Delete the now-unused gRPC `ExperimentalTestHelper`. In `instrumentation/rocketmq/rocketmq-client-4.8/testing`, use the same static import and initialize the existing `experimental` field with `fromSystemProperty(\"otel.instrumentation.rocketmq-client.experimental-span-attributes\")`.\n\nPreserve each fixture's flag, all assertion call sites and enabled/disabled behavior, and production telemetry. Keep this test-only, with no unrelated refactors. Run the narrowest applicable `spotlessApply` tasks directly before focused helper and fixture tests, including their existing default and experimental modes where feasible. Report any validation blockers.",
+      "created": "2026-11-30T23:25:27Z",
+      "hunk": "@@ -0,0 +1,71 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.instrumentation.testing.util;\n+\n+// SDK calls must stay qualified because this class declares methods with the same names.\n+// spotless:off\n+import io.opentelemetry.api.common.AttributeKey;\n+import io.opentelemetry.sdk.testing.assertj.AttributeAssertion;\n+import io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions;\n+import io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.LongAssertConsumer;\n+import org.assertj.core.api.AbstractAssert;\n+\n+/** Asserts experimental attribute values when enabled and their absence otherwise. */\n+public final class ExperimentalAttributeAssertions {\n+  private final boolean enabled;\n+\n+  public ExperimentalAttributeAssertions(boolean enabled) {",
+      "id": "PRRT_kwDODJKVX869ySCU",
+      "opened": "2026-11-30T23:25:27Z",
+      "path": "testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/util/ExperimentalAttributeAssertions.java",
+      "replies": [
+        {
+          "at": "2026-11-30T23:34:15Z",
+          "body": "Implemented in 766f4fc7. Targeted Spotless and focused helper, gRPC, and RocketMQ tests passed, including existing default and experimental agent modes. The optional remote Gradle cache was unavailable; local builds succeeded.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21683#discussion_r4747031637"
+        }
+      ],
+      "reviewed": "839fbc6e2188ef21e9dd07257b1a33759a9ed79b",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21683#discussion_r4746952433"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please retain the existing `experimental(value)` helper for exact-value expectations, such as `equalTo(stringKey(\"rocketmq.message.tag\"), experimental(\"TagA\"))`. `.github/instructions/testing-modes.instructions.md:129–135` explicitly requires keeping that convention under “Expected values.” The new shared helper can still handle presence and predicate assertions without replacing the established exact-value form.",
+      "created": "2026-11-30T23:40:51Z",
+      "hunk": "@@ -199,11 +183,9 @@ public void onException(Throwable throwable) {\n                             equalTo(MESSAGING_OPERATION_NAME, \"send\"),\n                             equalTo(MESSAGING_OPERATION_TYPE, \"send\"),\n                             satisfies(MESSAGING_MESSAGE_ID, val -> val.isInstanceOf(String.class)),\n-                            equalTo(stringKey(\"rocketmq.message.tag\"), experimental(\"TagA\")),\n-                            satisfies(\n-                                stringKey(\"rocketmq.broker_address\"),\n-                                val -> experimentalString(val)),\n-                            equalTo(stringKey(\"rocketmq.send_result\"), experimental(\"SEND_OK\"))),\n+                            experimental.equalTo(stringKey(\"rocketmq.message.tag\"), \"TagA\"),",
+      "id": "PRRT_kwDODJKVX869ylzA",
+      "opened": "2026-11-30T23:40:52Z",
+      "path": "instrumentation/rocketmq/rocketmq-client-4.8/testing/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/AbstractRocketMqClientTest.java",
+      "replies": [
+        {
+          "at": "2026-11-30T23:54:05Z",
+          "body": "Updated the testing-mode instructions in `8c3a86f4cea2` to allow both forms. The shared `experimental.equalTo(key, value)` still checks the exact value when enabled and requires absence when disabled, so RocketMQ doesn't need a local wrapper.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21683#discussion_r4747195191"
+        }
+      ],
+      "reviewed": "766f4fc7d6ba187e444ff9cb943e829b5ea90255",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21683#discussion_r4747084242"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this draft PR directly on its existing head, open-telemetry/opentelemetry-java-instrumentation:copilot/simplify-experimental-span-checks. Do not open a new PR as a workaround. Keep the branch GitHub assigns you, including any platform-assigned follow-up branch; do not rename it or create a replacement branch.\n\nAddress the verified Copilot review finding at discussion_r4747084242. The full PR removes RocketMQ 4.8's existing `experimental(value)` helper, which `.github/instructions/testing-modes.instructions.md` explicitly says to keep. In `AbstractRocketMqClientTest`, restore the existing `equalTo(key, experimental(value))` form for all 12 exact tag/send-result expectations. Keep the shared `experimental.present(...)` checks and the compact `fromSystemProperty(...)` initialization with the existing full RocketMQ system property. Have the restored private `experimental(T value)` method reuse the capture decision already bound in the shared instance, rather than reading or storing the property a second time; a small value accessor on `ExperimentalAttributeAssertions`, also used by its existing `equalTo` method, is one way to do that.\n\nDo not change the gRPC fixtures, remove the shared factory or boolean constructor, reintroduce the gRPC-only helper, change the conventions, or change expected values, flags, predicates, or production telemetry. Keep this to the two helper-related files and directly relevant tests if needed. Run the narrowest applicable `spotlessApply`, then the focused helper and RocketMQ tests in their existing modes where feasible. Report any validation blockers.",
+      "created": "2026-11-30T23:42:47Z",
+      "hunk": "@@ -199,11 +183,9 @@ public void onException(Throwable throwable) {\n                             equalTo(MESSAGING_OPERATION_NAME, \"send\"),\n                             equalTo(MESSAGING_OPERATION_TYPE, \"send\"),\n                             satisfies(MESSAGING_MESSAGE_ID, val -> val.isInstanceOf(String.class)),\n-                            equalTo(stringKey(\"rocketmq.message.tag\"), experimental(\"TagA\")),\n-                            satisfies(\n-                                stringKey(\"rocketmq.broker_address\"),\n-                                val -> experimentalString(val)),\n-                            equalTo(stringKey(\"rocketmq.send_result\"), experimental(\"SEND_OK\"))),\n+                            experimental.equalTo(stringKey(\"rocketmq.message.tag\"), \"TagA\"),",
+      "id": "PRRT_kwDODJKVX869yoCs",
+      "opened": "2026-11-30T23:42:47Z",
+      "path": "instrumentation/rocketmq/rocketmq-client-4.8/testing/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/AbstractRocketMqClientTest.java",
+      "replies": [],
+      "reviewed": "766f4fc7d6ba187e444ff9cb943e829b5ea90255",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21683#discussion_r4747099702"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this draft PR directly on its existing head, open-telemetry/opentelemetry-java-instrumentation:copilot/simplify-experimental-span-checks. Do not open a new PR as a workaround. Keep the branch GitHub assigns you, including any platform-assigned follow-up branch; do not rename it or create a replacement branch.\n\nUpdate the repository convention in `.github/instructions/testing-modes.instructions.md`, under “Expected values,” instead of restoring the RocketMQ-local helper requested in the now-canceled attempt. For exact values of experimental attributes, explicitly allow both `experimental.equalTo(key, value)` on a fixture-bound `ExperimentalAttributeAssertions` and the existing `equalTo(key, experimental(value))` form. Both forms must assert the expected value when capture is enabled and require the attribute to be absent when it is disabled. Neither form should be mandatory or require rewriting existing tests. Keep this guidance in the existing bullet with its example, and follow `.github/instructions/instruction-authoring.instructions.md`.\n\nThis should be an instruction-only commit. Leave the existing gRPC and RocketMQ assertions, the shared helper and its full-property `fromSystemProperty(...)` factory, and production code unchanged. Run the repository's targeted Markdown validation if applicable and report any blocker. Do not address unrelated review findings or post review-thread replies.",
+      "created": "2026-11-30T23:47:52Z",
+      "hunk": "@@ -199,11 +183,9 @@ public void onException(Throwable throwable) {\n                             equalTo(MESSAGING_OPERATION_NAME, \"send\"),\n                             equalTo(MESSAGING_OPERATION_TYPE, \"send\"),\n                             satisfies(MESSAGING_MESSAGE_ID, val -> val.isInstanceOf(String.class)),\n-                            equalTo(stringKey(\"rocketmq.message.tag\"), experimental(\"TagA\")),\n-                            satisfies(\n-                                stringKey(\"rocketmq.broker_address\"),\n-                                val -> experimentalString(val)),\n-                            equalTo(stringKey(\"rocketmq.send_result\"), experimental(\"SEND_OK\"))),\n+                            experimental.equalTo(stringKey(\"rocketmq.message.tag\"), \"TagA\"),",
+      "id": "PRRT_kwDODJKVX869yuII",
+      "opened": "2026-11-30T23:47:52Z",
+      "path": "instrumentation/rocketmq/rocketmq-client-4.8/testing/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/AbstractRocketMqClientTest.java",
+      "replies": [],
+      "reviewed": "766f4fc7d6ba187e444ff9cb943e829b5ea90255",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21683#discussion_r4747141064"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this PR directly on its verified existing head, open-telemetry/opentelemetry-java-instrumentation:copilot/simplify-experimental-span-checks. Do not create another PR as a workaround. Keep the branch GitHub assigns you, including any platform-assigned follow-up branch; do not rename it or create a replacement branch.\n\nSupport `experimental().equalTo(longKey(\"grpc.received.message_count\"), 0)` without requiring `0L`. In `testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/util/ExperimentalAttributeAssertions.java`, add the same convenience overload the SDK provides: `public AttributeAssertion equalTo(AttributeKey<Long> key, int value)`, delegating to the existing generic overload with `(long) value`. Preserve the existing generic overload and enabled-value/disabled-absence behavior.\n\nAdd focused cases to the existing `ExperimentalAttributeAssertionsTest` for integer literals with long keys: enabled matching and mismatching long values, and disabled absence versus unexpected presence. Use an int literal such as 0 in the helper call so compilation exercises the new overload. Keep this scoped to the helper and directly related tests; do not refactor fixtures, change flags, instructions, production telemetry, or PR metadata. Run the narrowest applicable spotlessApply directly before focused helper tests and report any validation blocker.",
+      "created": "2026-12-02T03:56:58Z",
+      "hunk": "@@ -0,0 +1,75 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.instrumentation.testing.util;\n+\n+// SDK calls must stay qualified because this class declares methods with the same names.\n+// spotless:off\n+import io.opentelemetry.api.common.AttributeKey;\n+import io.opentelemetry.sdk.testing.assertj.AttributeAssertion;\n+import io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions;\n+import io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.LongAssertConsumer;\n+import org.assertj.core.api.AbstractAssert;\n+\n+/** Asserts experimental attribute values when enabled and their absence otherwise. */\n+public final class ExperimentalAttributeAssertions {\n+  private final boolean enabled;\n+\n+  public static ExperimentalAttributeAssertions fromSystemProperty(String propertyName) {\n+    return new ExperimentalAttributeAssertions(Boolean.getBoolean(propertyName));\n+  }\n+\n+  public ExperimentalAttributeAssertions(boolean enabled) {\n+    this.enabled = enabled;\n+  }\n+\n+  public <T> AttributeAssertion equalTo(AttributeKey<T> key, T value) {",
+      "id": "PRRT_kwDODJKVX86-a4iP",
+      "opened": "2026-12-02T03:56:57Z",
+      "path": "testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/util/ExperimentalAttributeAssertions.java",
+      "replies": [
+        {
+          "at": "2026-12-02T04:03:05Z",
+          "body": "Implemented in 45a88e83. Targeted Spotless and all 12 focused helper tests passed; the optional remote Gradle cache was unavailable.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21683#discussion_r4764560408"
+        }
+      ],
+      "reviewed": "1fa8bbfcd22f6bcc9facd2f10f983ca9eca5c07a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21683#discussion_r4764519135"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this PR directly on its verified existing head, open-telemetry/opentelemetry-java-instrumentation:copilot/simplify-experimental-span-checks. Do not create another PR as a workaround. Keep the branch GitHub assigns you, including any platform-assigned follow-up branch; do not rename it or create a replacement branch.\n\nExpose the existing experimental capture decision through `experimental().isEnabled()` so library-test subclasses no longer need protected access to `captureExperimentalSpanAttributes()`. Add a public `boolean isEnabled()` accessor returning the existing enabled field on `ExperimentalAttributeAssertions`. In `AbstractGrpcTest`, `AbstractGrpcStreamingTest`, and `AbstractRocketMqClientTest`, make the existing `experimental()` method protected and `captureExperimentalSpanAttributes()` private. Update the dependent library-test callers in `GrpcTest`, `GrpcStreamingTest`, and `RocketMqClientTest` to call `.setCaptureExperimentalSpanAttributes(experimental().isEnabled())` instead of calling the private capture method.\n\nPreserve exactly the existing capture decision: agent mode uses the existing instrumentation-specific flag, while library mode uses `test.captureExperimentalSpanAttributes`. Keep the helper construction and assertions consistent with that decision. Retain the int overload and all assertion semantics. Do not change system properties, mode bindings, production telemetry, instructions, or unrelated modules; do not update PR metadata. Use existing tests to verify both default and experimental modes and affected library fixture setup. Run the narrowest applicable spotlessApply immediately before focused validation; report blockers. Do not add tests that merely assert the trivial accessor.",
+      "created": "2026-12-02T04:17:55Z",
+      "hunk": "@@ -0,0 +1,79 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.instrumentation.testing.util;\n+\n+// SDK calls must stay qualified because this class declares methods with the same names.\n+// spotless:off\n+import io.opentelemetry.api.common.AttributeKey;\n+import io.opentelemetry.sdk.testing.assertj.AttributeAssertion;\n+import io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions;\n+import io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.LongAssertConsumer;\n+import org.assertj.core.api.AbstractAssert;\n+\n+/** Asserts experimental attribute values when enabled and their absence otherwise. */\n+public final class ExperimentalAttributeAssertions {\n+  private final boolean enabled;\n+\n+  public static ExperimentalAttributeAssertions fromSystemProperty(String propertyName) {\n+    return new ExperimentalAttributeAssertions(Boolean.getBoolean(propertyName));\n+  }\n+\n+  public ExperimentalAttributeAssertions(boolean enabled) {",
+      "id": "PRRT_kwDODJKVX86-bP-L",
+      "opened": "2026-12-02T04:17:54Z",
+      "path": "testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/util/ExperimentalAttributeAssertions.java",
+      "replies": [
+        {
+          "at": "2026-12-02T04:27:23Z",
+          "body": "Implemented in afee722f. Focused helper, gRPC, and RocketMQ library/agent tests passed in default and experimental modes. The optional remote Gradle cache was unavailable.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21683#discussion_r4764736563"
+        }
+      ],
+      "reviewed": "45a88e832d9ac430c2332b02e4a222066f7a6b2e",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21683#discussion_r4764676558"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this PR directly on its verified existing head, open-telemetry/opentelemetry-java-instrumentation:copilot/simplify-experimental-span-checks. Do not create another PR as a workaround. Keep the branch GitHub assigns you, including any platform-assigned follow-up branch; do not rename it or create a replacement branch.\n\nInline each private `captureExperimentalSpanAttributes()` method into its sole caller, the protected `experimental()` method, in `AbstractGrpcTest`, `AbstractGrpcStreamingTest`, and `AbstractRocketMqClientTest`. Remove those private methods. Construct `ExperimentalAttributeAssertions` directly from `testing() instanceof AgentInstrumentationExtension ? EXPERIMENTAL_ATTRIBUTES : Boolean.getBoolean(\"test.captureExperimentalSpanAttributes\")` in all three fixtures, retaining each fixture-specific EXPERIMENTAL_ATTRIBUTES value and the existing evaluation timing.\n\nIn RocketMQ 4.8, delete the redundant abstract `isJavaagent()` declaration and the true/false overrides in the javaagent and library `RocketMqClientTest` classes. Replace the remaining agent-only batch-consume test assumption with `testing() instanceof AgentInstrumentationExtension`; preserve exactly which modes skip that test. Add the needed import to the shared fixture. The javaagent test file is intentionally included in this cleanup. Do not replace agent detection with `experimental().isEnabled()`, since instrumentation mode and experimental capture are different decisions.\n\nKeep this scoped to those fixture methods, mode detection, and directly dependent declarations/imports. Preserve the public isEnabled accessor, int overload, library builder calls to experimental().isEnabled(), all flags, assertions, mode behavior, and production telemetry. Do not change unrelated modules, instructions, or PR metadata. Run the narrowest applicable spotlessApply immediately before focused gRPC and RocketMQ fixture tests in their existing library/agent and default/experimental modes where feasible; report validation blockers. Verify no isJavaagent() declarations or calls remain in RocketMQ 4.8 and none of these three fixtures retain captureExperimentalSpanAttributes().",
+      "created": "2026-12-02T04:42:54Z",
+      "hunk": "@@ -102,22 +102,14 @@ abstract class AbstractRocketMqClientTest {\n \n   abstract boolean isJavaagent();\n \n-  protected boolean captureExperimentalSpanAttributes() {\n+  private boolean captureExperimentalSpanAttributes() {",
+      "id": "PRRT_kwDODJKVX86-bnxE",
+      "opened": "2026-12-02T04:42:53Z",
+      "path": "instrumentation/rocketmq/rocketmq-client-4.8/testing/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/AbstractRocketMqClientTest.java",
+      "replies": [
+        {
+          "at": "2026-12-02T04:50:47Z",
+          "body": "Implemented in e6175f43. Targeted Spotless and focused gRPC and RocketMQ library/agent tests passed in default and experimental modes. The optional remote Gradle cache was unavailable.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21683#discussion_r4764892915"
+        }
+      ],
+      "reviewed": "afee722f4a3c1d107aac5f703ff5dd4abf660664",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21683#discussion_r4764838274"
+    }
+  ]
+}

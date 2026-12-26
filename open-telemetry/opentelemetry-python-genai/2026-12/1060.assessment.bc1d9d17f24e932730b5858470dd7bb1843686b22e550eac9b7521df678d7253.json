@@ -1,0 +1,1349 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "8ac8d4347ec509fe9a1abfaae779d0586fa6d1fe11f474626ab35db6341a033a",
+  "input_digest": "bc1d9d17f24e932730b5858470dd7bb1843686b22e550eac9b7521df678d7253",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5795ad899a6f0da1186a20d969605a98df7624f/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5795ad899a6f0da1186a20d969605a98df7624f/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/pyproject.toml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"opentelemetry-semantic-conventions >= 0.64b0, <1\",\n  \"opentelemetry-util-genai[wrapt] >= 1.4b0.dev, <2\",\n]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/pyproject.toml",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/pyproject.toml"
+        },
+        "reviewed": {
+          "excerpt": "  \"opentelemetry-semantic-conventions >= 0.64b0, <1\",\n  \"opentelemetry-util-genai >= 1.2b0, <2\",\n]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/pyproject.toml",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5795ad899a6f0da1186a20d969605a98df7624f/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/pyproject.toml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP861ELnI",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5795ad899a6f0da1186a20d969605a98df7624f/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _on_stream_end(self) -> None:\n        self._apply_usage()\n        self._apply_output()\n        if self._self_result_error is not None:\n            self._self_invocation.fail(self._self_result_error)\n        else:\n            self._self_invocation.stop()",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _on_stream_end(self) -> None:\n        self._apply_usage()\n        self._finalize_pending_tools()\n        self._apply_output()\n        self._self_agent.stop()",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5795ad899a6f0da1186a20d969605a98df7624f/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP861ELni",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5795ad899a6f0da1186a20d969605a98df7624f/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            elif isinstance(block, ToolUseBlock):\n                if self._self_invocation.should_capture_content:\n                    parts.append(\n                        ToolCallRequestPart(\n                            arguments=block.input,\n                            name=block.name,\n                            id=block.id,\n                        )\n                    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _start_tool(self, block: Any) -> None:\n        tool_id = getattr(block, \"id\", None)\n        name = getattr(block, \"name\", None) or \"unknown\"\n        if not tool_id:\n            return\n        # Observed interval only: the tool runs inside the CLI, so the span\n        # covers tool_use -> tool_result, not the tool's own execution time.\n        invocation = self._self_handler.tool(\n            name=name, tool_call_id=tool_id, tool_type=\"function\"\n        )\n        self._self_pending_tools[tool_id] = invocation",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5795ad899a6f0da1186a20d969605a98df7624f/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP861ELns",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5795ad899a6f0da1186a20d969605a98df7624f/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            elif isinstance(block, ToolUseBlock):\n                if self._self_invocation.should_capture_content:\n                    parts.append(\n                        ToolCallRequestPart(\n                            arguments=block.input,\n                            name=block.name,\n                            id=block.id,\n                        )\n                    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "        if kind == \"AssistantMessage\":\n            usage = _usage_of(chunk)\n            self._self_assistant_input += usage.get(\"input_tokens\") or 0\n            self._self_assistant_output += usage.get(\"output_tokens\") or 0\n            for block in _blocks(chunk):\n                text = getattr(block, \"text\", None)\n                if text:\n                    self._add_text(text)\n                if type(block).__name__ == \"ToolUseBlock\":\n                    self._start_tool(block)\n            return",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5795ad899a6f0da1186a20d969605a98df7624f/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP861ELny",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5795ad899a6f0da1186a20d969605a98df7624f/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _apply_usage(self) -> None:\n        usage = self._self_result_usage\n        if usage is not None:\n            self._self_invocation.input_tokens = _input_tokens(usage)\n            self._self_invocation.output_tokens = usage.get(\"output_tokens\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _apply_usage(self) -> None:\n        invocation = self._self_agent\n        if self._self_result_usage is not None:\n            usage = self._self_result_usage\n            invocation.input_tokens = usage.get(\"input_tokens\")\n            invocation.output_tokens = usage.get(\"output_tokens\")\n            cache_read = usage.get(\"cache_read_input_tokens\")\n            if cache_read is not None:\n                invocation.cache_read_input_tokens = cache_read\n            cache_write = usage.get(\"cache_creation_input_tokens\")\n            if cache_write is not None:\n                invocation.cache_write_input_tokens = cache_write",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5795ad899a6f0da1186a20d969605a98df7624f/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP861ELn-",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5795ad899a6f0da1186a20d969605a98df7624f/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _handle_user(self, chunk: UserMessage) -> None:\n        parts: list[MessagePart] = []\n        if isinstance(chunk.content, list):\n            for block in chunk.content:\n                if isinstance(block, ToolResultBlock):\n                    if self._self_invocation.should_capture_content:\n                        parts.append(\n                            ToolCallResponsePart(\n                                response=block.content,\n                                id=block.tool_use_id,\n                            )\n                        )\n        if parts:\n            self._self_outputs.append(OutputMessage(role=\"tool\", parts=parts))",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _end_tool(self, block: Any) -> None:\n        tool_id = getattr(block, \"tool_use_id\", None)\n        if not isinstance(tool_id, str):\n            return\n        invocation = self._self_pending_tools.pop(tool_id, None)\n        if invocation is None:\n            return\n        if getattr(block, \"is_error\", False):\n            invocation.fail(RuntimeError(\"tool reported an error\"))\n        else:\n            invocation.stop()",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5795ad899a6f0da1186a20d969605a98df7624f/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP861ELn5",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5795ad899a6f0da1186a20d969605a98df7624f/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _on_stream_end(self) -> None:\n        self._apply_usage()\n        self._apply_output()\n        if self._self_result_error is not None:\n            self._self_invocation.fail(self._self_result_error)\n        else:\n            self._self_invocation.stop()\n\n    def _on_stream_error(self, error: BaseException) -> None:\n        self._apply_usage()\n        self._apply_output()\n        self._self_invocation.fail(error)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _finalize_pending_tools(\n        self, error: BaseException | None = None\n    ) -> None:\n        while self._self_pending_tools:\n            _, invocation = self._self_pending_tools.popitem()\n            try:\n                if error is None:\n                    invocation.stop()\n                else:\n                    invocation.fail(error)\n            except Exception:\n                pass",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5795ad899a6f0da1186a20d969605a98df7624f/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP861ELn8",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5795ad899a6f0da1186a20d969605a98df7624f/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if parts:\n            self._self_outputs.append(\n                OutputMessage(role=\"assistant\", parts=parts)\n            )\n\n    def _handle_user(self, chunk: UserMessage) -> None:\n        parts: list[MessagePart] = []\n        if isinstance(chunk.content, list):\n            for block in chunk.content:\n                if isinstance(block, ToolResultBlock):\n                    if self._self_invocation.should_capture_content:\n                        parts.append(\n                            ToolCallResponsePart(\n                                response=block.content,\n                                id=block.tool_use_id,\n                            )\n                        )\n        if parts:\n            self._self_outputs.append(OutputMessage(role=\"tool\", parts=parts))",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "            for block in _blocks(chunk):\n                text = getattr(block, \"text\", None)\n                if text:\n                    self._add_text(text)\n                if type(block).__name__ == \"ToolUseBlock\":\n                    self._start_tool(block)\n            return\n\n        if kind == \"UserMessage\":\n            for block in _blocks(chunk):\n                if type(block).__name__ == \"ToolResultBlock\":\n                    self._end_tool(block)\n            return",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5795ad899a6f0da1186a20d969605a98df7624f/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP861ELoI",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5795ad899a6f0da1186a20d969605a98df7624f/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        invocation = handler.invoke_local_agent(\n            request_model=options.model if options else None,\n            agent_name=DEFAULT_AGENT_NAME,\n            _attach_to_context=False,\n            conversation_id=_resumed_session_id(options),\n        )\n        prompt = kwargs.get(\"prompt\")\n        if isinstance(prompt, str) and invocation.should_capture_content:\n            invocation.input_messages = [\n                InputMessage(role=\"user\", parts=[TextPart(content=prompt)])\n            ]\n        try:\n            stream = wrapped(*args, **kwargs)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "        invocation = handler.invoke_local_agent(\n            request_model=getattr(options, \"model\", None),\n            agent_name=getattr(options, \"agent_name\", None)\n            or \"claude-agent-sdk\",\n        )\n        return ClaudeAgentStreamWrapper(stream, invocation, handler)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5795ad899a6f0da1186a20d969605a98df7624f/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP861ELoP",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5795ad899a6f0da1186a20d969605a98df7624f/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP861ELoW",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5795ad899a6f0da1186a20d969605a98df7624f/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5795ad899a6f0da1186a20d969605a98df7624f/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    import claude_agent_sdk\n    from claude_agent_sdk import ClaudeAgentOptions, AgentDefinition, AssistantMessage, TextBlock\n    from opentelemetry.instrumentation.genai.claude_agent_sdk import ClaudeAgentSDKInstrumentor\n\n    ClaudeAgentSDKInstrumentor().instrument()\n\n    # Use Claude Agent SDK as normal\n    import anyio\n\n    async def main():\n        options = ClaudeAgentOptions(\n            agents={\n                \"assistant\": AgentDefinition(\n                    description=\"A helpful assistant\",\n                    prompt=\"You are a helpful assistant.\",\n                    tools=[\"Read\"],\n                    model=\"sonnet\",\n                ),\n            },\n        )\n\n        async for message in claude_agent_sdk.query(\n            prompt=\"Hello, Claude!\",\n            options=options,\n        ):",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst"
+        },
+        "reviewed": {
+          "excerpt": "    from opentelemetry.instrumentation.genai.claude_agent_sdk import ClaudeAgentSDKInstrumentor\n    from claude_agent_sdk import ClaudeAgentOptions, AgentDefinition, AssistantMessage, TextBlock, query\n\n    # Instrument Claude Agent SDK\n    ClaudeAgentSDKInstrumentor().instrument()\n\n    # Use Claude Agent SDK as normal\n    import anyio\n\n    async def main():\n        options = ClaudeAgentOptions(\n            agents={\n                \"assistant\": AgentDefinition(\n                    description=\"A helpful assistant\",\n                    prompt=\"You are a helpful assistant.\",\n                    tools=[\"Read\"],\n                    model=\"sonnet\",\n                ),\n            },\n        )\n\n        async for message in query(\n            prompt=\"Hello, Claude!\",\n            options=options,\n        ):",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5795ad899a6f0da1186a20d969605a98df7624f/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst"
+        }
+      },
+      "id": "PRRT_kwDOSbspP861ELob",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5795ad899a6f0da1186a20d969605a98df7624f/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_conformance.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5795ad899a6f0da1186a20d969605a98df7624f/tox.ini",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/tox.ini",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    ; instrumentation-genai-claude-agent-sdk\n    py3{11,15}-test-instrumentation-genai-claude-agent-sdk-latest\n    py311-test-instrumentation-genai-claude-agent-sdk-oldest\n    py314-test-instrumentation-genai-claude-agent-sdk-conformance",
+          "path": "tox.ini",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/tox.ini"
+        },
+        "reviewed": {
+          "excerpt": "    ; instrumentation-genai-claude-agent-sdk\n    py3{11,15}-test-instrumentation-genai-claude-agent-sdk-latest\n    py311-test-instrumentation-genai-claude-agent-sdk-oldest",
+          "path": "tox.ini",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5795ad899a6f0da1186a20d969605a98df7624f/tox.ini"
+        }
+      },
+      "id": "PRRT_kwDOSbspP861ELoh",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5795ad899a6f0da1186a20d969605a98df7624f/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py"
+      ],
+      "id": "PRRT_kwDOSbspP861ELop",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/21cf7f31e2a17afa4e491b660dbb58cba518b145/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/21cf7f31e2a17afa4e491b660dbb58cba518b145/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/conformance/invoke_agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/conformance/invoke_agent.py"
+      ],
+      "id": "PRRT_kwDOSbspP862VEkc",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/21cf7f31e2a17afa4e491b660dbb58cba518b145/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/53ccd4cf0b9d1a3cd44ab303527a6ce7730431da"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        stop_reason = getattr(chunk, \"stop_reason\", None)\n        if stop_reason:\n            self._self_invocation.finish_reasons = [\n                _finish_reason(stop_reason)\n            ]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "        stop_reason = getattr(chunk, \"stop_reason\", None)\n        if stop_reason:\n            self._self_agent.response_finish_reasons = [stop_reason]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/21cf7f31e2a17afa4e491b660dbb58cba518b145/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP862VElG",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/21cf7f31e2a17afa4e491b660dbb58cba518b145/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/53ccd4cf0b9d1a3cd44ab303527a6ce7730431da"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _on_stream_end(self) -> None:\n        self._apply_usage()\n        self._apply_output()\n        if self._self_result_error is not None:\n            self._self_invocation.fail(self._self_result_error)\n        else:\n            self._self_invocation.stop()\n\n    def _on_stream_error(self, error: BaseException) -> None:\n        self._apply_usage()\n        self._apply_output()\n        self._self_invocation.fail(error)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _on_stream_end(self) -> None:\n        if self._self_agent is None:\n            return\n        self._apply_usage()\n        self._apply_output()\n        self._finalize_pending_tools()\n        if self._self_result_error is not None:\n            self._self_agent.fail(self._self_result_error)\n        else:\n            self._self_agent.stop()\n\n    def _on_stream_error(self, error: BaseException) -> None:\n        if self._self_agent is None:\n            return\n        self._apply_usage()\n        self._apply_output()\n        self._finalize_pending_tools()\n        self._self_agent.fail(error)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/21cf7f31e2a17afa4e491b660dbb58cba518b145/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP862VElh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/21cf7f31e2a17afa4e491b660dbb58cba518b145/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/53ccd4cf0b9d1a3cd44ab303527a6ce7730431da"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _handle_assistant(self, chunk: AssistantMessage) -> None:\n        parts: list[MessagePart] = []\n        for block in chunk.content:\n            if isinstance(block, TextBlock) and block.text:\n                if self._self_invocation.should_capture_content:\n                    parts.append(TextPart(content=block.text))",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _handle_assistant(self, chunk: Any) -> None:\n        usage = _usage_of(chunk)\n        self._self_assistant_input += _input_tokens(usage) or 0\n        self._self_assistant_output += usage.get(\"output_tokens\") or 0\n\n        capture = bool(self._self_agent.should_capture_content)\n        parts: list[Any] = []\n        for block in _blocks(chunk):",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/21cf7f31e2a17afa4e491b660dbb58cba518b145/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP862VEl5",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/53ccd4cf0b9d1a3cd44ab303527a6ce7730431da/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/conformance/invoke_agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/53ccd4cf0b9d1a3cd44ab303527a6ce7730431da/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/fdffe56785fcb88f436db5474e04fafec4666faa"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        stop_reason = getattr(chunk, \"stop_reason\", None)\n        if stop_reason:\n            self._self_invocation.finish_reasons = [\n                _finish_reason(stop_reason)\n            ]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "        stop_reason = getattr(chunk, \"stop_reason\", None)\n        if stop_reason:\n            self._self_agent.finish_reasons = [stop_reason]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/53ccd4cf0b9d1a3cd44ab303527a6ce7730431da/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP862cLei",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/53ccd4cf0b9d1a3cd44ab303527a6ce7730431da/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP862cLfP",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/33ff8b1d8448365b2c3a464cd8e4aa86deb3149a/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/33ff8b1d8448365b2c3a464cd8e4aa86deb3149a/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/4d9843a9b85484ff3aa0e99ffd2e883789fae48d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _set_conversation_id(self, session_id: str) -> None:\n        # The first SDK session id wins; the init message and the result agree.\n        if self._self_sdk_session_seen:\n            return\n        self._self_invocation.conversation_id = session_id\n        self._self_sdk_session_seen = True",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _set_conversation_id(self, session_id: Any) -> None:\n        # The SDK session id identifies the conversation the run belongs to.\n        # The first one seen wins; the init message and the result carry the same id.\n        if isinstance(session_id, str) and session_id:\n            if self._self_agent.conversation_id is None:\n                self._self_agent.conversation_id = session_id",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/33ff8b1d8448365b2c3a464cd8e4aa86deb3149a/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP863eCRJ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e2bee2bcf6c979ccd966fb004ad02abf31f16dd5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e2bee2bcf6c979ccd966fb004ad02abf31f16dd5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/762656a4f692eec29dc7500c18f785473c5ba0cc"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _wrap_query(handler: TelemetryHandler) -> Any:\n    def wrapper(\n        wrapped: Any,\n        instance: Any,\n        args: tuple[Any, ...],\n        kwargs: dict[str, Any],\n    ) -> Any:\n        options = kwargs.get(\"options\")\n        if not is_instrumentation_enabled() or _native_tracing_enabled(\n            options\n        ):\n            return wrapped(*args, **kwargs)\n        invocation = handler.invoke_local_agent(\n            request_model=options.model if options else None,\n            agent_name=DEFAULT_AGENT_NAME,\n            _attach_to_context=False,\n            conversation_id=_resumed_session_id(options),\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    async def _advance(self, read: Any) -> Any:\n        # Start here rather than at construction so the span is parented by the\n        # context that consumes the stream and its duration starts at the read.\n        # Once the wrapper has finalized (for example, closed before the first\n        # read), no later invocation would be ended, so none is started.\n        if not self._self_finalized:\n            self._start_agent()\n        return await super()._advance(read)\n\n    def _start_agent(self) -> None:\n        if self._self_agent is not None:\n            return\n        invocation = self._self_handler.invoke_local_agent(\n            request_model=self._self_request_model,\n            agent_name=self._self_agent_name,\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e2bee2bcf6c979ccd966fb004ad02abf31f16dd5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP863tT3J",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e2bee2bcf6c979ccd966fb004ad02abf31f16dd5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/15b937b2f60f42b8bc59bc08d015d0cf1eb6cacd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Claude Code built-in tracing\n****************************\n\nThe Claude Code CLI used by ``claude-agent-sdk`` ships its own\n`OpenTelemetry tracing <https://code.claude.com/docs/en/agent-sdk/observability>`_,\ndisabled by default. When it's enabled, this instrumentation doesn't report\n``query()`` calls to avoid duplicate spans.\n\nTo use the built-in tracing instead, uninstall this package::\n\n    pip uninstall opentelemetry-instrumentation-genai-claude-agent-sdk\n\nIf the package is installed as a dependency of something else, disable it with\n``OTEL_PYTHON_DISABLED_INSTRUMENTATIONS=claude-agent-sdk`` instead.\n\nThe built-in tracing partially follows GenAI semantic conventions, doesn't emit\nGenAI metrics, log events and doesn't support upload hooks.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst"
+        },
+        "reviewed": {
+          "excerpt": "Native tracing in Claude Code\n*****************************\n\nThe CLI bundled with the SDK can emit its own spans when\n``CLAUDE_CODE_ENABLE_TELEMETRY=1`` and ``CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1``\nare set and a traces exporter is configured with ``OTEL_TRACES_EXPORTER``.\nWith both that and this package enabled, one tool call is reported\ntwice, as ``claude_code.tool`` and as ``execute_tool``. Enable one of the two.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e2bee2bcf6c979ccd966fb004ad02abf31f16dd5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst"
+        }
+      },
+      "id": "PRRT_kwDOSbspP863tT3K",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e2bee2bcf6c979ccd966fb004ad02abf31f16dd5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        options = kwargs.get(\"options\")\n        if not is_instrumentation_enabled() or _native_tracing_enabled(\n            options\n        ):\n            return wrapped(*args, **kwargs)\n        invocation = handler.invoke_local_agent(\n            request_model=options.model if options else None,\n            agent_name=DEFAULT_AGENT_NAME,\n            _attach_to_context=False,\n            conversation_id=_resumed_session_id(options),\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "        options = kwargs.get(\"options\")\n        return ClaudeAgentStreamWrapper(\n            stream,\n            handler,\n            prompt=kwargs.get(\"prompt\"),\n            request_model=getattr(options, \"model\", None),\n            agent_name=getattr(options, \"agent_name\", None)\n            or DEFAULT_AGENT_NAME,\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e2bee2bcf6c979ccd966fb004ad02abf31f16dd5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP863tT3Q",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e2bee2bcf6c979ccd966fb004ad02abf31f16dd5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/762656a4f692eec29dc7500c18f785473c5ba0cc"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _handle_user(self, chunk: UserMessage) -> None:\n        parts: list[MessagePart] = []\n        if isinstance(chunk.content, list):\n            for block in chunk.content:\n                if isinstance(block, ToolResultBlock):\n                    if self._self_invocation.should_capture_content:\n                        parts.append(\n                            ToolCallResponsePart(\n                                response=block.content,\n                                id=block.tool_use_id,\n                            )\n                        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _handle_user(self, chunk: Any) -> None:\n        capture = bool(self._self_agent.should_capture_content)\n        parts: list[Any] = []\n        for block in _blocks(chunk):\n            if type(block).__name__ != \"ToolResultBlock\":\n                continue\n            tool_id = getattr(block, \"tool_use_id\", None)\n            if capture:\n                parts.append(\n                    ToolCallResponsePart(\n                        response=getattr(block, \"content\", None),\n                        id=tool_id if isinstance(tool_id, str) else None,\n                    )\n                )\n            self._end_tool(block)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e2bee2bcf6c979ccd966fb004ad02abf31f16dd5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP863tT3T",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e2bee2bcf6c979ccd966fb004ad02abf31f16dd5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e2bee2bcf6c979ccd966fb004ad02abf31f16dd5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/__init__.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/__init__.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/762656a4f692eec29dc7500c18f785473c5ba0cc"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Each ``query()`` stream becomes one ``invoke_agent`` span. This is agent-level\ntracing: LLM requests the CLI makes internally are not reported here.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/__init__.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "Each ``query()`` stream becomes one ``invoke_agent`` span, and each tool call\nobserved in that stream an ``execute_tool`` span. This is agent-level tracing:\nLLM requests the CLI makes internally are not reported here.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/__init__.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e2bee2bcf6c979ccd966fb004ad02abf31f16dd5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP863tW_U",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e2bee2bcf6c979ccd966fb004ad02abf31f16dd5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/762656a4f692eec29dc7500c18f785473c5ba0cc"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# Copyright The OpenTelemetry Authors\n# SPDX-License-Identifier: Apache-2.0\n\"\"\"Instrumentation for ``claude_agent_sdk.query``.\"\"\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "# Copyright The OpenTelemetry Authors\n# SPDX-License-Identifier: Apache-2.0\n\"\"\"Instrumentation for the Claude Agent SDK.\n\nOnly the public ``claude_agent_sdk.query`` entry point is wrapped; the SDK's\n``InternalClient`` is deliberately left alone.\n\nSpan model: one ``query()`` stream is one ``invoke_agent`` span. Tool calls\nobserved in the stream become ``execute_tool`` spans covering the interval\nbetween the ``tool_use`` block and its ``tool_result``. The tool itself runs\ninside the ``claude`` CLI, so that interval is observed, not executed, here.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e2bee2bcf6c979ccd966fb004ad02abf31f16dd5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP863tbAt",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e2bee2bcf6c979ccd966fb004ad02abf31f16dd5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/conformance/invoke_agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/conformance/invoke_agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/de155b01079be730e23148962ff8487b118b8eff"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        attributes = {a[\"name\"]: a[\"value\"] for a in agent[\"attributes\"]}\n        part_types = {\n            part[\"type\"]\n            for message in attributes[\"gen_ai.output.messages\"]\n            for part in message[\"parts\"]\n        }\n        assert {\n            \"text\",\n            \"reasoning\",\n            \"tool_call\",\n            \"tool_call_response\",\n            \"server_tool_call\",\n            \"server_tool_call_response\",\n        } <= part_types",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/conformance/invoke_agent.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/conformance/invoke_agent.py"
+        },
+        "reviewed": {
+          "excerpt": "        attributes = {\n            attr[\"name\"]: attr[\"value\"] for attr in agent[\"attributes\"]\n        }\n        # The SDK's end_turn is normalized to the util's FinishReason value.\n        assert attributes.get(\"gen_ai.response.finish_reasons\") == [\"stop\"], (\n            \"finish reasons must use the FinishReason vocabulary: \"\n            f\"{attributes.get('gen_ai.response.finish_reasons')}\"\n        )\n        # Tool calls and their results must appear as message parts, not be\n        # flattened into one text blob.\n        outputs = json.loads(attributes[\"gen_ai.output.messages\"])\n        assert [message[\"role\"] for message in outputs] == [\n            \"assistant\",\n            \"tool\",\n            \"assistant\",\n        ], f\"unexpected output messages: {outputs}\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/conformance/invoke_agent.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e2bee2bcf6c979ccd966fb004ad02abf31f16dd5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/conformance/invoke_agent.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP863thRQ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e2bee2bcf6c979ccd966fb004ad02abf31f16dd5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/conformance/invoke_agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e2bee2bcf6c979ccd966fb004ad02abf31f16dd5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/_replay.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/conformance/invoke_agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/_replay.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/de155b01079be730e23148962ff8487b118b8eff"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "from opentelemetry.test_util_genai.instrumentor import instrument\n\nfrom .._replay import (\n    ReplayTransport,\n    _message,\n    assistant,\n    result,\n    tool_result,\n)\n\nSTREAM = [\n    _message(session_id=\"conformance\", model=\"claude-sonnet-4-5\"),",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/conformance/invoke_agent.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/conformance/invoke_agent.py"
+        },
+        "reviewed": {
+          "excerpt": "from opentelemetry.test_util_genai.instrumentor import instrument\n\nSTREAM = [\n    {\n        \"type\": \"system\",\n        \"subtype\": \"init\",\n        \"session_id\": \"conformance\",\n        \"tools\": [\"Read\"],\n        \"model\": \"claude-sonnet-4-5\",\n    },",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/conformance/invoke_agent.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e2bee2bcf6c979ccd966fb004ad02abf31f16dd5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/conformance/invoke_agent.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP863thSX",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e2bee2bcf6c979ccd966fb004ad02abf31f16dd5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py"
+      ],
+      "example": null,
+      "id": "PRRT_kwDOSbspP863thS7",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e2bee2bcf6c979ccd966fb004ad02abf31f16dd5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b597156cdc8a3af919dc4a9e921b2edbdcd09b26"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _apply_usage(self) -> None:\n        usage = self._self_result_usage\n        if usage is not None:\n            self._self_invocation.input_tokens = _input_tokens(usage)\n            self._self_invocation.output_tokens = usage.get(\"output_tokens\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _apply_usage(self) -> None:\n        invocation = self._self_agent\n        if self._self_result_usage is not None:\n            usage = self._self_result_usage\n            invocation.input_tokens = _input_tokens(usage)\n            invocation.output_tokens = usage.get(\"output_tokens\")\n            return\n        if self._self_assistant_input is not None or (\n            self._self_assistant_output is not None\n        ):\n            invocation.input_tokens = self._self_assistant_input\n            invocation.output_tokens = self._self_assistant_output",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e2bee2bcf6c979ccd966fb004ad02abf31f16dd5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP863thUB",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e2bee2bcf6c979ccd966fb004ad02abf31f16dd5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/750c6be1b9a81f7d6abd5d22e34d0908feb43919"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    agent = agent_spans(span_exporter)[0]\n    assert agent.status.status_code.name == \"ERROR\"\n    assert agent.attributes[\"error.type\"] == \"error_during_execution\"\n    assert agent.attributes[\"gen_ai.usage.input_tokens\"] == 20\n    assert agent.attributes[\"gen_ai.usage.output_tokens\"] == 38\n    assert exception_events(agent) == []",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py"
+        },
+        "reviewed": {
+          "excerpt": "    agent = agent_spans(span_exporter)[0]\n    assert agent.status.status_code.name == \"ERROR\"\n    assert agent.attributes[\"error.type\"] == \"error_during_execution\"\n    # Capture is off here, so the description can only be the subtype.\n    assert agent.status.description == \"error_during_execution\"\n    # Usage and output still land on the span.\n    assert agent.attributes[\"gen_ai.usage.input_tokens\"] == 20\n    assert agent.attributes[\"gen_ai.usage.output_tokens\"] == 38\n    # No exception happened, so no exception event may be recorded.\n    assert exception_events(agent) == []",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e2bee2bcf6c979ccd966fb004ad02abf31f16dd5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP863thU0",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e2bee2bcf6c979ccd966fb004ad02abf31f16dd5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b597156cdc8a3af919dc4a9e921b2edbdcd09b26"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def claude_agent_sdk_instrumentor():\n    from opentelemetry.instrumentation.genai.claude_agent_sdk import (\n        ClaudeAgentSDKInstrumentor,\n    )\n\n    return ClaudeAgentSDKInstrumentor()\n\n\n@pytest.fixture(params=[\"NO_CONTENT\", \"SPAN_ONLY\"])\ndef capture(request, tracer_provider, monkeypatch):\n    monkeypatch.setenv(\n        \"OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT\", request.param\n    )\n    instrumentor = claude_agent_sdk_instrumentor()\n    instrumentor.instrument(tracer_provider=tracer_provider)\n    yield request.param != \"NO_CONTENT\"\n    instrumentor.uninstrument()\n\n\ndef open_stream(\n    messages: list[dict[str, Any]],",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py"
+        },
+        "reviewed": {
+          "excerpt": "def claude_agent_sdk_instrumentor():\n    from opentelemetry.instrumentation.genai.claude_agent_sdk import (\n        ClaudeAgentSDKInstrumentor,\n    )\n\n    return ClaudeAgentSDKInstrumentor()\n\n\ndef open_stream(\n    messages: list[dict[str, Any]],",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e2bee2bcf6c979ccd966fb004ad02abf31f16dd5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP863thV2",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e2bee2bcf6c979ccd966fb004ad02abf31f16dd5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/762656a4f692eec29dc7500c18f785473c5ba0cc"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        invocation = handler.invoke_local_agent(\n            request_model=options.model if options else None,\n            agent_name=DEFAULT_AGENT_NAME,\n            _attach_to_context=False,\n            conversation_id=_resumed_session_id(options),\n        )\n        prompt = kwargs.get(\"prompt\")\n        if isinstance(prompt, str) and invocation.should_capture_content:\n            invocation.input_messages = [\n                InputMessage(role=\"user\", parts=[TextPart(content=prompt)])\n            ]\n        try:\n            stream = wrapped(*args, **kwargs)\n        except BaseException as exc:\n            # Argument binding happens here, so a bad call still owns the span.\n            invocation.fail(exc)\n            raise\n        return ClaudeAgentStreamWrapper(stream, invocation)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "        stream = wrapped(*args, **kwargs)\n        options = kwargs.get(\"options\")\n        return ClaudeAgentStreamWrapper(\n            stream,\n            handler,\n            prompt=kwargs.get(\"prompt\"),\n            request_model=getattr(options, \"model\", None),\n            agent_name=getattr(options, \"agent_name\", None)\n            or DEFAULT_AGENT_NAME,\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e2bee2bcf6c979ccd966fb004ad02abf31f16dd5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP863tkaK",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/15b937b2f60f42b8bc59bc08d015d0cf1eb6cacd/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/c8197b7752ccfe274ab26ed16a0a3da008b9c4f8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if chunk.is_error:\n            # Failed API calls are reported with subtype \"success\". The\n            # per-error text is user data, so only the type reaches the status.\n            # Newer SDKs also carry the HTTP status of the failing call, which\n            # tells a 429 from a 529; older SDKs and CLIs omit it.\n            error_type = chunk.subtype\n            if error_type == \"success\":\n                status = getattr(chunk, \"api_error_status\", None)\n                error_type = str(status) if status else \"_OTHER\"\n            self._self_result_error = Error(\n                message=error_type, type=error_type\n            )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "        if chunk.is_error:\n            self._self_result_error = _result_error(\n                chunk,\n                capture=self._self_invocation.should_capture_content,\n            )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/15b937b2f60f42b8bc59bc08d015d0cf1eb6cacd/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP863t_ve",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/15b937b2f60f42b8bc59bc08d015d0cf1eb6cacd/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/bbdce3725ae8fe7cb367ad0a2a15821aa2c948a1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        invocation = handler.invoke_local_agent(\n            request_model=options.model if options else None,\n            agent_name=DEFAULT_AGENT_NAME,\n            _attach_to_context=False,\n            conversation_id=_resumed_session_id(options),\n        )\n        prompt = kwargs.get(\"prompt\")\n        if isinstance(prompt, str) and invocation.should_capture_content:\n            invocation.input_messages = [\n                InputMessage(role=\"user\", parts=[TextPart(content=prompt)])\n            ]\n        try:\n            stream = wrapped(*args, **kwargs)\n        except BaseException as exc:\n            # Argument binding happens here, so a bad call still owns the span.\n            invocation.fail(exc)\n            raise\n        return ClaudeAgentStreamWrapper(stream, invocation)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "        invocation = handler.invoke_local_agent(\n            request_model=options.model if options else None,\n            agent_name=DEFAULT_AGENT_NAME,\n        )\n        prompt = kwargs.get(\"prompt\")\n        if isinstance(prompt, str) and invocation.should_capture_content:\n            invocation.input_messages = [\n                InputMessage(role=\"user\", parts=[TextPart(content=prompt)])\n            ]\n        return ClaudeAgentStreamWrapper(wrapped(*args, **kwargs), invocation)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/15b937b2f60f42b8bc59bc08d015d0cf1eb6cacd/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP863t_v6",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/15b937b2f60f42b8bc59bc08d015d0cf1eb6cacd/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/e0ccbe28a1f49c32047a8954399da9ffde7698b6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _apply_usage(self) -> None:\n        usage = self._self_result_usage\n        if usage is not None:\n            self._self_invocation.input_tokens = _input_tokens(usage)\n            self._self_invocation.output_tokens = usage.get(\"output_tokens\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _apply_usage(self) -> None:\n        # The ResultMessage carries the run totals; AssistantMessage usage is\n        # only a fallback for runs that end without one, because counting both\n        # would double count.\n        if self._self_result_usage is not None:\n            usage = self._self_result_usage\n            self._self_invocation.input_tokens = _input_tokens(usage)\n            self._self_invocation.output_tokens = usage.get(\"output_tokens\")\n            return\n        if self._self_assistant_input is not None or (\n            self._self_assistant_output is not None\n        ):\n            self._self_invocation.input_tokens = self._self_assistant_input\n            self._self_invocation.output_tokens = self._self_assistant_output",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/15b937b2f60f42b8bc59bc08d015d0cf1eb6cacd/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP863t_wJ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e0ccbe28a1f49c32047a8954399da9ffde7698b6/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/750c6be1b9a81f7d6abd5d22e34d0908feb43919"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if chunk.is_error:\n            # Failed API calls are reported with subtype \"success\". The\n            # per-error text is user data, so only the type reaches the status.\n            # Newer SDKs also carry the HTTP status of the failing call, which\n            # tells a 429 from a 529; older SDKs and CLIs omit it.\n            error_type = chunk.subtype\n            if error_type == \"success\":\n                status = getattr(chunk, \"api_error_status\", None)\n                error_type = str(status) if status else \"_OTHER\"\n            self._self_result_error = Error(\n                message=error_type, type=error_type\n            )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "def _result_error(chunk: ResultMessage) -> Error:\n    message: str | None = None\n    # ``errors`` only exists in newer SDK releases. Its text is user data, so\n    # only a span-inclusive capture mode may put it in the status description;\n    # a completion hook or EVENT_ONLY still keeps it out of the span.\n    errors = getattr(chunk, \"errors\", None)\n    span_capture = get_content_capturing_mode() in (\n        ContentCapturingMode.SPAN_ONLY,\n        ContentCapturingMode.SPAN_AND_EVENT,\n    )\n    if span_capture and isinstance(errors, list) and errors:\n        message = str(cast(\"list[object]\", errors)[0])\n    else:\n        message = chunk.subtype\n    return Error(message=message, type=chunk.subtype)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e0ccbe28a1f49c32047a8954399da9ffde7698b6/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP863uLOF",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/750c6be1b9a81f7d6abd5d22e34d0908feb43919/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/46308303ccbf6651cde1da7d957a8fa97b34786d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "_TARGET_MODULES = (\"claude_agent_sdk.query\", \"claude_agent_sdk\")\n\n\ndef instrument(handler: TelemetryHandler) -> None:\n    for module_name in _TARGET_MODULES:\n        wrap_function_wrapper(module_name, \"query\", _wrap_query(handler))\n\n\ndef uninstrument() -> None:\n    # Pass the module object: `claude_agent_sdk.query` as a dotted string\n    # resolves to the function, which shadows the submodule.\n    for module_name in _TARGET_MODULES:\n        unwrap(importlib.import_module(module_name), \"query\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "_PATCHED: list[tuple[Any, str, Any]] = []\n\n\ndef _patch(module_name: str, attr: str, handler: TelemetryHandler) -> None:\n    module = importlib.import_module(module_name)\n    original = getattr(module, attr)\n    if isinstance(original, FunctionWrapper):\n        return\n    setattr(module, attr, FunctionWrapper(original, _wrap_query(handler)))\n    _PATCHED.append((module, attr, original))\n\n\ndef instrument(handler: TelemetryHandler) -> None:\n    for module_name in (\"claude_agent_sdk.query\", \"claude_agent_sdk\"):\n        _patch(module_name, \"query\", handler)\n\n\ndef uninstrument() -> None:\n    while _PATCHED:\n        module, attr, original = _PATCHED.pop()\n        setattr(module, attr, original)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/750c6be1b9a81f7d6abd5d22e34d0908feb43919/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP864Qem5",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/750c6be1b9a81f7d6abd5d22e34d0908feb43919/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/46308303ccbf6651cde1da7d957a8fa97b34786d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _apply_usage(self) -> None:\n        usage = self._self_result_usage\n        if usage is not None:\n            self._self_invocation.input_tokens = _input_tokens(usage)\n            self._self_invocation.output_tokens = usage.get(\"output_tokens\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _apply_usage(self) -> None:\n        # The ResultMessage carries the run totals; AssistantMessage usage is\n        # only a fallback for runs that end without one, because counting both\n        # would double count.\n        if self._self_result_seen:\n            usage = self._self_result_usage\n            if usage is not None:\n                self._self_invocation.input_tokens = _input_tokens(usage)\n                self._self_invocation.output_tokens = usage.get(\n                    \"output_tokens\"\n                )\n            return\n        if self._self_assistant_input is not None or (\n            self._self_assistant_output is not None\n        ):\n            self._self_invocation.input_tokens = self._self_assistant_input\n            self._self_invocation.output_tokens = self._self_assistant_output",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/750c6be1b9a81f7d6abd5d22e34d0908feb43919/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP864Qemf",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/750c6be1b9a81f7d6abd5d22e34d0908feb43919/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP864Qemw",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/750c6be1b9a81f7d6abd5d22e34d0908feb43919/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/46308303ccbf6651cde1da7d957a8fa97b34786d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _handle_user(self, chunk: UserMessage) -> None:\n        parts: list[MessagePart] = []\n        if isinstance(chunk.content, list):",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _handle_user(self, chunk: UserMessage) -> None:\n        parts: list[Any] = []\n        if isinstance(chunk.content, list):",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/750c6be1b9a81f7d6abd5d22e34d0908feb43919/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP864QenK",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/46308303ccbf6651cde1da7d957a8fa97b34786d/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP864TTzZ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/46308303ccbf6651cde1da7d957a8fa97b34786d/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/4330a9af2ea32f668feb31994c2567b454305f4e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if chunk.is_error:\n            # Failed API calls are reported with subtype \"success\". The\n            # per-error text is user data, so only the type reaches the status.\n            # Newer SDKs also carry the HTTP status of the failing call, which\n            # tells a 429 from a 529; older SDKs and CLIs omit it.\n            error_type = chunk.subtype\n            if error_type == \"success\":\n                status = getattr(chunk, \"api_error_status\", None)\n                error_type = str(status) if status else \"_OTHER\"\n            self._self_result_error = Error(\n                message=error_type, type=error_type\n            )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "        if chunk.is_error:\n            # The per-error text is user data; only the fixed subtype may\n            # reach the status description.\n            self._self_result_error = Error(\n                message=chunk.subtype, type=chunk.subtype\n            )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/46308303ccbf6651cde1da7d957a8fa97b34786d/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP8652bLK",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/46308303ccbf6651cde1da7d957a8fa97b34786d/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/4330a9af2ea32f668feb31994c2567b454305f4e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _process_chunk(self, chunk: Message) -> None:\n        # Sub-agent messages are skipped until sub-agents get their own spans.\n        if isinstance(chunk, AssistantMessage):\n            if chunk.parent_tool_use_id is None:\n                self._handle_assistant(chunk)\n        elif isinstance(chunk, UserMessage):\n            if chunk.parent_tool_use_id is None:\n                self._handle_user(chunk)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _process_chunk(self, chunk: Message) -> None:\n        if isinstance(chunk, AssistantMessage):\n            self._handle_assistant(chunk)\n        elif isinstance(chunk, UserMessage):\n            self._handle_user(chunk)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/46308303ccbf6651cde1da7d957a8fa97b34786d/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP8652bLU",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/46308303ccbf6651cde1da7d957a8fa97b34786d/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/_replay.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/_replay.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/4330a9af2ea32f668feb31994c2567b454305f4e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "import anyio\nfrom claude_agent_sdk import Transport",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/_replay.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/_replay.py"
+        },
+        "reviewed": {
+          "excerpt": "import anyio\nfrom claude_agent_sdk._internal.transport import Transport",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/_replay.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/46308303ccbf6651cde1da7d957a8fa97b34786d/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/_replay.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP8652icl",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/46308303ccbf6651cde1da7d957a8fa97b34786d/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP8652idq",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79697f67eec27a7db2afd9e8981d1fc25ff5e221/eachdist.ini",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/eachdist.ini",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79697f67eec27a7db2afd9e8981d1fc25ff5e221/.github/workflows/prepare-backport-patch.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/.github/workflows/prepare-backport-patch.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79697f67eec27a7db2afd9e8981d1fc25ff5e221/.github/workflows/prepare-release.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/.github/workflows/prepare-release.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79697f67eec27a7db2afd9e8981d1fc25ff5e221/.github/workflows/release-package.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/.github/workflows/release-package.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/e2df704d346e4a42ccb34363df2cccf7f087883b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "[release_packages]\n# Packages the release workflows may publish (eachdist.py list-release-packages).\npackages=\n    opentelemetry-instrumentation-genai-agno\n    opentelemetry-instrumentation-genai-anthropic\n    opentelemetry-instrumentation-genai-bedrock\n    opentelemetry-instrumentation-genai-claude-agent-sdk\n    opentelemetry-instrumentation-genai-dspy",
+          "path": "eachdist.ini",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/eachdist.ini"
+        },
+        "reviewed": {
+          "excerpt": "[release_packages]\n# Packages the release workflows may publish (eachdist.py list-release-packages).\npackages=\n    opentelemetry-instrumentation-genai-agno\n    opentelemetry-instrumentation-genai-anthropic\n    opentelemetry-instrumentation-genai-bedrock\n    opentelemetry-instrumentation-genai-dspy",
+          "path": "eachdist.ini",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79697f67eec27a7db2afd9e8981d1fc25ff5e221/eachdist.ini"
+        }
+      },
+      "id": "PRRT_kwDOSbspP868rcEX",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79697f67eec27a7db2afd9e8981d1fc25ff5e221/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/7e01e33645c6fc1f45da5fe55fb576ffa1c1b72f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        options = kwargs.get(\"options\")\n        if not is_instrumentation_enabled() or _native_tracing_enabled(\n            options\n        ):\n            return wrapped(*args, **kwargs)\n        invocation = handler.invoke_local_agent(",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "        options = kwargs.get(\"options\")\n        if _native_tracing_enabled(options):\n            return wrapped(*args, **kwargs)\n        invocation = handler.invoke_local_agent(",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79697f67eec27a7db2afd9e8981d1fc25ff5e221/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP868rcEm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79697f67eec27a7db2afd9e8981d1fc25ff5e221/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP868rcE1",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP868rcE9",
+      "kind": null,
+      "original": "PRRT_kwDOSbspP8652idq",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79697f67eec27a7db2afd9e8981d1fc25ff5e221/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP868rcFU",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79697f67eec27a7db2afd9e8981d1fc25ff5e221/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py"
+      ],
+      "id": "PRRT_kwDOSbspP868rcFr",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79697f67eec27a7db2afd9e8981d1fc25ff5e221/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP868rcGD",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79697f67eec27a7db2afd9e8981d1fc25ff5e221/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/test_stream_wrapper.py"
+      ],
+      "id": "PRRT_kwDOSbspP868rcGT",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8828aac102b38cc3f4b70e6fa5af038ef1bd11e7/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/813ad4877d46bc228ed4fb1da21f8728c00cd33e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        invocation = handler.invoke_local_agent(\n            request_model=options.model if options else None,\n            agent_name=DEFAULT_AGENT_NAME,\n            _attach_to_context=False,\n            conversation_id=_resumed_session_id(options),\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "        invocation = handler.invoke_local_agent(\n            request_model=options.model if options else None,\n            agent_name=DEFAULT_AGENT_NAME,\n            _attach_to_context=False,\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8828aac102b38cc3f4b70e6fa5af038ef1bd11e7/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP868tytm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8828aac102b38cc3f4b70e6fa5af038ef1bd11e7/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/c8a87fb11e9f1a08902b286c80c7319b08962634"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if chunk.is_error:\n            # Failed API calls are reported with subtype \"success\". The\n            # per-error text is user data, so only the type reaches the status.\n            # Newer SDKs also carry the HTTP status of the failing call, which\n            # tells a 429 from a 529; older SDKs and CLIs omit it.\n            error_type = chunk.subtype\n            if error_type == \"success\":\n                status = getattr(chunk, \"api_error_status\", None)\n                error_type = str(status) if status else \"_OTHER\"\n            self._self_result_error = Error(\n                message=error_type, type=error_type\n            )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "        if chunk.is_error:\n            # Failed API calls are reported with subtype \"success\". The\n            # per-error text is user data, so only the type reaches the status.\n            error_type = (\n                chunk.subtype if chunk.subtype != \"success\" else \"_OTHER\"\n            )\n            self._self_result_error = Error(\n                message=error_type, type=error_type\n            )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8828aac102b38cc3f4b70e6fa5af038ef1bd11e7/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP869JdWd",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/813ad4877d46bc228ed4fb1da21f8728c00cd33e/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/641a71c994c0947ee23d9096324af8e42f715231"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _resumed_session_id(options: ClaudeAgentOptions | None) -> str | None:\n    \"\"\"Id of the session this run resumes; a forked run starts a new one.\n\n    Seeded up front: an id assigned after start doesn't reach the context.\n    \"\"\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "def _resumed_session_id(options: ClaudeAgentOptions | None) -> str | None:\n    \"\"\"Session a non-forked run continues, for seeding the invocation.\n\n    The SDK reports the session id only once the stream starts, and assigning\n    it later does not reach the invocation's context. A run that continues an\n    existing session already knows the id, so pass it to the factory: telemetry\n    started while the stream is being read then keeps the resumed conversation\n    instead of whatever id the caller's context carries. ``fork_session`` opens\n    a new conversation, so the resumed id no longer applies there.\n    \"\"\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/813ad4877d46bc228ed4fb1da21f8728c00cd33e/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP869QpOf",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e03aa086eb3c4326a2bdeab229fdcc56fc1e341e/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/conformance/invoke_agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e03aa086eb3c4326a2bdeab229fdcc56fc1e341e/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/conformance/invoke_agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/c016d85bb7cacce234e6ed63ce4c4b6fe030ae8c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        assert {\n            \"text\",\n            \"reasoning\",\n            \"tool_call\",\n            \"tool_call_response\",\n            \"server_tool_call\",\n            \"server_tool_call_response\",\n        } <= part_types",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/conformance/invoke_agent.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/conformance/invoke_agent.py"
+        },
+        "reviewed": {
+          "excerpt": "        assert {\n            \"text\",\n            \"reasoning\",\n            \"tool_call\",\n            \"tool_call_response\",\n        } <= part_types",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/conformance/invoke_agent.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e03aa086eb3c4326a2bdeab229fdcc56fc1e341e/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/tests/conformance/invoke_agent.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP869WaKH",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a741a34059518ab65fbaa2f630116f084e39308c/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/40a2f1020883c91210467681b17dee0f2564b529"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "if TYPE_CHECKING:\n    from claude_agent_sdk.types import (\n        ServerToolResultBlock,\n        ServerToolUseBlock,\n    )\nelse:\n    try:  # server-side tool blocks only exist in newer SDK releases\n        from claude_agent_sdk.types import (\n            ServerToolResultBlock,\n            ServerToolUseBlock,\n        )\n    except ImportError:  # pragma: no cover - runs on the oldest supported SDK\n\n        class ServerToolUseBlock:\n            pass\n\n        class ServerToolResultBlock:\n            pass",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5351b89e9bb68e9a7fa2897e72e52c8bf07cd3b5/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "try:  # server-side tool blocks only exist in newer SDK releases\n    from claude_agent_sdk.types import (\n        ServerToolResultBlock,\n        ServerToolUseBlock,\n    )\nexcept ImportError:  # pragma: no cover - runs on the oldest supported SDK\n\n    class ServerToolUseBlock:  # type: ignore[no-redef]\n        \"\"\"Stand-in: nothing to match when the SDK has no server tools.\"\"\"\n\n    class ServerToolResultBlock:  # type: ignore[no-redef]\n        \"\"\"Stand-in: nothing to match when the SDK has no server tools.\"\"\"\n\n        tool_use_id: str\n        content: dict[str, Any]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a741a34059518ab65fbaa2f630116f084e39308c/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/src/opentelemetry/instrumentation/genai/claude_agent_sdk/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86903Dh",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

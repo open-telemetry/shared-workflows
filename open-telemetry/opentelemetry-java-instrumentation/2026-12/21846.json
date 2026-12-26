@@ -1,0 +1,40 @@
+{
+  "head": "f7bb6e87b3cf501cafb7615dac59ec8d69ffdf1f",
+  "merge": "93dc5ab02dcdbc7f7b5839eaf815dae70055845c",
+  "merged": "2026-12-04T17:22:51Z",
+  "missing_roots": 0,
+  "number": 21846,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Rename the unused exception parameter to `ignored`, as required by the catch-parameter rule in `.github/instructions/java-style.instructions.md`.",
+      "created": "2026-12-03T14:40:29Z",
+      "hunk": "@@ -52,7 +53,16 @@ protected boolean testExperimental() {\n   }\n \n   protected boolean shouldTestCompletableStageAsync() {\n-    return testLatestDeps();\n+    return testLatestDeps() || HAS_JAXRS_3;\n+  }\n+\n+  private static boolean hasJaxrs3Api() {\n+    try {\n+      Class.forName(\"jakarta.ws.rs.Path\");\n+      return true;\n+    } catch (ClassNotFoundException e) {",
+      "id": "PRRT_kwDODJKVX86_NT7t",
+      "opened": "2026-12-03T14:40:29Z",
+      "path": "instrumentation/jaxrs/jaxrs-common/testing/src/main/java/io/opentelemetry/instrumentation/jaxrs/AbstractJaxRsHttpServerTest.java",
+      "replies": [],
+      "reviewed": "e880e6e345e863c76fad776da56c5783e9681d71",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21846#discussion_r4786342667"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "chatgpt-codex-connector"
+      },
+      "body": "**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Name the unused catch parameter `ignored`**\n\nThe new exception parameter is never read. `.github/instructions/java-style.instructions.md` explicitly requires: “Unused catch parameters are `ignored`, or `ignore` when `ignored` would shadow an outer catch.” There is no shadowing here, so rename `e` to `ignored` to satisfy the Java convention that the root guidance applies to pull-request reviews.\n\nAGENTS.md reference: [AGENTS.md:L20-L24](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e880e6e345e863c76fad776da56c5783e9681d71/AGENTS.md#L20-L24)\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "created": "2026-12-03T14:41:46Z",
+      "hunk": "@@ -52,7 +53,16 @@ protected boolean testExperimental() {\n   }\n \n   protected boolean shouldTestCompletableStageAsync() {\n-    return testLatestDeps();\n+    return testLatestDeps() || HAS_JAXRS_3;\n+  }\n+\n+  private static boolean hasJaxrs3Api() {\n+    try {\n+      Class.forName(\"jakarta.ws.rs.Path\");\n+      return true;\n+    } catch (ClassNotFoundException e) {",
+      "id": "PRRT_kwDODJKVX86_NWgP",
+      "opened": "2026-12-03T14:41:46Z",
+      "path": "instrumentation/jaxrs/jaxrs-common/testing/src/main/java/io/opentelemetry/instrumentation/jaxrs/AbstractJaxRsHttpServerTest.java",
+      "replies": [],
+      "reviewed": "e880e6e345e863c76fad776da56c5783e9681d71",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21846#discussion_r4786360144"
+    }
+  ]
+}

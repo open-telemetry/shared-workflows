@@ -1,0 +1,52 @@
+{
+  "head": "48af1d8075374ffec824e1fb37c1dd4cfb4653c3",
+  "merge": "5a911fa75d626d76d3544ca6321c7e5f7ffacca7",
+  "merged": "2026-12-18T08:06:05Z",
+  "missing_roots": 0,
+  "number": 22125,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Drop the new `captureContent` parameter. Have `promptMessageBody`, `choiceBody`, `toolResponseBody` and `toolCallValue` call `captureMessageContent()` directly, as the old code did. Then `emitToolResponseEvents`, `addToolCalls` and the six helper signatures don't need an extra boolean, and readers don't have to follow it through every call.\n\n**Why:** Passing the flag around doesn't make the value any more stable. `captureMessageContent()` just returns the `private static final` field `CAPTURE_MESSAGE_CONTENT`, which is read once when the class loads ([SpringAiSingletons.java#L30-L33](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7fa240aa68bbe4758b34d703f6681b6ab07ec15e/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiSingletons.java#L30-L33), [#L57-L59](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7fa240aa68bbe4758b34d703f6681b6ab07ec15e/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiSingletons.java#L57-L59)), so every call returns the same value. The change touches several hunks, so there is no single suggestion block.",
+      "created": "2026-12-18T04:09:41Z",
+      "hunk": "@@ -28,24 +28,16 @@\n \n class SpringAiMessageEvents {\n   public static void emitPromptEvents(Context context, SpringAiRequest request) {\n+    boolean captureContent = captureMessageContent();",
+      "id": "PRRT_kwDODJKVX87F8QJ0",
+      "opened": "2026-12-18T04:09:41Z",
+      "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageEvents.java",
+      "replies": [
+        {
+          "at": "2026-12-18T04:36:41Z",
+          "body": "Removed the `captureContent` parameter from all six helpers in 48af1d8075374ffec824e1fb37c1dd4cfb4653c3. The four helpers that decide whether to include content now call `captureMessageContent()` directly.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22125#discussion_r4972964454"
+        }
+      ],
+      "reviewed": "7fa240aa68bbe4758b34d703f6681b6ab07ec15e",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22125#discussion_r4972792217"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Inline body construction here, use `continue` for a null response ID, and delete `toolResponseBody`. This preserves the emitted fields while keeping filtering and emission in one self-contained loop, instead of splitting the skip decision between a nullable factory and its caller.",
+      "created": "2026-12-18T04:09:41Z",
+      "hunk": "@@ -58,37 +50,44 @@ public static void emitResponseEvents(\n       return;\n     }\n \n+    boolean captureContent = captureMessageContent();\n     List<Generation> results = response.getResults();\n-    for (int index = 0; index < results.size(); index++) {\n-      Generation generation = results.get(index);\n-      Map<String, Value<?>> body = new LinkedHashMap<>();\n-      String finishReason = finishReason(generation);\n-      if (finishReason != null && !finishReason.isEmpty()) {\n-        body.put(\"finish_reason\", Value.of(finishReason));\n-      }\n-      body.put(\"index\", Value.of(choiceIndex(generation, index)));\n-      Map<String, Value<?>> message = new LinkedHashMap<>();\n-      if (captureMessageContent()) {\n-        String content =\n-            streamedContents != null && index < streamedContents.size()\n-                ? streamedContents.get(index)\n-                : generation.getOutput().getText();\n-        if (content != null) {\n-          message.put(\"content\", Value.of(content));\n-        }\n+    for (int position = 0; position < results.size(); position++) {\n+      emitEvent(\n+          context,\n+          request,\n+          \"gen_ai.choice\",\n+          choiceBody(results.get(position), position, streamedContents, captureContent));\n+    }\n+  }\n+\n+  private static void emitToolResponseEvents(\n+      Context context,\n+      SpringAiRequest request,\n+      ToolResponseMessage toolResponseMessage,\n+      boolean captureContent) {\n+    List<ToolResponseMessage.ToolResponse> responses = toolResponseMessage.getResponses();\n+    if (responses == null || responses.isEmpty()) {\n+      return;\n+    }\n+    for (ToolResponseMessage.ToolResponse response : responses) {\n+      Value<?> body = toolResponseBody(response, captureContent);\n+      if (body != null) {\n+        emitEvent(context, request, \"gen_ai.tool.message\", body);",
+      "id": "PRRT_kwDODJKVX87F8QJw",
+      "opened": "2026-12-18T04:09:41Z",
+      "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageEvents.java",
+      "replies": [
+        {
+          "at": "2026-12-18T04:36:41Z",
+          "body": "In 48af1d8075374ffec824e1fb37c1dd4cfb4653c3, I moved the null-ID check into the loop and used `continue`. I kept `toolResponseBody` separate so the upcoming event format change can update payload construction independently of log emission. It now always returns a body.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22125#discussion_r4972964448"
+        }
+      ],
+      "reviewed": "7fa240aa68bbe4758b34d703f6681b6ab07ec15e",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22125#discussion_r4972792210"
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "head": "3e40b2f4f8a8d0b63476b961d331a77772a4e4ea",
+  "merge": "b5bf3519d468d06fe82da05500931e405ba348fa",
+  "merged": "2026-12-14T18:07:18Z",
+  "missing_roots": 0,
+  "number": 646,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** Both operation expectations omit the available `_default` scope from `db.namespace`, accepting an incomplete database identity and marking a correctly qualified `conformance|_default` value as a violation.\n\n**Why:** The pinned [db.namespace definition](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/model/db/registry.yaml#L24-L38) says to concatenate namespace components from general to specific using `|`, omitting only missing components. The workload's default collection belongs to the default scope: [Bucket.defaultCollection()](https://github.com/couchbase/couchbase-jvm-clients/blob/3.13.2/java-client/src/main/java/com/couchbase/client/java/Bucket.java#L132-L154) uses [DEFAULT_SCOPE = \"_default\"](https://github.com/couchbase/couchbase-jvm-clients/blob/3.13.2/core-io/src/main/java/com/couchbase/client/core/io/CollectionIdentifier.java#L39-L49). Apply the same replacement to the get expectation.\n\n```suggestion\n            db.namespace: conformance|_default\n```",
+      "created": "2026-12-14T00:21:47Z",
+      "hunk": "@@ -0,0 +1,44 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+scenarios:\n+  kv:\n+    spans:\n+      - match:\n+          kind: CLIENT\n+          name: upsert _default\n+        expect:\n+          count: 1\n+          semantic_conventions:\n+            db.system.name: couchbase\n+            db.namespace: conformance",
+      "id": "PRRT_kwDOTuzK5c7Dk08H",
+      "opened": "2026-12-14T00:21:46Z",
+      "path": "scenarios/database/contracts/couchbase.yaml",
+      "replies": [
+        {
+          "at": "2026-12-14T00:43:18Z",
+          "body": "5222a1fcacbf951c03c3731e7475207fa6e0a743",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/646#discussion_r4907181345"
+        }
+      ],
+      "reviewed": "a2a3be9c5dc7f6740fec397760f30f8170c82963",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/646#discussion_r4907088376"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Use `with Couchbase() as backend:` around the existing assertions and delete the `finally: backend.close()` block. This makes the fixture lifetime explicit without manual cleanup.\n\n**Why:** The existing [DatabaseContainer context manager](https://github.com/open-telemetry/semantic-conventions-conformance/blob/a2a3be9c5dc7f6740fec397760f30f8170c82963/tools/database/runner/src/database_conformance/_container.py#L201-L210) calls the same start and close methods, preserving cleanup when an assertion raises.\n\n```suggestion\n    with Couchbase() as backend:\n```",
+      "created": "2026-12-14T00:21:47Z",
+      "hunk": "@@ -138,6 +140,36 @@ def install_stub(\n     monkeypatch.setattr(module, \"DockerContainer\", lambda _image: container)\n \n \n+def test_couchbase_binds_discovered_ports_and_initializes_bucket(\n+    monkeypatch: pytest.MonkeyPatch,\n+) -> None:\n+    container = StubContainer(port=11210, published_port=11210)\n+    install_stub(monkeypatch, _couchbase, container)\n+    backend = Couchbase().start()\n+    try:",
+      "id": "PRRT_kwDOTuzK5c7Dk08W",
+      "opened": "2026-12-14T00:21:46Z",
+      "path": "tools/database/runner/tests/test_database_backends.py",
+      "replies": [
+        {
+          "at": "2026-12-14T00:43:18Z",
+          "body": "5222a1fcacbf951c03c3731e7475207fa6e0a743",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/646#discussion_r4907181367"
+        }
+      ],
+      "reviewed": "a2a3be9c5dc7f6740fec397760f30f8170c82963",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/646#discussion_r4907088393"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** The contract requires `db.client.operation.duration`, but the committed run did not emit that metric. Every Couchbase run therefore fails, even with `--report-only`, so the CI scenario step fails for this package and the README command fails too.\n\n**Why:** In `data.json`, the recorded run has `\"metrics\": {}`. Coverage records every registry metric the run saw, even one with no attributes ([_semconv.py](https://github.com/open-telemetry/semantic-conventions-conformance/blob/a2a3be9c5dc7f6740fec397760f30f8170c82963/tools/runner/src/opentelemetry/conformance/_semconv.py#L52-L66)), and every other agent package that emits this metric lists it. A declared metrics list is checked exactly, and anything missing is a failure, not a violation ([_checks.py](https://github.com/open-telemetry/semantic-conventions-conformance/blob/a2a3be9c5dc7f6740fec397760f30f8170c82963/tools/runner/src/opentelemetry/conformance/_checks.py#L451-L462)). `--report-only` downgrades only violations ([_cli.py](https://github.com/open-telemetry/semantic-conventions-conformance/blob/a2a3be9c5dc7f6740fec397760f30f8170c82963/tools/runner/src/opentelemetry/conformance/_cli.py#L360-L369)). CI runs every package with `--report-only` and fails on a nonzero exit ([runner-scenarios.yml](https://github.com/open-telemetry/semantic-conventions-conformance/blob/a2a3be9c5dc7f6740fec397760f30f8170c82963/.github/workflows/runner-scenarios.yml#L196-L214)). The HBase and Elasticsearch contracts declare `metrics: []` when no metric is emitted. With this change, the assertion in `test_couchbase_contract.py` should become `scenario.metrics == ()`.\n\n```suggestion\n    metrics: []\n```",
+      "created": "2026-12-14T00:21:47Z",
+      "hunk": "@@ -0,0 +1,44 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+scenarios:\n+  kv:\n+    spans:\n+      - match:\n+          kind: CLIENT\n+          name: upsert _default\n+        expect:\n+          count: 1\n+          semantic_conventions:\n+            db.system.name: couchbase\n+            db.namespace: conformance\n+            db.collection.name: _default\n+            db.operation.name: upsert\n+            server.address: 127.0.0.1\n+      - match:\n+          kind: CLIENT\n+          name: get _default\n+        expect:\n+          count: 1\n+          semantic_conventions:\n+            db.system.name: couchbase\n+            db.namespace: conformance\n+            db.collection.name: _default\n+            db.operation.name: get\n+            server.address: 127.0.0.1\n+      - match:\n+          kind: CLIENT\n+          name: request_encoding\n+        expect:\n+          semantic_conventions:\n+            db.system.name: couchbase\n+      - match:\n+          kind: CLIENT\n+          name: dispatch_to_server\n+        expect:\n+          semantic_conventions:\n+            db.system.name: couchbase\n+    # The runner reports an absent duration metric as a failure, even in report-only mode.\n+    metrics:\n+      - db.client.operation.duration",
+      "id": "PRRT_kwDOTuzK5c7Dk08a",
+      "opened": "2026-12-14T00:21:46Z",
+      "path": "scenarios/database/contracts/couchbase.yaml",
+      "replies": [
+        {
+          "at": "2026-12-14T00:43:18Z",
+          "body": "5222a1fcacbf951c03c3731e7475207fa6e0a743",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/646#discussion_r4907181365"
+        }
+      ],
+      "reviewed": "a2a3be9c5dc7f6740fec397760f30f8170c82963",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/646#discussion_r4907088398"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Delete the polling loop after `bucket-create --wait`, retaining that command and the workload's `bucket.waitUntilReady(...)`. For this pinned, freshly created single-node Couchbase bucket, the CLI already waits for healthy bucket nodes, and the server installs and applies the initial vBucket map before marking the bucket healthy. The second REST/JSON poll therefore adds no startup guarantee here.\n\n**Why:** The pinned [CLI](https://github.com/couchbase/couchbase-cli/blob/v7.6.2/cluster_manager.py#L927-L955) requires a nonempty nodes list, checks every node's healthy status, and returns an error on timeout. Couchbase 7.6.2 [generates and stores the initial map](https://github.com/couchbase/ns_server/blob/7.6.2/src/ns_janitor.erl#L192-L216) before [applying the configuration and marking the bucket warmed](https://github.com/couchbase/ns_server/blob/7.6.2/src/ns_janitor.erl#L427-L438). [Bucket-node health](https://github.com/couchbase/ns_server/blob/7.6.2/src/menelaus_web_node.erl#L285-L314) uses ready_buckets, populated from [warmed bucket state](https://github.com/couchbase/ns_server/blob/7.6.2/src/ns_heart.erl#L209-L225). The existing SDK wait still handles client bootstrap before upsert/get.\n\n```suggestion\ncouchbase-cli bucket-create -c 127.0.0.1 \\\n  -u Administrator -p conformance --bucket conformance \\\n  --bucket-type couchbase --bucket-ramsize 100 --bucket-replica 0 --wait\n```",
+      "created": "2026-12-14T00:21:47Z",
+      "hunk": "@@ -0,0 +1,23 @@\n+#!/usr/bin/env bash\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+set -eu\n+\n+couchbase-cli cluster-init -c 127.0.0.1 \\\n+  --cluster-username Administrator --cluster-password conformance \\\n+  --cluster-ramsize 256 --services data\n+couchbase-cli bucket-create -c 127.0.0.1 \\\n+  -u Administrator -p conformance --bucket conformance \\\n+  --bucket-type couchbase --bucket-ramsize 100 --bucket-replica 0 --wait\n+\n+for _ in $(seq 1 120); do\n+  if curl -fsS -u Administrator:conformance \\\n+    http://127.0.0.1:8091/pools/default/buckets/conformance |\n+    python3 -c 'import json, sys; b = json.load(sys.stdin); sys.exit(not (b.get(\"nodes\") and all(n.get(\"status\") == \"healthy\" for n in b[\"nodes\"]) and b.get(\"vBucketServerMap\", {}).get(\"vBucketMap\")))'; then\n+    exit 0\n+  fi\n+  sleep 1\n+done\n+echo \"Couchbase bucket did not become ready\" >&2\n+exit 1",
+      "id": "PRRT_kwDOTuzK5c7Dk08b",
+      "opened": "2026-12-14T00:21:46Z",
+      "path": "tools/database/runner/src/database_conformance/couchbase.sh",
+      "replies": [
+        {
+          "at": "2026-12-14T00:43:18Z",
+          "body": "5222a1fcacbf951c03c3731e7475207fa6e0a743",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/646#discussion_r4907181352"
+        }
+      ],
+      "reviewed": "a2a3be9c5dc7f6740fec397760f30f8170c82963",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/646#discussion_r4907088400"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing draft PR directly on the verified head `open-telemetry/semantic-conventions-conformance:copilot/add-couchbase-java-sdk-conformance`. Do not create a new PR or replacement branch as a workaround. Keep any follow-up branch assigned by GitHub if the platform creates one; never rename it.\n\nEnable `OTEL_INSTRUMENTATION_COMMON_V3_PREVIEW: \"true\"` only in `scenarios/database/java/couchbase/java-client/opentelemetry-javaagent/conformance.yaml`. Keep the existing database opt-in and leave Couchbase experimental telemetry off. The pinned agent was tested with Couchbase 7.6.2 and the pinned Java SDK 3.13.2: with v3 preview and default telemetry it emits exactly `upsert _default` and `get _default`, both `CLIENT`, with `db.namespace: conformance` and no database duration metric. Remove `request_encoding` and `dispatch_to_server` expectations from `scenarios/database/contracts/couchbase.yaml`, keep the existing operation expectations and empty metrics/events lists, and update `tools/database/runner/tests/test_couchbase_contract.py` accordingly. Keep the bucket-only namespace and its comment, and leave all other packages unchanged.\n\nRemove the forwarding class `scenarios/database/java/shared/couchbase/java-client/opentelemetry-javaagent/src/main/java/CouchbaseJavaagentScenario.java`. Give the existing shared workload in `scenarios/database/java/shared/couchbase/java-client/scenarios/src/main/java/io/opentelemetry/conformance/database/couchbase/CouchbaseScenario.java` a `public static void main(String[] args)` and target `io.opentelemetry.conformance.database.couchbase.CouchbaseScenario` directly in the package run command. Keep both Gradle projects and the agent attachment, workload behavior, and version pins unchanged.\n\nRun the targeted contract test and the full Couchbase scenario in strict mode against its real fixture. Confirm exactly the two operation spans and no database metrics or events. Regenerate the package's `data.json` from the run and note v3 preview next to the existing Couchbase command in `scenarios/database/java/README.md`. Report any validation that could not run. Keep the changes scoped to this package and its workload.",
+      "created": "2026-12-14T01:26:45Z",
+      "hunk": "@@ -0,0 +1,22 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+runner: database-conformance\n+runner_config:\n+  backend: couchbase\n+instrumented_library: couchbase-java-client\n+instrumentation_library: io.opentelemetry.javaagent:opentelemetry-javaagent\n+scenario_contract: ../../../../contracts/couchbase.yaml\n+\n+env:\n+  OTEL_SEMCONV_STABILITY_OPT_IN: database\n+  OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED: \"false\"\n+\n+weaver:\n+  config: ../../../../../../tools/java/weaver.toml\n+\n+setup: otel-conformance-java prepare shared:couchbase:java-client:opentelemetry-javaagent\n+\n+scenarios:\n+  kv:\n+    run: otel-conformance-java run shared:couchbase:java-client:opentelemetry-javaagent CouchbaseJavaagentScenario",
+      "id": "PRRT_kwDOTuzK5c7DlhS_",
+      "opened": "2026-12-14T01:26:45Z",
+      "path": "scenarios/database/java/couchbase/java-client/opentelemetry-javaagent/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-14T01:34:21Z",
+          "body": "Addressed in `9f5b3c8`. Enabled v3 preview only for Couchbase, removed the experimental child-span expectations and forwarding launcher, and regenerated coverage from a strict real-fixture run. The run passed with exactly `upsert _default` and `get _default`, no database metrics, and no events.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/646#discussion_r4907417350"
+        }
+      ],
+      "reviewed": "33b0fd59fc7c0355734f35d5fa119fc998f9d16e",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/646#discussion_r4907383660"
+    }
+  ]
+}

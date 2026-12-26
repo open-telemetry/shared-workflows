@@ -1,0 +1,143 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "cb809e9c5ba64660807ea56574477f855f25158b61c4ef1300f601cc9a0649f1",
+  "input_digest": "8f9dae409aabcbdc46d0af566cd8d0bcb0aff7546119385d61f44189cb6a1a1c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f4f0863250303eb0c42481ca4fc4ae754229a78c/tools/database/runner/src/database_conformance/_elasticsearch.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e331f1496e5373640658253089077dcd849da296/tools/database/runner/src/database_conformance/_elasticsearch.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    ready_command=(\n        \"sh\",\n        \"-c\",\n        \"curl --fail --silent \"\n        f\"'http://127.0.0.1:{ELASTICSEARCH_PORT}/_cluster/health\"\n        \"?wait_for_status=yellow&timeout=1s' \"\n        \"| grep --quiet '\\\"timed_out\\\":false'\",\n    ),",
+          "path": "tools/database/runner/src/database_conformance/_elasticsearch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e331f1496e5373640658253089077dcd849da296/tools/database/runner/src/database_conformance/_elasticsearch.py"
+        },
+        "reviewed": {
+          "excerpt": "    ready_command=(\n        \"curl\",\n        \"--fail\",\n        \"--silent\",\n        \"http://127.0.0.1:9200/_cluster/health?wait_for_status=yellow&timeout=1s\",\n    ),",
+          "path": "tools/database/runner/src/database_conformance/_elasticsearch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f4f0863250303eb0c42481ca4fc4ae754229a78c/tools/database/runner/src/database_conformance/_elasticsearch.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6db4cu",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e6ce5d3b9776dc288944f7ec342ee553bbfaac06/scenarios/database/java/elasticsearch/transport/opentelemetry-javaagent/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e6ce5d3b9776dc288944f7ec342ee553bbfaac06/scenarios/database/java/elasticsearch/transport/opentelemetry-javaagent/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e331f1496e5373640658253089077dcd849da296/scenarios/database/java/elasticsearch/transport/opentelemetry-javaagent/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e331f1496e5373640658253089077dcd849da296/scenarios/database/java/elasticsearch/README.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "scenarios/database/java/elasticsearch/transport/opentelemetry-javaagent/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e331f1496e5373640658253089077dcd849da296/scenarios/database/java/elasticsearch/transport/opentelemetry-javaagent/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "        expect:\n          count: 1\n          attributes:\n            db.operation.name: SearchAction\n            network.peer.address: {present: true}\n            network.peer.port: {present: true}",
+          "path": "scenarios/database/java/elasticsearch/transport/opentelemetry-javaagent/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e6ce5d3b9776dc288944f7ec342ee553bbfaac06/scenarios/database/java/elasticsearch/transport/opentelemetry-javaagent/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dcp3U",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1bbed93475d54400121cdbb292fe52b589c2302f/.github/renovate.json5",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1bbed93475d54400121cdbb292fe52b589c2302f/scenarios/database/java/gradle/libs.versions.toml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e331f1496e5373640658253089077dcd849da296/scenarios/database/java/gradle/libs.versions.toml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e331f1496e5373640658253089077dcd849da296/scenarios/database/contracts/elasticsearch-rest.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "elasticsearch-java = { module = \"co.elastic.clients:elasticsearch-java\", version.ref = \"elasticsearch-java\" }",
+          "path": "scenarios/database/java/gradle/libs.versions.toml",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e331f1496e5373640658253089077dcd849da296/scenarios/database/java/gradle/libs.versions.toml"
+        },
+        "reviewed": {
+          "excerpt": "elasticsearch-api-client = { module = \"co.elastic.clients:elasticsearch-java\", version.ref = \"elasticsearch-api-client\" }\nelasticsearch-rest-client = { module = \"org.elasticsearch.client:elasticsearch-rest-client\", version.ref = \"elasticsearch-clients\" }\nelasticsearch-transport-client = { module = \"org.elasticsearch.client:transport\", version.ref = \"elasticsearch-clients\" }\nelasticsearch-transport-netty4 = { module = \"org.elasticsearch.plugin:transport-netty4-client\", version.ref = \"elasticsearch-clients\" }",
+          "path": "scenarios/database/java/gradle/libs.versions.toml",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1bbed93475d54400121cdbb292fe52b589c2302f/scenarios/database/java/gradle/libs.versions.toml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dlcMJ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2eed0734fc0ff9ffa9d11d01ec722db7307ab625/scenarios/database/java/elasticsearch/api-client/native-instrumentation/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2eed0734fc0ff9ffa9d11d01ec722db7307ab625/scenarios/database/java/elasticsearch/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e331f1496e5373640658253089077dcd849da296/scenarios/database/java/elasticsearch/api-client/native-instrumentation/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e331f1496e5373640658253089077dcd849da296/scenarios/database/java/elasticsearch/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/607cffbfd6af606933beb51919151b240f450782"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "The [native package](elasticsearch-java/native-instrumentation) tests the latest stable\nElasticsearch Java API Client, currently\n[9.5.5](https://github.com/elastic/elasticsearch-java/tree/v9.5.5).\nIt performs a match-all search through the\n[shared launcher](../shared/elasticsearch/elasticsearch-java/native-instrumentation).",
+          "path": "scenarios/database/java/elasticsearch/README.md",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e331f1496e5373640658253089077dcd849da296/scenarios/database/java/elasticsearch/README.md"
+        },
+        "reviewed": {
+          "excerpt": "The [native package](api-client/native-instrumentation) tests the latest stable\nElasticsearch Java API Client, currently\n[9.5.5](https://github.com/elastic/elasticsearch-java/tree/v9.5.5).\nIt performs a match-all search through the\n[shared launcher](../shared/elasticsearch/api-client-native).",
+          "path": "scenarios/database/java/elasticsearch/README.md",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2eed0734fc0ff9ffa9d11d01ec722db7307ab625/scenarios/database/java/elasticsearch/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6zADp3",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2eed0734fc0ff9ffa9d11d01ec722db7307ab625/scenarios/database/contracts/elasticsearch-api-client.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e331f1496e5373640658253089077dcd849da296/scenarios/database/java/elasticsearch/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e331f1496e5373640658253089077dcd849da296/tools/database/runner/tests/test_database_session.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/c7adc1ab0a68ba458c2281a43bb82a4a7d4ea9ab"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    attributes = search.spans[0].attributes\n    assert attributes[\"db.operation.name\"].equals == \"search\"\n    assert attributes[\"db.operation.parameter.index\"].equals == \"conformance\"\n    assert attributes[\"http.request.method\"].equals == \"POST\"\n    assert attributes[\"url.full\"].present is True\n    assert \"http.response.status_code\" not in attributes",
+          "path": "tools/database/runner/tests/test_database_session.py",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e331f1496e5373640658253089077dcd849da296/tools/database/runner/tests/test_database_session.py"
+        },
+        "reviewed": {
+          "excerpt": "            db.operation.name: search\n            db.operation.parameter.index: conformance\n            http.request.method: POST\n            http.response.status_code: 200",
+          "path": "scenarios/database/contracts/elasticsearch-api-client.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2eed0734fc0ff9ffa9d11d01ec722db7307ab625/scenarios/database/contracts/elasticsearch-api-client.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6zADpy",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

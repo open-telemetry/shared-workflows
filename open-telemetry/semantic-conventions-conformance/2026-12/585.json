@@ -1,0 +1,55 @@
+{
+  "head": "a1e4b76a63d79e0017a8b704bb303e20fef03644",
+  "merge": "9c8f40dd8c5a7feee5edf8f9cf22d13ba2909ab4",
+  "merged": "2026-12-11T20:02:30Z",
+  "missing_roots": 0,
+  "number": 585,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "This change follows up on https://github.com/open-telemetry/semantic-conventions-conformance/pull/580#discussion_r4859621736.",
+      "created": "2026-12-09T19:58:40Z",
+      "hunk": "@@ -182,6 +182,8 @@ jobs:\n         run: |\n           set -euo pipefail\n           git config user.name \"otelbot-semconv-conformance[bot]\"\n+          # Keep this email in gitIgnoredAuthors in .github/renovate.json5 so\n+          # autofix commits don't block Renovate from updating the PR branch.",
+      "id": "PRRT_kwDOTuzK5c7B-DC7",
+      "opened": "2026-12-09T21:10:39Z",
+      "path": ".github/workflows/renovate-autofix.yml",
+      "replies": [],
+      "reviewed": "a1e4b76a63d79e0017a8b704bb303e20fef03644",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/585#discussion_r4862745728"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "This change follows up on https://github.com/open-telemetry/semantic-conventions-conformance/pull/580#discussion_r4859614759.",
+      "created": "2026-12-09T19:58:41Z",
+      "hunk": "@@ -28,7 +28,8 @@ registry. Coverage interpretation is documented in [`tools/report`](../tools/rep\n Heatmap column labels have two vertical lines: the library, then an indented\n qualifier and shortened distribution name. Labels are capped at 10rem; tooltips\n and accessible names retain the full target names. Each truncated line ends\n-with an ellipsis.\n+with an ellipsis. The distribution name stays in the column label even when\n+filtering leaves only one visible column.",
+      "id": "PRRT_kwDOTuzK5c7B-DEP",
+      "opened": "2026-12-09T21:10:39Z",
+      "path": "docs/README.md",
+      "replies": [],
+      "reviewed": "a1e4b76a63d79e0017a8b704bb303e20fef03644",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/585#discussion_r4862745857"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "This change follows up on https://github.com/open-telemetry/semantic-conventions-conformance/pull/580#discussion_r4859622130.",
+      "created": "2026-12-09T19:58:42Z",
+      "hunk": "@@ -108,6 +108,9 @@ Only `violation` findings — telemetry weaver reads as breaking the conventions\n [`_report.py`](../runner/src/opentelemetry/conformance/_report.py)).\n `improvement` and `information` are dropped today and may be included later.\n \n+An empty `findings` array means no violations were recorded. Weaver may still\n+have reported other findings.",
+      "id": "PRRT_kwDOTuzK5c7B-DFZ",
+      "opened": "2026-12-09T21:10:39Z",
+      "path": "tools/report/README.md",
+      "replies": [],
+      "reviewed": "a1e4b76a63d79e0017a8b704bb303e20fef03644",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/585#discussion_r4862745978"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "head": "adef8058d45ef5b579b08b079c92af712e6111cc",
+  "merge": "0631d13d2c625afd39e9e871b272753271e4cc36",
+  "merged": "2026-12-22T21:42:44Z",
+  "missing_roots": 0,
+  "number": 1316,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Reminder: whichever of #1311 or #1316 lands second will add the UNSET asserts for `close` and `caller_error` here, and that commit can be linked in https://github.com/open-telemetry/opentelemetry-python-genai/pull/1311#discussion_r4970515502",
+      "created": "2026-12-17T23:17:27Z",
+      "hunk": "@@ -246,7 +246,10 @@ async def test_chat_stream_failure_and_close(\n             assert raised.value is error\n     assert context.get_current() is before\n     (model_span,) = _spans(span_exporter, _LC_SCOPE)\n-    if ending != \"close\":\n+    if ending == \"close\":",
+      "id": "PRRT_kwDOSbspP87F3Pwe",
+      "opened": "2026-12-17T23:17:27Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py",
+      "replies": [],
+      "reviewed": "ed482f5b7eecf211c4f0e9fc50bc49c36c85b715",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1316#discussion_r4970604073"
+    }
+  ]
+}

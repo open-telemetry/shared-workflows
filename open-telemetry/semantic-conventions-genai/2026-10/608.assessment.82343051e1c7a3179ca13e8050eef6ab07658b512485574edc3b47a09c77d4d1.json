@@ -1,0 +1,73 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "5b37364fb7fa5746ed9becde8a5cd866dfc600aef52de80d9783edd7fcad680b",
+  "input_digest": "82343051e1c7a3179ca13e8050eef6ab07658b512485574edc3b47a09c77d4d1",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/6c22d310e1dc35a98e3f0069f64b77ce3063d719/changelog.d/608.bugfix.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/6c22d310e1dc35a98e3f0069f64b77ce3063d719/docs/gen-ai/non-normative/tests/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3fe84604a581b3d50dd5b4bd29383b462d2a5018/changelog.d/608.bugfix.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3fe84604a581b3d50dd5b4bd29383b462d2a5018/docs/gen-ai/non-normative/tests/README.md"
+      ],
+      "id": "PRRT_kwDOSUeMrM6uLZYH",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/6c22d310e1dc35a98e3f0069f64b77ce3063d719/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3fe84604a581b3d50dd5b4bd29383b462d2a5018/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/3fe84604a581b3d50dd5b4bd29383b462d2a5018"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        ]\n        inv.tool_definitions = [  # -> gen_ai.tool.definitions\n            GenericToolDefinition(name=t[\"name\"], type=f\"anthropic.{t['type']}\") for t in tools\n        ]\n\n        resp = client.messages.create(\n            model=request_model,\n            max_tokens=request_max_tokens,\n            messages=messages,\n            tools=tools,\n        )",
+          "path": "reference/scenarios/anthropic/scenario.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/3fe84604a581b3d50dd5b4bd29383b462d2a5018/reference/scenarios/anthropic/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        ]\n\n        resp = client.messages.create(\n            model=request_model,\n            max_tokens=request_max_tokens,\n            messages=messages,\n        )",
+          "path": "reference/scenarios/anthropic/scenario.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/6c22d310e1dc35a98e3f0069f64b77ce3063d719/reference/scenarios/anthropic/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6uLZYv",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d667eb029802f9fb608f5c730b34c442c14ee226/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3fe84604a581b3d50dd5b4bd29383b462d2a5018/reference/scenarios/anthropic/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        output_parts = [Text(content=block.text) for block in resp.content if hasattr(block, \"text\")]\n        if output_parts:\n            inv.output_messages = [  # -> gen_ai.output.messages\n                OutputMessage(role=\"assistant\", parts=output_parts)\n            ]\n        record_inference_usage(inv, request_model, host, port)\n\n    print(f\"    -> {resp.content[0].type}\")",
+          "path": "reference/scenarios/anthropic/scenario.py",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/3fe84604a581b3d50dd5b4bd29383b462d2a5018/reference/scenarios/anthropic/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        inv.output_messages = [  # -> gen_ai.output.messages\n            OutputMessage(\n                role=\"assistant\",\n                parts=[Text(content=block.text)],\n            )\n            for block in resp.content\n            if hasattr(block, \"text\")\n        ]\n        record_inference_usage(inv, request_model, host, port)\n\n    print(f\"    -> {resp.content[0].text[:60]}\")",
+          "path": "reference/scenarios/anthropic/scenario.py",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/d667eb029802f9fb608f5c730b34c442c14ee226/reference/scenarios/anthropic/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6ujXzD",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

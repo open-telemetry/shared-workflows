@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "4130dfef3bda75f2ab81654471b85fa8a21b8d6296229ad5b73d0e93bdf73d38",
+  "input_digest": "b83bac47d12ef4e1e182b91417de5069ba2925695cc4f735c654863ff8d373bb",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7c2e32db5fe9d98b82ec2f95cb87c4ddce18ba24/instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bbb2f7b9bf4f13e884ff0f00b77cfbcdd0cbec1d/instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e99f208a61954d4b1e64b55c33122f1c21f22b95"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @NoMuzzle\n  private static FieldReader createFieldReader(Class<?> type) {\n    if (ObjectAppendingMarker.class.isAssignableFrom(type)) {\n      // ObjectAppendingMarker.fieldValue since v7.0\n      // ObjectAppendingMarker.object since v3.0\n      return createStringReader(\n          findValueField(ObjectAppendingMarker.class, \"fieldValue\", \"object\"));\n    } else if (RawJsonAppendingMarker.class.isAssignableFrom(type)) {\n      // RawJsonAppendingMarker.rawJson since v3.0\n      return createStringReader(findValueField(RawJsonAppendingMarker.class, \"rawJson\"));\n    } else if (MapEntriesAppendingMarker.class.isAssignableFrom(type)) {\n      // MapEntriesAppendingMarker.map since v3.0\n      return createMapReader(findValueField(MapEntriesAppendingMarker.class, \"map\"));\n    }\n    return null;\n  }",
+          "path": "instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bbb2f7b9bf4f13e884ff0f00b77cfbcdd0cbec1d/instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static FieldReader createFieldReader(Class<?> type) {\n    if (isSingleFieldAppendingMarker(type)) {\n      // ObjectAppendingMarker.fieldValue since v7.0\n      // ObjectAppendingMarker.object since v3.0\n      // RawJsonAppendingMarker.rawJson since v3.0\n      return createStringReader(findValueField(type, \"fieldValue\", \"object\", \"rawJson\"));\n    } else if (isMapEntriesAppendingMarker(type)) {\n      // MapEntriesAppendingMarker.map since v3.0\n      return createMapReader(findValueField(type, \"map\"));\n    }\n    return null;\n  }",
+          "path": "instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7c2e32db5fe9d98b82ec2f95cb87c4ddce18ba24/instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86_zSgm",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

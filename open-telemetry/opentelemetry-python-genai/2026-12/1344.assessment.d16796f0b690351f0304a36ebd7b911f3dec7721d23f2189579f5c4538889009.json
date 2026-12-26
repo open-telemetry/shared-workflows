@@ -1,0 +1,36 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "63ab818b7314d86b8fcfcc2ff3c44ae0c5cb8db1267784bbae33c9322d8ebc35",
+  "input_digest": "d16796f0b690351f0304a36ebd7b911f3dec7721d23f2189579f5c4538889009",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/dba9e8b8c038945410da02c9d9d1cd0a46f53ac3/util/opentelemetry-util-genai/tests/test_setup_weaver.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6fa9f50c0638d50d2b39e15fced4001bc08563d4/util/opentelemetry-util-genai/tests/test_setup_weaver.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6fa9f50c0638d50d2b39e15fced4001bc08563d4/util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/fixtures.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/57a0f96113f27b6ed99d5284e6c5b0f935919ea2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def test_registry_download_bypasses_active_cassette(tmp_path, monkeypatch):\n    def connect(self):\n        raise _Connected(self.host)\n\n    # Reaching the real connect() proves the request bypassed the cassette\n    # without hitting the network.\n    monkeypatch.setattr(http.client.HTTPSConnection, \"connect\", connect)\n    with (\n        vcr.VCR(ignore_hosts=VCR_IGNORED_HOSTS).use_cassette(\n            str(tmp_path / \"cassette.yaml\"), record_mode=\"none\"\n        ),\n        pytest.raises(_Connected),\n    ):\n        _setup_weaver._download_and_extract(\n            \"https://github.com/open-telemetry/registry.tar.gz\",\n            tmp_path / \"registry\",\n            label=\"registry\",\n        )",
+          "path": "util/opentelemetry-util-genai/tests/test_setup_weaver.py",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6fa9f50c0638d50d2b39e15fced4001bc08563d4/util/opentelemetry-util-genai/tests/test_setup_weaver.py"
+        },
+        "reviewed": {
+          "excerpt": null,
+          "path": "util/opentelemetry-util-genai/tests/test_setup_weaver.py",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/dba9e8b8c038945410da02c9d9d1cd0a46f53ac3/util/opentelemetry-util-genai/tests/test_setup_weaver.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87HLiA0",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

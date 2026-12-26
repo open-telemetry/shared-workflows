@@ -1,0 +1,151 @@
+{
+  "head": "2e9d674c201443843be41877db0c8cac64993fd6",
+  "merge": "62385fdca761fce7f7cedb53b2b2c172a8a60285",
+  "merged": "2026-12-22T16:49:55Z",
+  "missing_roots": 0,
+  "number": 1247,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The union passes when either `response()` or `response_stream()` drops its audio part, as long as the other retains one. Check `(blob, audio)` presence on each chat span so both variants exercise the audio schema, as required by the [conformance coverage guidance](instrumentation/AGENTS.md#conformance-tests). This preserves coverage without restoring exact payload assertions.",
+      "created": "2026-12-13T23:19:22Z",
+      "hunk": "@@ -954,35 +789,14 @@ def run(\n \n     def validate(self, report: LiveCheckReport) -> None:\n         super().validate(report)\n-        spans = _chat_spans(report)\n-        assert len(spans) == 2, f\"expected 2 chat spans, saw {len(spans)}\"\n-        non_stream_spans = [\n-            s for s in spans if _attr(s, \"gen_ai.request.stream\") is None\n-        ]\n-        stream_spans = [\n-            s for s in spans if _attr(s, \"gen_ai.request.stream\") is True\n-        ]\n-        assert len(non_stream_spans) == 1\n-        assert len(stream_spans) == 1\n-        assert (\n-            _attr(non_stream_spans[0], \"gen_ai.response.id\")\n-            == \"chatcmpl-audio-conformance\"\n-        )\n-        for span in (non_stream_spans[0], stream_spans[0]):\n-            output_messages = _attr(span, \"gen_ai.output.messages\")\n-            output_parts = _message_part_type_and_modality(output_messages)\n-            assert (\"blob\", \"audio\") in output_parts, (\n-                f\"expected ('blob', 'audio') on output messages, saw {output_parts}\"\n+        output_parts: set[tuple[str, str | None]] = set()\n+        for span in _chat_spans(report):\n+            output_parts |= _message_part_type_and_modality(",
+      "id": "PRRT_kwDOSbspP87DkJaq",
+      "opened": "2026-12-13T23:19:23Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py",
+      "replies": [
+        {
+          "at": "2026-12-15T04:46:17Z",
+          "body": "Both `response()` and `response_stream()` are covered in [test_real_openai_chat_audio_response_and_stream_not_double_encoded](https://github.com/open-telemetry/opentelemetry-python-genai/blob/2fe0bb9bc0c1025435d6f86dd58240912dfe288d/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py#L3042). The exact payload check belongs in unit tests.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1247#discussion_r4924402584"
+        }
+      ],
+      "reviewed": "4dc2caa08ea997cf8372283a0b76447fa52b1506",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1247#discussion_r4906806989"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please retain a presence-only check for `gen_ai.conversation.compacted`. Neither base `Scenario.validate()` nor `policies/genai_span_validation.rego` requires this optional attribute, so the scenario now passes without exercising compaction telemetry. Restore the presence check under the new [conformance guidance](instrumentation/AGENTS.md#conformance-tests), leaving the exact value assertion to unit tests.",
+      "created": "2026-12-13T23:19:23Z",
+      "hunk": "@@ -59,21 +58,3 @@ def run(\n                         ]\n                     },\n                 )",
+      "id": "PRRT_kwDOSbspP87DkJaz",
+      "opened": "2026-12-13T23:19:23Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/conformance/responses_compaction.py",
+      "replies": [
+        {
+          "at": "2026-12-15T04:46:18Z",
+          "body": "Covered by [test_responses_create_records_server_compaction](https://github.com/open-telemetry/opentelemetry-python-genai/blob/2fe0bb9bc0c1025435d6f86dd58240912dfe288d/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py#L425-L545), plus its streaming variants.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1247#discussion_r4924402801"
+        }
+      ],
+      "reviewed": "4dc2caa08ea997cf8372283a0b76447fa52b1506",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1247#discussion_r4906807011"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "Can we keep the `gen_ai.request.stream` check on the streamed span? The timing metrics can still pass without it, and [semconv treats an unset flag as non-streaming](https://github.com/open-telemetry/semantic-conventions-genai/blob/94f432d7126f5884d30a2cdde6f4e89908ebb6fd/model/gen-ai/spans.yaml#L219-L221). This applies to the other streaming scenarios too.",
+      "created": "2026-12-14T18:02:52Z",
+      "hunk": "@@ -36,20 +35,6 @@ class InferenceStreamingScenario(Scenario):\n         \"gen_ai.client.operation.time_per_output_chunk\",\n     )\n ",
+      "id": "PRRT_kwDOSbspP87D9yMh",
+      "opened": "2026-12-14T18:02:52Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/conformance/inference_streaming.py",
+      "replies": [
+        {
+          "at": "2026-12-15T04:46:19Z",
+          "body": "I moved the check into unit tests: `stream is True` is now asserted in the streaming tests for anthropic (incl. beta), openai, bedrock and google-genai in [2fe0bb9](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1247/commits/2fe0bb9bc0c1025435d6f86dd58240912dfe288d). Langchain and smolagents already had it.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1247#discussion_r4924402979"
+        }
+      ],
+      "reviewed": "4dc2caa08ea997cf8372283a0b76447fa52b1506",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1247#discussion_r4917748437"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "Could we move the per-agent call-count assertions into `test_instrumentor.py` rather than drop them? The processor test checks ownership before export, but the exporter tests only assert one agent’s series. Neither catches the triage and specialist counts being merged or attributed to the wrong agent.",
+      "created": "2026-12-14T18:03:21Z",
+      "hunk": "@@ -123,40 +122,3 @@ def run(\n                             \"Should I pack a jacket?\",\n                         )\n                     )",
+      "id": "PRRT_kwDOSbspP87D9zRQ",
+      "opened": "2026-12-14T18:03:21Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/conformance/orchestration.py",
+      "replies": [
+        {
+          "at": "2026-12-15T04:46:20Z",
+          "body": "Added [test_handoff_records_call_counts_per_agent](https://github.com/open-telemetry/opentelemetry-python-genai/blob/2fe0bb9bc0c1025435d6f86dd58240912dfe288d/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py#L768) for both `run` and `run_streamed`. It asserts the triage and specialist counts separately.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1247#discussion_r4924403203"
+        }
+      ],
+      "reviewed": "4dc2caa08ea997cf8372283a0b76447fa52b1506",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1247#discussion_r4917755972"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This copies `_StreamProgram` verbatim from `tests/conformance/lm.py:178–184`. Please move it into a shared test helper and import it from both places so the unit and conformance streaming drivers cannot drift when DSPy's API changes.",
+      "created": "2026-12-15T05:05:25Z",
+      "hunk": "@@ -189,6 +190,56 @@ def test_http_inference(\n     assert outputs[0][\"finish_reason\"] == \"stop\"\n \n \n+class _StreamProgram(dspy.Module):\n+    def __init__(self, lm: dspy.LM) -> None:\n+        super().__init__()\n+        self.lm = lm\n+",
+      "id": "PRRT_kwDOSbspP87ENW5S",
+      "opened": "2026-12-15T05:05:25Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_lm_http.py",
+      "replies": [],
+      "reviewed": "16ccc11a182fdc85e27cbc85dec87fee2b370f26",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1247#discussion_r4924537632"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Removing this validator lets `LMScenario` pass with text-only input, so Weaver need not exercise its audio or video schemas; `LMStreamingScenario` loses its audio check at line 302 as well. Retain presence-only checks for `(\"blob\", \"audio\")` and `(\"blob\", \"video\")` in `LMScenario`, and `(\"blob\", \"audio\")` in `LMStreamingScenario`, leaving exact payload assertions to unit tests as described in the [conformance guidance](instrumentation/AGENTS.md#conformance-tests).",
+      "created": "2026-12-22T16:42:09Z",
+      "hunk": "@@ -162,55 +154,6 @@ def run(\n                 )\n             )\n ",
+      "id": "PRRT_kwDOSbspP87HrUUH",
+      "opened": "2026-12-22T16:42:10Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/lm.py",
+      "replies": [
+        {
+          "at": "2026-12-22T16:49:31Z",
+          "body": "Added presence checks for audio/video blob parts in `LMScenario` and audio in `LMStreamingScenario` ([2e9d674](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1247/commits/2e9d674c201443843be41877db0c8cac64993fd6)).",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1247#discussion_r5020678509"
+        }
+      ],
+      "reviewed": "8eb4b0a05cab959f2874bac14d6379ddc1d62610",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1247#discussion_r5020579412"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The removed `LMStreamingScenario.validate()` checked an explicit `dspy.lm15.Request` containing audio, but this replacement sends only text. That leaves the streamed audio message mapping without the exported-payload assertion being moved out of conformance. Add an explicit-request/audio case here that asserts the exported audio part, keeping exact payload checks in unit tests per the [conformance guidance](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#conformance-tests).",
+      "created": "2026-12-22T16:42:09Z",
+      "hunk": "@@ -189,6 +191,47 @@ def test_http_inference(\n     assert outputs[0][\"finish_reason\"] == \"stop\"\n \n \n+def test_http_streaming(\n+    mock_server: MockServer,\n+    tracer_provider: Any,\n+    logger_provider: Any,\n+    meter_provider: Any,\n+    span_exporter: Any,\n+) -> None:\n+    with instrument(\n+        DSPyInstrumentor(),\n+        tracer_provider=tracer_provider,\n+        logger_provider=logger_provider,\n+        meter_provider=meter_provider,\n+        content_capture=\"SPAN_ONLY\",\n+    ):\n+        stream_fn = dspy.streamify(\n+            StreamProgram(make_lm(mock_server, model_type=\"chat\")),\n+            is_async_program=False,\n+            async_streaming=False,\n+        )",
+      "id": "PRRT_kwDOSbspP87HrUVM",
+      "opened": "2026-12-22T16:42:10Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_lm_http.py",
+      "replies": [
+        {
+          "at": "2026-12-22T16:49:32Z",
+          "body": "The audio/video mapping is covered by [`test_lm_inline_audio_video_exported_as_contentless_blob_parts`](https://github.com/open-telemetry/opentelemetry-python-genai/blob/2e9d674c201443843be41877db0c8cac64993fd6/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_lm.py#L352) and streaming uses the same mapping, so I'm not adding another case here.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1247#discussion_r5020678768"
+        }
+      ],
+      "reviewed": "8eb4b0a05cab959f2874bac14d6379ddc1d62610",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1247#discussion_r5020579534"
+    }
+  ]
+}

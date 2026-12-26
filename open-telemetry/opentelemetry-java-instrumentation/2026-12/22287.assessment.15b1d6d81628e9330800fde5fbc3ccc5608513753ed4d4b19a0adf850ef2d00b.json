@@ -1,0 +1,69 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "6ec8c980c4c85ec3256be16386f2cec3c17a74e04087578bb2a7961803006bff",
+  "input_digest": "15b1d6d81628e9330800fde5fbc3ccc5608513753ed4d4b19a0adf850ef2d00b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cc87e8107ab802c356b5176657feea3e94833575/instrumentation/cassandra/cassandra-common-4.0/testing/src/main/java/io/opentelemetry/cassandra/common/v4_0/AbstractCassandraTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/38f31532fd97c6e937950f5337eac31d580b1c22/instrumentation/cassandra/cassandra-common-4.0/testing/src/main/java/io/opentelemetry/cassandra/common/v4_0/AbstractCassandraTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4ccfb511d05f6dd3d6d249bc35e2be3b14224fe9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "import static java.util.Arrays.asList;\nimport static java.util.Collections.singletonList;\nimport static java.util.stream.Collectors.toList;\nimport static org.assertj.core.api.Assertions.assertThatThrownBy;\nimport static org.junit.jupiter.api.Named.named;",
+          "path": "instrumentation/cassandra/cassandra-common-4.0/testing/src/main/java/io/opentelemetry/cassandra/common/v4_0/AbstractCassandraTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/38f31532fd97c6e937950f5337eac31d580b1c22/instrumentation/cassandra/cassandra-common-4.0/testing/src/main/java/io/opentelemetry/cassandra/common/v4_0/AbstractCassandraTest.java"
+        },
+        "reviewed": {
+          "excerpt": "import static java.util.Arrays.asList;\nimport static java.util.Collections.singletonList;\nimport static java.util.stream.Collectors.toList;\nimport static org.assertj.core.api.Assertions.assertThat;\nimport static org.assertj.core.api.Assertions.assertThatThrownBy;\nimport static org.junit.jupiter.api.Named.named;",
+          "path": "instrumentation/cassandra/cassandra-common-4.0/testing/src/main/java/io/opentelemetry/cassandra/common/v4_0/AbstractCassandraTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cc87e8107ab802c356b5176657feea3e94833575/instrumentation/cassandra/cassandra-common-4.0/testing/src/main/java/io/opentelemetry/cassandra/common/v4_0/AbstractCassandraTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87IAqQy",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX87IAqdM",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX87IAqQy",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4ccfb511d05f6dd3d6d249bc35e2be3b14224fe9/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/TracingCqlSession.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/38f31532fd97c6e937950f5337eac31d580b1c22/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/TracingCqlSession.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4ccfb511d05f6dd3d6d249bc35e2be3b14224fe9/instrumentation/cassandra/cassandra-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/cassandra/v4_0/TracingCqlSession.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/38f31532fd97c6e937950f5337eac31d580b1c22/instrumentation/cassandra/cassandra-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/cassandra/v4_0/TracingCqlSession.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f4915f1a7f121c360854309beb9aaa5cc2ee9618"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    Context parentContext = Context.current();\n    Context context = instrumenter.start(parentContext, request);\n    CompletionStage<AsyncResultSet> stage;\n    try (Scope ignored = context.makeCurrent()) {\n      stage = query.get();\n    } catch (Throwable t) {\n      instrumenter.end(context, request, getExecutionInfo(t), t);\n      throw t;\n    }",
+          "path": "instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/TracingCqlSession.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/38f31532fd97c6e937950f5337eac31d580b1c22/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/TracingCqlSession.java"
+        },
+        "reviewed": {
+          "excerpt": "    Context parentContext = Context.current();\n    Context context = instrumenter.start(parentContext, request);\n    CompletionStage<AsyncResultSet> stage;\n    try {\n      stage = query.get();\n    } catch (Throwable t) {\n      instrumenter.end(context, request, getExecutionInfo(t), t);\n      throw t;\n    }",
+          "path": "instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/TracingCqlSession.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4ccfb511d05f6dd3d6d249bc35e2be3b14224fe9/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/TracingCqlSession.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87ICQci",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

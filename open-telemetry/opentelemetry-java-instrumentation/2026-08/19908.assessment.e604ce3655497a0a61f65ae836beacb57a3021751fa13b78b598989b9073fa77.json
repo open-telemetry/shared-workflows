@@ -1,0 +1,86 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b623eceb0f78e4d409c073e7570ed940a4a29daf2c6f63ae005e6fd4f25be5c5",
+  "input_digest": "e604ce3655497a0a61f65ae836beacb57a3021751fa13b78b598989b9073fa77",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e6c4f441769026f799ac13ecf446c15fb24bb72/.github/scripts/flaky-test-remediation/1-select-flaky-test.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/91d8c7d2cb6aec64ab9f78eefac29bd853a9b053/.github/scripts/flaky-test-remediation/1-select-flaky-test.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/469f8ba0570f1b3af3456bbbf579aba0b0e8ded8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    history = fetch_history(since_ms, until_ms)\n    sample_build, sample_failure = best_failure_sample(history)\n    scans = collect_flaky_scans(history, base=base, limit=limit, seen=seen)\n    if (len(scans) >= limit\n            or flaky_result_count(history) <= visible_flaky_result_count(history)):\n        return sample_build, sample_failure, scans",
+          "path": ".github/scripts/flaky-test-remediation/1-select-flaky-test.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/91d8c7d2cb6aec64ab9f78eefac29bd853a9b053/.github/scripts/flaky-test-remediation/1-select-flaky-test.py"
+        },
+        "reviewed": {
+          "excerpt": "    history = fetch_history(since_ms, until_ms)\n    sample_build, sample_failure = best_failure_sample(history)\n    scans = collect_flaky_scans(history, base=base, limit=limit, seen=seen)\n    if scans or flaky_result_count(history) == 0:\n        return sample_build, sample_failure, scans",
+          "path": ".github/scripts/flaky-test-remediation/1-select-flaky-test.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e6c4f441769026f799ac13ecf446c15fb24bb72/.github/scripts/flaky-test-remediation/1-select-flaky-test.py"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dWVZm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e6c4f441769026f799ac13ecf446c15fb24bb72/.github/workflows/flaky-test-remediation.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/91d8c7d2cb6aec64ab9f78eefac29bd853a9b053/.github/workflows/flaky-test-remediation.yml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n        with:\n          fetch-depth: 0  # Copilot inspects recent commits while diagnosing the flake\n          # zizmor: ignore[artipacked] Credentials are required by the branch push below.\n          persist-credentials: true",
+          "path": ".github/workflows/flaky-test-remediation.yml",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/91d8c7d2cb6aec64ab9f78eefac29bd853a9b053/.github/workflows/flaky-test-remediation.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n        with:\n          # zizmor: ignore[artipacked] Credentials are required by the branch push below.\n          persist-credentials: true",
+          "path": ".github/workflows/flaky-test-remediation.yml",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e6c4f441769026f799ac13ecf446c15fb24bb72/.github/workflows/flaky-test-remediation.yml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dWVZ1",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fc3c3ab86de75b362c9901ad3bcb3df4fff23863/.github/scripts/flaky-test-remediation/3-open-pr.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/91d8c7d2cb6aec64ab9f78eefac29bd853a9b053/.github/scripts/flaky-test-remediation/3-open-pr.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b4f674b47b8fa06550f3f2e9fae6ac4268e964a0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        scans.append(sample_scan)\n        seen_urls.add(sample_url)\n\n    for scan in recent_scans:\n        scan_url = scan.get(\"scan_url\", \"\")\n        if scan_url and scan_url not in seen_urls:\n            scans.append(scan)\n            seen_urls.add(scan_url)\n    return scans[:5]",
+          "path": ".github/scripts/flaky-test-remediation/3-open-pr.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/91d8c7d2cb6aec64ab9f78eefac29bd853a9b053/.github/scripts/flaky-test-remediation/3-open-pr.py"
+        },
+        "reviewed": {
+          "excerpt": "        scans.append(sample_scan)\n        seen_urls.add(sample_url)\n\n    for scan in recent_scans:\n        scan_url = scan.get(\"scan_url\", \"\")\n        if scan_url and scan_url not in seen_urls:\n            scans.append(scan)\n            seen_urls.add(scan_url)\n    return scans",
+          "path": ".github/scripts/flaky-test-remediation/3-open-pr.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fc3c3ab86de75b362c9901ad3bcb3df4fff23863/.github/scripts/flaky-test-remediation/3-open-pr.py"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dbnnx",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

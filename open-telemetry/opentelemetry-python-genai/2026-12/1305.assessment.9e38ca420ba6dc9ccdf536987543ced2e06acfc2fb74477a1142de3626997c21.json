@@ -1,0 +1,54 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "85c7c831916fa5b1bd884518111f16824bf3096e7b5afd67dc3e474f8979c235",
+  "input_digest": "9e38ca420ba6dc9ccdf536987543ced2e06acfc2fb74477a1142de3626997c21",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/152c51f311a8a18543770b2aada5396d34360ef2/scripts/prepare_package_for_patch_release.sh",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/152c51f311a8a18543770b2aada5396d34360ef2/scripts/generate_instrumentation_readme.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/400002cc6cc9ceba995f7013d31b153a57856332/scripts/prepare_package_for_patch_release.sh",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/400002cc6cc9ceba995f7013d31b153a57856332/scripts/generate_instrumentation_readme.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "uv run --locked --only-group towncrier towncrier build --yes --version \"$next_version\" --dir \"$(dirname \"$changelog\")\"\npython3 ./scripts/generate_instrumentation_readme.py\n\necho \"Prepared ${package} for patch release v${next_version}\"",
+          "path": "scripts/prepare_package_for_patch_release.sh",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/400002cc6cc9ceba995f7013d31b153a57856332/scripts/prepare_package_for_patch_release.sh"
+        },
+        "reviewed": {
+          "excerpt": "uv run --locked --only-group towncrier towncrier build --yes --version \"$next_version\" --dir \"$(dirname \"$changelog\")\"\n\necho \"Prepared ${package} for patch release v${next_version}\"",
+          "path": "scripts/prepare_package_for_patch_release.sh",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/152c51f311a8a18543770b2aada5396d34360ef2/scripts/prepare_package_for_patch_release.sh"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87FWjv_",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP87FWiBF",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ee5f2693b2816672a14b3d1a8cfadb910a1dd4cd/scripts/generate_instrumentation_readme.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/400002cc6cc9ceba995f7013d31b153a57856332/scripts/generate_instrumentation_readme.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ee5f2693b2816672a14b3d1a8cfadb910a1dd4cd/scripts/prepare_package_for_patch_release.sh",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/400002cc6cc9ceba995f7013d31b153a57856332/scripts/prepare_package_for_patch_release.sh"
+      ],
+      "id": "PRRT_kwDOSbspP87FW5Ng",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

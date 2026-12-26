@@ -1,0 +1,65 @@
+{
+  "assessment_version": "b125ab435e1a3ad3546cdfb38f9d035a482f782453edb36fea88c1f02c5bb226",
+  "evidence_digest": "2062e57dd19a35097f1ccbf912517d8ad071b1838b961a60afce45db33aa9726",
+  "input_digest": "8a35ff723e024bf53b7fd54ae935370c3b702e5b5a80d60ba0e55aa93ab322b6",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/09615e4dc597645a85cfa2687e32d19fcb4cad3a/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_completion_hook.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98e016c171c253506285dedb91a8a72743685a23/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_completion_hook.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/f0e5ab1f54066b08fa09bdaa0e628b8477b3acdf"
+      ],
+      "id": "PRRT_kwDOSbspP86u3cJv",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7d6c047031412f3ed2acc7e99eb1f5897df10204/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_converse.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98e016c171c253506285dedb91a8a72743685a23/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_converse.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/efbd99070d5b57caeee1ee9e5e8856a24039ed36"
+      ],
+      "id": "PRRT_kwDOSbspP86vCc04",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d97f90c79441db56c01293cc0c2ec353c254ccfe/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_completion_hook.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98e016c171c253506285dedb91a8a72743685a23/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_completion_hook.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/734105a377cdd4a305ebf6b67078c750c90d5052"
+      ],
+      "id": "PRRT_kwDOSbspP8692Ncx",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d97f90c79441db56c01293cc0c2ec353c254ccfe/instrumentation/opentelemetry-instrumentation-genai-bedrock/.changelog/941.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98e016c171c253506285dedb91a8a72743685a23/instrumentation/opentelemetry-instrumentation-genai-bedrock/.changelog/941.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/98e016c171c253506285dedb91a8a72743685a23",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/82bf768d8a82c70b3643d6279614e52743b8ebed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/734105a377cdd4a305ebf6b67078c750c90d5052"
+      ],
+      "id": "PRRT_kwDOSbspP8692Ndc",
+      "kind": "improvement",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP8692bQO",
+      "kind": null,
+      "original": "PRRT_kwDOSbspP8692Ndc",
+      "status": "duplicate"
+    }
+  ]
+}

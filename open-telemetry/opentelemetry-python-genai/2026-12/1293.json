@@ -1,0 +1,25 @@
+{
+  "head": "390cc1c1831c8dfcb3540ca2eb74d9b998d75f3d",
+  "merge": "0466d921fa22c911dc4bf766af354b810560ddfd",
+  "merged": "2026-12-16T22:26:10Z",
+  "missing_roots": 0,
+  "number": 1293,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: maybe describe what users actually saw?\n\n```suggestion\nFix `KeyError` and dropped uploads when `UploadCompletionHook` is called concurrently.\n```",
+      "created": "2026-12-16T21:59:39Z",
+      "hunk": "@@ -0,0 +1 @@\n+Fix thread-safety race condition in `UploadCompletionHook` LRU cache under concurrent uploads.",
+      "id": "PRRT_kwDOSbspP87FQ2g2",
+      "opened": "2026-12-16T22:01:44Z",
+      "path": "util/opentelemetry-util-genai/.changelog/1293.fixed",
+      "replies": [],
+      "reviewed": "23c15d0a6c97e87224488ad2a579f6a1e65099ea",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1293#discussion_r4953879286"
+    }
+  ]
+}

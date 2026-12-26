@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e53354063e186a6563f5b799ed04958ee166e3ceacac74bee37ad6ec26132759",
+  "input_digest": "24a46f60ec5a5a150d355f2387e84b9a58334d80efa3c1fc50dd1644797fbf05",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6e9e28f5aac4b1923b57e6af59b339b634c74d6e/instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/ElasticsearchActionNames.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/049fc9c6474dc62702dd754fa293672fdc1af716/instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/ElasticsearchActionNames.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d4f45e5fe86702ed9694ea8e834b2dbd7f89bfc8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final ClassValue<Method> nameMethod =\n      new ClassValue<Method>() {\n        @Nullable\n        @Override\n        protected Method computeValue(Class<?> type) {\n          try {\n            return type.getMethod(\"name\");\n          } catch (NoSuchMethodException ignored) {\n            return null;\n          }\n        }\n      };\n\n  @Nullable\n  static String wireName(Object action) {\n    Method method = nameMethod.get(action.getClass());\n    if (method != null) {\n      try {\n        Object name = method.invoke(action);\n        if (name instanceof String && !((String) name).isEmpty()) {\n          return (String) name;\n        }\n      } catch (ReflectiveOperationException ignored) {\n        // fall through\n      }\n    }\n    return null;\n  }",
+          "path": "instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/ElasticsearchActionNames.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/049fc9c6474dc62702dd754fa293672fdc1af716/instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/ElasticsearchActionNames.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final Cache<Class<?>, String> namesByActionClass = Cache.weak();\n\n  static String wireName(Object action) {\n    Class<?> actionClass = action.getClass();\n    String name = namesByActionClass.get(actionClass);\n    if (name == null) {\n      name = resolve(action, actionClass);\n      namesByActionClass.put(actionClass, name);\n    }\n    return name;\n  }",
+          "path": "instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/ElasticsearchActionNames.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6e9e28f5aac4b1923b57e6af59b339b634c74d6e/instrumentation/elasticsearch/elasticsearch-transport-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/transport/common/v5_0/ElasticsearchActionNames.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86a75R9",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

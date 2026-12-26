@@ -1,0 +1,40 @@
+{
+  "head": "464ce501f95fe44f7d32af1ea80d22e5eaaac17c",
+  "merge": "fe244e9a4b79c400bdb355028f0d88056d181ed6",
+  "merged": "2026-12-23T16:31:27Z",
+  "missing_roots": 0,
+  "number": 22234,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Optional: Selecting only `jvm.class.loaded` now reads and writes `unloadedClassCount` on every sample, and selecting only `jvm.class.unloaded` does the reverse. Keep the cached guards or choose the reader at construction: the individual counters need one field each, while `jvm.class.count` needs both.",
+      "created": "2026-12-22T03:40:27Z",
+      "hunk": "@@ -92,12 +87,8 @@ private ClassesLoadedHandler(Meter meter, Set<String> metricNames) {\n \n   @Override\n   public void accept(RecordedEvent ev) {\n-    if (loadedSelected) {\n-      loaded = ev.getLong(\"loadedClassCount\");\n-    }\n-    if (unloadedSelected) {\n-      unloaded = ev.getLong(\"unloadedClassCount\");\n-    }\n+    loaded = ev.getLong(\"loadedClassCount\");\n+    unloaded = ev.getLong(\"unloadedClassCount\");",
+      "id": "PRRT_kwDODJKVX87HWEil",
+      "opened": "2026-12-22T03:40:27Z",
+      "path": "instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/classes/ClassesLoadedHandler.java",
+      "replies": [],
+      "reviewed": "4ba46085e950094ffb5d49b6789081879d2341eb",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22234#discussion_r5011360530"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "With only `jvm.system.cpu.utilization` selected, each `jdk.CPULoad` event now looks up two process fields, adds them, and writes `process` even though no callback reads it. Process-only selection likewise reads and writes the unused machine value. Consider choosing a process-only, machine-only, or combined event updater in the constructor so `accept()` can skip that work without checking metric names.",
+      "created": "2026-12-22T04:10:23Z",
+      "hunk": "@@ -74,10 +70,10 @@ private OverallCpuLoadHandler(Meter meter, Set<String> metricNames) {\n \n   @Override\n   public void accept(RecordedEvent ev) {\n-    if (processSelected && ev.hasField(JVM_USER) && ev.hasField(JVM_SYSTEM)) {\n+    if (ev.hasField(JVM_USER) && ev.hasField(JVM_SYSTEM)) {\n       process = ev.getDouble(JVM_USER) + ev.getDouble(JVM_SYSTEM);\n     }\n-    if (machineSelected && ev.hasField(MACHINE_TOTAL)) {\n+    if (ev.hasField(MACHINE_TOTAL)) {",
+      "id": "PRRT_kwDODJKVX87HWlTD",
+      "opened": "2026-12-22T04:10:23Z",
+      "path": "instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/cpu/OverallCpuLoadHandler.java",
+      "replies": [],
+      "reviewed": "464ce501f95fe44f7d32af1ea80d22e5eaaac17c",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22234#discussion_r5011585088"
+    }
+  ]
+}

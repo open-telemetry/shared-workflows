@@ -1,0 +1,31 @@
+{
+  "head": "502a3fef3494b62ba5d37c8b866469bb5fedf6ed",
+  "merge": "394a784da7117c58295ce20c47c3ea10326da318",
+  "merged": "2026-12-19T23:40:02Z",
+  "missing_roots": 0,
+  "number": 657,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** Use `OpenAICompletionsConfig` in both shared scenarios and update the corresponding imports. In pinned ag2 1.3.4, `OpenAIConfig` is its deprecated compatibility subclass, so the explicit class preserves the current Chat Completions behavior. If Renovate upgrades to 1.4.0, `OpenAIConfig` instead aliases `OpenAIResponsesConfig`, and the existing `max_tokens=100` raises `TypeError` before either scenario can issue a request.\n\n**Why:** The 1.3.4 wheel matching uv.lock declares the alias switch in `ag2/config/openai/config.py:189–204`; its compatibility subclass inherits the constructor and delegates `create()` to `OpenAICompletionsConfig`. The published 1.4.0 wheel assigns `OpenAIConfig = OpenAIResponsesConfig` at line 311, and that dataclass accepts `max_output_tokens`, not `max_tokens`. Both versions export `OpenAICompletionsConfig`, which accepts the existing arguments and retains the Chat Completions client. Apply the same replacement and import update in `automatic_tool_calling.py`.\n\n```suggestion\n        config=OpenAICompletionsConfig(\n            model=\"gpt-4o-mini\", max_tokens=100, temperature=0.5\n        ),\n```",
+      "created": "2026-12-15T19:21:27Z",
+      "hunk": "@@ -0,0 +1,38 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Conformance scenario: a single AG2 agent run.\n+\n+Shared by every implementation under ``ag2/``, which is what makes their\n+results comparable. Nothing here turns instrumentation on, and nothing here\n+may: naming one would defeat the sharing. AG2 attaches telemetry as agent\n+middleware, so ``run`` takes whatever middleware the implementation hands it.\n+\n+No tools, so the run is the agent and the model call it makes and nothing\n+else. That is what makes the agent span readable on its own.\n+\"\"\"\n+\n+import asyncio\n+from collections.abc import Iterable\n+\n+from ag2 import Agent\n+from ag2.config import OpenAIConfig\n+from ag2.middleware.base import MiddlewareFactory\n+\n+AGENT_NAME = \"weather_assistant\"\n+\n+\n+def run(middleware: Iterable[MiddlewareFactory] = ()) -> None:\n+    agent = Agent(\n+        AGENT_NAME,\n+        prompt=\"You are a helpful assistant.\",\n+        config=OpenAIConfig(\n+            model=\"gpt-4o-mini\", max_tokens=100, temperature=0.5\n+        ),",
+      "id": "PRRT_kwDOTuzK5c7Emboq",
+      "opened": "2026-12-15T19:21:27Z",
+      "path": "scenarios/gen-ai/python/ag2/scenarios/invoke_agent.py",
+      "replies": [
+        {
+          "at": "2026-12-16T08:51:24Z",
+          "body": "agreed, changed to the `OpenAICompletionsConfig`",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/657#discussion_r4943035099"
+        }
+      ],
+      "reviewed": "439aedbac29fbd6fee4530d722726516690ed6a2",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/657#discussion_r4935367323"
+    }
+  ]
+}

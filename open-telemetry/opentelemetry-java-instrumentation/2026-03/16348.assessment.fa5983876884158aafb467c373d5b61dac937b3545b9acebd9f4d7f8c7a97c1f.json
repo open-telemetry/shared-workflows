@@ -1,0 +1,133 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ba407c60b63440c803afb8f89ab56dd5851c74e1a4b24774a9fbc4ca27eb3249",
+  "input_digest": "fa5983876884158aafb467c373d5b61dac937b3545b9acebd9f4d7f8c7a97c1f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/634925ebc6480bca6cc10345f2627ef43a76d143/.github/agents/code-review-and-fix.agent.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3a1dd2905024424c56a9ba5b77306111689826d9/.github/agents/code-review-and-fix.agent.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3a1dd2905024424c56a9ba5b77306111689826d9/.github/agents/knowledge/general-rules.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/44bb2f92d28c2ef43091e18b5455bb403bdba5c9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# General Rules (Always Enforce)",
+          "path": ".github/agents/knowledge/general-rules.md",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3a1dd2905024424c56a9ba5b77306111689826d9/.github/agents/knowledge/general-rules.md"
+        },
+        "reviewed": {
+          "excerpt": "## Core Rules (Always In Force)",
+          "path": ".github/agents/code-review-and-fix.agent.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/634925ebc6480bca6cc10345f2627ef43a76d143/.github/agents/code-review-and-fix.agent.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85yem5_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/634925ebc6480bca6cc10345f2627ef43a76d143/.github/agents/code-review-and-fix.agent.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3a1dd2905024424c56a9ba5b77306111689826d9/.github/agents/code-review-and-fix.agent.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3a1dd2905024424c56a9ba5b77306111689826d9/.github/agents/knowledge/general-rules.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/44bb2f92d28c2ef43091e18b5455bb403bdba5c9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "6. `docs/supported-libraries.md` has an entry (`Auto-instrumented versions` is `N/A` for\n   library-only).\n7. Javaagent README (may be in `javaagent/` or parent directory to share across versions)\n   documents configuration properties (if any) in a settings table.\n8. Library README exists with dependency and usage details (when there is a standalone\n   library instrumentation).",
+          "path": ".github/agents/knowledge/general-rules.md",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3a1dd2905024424c56a9ba5b77306111689826d9/.github/agents/knowledge/general-rules.md"
+        },
+        "reviewed": {
+          "excerpt": "6. `docs/supported-libraries.md` has an entry (`Auto-instrumented versions` is `N/A` for\n   library-only).\n7. Module README exists with usage and dependency details.",
+          "path": ".github/agents/code-review-and-fix.agent.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/634925ebc6480bca6cc10345f2627ef43a76d143/.github/agents/code-review-and-fix.agent.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85yeoJT",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/634925ebc6480bca6cc10345f2627ef43a76d143/.github/agents/code-review.agent.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3a1dd2905024424c56a9ba5b77306111689826d9/.github/agents/code-review.agent.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3a1dd2905024424c56a9ba5b77306111689826d9/.github/agents/knowledge/general-rules.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/44bb2f92d28c2ef43091e18b5455bb403bdba5c9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# General Rules (Always Enforce)\n\n## Quick Reference\n\n- Use when: always — load this file for every review",
+          "path": ".github/agents/knowledge/general-rules.md",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3a1dd2905024424c56a9ba5b77306111689826d9/.github/agents/knowledge/general-rules.md"
+        },
+        "reviewed": {
+          "excerpt": "## Core Rules (Always In Force)",
+          "path": ".github/agents/code-review.agent.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/634925ebc6480bca6cc10345f2627ef43a76d143/.github/agents/code-review.agent.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85yep2w",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX85yes7-",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/634925ebc6480bca6cc10345f2627ef43a76d143/.github/agents/knowledge/gradle-conventions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3a1dd2905024424c56a9ba5b77306111689826d9/.github/agents/knowledge/gradle-conventions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/44bb2f92d28c2ef43091e18b5455bb403bdba5c9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- `metadataConfig` is on each non-default task, not on the default `test` task.\n- The `metadataConfig` value matches at least one of the jvmArgs configured in the task",
+          "path": ".github/agents/knowledge/gradle-conventions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3a1dd2905024424c56a9ba5b77306111689826d9/.github/agents/knowledge/gradle-conventions.md"
+        },
+        "reviewed": {
+          "excerpt": "- `metadataConfig` is on each non-default task, not on the default `test` task.",
+          "path": ".github/agents/knowledge/gradle-conventions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/634925ebc6480bca6cc10345f2627ef43a76d143/.github/agents/knowledge/gradle-conventions.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85yeuYi",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/634925ebc6480bca6cc10345f2627ef43a76d143/.github/agents/knowledge/javaagent-module-patterns.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3a1dd2905024424c56a9ba5b77306111689826d9/.github/agents/knowledge/javaagent-module-patterns.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3a1dd2905024424c56a9ba5b77306111689826d9/.github/agents/knowledge/general-rules.md"
+      ],
+      "id": "PRRT_kwDODJKVX85yew60",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

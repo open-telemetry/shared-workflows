@@ -1,0 +1,39 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "f1bd9dc464a4f4ab4cc5a7890f9568bc6782df2579ead1cdb7178e68c8041da5",
+  "input_digest": "b211748ad89e3d78748a78c0215b1e091da1885897f928398faf36c2c97aec64",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "id": "PRRT_kwDODJKVX86XCmgW",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e946fb927d3943e41d353c7c9a573266d4b0f1a8/instrumentation/pulsar/pulsar-2.8/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/AbstractPulsarClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e2a11e87bd5c1180fd7abb16a590cc7f64aeda/instrumentation/pulsar/pulsar-2.8/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/AbstractPulsarClientTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                span ->\n                    span.hasName(\"callback\")\n                        .hasKind(SpanKind.INTERNAL)\n                        .hasParent(\n                            emitStableMessagingSemconv() ? trace.getSpan(0) : trace.getSpan(1))));",
+          "path": "instrumentation/pulsar/pulsar-2.8/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/AbstractPulsarClientTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c3e2a11e87bd5c1180fd7abb16a590cc7f64aeda/instrumentation/pulsar/pulsar-2.8/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/AbstractPulsarClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                span ->\n                    span.hasName(\"callback\")\n                        .hasKind(SpanKind.INTERNAL)\n                        .satisfies(\n                            spanData -> {\n                              if (emitStableMessagingSemconv()) {\n                                assertThat(spanData.getParentSpanId())\n                                    .isIn(\n                                        trace.getSpan(0).getSpanId(), trace.getSpan(1).getSpanId());\n                              } else {\n                                assertThat(spanData.getParentSpanId())\n                                    .isEqualTo(trace.getSpan(1).getSpanId());\n                              }\n                            })));",
+          "path": "instrumentation/pulsar/pulsar-2.8/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/AbstractPulsarClientTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e946fb927d3943e41d353c7c9a573266d4b0f1a8/instrumentation/pulsar/pulsar-2.8/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/AbstractPulsarClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86XCpdT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "head": "1cf5a5e1d62f90a88afd1e10ff1032a84a3d603f",
+  "merge": "a518f4c7700ff361d72c8f5773e64a5db5389469",
+  "merged": "2026-12-15T13:23:20Z",
+  "missing_roots": 0,
+  "number": 21937,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "did you consider modifying `UrlParser.getHost` to handle removing the username and password?",
+      "created": "2026-12-11T08:47:46Z",
+      "hunk": "@@ -0,0 +1,137 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.instrumentation.openai.v1_1;\n+\n+import com.openai.core.ClientOptions;\n+import io.opentelemetry.instrumentation.api.incubator.semconv.net.internal.UrlParser;\n+import java.lang.reflect.Field;\n+import javax.annotation.Nullable;\n+\n+/** The host and port of the base URL that an OpenAI client sends its requests to. */\n+final class OpenAiServerAddress {\n+\n+  static final OpenAiServerAddress EMPTY = new OpenAiServerAddress(null, null);\n+\n+  // the SDK has no public getter for the options of a built client or service, but its client and\n+  // service implementations keep them in a private clientOptions field\n+  private static final ClassValue<ClientOptionsAccessor> clientOptionsAccessors =\n+      new ClassValue<ClientOptionsAccessor>() {\n+        @Override\n+        protected ClientOptionsAccessor computeValue(Class<?> type) {\n+          return ClientOptionsAccessor.create(type);\n+        }\n+      };\n+\n+  @Nullable private final String address;\n+  @Nullable private final Integer port;\n+\n+  /**\n+   * Returns the server address that an SDK client or service sends to, or {@link #EMPTY} if its\n+   * options can't be read.\n+   */\n+  static OpenAiServerAddress create(Object clientOrService) {\n+    ClientOptions clientOptions =\n+        clientOptionsAccessors.get(clientOrService.getClass()).get(clientOrService);\n+    if (clientOptions == null) {\n+      return EMPTY;\n+    }\n+    return parse(clientOptions.baseUrl());\n+  }\n+\n+  // visible for testing\n+  static OpenAiServerAddress parse(String baseUrl) {\n+    String url = withoutUserInfo(baseUrl);\n+    String host = UrlParser.getHost(url);\n+    if (host == null) {\n+      return EMPTY;\n+    }\n+    Integer port = UrlParser.getPort(url);\n+    if (port == null) {\n+      port = defaultPort(url);\n+    }\n+    return new OpenAiServerAddress(host, port);\n+  }\n+\n+  private OpenAiServerAddress(@Nullable String address, @Nullable Integer port) {\n+    this.address = address;\n+    this.port = port;\n+  }\n+\n+  @Nullable\n+  String getAddress() {\n+    return address;\n+  }\n+\n+  @Nullable\n+  Integer getPort() {\n+    return port;\n+  }\n+\n+  // UrlParser reads user info as the host and port, so drop it to keep credentials out of the\n+  // attributes\n+  private static String withoutUserInfo(String url) {",
+      "id": "PRRT_kwDODJKVX87CyE5u",
+      "opened": "2026-12-11T08:47:46Z",
+      "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/OpenAiServerAddress.java",
+      "replies": [
+        {
+          "at": "2026-12-12T00:00:00Z",
+          "body": "I hadn't, and it's the better place for it. `1cf5a5e1` makes `UrlParser` start the host after the last `@` in the authority, the same authority bounds and `@` choice as `UrlSanitizer.redactUserInfo`, and `OpenAiServerAddress` now calls `getHost` and `getPort` directly.\n\nOther callers change only when the authority contains `@`. For example, Reactor Netty now reports the real host and port for a `resourceUrl()` with credentials, and a single-endpoint Oracle target such as `oracle:thin:@dbhost:1521:orcl` in the service mapping is indexed under `dbhost` instead of `oracle`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21937#discussion_r4895499699"
+        }
+      ],
+      "reviewed": "8e1428b65493a922a306222514b95fa2d74d3eeb",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21937#discussion_r4885339867"
+    }
+  ]
+}

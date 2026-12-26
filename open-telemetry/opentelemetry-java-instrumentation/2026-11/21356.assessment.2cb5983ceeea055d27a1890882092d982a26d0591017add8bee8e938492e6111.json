@@ -1,0 +1,66 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "678bb9779cbca31e1bf9a346fa16cdb488077a89f9bcd462d8f6356447885c4f",
+  "input_digest": "2cb5983ceeea055d27a1890882092d982a26d0591017add8bee8e938492e6111",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c743b400d2011003ab43fe71956e43b4f40b643a/instrumentation/kafka/kafka-clients/kafka-clients-0.11/testing/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/AbstractOpenTelemetryMetricsReporterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df98e37bfa1ca5fba4b27f5f8ddd6f816a2185da/instrumentation/kafka/kafka-clients/kafka-clients-0.11/testing/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/AbstractOpenTelemetryMetricsReporterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/df98e37bfa1ca5fba4b27f5f8ddd6f816a2185da",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/095b8a76387abf856e1836b0c3c22707618eac00"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    produceRecords();\n    consumeRecords();\n\n    Set<String> expectedMetricNames =",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-0.11/testing/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/AbstractOpenTelemetryMetricsReporterTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df98e37bfa1ca5fba4b27f5f8ddd6f816a2185da/instrumentation/kafka/kafka-clients/kafka-clients-0.11/testing/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/AbstractOpenTelemetryMetricsReporterTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                metric\n                    .hasName(\"kafka.consumer.fetch_latency_avg\")\n                    .satisfies(\n                        metricData ->\n                            assertThat(metricData.getData().getPoints())\n                                .anySatisfy(\n                                    point ->\n                                        assertThat(\n                                                point\n                                                    .getAttributes()\n                                                    .get(stringKey(\"kafka.cluster.id\")))\n                                            .isNotEmpty())),\n            metric -> metric.hasName(\"kafka.consumer.records_lag\"));\n\n    Set<String> expectedMetricNames =",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-0.11/testing/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/AbstractOpenTelemetryMetricsReporterTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c743b400d2011003ab43fe71956e43b4f40b643a/instrumentation/kafka/kafka-clients/kafka-clients-0.11/testing/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/AbstractOpenTelemetryMetricsReporterTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX865oZui",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/095b8a76387abf856e1836b0c3c22707618eac00/instrumentation/kafka/kafka-clients/kafka-clients-0.11/testing/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/AbstractOpenTelemetryMetricsReporterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/095b8a76387abf856e1836b0c3c22707618eac00/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/InstrumentationTestRunner.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/095b8a76387abf856e1836b0c3c22707618eac00/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/InstrumentationExtension.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df98e37bfa1ca5fba4b27f5f8ddd6f816a2185da/instrumentation/kafka/kafka-clients/kafka-clients-0.11/testing/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/AbstractOpenTelemetryMetricsReporterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df98e37bfa1ca5fba4b27f5f8ddd6f816a2185da/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/InstrumentationTestRunner.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df98e37bfa1ca5fba4b27f5f8ddd6f816a2185da/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/InstrumentationExtension.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/530b77dddf43fc66839c32e320ce18ca199d0517"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    String instrumentationName =\n        testing() instanceof AgentInstrumentationExtension\n            ? \"io.opentelemetry.kafka-clients-0.11\"\n            : \"io.opentelemetry.kafka-clients-2.6\";\n    for (String metricName : expectedMetricNames) {\n      testing()\n          .waitAndAssertMetrics(\n              instrumentationName,\n              metricName,\n              metrics -> {\n                metrics.isNotEmpty();\n                metrics.allSatisfy(\n                    metricData -> {\n                      // After a real produce/consume cycle the broker fires onUpdate() on each\n                      // reporter; all metric points must carry the resulting cluster id.\n                      assertThat(metricData.getData().getPoints())\n                          .isNotEmpty()",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-0.11/testing/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/AbstractOpenTelemetryMetricsReporterTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df98e37bfa1ca5fba4b27f5f8ddd6f816a2185da/instrumentation/kafka/kafka-clients/kafka-clients-0.11/testing/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/AbstractOpenTelemetryMetricsReporterTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    testing()\n        .waitAndAssertMetricsForInstrumentation(\n            testing() instanceof AgentInstrumentationExtension\n                ? \"io.opentelemetry.kafka-clients-0.11\"\n                : \"io.opentelemetry.kafka-clients-2.6\",\n            metrics -> {\n              metrics.extracting(MetricData::getName).containsAll(expectedMetricNames);\n              metrics\n                  .filteredOn(metric -> metric.getName().equals(\"kafka.consumer.fetch_latency_avg\"))",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-0.11/testing/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/AbstractOpenTelemetryMetricsReporterTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/095b8a76387abf856e1836b0c3c22707618eac00/instrumentation/kafka/kafka-clients/kafka-clients-0.11/testing/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/AbstractOpenTelemetryMetricsReporterTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX865o_GW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "head": "988e22ed90cd3b0a7ab97d6a033afcdf5b5afc09",
+  "merge": "7435b31efa16333815f126009bde049dd0ec395b",
+  "merged": "2026-12-02T20:20:39Z",
+  "missing_roots": 0,
+  "number": 21798,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Fix the repository-check failure in PR #21798 by appending `// see test suite below` on each of the two `latestDepTestLibrary` declarations capped at `6.4.+` in `instrumentation/elasticsearch/elasticsearch-transport-6.0/javaagent/build.gradle.kts`. The failed Actions job 143148282039 reports both declarations as undocumented latest-dependency overrides. `.github/scripts/check-latest-dep-test-overrides.sh` recognizes this exact inline annotation, and the existing `elasticsearch65Test` and `elasticsearch7Test` suites cover newer versions.\n\nKeep both `6.4.+` caps, the existing version coverage, test-suite wiring, and all unrelated files unchanged. Run the narrowest applicable formatter and `.github/scripts/check-latest-dep-test-overrides.sh` to verify the fix. Acceptance requires that both capped declarations have the recognized inline annotation and the repository check passes.\n\nUpdate this PR directly in `open-telemetry/opentelemetry-java-instrumentation` on its verified head branch `copilot/move-elasticsearch-6-0-baseline-tests`, not a duplicate PR. Keep the branch assigned by GitHub Copilot cloud agent, including any platform-assigned follow-up branch. Do not rename it or create a replacement branch.",
+      "created": "2026-12-02T19:46:47Z",
+      "hunk": "@@ -36,23 +36,16 @@ dependencies {\n \n   testLibrary(\"org.elasticsearch.plugin:transport-netty4-client:6.0.0\")\n \n+  latestDepTestLibrary(\"org.elasticsearch.client:transport:6.4.+\")",
+      "id": "PRRT_kwDODJKVX86-zOuq",
+      "opened": "2026-12-02T19:46:47Z",
+      "path": "instrumentation/elasticsearch/elasticsearch-transport-6.0/javaagent/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-02T19:52:32Z",
+          "body": "Added the recognized inline annotation to both capped declarations and pushed commit `988e22ed`. The module Spotless task and `.github/scripts/check-latest-dep-test-overrides.sh` pass.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21798#discussion_r4775111790"
+        }
+      ],
+      "reviewed": "2565bf6d7fe87b8dbc759fb681c214c7962a123f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21798#discussion_r4775037010"
+    }
+  ]
+}

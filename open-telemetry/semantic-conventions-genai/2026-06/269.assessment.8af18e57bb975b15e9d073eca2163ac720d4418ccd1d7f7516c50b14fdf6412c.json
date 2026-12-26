@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "704b07232e8939b3b98133eba798133730bd5710ac752593a872b9ee657b586d",
+  "input_digest": "8af18e57bb975b15e9d073eca2163ac720d4418ccd1d7f7516c50b14fdf6412c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3e9dc7d0160a3998a32e137e7f00fd319a830a0d/.github/scripts/pull-request-dashboard/dashboard.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/68dcf82f5300a2653464838e7046ec0c7da805b5/.github/scripts/pull-request-dashboard/dashboard.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/66d89d38129355c6f97222b6c8b3a04ab5604ae7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if facts.get(\"approval_count\", 0) >= required_approvals and not has_blocking_review_thread(classifications):\n        return \"maintainer\"\n    return \"approver\"",
+          "path": ".github/scripts/pull-request-dashboard/dashboard.py",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/68dcf82f5300a2653464838e7046ec0c7da805b5/.github/scripts/pull-request-dashboard/dashboard.py"
+        },
+        "reviewed": {
+          "excerpt": "    if facts.get(\"approval_count\", 0) >= required_approvals and not has_blocking_review_thread(classifications):\n        return \"maintainer\"\n    if counts[\"reviewer\"]:\n        return \"approver\"\n    return \"approver\"",
+          "path": ".github/scripts/pull-request-dashboard/dashboard.py",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/3e9dc7d0160a3998a32e137e7f00fd319a830a0d/.github/scripts/pull-request-dashboard/dashboard.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6IKa8S",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

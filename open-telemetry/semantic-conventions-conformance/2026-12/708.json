@@ -1,0 +1,97 @@
+{
+  "head": "624b897bb5dce87e0bc57753f22ccb956aac50a2",
+  "merge": "84da07bc63ae743a9055e32360ccf85087f2b688",
+  "merged": "2026-12-19T23:42:14Z",
+  "missing_roots": 0,
+  "number": 708,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This selector requires `db.operation.name: batch`, but the semantic check expects the same attribute to be `PIPELINE SET`. If Vert.x fixes the name, the runner will report a hard missing-span failure and skip the batch size and query-text checks. Select the batch independently of its operation name, or let the selector accept both spellings while keeping `PIPELINE SET` as the semantic expectation.",
+      "created": "2026-12-17T23:19:47Z",
+      "hunk": "@@ -0,0 +1,100 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+runner: database-conformance\n+runner_config:\n+  backend: redis\n+instrumented_library: vertx-redis-client\n+instrumentation_library: io.vertx:vertx-opentelemetry\n+scenario_contract: ../../../../contracts/redis-vertx.yaml\n+\n+env:\n+  OTEL_LOGS_EXPORTER: none\n+\n+weaver:\n+  config: ../../../../../../tools/java/weaver.toml\n+\n+setup: otel-conformance-java prepare shared:redis:vertx:native\n+\n+# Vert.x traces calls to send and batch, not connection negotiation.\n+scenarios:\n+  set_get:\n+    run: otel-conformance-java run shared:redis:vertx:native VertxRedisNativeScenario set_get\n+    spans:\n+      - match: {kind: CLIENT}\n+        expect:\n+          count: 2\n+          attributes:\n+            db.system: redis\n+          semantic_conventions:\n+            db.system.name: redis\n+            db.namespace: \"0\"\n+            server.address: 127.0.0.1\n+            network.peer.address: 127.0.0.1\n+      - match: {kind: CLIENT, attributes: {db.operation.name: set}}\n+        expect:\n+          count: 1\n+          semantic_conventions:\n+            db.query.text: \"SET conformance:value ?\"\n+      - match: {kind: CLIENT, attributes: {db.operation.name: get}}\n+        expect:\n+          count: 1\n+          semantic_conventions:\n+            db.query.text: GET conformance:value\n+    metrics: []\n+\n+  pipeline:\n+    run: otel-conformance-java run shared:redis:vertx:native VertxRedisNativeScenario pipeline\n+    spans:\n+      - match: {kind: CLIENT}\n+        expect:\n+          count: 3\n+          attributes:\n+            db.system: redis\n+          semantic_conventions:\n+            db.system.name: redis\n+            db.namespace: \"0\"\n+            server.address: 127.0.0.1\n+            network.peer.address: 127.0.0.1\n+      - match: {kind: CLIENT, attributes: {db.operation.name: batch}}",
+      "id": "PRRT_kwDOTuzK5c7F3SqB",
+      "opened": "2026-12-17T23:19:48Z",
+      "path": "scenarios/database/java/redis/vertx/native/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-18T00:23:26Z",
+          "body": "Agreed. Native Vert.x names the batch and both GET spans `Command`, and the runner can't match either `batch` or `PIPELINE SET` in a single selector. I'm keeping `batch` here so we can check the batch size and query text and report the naming mismatch. We're tracking how to select the span independently of the operation name in #627.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/708#discussion_r4971170631"
+        }
+      ],
+      "reviewed": "25c24026ef92136f11cc0f038ff270d5dbc88a74",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/708#discussion_r4970624496"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`distinct: 2` accepts any two different query strings, even if neither names the key that the workload read. The shared Vert.x Redis contract checks for `GET conformance:pipeline:1` and `GET conformance:pipeline:2`. Compare the exact unordered pair on the two `get` spans so missing or incorrect query text is recorded as a finding.",
+      "created": "2026-12-17T23:19:47Z",
+      "hunk": "@@ -0,0 +1,100 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+runner: database-conformance\n+runner_config:\n+  backend: redis\n+instrumented_library: vertx-redis-client\n+instrumentation_library: io.vertx:vertx-opentelemetry\n+scenario_contract: ../../../../contracts/redis-vertx.yaml\n+\n+env:\n+  OTEL_LOGS_EXPORTER: none\n+\n+weaver:\n+  config: ../../../../../../tools/java/weaver.toml\n+\n+setup: otel-conformance-java prepare shared:redis:vertx:native\n+\n+# Vert.x traces calls to send and batch, not connection negotiation.\n+scenarios:\n+  set_get:\n+    run: otel-conformance-java run shared:redis:vertx:native VertxRedisNativeScenario set_get\n+    spans:\n+      - match: {kind: CLIENT}\n+        expect:\n+          count: 2\n+          attributes:\n+            db.system: redis\n+          semantic_conventions:\n+            db.system.name: redis\n+            db.namespace: \"0\"\n+            server.address: 127.0.0.1\n+            network.peer.address: 127.0.0.1\n+      - match: {kind: CLIENT, attributes: {db.operation.name: set}}\n+        expect:\n+          count: 1\n+          semantic_conventions:\n+            db.query.text: \"SET conformance:value ?\"\n+      - match: {kind: CLIENT, attributes: {db.operation.name: get}}\n+        expect:\n+          count: 1\n+          semantic_conventions:\n+            db.query.text: GET conformance:value\n+    metrics: []\n+\n+  pipeline:\n+    run: otel-conformance-java run shared:redis:vertx:native VertxRedisNativeScenario pipeline\n+    spans:\n+      - match: {kind: CLIENT}\n+        expect:\n+          count: 3\n+          attributes:\n+            db.system: redis\n+          semantic_conventions:\n+            db.system.name: redis\n+            db.namespace: \"0\"\n+            server.address: 127.0.0.1\n+            network.peer.address: 127.0.0.1\n+      - match: {kind: CLIENT, attributes: {db.operation.name: batch}}\n+        expect:\n+          count: 1\n+          semantic_conventions:\n+            db.operation.name: PIPELINE SET\n+            db.operation.batch.size: 2\n+            db.query.text: \"SET conformance:pipeline:1 ?; SET conformance:pipeline:2 ?\"\n+      - match: {kind: CLIENT, attributes: {db.operation.name: get}}\n+        expect:\n+          count: 2\n+          semantic_conventions:\n+            db.query.text: {distinct: 2}",
+      "id": "PRRT_kwDOTuzK5c7F3Sqh",
+      "opened": "2026-12-17T23:19:48Z",
+      "path": "scenarios/database/java/redis/vertx/native/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-18T00:28:40Z",
+          "body": "Agreed that two different but incorrect queries would pass. Native Vert.x currently omits `db.query.text` on both GET spans, and `distinct: 2` reports that gap. Matching on the exact queries would instead report both spans as missing. I’m keeping `distinct: 2` for this PR until the runner can check the unordered pair independently of span selection.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/708#discussion_r4971210949"
+        }
+      ],
+      "reviewed": "25c24026ef92136f11cc0f038ff270d5dbc88a74",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/708#discussion_r4970624543"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The outer `await` gives the whole worker 10 seconds, so the batch and two reads can exceed it even when each Redis call meets its own deadline. The timeout does not stop the worker, so cleanup can close the connection while it is still in use. Give the worker a separate deadline that covers all three waits plus scheduling time.",
+      "created": "2026-12-17T23:19:47Z",
+      "hunk": "@@ -0,0 +1,128 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+package io.opentelemetry.conformance.database.redis;\n+\n+import io.opentelemetry.conformance.scenario.ScenarioEnvironment;\n+import io.vertx.core.Future;\n+import io.vertx.core.Vertx;\n+import io.vertx.core.VertxBuilder;\n+import io.vertx.redis.client.Command;\n+import io.vertx.redis.client.Redis;\n+import io.vertx.redis.client.RedisConnection;\n+import io.vertx.redis.client.RedisOptions;\n+import io.vertx.redis.client.Request;\n+import io.vertx.redis.client.Response;\n+import java.net.URI;\n+import java.net.URISyntaxException;\n+import java.util.List;\n+import java.util.concurrent.ExecutionException;\n+import java.util.concurrent.TimeUnit;\n+\n+public final class VertxRedisScenario {\n+  private VertxRedisScenario() {}\n+\n+  public static RedisOptions options() throws URISyntaxException {\n+    int database = Integer.parseInt(ScenarioEnvironment.require(\"DATABASE_NAME\"));\n+    String host = ScenarioEnvironment.require(\"DATABASE_HOST\");\n+    int port = Integer.parseInt(ScenarioEnvironment.require(\"DATABASE_PORT\"));\n+    String user = ScenarioEnvironment.require(\"DATABASE_USER\");\n+    String password = ScenarioEnvironment.requirePresent(\"DATABASE_PASSWORD\");\n+    RedisOptions options =\n+        new RedisOptions()\n+            .setConnectionString(\n+                new URI(\"redis\", null, host, port, \"/\" + database, null, null).toString());\n+    if (!password.isEmpty()) {\n+      options.setUser(user).setPassword(password);\n+    }\n+    return options;\n+  }\n+\n+  public static void run(VertxBuilder builder, RedisOptions options, String operation)\n+      throws Exception {\n+    Vertx vertx = builder.build();\n+    try {\n+      Redis client = Redis.createClient(vertx, options);\n+      try {\n+        RedisConnection connection = await(client.connect());\n+        try {\n+          // Redis tracing needs a Vert.x context, but the workload waits for each response.\n+          await(\n+              vertx.executeBlocking(() -> {\n+                execute(connection, operation);\n+                return null;\n+              }));",
+      "id": "PRRT_kwDOTuzK5c7F3Sqw",
+      "opened": "2026-12-17T23:19:48Z",
+      "path": "scenarios/database/java/shared/redis/vertx/scenarios/src/main/java/io/opentelemetry/conformance/database/redis/VertxRedisScenario.java",
+      "replies": [],
+      "reviewed": "25c24026ef92136f11cc0f038ff270d5dbc88a74",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/708#discussion_r4970624581"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "these are handshake commands that aren't really part of the scenario contract (ok if emitted or not)",
+      "created": "2026-12-18T01:08:16Z",
+      "hunk": "@@ -1,61 +1,34 @@\n # Copyright The OpenTelemetry Authors\n # SPDX-License-Identifier: Apache-2.0\n \n+# Vert.x command constants carry lowercase names. Match by sanitized query\n+# text so uppercasing db.operation.name produces a finding, not a missing span.\n scenarios:\n   set_get:\n     spans:\n+      - match: {kind: CLIENT}\n       - match:\n           type: redis.client.operation\n           attributes:\n-            db.operation.name: HELLO\n-        expect:\n-          count: 1\n-          attributes:\n-            db.namespace: \"0\"\n-            db.query.text: HELLO 3\n-            server.address: 127.0.0.1\n-            server.port: {present: true}\n-      - match:\n-          type: redis.client.operation\n-          attributes:\n-            db.operation.name: CLIENT\n-        expect:\n-          count: 2\n-          attributes:\n-            db.namespace: \"0\"\n-            server.address: 127.0.0.1\n-            server.port: {present: true}\n-      - match:\n-          type: redis.client.operation\n-          attributes:\n-            db.operation.name: SELECT\n-        expect:\n-          count: 1\n-          attributes:\n-            db.namespace: \"0\"\n-            db.query.text: SELECT 0\n-            server.address: 127.0.0.1\n-            server.port: {present: true}\n-      - match:\n-          type: redis.client.operation\n-          attributes:\n-            db.operation.name: SET",
+      "id": "PRRT_kwDOTuzK5c7F5UTB",
+      "opened": "2026-12-18T01:08:15Z",
+      "path": "scenarios/database/contracts/redis-vertx.yaml",
+      "replies": [],
+      "reviewed": "9c7ec373f4b4e5cd6d699c18b342fd73bc714727",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/708#discussion_r4971514288"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "related to https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22116",
+      "created": "2026-12-18T01:29:12Z",
+      "hunk": "@@ -16,10 +16,109 @@ weaver:\n \n setup: otel-conformance-java prepare shared:redis:vertx:opentelemetry-javaagent\n \n+# The shared contract selects spans by lowercase command names. The agent\n+# uppercases commands in both db.operation.name and db.query.text, so match\n+# the exact sanitized query text and check db.operation.name separately.\n+# This reports incorrect casing as a violation rather than a missing span.",
+      "id": "PRRT_kwDOTuzK5c7F5peE",
+      "opened": "2026-12-18T01:29:11Z",
+      "path": "scenarios/database/java/redis/vertx/opentelemetry-javaagent/conformance.yaml",
+      "replies": [],
+      "reviewed": "624b897bb5dce87e0bc57753f22ccb956aac50a2",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/708#discussion_r4971660251"
+    }
+  ]
+}

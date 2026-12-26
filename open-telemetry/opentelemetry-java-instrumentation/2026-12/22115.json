@@ -1,0 +1,73 @@
+{
+  "head": "aae155751e36c2edc9535c0ed75654f9516e158b",
+  "merge": "a87f68c7b5a170c6b82b2cc1ee95e897a869390c",
+  "merged": "2026-12-21T17:47:33Z",
+  "missing_roots": 0,
+  "number": 22115,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** Keep Lindorm's `url` marker case-insensitive and update the uppercase-key test accordingly. Supported connections such as `jdbc:lindorm:table:URL=http://HOST:30060/api/v2/avatica` now lose `server.address` and `server.port` from JDBC telemetry.\n\n**Why:** In the [published Lindorm 2.2.1.4 source](https://repo.maven.apache.org/maven2/com/aliyun/lindorm/lindorm-avatica-client/2.2.1.4/lindorm-avatica-client-2.2.1.4-sources.jar), `UrlParser.readExtraConfigFromUrl` falls back to semicolon-delimited properties when the lowercase regex does not match. The bundled Avatica configuration resolves those property names case-insensitively: a URL-only check against `lindorm-all-client:2.2.1.4` successfully resolves this uppercase property, whereas the pinned PR parser returns `configuredServerTarget=null`. The [driver advice](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/78e126033a3dfffb6cd6ee746d0efa5c973d98c5/instrumentation/jdbc/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jdbc/DriverInstrumentation.java#L53-L67) caches that incomplete result on the connection. The [new test](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/78e126033a3dfffb6cd6ee746d0efa5c973d98c5/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionUrlParserTest.java#L1707-L1710) currently enshrines this regression.",
+      "created": "2026-12-18T06:01:41Z",
+      "hunk": "@@ -33,14 +34,12 @@ public void parse(String jdbcUrl, ParseContext ctx) {\n \n     ctx.applyUserProperty();\n \n-    String lindormUrl = jdbcUrl.substring(\"lindorm:\".length());\n-\n-    int urlIndex = lindormUrl.indexOf(\":url=\");\n-    if (urlIndex < 0) {\n+    int marker = jdbcUrl.indexOf(URL_MARKER, \"lindorm:\".length());",
+      "id": "PRRT_kwDODJKVX87F9-CD",
+      "opened": "2026-12-18T06:01:41Z",
+      "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/LindormUrlParser.java",
+      "replies": [
+        {
+          "at": "2026-12-18T16:48:02Z",
+          "body": "Fixed in aae155751e. The Lindorm parser now matches `:url=` case-insensitively without changing the value. The `URL=` test checks for `HOST`, port `30060`, and `SalesDb`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22115#discussion_r4980444393"
+        }
+      ],
+      "reviewed": "78e126033a3dfffb6cd6ee746d0efa5c973d98c5",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22115#discussion_r4973529693"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** The breaking-change entry only covers `server.address`. This PR also stops lowercasing JDBC `db.namespace`, so filters, dashboards, and unnamed pool names that rely on lowercase values will stop matching after upgrade.\n\n**Why:** `JdbcConnectionUrlParser.parse` previously lowercased the whole URL before parsing. The PR removes that, and the updated tests now expect namespaces such as `jdbcUnitTest`, `SalesDb|Reporting`, and `NamedInstance|SalesDb` instead of lowercase values. `db.namespace` is emitted on spans and metrics. When an unnamed pool has a namespace, [`JdbcConnectionPoolMetricsUtil.poolName`](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/78e126033a3dfffb6cd6ee746d0efa5c973d98c5/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionPoolMetricsUtil.java#L26-L34) uses it as `db.client.connection.pool.name`. The span-name fallback also uses the namespace, as the updated SQLite `hasName(DATABASE_NAME)` assertions show. The changelog instructions require entries to describe the behavior users get in the release.\n\n```suggestion\n- JDBC `db.namespace` and `server.address`, including connection pool names derived from them,\n  preserve the case configured in connection URLs. Update filters that assumed lowercase values.\n```",
+      "created": "2026-12-18T06:01:41Z",
+      "hunk": "@@ -431,6 +431,9 @@\n   Pool attributes use `db.client.connection.pool.name` and `db.client.connection.state`; unnamed\n   pools use stable database-derived names, and DBCP retains the first registered pool name.\n \n+- JDBC `server.address` preserves the case of hosts and SQL Server instance names configured in\n+  connection URLs. Update filters that assumed lowercase addresses.",
+      "id": "PRRT_kwDODJKVX87F9-CG",
+      "opened": "2026-12-18T06:01:41Z",
+      "path": "CHANGELOG.md",
+      "replies": [
+        {
+          "at": "2026-12-18T16:48:01Z",
+          "body": "Updated the changelog in aae155751e and the PR description to cover `db.namespace`, `server.address`, and unnamed pool names derived from either value.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22115#discussion_r4980444359"
+        }
+      ],
+      "reviewed": "78e126033a3dfffb6cd6ee746d0efa5c973d98c5",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22115#discussion_r4973529698"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "`setName` got removed, could be deliberate",
+      "created": "2026-12-21T08:41:14Z",
+      "hunk": "@@ -972,12 +1003,11 @@ private static Stream<Arguments> sqlServerArguments() {\n             .setPort(1433)\n             .setName(\"ssdb\")\n             .build(),\n-        arg(\"jdbc:jtds:sqlserver://ss.host/ssdb;instance=ssinstance\")\n+        arg(\"jdbc:jtds:sqlserver://SS.Host/SalesDb;INSTANCE=NamedInstance\")\n             .setSystem(\"microsoft.sql_server\")\n-            .setHost(\"ss.host\")\n+            .setHost(\"SS.Host\")\n             .setPort(1433)\n-            .setNamespace(\"ssinstance|ssdb\")\n-            .setName(\"ssinstance\")",
+      "id": "PRRT_kwDODJKVX87G49er",
+      "opened": "2026-12-21T08:41:14Z",
+      "path": "instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionUrlParserTest.java",
+      "replies": [
+        {
+          "at": "2026-12-21T17:47:07Z",
+          "body": "I think we can remove setName method entirely (it was for legacy `db.name`), will do in followup",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22115#discussion_r5005487740"
+        }
+      ],
+      "reviewed": "aae155751e36c2edc9535c0ed75654f9516e158b",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22115#discussion_r4998744581"
+    }
+  ]
+}

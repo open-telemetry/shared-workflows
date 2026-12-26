@@ -1,0 +1,40 @@
+{
+  "head": "61aa50fce816224775a08dba9b27f17112161dac",
+  "merge": "beffef16f5fb87b890bec03bbf1641fe17b5b377",
+  "merged": "2026-12-21T23:58:47Z",
+  "missing_roots": 0,
+  "number": 22215,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The existing initialization tests drain commands before `detachAndEnd()` or leave its pending queue empty, so they do not exercise this ordering change. Please add a regression with a pending command whose completion throws, asserting that `currentRequestContext` has already been restored both with and without an enclosing request. Otherwise, moving the drain back above restoration would still pass the current tests.",
+      "created": "2026-12-21T23:35:30Z",
+      "hunk": "@@ -214,15 +214,15 @@ public Throwable detachAndEnd(@Nullable Throwable methodThrowable) {\n \n   @Nullable\n   public Throwable detachAndEnd(@Nullable Throwable methodThrowable, @Nullable Object result) {\n-    if (connectionInitialization) {\n-      completePendingInitializationCommands(methodThrowable);\n-    }\n     if (scope != null) {\n       scope.close();\n     }\n     if (currentRequestContext.get() == this) {\n       currentRequestContext.restore(previousContext);\n     }\n+    if (connectionInitialization) {\n+      completePendingInitializationCommands(methodThrowable);",
+      "id": "PRRT_kwDODJKVX87HRzSA",
+      "opened": "2026-12-21T23:35:31Z",
+      "path": "instrumentation/jedis/jedis-common/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/common/JedisRequestContext.java",
+      "replies": [],
+      "reviewed": "61aa50fce816224775a08dba9b27f17112161dac",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22215#discussion_r5009478074"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The existing pool tests do not force exit-time metadata rebuilding to throw, so they cannot detect a regression to the old cleanup order. Add focused regressions for `PoolAdvice` and `ServerListAdvice` (line 171) where options or list access succeeds on entry but throws during exit, then assert that the construction thread-local is cleared despite the failure.",
+      "created": "2026-12-21T23:35:30Z",
+      "hunk": "@@ -124,6 +124,7 @@ public static void onExit(\n       }\n \n       VertxSqlClientInfoReference infoReference = state.getInfoReference();\n+      VertxSqlClientSingletons.setCurrentClientInfoReference(null);",
+      "id": "PRRT_kwDODJKVX87HRzSf",
+      "opened": "2026-12-21T23:35:31Z",
+      "path": "instrumentation/vertx/vertx-sql-client/vertx-sql-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v4_0/PoolInstrumentation.java",
+      "replies": [],
+      "reviewed": "61aa50fce816224775a08dba9b27f17112161dac",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22215#discussion_r5009478122"
+    }
+  ]
+}

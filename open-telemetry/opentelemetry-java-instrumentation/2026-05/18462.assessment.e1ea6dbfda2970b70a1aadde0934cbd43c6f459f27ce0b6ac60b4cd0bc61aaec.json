@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b710ae5a9dc6c28f71dc4866f86ee695e12aadd63351f88fcd1ccb83a2d257a5",
+  "input_digest": "e1ea6dbfda2970b70a1aadde0934cbd43c6f459f27ce0b6ac60b4cd0bc61aaec",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3f402c27bf5bee227a09ae3b8b1434e12a356d8f/instrumentation/vertx/vertx-web-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/web/v3_0/RoutingContextHandlerWrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6985c81c4925eb99370aebf23a00b1cdd957e5b1/instrumentation/vertx/vertx-web-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/web/v3_0/RoutingContextHandlerWrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8742f66a789aa592da716cbdd7a5abf9c7d4e995"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static String getRoute(Context otelContext, RoutingContext routingContext) {\n    String route = routingContext.currentRoute().getPath();\n    if (route == null) {\n      return RouteHolder.get(otelContext);\n    }\n    String mountPoint = routingContext.mountPoint();\n    if (mountPoint != null) {\n      return mountPoint.endsWith(\"/\") && route.startsWith(\"/\")\n          ? mountPoint.substring(0, mountPoint.length() - 1) + route\n          : mountPoint + route;\n    }",
+          "path": "instrumentation/vertx/vertx-web-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/web/v3_0/RoutingContextHandlerWrapper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6985c81c4925eb99370aebf23a00b1cdd957e5b1/instrumentation/vertx/vertx-web-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/web/v3_0/RoutingContextHandlerWrapper.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static String getRoute(Context otelContext, RoutingContext routingContext) {\n    String route = routingContext.currentRoute().getPath();\n    String mountPoint = routingContext.mountPoint();\n    if (mountPoint != null) {\n      return mountPoint.endsWith(\"/\") ? mountPoint + route.substring(1) : mountPoint + route;\n    }",
+          "path": "instrumentation/vertx/vertx-web-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/web/v3_0/RoutingContextHandlerWrapper.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3f402c27bf5bee227a09ae3b8b1434e12a356d8f/instrumentation/vertx/vertx-web-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/web/v3_0/RoutingContextHandlerWrapper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85-4RaF",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

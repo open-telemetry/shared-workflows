@@ -1,0 +1,226 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c5a693c1081c91337723df4262525f4dcf604dce64d0be0f2d56145561d3f5e5",
+  "input_digest": "082889f1fc9d87e9bb60a4debfe9cf29ff9b474e6996f22e88e11364f9b13e81",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/97c3aa8b234a0bc0a3f1cac2979835b7b98f1098/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c5a44c47a2b3fdb8f268c38dbf0d2c854486bae/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                try:\n                    result = await stream_exit(exc_type, exc_val, exc_tb)\n                    suppressed = _exit_suppressed(exc_type, result)\n                except BaseException as error:\n                    self._finalize_failure(_exit_failure(exc_val, error))\n                    raise",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c5a44c47a2b3fdb8f268c38dbf0d2c854486bae/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        },
+        "reviewed": {
+          "excerpt": "                try:\n                    suppressed = bool(\n                        await stream_exit(exc_type, exc_val, exc_tb)\n                    )\n                except BaseException as error:\n                    self._finalize_failure(exc_val or error)\n                    raise",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/97c3aa8b234a0bc0a3f1cac2979835b7b98f1098/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87F3sIN",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/97c3aa8b234a0bc0a3f1cac2979835b7b98f1098/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c5a44c47a2b3fdb8f268c38dbf0d2c854486bae/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            if stream_exit is not None:\n                try:\n                    result = await stream_exit(exc_type, exc_val, exc_tb)\n                    suppressed = _exit_suppressed(exc_type, result)\n                except BaseException as error:\n                    self._finalize_failure(_exit_failure(exc_val, error))\n                    raise",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c5a44c47a2b3fdb8f268c38dbf0d2c854486bae/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        },
+        "reviewed": {
+          "excerpt": "            if stream_exit is not None:\n                try:\n                    suppressed = bool(\n                        await stream_exit(exc_type, exc_val, exc_tb)\n                    )\n                except BaseException as error:\n                    self._finalize_failure(exc_val or error)\n                    raise",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/97c3aa8b234a0bc0a3f1cac2979835b7b98f1098/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87F3sIe",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/97c3aa8b234a0bc0a3f1cac2979835b7b98f1098/util/opentelemetry-util-genai/tests/test_stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/97c3aa8b234a0bc0a3f1cac2979835b7b98f1098/instrumentation/opentelemetry-instrumentation-google-genai/tests/test_stream_context.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c5a44c47a2b3fdb8f268c38dbf0d2c854486bae/util/opentelemetry-util-genai/tests/test_stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/9c5a44c47a2b3fdb8f268c38dbf0d2c854486bae"
+      ],
+      "example": null,
+      "id": "PRRT_kwDOSbspP87F3sIu",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/316e6c8f2ae82cfed6898e348daa84680d856405/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c5a44c47a2b3fdb8f268c38dbf0d2c854486bae/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _on_stream_error(self, error: BaseException) -> None:\n        inner = self._self_inner_stream\n        if inner is not None and not inner._self_finalized:\n            # The outer generator won't resume the inner one, and this wrapper\n            # keeps it alive, so close it here. Activating first keeps the inner\n            # span current during cleanup, after it's been failed.\n            with inner._execution_context():\n                super()._on_stream_error(error)\n                with contextlib.suppress(Exception):\n                    inner.close()",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c5a44c47a2b3fdb8f268c38dbf0d2c854486bae/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _on_stream_error(self, error: BaseException) -> None:\n        inner = self._self_inner_stream\n        if inner is not None and not inner._self_finalized:\n            super()._on_stream_error(error)\n            # The outer generator won't resume the inner one, and this wrapper\n            # keeps it alive, so close it here.\n            with contextlib.suppress(Exception):\n                inner.close()",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/316e6c8f2ae82cfed6898e348daa84680d856405/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87F5MJu",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/316e6c8f2ae82cfed6898e348daa84680d856405/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c5a44c47a2b3fdb8f268c38dbf0d2c854486bae/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            if stream_exit is not None:\n                try:\n                    result = await stream_exit(exc_type, exc_val, exc_tb)\n                    suppressed = _exit_suppressed(exc_type, result)\n                except BaseException as error:\n                    self._finalize_failure(_exit_failure(exc_val, error))\n                    raise\n            self._finalize_exit(exc_val, suppressed)\n            return suppressed",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c5a44c47a2b3fdb8f268c38dbf0d2c854486bae/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        },
+        "reviewed": {
+          "excerpt": "            if stream_exit is not None:\n                try:\n                    result = await stream_exit(exc_type, exc_val, exc_tb)\n                except BaseException as error:\n                    self._finalize_failure(\n                        exc_val if exc_val is not None else error\n                    )\n                    raise\n                suppressed = exc_type is not None and bool(result)\n            self._finalize_exit(exc_val, suppressed)\n            return suppressed",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/316e6c8f2ae82cfed6898e348daa84680d856405/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87F5MKF",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4c4c56164330899d21f7d78a0d9295c917ad2886/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c5a44c47a2b3fdb8f268c38dbf0d2c854486bae/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _on_stream_error(self, error: BaseException) -> None:\n        inner = self._self_inner_stream\n        if inner is not None and not inner._self_finalized:\n            # The outer generator won't resume the inner one, and this wrapper\n            # keeps it alive, so close it here. Activating first keeps the inner\n            # span current during cleanup, after it's been failed.\n            with inner._execution_context():\n                super()._on_stream_error(error)\n                with contextlib.suppress(Exception):\n                    inner.close()",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c5a44c47a2b3fdb8f268c38dbf0d2c854486bae/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _on_stream_error(self, error: BaseException) -> None:\n        inner = self._self_inner_stream\n        if inner is not None and not inner._self_finalized:\n            # The outer generator won't resume the inner one, and this wrapper\n            # keeps it alive, so close it here, while its span is still active.\n            with inner._execution_context():\n                with contextlib.suppress(Exception):\n                    inner.__wrapped__.close()\n                super()._on_stream_error(error)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4c4c56164330899d21f7d78a0d9295c917ad2886/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87F-NFY",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c4369016d8b7a84f9bad260e36411c8207a7b4dd/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c5a44c47a2b3fdb8f268c38dbf0d2c854486bae/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+      ],
+      "id": "PRRT_kwDOSbspP87HWCLq",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c4369016d8b7a84f9bad260e36411c8207a7b4dd/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c5a44c47a2b3fdb8f268c38dbf0d2c854486bae/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c5a44c47a2b3fdb8f268c38dbf0d2c854486bae/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+      ],
+      "id": "PRRT_kwDOSbspP87HWERH",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c4369016d8b7a84f9bad260e36411c8207a7b4dd/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c4369016d8b7a84f9bad260e36411c8207a7b4dd/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c5a44c47a2b3fdb8f268c38dbf0d2c854486bae/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c5a44c47a2b3fdb8f268c38dbf0d2c854486bae/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        _ResponseStreamMixin.__init__(self, invocation, capture_content)\n\n    async def get_final_response(self) -> ParsedResponse[TextFormatT]:\n        await self.until_done()\n        return await self.stream.get_final_response()",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c5a44c47a2b3fdb8f268c38dbf0d2c854486bae/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py"
+        },
+        "reviewed": {
+          "excerpt": "        _ResponseStreamMixin.__init__(self, invocation, capture_content)\n\n    async def __aenter__(self) -> AsyncResponseStreamWrapper[TextFormatT]:\n        return self\n\n    async def __aexit__(\n        self,\n        exc_type: type[BaseException] | None,\n        exc_val: BaseException | None,\n        exc_tb: TracebackType | None,\n    ) -> bool:\n        return await AsyncStreamWrapper.__aexit__(\n            self, exc_type, exc_val, exc_tb\n        )\n\n    async def get_final_response(self) -> ParsedResponse[TextFormatT]:\n        await self.until_done()\n        return await self.stream.get_final_response()",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c4369016d8b7a84f9bad260e36411c8207a7b4dd/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87HWFmN",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/69ec89caf8ad327f448763a93cbc06d91f6ee7d7/instrumentation/AGENTS.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c5a44c47a2b3fdb8f268c38dbf0d2c854486bae/instrumentation/AGENTS.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/69ec89caf8ad327f448763a93cbc06d91f6ee7d7/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c5a44c47a2b3fdb8f268c38dbf0d2c854486bae/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/6375e8b1cf9024eb921a2beb03b48dc5a3a3a212"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - If it doesn't (generators, botocore event streams), cover a caller that closes the stream\n    (`closing` / `aclosing` / `close()`) and one that drops it, and assert the span ends in both.",
+          "path": "instrumentation/AGENTS.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c5a44c47a2b3fdb8f268c38dbf0d2c854486bae/instrumentation/AGENTS.md"
+        },
+        "reviewed": {
+          "excerpt": "  - If it doesn't (generators, botocore event streams), use the patterns an uninstrumented caller\n    would: `contextlib.closing` / `aclosing`, `close()`, or dropping the stream. The wrapper can't\n    see the caller's error there, so the span ends without `error.type`.",
+          "path": "instrumentation/AGENTS.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/69ec89caf8ad327f448763a93cbc06d91f6ee7d7/instrumentation/AGENTS.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87HyfzK",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b9065b431f6d2c74b45063e2d8004d0f1cf83e7244a4e39132d3679a04dd225d",
+  "input_digest": "f84606fdfe64e13e4e1866bbf125f6d3f9c5e881c7f78d06d43d8085c76f19ce",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5927e6dd6506ec335c981c48a8b21294f7ca6cde/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b3b4290c7ad7591685d868ae3d10f563c826565/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  public static String serializeKey(@Nullable Object key) {\n    // Calling toString() does not produce useful message-key values for byte[] or ByteBuffer.\n    if (key == null || key.getClass().isArray() || key instanceof ByteBuffer) {\n      return null;\n    }\n    return key.toString();\n  }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b3b4290c7ad7591685d868ae3d10f563c826565/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  public static String serializeKey(@Nullable Object key) {\n    // Calling toString() does not produce useful message-key values for byte[] or ByteBuffer.\n    if (key == null || key.getClass().isArray() || key.getClass() == ByteBuffer.class) {\n      return null;\n    }\n    return key.toString();\n  }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5927e6dd6506ec335c981c48a8b21294f7ca6cde/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YHPd5",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5927e6dd6506ec335c981c48a8b21294f7ca6cde/instrumentation/kafka/kafka-connect-2.6/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaconnect/v2_6/KafkaConnectBatchRecordAttributes.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b3b4290c7ad7591685d868ae3d10f563c826565/instrumentation/kafka/kafka-connect-2.6/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaconnect/v2_6/KafkaConnectBatchRecordAttributes.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "import static io.opentelemetry.semconv.incubating.MessagingIncubatingAttributes.MESSAGING_DESTINATION_NAME;\nimport static io.opentelemetry.semconv.incubating.MessagingIncubatingAttributes.MESSAGING_DESTINATION_PARTITION_ID;\nimport static io.opentelemetry.semconv.incubating.MessagingIncubatingAttributes.MESSAGING_KAFKA_MESSAGE_KEY;\nimport static io.opentelemetry.semconv.incubating.MessagingIncubatingAttributes.MESSAGING_KAFKA_OFFSET;\n\nimport io.opentelemetry.api.common.Attributes;\nimport io.opentelemetry.api.common.AttributesBuilder;\nimport java.util.Objects;\nimport javax.annotation.Nullable;\nimport org.apache.kafka.connect.sink.SinkRecord;\n\nfinal class KafkaConnectBatchRecordAttributes {\n\n  private boolean initialized;",
+          "path": "instrumentation/kafka/kafka-connect-2.6/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaconnect/v2_6/KafkaConnectBatchRecordAttributes.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b3b4290c7ad7591685d868ae3d10f563c826565/instrumentation/kafka/kafka-connect-2.6/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaconnect/v2_6/KafkaConnectBatchRecordAttributes.java"
+        },
+        "reviewed": {
+          "excerpt": "import io.opentelemetry.api.common.AttributeKey;\nimport io.opentelemetry.api.common.Attributes;\nimport io.opentelemetry.api.common.AttributesBuilder;\nimport java.util.Objects;\nimport javax.annotation.Nullable;\nimport org.apache.kafka.connect.sink.SinkRecord;\n\nfinal class KafkaConnectBatchRecordAttributes {\n\n  private static final AttributeKey<String> MESSAGING_DESTINATION_NAME =\n      AttributeKey.stringKey(\"messaging.destination.name\");\n  private static final AttributeKey<String> MESSAGING_DESTINATION_PARTITION_ID =\n      AttributeKey.stringKey(\"messaging.destination.partition.id\");\n  private static final AttributeKey<String> MESSAGING_KAFKA_MESSAGE_KEY =\n      AttributeKey.stringKey(\"messaging.kafka.message.key\");\n  private static final AttributeKey<Long> MESSAGING_KAFKA_OFFSET =\n      AttributeKey.longKey(\"messaging.kafka.offset\");\n\n  private boolean initialized;",
+          "path": "instrumentation/kafka/kafka-connect-2.6/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaconnect/v2_6/KafkaConnectBatchRecordAttributes.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5927e6dd6506ec335c981c48a8b21294f7ca6cde/instrumentation/kafka/kafka-connect-2.6/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaconnect/v2_6/KafkaConnectBatchRecordAttributes.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YHPeC",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5927e6dd6506ec335c981c48a8b21294f7ca6cde/instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/test/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaBatchProcessSpanLinksExtractorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b3b4290c7ad7591685d868ae3d10f563c826565/instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/test/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaBatchProcessSpanLinksExtractorTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @Override\n    public <C> void inject(Context context, C carrier, TextMapSetter<C> setter) {}\n\n    @Override\n    public <C> Context extract(Context context, C carrier, TextMapGetter<C> getter) {\n      return Context.root().with(Span.wrap(LINK_CONTEXT));\n    }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/test/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaBatchProcessSpanLinksExtractorTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b3b4290c7ad7591685d868ae3d10f563c826565/instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/test/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaBatchProcessSpanLinksExtractorTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    @Override\n    public <C> void inject(Context context, @Nullable C carrier, TextMapSetter<C> setter) {}\n\n    @Override\n    public <C> Context extract(Context context, @Nullable C carrier, TextMapGetter<C> getter) {\n      return Context.root().with(Span.wrap(LINK_CONTEXT));\n    }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/test/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaBatchProcessSpanLinksExtractorTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5927e6dd6506ec335c981c48a8b21294f7ca6cde/instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/test/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaBatchProcessSpanLinksExtractorTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YHPeN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9dc789d59e48914da846f556712fd7ac59007ac9/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9dc789d59e48914da846f556712fd7ac59007ac9/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b3b4290c7ad7591685d868ae3d10f563c826565/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b3b4290c7ad7591685d868ae3d10f563c826565/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+      ],
+      "id": "PRRT_kwDODJKVX86YSPd0",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9dc789d59e48914da846f556712fd7ac59007ac9/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaConsumerAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9dc789d59e48914da846f556712fd7ac59007ac9/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b3b4290c7ad7591685d868ae3d10f563c826565/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaConsumerAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b3b4290c7ad7591685d868ae3d10f563c826565/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+      ],
+      "id": "PRRT_kwDODJKVX86YSPer",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9dc789d59e48914da846f556712fd7ac59007ac9/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaBatchRecordAttributes.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b3b4290c7ad7591685d868ae3d10f563c826565/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaBatchRecordAttributes.java"
+      ],
+      "id": "PRRT_kwDODJKVX86YSPfV",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9dc789d59e48914da846f556712fd7ac59007ac9/instrumentation/kafka/kafka-connect-2.6/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaconnect/v2_6/KafkaConnectBatchRecordAttributes.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b3b4290c7ad7591685d868ae3d10f563c826565/instrumentation/kafka/kafka-connect-2.6/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaconnect/v2_6/KafkaConnectBatchRecordAttributes.java"
+      ],
+      "id": "PRRT_kwDODJKVX86YSPgE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2328483d41970f115c719fcb30b56ff7bbe8ac19/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaBatchRecordAttributes.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b3b4290c7ad7591685d868ae3d10f563c826565/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaBatchRecordAttributes.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/778f14a985c3cfd104c38f07f3a501bf7bd6d156"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  // this has to be derived from the same partition set that\n  // KafkaReceiveAttributesGetter#getDestination uses, and not from the records themselves,\n  // otherwise a batch that carries an empty partition of a second topic would leave the batch span\n  // without a destination name while still keeping the partition id and the offset on it",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaBatchRecordAttributes.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b3b4290c7ad7591685d868ae3d10f563c826565/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaBatchRecordAttributes.java"
+        },
+        "reviewed": {
+          "excerpt": "  // this has to be derived from the same partition set that\n  // KafkaReceiveAttributesGetter#getDestination uses, and not from the records themselves,\n  // otherwise\n  // a batch that carries an empty partition of a second topic would leave the batch span without a\n  // destination name while still keeping the partition id and the offset on it",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaBatchRecordAttributes.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2328483d41970f115c719fcb30b56ff7bbe8ac19/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaBatchRecordAttributes.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86aDsKd",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

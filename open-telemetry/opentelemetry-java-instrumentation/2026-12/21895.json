@@ -1,0 +1,172 @@
+{
+  "head": "ac929f14d8f1d9f5a188d25bff1cd7af2c48b63d",
+  "merge": "504b2af3478fa7c6e3b51da4850e7cf29f9a00f9",
+  "merged": "2026-12-16T16:00:10Z",
+  "missing_roots": 0,
+  "number": 21895,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing draft PR, #21895, directly on its verified head open-telemetry/opentelemetry-java-instrumentation:copilot/test-only-prototype-20882. Keep the branch assigned by GitHub Copilot cloud agent and any platform-assigned follow-up branch; do not rename it or create a replacement branch or a separate PR as a workaround. Leave #21894 untouched.\n\nKeep the existing Gradle-derived test JVM name and the HTTP metric assertion. Move exact span scope-name enforcement out of AbstractHttpServerTest.assertServerSpan and into the common InstrumentationTestRunner.waitAndAssertTraces assertion path, next to (but independent of) scope-version verification. Expose a small opt-in for test fixtures or scenarios to use the Gradle-derived scope as the default for their instrumentation spans, including a clear failure if the required Gradle property is missing or blank. Keep the policy scoped to that fixture or assertion invocation, not as mutable state on the singleton agent/library test runners. Keep the existing trace matching, retry, scope-version, and metadata collection behavior. Do not add scope checks to each individual SpanDataAssert block.\n\nPilot this with the existing shared JDK HTTP server fixture, for both javaagent and library, and one mixed-owner scenario in SpringRabbit20DirectMessageListenerContainerTest (version20Test). For the JDK tests, leave the existing metric expectation sourced independently from the Gradle name. For the Spring Rabbit scenario, the Spring Rabbit processing span uses the module-derived default and the RabbitMQ producer span uses io.opentelemetry.rabbitmq-2.7. Declare the producer override once using its expected role in that scenario, in place of the current inline scope assertions. Use roles or known test-helper provenance independent of the reported scope to handle synthetic spans (JDK controller/client/body-consumer where present, Spring Rabbit parent/consumer helpers). They must not be required to have the module's name; if checking them, use the known test scope. Do not exempt any span merely because it reports a test-like scope, and do not use a set of allowed scope names that would let two real owners swap. Every instrumentation span in an opted-in asserted trace must be checked against its expected owner. Prefer the smallest shared mechanism that proves both pilots over a general matching framework.\n\nLeave all other fixtures, standalone raw testing.spans() snapshots, existing logging and metrics outside this pilot, and production code unchanged. Do not turn this on globally. Run narrow formatting and the relevant shared-harness, JDK javaagent and library, and Spring Rabbit version20 tests. Verify representative negative cases: a span using another valid instrumentation scope fails; swapping the two Spring Rabbit owners fails; a real span cannot bypass the check by reporting the synthetic test scope. Do not commit temporary mutations. Report validation results or blockers accurately.",
+      "created": "2026-12-06T04:23:24Z",
+      "hunk": "@@ -1155,6 +1159,9 @@ private SpanDataAssert assertServerSpan(\n     String name = options.expectedServerSpanNameMapper.apply(endpoint, method, expectedRoute);\n \n     span.hasName(name).hasKind(SpanKind.SERVER).satisfies(hasScopeSchemaUrl(SchemaUrls.V1_41_0));\n+    if (options.expectedInstrumentationScopeName != null) {\n+      span.satisfies(hasScopeName(options.expectedInstrumentationScopeName));",
+      "id": "PRRT_kwDODJKVX87APvsC",
+      "opened": "2026-12-06T04:23:24Z",
+      "path": "testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpServerTest.java",
+      "replies": [
+        {
+          "at": "2026-12-06T04:38:49Z",
+          "body": "Implemented in 227ac9bf. Targeted formatting and shared-harness, JDK agent/library, and Spring Rabbit version20 tests passed; regression tests cover wrong owners, swapped owners, and test-scope impersonation.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21895#discussion_r4815138157"
+        }
+      ],
+      "reviewed": "167743f3ee2fe71298f75e03f48b023e9d4d95d9",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21895#discussion_r4815091791"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The existing `OpenTelemetryAssertions.assertThat` import already provides ordinary AssertJ assertions through inheritance. Remove this redundant import to follow the single-import rule in `.github/instructions/java-tests.instructions.md:54–57`.",
+      "created": "2026-12-06T04:48:13Z",
+      "hunk": "@@ -9,6 +9,7 @@\n import static java.util.Arrays.asList;\n import static java.util.concurrent.TimeUnit.SECONDS;\n import static java.util.stream.Collectors.toList;\n+import static org.assertj.core.api.Assertions.assertThat;",
+      "id": "PRRT_kwDODJKVX87AP7HK",
+      "opened": "2026-12-06T04:48:13Z",
+      "path": "testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/InstrumentationTestRunner.java",
+      "replies": [
+        {
+          "at": "2026-12-06T05:08:08Z",
+          "body": "Removed the redundant import in `6bebac59`. The existing `OpenTelemetryAssertions.assertThat` import covers both telemetry and ordinary assertions.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21895#discussion_r4815246656"
+        }
+      ],
+      "reviewed": "227ac9bfcfd3fa41723a23fd8bd722431d0329c8",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21895#discussion_r4815167034"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`.github/instructions/java-tests.instructions.md:58–60` prohibits new AssertJ `.as(...)` descriptions in shared testing code; its exception only preserves existing descriptions in `AgentTestRunner`. Remove this description and update `SpanScopeExpectationsTest` to check the expected/actual scope values instead of depending on the custom description.",
+      "created": "2026-12-06T04:48:13Z",
+      "hunk": "@@ -182,6 +224,17 @@ private <T extends Consumer<TraceAssert>> void doAssertTraces(\n     }\n   }\n \n+  static void assertScopeNames(\n+      List<List<SpanData>> traces, Function<SpanData, String> expectedScope) {\n+    for (List<SpanData> trace : traces) {\n+      for (SpanData span : trace) {\n+        assertThat(span.getInstrumentationScopeInfo().getName())\n+            .as(\"instrumentation scope of span %s (%s)\", span.getName(), span.getKind())",
+      "id": "PRRT_kwDODJKVX87AP7HW",
+      "opened": "2026-12-06T04:48:13Z",
+      "path": "testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/InstrumentationTestRunner.java",
+      "replies": [
+        {
+          "at": "2026-12-06T05:08:08Z",
+          "body": "Removed the custom `.as(...)` in `6bebac59`. The regression test now checks the expected and actual scope names in the failure message.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21895#discussion_r4815246673"
+        }
+      ],
+      "reviewed": "227ac9bfcfd3fa41723a23fd8bd722431d0329c8",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21895#discussion_r4815167052"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Fix the two review findings directly on the verified head of this existing draft, #21895, open-telemetry/opentelemetry-java-instrumentation:copilot/test-only-prototype-20882. Keep the branch assigned by GitHub Copilot cloud agent and any platform-assigned follow-up branch; do not rename it or create a replacement branch or a separate PR as a workaround. Leave #21894 untouched.\n\nIn InstrumentationTestRunner, remove the redundant org.assertj.core.api.Assertions.assertThat static import; the existing OpenTelemetryAssertions.assertThat import covers ordinary AssertJ assertions. Remove the new AssertJ .as(...) description on the scope-name assertion. Update SpanScopeExpectationsTest to verify the expected and actual names in the assertion failure rather than relying on the custom description. These are the two findings in https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21895#pullrequestreview-6208518391 and the rules are in .github/instructions/java-tests.instructions.md.\n\nKeep the exact shared scope check, retry and metadata behavior, existing negative cases, independent HTTP metric lookup, and both pilots unchanged. Keep this test-only and scoped to the review fixes. Run the narrow formatter and affected shared-harness tests, and report the results accurately.",
+      "created": "2026-12-06T04:51:34Z",
+      "hunk": "@@ -182,6 +224,17 @@ private <T extends Consumer<TraceAssert>> void doAssertTraces(\n     }\n   }\n \n+  static void assertScopeNames(\n+      List<List<SpanData>> traces, Function<SpanData, String> expectedScope) {\n+    for (List<SpanData> trace : traces) {\n+      for (SpanData span : trace) {\n+        assertThat(span.getInstrumentationScopeInfo().getName())\n+            .as(\"instrumentation scope of span %s (%s)\", span.getName(), span.getKind())",
+      "id": "PRRT_kwDODJKVX87AP8ze",
+      "opened": "2026-12-06T04:51:34Z",
+      "path": "testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/InstrumentationTestRunner.java",
+      "replies": [
+        {
+          "at": "2026-12-06T04:59:30Z",
+          "body": "Fixed in `6bebac59`. Removed the redundant import and custom description; the scope test now checks the expected and actual names. Spotless and `SpanScopeExpectationsTest` passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21895#discussion_r4815208987"
+        }
+      ],
+      "reviewed": "227ac9bfcfd3fa41723a23fd8bd722431d0329c8",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21895#discussion_r4815177656"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Rework this existing draft PR #21895 directly on its verified head open-telemetry/opentelemetry-java-instrumentation:copilot/test-only-prototype-20882. Keep the branch assigned by GitHub Copilot cloud agent and any platform-assigned follow-up branch; do not rename it, create a replacement branch, or open a separate PR as a workaround. Leave the PR draft and all other PRs untouched.\n\nAdd extension builders that support `AgentInstrumentationExtension.builder().useModuleScope().allowAdditionalSpanScopes(RABBIT_INSTRUMENTATION_NAME).build()` and the same options on `LibraryInstrumentationExtension`. Ordinary single-owner fixtures can omit `allowAdditionalSpanScopes`. `useModuleScope()` opts in to the existing Gradle-supplied `test.expectedInstrumentationScopeName` and fails clearly if it is missing or blank. `create()` and unopted fixtures retain existing behavior. Keep the built scope policy immutable on the registered `testing` instance; pass it to the shared runner on each assertion, never store mutable fixture policy on a singleton runner. Keep `testing.waitAndAssertTraces(trace -> ...)` at the call sites rather than exposing the prototype's per-call scope callback. Check every span in the asserted trace without filtering out unexpected spans. Keep the check inside the existing retry before metadata collection, independent of scope-version verification, and preserve trace matching, version checks, and metadata behavior.\n\nOpt in only the shared JDK HTTP server pilot for both javaagent and library and the `SpringRabbit20DirectMessageListenerContainerTest` version20 scenario. Preserve the JDK tests' specialized `HttpServerInstrumentationExtension` client/server setup; carry the policy through the shared HTTP fixture without changing other HTTP fixtures. Keep the duration metric expectation independently sourced from the Gradle name, never inferred from an observed span. Identify synthetic test spans by known fixture roles or helper provenance independent of their reported scope. The JDK controller/client/body-consumer and Spring Rabbit parent/consumer test helpers use the known `test` scope. Never allow an instrumentation span to bypass a check by reporting `test`; do not put `test` in the additional-scope allowlist or build a generic matching framework for this pilot.\n\nOn the Spring Rabbit registration, allow the RabbitMQ scope `io.opentelemetry.rabbitmq-2.7` in addition to the Gradle-derived Spring Rabbit scope. Keep exact ownership checks for the two roles in that scenario: the RabbitMQ producer must use the RabbitMQ scope and the Spring processing span must use the module scope. The list permits the extra scope; it does not prove the owner of each of those spans, so swapping the scopes must still fail. Do not add repeated name checks across ordinary per-span assertions.\n\nKeep this test-only. No bulk migration, global default flip, new metric assertion API, raw snapshot or log changes, or changes to metrics outside the existing HTTP assertion. Include focused coverage for the opt-in and missing or blank Gradle name, an unexpected but otherwise valid instrumentation scope, swapped Rabbit owners, and an instrumentation span impersonating a test span. Preserve coverage for retry and metadata behavior. Run narrow Spotless formatting and the relevant shared-harness, JDK javaagent and library, and Spring Rabbit version20 tests. Report results or blockers accurately; do not commit temporary mutations.",
+      "created": "2026-12-07T03:20:06Z",
+      "hunk": "@@ -157,6 +158,13 @@ public void waitAndAssertTraces(Iterable<? extends Consumer<TraceAssert>> assert\n     testRunner.waitAndAssertTraces(assertions);\n   }\n \n+  @SafeVarargs\n+  @SuppressWarnings(\"varargs\")\n+  public final void waitAndAssertTracesWithScopeNames(",
+      "id": "PRRT_kwDODJKVX87AcjSD",
+      "opened": "2026-12-07T03:20:06Z",
+      "path": "testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/InstrumentationExtension.java",
+      "replies": [
+        {
+          "at": "2026-12-07T03:38:34Z",
+          "body": "Implemented and pushed as `5196047d`. The agent/library builders now hold immutable scope policies; the JDK HTTP and Spring Rabbit pilots use the shared retrying trace assertion, with role-based helper scopes and exact Rabbit/Spring ownership checks. Spotless and the focused shared-harness, JDK agent/library, and Spring Rabbit version20 tests pass. CodeQL reported no alerts but skipped Java analysis because the database was too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21895#discussion_r4820617915"
+        }
+      ],
+      "reviewed": "6bebac59e07139c174d1e8c315927e6688e5c7b2",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21895#discussion_r4820526572"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`isTestSpan` is only used by `scopeExpectation()` in this class, so it does not need to be public. Make it private to follow the narrowest-visibility rule in `.github/instructions/java-style.instructions.md:10`; both fixtures can still share the public `scopeExpectation()` factory.",
+      "created": "2026-12-07T03:45:25Z",
+      "hunk": "@@ -213,4 +217,18 @@ protected void configure(HttpServerTestOptions options) {\n       return expectedHttpRoute(endpoint, method);\n     });\n   }\n+\n+  public static boolean isTestSpan(SpanData span) {",
+      "id": "PRRT_kwDODJKVX87Ac193",
+      "opened": "2026-12-07T03:45:25Z",
+      "path": "instrumentation/java-http-server/testing/src/main/java/io/opentelemetry/instrumentation/javahttpserver/AbstractJavaHttpServerTest.java",
+      "replies": [],
+      "reviewed": "5196047d00a635af0e11d85c031581ba2043733a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21895#discussion_r4820651506"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The rejection tests call `assertSpanScopeNames()` directly, so they would still pass if this forwarding call stopped supplying `expectedScopeName`; the pilot fixtures only cover matching scopes. Add a library-extension test that opts in, emits a versioned span with an unexpected scope, and verifies that `waitAndAssertTraces()` rejects it. Cover `waitAndAssertTracesWithoutScopeVersionVerification()` too, since disabling version checks must preserve scope-name checks.",
+      "created": "2026-12-15T20:54:40Z",
+      "hunk": "@@ -131,30 +151,30 @@ public List<LogRecordData> waitForLogRecords(int numberOfLogRecords) {\n   @SuppressWarnings(\"varargs\")\n   public final void waitAndAssertSortedTraces(\n       Comparator<List<SpanData>> traceComparator, Consumer<TraceAssert>... assertions) {\n-    testRunner.waitAndAssertSortedTraces(traceComparator, assertions);\n+    testRunner.waitAndAssertTraces(traceComparator, asList(assertions), true, expectedScopeName);\n   }\n \n   public void waitAndAssertSortedTraces(\n       Comparator<List<SpanData>> traceComparator,\n       Iterable<? extends Consumer<TraceAssert>> assertions) {\n-    testRunner.waitAndAssertSortedTraces(traceComparator, assertions);\n+    testRunner.waitAndAssertTraces(traceComparator, assertions, true, expectedScopeName);\n   }\n \n   @SafeVarargs\n   @SuppressWarnings(\"varargs\")\n   public final void waitAndAssertTracesWithoutScopeVersionVerification(\n       Consumer<TraceAssert>... assertions) {\n-    testRunner.waitAndAssertTracesWithoutScopeVersionVerification(assertions);\n+    testRunner.waitAndAssertTraces(null, asList(assertions), false, expectedScopeName);\n   }\n \n   @SafeVarargs\n   @SuppressWarnings(\"varargs\")\n   public final void waitAndAssertTraces(Consumer<TraceAssert>... assertions) {\n-    testRunner.waitAndAssertTraces(assertions);\n+    testRunner.waitAndAssertTraces(null, asList(assertions), true, expectedScopeName);",
+      "id": "PRRT_kwDODJKVX87EpUZb",
+      "opened": "2026-12-15T20:54:40Z",
+      "path": "testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/InstrumentationExtension.java",
+      "replies": [
+        {
+          "at": "2026-12-15T22:54:57Z",
+          "body": "Added a regression test in `9594cdb101` that checks for a scope-name mismatch through both trace assertion helpers. The normal case uses a versioned span; the version-skipping case uses a versionless span. I temporarily disabled scope-name forwarding in each helper separately and confirmed that its corresponding test failed. Both pass with the implementation restored.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21895#discussion_r4938110576"
+        }
+      ],
+      "reviewed": "836d3c293db55591f7a24eee9d76ee0e7938cad0",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21895#discussion_r4936630359"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The current diff reintroduces `.as(...)`, which `.github/instructions/java-tests.instructions.md:58–60` explicitly prohibits in shared testing code. Please remove this description and the description-dependent message checks in `SpanScopeNamesTest` and `LibraryInstrumentationExtensionTest`, retaining the expected/actual scope checks.",
+      "created": "2026-12-15T23:52:20Z",
+      "hunk": "@@ -182,6 +188,19 @@ private <T extends Consumer<TraceAssert>> void doAssertTraces(\n     }\n   }\n \n+  static void assertSpanScopeNames(List<List<SpanData>> traces, String expectedScopeName) {\n+    for (List<SpanData> trace : traces) {\n+      for (SpanData span : trace) {\n+        String scopeName = span.getInstrumentationScopeInfo().getName();\n+        if (!scopeName.equals(TestInstrumenters.SCOPE_NAME)) {\n+          assertThat(scopeName)\n+              .as(\"Instrumentation scope of span '%s'\", span.getName())",
+      "id": "PRRT_kwDODJKVX87Et9-p",
+      "opened": "2026-12-15T23:52:20Z",
+      "path": "testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/InstrumentationTestRunner.java",
+      "replies": [
+        {
+          "at": "2026-12-16T05:11:25Z",
+          "body": "I'm keeping `.as(...)` here as an exception to the rule. This check runs over every span in every trace before the per-trace assertions run. `isIn(allowedSpanScopes)` shows the actual scope and the allowed scopes, but it doesn't tell us which span failed. The two tests check that the failure includes the span name too.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21895#discussion_r4941110986"
+        }
+      ],
+      "reviewed": "9594cdb10170e22fee30d8992d9d5cd065a96b13",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21895#discussion_r4938676890"
+    }
+  ]
+}

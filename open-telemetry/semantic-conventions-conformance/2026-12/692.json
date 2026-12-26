@@ -1,0 +1,88 @@
+{
+  "head": "966e180d77ceb09355e4f9b9548f5aaa32c74e67",
+  "merge": "67510833917357131d1e5c34e181deb27dee449d",
+  "merged": "2026-12-16T21:30:23Z",
+  "missing_roots": 0,
+  "number": 692,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Passing the handler class explicitly supplies the service name used in server telemetry, so this measures a configured value rather than the library's default behavior. `.github/instructions/conformance-scenarios.instructions.md:9` requires an unset value for such parameters. Pass `\"\"` here and update the library server contract and capture, separating the contract from the agent's if their default names differ.",
+      "created": "2026-12-15T23:04:17Z",
+      "hunk": "@@ -0,0 +1,27 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+import io.opentelemetry.conformance.rpc.thrift.Echo;\n+import io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler;\n+import io.opentelemetry.conformance.rpc.thrift.ThriftWorkload;\n+import io.opentelemetry.conformance.scenario.sdk.ScenarioSdk;\n+import io.opentelemetry.instrumentation.thrift.v0_13.ThriftTelemetry;\n+\n+public final class ThriftLibraryScenario {\n+  private ThriftLibraryScenario() {}\n+\n+  public static void main(String[] args) throws Exception {\n+    try (ScenarioSdk sdk = ScenarioSdk.initialize()) {\n+      ThriftTelemetry telemetry = ThriftTelemetry.create(sdk.openTelemetry());\n+      switch (args[0]) {\n+        case \"client\" ->\n+            ThriftWorkload.client(client -> telemetry.wrapClient(client, Echo.Iface.class));\n+        case \"server\" ->\n+            ThriftWorkload.server(processor ->\n+                telemetry.wrapServerProcessor(processor, ThriftEchoHandler.class.getName()));",
+      "id": "PRRT_kwDOTuzK5c7Es6E5",
+      "opened": "2026-12-15T23:04:18Z",
+      "path": "scenarios/rpc/java/thrift/opentelemetry-library/src/main/java/ThriftLibraryScenario.java",
+      "replies": [
+        {
+          "at": "2026-12-15T23:16:13Z",
+          "body": "Changed the library scenario to pass an empty service name and added a separate server contract/capture for the default `/success` and `/failure` span and method names. The report-only run confirms those names match.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/692#discussion_r4938331236"
+        }
+      ],
+      "reviewed": "af723701aa3bd34f17dd19544a6c83c25db40128",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/692#discussion_r4938210159"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The workload returns `TApplicationException.INTERNAL_ERROR` and verifies its code is `6`. The [pinned RPC conventions](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/rpc/rpc-spans.md#rpc-server-span) say `error.type` should match a returned error status code, so expecting `_OTHER` would reject correct instrumentation reporting `\"6\"`. Expect `rpc.status_code: \"6\"` and `error.type: \"6\"` here, then regenerate both server captures.",
+      "created": "2026-12-15T23:04:17Z",
+      "hunk": "@@ -0,0 +1,25 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+scenarios:\n+  unary:\n+    spans:\n+      - match:\n+          kind: server\n+          name: \"io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/success\"\n+        expect:\n+          count: 1\n+          semantic_conventions:\n+            rpc.system.name: apache_thrift\n+            rpc.method: io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/success\n+      - match:\n+          kind: server\n+          name: \"io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/failure\"\n+        expect:\n+          count: 1\n+          semantic_conventions:\n+            rpc.system.name: apache_thrift\n+            rpc.method: io.opentelemetry.conformance.rpc.thrift.ThriftEchoHandler/failure\n+            error.type: _OTHER",
+      "id": "PRRT_kwDOTuzK5c7Es6EZ",
+      "opened": "2026-12-15T23:04:18Z",
+      "path": "scenarios/rpc/java/thrift/contracts/server.yaml",
+      "replies": [
+        {
+          "at": "2026-12-15T23:16:08Z",
+          "body": "Updated both server contracts to expect `rpc.status_code: \"6\"` and `error.type: \"6\"` for the Thrift `INTERNAL_ERROR`, then regenerated both server captures. The report-only runs still flag the attributes as missing from current instrumentation, which the captures now record against the convention-correct expectation.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/692#discussion_r4938330466"
+        }
+      ],
+      "reviewed": "af723701aa3bd34f17dd19544a6c83c25db40128",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/692#discussion_r4938210091"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "On Linux with a normal rootful Docker daemon, this writes root-owned package directories into the host build directory, so a subsequent Gradle `clean` cannot delete the generated sources as the invoking user. The compiler's published [Dockerfile](https://github.com/reddit/thrift-compiler/blob/a70c72da466a56dc2ceeaca0cbffe319042e9f80/Dockerfile#L24-L32) (default branch) does not switch away from root. Run the compiler with the host user's UID/GID, or copy its output back with host-user ownership instead of writing directly to this bind mount.",
+      "created": "2026-12-15T23:04:18Z",
+      "hunk": "@@ -0,0 +1,49 @@\n+import org.gradle.api.tasks.compile.JavaCompile\n+\n+plugins {\n+    id(\"otel-conformance.java-conventions\")\n+    `java-library`\n+}\n+\n+dependencies {\n+    api(libs.thrift)\n+    implementation(project(\":scenario-support\"))\n+}\n+\n+val thriftFile = layout.projectDirectory.file(\"src/main/thrift/echo.thrift\")\n+val generatedThriftDir = layout.buildDirectory.dir(\"generated/thrift/main\")\n+\n+val generateThriftSources =\n+    tasks.register<Exec>(\"generateThriftSources\") {\n+        inputs.file(thriftFile)\n+        outputs.dir(generatedThriftDir)\n+\n+        executable = \"docker\"\n+        args(\n+            \"run\",\n+            \"--rm\",\n+            \"--platform=linux/amd64\",\n+            \"-v\",\n+            \"${thriftFile.asFile.absolutePath}:/thrift/input/echo.thrift:ro\",\n+            \"-v\",\n+            \"${generatedThriftDir.get().asFile.absolutePath}:/thrift/output\",\n+            \"ghcr.io/reddit/thrift-compiler:0.13.0\",",
+      "id": "PRRT_kwDOTuzK5c7Es6Fm",
+      "opened": "2026-12-15T23:04:18Z",
+      "path": "scenarios/rpc/java/thrift/scenarios/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-15T23:16:18Z",
+          "body": "Updated source generation to run the Docker compiler with the host's UID:GID and made that identity a task input so a change of user triggers regeneration. This prevents the bind-mounted generated sources from being owned by container root.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/692#discussion_r4938331972"
+        }
+      ],
+      "reviewed": "af723701aa3bd34f17dd19544a6c83c25db40128",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/692#discussion_r4938210227"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Preparing either Thrift runtime on native Windows fails because this unconditionally invokes the Unix `id` executable, even when Docker Desktop is installed. The Java launcher otherwise supports Windows (`tools/java/src/otel_conformance_java/__init__.py:226-235`). Use the compiler container's default root identity on Windows without invoking `id`, while preserving host UID/GID lookup on Unix.",
+      "created": "2026-12-15T23:20:15Z",
+      "hunk": "@@ -0,0 +1,74 @@\n+import org.gradle.api.tasks.compile.JavaCompile\n+\n+plugins {\n+    id(\"otel-conformance.java-conventions\")\n+    `java-library`\n+}\n+\n+dependencies {\n+    api(libs.thrift)\n+    compileOnly(libs.slf4j.api)\n+    implementation(project(\":scenario-support\"))\n+}\n+\n+val thriftFile = layout.projectDirectory.file(\"src/main/thrift/echo.thrift\")\n+val generatedThriftDir = layout.buildDirectory.dir(\"generated/thrift/main\")\n+// The published compiler image stops at 0.22.0; its output compiles against libthrift 0.25.0.\n+val thriftCompilerVersion = \"0.22.0\"\n+val thriftGenerator = \"java:generated_annotations=suppress\"\n+val dockerUser =\n+    providers.provider {",
+      "id": "PRRT_kwDOTuzK5c7EtRZB",
+      "opened": "2026-12-15T23:20:16Z",
+      "path": "scenarios/rpc/java/thrift/scenarios/build.gradle.kts",
+      "replies": [],
+      "reviewed": "75deb6d7b0f226c32f961e7622d345f1203dede2",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/692#discussion_r4938372075"
+    }
+  ]
+}

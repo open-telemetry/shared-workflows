@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "1d3773c6be5f55d875e759c23ad78745a43da12eff423e4621ed7ce05b5d6d56",
+  "input_digest": "576da3875c1d698dbc4491e99523f6611211bf8b3102de091761cde55d56aa57",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e62e425ce6cfefa01ace56ae7fb3076562d07a90/scenarios/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/928964e31b9cc23c89ff1484f176d06bec56a22f/scenarios/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/b84fe0fac53b15bdf7d98cc10880b62fe56cffac"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "The conventions also cover memory and planning. No instrumentation here emits\nthem, so there is no class for them yet.",
+          "path": "scenarios/gen-ai/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/928964e31b9cc23c89ff1484f176d06bec56a22f/scenarios/gen-ai/README.md"
+        },
+        "reviewed": {
+          "excerpt": "The conventions also cover retrieval, memory and planning. No instrumentation\nhere emits them, so there is no class for them yet.",
+          "path": "scenarios/gen-ai/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e62e425ce6cfefa01ace56ae7fb3076562d07a90/scenarios/gen-ai/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6vbW4n",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "head": "be3029d2b68c080e86078ac6210ffda0ecf56f7c",
+  "merge": "e91f7fe6b43bcde0f9868364c644f3452a064b09",
+  "merged": "2026-12-22T20:21:18Z",
+  "missing_roots": 0,
+  "number": 897,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Update the `in_progress` selector at line 123 to this ID too. `run_fetch_response_reference` fetches the same stored response three times, and the pinned mock preserves `resp-mock-6a65787bea8b814c` across all three reads. The earlier selector still uses the old ID, so it matches zero spans and fails its `count: 1` expectation.",
+      "created": "2026-12-22T16:57:34Z",
+      "hunk": "@@ -134,7 +134,7 @@ scenarios:\n       - match:\n           attributes:\n             gen_ai.operation.name: fetch_response\n-            gen_ai.response.id: resp-mock-782423c55233622f\n+            gen_ai.response.id: resp-mock-6a65787bea8b814c",
+      "id": "PRRT_kwDOSUeMrM7Hr0FD",
+      "opened": "2026-12-22T16:57:35Z",
+      "path": "reference/scenarios/openai/conformance.yaml",
+      "replies": [],
+      "reviewed": "185a266ea22df5d6611083e42dc06d292e6fd0eb",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/897#discussion_r5020797425"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new runner expects `openai.api.type` on LiteLLM's cached inference spans, but `run_chat_cached()` and `run_chat_streaming_cached()` omit it, causing unexpected violations that fail LiteLLM conformance. Set `responses` in the former and `chat_completions` in the latter, on both cache misses and hits. Then regenerate LiteLLM's `data.json`.",
+      "created": "2026-12-22T16:57:35Z",
+      "hunk": "@@ -7,4 +7,4 @@ POLICY_REPO_REF=c50111bcabc084786ee37aa51caf7bfdb840a9c4\n \n # renovate: datasource=git-refs depName=open-telemetry/semantic-conventions-conformance versioning=git ref=main\n CONFORMANCE_REPO_URL=https://github.com/open-telemetry/semantic-conventions-conformance.git\n-CONFORMANCE_REF=aaf36ff11c636f0f5b30e7be39f40dfd80d1dfde\n+CONFORMANCE_REF=d9279ab7dafd8a0ccd2148fb493fb429a74adc97",
+      "id": "PRRT_kwDOSUeMrM7Hr0GO",
+      "opened": "2026-12-22T16:57:35Z",
+      "path": "versions.env",
+      "replies": [],
+      "reviewed": "185a266ea22df5d6611083e42dc06d292e6fd0eb",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/897#discussion_r5020797535"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The broadened `completed` matcher also selects the three fetches from `run_fetch_response_with_tools_reference()`. Those fixtures have `status=\"completed\"` but no usage, so both these presence checks and `count: 2` fail during the reference run. Keep the lifecycle expectations scoped to their response, or move them to targeted assertions using the SDK-returned response ID in `scenario.py`.",
+      "created": "2026-12-22T18:48:13Z",
+      "hunk": "@@ -134,18 +133,16 @@ scenarios:\n       - match:\n           attributes:\n             gen_ai.operation.name: fetch_response\n-            gen_ai.response.id: resp-mock-782423c55233622f\n             gen_ai.response.status: completed\n           kind: client\n           type: gen_ai.fetch_response.client\n         expect:\n           count: 2\n           attributes:\n-            gen_ai.usage.input_tokens: 25\n-            gen_ai.usage.output_tokens: 12\n-            gen_ai.usage.cache_read.input_tokens: 5\n-            gen_ai.usage.cache_write.input_tokens: 8\n-            gen_ai.usage.reasoning.output_tokens: 3\n+            gen_ai.usage.input_tokens:\n+              present: true\n+            gen_ai.usage.output_tokens:\n+              present: true",
+      "id": "PRRT_kwDOSUeMrM7HvFa1",
+      "opened": "2026-12-22T18:48:14Z",
+      "path": "reference/scenarios/openai/conformance.yaml",
+      "replies": [],
+      "reviewed": "e864dd12d1cb079e366aa97721fb74de799952af",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/897#discussion_r5022241892"
+    }
+  ]
+}

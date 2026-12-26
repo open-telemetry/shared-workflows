@@ -1,0 +1,115 @@
+{
+  "head": "711b2700df5708e475f034c8d8db9eddaa5aa1e7",
+  "merge": "9db19025cd2b9f63d5bc53363f83bec94a56440f",
+  "merged": "2026-12-21T20:51:38Z",
+  "missing_roots": 0,
+  "number": 1212,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This helper now sets the higher-priority variable to `SPAN_ONLY`, but `instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_retrieval.py:227` still changes only the legacy variable to `NO_CONTENT`. Consequently, `test_retrieval_uses_snapshotted_capture_setting` passes even if capture configuration is re-read on every call, losing its snapshot-regression coverage. Change that test's late mutation to `OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT`.",
+      "created": "2026-12-15T21:37:34Z",
+      "hunk": "@@ -72,9 +72,7 @@ def instrument_with_content(\n     \"\"\"\n     overrides: dict[str, str] = {}\n     if content_capture is not None:\n-        overrides[OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT] = (\n-            content_capture\n-        )\n+        overrides[OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT] = content_capture",
+      "id": "PRRT_kwDOSbspP87EqnAT",
+      "opened": "2026-12-15T21:37:34Z",
+      "path": "util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/instrumentor.py",
+      "replies": [],
+      "reviewed": "ef0c6159ef77c1e937880a2728175ed827c6b4e6",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1212#discussion_r4937202330"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT=true` logs an invalid-value warning and selects `NO_CONTENT`, so it does not enable the promised prompt/response capture. Use `SPAN_AND_EVENT` and replace the disabling guidance with `NO_CONTENT`; apply the same correction to `examples/zero-code/.env:30` and both example `README.rst:16` files in this package.",
+      "created": "2026-12-16T14:37:15Z",
+      "hunk": "@@ -25,4 +25,4 @@\n OTEL_SERVICE_NAME=opentelemetry-python-google-genai\n \n # Change to 'false' to hide prompt and completion content\n-OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=true\n+OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT=true",
+      "id": "PRRT_kwDOSbspP87FChZ3",
+      "opened": "2026-12-16T14:37:16Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/examples/manual/.env",
+      "replies": [],
+      "reviewed": "4470121399ca78047c7092650a8ca099c6e2ae2e",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1212#discussion_r4947594545"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT=true` logs a warning and selects `NO_CONTENT`, so this example does not enable the event content described in its README. Use `EVENT_ONLY` and change the disabling guidance to `NO_CONTENT`; also correct `examples/zero-code/.env:14`, both example `README.rst:18` files, and the module docstring at `src/opentelemetry/instrumentation/genai/claude_agent_sdk/__init__.py:66`.",
+      "created": "2026-12-16T14:37:15Z",
+      "hunk": "@@ -8,4 +8,4 @@ ANTHROPIC_API_KEY=sk-ant-YOUR_API_KEY\n OTEL_SERVICE_NAME=opentelemetry-python-claude-agent-sdk\n \n # Change to 'false' to hide prompt and completion content\n-OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=true\n+OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT=true",
+      "id": "PRRT_kwDOSbspP87FChZH",
+      "opened": "2026-12-16T14:37:16Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/examples/manual/.env",
+      "replies": [],
+      "reviewed": "4470121399ca78047c7092650a8ca099c6e2ae2e",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1212#discussion_r4947594449"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`true` is unsupported: the shared capture-mode parser warns and selects `NO_CONTENT`, so this documented setting does not enable capture. Use `EVENT_ONLY`, which matches the event capture promised in the examples, and correct the same setting in this package's `examples/manual/README.rst:14` and `examples/zero-code/README.rst:13`.",
+      "created": "2026-12-16T14:37:16Z",
+      "hunk": "@@ -32,7 +32,7 @@\n -------------\n \n Message content capture can be enabled by setting the environment variable:\n-``OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=true``\n+``OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT=true``",
+      "id": "PRRT_kwDOSbspP87FChay",
+      "opened": "2026-12-16T14:37:16Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/__init__.py",
+      "replies": [],
+      "reviewed": "4470121399ca78047c7092650a8ca099c6e2ae2e",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1212#discussion_r4947594660"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This repeats the new-name/legacy-name resolution, whitespace handling, and deprecation warning logic added in `utils.py:46–60`. Maintaining this configuration policy twice requires synchronized edits whenever precedence or warning behavior changes, contrary to the [shared-helper rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/AGENTS.md#guidelines). Please extract a private resolver returning the selected variable name and value, keeping mode parsing and hook loading separate.",
+      "created": "2026-12-16T19:32:34Z",
+      "hunk": "@@ -114,15 +115,29 @@ def load_completion_hook() -> CompletionHook:\n \n     This function loads an completion hook from the entry point group\n     ``opentelemetry_genai_completion_hook`` with name coming from\n-    :envvar:`OTEL_INSTRUMENTATION_GENAI_COMPLETION_HOOK`. If the configured name cannot be\n-    resolved to a valid hook, a warning is logged and a no-op implementation is returned.\n+    :envvar:`OTEL_INSTRUMENTATION_GENAI_CONTENT_HOOK` (falling back to the\n+    deprecated :envvar:`OTEL_INSTRUMENTATION_GENAI_COMPLETION_HOOK` when unset\n+    or empty). If the configured name cannot be resolved to a valid hook, a\n+    warning is logged and a no-op implementation is returned.\n \n     The returned hook wraps the user-provided implementation so any exception\n     raised by ``on_completion`` is logged and swallowed.\n     \"\"\"\n-    hook_name = environ.get(OTEL_INSTRUMENTATION_GENAI_COMPLETION_HOOK, None)\n+    envvar_name = OTEL_INSTRUMENTATION_GENAI_CONTENT_HOOK\n+    hook_name = environ.get(envvar_name, \"\").strip()\n     if not hook_name:\n-        return _NoOpCompletionHook()\n+        legacy_hook_name = environ.get(\n+            OTEL_INSTRUMENTATION_GENAI_COMPLETION_HOOK, \"\"",
+      "id": "PRRT_kwDOSbspP87FMetq",
+      "opened": "2026-12-16T19:32:34Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/completion_hook.py",
+      "replies": [],
+      "reviewed": "5f88a17be267d8108db4e3d1607c215612ef5448",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1212#discussion_r4951956126"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`EVENT_ONLY` exports no prompt/completion content for successful Claude queries: this instrumentation emits agent spans but no content events. Use `SPAN_ONLY` here and in `examples/manual/.env:11`, and describe capture on span attributes rather than events in both example READMEs at lines 18–20. Update the same recommendation in `src/opentelemetry/instrumentation/genai/claude_agent_sdk/__init__.py:66` (all paths within this package).",
+      "created": "2026-12-18T21:56:11Z",
+      "hunk": "@@ -10,5 +10,5 @@ OTEL_SERVICE_NAME=opentelemetry-python-claude-agent-sdk\n # Uncomment if your OTLP endpoint doesn't support logs\n # OTEL_LOGS_EXPORTER=console\n \n-# Change to 'false' to hide prompt and completion content\n-OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=true\n+# Change to 'NO_CONTENT' to hide prompt and completion content\n+OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT=EVENT_ONLY",
+      "id": "PRRT_kwDOSbspP87GVnpS",
+      "opened": "2026-12-18T21:56:11Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/examples/zero-code/.env",
+      "replies": [],
+      "reviewed": "b9c2abe29e63a50f67fcf402a7eb4f971cadde59",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1212#discussion_r4983767234"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`query()` records prompt/completion content on agent spans, not content events, so `EVENT_ONLY` exports no message content from this example. Use `SPAN_ONLY` and describe capture on spans in the related documentation. The same correction is needed in this package's `examples/manual/README.rst:18–20`, `examples/zero-code/README.rst:18–20`, and `src/opentelemetry/instrumentation/genai/claude_agent_sdk/__init__.py:66`.",
+      "created": "2026-12-21T20:40:40Z",
+      "hunk": "@@ -7,5 +7,5 @@ ANTHROPIC_API_KEY=sk-ant-YOUR_API_KEY\n \n OTEL_SERVICE_NAME=opentelemetry-python-claude-agent-sdk\n \n-# Change to 'false' to hide prompt and completion content\n-OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=true\n+# Change to 'NO_CONTENT' to hide prompt and completion content\n+OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT=EVENT_ONLY",
+      "id": "PRRT_kwDOSbspP87HNqsP",
+      "opened": "2026-12-21T20:40:41Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/examples/manual/.env",
+      "replies": [],
+      "reviewed": "711b2700df5708e475f034c8d8db9eddaa5aa1e7",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1212#discussion_r5007665535"
+    }
+  ]
+}

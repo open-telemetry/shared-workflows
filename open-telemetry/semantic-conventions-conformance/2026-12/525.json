@@ -1,0 +1,82 @@
+{
+  "head": "c8a96ec09a0f9a90738123d3015e51bd9a84172a",
+  "merge": "026f42abfb50802ee1d71992b24e08f1a4b0550d",
+  "merged": "2026-12-22T04:05:33Z",
+  "missing_roots": 0,
+  "number": 525,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "This stream is returned for every `streamGenerateContent` request, and the only streaming scenario sends no tools, so `toolUsePromptTokenCount` here is a shape Gemini wouldn't return. Maybe keep tool-use tokens to the tool responses and drop them from the stream (same on the final chunk, and in the test)?\n\n```suggestion\n                    \"promptTokenCount\": 25,\n                    \"candidatesTokenCount\": 2,\n                    \"thoughtsTokenCount\": 3,\n                    \"totalTokenCount\": 30,\n```",
+      "created": "2026-12-04T21:41:29Z",
+      "hunk": "@@ -376,7 +376,20 @@ def _tool_response(body):\n def _stream_chunks():\n     \"\"\"Return the list of streaming chunks for Google GenAI / Vertex AI.\"\"\"\n     chunks = []\n-    for word in [\"This \", \"is \", \"a \", \"mock \", \"streamed \", \"response.\"]:\n+    for index, word in enumerate(\n+        [\"This \", \"is \", \"a \", \"mock \", \"streamed \", \"response.\"]\n+    ):\n+        usage = {}\n+        if index == 0:\n+            usage = {\n+                \"usageMetadata\": {\n+                    \"promptTokenCount\": 25,\n+                    \"toolUsePromptTokenCount\": 8,\n+                    \"candidatesTokenCount\": 2,\n+                    \"thoughtsTokenCount\": 3,\n+                    \"totalTokenCount\": 38,",
+      "id": "PRRT_kwDOTuzK5c6_7Ixm",
+      "opened": "2026-12-04T21:46:24Z",
+      "path": "tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+      "replies": [],
+      "reviewed": "8496ebf391161e6e1a0e38cd568b503b8800b312",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/525#discussion_r4806309786"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "```suggestion\n                \"promptTokenCount\": 25,\n                \"candidatesTokenCount\": 12,\n                \"thoughtsTokenCount\": 3,\n                \"totalTokenCount\": 40,\n```",
+      "created": "2026-12-04T21:41:29Z",
+      "hunk": "@@ -398,8 +412,10 @@ def _stream_chunks():\n             ],\n             \"usageMetadata\": {\n                 \"promptTokenCount\": 25,\n-                \"candidatesTokenCount\": 6,\n-                \"totalTokenCount\": 31,\n+                \"toolUsePromptTokenCount\": 8,\n+                \"candidatesTokenCount\": 12,\n+                \"thoughtsTokenCount\": 3,\n+                \"totalTokenCount\": 48,",
+      "id": "PRRT_kwDOTuzK5c6_7IyD",
+      "opened": "2026-12-04T21:46:24Z",
+      "path": "tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+      "replies": [],
+      "reviewed": "8496ebf391161e6e1a0e38cd568b503b8800b312",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/525#discussion_r4806309832"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Real Gemini streams carry cumulative `usageMetadata` on every chunk, not just the first and last (e.g. [rig's recorded gemini-2.5-flash streams](https://github.com/0xPlaygrounds/rig/blob/main/crates/rig-cassette/fixtures/cassettes/gemini/history_survival_matrix/streaming.yaml): prompt stays 1293, candidates 4 -> 19, total 1297 -> 1312). Attaching a growing snapshot to each chunk would match the API and make the summing check stronger:\n\n```python\nwords = [\"This \", \"is \", \"a \", \"mock \", \"streamed \", \"response.\"]\nfor index, word in enumerate(words):\n    candidates = 2 * (index + 1)\n    chunks.append(\n        {\n            \"candidates\": [\n                {\n                    \"content\": {\"role\": \"model\", \"parts\": [{\"text\": word}]},\n                    \"index\": 0,\n                }\n            ],\n            \"usageMetadata\": {\n                \"promptTokenCount\": 25,\n                \"candidatesTokenCount\": candidates,\n                \"thoughtsTokenCount\": 3,\n                \"totalTokenCount\": 25 + candidates + 3,\n            },\n        }\n    )\n```\n",
+      "created": "2026-12-04T21:41:29Z",
+      "hunk": "@@ -376,7 +376,20 @@ def _tool_response(body):\n def _stream_chunks():\n     \"\"\"Return the list of streaming chunks for Google GenAI / Vertex AI.\"\"\"\n     chunks = []\n-    for word in [\"This \", \"is \", \"a \", \"mock \", \"streamed \", \"response.\"]:\n+    for index, word in enumerate(\n+        [\"This \", \"is \", \"a \", \"mock \", \"streamed \", \"response.\"]\n+    ):\n+        usage = {}\n+        if index == 0:",
+      "id": "PRRT_kwDOTuzK5c6_7IyT",
+      "opened": "2026-12-04T21:46:24Z",
+      "path": "tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+      "replies": [
+        {
+          "at": "2026-12-18T12:47:25Z",
+          "body": "Updated the fixture so usage accumulates on every chunk. The first chunk totals 30 tokens (25 prompt, 2 candidate, 3 thoughts). The last text chunk totals 40, and `STOP` repeats 40 because it adds no text. I also removed `toolUsePromptTokenCount` since this stream doesn’t call a tool. The regression test checks each chunk across all three stream formats.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/525#discussion_r4977561317"
+        }
+      ],
+      "reviewed": "8496ebf391161e6e1a0e38cd568b503b8800b312",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/525#discussion_r4806309853"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This emits usage on every chunk, with totals starting at 30 and ending at 40, rather than the described 38/48 snapshots separated by chunks without usage. `toolUsePromptTokenCount: 8` is missing, so the shared fixture cannot exercise the promised tool-token accounting or missing-usage handling. Emit usage only on the first and final chunks, include the tool-use tokens in both totals, and update the test to assert that contract.",
+      "created": "2026-12-18T12:50:36Z",
+      "hunk": "@@ -394,6 +396,12 @@ def _stream_chunks():\n                         \"index\": 0,\n                     }\n                 ],\n+                \"usageMetadata\": {\n+                    \"promptTokenCount\": 25,\n+                    \"candidatesTokenCount\": candidate_tokens,\n+                    \"thoughtsTokenCount\": 3,\n+                    \"totalTokenCount\": 25 + candidate_tokens + 3,",
+      "id": "PRRT_kwDOTuzK5c7GHcED",
+      "opened": "2026-12-18T12:50:37Z",
+      "path": "tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+      "replies": [
+        {
+          "at": "2026-12-18T18:33:55Z",
+          "body": "I updated the PR description to match the fixture and Liudmila’s review. Every chunk reports cumulative usage, from 30 tokens on the first text chunk to 40 on the last. The `STOP` chunk repeats 40. This stream makes no tool calls, so `toolUsePromptTokenCount` is omitted. The tests check the snapshots in all three stream formats.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/525#discussion_r4981690623"
+        }
+      ],
+      "reviewed": "1745518cf84739f76ba0c3e2d061d446fc87588e",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/525#discussion_r4977594666"
+    }
+  ]
+}

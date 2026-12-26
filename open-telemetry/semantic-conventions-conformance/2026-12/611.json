@@ -1,0 +1,52 @@
+{
+  "head": "f30f8b74124fbf67c88742347ab52a07baded8de",
+  "merge": "aaf36ff11c636f0f5b30e7be39f40dfd80d1dfde",
+  "merged": "2026-12-12T20:36:15Z",
+  "missing_roots": 0,
+  "number": 611,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This also changes hosted web-search replies and replies after tool results, since both reuse `MESSAGE_RESPONSE`. The new assertion covers only a plain message; the existing web-search and tool-result tests do not check thinking-token usage. Add usage assertions for those alternate triggers, including both supported web-search tool types, to cover the changed responses.",
+      "created": "2026-12-11T15:30:56Z",
+      "hunk": "@@ -28,6 +28,7 @@\n         \"output_tokens\": 12,\n         \"cache_creation_input_tokens\": 5,\n         \"cache_read_input_tokens\": 3,\n+        \"output_tokens_details\": {\"thinking_tokens\": 4},",
+      "id": "PRRT_kwDOTuzK5c7C8lMl",
+      "opened": "2026-12-11T15:30:57Z",
+      "path": "tools/gen-ai/mock-server/src/genai_mock_server/anthropic.py",
+      "replies": [
+        {
+          "at": "2026-12-12T09:02:46Z",
+          "body": "Added a `thinking_tokens` usage assertion to the web-search test (it runs for both `web_search_20250305` and `web_search_20260209`) and to the tool-result reply test, in 45b8787.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/611#discussion_r4897844311"
+        }
+      ],
+      "reviewed": "aec4c761815be50d775dbe28ceb74cfa1761169e",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/611#discussion_r4889874216"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This new success-path fixture omits Anthropic's required `max_tokens` and uses a nonexistent model ID, so the real Messages API would reject it. Use a valid model and include `max_tokens` so the test represents an accepted provider request rather than relying on the mock's permissive input handling.",
+      "created": "2026-12-11T15:30:56Z",
+      "hunk": "@@ -1070,11 +1070,20 @@ def test_anthropic_text_stream_events(client):\n     assert block_stop == {\"type\": \"content_block_stop\", \"index\": 0}\n     assert end == {\n         \"type\": \"message_delta\", \"delta\": {\"stop_reason\": \"end_turn\", \"stop_sequence\": None},\n-        \"usage\": {\"output_tokens\": 6},\n+        \"usage\": {\"output_tokens\": 6, \"output_tokens_details\": {\"thinking_tokens\": 2}},\n     }\n     assert stop == {\"type\": \"message_stop\"}\n \n \n+def test_anthropic_message_reports_thinking_tokens_within_output_tokens(client):\n+    response = _post_deterministically(client, \"/v1/messages\", {\n+        \"model\": \"test-claude\", \"messages\": [{\"role\": \"user\", \"content\": \"hi\"}],",
+      "id": "PRRT_kwDOTuzK5c7C8lNa",
+      "opened": "2026-12-11T15:30:57Z",
+      "path": "tools/gen-ai/mock-server/tests/test_mock_server.py",
+      "replies": [
+        {
+          "at": "2026-12-12T09:02:48Z",
+          "body": "The new test now sends `claude-sonnet-4-20250514` with `max_tokens: 1024`, in 45b8787.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/611#discussion_r4897844387"
+        }
+      ],
+      "reviewed": "aec4c761815be50d775dbe28ceb74cfa1761169e",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/611#discussion_r4889874325"
+    }
+  ]
+}

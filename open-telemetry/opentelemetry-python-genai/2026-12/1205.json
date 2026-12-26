@@ -1,0 +1,97 @@
+{
+  "head": "a7718d620bd08c5e678f6675c673544bd3d0d5c8",
+  "merge": "c12187c5a30249b41a01750824ec24d5d960f1ed",
+  "merged": "2026-12-25T22:54:15Z",
+  "missing_roots": 0,
+  "number": 1205,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Both callers pass sampling parameters already typed as `float | None`. Accepting `object` unnecessarily discards that contract and permits unrelated values, contrary to the repository's [typing guidance](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/AGENTS.md#guidelines). Narrow the parameter type; integer arguments remain compatible with `float` annotations.",
+      "created": "2026-12-08T15:58:02Z",
+      "hunk": "@@ -264,6 +264,14 @@ def _none_if_unset(value: _T) -> _T | None:\n     return None if isinstance(value, _UNSET_TYPES) else value\n \n \n+def _as_double(value: object) -> float | None:",
+      "id": "PRRT_kwDOSbspP87BSFAk",
+      "opened": "2026-12-08T15:58:03Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py",
+      "replies": [],
+      "reviewed": "af89a7f18464d517adeebab481fdd0b8f75f8aba",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1205#discussion_r4843589364"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This tests only the extractor, not the exported telemetry required by the [instrumentation test guidance](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests). Existing sync/async client tests use fractional temperature and do not exercise whole-number `top_p`. Add cassette-backed public-client regression tests on SDKs supporting named sampling parameters, asserting that the exported attributes equal `0.0` and `1.0` and are floats.",
+      "created": "2026-12-08T15:58:02Z",
+      "hunk": "@@ -87,6 +87,15 @@ def test_extract_params_prefers_named_sampling_params():\n     assert params.top_k == 10\n \n \n+def test_extract_params_records_whole_number_sampling_params_as_doubles():\n+    params = extract_params(temperature=0, top_p=1)",
+      "id": "PRRT_kwDOSbspP87BSFCl",
+      "opened": "2026-12-08T15:58:03Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_messages_extractors.py",
+      "replies": [
+        {
+          "at": "2026-12-09T17:16:52Z",
+          "body": "Added sync and async tests that go through the client with temperature=0, top_p=1, using the existing cassettes. They fail on main and pass with this fix.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1205#discussion_r4860624062"
+        }
+      ],
+      "reviewed": "af89a7f18464d517adeebab481fdd0b8f75f8aba",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1205#discussion_r4843589574"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "Could we drop the attribute if `float(value)` raises `OverflowError`? An oversized integer isn’t a valid sampling value, but the instrumentation shouldn’t reject it before Anthropic gets the call.",
+      "created": "2026-12-08T21:05:07Z",
+      "hunk": "@@ -264,6 +264,14 @@ def _none_if_unset(value: _T) -> _T | None:\n     return None if isinstance(value, _UNSET_TYPES) else value\n \n \n+def _as_double(value: object) -> float | None:\n+    # The semantic conventions define temperature and top_p as doubles, so a\n+    # whole number such as 1 is recorded as 1.0.\n+    if isinstance(value, (int, float)) and not isinstance(value, bool):\n+        return float(value)",
+      "id": "PRRT_kwDOSbspP87Bbedh",
+      "opened": "2026-12-08T21:05:07Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py",
+      "replies": [
+        {
+          "at": "2026-12-09T17:15:52Z",
+          "body": "Good catch. An integer too large for a double now drops the attribute rather than raising, and the request itself is left to Anthropic. Added a test with 10**400.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1205#discussion_r4860610495"
+        }
+      ],
+      "reviewed": "af89a7f18464d517adeebab481fdd0b8f75f8aba",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1205#discussion_r4847714282"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "The `extra_body` fallback below repeats this check and `float()`, and still raises `OverflowError` for `extra_body={\"temperature\": 10**400}`. What do you think about letting this helper take `object` and reusing it there?\n\n```suggestion\ndef _as_double(value: object) -> float | None:\n```\n\n```python\n    if isinstance(extra_body, Mapping):\n        body = cast(Mapping[object, object], extra_body)\n        if temperature is None:\n            temperature = _as_double(body.get(\"temperature\"))\n        if top_p is None:\n            top_p = _as_double(body.get(\"top_p\"))\n```",
+      "created": "2026-12-22T16:02:25Z",
+      "hunk": "@@ -275,6 +275,19 @@ def _none_if_unset(value: _T) -> _T | None:\n     return None if isinstance(value, _UNSET_TYPES) else value\n \n \n+def _as_double(value: float | None) -> float | None:\n+    # The semantic conventions define temperature and top_p as doubles, so a\n+    # whole number such as 1 is recorded as 1.0.",
+      "id": "PRRT_kwDOSbspP87HqE-c",
+      "opened": "2026-12-22T16:03:18Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py",
+      "replies": [],
+      "reviewed": "f90ffc968a8cc155b3c08889fb0c40377cfee85c",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1205#discussion_r5020033003"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: could be shorter.\n\n```suggestion\nRecord whole-number `temperature` and `top_p` named arguments as doubles.\n```",
+      "created": "2026-12-22T16:02:26Z",
+      "hunk": "@@ -0,0 +1 @@\n+Record `gen_ai.request.temperature` and `gen_ai.request.top_p` passed as named arguments as doubles, as the semantic conventions define, also when the value is a whole number such as `0`.",
+      "id": "PRRT_kwDOSbspP87HqE-1",
+      "opened": "2026-12-22T16:03:18Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/.changelog/1205.fixed",
+      "replies": [],
+      "reviewed": "f90ffc968a8cc155b3c08889fb0c40377cfee85c",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1205#discussion_r5020033058"
+    }
+  ]
+}

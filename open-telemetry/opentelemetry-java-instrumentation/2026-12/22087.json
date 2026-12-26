@@ -1,0 +1,31 @@
+{
+  "head": "2d235ba28d856d22aaa607b74a7f634ede89e29d",
+  "merge": "bacd5f07a2763698a3e6c9003b5da51a1debdb16",
+  "merged": "2026-12-18T04:13:00Z",
+  "missing_roots": 0,
+  "number": 22087,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Drop the declarative YAML sentence. Both YAML names follow from the flat property names by the usual experimental mapping, so the sentence only repeats the rename.\n\n**Why:** The changelog guidance in the target branch says to leave out YAML key renames when both YAML paths can be inferred from the flat property names. Here `experimental.capture-mdc-attributes` maps to `capture_mdc_attributes/development`, and `experimental.mdc-attributes.included` maps to `mdc_attributes/development.included`, both under `java.jboss_logmanager`. Nothing about the YAML form behaves differently or needs its own migration step.\n\n```suggestion\n- Remove deprecated `otel.instrumentation.jboss-logmanager.experimental.capture-mdc-attributes`\n  in favor of `otel.instrumentation.jboss-logmanager.experimental.mdc-attributes.included`.\n  The replacement treats `*` and `?` as glob wildcards and cannot match them literally.\n```",
+      "created": "2026-12-17T23:41:21Z",
+      "hunk": "@@ -525,6 +525,11 @@\n   In the Spring Boot starter, replace `capture-logger-context-attributes=false` with\n   `logger-context-attributes.excluded=*` to continue overriding logger context capture configured\n   in `logback.xml`.\n+- Remove deprecated `otel.instrumentation.jboss-logmanager.experimental.capture-mdc-attributes`\n+  in favor of `otel.instrumentation.jboss-logmanager.experimental.mdc-attributes.included`.\n+  In declarative YAML, replace `capture_mdc_attributes/development` with\n+  `mdc_attributes/development.included` under `java.jboss_logmanager`.\n+  The replacement treats `*` and `?` as glob wildcards and cannot match them literally.",
+      "id": "PRRT_kwDODJKVX87F3uhC",
+      "opened": "2026-12-17T23:41:20Z",
+      "path": "CHANGELOG.md",
+      "replies": [
+        {
+          "at": "2026-12-18T00:18:01Z",
+          "body": "Removed the redundant YAML rename in 2d235ba28d. Kept the warning that the replacement treats `*` and `?` as wildcards, since that can change which MDC keys are captured.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22087#discussion_r4971124700"
+        }
+      ],
+      "reviewed": "2089712af4abec4aae3067e3d4783820b9bac5bc",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22087#discussion_r4970816875"
+    }
+  ]
+}

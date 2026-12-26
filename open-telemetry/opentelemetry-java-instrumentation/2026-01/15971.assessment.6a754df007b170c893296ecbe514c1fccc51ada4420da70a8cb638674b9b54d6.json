@@ -1,0 +1,92 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "5dcbfbf12d9174562615e434a2332b5e5cdab0b55cb742d86717387d6201c105",
+  "input_digest": "6a754df007b170c893296ecbe514c1fccc51ada4420da70a8cb638674b9b54d6",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a73d0b7623000b8665025d92fb96bda813c8b8c4/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7b5426fd373d1bbe4481e2c5b8104fa8f5ddefd7/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a73d0b7623000b8665025d92fb96bda813c8b8c4/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7b5426fd373d1bbe4481e2c5b8104fa8f5ddefd7/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex"
+      ],
+      "id": "PRRT_kwDODJKVX85qvM2d",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a73d0b7623000b8665025d92fb96bda813c8b8c4/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7b5426fd373d1bbe4481e2c5b8104fa8f5ddefd7/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/aca92484839775f37f17d5eedab2d903403103b0"
+      ],
+      "id": "PRRT_kwDODJKVX85qvPzg",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a73d0b7623000b8665025d92fb96bda813c8b8c4/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7b5426fd373d1bbe4481e2c5b8104fa8f5ddefd7/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/daecc1182243022a7f89a8a1057df128b2b2b78a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        // Only set storedProcedureName if this is a real procedure call (not \"call next value for sequence\").\n        // Hibernate uses \"call next value for sequence\" on HSQLDB and H2 to get sequence values,\n        // while most other databases use SELECT for this.\n        if (!sawNextKeyword) {\n          storedProcedureName = yytext();\n        }",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7b5426fd373d1bbe4481e2c5b8104fa8f5ddefd7/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex"
+        },
+        "reviewed": {
+          "excerpt": "        // Only set storedProcedureName if this is a real procedure call (not \"call next value for sequence\")\n        if (!sawNextKeyword) {\n          storedProcedureName = yytext();\n        }",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a73d0b7623000b8665025d92fb96bda813c8b8c4/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85qvkov",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a73d0b7623000b8665025d92fb96bda813c8b8c4/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlStatementSanitizerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7b5426fd373d1bbe4481e2c5b8104fa8f5ddefd7/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlStatementSanitizerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8cae5e85a7aa53a471c6e4f6aaa3e2d08447db7a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      assertThat(result.getQuerySummary()).isNull();\n    }\n    assertThat(result.getStoredProcedureName()).isEqualTo(expected.getStoredProcedureName());\n  }",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlStatementSanitizerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7b5426fd373d1bbe4481e2c5b8104fa8f5ddefd7/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlStatementSanitizerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "      assertThat(result.getQuerySummary()).isNull();\n    }\n    assertThat(result.getStoredProcedureName())\n        .isEqualToIgnoringCase(expected.getStoredProcedureName());\n  }",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlStatementSanitizerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a73d0b7623000b8665025d92fb96bda813c8b8c4/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlStatementSanitizerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85qv1tV",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX85qv_Mi",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX85qvPzg",
+      "status": "duplicate"
+    }
+  ]
+}

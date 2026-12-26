@@ -1,0 +1,160 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "564121cae22c833aa359a8e32177d4c8d5d473e18bcf67e3da8b405e53012535",
+  "input_digest": "c9a6734d8764e47449a0d82796e0e45f3fd801a994087a4fe1715642821074a3",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/16a1d1472c860df57c4d2851fe55b74709571a03/.github/workflows/release-package.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b8c40bbe34e2475523b42bf1b34423a94d9ad949/.github/workflows/release-package.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/16a1d1472c860df57c4d2851fe55b74709571a03/eachdist.ini",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b8c40bbe34e2475523b42bf1b34423a94d9ad949/eachdist.ini"
+      ],
+      "id": "PRRT_kwDOSbspP86aIvEx",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/16a1d1472c860df57c4d2851fe55b74709571a03/scripts/check_deps.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b8c40bbe34e2475523b42bf1b34423a94d9ad949/scripts/check_deps.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                    try:\n                        val = ast.literal_eval(stmt.value)\n                    except Exception as exc:\n                        return (\n                            (),\n                            f\"failed to evaluate _instruments in {package_py_path}: {exc}\",\n                        )\n                    if not isinstance(val, (list, tuple)):\n                        return (\n                            (),\n                            f\"_instruments in {package_py_path} must be a tuple or list\",\n                        )\n                    return tuple(val), None",
+          "path": "scripts/check_deps.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b8c40bbe34e2475523b42bf1b34423a94d9ad949/scripts/check_deps.py"
+        },
+        "reviewed": {
+          "excerpt": "    scope: dict[str, object] = {}\n    try:\n        exec(package_py_path.read_text(encoding=\"utf-8\"), scope)\n    except Exception as e:\n        errors.append(\n            f\"{pkg_dir.name}: failed to load {package_py_path.name}: {e}\"\n        )\n        return errors\n\n    pkg_instruments_raw = scope.get(\"_instruments\", ())\n    if not isinstance(pkg_instruments_raw, (list, tuple)):\n        errors.append(\n            f\"{pkg_dir.name}: _instruments in {package_py_path.name} must be a tuple or list\"\n        )\n        return errors",
+          "path": "scripts/check_deps.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/16a1d1472c860df57c4d2851fe55b74709571a03/scripts/check_deps.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86aIvFm",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/16a1d1472c860df57c4d2851fe55b74709571a03/scripts/check_deps.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b8c40bbe34e2475523b42bf1b34423a94d9ad949/scripts/check_deps.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    pyproject_instruments_raw = (\n        pyproject.get(\"project\", {})\n        .get(\"optional-dependencies\", {})\n        .get(\"instruments\", None)\n    )\n\n    package_py_files = sorted((pkg_dir / \"src\").glob(\"**/package.py\"))\n\n    if pyproject_instruments_raw is None and not package_py_files:\n        return errors\n\n    if pyproject_instruments_raw is not None and not package_py_files:\n        errors.append(\n            f\"{pkg_dir.name}: pyproject.toml declares instruments extra, but no package.py found under src/\"\n        )\n        return errors\n\n    if pyproject_instruments_raw is None and package_py_files:\n        errors.append(\n            f\"{pkg_dir.name}: package.py found under src/, but pyproject.toml is missing [project.optional-dependencies] instruments\"\n        )\n        return errors",
+          "path": "scripts/check_deps.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b8c40bbe34e2475523b42bf1b34423a94d9ad949/scripts/check_deps.py"
+        },
+        "reviewed": {
+          "excerpt": "    pyproject_instruments_raw = (\n        pyproject.get(\"project\", {})\n        .get(\"optional-dependencies\", {})\n        .get(\"instruments\", [])\n    )\n    if not pyproject_instruments_raw:\n        return errors\n\n    package_py_files = list((pkg_dir / \"src\").glob(\"**/package.py\"))\n    if not package_py_files:\n        return errors",
+          "path": "scripts/check_deps.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/16a1d1472c860df57c4d2851fe55b74709571a03/scripts/check_deps.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86aIvGM",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/16a1d1472c860df57c4d2851fe55b74709571a03/scripts/check_deps.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b8c40bbe34e2475523b42bf1b34423a94d9ad949/scripts/check_deps.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if len(package_py_files) > 1:\n        errors.append(\n            f\"{pkg_dir.name}: found multiple package.py files under src/: \"\n            f\"{[str(p.relative_to(pkg_dir)) for p in package_py_files]}\"\n        )\n        return errors\n\n    package_py_path = package_py_files[0]",
+          "path": "scripts/check_deps.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b8c40bbe34e2475523b42bf1b34423a94d9ad949/scripts/check_deps.py"
+        },
+        "reviewed": {
+          "excerpt": "    package_py_files = list((pkg_dir / \"src\").glob(\"**/package.py\"))\n    if not package_py_files:\n        return errors\n\n    package_py_path = package_py_files[0]",
+          "path": "scripts/check_deps.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/16a1d1472c860df57c4d2851fe55b74709571a03/scripts/check_deps.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86aIvGo",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/16a1d1472c860df57c4d2851fe55b74709571a03/scripts/check_deps.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b8c40bbe34e2475523b42bf1b34423a94d9ad949/scripts/check_deps.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if len(package_py_files) > 1:\n        errors.append(\n            f\"{pkg_dir.name}: found multiple package.py files under src/: \"\n            f\"{[str(p.relative_to(pkg_dir)) for p in package_py_files]}\"\n        )\n        return errors\n\n    package_py_path = package_py_files[0]",
+          "path": "scripts/check_deps.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b8c40bbe34e2475523b42bf1b34423a94d9ad949/scripts/check_deps.py"
+        },
+        "reviewed": {
+          "excerpt": "    package_py_files = list((pkg_dir / \"src\").glob(\"**/package.py\"))\n    if not package_py_files:\n        return errors\n\n    package_py_path = package_py_files[0]",
+          "path": "scripts/check_deps.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/16a1d1472c860df57c4d2851fe55b74709571a03/scripts/check_deps.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86aIvHd",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/16a1d1472c860df57c4d2851fe55b74709571a03/tox.ini",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/16a1d1472c860df57c4d2851fe55b74709571a03/scripts/check_deps.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b8c40bbe34e2475523b42bf1b34423a94d9ad949/tox.ini",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b8c40bbe34e2475523b42bf1b34423a94d9ad949/scripts/check_deps.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "[testenv:check-deps]\ndeps =\n  packaging\n  tomli; python_version < \"3.11\"\ncommands =\n  python {toxinidir}/scripts/check_deps.py",
+          "path": "tox.ini",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b8c40bbe34e2475523b42bf1b34423a94d9ad949/tox.ini"
+        },
+        "reviewed": {
+          "excerpt": "[testenv:lint-check-deps]\ndeps =\n  packaging\ncommands =\n  python {toxinidir}/scripts/check_deps.py",
+          "path": "tox.ini",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/16a1d1472c860df57c4d2851fe55b74709571a03/tox.ini"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86aIvIO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/058a3fd63ecd48fbf60fd2ba6dfc002c10fb33c5/scripts/check_deps.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b8c40bbe34e2475523b42bf1b34423a94d9ad949/scripts/check_deps.py"
+      ],
+      "id": "PRRT_kwDOSbspP86a2VLt",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

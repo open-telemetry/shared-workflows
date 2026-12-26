@@ -1,0 +1,52 @@
+{
+  "head": "5eb89026ef8588dbc8d24a34a1157830cb0e40ef",
+  "merge": "816a07cecbdb15aa82e95ee5211a4ed836b3669b",
+  "merged": "2026-12-22T17:49:24Z",
+  "missing_roots": 0,
+  "number": 890,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "nicolevanderhoeven"
+      },
+      "body": "Small wording thing: the inference spans under an agent carry `gen_ai.usage.*` too, so summing across the whole call tree would still count each token twice (agent span + inference span). The motivation talks about summing across agent spans, so maybe scope it to that:\n\n```suggestion\n      so that each token is counted exactly once across `invoke_agent` spans.\n```",
+      "created": "2026-12-21T10:29:35Z",
+      "hunk": "@@ -902,6 +885,11 @@ spans:\n       to delegate to a sub-agent) rather than a user-facing entry point. Workflows defined by the\n       application SHOULD be reported even when nested, for example a sub-graph invoked as a node\n       of another graph.\n+\n+      `gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens` SHOULD include only the\n+      inference calls the invocation itself issued. Nested invocations (for example, sub-agents,\n+      transferred-to agents, or agents used as tools) report their own usage on their own spans,\n+      so that each token is counted exactly once across the call tree.",
+      "id": "PRRT_kwDOSUeMrM7G7gcG",
+      "opened": "2026-12-21T10:29:35Z",
+      "path": "model/gen-ai/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-12-21T11:00:13Z",
+          "body": "Good catch, the inference spans would double it. Applied in 926bc826, thanks for the review and the #858 context.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/890#discussion_r5000174026"
+        }
+      ],
+      "reviewed": "bd0b560dde11802c54ffb1982b4ea36e37531b94",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/890#discussion_r4999831851"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "This should go on the `gen_ai.usage.input_tokens`/`output_tokens` refs on this span instead of the span note, so it's part of attribute. Overriding `brief` keeps the registry note:\n\n```yaml\n      - ref: gen_ai.usage.input_tokens\n        brief: >\n          The sum of `gen_ai.usage.input_tokens` across the inference calls the\n          invocation itself issued, excluding sub-agents.\n        requirement_level:\n          recommended: When `gen_ai.operation.name` is `invoke_agent`.\n```\n\nSame for `gen_ai.usage.output_tokens`.\n",
+      "created": "2026-12-21T18:22:49Z",
+      "hunk": "@@ -885,6 +885,11 @@ spans:\n       to delegate to a sub-agent) rather than a user-facing entry point. Workflows defined by the\n       application SHOULD be reported even when nested, for example a sub-graph invoked as a node\n       of another graph.\n+\n+      `gen_ai.usage.input_tokens` and `gen_ai.usage.output_tokens` SHOULD include only the\n+      inference calls the invocation itself issued. Nested invocations (for example, sub-agents,\n+      transferred-to agents, or agents used as tools) report their own usage on their own spans,\n+      so that each token is counted exactly once across `invoke_agent` spans.",
+      "id": "PRRT_kwDOSUeMrM7HJscj",
+      "opened": "2026-12-21T18:42:49Z",
+      "path": "model/gen-ai/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-12-22T02:35:38Z",
+          "body": "Makes sense, didn't realise overriding brief keeps the registry note. Moved it onto both refs and dropped the span note.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/890#discussion_r5010885361"
+        }
+      ],
+      "reviewed": "926bc8264d139ee125f46ce4c35edb9792978adf",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/890#discussion_r5005938959"
+    }
+  ]
+}

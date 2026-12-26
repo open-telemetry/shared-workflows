@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "edbfdb73d3f7b455c1850ef97ae5c3f9ef52d5ebf8c013da5bd0b7681ecf4373",
+  "input_digest": "e648d6d3fbfe0f726622a03b5d3f5af38c43cdb7d24d7c93d56aa6ca29880e6e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f5cf6c434ec5845e5d754074800cfee3e8f262a5/tools/gen-ai/mock-server/src/genai_mock_server/anthropic.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/78a315cfda0e317379b5bbaf544520c82f96bb99/tools/gen-ai/mock-server/src/genai_mock_server/anthropic.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/3adc789c4ee4046ccc540b9b940578c092453685"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        resp[\"usage\"][\"server_tool_use\"] = {\"web_fetch_requests\": 0, \"web_search_requests\": 1}\n        return resp",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/anthropic.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/78a315cfda0e317379b5bbaf544520c82f96bb99/tools/gen-ai/mock-server/src/genai_mock_server/anthropic.py"
+        },
+        "reviewed": {
+          "excerpt": "        resp[\"usage\"][\"server_tool_use\"] = {\"web_search_requests\": 1}\n        return resp",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/anthropic.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f5cf6c434ec5845e5d754074800cfee3e8f262a5/tools/gen-ai/mock-server/src/genai_mock_server/anthropic.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6rSiAw",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

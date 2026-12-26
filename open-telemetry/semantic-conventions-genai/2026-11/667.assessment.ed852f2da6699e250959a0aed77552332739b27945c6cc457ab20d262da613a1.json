@@ -1,0 +1,85 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "56bc2a2b053027d1a20046c2efa4ed9537dbd1562913fb35ce29e0717e9eb542",
+  "input_digest": "ed852f2da6699e250959a0aed77552332739b27945c6cc457ab20d262da613a1",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f94f1157a0077596f8448be33051c6c3de633362/reference/scenarios/aws-bedrock-agent/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c1a83edb1c15db88053a6cbe8b97613e655194d8/reference/scenarios/aws-bedrock-agent/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c1a83edb1c15db88053a6cbe8b97613e655194d8/reference/tests/test_events.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f94f1157a0077596f8448be33051c6c3de633362/reference/scenarios/google-genai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c1a83edb1c15db88053a6cbe8b97613e655194d8/reference/scenarios/google-genai/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM6ygaJL",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f94f1157a0077596f8448be33051c6c3de633362/reference/scenarios/openai-assistants/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c1a83edb1c15db88053a6cbe8b97613e655194d8/reference/scenarios/openai-assistants/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM6ygaJa",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/df9627ccaa0c32c98d09f96c3ffeb0279385b4b4/reference/scenarios/aws-bedrock-agent/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c1a83edb1c15db88053a6cbe8b97613e655194d8/reference/scenarios/aws-bedrock-agent/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM6yhtXN",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/df9627ccaa0c32c98d09f96c3ffeb0279385b4b4/reference/scenarios/google-genai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c1a83edb1c15db88053a6cbe8b97613e655194d8/reference/scenarios/google-genai/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM6yhtXo",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6yhtYA",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM6ygaJL",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6yipf1",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM6ygaJa",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6yipfO",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM6yhtXN",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c32513a6f040681f610ec31dfa2ef04669d1c8e3/reference/scenarios/azure-ai-foundry/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c1a83edb1c15db88053a6cbe8b97613e655194d8/reference/scenarios/azure-ai-foundry/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM6yipfk",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

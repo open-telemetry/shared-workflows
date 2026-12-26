@@ -1,0 +1,48 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "72e41fc954cbe1ed710178915c9c226d23a5a952a9fa3dd67172a63458246b42",
+  "input_digest": "746ecd8fe872a2d7ee6caf1a3690c8907d1e36b0150dd86608b8b0b9cfa8f3ae",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/325607d2a1562d45ced103536d8378059d3a691c/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/operation_mapping.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2d625872cda2710c7583f0299c0c4b89d9884094/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/operation_mapping.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/089a233178a0a6fb5ccfe49fe3370abc0ec6a011"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    # A LangGraph node whose own name contains \"agent\" is internal graph\n    # plumbing, not proof that the graph itself represents an agent.\n    node_name = metadata.get(LANGGRAPH_NODE_KEY) if metadata else None\n    return not (node_name and str(node_name).lower() == agent_name.lower())",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/operation_mapping.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2d625872cda2710c7583f0299c0c4b89d9884094/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/operation_mapping.py"
+        },
+        "reviewed": {
+          "excerpt": "    # A LangGraph node named \"agent\" is internal graph plumbing, not proof\n    # that the graph itself represents an agent.\n    return not (metadata and metadata.get(LANGGRAPH_NODE_KEY))",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/operation_mapping.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/325607d2a1562d45ced103536d8378059d3a691c/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/operation_mapping.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86kfS-d",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/089a233178a0a6fb5ccfe49fe3370abc0ec6a011/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/operation_mapping.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2d625872cda2710c7583f0299c0c4b89d9884094/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/operation_mapping.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/089a233178a0a6fb5ccfe49fe3370abc0ec6a011/instrumentation/opentelemetry-instrumentation-genai-langchain/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2d625872cda2710c7583f0299c0c4b89d9884094/instrumentation/opentelemetry-instrumentation-genai-langchain/README.rst"
+      ],
+      "id": "PRRT_kwDOSbspP86kgr9u",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

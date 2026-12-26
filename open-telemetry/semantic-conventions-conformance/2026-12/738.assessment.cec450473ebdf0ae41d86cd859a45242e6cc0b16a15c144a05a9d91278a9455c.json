@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a807b4c55519104ee8341b4349140d0d44b72c0f93540e55743325c7f7937fe2",
+  "input_digest": "cec450473ebdf0ae41d86cd859a45242e6cc0b16a15c144a05a9d91278a9455c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4561201137a579cf18975303ee4a5f81e5f97e83/scenarios/gen-ai/python/openai/scenarios/responses_compaction.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/952eb418ccab35686f22166e26757d9643b49e50/scenarios/gen-ai/python/openai/scenarios/responses_compaction.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/a93a2cc6ee86b1528a2c826e7a3d3fa5750ea30a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# The API only compacts once the input crosses compact_threshold.\nCOMPACTION_TRIGGER_INPUT = (\n    \"Remember this sentence for later. \" * 400 + \"Now say this is a test.\"\n)\n\nOpenAI().responses.create(\n    model=\"gpt-4o-mini\",\n    instructions=\"You are a helpful assistant.\",\n    input=COMPACTION_TRIGGER_INPUT,\n    max_output_tokens=100,\n    temperature=0.5,\n    context_management=[{\"type\": \"compaction\", \"compact_threshold\": 1000}],\n)",
+          "path": "scenarios/gen-ai/python/openai/scenarios/responses_compaction.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/952eb418ccab35686f22166e26757d9643b49e50/scenarios/gen-ai/python/openai/scenarios/responses_compaction.py"
+        },
+        "reviewed": {
+          "excerpt": "OpenAI().responses.create(\n    model=\"gpt-4o-mini\",\n    instructions=\"You are a helpful assistant.\",\n    input=\"Summarize our prior conversation.\",\n    max_output_tokens=100,\n    temperature=0.5,\n    context_management=[{\"type\": \"compaction\", \"compact_threshold\": 1000}],\n)",
+          "path": "scenarios/gen-ai/python/openai/scenarios/responses_compaction.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4561201137a579cf18975303ee4a5f81e5f97e83/scenarios/gen-ai/python/openai/scenarios/responses_compaction.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Iij_4",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

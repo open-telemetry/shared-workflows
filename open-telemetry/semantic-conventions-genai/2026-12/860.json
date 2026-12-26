@@ -1,0 +1,94 @@
+{
+  "head": "7aa76ecf7ea1efc83ce9b7d325402e49a7136b9f",
+  "merge": "e07e65d27b66c4b4f65371b8e414961dad8e92f6",
+  "merged": "2026-12-16T23:40:45Z",
+  "missing_roots": 0,
+  "number": 860,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** Replacing the native opt-in field with an annotation makes `gen_ai.user_speech.internal` Recommended to consumers of the published v2 registry, while its Markdown still says Opt-In. Keep `requirement_level: opt_in` to preserve the disabled-by-default contract.\n\n**Why:** The repository [pins Weaver 0.29.0](https://github.com/open-telemetry/semantic-conventions-genai/blob/8e21c57ed4faa0b587b8d05a9ea37e22b85cae5d/versions.env#L1-L2), whose [span schema](https://github.com/open-telemetry/weaver/blob/v0.29.0/crates/weaver_semconv/src/v2/span.rs#L512-L514) still supports `requirement_level` and whose [syntax specification](https://github.com/open-telemetry/weaver/blob/v0.29.0/schemas/semconv-syntax.v2.md#L768-L773) defines omission as `recommended`. Resolving this snapshot with that version confirms the span has `annotations.advisory.opt_in: true` but no native requirement level. The [release packaging](https://github.com/open-telemetry/semantic-conventions-genai/blob/8e21c57ed4faa0b587b8d05a9ea37e22b85cae5d/Makefile#L149-L158) publishes that resolved registry; the custom Markdown renderer does not restore its machine-readable classification.",
+      "created": "2026-12-16T18:21:34Z",
+      "hunk": "@@ -405,6 +402,8 @@ spans:\n       The `gen_ai.operation.name` SHOULD be `user_speech`.\n     stability: development\n     annotations:\n+      advisory:\n+        opt_in: true",
+      "id": "PRRT_kwDOSUeMrM7FKR2j",
+      "opened": "2026-12-16T18:21:34Z",
+      "path": "model/gen-ai/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-12-16T23:14:51Z",
+          "body": "Intentional. Weaver is dropping signal-level `requirement_level` (open-telemetry/weaver#2014, release planned for next week): it will be ignored and `opt_in` won't reach the resolved registry. We don't want to publish our next version with data Weaver ignores, and keeping it in the schema would be confusing, since it looks meaningful but gets dropped. Annotations pass through resolution unchanged, so `annotations.advisory.opt_in` is the way to carry opt-in.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/860#discussion_r4954687986"
+        }
+      ],
+      "reviewed": "8e21c57ed4faa0b587b8d05a9ea37e22b85cae5d",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/860#discussion_r4950990062"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Don't add `annotations` to the event dict, and remove `requirement_level` from it. After this PR, `ev.header` reads neither key, so both are dead data.\n\n**Why:** After this PR, `event_macros.j2` `header` reads only `stability`, `deprecated`, `brief`, `name`, `note` and `entity_associations`. The `sr.render(event.requirement_level)` call is removed and nothing reads `event.annotations`.\n\n```suggestion\n{%- set event = {\"name\": _name, \"stability\": _stability, \"deprecated\": _deprecated, \"brief\": _brief, \"note\": _note, \"entity_associations\": (entity_associations | default(none))} -%}\n```",
+      "created": "2026-12-16T18:21:34Z",
+      "hunk": "@@ -40,7 +40,7 @@\n {%- set entity_obj = {\"type\": (type | default(none)), \"stability\": _stability, \"deprecated\": _deprecated, \"brief\": _brief, \"note\": _note, \"identity\": identity | default([]), \"description\": description | default([])} -%}\n {{ entity.header(entity_obj) }}{{ entity.all_attribute_table(entity_obj, attribute_registry_base_url, upstream_docs_base) }}\n {%- elif _name and _attrs -%}\n-{%- set event = {\"name\": _name, \"stability\": _stability, \"deprecated\": _deprecated, \"brief\": _brief, \"note\": _note, \"requirement_level\": _requirement_level, \"entity_associations\": (entity_associations | default(none))} -%}\n+{%- set event = {\"name\": _name, \"stability\": _stability, \"deprecated\": _deprecated, \"brief\": _brief, \"note\": _note, \"requirement_level\": _requirement_level, \"entity_associations\": (entity_associations | default(none)), \"annotations\": (annotations | default(none))} -%}",
+      "id": "PRRT_kwDOSUeMrM7FKR2w",
+      "opened": "2026-12-16T18:21:34Z",
+      "path": "templates/registry/markdown/snippet.md.j2",
+      "replies": [
+        {
+          "at": "2026-12-16T23:26:06Z",
+          "body": "addressed in https://github.com/open-telemetry/semantic-conventions-genai/pull/860/commits/7aa76ecf7ea1efc83ce9b7d325402e49a7136b9f",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/860#discussion_r4954794461"
+        }
+      ],
+      "reviewed": "8e21c57ed4faa0b587b8d05a9ea37e22b85cae5d",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/860#discussion_r4950990079"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Drop the legacy `signal.requirement_level == \"opt_in\"` fallback and only check `annotations.advisory.opt_in`. This PR removes every signal-level `requirement_level` from the model, so as long as `gen_ai.user_speech.internal` keeps the annotation, the fallback has nothing left to match. Its comment also says Weaver no longer supports the field, but the pinned Weaver still does.\n\n**Why:** After this PR, no span, metric, or event in `model/**` sets `requirement_level`, so the rendered output is the same. Weaver v0.29.0, pinned in versions.env, still parses the field on signals (https://github.com/open-telemetry/weaver/blob/v0.29.0/crates/weaver_semconv/src/v2/span.rs#L512-L514). The removal exists only in the still-open open-telemetry/weaver#2014. Keep the fallback if you restore the native `requirement_level: opt_in` without the annotation. Otherwise, the `requirement_level` keys built in snippet.md.j2 are unused and can be deleted too.\n\n```suggestion\n{#- `Opt-In` when the span or metric sets `annotations.advisory.opt_in`. -#}\n{% macro render(signal) -%}\n{%- set advisory = (signal.annotations or {}).advisory or {} -%}\n{%- if advisory.opt_in -%}\n```",
+      "created": "2026-12-16T18:21:35Z",
+      "hunk": "@@ -1,7 +1,9 @@\n {%- set signal_requirement_level_base_url = params.upstream_docs_base ~ \"/docs/general/signal-requirement-level.md\" -%}\n-{% macro render(requirement_level) -%}\n-{%- set level = requirement_level | default(\"recommended\", true) -%}\n-{%- if level == \"opt_in\" -%}\n+{#- Spans and metrics: `Opt-In` when the signal sets `annotations.advisory.opt_in`\n+    or the legacy `requirement_level: opt_in` (no longer supported by weaver). -#}\n+{% macro render(signal) -%}\n+{%- set advisory = (signal.annotations or {}).advisory or {} -%}\n+{%- if advisory.opt_in or signal.requirement_level == \"opt_in\" -%}",
+      "id": "PRRT_kwDOSUeMrM7FKR3G",
+      "opened": "2026-12-16T18:21:34Z",
+      "path": "templates/registry/markdown/signal_requirement_level.j2",
+      "replies": [
+        {
+          "at": "2026-12-16T23:26:08Z",
+          "body": "addressed in https://github.com/open-telemetry/semantic-conventions-genai/pull/860/commits/7aa76ecf7ea1efc83ce9b7d325402e49a7136b9f",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/860#discussion_r4954794651"
+        }
+      ],
+      "reviewed": "8e21c57ed4faa0b587b8d05a9ea37e22b85cae5d",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/860#discussion_r4950990113"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The PR description promises that legacy `requirement_level: opt_in` is still honored, but this condition ignores it and renders legacy-only spans and metrics as Recommended. Please retain the legacy fallback and preserve `requirement_level` in the span and metric objects constructed by `snippet.md.j2`, which currently drops it too.",
+      "created": "2026-12-16T23:29:18Z",
+      "hunk": "@@ -1,7 +1,8 @@\n {%- set signal_requirement_level_base_url = params.upstream_docs_base ~ \"/docs/general/signal-requirement-level.md\" -%}\n-{% macro render(requirement_level) -%}\n-{%- set level = requirement_level | default(\"recommended\", true) -%}\n-{%- if level == \"opt_in\" -%}\n+{#- Spans and metrics: `Opt-In` when the signal sets `annotations.advisory.opt_in`. -#}\n+{% macro render(signal) -%}\n+{%- set advisory = (signal.annotations or {}).advisory or {} -%}\n+{%- if advisory.opt_in -%}",
+      "id": "PRRT_kwDOSUeMrM7FS_zG",
+      "opened": "2026-12-16T23:29:19Z",
+      "path": "templates/registry/markdown/signal_requirement_level.j2",
+      "replies": [
+        {
+          "at": "2026-12-16T23:35:39Z",
+          "body": "Intentional, legacy `requirement_level: opt_in` is no longer supported. Spans and metrics render Opt-In from `annotations.advisory.opt_in` only, and no signal in the model sets `requirement_level` anymore. Updated the PR description.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/860#discussion_r4954880987"
+        }
+      ],
+      "reviewed": "7aa76ecf7ea1efc83ce9b7d325402e49a7136b9f",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/860#discussion_r4954823387"
+    }
+  ]
+}

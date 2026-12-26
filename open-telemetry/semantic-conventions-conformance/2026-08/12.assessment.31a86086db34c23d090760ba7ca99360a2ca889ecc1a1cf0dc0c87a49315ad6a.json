@@ -1,0 +1,170 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "13d3dd4d6df4d6e3d205ca9ec8fa9b22527a220dc78a90f230bcf3bc66d7f6d3",
+  "input_digest": "31a86086db34c23d090760ba7ca99360a2ca889ecc1a1cf0dc0c87a49315ad6a",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6c99fa7f98d62e674fa6fc280170aeb6908d7727/tools/runner/src/opentelemetry/conformance/_registry.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/65846889f9aff535a0c4d81741e6dcfd4b0aa599/tools/runner/src/opentelemetry/conformance/_registry.py"
+      ],
+      "id": "PRRT_kwDOTuzK5c6XgCpe",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6c99fa7f98d62e674fa6fc280170aeb6908d7727/tools/runner/src/opentelemetry/conformance/_checks.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6c99fa7f98d62e674fa6fc280170aeb6908d7727/tools/runner/src/opentelemetry/conformance/_report.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/65846889f9aff535a0c4d81741e6dcfd4b0aa599/tools/runner/src/opentelemetry/conformance/_checks.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/65846889f9aff535a0c4d81741e6dcfd4b0aa599/tools/runner/src/opentelemetry/conformance/_report.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/f3bcb5e57a0a7879520fa219bbd8bfad8b400283"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            attributes=carried_attributes(\n                cast(\"Mapping[str, object]\", entry[\"span\"])\n            ),",
+          "path": "tools/runner/src/opentelemetry/conformance/_checks.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/65846889f9aff535a0c4d81741e6dcfd4b0aa599/tools/runner/src/opentelemetry/conformance/_checks.py"
+        },
+        "reviewed": {
+          "excerpt": "            attributes={\n                attr[\"name\"]: attr[\"value\"]\n                for attr in entry[\"span\"][\"attributes\"]\n            },",
+          "path": "tools/runner/src/opentelemetry/conformance/_checks.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6c99fa7f98d62e674fa6fc280170aeb6908d7727/tools/runner/src/opentelemetry/conformance/_checks.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6XgCpi",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6c99fa7f98d62e674fa6fc280170aeb6908d7727/tools/gen-ai/mock-server/src/genai_mock_server/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/65846889f9aff535a0c4d81741e6dcfd4b0aa599/tools/gen-ai/mock-server/src/genai_mock_server/__init__.py"
+      ],
+      "id": "PRRT_kwDOTuzK5c6XgCpm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6c99fa7f98d62e674fa6fc280170aeb6908d7727/tools/runner/src/opentelemetry/conformance/_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/65846889f9aff535a0c4d81741e6dcfd4b0aa599/tools/runner/src/opentelemetry/conformance/_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/f3bcb5e57a0a7879520fa219bbd8bfad8b400283"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            except subprocess.TimeoutExpired:\n                # Windows has no SIGKILL; SIGTERM there is already a kill.\n                self._signal(getattr(signal, \"SIGKILL\", signal.SIGTERM))\n                self._process.wait()",
+          "path": "tools/runner/src/opentelemetry/conformance/_server.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/65846889f9aff535a0c4d81741e6dcfd4b0aa599/tools/runner/src/opentelemetry/conformance/_server.py"
+        },
+        "reviewed": {
+          "excerpt": "            except subprocess.TimeoutExpired:\n                self._signal(signal.SIGKILL)\n                self._process.wait()",
+          "path": "tools/runner/src/opentelemetry/conformance/_server.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6c99fa7f98d62e674fa6fc280170aeb6908d7727/tools/runner/src/opentelemetry/conformance/_server.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6XgCpp",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f3bcb5e57a0a7879520fa219bbd8bfad8b400283/tools/runner/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/65846889f9aff535a0c4d81741e6dcfd4b0aa599/tools/runner/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f3bcb5e57a0a7879520fa219bbd8bfad8b400283/tools/runner/src/opentelemetry/conformance/_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/65846889f9aff535a0c4d81741e6dcfd4b0aa599/tools/runner/src/opentelemetry/conformance/_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/4f7e7a0743e5dc8cebf3fcf6fa855e28ffbca281"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    return {\n        # A list of selections rather than an object: a selection is a set of\n        # facets, and flattening it into a key would only make it a string to\n        # unescape before reading.\n        \"spans\": [\n            {\n                \"match\": matches[key].as_dict(),\n                \"attributes\": sorted(attributes[key]),\n            }\n            for key in sorted(attributes)\n        ],\n        \"metrics\": sorted(metrics),\n        \"events\": sorted(events),\n    }",
+          "path": "tools/runner/src/opentelemetry/conformance/_coverage.py",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/65846889f9aff535a0c4d81741e6dcfd4b0aa599/tools/runner/src/opentelemetry/conformance/_coverage.py"
+        },
+        "reviewed": {
+          "excerpt": "    return {\n        \"spans\": {\n            key: sorted(values) for key, values in sorted(attributes.items())\n        },\n        \"metrics\": sorted(metrics),\n        \"events\": sorted(events),\n    }",
+          "path": "tools/runner/src/opentelemetry/conformance/_coverage.py",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f3bcb5e57a0a7879520fa219bbd8bfad8b400283/tools/runner/src/opentelemetry/conformance/_coverage.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6XgNMj",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f3bcb5e57a0a7879520fa219bbd8bfad8b400283/tools/runner/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/65846889f9aff535a0c4d81741e6dcfd4b0aa599/tools/runner/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/4f7e7a0743e5dc8cebf3fcf6fa855e28ffbca281"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        expect:\n          count: 2\n          attributes:\n            gen_ai.tool.name:\n              distinct: 2",
+          "path": "tools/runner/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/65846889f9aff535a0c4d81741e6dcfd4b0aa599/tools/runner/README.md"
+        },
+        "reviewed": {
+          "excerpt": "        expect:\n          count: 2\n          attributes:\n            gen_ai.tool.name: { distinct: 2 }",
+          "path": "tools/runner/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f3bcb5e57a0a7879520fa219bbd8bfad8b400283/tools/runner/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6XgNkr",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f3bcb5e57a0a7879520fa219bbd8bfad8b400283/tools/runner/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/65846889f9aff535a0c4d81741e6dcfd4b0aa599/tools/runner/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/4f7e7a0743e5dc8cebf3fcf6fa855e28ffbca281"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| `present: true` | every selected span carries it, whatever the value (`false`: none does) |\n| `distinct: 2` | across the selected spans the attribute took exactly 2 different values |",
+          "path": "tools/runner/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/65846889f9aff535a0c4d81741e6dcfd4b0aa599/tools/runner/README.md"
+        },
+        "reviewed": {
+          "excerpt": "| `{present: true}` | every selected span carries it, whatever the value (`false`: none does) |\n| `{distinct: 2}` | across the selected spans the attribute took exactly 2 different values |",
+          "path": "tools/runner/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f3bcb5e57a0a7879520fa219bbd8bfad8b400283/tools/runner/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6XgNrs",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6XgN-3",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

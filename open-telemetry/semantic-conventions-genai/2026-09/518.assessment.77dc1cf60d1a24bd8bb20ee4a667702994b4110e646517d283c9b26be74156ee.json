@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "4976a2b07968fc4a8e443444383f46f327ddf4b8d353089ac03524dbf983c2f5",
+  "input_digest": "77dc1cf60d1a24bd8bb20ee4a667702994b4110e646517d283c9b26be74156ee",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/60a5d4435ccc1ded9c6af92eb6835edc755a11c7/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be23fcc250f72e6f740c96d05fa6f12fbee3d71a/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/f6931444f77ed68d35da8e6ef9979afd8ea227ab"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: gen_ai.conversation.id\n        requirement_level:\n          conditionally_required: If available.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be23fcc250f72e6f740c96d05fa6f12fbee3d71a/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: gen_ai.conversation.id\n        requirement_level:\n          conditionally_required: If and only if the instrumented library has one readily available, or the user application provides one through OpenTelemetry context or library-specific mechanisms.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/60a5d4435ccc1ded9c6af92eb6835edc755a11c7/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6iYUY4",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

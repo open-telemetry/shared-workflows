@@ -1,0 +1,40 @@
+{
+  "head": "11f79a470a9ffb3ca65aad44998a7c473284a622",
+  "merge": "bd2bbe64afca87555a8749d5a232d93fcf4d8efa",
+  "merged": "2026-12-24T01:50:06Z",
+  "missing_roots": 0,
+  "number": 1361,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This duplicates the version-path resolution already implemented by `get_version_file_path()`, leaving `check` with separate lookup logic from `version` and `bump`. Please reuse that helper, or extract a shared resolver accepting the parsed TOML, so version lookup only needs maintaining in one place.",
+      "created": "2026-12-23T15:27:25Z",
+      "hunk": "@@ -193,31 +236,46 @@ def bump_patch(version: str) -> str:\n     raise ValueError(f\"Unexpected version format for patch bump: {version}\")\n \n \n-def run_check(repo_root: Path, ini_path: Path) -> int:\n+def run_check(repo_root: Path) -> int:\n     try:\n-        target_version = get_repo_version(ini_path)\n+        target_version = get_repo_version(repo_root)\n         target_major, target_minor = parse_major_minor(target_version)\n     except Exception as err:\n         print(\n-            f\"Error reading/parsing target version from eachdist.ini: {err}\",\n+            f\"Error reading/parsing target version from {UTIL_GENAI}: {err}\",\n             file=sys.stderr,\n         )\n         return 1\n \n-    pyprojects = sorted(\n-        repo_root.glob(\"instrumentation/*/pyproject.toml\"),\n-    ) + sorted(repo_root.glob(\"util/*/pyproject.toml\"))\n-\n-    if not pyprojects:\n-        print(\"No packages with pyproject.toml found.\", file=sys.stderr)\n+    pkg_dirs = workspace_package_dirs(repo_root)\n+    if not pkg_dirs:\n+        print(\"No workspace packages found.\", file=sys.stderr)\n         return 1\n \n     errors: list[str] = []\n+    workspace_by_name: dict[str, tuple[Path | None, dict]] = {}\n \n-    for pyproject_path in pyprojects:\n-        pkg_dir = pyproject_path.parent\n+    for pkg_dir in pkg_dirs:\n+        pyproject_path = pkg_dir / \"pyproject.toml\"\n         try:\n-            version_file_path = get_version_file_path(pkg_dir)\n+            pyproject = tomllib.loads(\n+                pyproject_path.read_text(encoding=\"utf-8\")\n+            )\n+            version_rel_path = (\n+                pyproject.get(\"tool\", {})\n+                .get(\"hatch\", {})\n+                .get(\"version\", {})\n+                .get(\"path\")\n+            )\n+            version_file_path = (\n+                pkg_dir / version_rel_path if version_rel_path else None\n+            )",
+      "id": "PRRT_kwDOSbspP87ILTk5",
+      "opened": "2026-12-23T15:27:25Z",
+      "path": "scripts/version_utils.py",
+      "replies": [],
+      "reviewed": "161919a0a33ee24f8aedc661412a3c1b4bcd9141",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1361#discussion_r5034669907"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Using util-genai as the target also makes repository-wide `bump --release` silently skip packages when util-genai is already prepared. For example, run `bump --package opentelemetry-util-genai --release`, then `bump --release`: the latter now hits the non-dev early return and leaves the other packages on `.dev`, despite promising to bump the entire repository. Handle repository-wide release per package, or check for remaining dev versions before returning.",
+      "created": "2026-12-23T15:57:29Z",
+      "hunk": "@@ -302,35 +416,56 @@ def main(argv: list[str] | None = None, repo_root: Path | None = None) -> int:\n \n     if repo_root is None:\n         repo_root = Path(__file__).resolve().parent.parent\n-    ini_path = repo_root / \"eachdist.ini\"\n \n     if args.command == \"check\":\n-        return run_check(repo_root, ini_path)\n+        return run_check(repo_root)\n \n-    # Bump logic\n-    if args.package:\n+    if args.command == \"version\":\n+        try:\n+            version = (\n+                get_package_version(repo_root, args.package)\n+                if args.package\n+                else get_repo_version(repo_root)\n+            )\n+        except ValueError as err:\n+            print(f\"Error: {err}\", file=sys.stderr)\n+            return 1\n+        print(version)\n+        return 0\n+\n+    if args.command == \"find-package\":\n         pkg_dir = find_package_dir(repo_root, args.package)\n-        if not pkg_dir:\n+        if pkg_dir is None:\n             print(\n                 f\"Error: package '{args.package}' not found.\", file=sys.stderr\n             )\n             return 1\n-        version_file = get_version_file_path(pkg_dir)\n-        if not version_file:\n-            print(\n-                f\"Error: package '{args.package}' does not use dynamic versioning.\",\n-                file=sys.stderr,\n-            )\n+        print(pkg_dir.relative_to(repo_root).as_posix())\n+        return 0\n+\n+    if args.command == \"list-release-packages\":\n+        try:\n+            packages = list_release_packages(repo_root)\n+        except ValueError as err:\n+            print(f\"Error: {err}\", file=sys.stderr)\n             return 1\n-        if not version_file.exists():\n-            print(\n-                f\"Error: version file '{version_file}' does not exist.\",\n-                file=sys.stderr,\n+        for package in packages:\n+            print(package)\n+        return 0\n+\n+    # Bump logic\n+    version_file: Path | None = None\n+    try:\n+        if args.package:\n+            version_file = _resolve_package_version_file(\n+                repo_root, args.package\n             )\n-            return 1\n-        current_version = get_version_from_file(version_file)\n-    else:\n-        current_version = get_repo_version(ini_path)\n+            current_version = get_version_from_file(version_file)\n+        else:\n+            current_version = get_repo_version(repo_root)",
+      "id": "PRRT_kwDOSbspP87IMJ2t",
+      "opened": "2026-12-23T15:57:29Z",
+      "path": "scripts/version_utils.py",
+      "replies": [],
+      "reviewed": "4b7be61cdcbf7868f28183f185c3450a1676a3cf",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1361#discussion_r5035044744"
+    }
+  ]
+}

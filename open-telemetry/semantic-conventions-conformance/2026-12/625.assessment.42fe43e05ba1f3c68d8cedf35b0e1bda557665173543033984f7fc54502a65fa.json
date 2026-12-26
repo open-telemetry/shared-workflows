@@ -1,0 +1,99 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "120c09d68a61a6521f87706ea54b5bb86e3187822bc667dc6b4b2acaa0b3507a",
+  "input_digest": "42fe43e05ba1f3c68d8cedf35b0e1bda557665173543033984f7fc54502a65fa",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ed260810201bfbd2ae409a1c02c3b74ff2d80f93/scenarios/http/java/spring-webflux/opentelemetry-javaagent/server/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ed260810201bfbd2ae409a1c02c3b74ff2d80f93/scenarios/http/java/spring-webflux/opentelemetry-javaagent/server/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/abae7ac23247cc964c6601cd943c02e6a74b7021/scenarios/http/java/spring-webflux/opentelemetry-javaagent/server/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/abae7ac23247cc964c6601cd943c02e6a74b7021/scenarios/http/java/spring-webflux/opentelemetry-javaagent/server/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/b05dbe1bc4a35dd02161f94b9cc726ed8565e0dc"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      \"id\": \"instrumentation_scope_schema_url_missing\",\n      \"message\": \"Instrumentation scope 'io.opentelemetry.conformance.http.springwebflux.SpringWebfluxServerScenario' does not have schema_url.\",\n      \"signal_type\": \"instrumentation_scope\",\n      \"signal_name\": \"io.opentelemetry.conformance.http.springwebflux.SpringWebfluxServerScenario\",",
+          "path": "scenarios/http/java/spring-webflux/opentelemetry-javaagent/server/data.json",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/abae7ac23247cc964c6601cd943c02e6a74b7021/scenarios/http/java/spring-webflux/opentelemetry-javaagent/server/data.json"
+        },
+        "reviewed": {
+          "excerpt": "      \"id\": \"instrumentation_scope_schema_url_missing\",\n      \"message\": \"Instrumentation scope 'SpringWebfluxJavaagentServerScenario' does not have schema_url.\",\n      \"signal_type\": \"instrumentation_scope\",\n      \"signal_name\": \"SpringWebfluxJavaagentServerScenario\",",
+          "path": "scenarios/http/java/spring-webflux/opentelemetry-javaagent/server/data.json",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ed260810201bfbd2ae409a1c02c3b74ff2d80f93/scenarios/http/java/spring-webflux/opentelemetry-javaagent/server/data.json"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DLHUR",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c7DLKy2",
+      "kind": null,
+      "original": "PRRT_kwDOTuzK5c7DLHUR",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b05dbe1bc4a35dd02161f94b9cc726ed8565e0dc/scenarios/http/java/akka-http/scenarios/src/main/java/io/opentelemetry/conformance/http/akkahttp/AkkaHttpServerScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/abae7ac23247cc964c6601cd943c02e6a74b7021/scenarios/http/java/akka-http/scenarios/src/main/java/io/opentelemetry/conformance/http/akkahttp/AkkaHttpServerScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/bd3306726e1c0690d5f44255b078360ca98e5dd8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static void main(String[] args) throws Exception {\n    ActorSystem system = ActorSystem.create(\"http-conformance\");\n    try {",
+          "path": "scenarios/http/java/akka-http/scenarios/src/main/java/io/opentelemetry/conformance/http/akkahttp/AkkaHttpServerScenario.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/abae7ac23247cc964c6601cd943c02e6a74b7021/scenarios/http/java/akka-http/scenarios/src/main/java/io/opentelemetry/conformance/http/akkahttp/AkkaHttpServerScenario.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static void main(String[] args) throws Exception {\n    run();\n  }\n\n  public static void run() throws Exception {\n    ActorSystem system = ActorSystem.create(\"http-conformance\");\n    try {",
+          "path": "scenarios/http/java/akka-http/scenarios/src/main/java/io/opentelemetry/conformance/http/akkahttp/AkkaHttpServerScenario.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b05dbe1bc4a35dd02161f94b9cc726ed8565e0dc/scenarios/http/java/akka-http/scenarios/src/main/java/io/opentelemetry/conformance/http/akkahttp/AkkaHttpServerScenario.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DLQRj",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bd3306726e1c0690d5f44255b078360ca98e5dd8/scenarios/http/java/apache-httpclient/scenarios/src/main/java/io/opentelemetry/conformance/http/apachehttpclient/ApacheHttpClientClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/abae7ac23247cc964c6601cd943c02e6a74b7021/scenarios/http/java/apache-httpclient/scenarios/src/main/java/io/opentelemetry/conformance/http/apachehttpclient/ApacheHttpClientClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bd3306726e1c0690d5f44255b078360ca98e5dd8/scenarios/http/java/apache-httpasyncclient/scenarios/src/main/java/io/opentelemetry/conformance/http/apachehttpasyncclient/ApacheHttpAsyncClientClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/abae7ac23247cc964c6601cd943c02e6a74b7021/scenarios/http/java/apache-httpasyncclient/scenarios/src/main/java/io/opentelemetry/conformance/http/apachehttpasyncclient/ApacheHttpAsyncClientClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bd3306726e1c0690d5f44255b078360ca98e5dd8/scenarios/http/java/armeria/scenarios/src/main/java/io/opentelemetry/conformance/http/armeria/ArmeriaClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/abae7ac23247cc964c6601cd943c02e6a74b7021/scenarios/http/java/armeria/scenarios/src/main/java/io/opentelemetry/conformance/http/armeria/ArmeriaClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/13a542b80c36c838e41128e80823089d82ebb1bb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static void main(String[] args) throws Exception {\n    run(HttpClients::createDefault);\n  }\n\n  public static void run(Supplier<CloseableHttpClient> clientFactory) throws Exception {",
+          "path": "scenarios/http/java/apache-httpclient/scenarios/src/main/java/io/opentelemetry/conformance/http/apachehttpclient/ApacheHttpClientClientScenario.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/abae7ac23247cc964c6601cd943c02e6a74b7021/scenarios/http/java/apache-httpclient/scenarios/src/main/java/io/opentelemetry/conformance/http/apachehttpclient/ApacheHttpClientClientScenario.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static void main(String[] args) throws Exception {\n    run();\n  }\n\n  public static void run() throws Exception {\n    run(HttpClients::createDefault);\n  }\n\n  public static void run(Supplier<CloseableHttpClient> clientFactory) throws Exception {",
+          "path": "scenarios/http/java/apache-httpclient/scenarios/src/main/java/io/opentelemetry/conformance/http/apachehttpclient/ApacheHttpClientClientScenario.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bd3306726e1c0690d5f44255b078360ca98e5dd8/scenarios/http/java/apache-httpclient/scenarios/src/main/java/io/opentelemetry/conformance/http/apachehttpclient/ApacheHttpClientClientScenario.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DLbH3",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

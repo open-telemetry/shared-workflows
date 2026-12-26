@@ -1,0 +1,57 @@
+{
+  "head": "1f671d646b18214f6d7b0c83103eb995d5bf8c6a",
+  "merge": "bce226b0827a46927f0b3d3561fedcfbc235bcb6",
+  "merged": "2026-12-17T19:35:30Z",
+  "missing_roots": 0,
+  "number": 1296,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new regression cases only exercise `Client.aio.models`, so they would not detect removal of either synchronous extraction guard. Add public-API tests for `Client.models.generate_content` and `generate_content_stream` with an ordinary tool, asserting extraction is skipped under `NO_CONTENT` without a hook and definitions still reach a configured completion hook, per the [testing guidelines](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests). The same coverage gap applies to the guard at line 750.",
+      "created": "2026-12-16T16:37:28Z",
+      "hunk": "@@ -552,11 +552,10 @@ def _execute(\n                 invocation.attributes.update(\n                     _get_extra_generate_content_attributes()\n                 )\n-                invocation.tool_definitions = _maybe_get_tool_definitions(\n-                    wrapped_config\n-                )\n-\n                 if telemetry_handler.should_capture_content():\n+                    invocation.tool_definitions = _maybe_get_tool_definitions(\n+                        wrapped_config\n+                    )",
+      "id": "PRRT_kwDOSbspP87FG3X7",
+      "opened": "2026-12-16T16:37:28Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py",
+      "replies": [
+        {
+          "at": "2026-12-16T18:11:31Z",
+          "body": "Can we put the sync cases in `generate_content/test_tool_definitions.py` and reuse the existing `Tool` setup? I’d assert that extraction is skipped for both `generate_content` and `generate_content_stream`. Checking only that the span omits `gen_ai.tool.definitions` would pass before this fix too.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1296#discussion_r4950844454"
+        },
+        {
+          "at": "2026-12-16T18:21:04Z",
+          "body": "Done in 6c228d67 — added sync generate_content and generate_content_stream tests in tests/generate_content/test_tool_definitions.py reusing the existing Tool setup and asserting extraction is skipped under NO_CONTENT (and still runs when a CompletionHook is configured).",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1296#discussion_r4950982937"
+        }
+      ],
+      "reviewed": "16f50f9fa9b42c35bbddc8783ed8f415b60196df",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1296#discussion_r4949499449"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "Could we use `Mock(spec=CompletionHook)` here and assert on the `tool_definitions` passed to `on_completion`? That would let us drop the custom recording class.",
+      "created": "2026-12-16T18:11:55Z",
+      "hunk": "@@ -22,28 +23,72 @@\n     InMemorySpanExporter,\n )\n from opentelemetry.test_util_genai.instrumentor import instrument\n+from opentelemetry.util.genai.completion_hook import CompletionHook\n+from opentelemetry.util.genai.types import FunctionToolDefinition\n+\n+\n+class _FakeMcpTool:\n+    def __init__(self, name: str, description: str) -> None:\n+        self.name = name\n+        self.description = description\n+\n+    def model_dump(self, *, exclude_none: bool = False) -> dict[str, object]:\n+        return {\n+            \"name\": self.name,\n+            \"description\": self.description,\n+            \"inputSchema\": {\"type\": \"object\"},\n+        }\n \n \n class _FakeMcpClientSession:\n+    def __init__(\n+        self,\n+        *,\n+        side_effect: Exception | None = None,\n+        tools: list[_FakeMcpTool] | None = None,\n+    ) -> None:\n+        if side_effect is not None:\n+            self.list_tools = AsyncMock(side_effect=side_effect)\n+        else:\n+            self.list_tools = AsyncMock(\n+                return_value=SimpleNamespace(tools=tools or [])\n+            )\n+\n+\n+class _RecordingCompletionHook(CompletionHook):",
+      "id": "PRRT_kwDOSbspP87FJ9Xu",
+      "opened": "2026-12-16T18:11:55Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/test_mcp_tool_definitions.py",
+      "replies": [
+        {
+          "at": "2026-12-16T18:20:28Z",
+          "body": "Done in 6c228d67 — replaced _RecordingCompletionHook with Mock(spec=CompletionHook).",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1296#discussion_r4950975407"
+        }
+      ],
+      "reviewed": "16f50f9fa9b42c35bbddc8783ed8f415b60196df",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1296#discussion_r4950849781"
+    }
+  ]
+}

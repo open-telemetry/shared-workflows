@@ -1,0 +1,52 @@
+{
+  "head": "df217d076666678f889ea4c8ae6bcd1d51c16343",
+  "merge": "b05e965f0dae3470e44fd694f22eeb934d25bca1",
+  "merged": "2026-12-15T18:20:37Z",
+  "missing_roots": 0,
+  "number": 620,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Remove the forwarding class `GoogleHttpClientJavaagentClientScenario`. Make the existing `GoogleHttpClientClientScenario` workload's `run()` body its `public static void main(String[] args)` directly in the `scenarios` project. In `scenarios/http/java/google-http-client/opentelemetry-javaagent/client/conformance.yaml`, keep the `google-http-client:opentelemetry-javaagent` project and set the main class to `io.opentelemetry.conformance.http.googlehttpclient.GoogleHttpClientClientScenario`.\n\nKeep the Google HTTP Client 2.2.1 pin, Gradle module boundaries, Google-only agent configuration, shared requests, instrumentation scope assertions, and the measured snapshot. Verify the client conformance package still runs with the agent and produces the same data. Keep this a wrapper-only change; do not modify Gradle or shared tooling, update pins or snapshots, add wrappers, or change other packages. Report a concrete blocker if the normal runner cannot run.\n\nUpdate this PR directly in `open-telemetry/semantic-conventions-conformance` on `copilot/add-google-http-client-conformance`. Keep the cloud-assigned branch and any platform-assigned follow-up branch; do not rename a branch, create a replacement branch, or open a separate PR as a workaround.",
+      "created": "2026-12-12T02:11:55Z",
+      "hunk": "@@ -0,0 +1,13 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+import io.opentelemetry.conformance.http.googlehttpclient.GoogleHttpClientClientScenario;\n+\n+public final class GoogleHttpClientJavaagentClientScenario {\n+  private GoogleHttpClientJavaagentClientScenario() {}\n+\n+  public static void main(String[] args) throws Exception {\n+    GoogleHttpClientClientScenario.run();",
+      "id": "PRRT_kwDOTuzK5c7DLEo1",
+      "opened": "2026-12-12T02:11:54Z",
+      "path": "scenarios/http/java/google-http-client/opentelemetry-javaagent/src/main/java/GoogleHttpClientJavaagentClientScenario.java",
+      "replies": [
+        {
+          "at": "2026-12-12T02:16:59Z",
+          "body": "Done in d95c6bb. The client package ran using the scenarios project’s fully qualified main class, and data.json remained byte-for-byte unchanged. The run reports the existing missing recommended `network.protocol.version` finding.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/620#discussion_r4896250409"
+        }
+      ],
+      "reviewed": "178e88fcfe9fd45f2e8a43eb36ee3498c00977a4",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/620#discussion_r4896228152"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Make this scenario measure what the Java agent emits when a user runs Google HTTP Client with default instrumentation enablement. In `scenarios/http/java/google-http-client/opentelemetry-javaagent/client/conformance.yaml`, remove the global instrumentation opt-out and the Google-only opt-in, and use the same JVM runtime-telemetry metric exclusion as the existing Java HTTP agent clients. Do not disable the underlying HTTP transport instrumentation. Remove the entire `scenarios` block of five indexed overrides, including the scope and local metric assertions. Keep `scenario_contract`, `scenario_run`, the mock server, and the shared HTTP client expectations unchanged.\n\nRerun this package and regenerate only its `data.json` from the measured output. Keep Google HTTP Client 2.2.1, the pinned agent, the current workload and direct `main()` launch, and the Gradle wiring. If the default agent emits different or missing telemetry, report the actual result and any validation blocker; do not reintroduce selective instrumentation or change the shared contract to hide it.\n\nUpdate this existing PR directly in `open-telemetry/semantic-conventions-conformance` on `copilot/add-google-http-client-conformance`. Preserve its draft/ready state and keep the cloud-assigned branch and any platform-assigned follow-up branch. Do not rename branches, create a replacement branch, or open a separate PR as a workaround.",
+      "created": "2026-12-12T16:52:00Z",
+      "hunk": "@@ -0,0 +1,73 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+runner: http-conformance\n+instrumented_library: google-http-client\n+instrumentation_library: io.opentelemetry.javaagent:opentelemetry-javaagent\n+scenario_contract: ../../../../../../tools/http/test-client/contract.yaml\n+\n+env:\n+  OTEL_INSTRUMENTATION_COMMON_DEFAULT_ENABLED: \"false\"",
+      "id": "PRRT_kwDOTuzK5c7DS8hi",
+      "opened": "2026-12-12T16:52:00Z",
+      "path": "scenarios/http/java/google-http-client/opentelemetry-javaagent/client/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-12T16:57:43Z",
+          "body": "Addressed in `91179fd`. The package ran with default agent enablement and the runtime-telemetry metric exclusion. All five exchanges emitted one client span under `io.opentelemetry.google-http-client-1.19`; the reports showed no additional HTTP transport spans, and every span lacked the recommended `network.protocol.version` attribute. The report-only run regenerated `data.json`, whose reduced coverage was unchanged, so there is no data-file diff.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/620#discussion_r4899553845"
+        }
+      ],
+      "reviewed": "d95c6bb41a31b6c61600e78e546def6253d02ab8",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/620#discussion_r4899526702"
+    }
+  ]
+}

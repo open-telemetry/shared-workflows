@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "8f5a297fd30b6be54a0837a39be7ea89e393ee41b01fa3f48c9705a22837b553",
+  "input_digest": "ca685b0bf45c9ed470bd356326eff25634864bbe3257d2e4712becae29de4541",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6faf3ce3fee8cb43b6264a5ae9cc37f5e7c48991/.github/agents/knowledge/testing-general-patterns.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/31203b6656bebdbfb7d66bf467f8ba7ef3d346f6/.github/agents/knowledge/testing-general-patterns.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a042f5a5dc4f84268c53a44f0b8139febaefe2d3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "When a test knows the complete expected trace and span structure, use\n`InstrumentationExtension.waitAndAssertTraces(...)` with `TraceAssert` and `SpanDataAssert`. Do not",
+          "path": ".github/agents/knowledge/testing-general-patterns.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/31203b6656bebdbfb7d66bf467f8ba7ef3d346f6/.github/agents/knowledge/testing-general-patterns.md"
+        },
+        "reviewed": {
+          "excerpt": "When a test knows the complete expected trace and span structure, use\n`InstrumentationExtension.waitAndAssertTraces(...)` with `TraceAssert` and `SpanAssert`. Do not",
+          "path": ".github/agents/knowledge/testing-general-patterns.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6faf3ce3fee8cb43b6264a5ae9cc37f5e7c48991/.github/agents/knowledge/testing-general-patterns.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86hl1b4",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a25d2e5cfe600ef748e9912ee34032d2ce91f5e/.github/agents/knowledge/testing-general-patterns.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/31203b6656bebdbfb7d66bf467f8ba7ef3d346f6/.github/agents/knowledge/testing-general-patterns.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/21359037009b0016872a0e5253ebbe2ba81caae8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- The previous rule does not apply when an `int` value is one branch of a conditional and the other\n  branch is `null`. Cast the `int` branch to `long`:\n\n  ```java\n  equalTo(SERVER_PORT, enabled ? (long) port : null)\n  ```\n\n  The cast makes the conditional a `Long`. Without it, Java selects the primitive `int` overload\n  and tries to unbox `null`, causing a `NullPointerException`.",
+          "path": ".github/agents/knowledge/testing-general-patterns.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/31203b6656bebdbfb7d66bf467f8ba7ef3d346f6/.github/agents/knowledge/testing-general-patterns.md"
+        },
+        "reviewed": {
+          "excerpt": "- Use a `(long)` cast when an `int` value is one branch of a nullable conditional passed to\n  `equalTo(AttributeKey<Long>, ...)`; prefer `(long) port` over `Long.valueOf(port)`. Without the\n  cast, Java boxes the conditional as `Integer`, which does not match the `Long` attribute key:\n\n  ```java\n  equalTo(SERVER_PORT, enabled ? (long) port : null)\n  ```",
+          "path": ".github/agents/knowledge/testing-general-patterns.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a25d2e5cfe600ef748e9912ee34032d2ce91f5e/.github/agents/knowledge/testing-general-patterns.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86hrKko",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

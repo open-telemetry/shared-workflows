@@ -1,0 +1,25 @@
+{
+  "head": "d311800044388824b1011e96cfa76c6a5b47d748",
+  "merge": "c836e5dff1eddaee46731e5c51e4a2a59908614f",
+  "merged": "2026-12-11T04:15:50Z",
+  "missing_roots": 0,
+  "number": 21938,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "this script is still used for auto rerunning scheduled jobs, will address that later",
+      "created": "2026-12-10T21:01:56Z",
+      "hunk": "@@ -1,38 +1,18 @@\n name: Rerun flaky PR jobs\n \n on:\n-  workflow_run:\n-    # zizmor: ignore[dangerous-triggers] Uses only the trusted default-branch rerun\n-    # script and treats the run ID as data.\n+  workflow_run: # zizmor: ignore[dangerous-triggers] Does not run code from the triggering run.\n     workflows:\n       - \"Build pull request\"\n       - \"CodeQL\"\n-      - \"PR build Servlet images for smoke tests\"\n     types:\n       - completed\n \n-concurrency:\n-  group: rerun-flaky-pr-jobs\n-  cancel-in-progress: false\n-\n-permissions:\n-  contents: read\n+permissions: {}\n \n jobs:\n   rerun-failed-jobs:\n     permissions:\n       actions: write\n       contents: read\n-    runs-on: ubuntu-latest\n-    timeout-minutes: 10\n-    if: github.event.workflow_run.conclusion == 'failure'\n-    steps:\n-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n-        with:\n-          persist-credentials: false\n-\n-      - name: Rerun eligible failed jobs\n-        env:\n-          GH_TOKEN: ${{ github.token }}\n-          WORKFLOW_RUN_ID: ${{ github.event.workflow_run.id }}\n-        run: python .github/scripts/rerun-failed-workflow-jobs.py",
+      "id": "PRRT_kwDODJKVX87Cj0lo",
+      "opened": "2026-12-10T21:01:56Z",
+      "path": ".github/workflows/rerun-flaky-pr-jobs.yml",
+      "replies": [],
+      "reviewed": "ba84184fa4841f753a5282f32f440b391d43ed90",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21938#discussion_r4879166503"
+    }
+  ]
+}

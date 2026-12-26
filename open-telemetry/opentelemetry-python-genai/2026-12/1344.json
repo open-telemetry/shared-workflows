@@ -1,0 +1,31 @@
+{
+  "head": "8c73cda934e0bfa2822b9316704f528a66522bbc",
+  "merge": "6fa9f50c0638d50d2b39e15fced4001bc08563d4",
+  "merged": "2026-12-21T20:23:41Z",
+  "missing_roots": 0,
+  "number": 1344,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please add a regression test for a cold-cache download while a VCR cassette is active. The new CI prefetch provisions the registry before pytest starts, so the existing instrumentation tests now take the `.provisioned` fast path and cannot detect a broken VCR bypass. Exercise this handler under the supported VCR versions and verify that the download is not recorded or rejected by the cassette.",
+      "created": "2026-12-21T19:32:13Z",
+      "hunk": "@@ -24,12 +25,21 @@\n # GitHub doesn't hang conformance runs until the OS-level socket timeout.\n _FETCH_TIMEOUT_SECONDS = 60\n \n-# Capture the real connection classes before any @pytest.mark.vcr cassette\n+# Capture the real connection class before any @pytest.mark.vcr cassette\n # patches http.client, so lazy schema provisioning inside a VCR test still\n-# reaches GitHub.\n-_HTTPConnection = http.client.HTTPConnection\n+# reaches GitHub. vcrpy<10 swaps the module global (which the real class's\n+# super() calls resolve), vcrpy>=10 intercepts every attribute lookup on the\n+# module, so restore the global and pass the class to urllib directly.\n _HTTPSConnection = http.client.HTTPSConnection\n \n+\n+class _RealHTTPSHandler(urllib.request.HTTPSHandler):\n+    def https_open(\n+        self, req: urllib.request.Request\n+    ) -> http.client.HTTPResponse:\n+        return self.do_open(_HTTPSConnection, req, context=self._context)",
+      "id": "PRRT_kwDOSbspP87HLiA0",
+      "opened": "2026-12-21T19:32:13Z",
+      "path": "util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/_setup_weaver.py",
+      "replies": [
+        {
+          "at": "2026-12-21T19:37:23Z",
+          "body": "Addressed in https://github.com/open-telemetry/opentelemetry-python-genai/pull/1344/commits/57a0f9611",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1344#discussion_r5006796746"
+        }
+      ],
+      "reviewed": "dba9e8b8c038945410da02c9d9d1cd0a46f53ac3",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1344#discussion_r5006736593"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e1bb69d18749b7330578056e3c23114473504a158c96c3a4256051b76e1dfba2",
+  "input_digest": "c7d02514c18ab58bbd6252e84940c09014feaf99b41566a138dcec90cbebe59e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a7ed69fe4facf9d8b1ce762d96c6c2e21f6c7e74/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fab444d505a15c06675a6f4553b248c6dd325ebc/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/09ef302c097c9733312f4ae31e65db31472fa0a9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Move `DeclarativeConfigBridge` and `DeclarativeConfigDurationUtil` from\n  `io.opentelemetry.instrumentation.config.bridge` to\n  `io.opentelemetry.instrumentation.declarativeconfig.bridge`.",
+          "path": "CHANGELOG.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fab444d505a15c06675a6f4553b248c6dd325ebc/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- Move `DeclarativeConfigBridge` and `DeclarativeConfigDurationUtil` from\n  `io.opentelemetry.instrumentation.config.bridge` to\n  `io.opentelemetry.instrumentation.declarativeconfig.bridge`. Update imports and rebuild callers.",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a7ed69fe4facf9d8b1ce762d96c6c2e21f6c7e74/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87GWqMR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

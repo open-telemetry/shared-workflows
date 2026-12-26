@@ -1,0 +1,250 @@
+{
+  "head": "5c4765dfe06d1a839f00c8c6d45d511ae6b4ff3e",
+  "merge": "b0f9a325d386ea015f91477c3262219721273489",
+  "merged": "2026-12-21T23:35:17Z",
+  "missing_roots": 0,
+  "number": 864,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Generic instrumentation can't see where an application's polling loop starts and ends, but it can instrument an inference library's create-and-poll helper (e.g. `runs.create_and_poll` in openai-python) or an agent framework's internal loop. Could the example show one of those owning the inference span instead of the application, and mark where the span starts and ends?\n\n```suggestion\n    rect rgba(128, 128, 128, 0.1)\n    Note over A,C: chat gpt-4o-mini (inference span, recorded by the library or framework that starts and polls)\n    A->>+C: Start background inference\n    C->>P: POST /responses\n    P-->>C: queued, resp_123\n    C-->>-A: resp_123\n    A->>+C: Retrieve resp_123\n    C->>P: GET /responses/resp_123\n    P-->>C: in_progress\n    C-->>-A: No usage yet\n    A->>+C: Retrieve resp_123\n    C->>P: GET /responses/resp_123\n    P-->>C: completed\n    C-->>-A: Output and usage\n    end\n```\n",
+      "created": "2026-12-18T00:14:42Z",
+      "hunk": "@@ -214,6 +215,59 @@ Event:\n ]\n ```\n \n+## Background inference\n+\n+An application starts an [OpenAI background response](https://developers.openai.com/api/docs/guides/background/)\n+and waits for the result. It can observe the entire operation, so it records\n+one [inference span](/docs/gen-ai/registry/spans/gen_ai.client.inference.md).\n+The initial request returns a response ID before the output is ready.\n+Each poll is a separate [fetch](/docs/gen-ai/registry/spans/gen_ai.fetch_response.client.md).\n+\n+```mermaid\n+sequenceDiagram\n+    participant A as Application\n+    participant C as Instrumented client\n+    participant P as Provider\n+    A->>+C: Start background inference\n+    C->>P: POST /responses\n+    P-->>C: queued, resp_123\n+    C-->>-A: resp_123\n+    A->>+C: Retrieve resp_123\n+    C->>P: GET /responses/resp_123\n+    P-->>C: in_progress\n+    C-->>-A: No usage yet\n+    A->>+C: Retrieve resp_123\n+    C->>P: GET /responses/resp_123\n+    P-->>C: completed\n+    C-->>-A: Output and usage",
+      "id": "PRRT_kwDOSUeMrM7F4XrU",
+      "opened": "2026-12-18T00:34:31Z",
+      "path": "docs/gen-ai/non-normative/examples-llm-calls.md",
+      "replies": [
+        {
+          "at": "2026-12-19T15:37:01Z",
+          "body": "Updated the diagram in 22567f7. The shaded region shows the helper’s `chat` span, from the start request through the poll that returns `completed`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/864#discussion_r4988589750"
+        }
+      ],
+      "reviewed": "2e81eb7f5b860efa9baf793e8608e285b83a7786",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/864#discussion_r4971097567"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "The example needs a reference scenario: nothing emits the parent `chat` span, its usage, or the single metric recording - this scenario covers the reads only (#719 step 4). Please add an OpenAI background inference scenario where a create-and-poll helper (the way a library or framework would implement it) records a `chat gpt-4o-mini` span around the `create` and the polls, carries the final usage, and calls `record_inference_usage` once, with the later read outside it.\n",
+      "created": "2026-12-18T00:14:51Z",
+      "hunk": "@@ -1917,11 +1917,9 @@ def run_fetch_response_reference(client):\n     print(\"  [fetch_response] fetch a stored Responses API result by id (reference implementation)\")\n     request_model = \"gpt-4o-mini\"\n \n-    # Create a background response first so there is a real id to poll. This\n-    # create call is a separate inference operation and not part of the\n-    # fetch_response spans below. The first fetch finds the response\n-    # `in_progress`, without usage; the second finds it `completed`, and the\n-    # third gets the same response and usage again.\n+    # The SDK exposes separate create and retrieve calls. This scenario\n+    # instruments the reads only. The first returns no usage, and the next\n+    # two return the same usage for the original generation.",
+      "id": "PRRT_kwDOSUeMrM7F4X2R",
+      "opened": "2026-12-18T00:34:31Z",
+      "path": "reference/scenarios/openai/scenario.py",
+      "replies": [
+        {
+          "at": "2026-12-19T15:37:06Z",
+          "body": "Added the create-and-poll scenario in 711c03f. It checks that both polls are children of `chat`, the final counts reach `chat`, and `record_inference_usage` is called once. The later read returns the same counts outside that span.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/864#discussion_r4988590074"
+        }
+      ],
+      "reviewed": "2e81eb7f5b860efa9baf793e8608e285b83a7786",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/864#discussion_r4971098757"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Background inference is an inference concern, so I don't think the agent page should mention it. Could we drop this and keep the guidance on the inference span instead?\n\n```suggestion\n```",
+      "created": "2026-12-18T00:25:19Z",
+      "hunk": "@@ -24,6 +24,9 @@ purchase history and then sending them tailored recommendations.\n Remote agent invocations are covered by\n [Client Agent Invocations](/docs/gen-ai/client-invoke-agent.md).\n \n+For an agent that starts a generation and polls for the result, see\n+[background inference](/docs/gen-ai/non-normative/examples-llm-calls.md#background-inference).\n+",
+      "id": "PRRT_kwDOSUeMrM7F4kh0",
+      "opened": "2026-12-18T00:34:31Z",
+      "path": "docs/gen-ai/invoke-agent.md",
+      "replies": [
+        {
+          "at": "2026-12-19T15:37:11Z",
+          "body": "Removed the link from `invoke-agent.md` in 22567f7.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/864#discussion_r4988590363"
+        }
+      ],
+      "reviewed": "2e81eb7f5b860efa9baf793e8608e285b83a7786",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/864#discussion_r4971185479"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "This example describes behavior the conventions don't define yet. Could this PR also add the normative notes from the #719 plan?\n\n- `model/gen-ai/spans.yaml`, `gen_ai.client.inference` note: the start call of a background generation is not an inference span; the layer that owns start + poll + done (or can reliably tell where one inference begins and ends) records one inference span with the final response attributes and token usage.\n- `model/gen-ai/token-metrics.yaml`, `&inference_usage_note`: the layer that knows the full inference call boundaries reports these metrics.",
+      "created": "2026-12-18T00:25:46Z",
+      "hunk": "@@ -214,6 +215,59 @@ Event:\n ]\n ```\n \n+## Background inference",
+      "id": "PRRT_kwDOSUeMrM7F4lA4",
+      "opened": "2026-12-18T00:34:31Z",
+      "path": "docs/gen-ai/non-normative/examples-llm-calls.md",
+      "replies": [
+        {
+          "at": "2026-12-19T15:37:16Z",
+          "body": "Added both notes in de8c04d. The layer that sees the full inference records one span and reports usage once. I also updated the diagram in 7fe034c to show the later read outside that span.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/864#discussion_r4988590652"
+        }
+      ],
+      "reviewed": "2e81eb7f5b860efa9baf793e8608e285b83a7786",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/864#discussion_r4971188988"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This span wraps a scenario-defined polling loop, so it demonstrates application instrumentation rather than a library-owned inference operation. `reference/CONTRIBUTING.md:104-106,127-139` requires reference telemetry at real library operation boundaries. Instrument a real SDK or framework lifecycle operation; if none is available, keep this helper in the non-normative examples and defer the convention change until library-backed coverage exists.",
+      "created": "2026-12-19T16:03:17Z",
+      "hunk": "@@ -1961,6 +1960,91 @@ def run_fetch_response_reference(client):\n     _emit_fetch_response_span(client, \"resp-failed-001\")\n \n \n+def _create_and_poll_response(client, request_model, user_input):\n+    \"\"\"Start a background response and poll it until it finishes, as a library helper would.\n+\n+    The helper sees where the inference starts and ends, so one inference span\n+    covers the start call and the polls. Each poll is a fetch span inside it.\n+    The span takes its response attributes and usage from the final poll, and\n+    token metrics are recorded once.\n+    \"\"\"\n+    host, port = mock_server_host_port(str(client.base_url))\n+    span_attributes = {\n+        \"gen_ai.operation.name\": \"chat\",\n+        \"gen_ai.provider.name\": \"openai\",\n+        \"gen_ai.request.model\": request_model,\n+        \"openai.api.type\": \"responses\",\n+    }\n+    if host:\n+        span_attributes[\"server.address\"] = host\n+    if port is not None:\n+        span_attributes[\"server.port\"] = port\n+    input_messages = [{\"role\": \"user\", \"parts\": [{\"type\": \"text\", \"content\": user_input}]}]\n+\n+    with _reference_tracer.start_as_current_span(\n+        f\"chat {request_model}\", kind=SpanKind.CLIENT, attributes=span_attributes\n+    ) as span:",
+      "id": "PRRT_kwDOSUeMrM7GhL8y",
+      "opened": "2026-12-19T16:03:17Z",
+      "path": "reference/scenarios/openai/scenario.py",
+      "replies": [
+        {
+          "at": "2026-12-20T21:51:08Z",
+          "body": "The helper stands in for an agent framework or harness that starts and polls a background response itself. That layer knows where the inference begins and ends, so it can record the inference span. The OpenAI SDK has no create-and-poll helper for the Responses API, so the scenario plays that layer.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/864#discussion_r4995173998"
+        }
+      ],
+      "reviewed": "9aa9f1ceb7edddf2f40319987c8c12bd08405d32",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/864#discussion_r4988695271"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "A background response that ends `failed` or `cancelled` is recorded as a successful `chat`, and an exception from `create` or a poll leaves the span without `error.type` or the zero-usage metrics the usage notes ask for. Could the helper handle both, like the other chat helpers do?\n\n```suggestion\n        while response.status in (\"queued\", \"in_progress\"):\n            response = _emit_fetch_response_span(client, response.id)\n        error_type = None\n        if response.status in (\"failed\", \"cancelled\"):\n            error_type = getattr(response.error, \"code\", None) or response.status\n            span.set_status(StatusCode.ERROR)\n            span.set_attribute(\"error.type\", error_type)\n```\n\nThen pass `error_type=error_type` to `record_inference_usage`, and wrap the block in `try/except` for exceptions.",
+      "created": "2026-12-20T21:24:12Z",
+      "hunk": "@@ -1961,6 +1960,91 @@ def run_fetch_response_reference(client):\n     _emit_fetch_response_span(client, \"resp-failed-001\")\n \n \n+def _create_and_poll_response(client, request_model, user_input):\n+    \"\"\"Start a background response and poll it until it finishes, as a library helper would.\n+\n+    The helper sees where the inference starts and ends, so one inference span\n+    covers the start call and the polls. Each poll is a fetch span inside it.\n+    The span takes its response attributes and usage from the final poll, and\n+    token metrics are recorded once.\n+    \"\"\"\n+    host, port = mock_server_host_port(str(client.base_url))\n+    span_attributes = {\n+        \"gen_ai.operation.name\": \"chat\",\n+        \"gen_ai.provider.name\": \"openai\",\n+        \"gen_ai.request.model\": request_model,\n+        \"openai.api.type\": \"responses\",\n+    }\n+    if host:\n+        span_attributes[\"server.address\"] = host\n+    if port is not None:\n+        span_attributes[\"server.port\"] = port\n+    input_messages = [{\"role\": \"user\", \"parts\": [{\"type\": \"text\", \"content\": user_input}]}]\n+\n+    with _reference_tracer.start_as_current_span(\n+        f\"chat {request_model}\", kind=SpanKind.CLIENT, attributes=span_attributes\n+    ) as span:\n+        span.set_attribute(\"gen_ai.input.messages\", input_messages)\n+        response = client.responses.create(model=request_model, input=user_input, background=True, store=True)\n+        while response.status in (\"queued\", \"in_progress\"):\n+            response = _emit_fetch_response_span(client, response.id)",
+      "id": "PRRT_kwDOSUeMrM7GwTsW",
+      "opened": "2026-12-20T21:51:08Z",
+      "path": "reference/scenarios/openai/scenario.py",
+      "replies": [
+        {
+          "at": "2026-12-21T09:31:50Z",
+          "body": "A poll can succeed while the generation fails or is cancelled. Only the `chat` span reports an error in that case (f21d67a). If creation or polling raises, the helper records `error.type`, records zero in the operation histograms when usage is missing, then re-raises.\r\n\r\nIn 1ed7155 and ec2d478 I kept the response ID on `chat` and preserved the last known model and service tier on both `chat` and the token histograms when a poll fails. The regression checks cover a 429 on creation, on the first poll and after a successful poll. A failed create leaves all three response attributes unset.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/864#discussion_r4999232775"
+        }
+      ],
+      "reviewed": "9aa9f1ceb7edddf2f40319987c8c12bd08405d32",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/864#discussion_r4995085749"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Could we move this guidance into a shared section in the hand-written part of `docs/gen-ai/client-inference.md`, and link to it from the span, metric, and event notes? This changes what I suggested in #719. Something like:\n\n```markdown\n## Background inference\n\nSome providers let callers start a generation and fetch the result later, for example\n[OpenAI background mode](https://platform.openai.com/docs/guides/background) or\n[Google Gemini Interactions](https://ai.google.dev/gemini-api/docs/interactions).\n\nInstrumentations SHOULD NOT record inference spans, metrics, or events for calls that\nonly start a background generation. Each later read is a\n[fetch response](/docs/gen-ai/client-fetch-response.md) operation.\n\nWhen a client library offers a helper that starts a generation and polls until it\ncompletes, or an agent framework implements that loop on top of the client library,\nthe instrumentation of that library or framework SHOULD record the inference span,\nmetrics, and events for the whole operation, with the final response attributes and\ntoken usage.\n\nApplication authors who start and poll a background generation themselves can\nrecord the inference span, metrics, and events the same way.\n\nSee the [background inference example](/docs/gen-ai/non-normative/examples-llm-calls.md#background-inference).\n```\n\nThen this note can be:\n\n```suggestion\n      For background generations, instrumentations SHOULD NOT record this span for the call\n      that only starts the generation, and SHOULD, when possible, record it for the full\n      start-and-poll loop. See [Background inference](/docs/gen-ai/client-inference.md#background-inference) for details.\n```\n\nPlease add the same line to the `gen_ai.client.inference.operation.details` event note in `events.yaml`, with \"record this event\".",
+      "created": "2026-12-20T21:44:42Z",
+      "hunk": "@@ -234,6 +234,11 @@ spans:\n       after the last output chunk. If the stream ends early, these counts can be lower\n       than the tokens actually used.\n \n+      The request that starts a background generation does not get its own inference\n+      span. The layer that starts the generation and polls until completion, or\n+      can otherwise reliably identify where the inference begins and ends, SHOULD\n+      record one inference span with the final response attributes and token usage.",
+      "id": "PRRT_kwDOSUeMrM7GwfMa",
+      "opened": "2026-12-20T21:51:08Z",
+      "path": "model/gen-ai/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-12-21T09:32:03Z",
+          "body": "I moved the guidance to [Background inference](https://github.com/alebgl77/semantic-conventions-genai/blob/964a80e3f077bf2354ae88e20e4bd678a0346645/docs/gen-ai/client-inference.md#background-inference) in 964a80e. The span and `gen_ai.client.inference.operation.details` event now link there, as do both metric notes (dcf61ab).",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/864#discussion_r4999234797"
+        }
+      ],
+      "reviewed": "9aa9f1ceb7edddf2f40319987c8c12bd08405d32",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/864#discussion_r4995163437"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Same here, linking to the shared section:\n\n```suggestion\n      For background generations, instrumentations SHOULD NOT report these metrics for the call\n      that only starts the generation, and SHOULD, when possible, report them for the full\n      start-and-poll loop. See [Background inference](/docs/gen-ai/client-inference.md#background-inference) for details.\n```",
+      "created": "2026-12-20T21:46:25Z",
+      "hunk": "@@ -20,6 +20,9 @@ metrics:\n \n       When a contribution's modality cannot reliably be determined,\n       instrumentation MUST set `gen_ai.token.modality` to `unknown`.\n+\n+      For a background generation, the layer that knows where the full\n+      inference call begins and ends SHOULD report these metrics.",
+      "id": "PRRT_kwDOSUeMrM7GwgHX",
+      "opened": "2026-12-20T21:51:08Z",
+      "path": "model/gen-ai/token-metrics.yaml",
+      "replies": [
+        {
+          "at": "2026-12-21T09:32:13Z",
+          "body": "Updated `inference_usage_note` in dcf61ab. Both usage counters now point to the shared section.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/864#discussion_r4999236581"
+        }
+      ],
+      "reviewed": "9aa9f1ceb7edddf2f40319987c8c12bd08405d32",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/864#discussion_r4995169533"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Same here, linking to the shared section:\n\n```suggestion\n      For background generations, instrumentations SHOULD NOT record this metric for the call\n      that only starts the generation, and SHOULD, when possible, record it for the full\n      start-and-poll loop. See [Background inference](/docs/gen-ai/client-inference.md#background-inference) for details.\n```",
+      "created": "2026-12-20T21:46:26Z",
+      "hunk": "@@ -155,6 +158,9 @@ metrics:\n       value SHOULD match the token count returned by the provider, including a\n       partial count from a stream that ended early, or `0` if the response was\n       not received or did not contain token usage.\n+\n+      For a background generation, the layer that knows where the full\n+      inference call begins and ends SHOULD record this metric.",
+      "id": "PRRT_kwDOSUeMrM7GwgIO",
+      "opened": "2026-12-20T21:51:08Z",
+      "path": "model/gen-ai/token-metrics.yaml",
+      "replies": [
+        {
+          "at": "2026-12-21T09:32:22Z",
+          "body": "Updated `token_usage_note` in dcf61ab. The input and output histograms both inherit the guidance for the full loop.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/864#discussion_r4999238067"
+        }
+      ],
+      "reviewed": "9aa9f1ceb7edddf2f40319987c8c12bd08405d32",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/864#discussion_r4995169608"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Conformance rules check that telemetry follows the conventions, not specific mock values. Could we drop these?\n\n```suggestion\n```\n",
+      "created": "2026-12-20T21:49:13Z",
+      "hunk": "@@ -145,6 +146,48 @@ scenarios:\n             gen_ai.usage.cache_read.input_tokens: 5\n             gen_ai.usage.cache_write.input_tokens: 8\n             gen_ai.usage.reasoning.output_tokens: 3\n+      - match:\n+          attributes:\n+            gen_ai.operation.name: chat\n+            gen_ai.response.id: resp-mock-7040d9809f1f532c\n+          type: gen_ai.client.inference\n+        expect:\n+          count: 1\n+          attributes:\n+            gen_ai.usage.input_tokens: 25\n+            gen_ai.usage.output_tokens: 12\n+            gen_ai.usage.cache_read.input_tokens: 5\n+            gen_ai.usage.cache_write.input_tokens: 8\n+            gen_ai.usage.reasoning.output_tokens: 3\n+      - match:\n+          attributes:\n+            gen_ai.operation.name: fetch_response\n+            gen_ai.response.id: resp-mock-7040d9809f1f532c\n+            gen_ai.response.status: in_progress\n+          kind: client\n+          type: gen_ai.fetch_response.client\n+        expect:\n+          count: 1\n+          attributes:\n+            gen_ai.usage.input_tokens:\n+              present: false\n+            gen_ai.usage.output_tokens:\n+              present: false\n+      - match:\n+          attributes:\n+            gen_ai.operation.name: fetch_response\n+            gen_ai.response.id: resp-mock-7040d9809f1f532c\n+            gen_ai.response.status: completed\n+          kind: client\n+          type: gen_ai.fetch_response.client\n+        expect:\n+          count: 2\n+          attributes:\n+            gen_ai.usage.input_tokens: 25\n+            gen_ai.usage.output_tokens: 12\n+            gen_ai.usage.cache_read.input_tokens: 5\n+            gen_ai.usage.cache_write.input_tokens: 8\n+            gen_ai.usage.reasoning.output_tokens: 3",
+      "id": "PRRT_kwDOSUeMrM7GwhuZ",
+      "opened": "2026-12-20T21:51:08Z",
+      "path": "reference/scenarios/openai/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-21T09:32:33Z",
+          "body": "Removed the three mock-specific rules in f21d67a. The scenario still checks that the helper records usage once and that the later read falls outside the inference span.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/864#discussion_r4999239997"
+        }
+      ],
+      "reviewed": "9aa9f1ceb7edddf2f40319987c8c12bd08405d32",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/864#discussion_r4995179985"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: could we keep the provider links, so readers know which APIs this applies to?\n\n```suggestion\nSome providers let callers start a generation and fetch the result later, for example\n[OpenAI background mode](https://platform.openai.com/docs/guides/background) or\n[Google Gemini Interactions](https://ai.google.dev/gemini-api/docs/interactions).\n```",
+      "created": "2026-12-21T18:19:04Z",
+      "hunk": "@@ -27,6 +28,25 @@ Examples of inference operations include:\n \n including their streaming and non-streaming variants.\n \n+## Background inference\n+\n+Some providers let callers start a generation and fetch the result later.",
+      "id": "PRRT_kwDOSUeMrM7HJmBv",
+      "opened": "2026-12-21T18:21:08Z",
+      "path": "docs/gen-ai/client-inference.md",
+      "replies": [],
+      "reviewed": "ec2d4781228f73e4c822857b49110b4ac50217e5",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/864#discussion_r5005895818"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new background guidance applies to `gen_ai.client.inference.duration`, but this helper records only token metrics and individual fetch durations. The reference scenario therefore does not demonstrate the full-operation duration boundary. Record one inference-duration measurement covering create and all polls, check its count and timing on success and the demonstrated failure paths, and declare it in `conformance.yaml`.",
+      "created": "2026-12-21T23:20:42Z",
+      "hunk": "@@ -1987,6 +1986,119 @@ def run_fetch_response_reference(client):\n     _emit_fetch_response_span(client, \"resp-failed-001\")\n \n \n+def _create_and_poll_response(client, request_model, user_input):\n+    \"\"\"Start a background response and poll it until it finishes, as a library helper would.\n+\n+    The helper sees where the inference starts and ends, so one inference span\n+    covers the start call and the polls. Each poll is a fetch span inside it.\n+    The final response supplies the response attributes and usage. If a poll\n+    raises, keep the last known model and service tier. Record usage only once.\n+    \"\"\"\n+    host, port = mock_server_host_port(str(client.base_url))\n+    span_attributes = {\n+        \"gen_ai.operation.name\": \"chat\",\n+        \"gen_ai.provider.name\": \"openai\",\n+        \"gen_ai.request.model\": request_model,\n+        \"openai.api.type\": \"responses\",\n+    }\n+    if host:\n+        span_attributes[\"server.address\"] = host\n+    if port is not None:\n+        span_attributes[\"server.port\"] = port\n+    input_messages = [{\"role\": \"user\", \"parts\": [{\"type\": \"text\", \"content\": user_input}]}]\n+\n+    with _reference_tracer.start_as_current_span(\n+        f\"chat {request_model}\", kind=SpanKind.CLIENT, attributes=span_attributes, record_exception=False\n+    ) as span:\n+        span.set_attribute(\"gen_ai.input.messages\", input_messages)\n+        pending_attributes = {}\n+        try:\n+            response = client.responses.create(model=request_model, input=user_input, background=True, store=True)\n+            span.set_attribute(\"gen_ai.response.id\", response.id)\n+            while response.status in (\"queued\", \"in_progress\"):\n+                if response.model:\n+                    pending_attributes[\"gen_ai.response.model\"] = response.model\n+                if response.service_tier is not None:\n+                    pending_attributes[\"gen_ai.response.service_tier\"] = response.service_tier\n+                response = _emit_fetch_response_span(client, response.id)\n+        except Exception as e:\n+            error_type = f\"{type(e).__module__}.{type(e).__qualname__}\"\n+            span.set_status(StatusCode.ERROR, str(e))\n+            span.set_attribute(\"error.type\", error_type)\n+            span.set_attributes(pending_attributes)\n+            metric_attributes = usage_metric_attributes(request_model, None, host, port)\n+            metric_attributes.update(pending_attributes)\n+            record_inference_usage({}, metric_attributes, record_missing=True, error_type=error_type)\n+            reference_event_logger().emit(\n+                event_name=\"gen_ai.client.inference.exception\",\n+                severity_number=SeverityNumber.WARN,\n+                exception=e,\n+            )\n+            raise\n+\n+        error_type = None\n+        if response.status in (\"failed\", \"cancelled\"):\n+            error_type = getattr(response.error, \"code\", None) or response.status\n+            span.set_status(StatusCode.ERROR)\n+            span.set_attribute(\"error.type\", error_type)\n+        span.set_attribute(\"gen_ai.response.model\", response.model)\n+        finish_reason = responses_finish_reason(response)\n+        if finish_reason is not None:\n+            span.set_attribute(\"gen_ai.response.finish_reasons\", [finish_reason])\n+        output_messages = responses_output_messages(response)\n+        if output_messages:\n+            span.set_attribute(\"gen_ai.output.messages\", output_messages)\n+        usage = responses_usage_attributes(response)\n+        for attr, value in usage.items():\n+            span.set_attribute(attr, value)\n+        metric_attributes = usage_metric_attributes(request_model, response.model, host, port)\n+        if response.service_tier is not None:\n+            span.set_attribute(\"gen_ai.response.service_tier\", response.service_tier)\n+            metric_attributes[\"gen_ai.response.service_tier\"] = response.service_tier\n+        record_inference_usage(usage, metric_attributes, record_missing=True, error_type=error_type)",
+      "id": "PRRT_kwDOSUeMrM7HRgqX",
+      "opened": "2026-12-21T23:20:42Z",
+      "path": "reference/scenarios/openai/scenario.py",
+      "replies": [],
+      "reviewed": "5c4765dfe06d1a839f00c8c6d45d511ae6b4ff3e",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/864#discussion_r5009347980"
+    }
+  ]
+}

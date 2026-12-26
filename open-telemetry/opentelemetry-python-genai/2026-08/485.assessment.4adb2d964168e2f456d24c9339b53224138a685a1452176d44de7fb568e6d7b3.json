@@ -1,0 +1,48 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "2e30fe63596f0423181a883c8e21d92d44d32bbfbded01cd4731844b8faf94bf",
+  "input_digest": "4adb2d964168e2f456d24c9339b53224138a685a1452176d44de7fb568e6d7b3",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fdd3d25018eb215deadb59e899320855517105bc/instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/processor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b70398865dc3c95945c16b8aab0a92f94bcd316b/instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/processor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/1c54c72dc7c90e16dd6d297efdfcfa07ffc77d39"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        span_error = getattr(span, \"error\", None)\n        if span_error is not None:\n            invocation.fail(\n                Error(\n                    type=ErrorTypeValues.OTHER.value,\n                    message=str(span_error),\n                )\n            )\n            return\n        invocation.stop()",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/processor.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b70398865dc3c95945c16b8aab0a92f94bcd316b/instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/processor.py"
+        },
+        "reviewed": {
+          "excerpt": "        span_error = getattr(span, \"error\", None)\n        if span_error is not None:\n            invocation.fail(AgentsException(span_error.get(\"message\") or \"\"))\n            return\n        invocation.stop()",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/processor.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fdd3d25018eb215deadb59e899320855517105bc/instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/processor.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86cn_Co",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fdd3d25018eb215deadb59e899320855517105bc/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_processor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b70398865dc3c95945c16b8aab0a92f94bcd316b/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_processor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b70398865dc3c95945c16b8aab0a92f94bcd316b/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/cassettes/test_runner_failing_tool_records_span_error.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/1c54c72dc7c90e16dd6d297efdfcfa07ffc77d39"
+      ],
+      "id": "PRRT_kwDOSbspP86cn_Cq",
+      "kind": "test coverage gap",
+      "regressed": true,
+      "status": "unaddressed"
+    }
+  ]
+}

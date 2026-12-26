@@ -1,0 +1,33 @@
+{
+  "assessment_version": "b125ab435e1a3ad3546cdfb38f9d035a482f782453edb36fea88c1f02c5bb226",
+  "evidence_digest": "e22f720c4b60add8105837cf5ca2f799e6eaa49c622090b4a6e508ba78f43e52",
+  "input_digest": "ff3a7419a355aaf37ccc38b144e5eb36726eeb2169344a4a12f8976af1133cf9",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/170c8fd5948ab97207affcdbbd8ab38086d5a18e/instrumentation-docs/src/test/java/io/opentelemetry/instrumentation/docs/auditors/SupportedLibrariesAuditorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3e735298ef41bbf8fa3c54a28a00c6fede030b2/instrumentation-docs/src/test/java/io/opentelemetry/instrumentation/docs/auditors/SupportedLibrariesAuditorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1ea0488f50c5a0e237a1fc987da951526f25b954"
+      ],
+      "id": "PRRT_kwDODJKVX868_McW",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/124cce301d88bcaf8d1509fa752d10e6fb3e7928/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/utils/DeclarativeConfigYamlGenerator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3e735298ef41bbf8fa3c54a28a00c6fede030b2/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/utils/DeclarativeConfigYamlGenerator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/78cda250bd31d4ba1aa98517b85cd68a8973f7e5"
+      ],
+      "id": "PRRT_kwDODJKVX869co2C",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

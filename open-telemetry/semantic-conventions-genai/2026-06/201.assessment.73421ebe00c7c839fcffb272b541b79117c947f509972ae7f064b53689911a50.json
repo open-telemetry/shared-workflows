@@ -1,0 +1,441 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b9ba41ebf4356819d1f3f76fac50e1bf9497ca9edb915a6ab34c457ec84e8464",
+  "input_digest": "73421ebe00c7c839fcffb272b541b79117c947f509972ae7f064b53689911a50",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5bfa1dc910f5724def733450ade8ddb90f0e594c/docs/gen-ai/gen-ai-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/docs/gen-ai/gen-ai-metrics.md"
+      ],
+      "id": "PRRT_kwDOSUeMrM6FYxtF",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5bfa1dc910f5724def733450ade8ddb90f0e594c/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/model/gen-ai/metrics.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM6FY1gg",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5bfa1dc910f5724def733450ade8ddb90f0e594c/CHANGELOG.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/changelog.d/201.enhancement.md"
+      ],
+      "id": "PRRT_kwDOSUeMrM6FY3VY",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5bfa1dc910f5724def733450ade8ddb90f0e594c/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/model/gen-ai/metrics.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    attributes:\n      - ref_group: attributes.gen_ai.error\n      - ref: gen_ai.tool.name\n        requirement_level: required\n      - ref: gen_ai.tool.type\n        requirement_level: recommended\n      - ref: gen_ai.agent.name\n        requirement_level:\n          conditionally_required: When available.",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/model/gen-ai/metrics.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    attributes:\n      - ref_group: attributes.gen_ai.error\n      - ref: gen_ai.tool.name\n        requirement_level: required\n      - ref: gen_ai.tool.version\n        requirement_level:\n          conditionally_required: when available\n      - ref: gen_ai.agent.name\n        requirement_level:\n          conditionally_required: when available\n      - ref: gen_ai.agent.version\n        requirement_level:\n          conditionally_required: when available",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/5bfa1dc910f5724def733450ade8ddb90f0e594c/model/gen-ai/metrics.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6FY5Vy",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6H93N8",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2b382072b64546b093b512305e25cf90861cbc61/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/model/gen-ai/metrics.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - name: gen_ai.execute_tool.duration\n    annotations:\n      code_generation:\n        metric_value_type: double",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/model/gen-ai/metrics.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - name: gen_ai.tool.execution.duration\n    annotations:\n      code_generation:\n        metric_value_type: double",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2b382072b64546b093b512305e25cf90861cbc61/model/gen-ai/metrics.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6H95-W",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2b382072b64546b093b512305e25cf90861cbc61/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/model/gen-ai/metrics.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - name: gen_ai.execute_tool.duration\n    annotations:\n      code_generation:\n        metric_value_type: double\n    brief: >\n      The duration of a single tool execution.\n    note: |\n      Instrumentation that can reliably bound a single tool call SHOULD\n      record this metric for every tool execution they can observe.\n\n      When this metric is reported alongside a `gen_ai.execute_tool` span,\n      the metric value SHOULD be the same as the span duration.",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/model/gen-ai/metrics.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - name: gen_ai.tool.execution.duration\n    annotations:\n      code_generation:\n        metric_value_type: double\n    brief: 'GenAI tool execution duration.'\n    note: >\n      This metric measures the duration of a single tool execution performed by\n      or on behalf of a GenAI agent.\n\n      When this metric is reported alongside a `gen_ai.execute_tool` span, the\n      metric value SHOULD be the same as the span duration.",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2b382072b64546b093b512305e25cf90861cbc61/model/gen-ai/metrics.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6H96q1",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2b382072b64546b093b512305e25cf90861cbc61/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/model/gen-ai/metrics.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - name: gen_ai.invoke_agent.duration\n    annotations:\n      code_generation:\n        metric_value_type: double\n    brief: >\n      The end-to-end duration of a single agent invocation,",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/model/gen-ai/metrics.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - name: gen_ai.agent.invocation.duration\n    annotations:\n      code_generation:\n        metric_value_type: double\n    brief: 'GenAI agent invocation duration.'",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2b382072b64546b093b512305e25cf90861cbc61/model/gen-ai/metrics.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6H9_Oc",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2b382072b64546b093b512305e25cf90861cbc61/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/model/gen-ai/metrics.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    brief: >\n      The end-to-end duration of a single agent invocation,\n      from the moment the invocation starts until the agent emits\n      the last chunk of its final response or terminates with an error.",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/model/gen-ai/metrics.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    brief: 'GenAI agent invocation duration.'\n    note: >\n      This metric measures the end-to-end duration of a single agent invocation,\n      from the moment the agent is invoked to the moment it produces its final\n      response (or terminates with an error).",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2b382072b64546b093b512305e25cf90861cbc61/model/gen-ai/metrics.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6H9_vs",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2b382072b64546b093b512305e25cf90861cbc61/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/model/gen-ai/metrics.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM6H-EfV",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2b382072b64546b093b512305e25cf90861cbc61/docs/gen-ai/gen-ai-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/docs/gen-ai/gen-ai-metrics.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| `gen_ai.invoke_agent.duration` | Histogram | `s` | The end-to-end duration of a single agent invocation, from the moment the invocation starts until the agent emits the last chunk of its final response or terminates with an error. [1] | ![Development](https://img.shields.io/badge/-development-blue) | |\n\n**[1]:** Intended for instrumentations of agent frameworks (for example, ADK,\nLangChain agents, CrewAI agents) that can reliably bound a single\nagent invocation.\n\nIf instrumentation can only measure a single provider-facing client\noperation (for example, one model API call),\n`gen_ai.client.operation.duration` SHOULD be used instead. If\ninstrumentation can reliably bound a higher-level workflow that\ncoordinates multiple agents, `gen_ai.workflow.duration` SHOULD be",
+          "path": "docs/gen-ai/gen-ai-metrics.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/docs/gen-ai/gen-ai-metrics.md"
+        },
+        "reviewed": {
+          "excerpt": "`gen_ai.agent.invocation.duration` represents the end-to-end duration of a\nsingle agent invocation, measured from the point where the agent is invoked\nto the point where it produces its final response (or terminates with an\nerror). It is intended for instrumentations of agent frameworks (for example,\nADK, LangChain agents, CrewAI agents) that can reliably bound a single agent\ninvocation.\n\nIf instrumentation can only measure a single provider-facing client operation\n(for example, one model API call), `gen_ai.client.operation.duration` SHOULD\nbe used instead. If instrumentation can reliably bound a higher-level workflow\nthat coordinates multiple agents, `gen_ai.workflow.duration` SHOULD be used\nfor that workflow. Instrumentation MAY emit several of these metrics for the\nsame request path when more than one boundary is available.",
+          "path": "docs/gen-ai/gen-ai-metrics.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2b382072b64546b093b512305e25cf90861cbc61/docs/gen-ai/gen-ai-metrics.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6H-HJv",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2b382072b64546b093b512305e25cf90861cbc61/docs/gen-ai/gen-ai-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/docs/gen-ai/gen-ai-metrics.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| `gen_ai.execute_tool.duration` | Histogram | `s` | The duration of a single tool execution. [1] | ![Development](https://img.shields.io/badge/-development-blue) | |\n\n**[1]:** Instrumentation that can reliably bound a single tool call SHOULD\nrecord this metric for every tool execution they can observe.",
+          "path": "docs/gen-ai/gen-ai-metrics.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/docs/gen-ai/gen-ai-metrics.md"
+        },
+        "reviewed": {
+          "excerpt": "`gen_ai.tool.execution.duration` represents the duration of a single tool\nexecution performed by or on behalf of a GenAI agent. It is intended for\ninstrumentations of agent frameworks (or of application code that executes\ntools on behalf of an agent) that can reliably bound a single tool call.",
+          "path": "docs/gen-ai/gen-ai-metrics.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2b382072b64546b093b512305e25cf90861cbc61/docs/gen-ai/gen-ai-metrics.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6H-Idj",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2b382072b64546b093b512305e25cf90861cbc61/docs/gen-ai/gen-ai-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/docs/gen-ai/gen-ai-metrics.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "observe tool executions.\n\nThis metric SHOULD be specified with [ExplicitBucketBoundaries] of\n[0.01, 0.02, 0.04, 0.08, 0.16, 0.32, 0.64, 1.28, 2.56, 5.12, 10.24, 20.48, 40.96, 81.92].\n\n<!-- weaver .registry.metrics[] | select(.name == \"gen_ai.execute_tool.duration\") -->",
+          "path": "docs/gen-ai/gen-ai-metrics.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/docs/gen-ai/gen-ai-metrics.md"
+        },
+        "reviewed": {
+          "excerpt": "When this metric is reported alongside a `gen_ai.execute_tool` span, the\nmetric value SHOULD be the same as the span duration.\n\nThis metric SHOULD be specified with [ExplicitBucketBoundaries] of\n[0.01, 0.02, 0.04, 0.08, 0.16, 0.32, 0.64, 1.28, 2.56, 5.12, 10.24, 20.48, 40.96, 81.92].\n\n<!-- weaver .registry.metrics[] | select(.name == \"gen_ai.tool.execution.duration\") -->",
+          "path": "docs/gen-ai/gen-ai-metrics.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2b382072b64546b093b512305e25cf90861cbc61/docs/gen-ai/gen-ai-metrics.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6H-JSd",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2b382072b64546b093b512305e25cf90861cbc61/docs/gen-ai/gen-ai-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/docs/gen-ai/gen-ai-metrics.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "### Metric: `gen_ai.execute_tool.duration`\n\nThis metric is [recommended][MetricRecommended] for instrumentations that can\nobserve tool executions.\n\nThis metric SHOULD be specified with [ExplicitBucketBoundaries] of\n[0.01, 0.02, 0.04, 0.08, 0.16, 0.32, 0.64, 1.28, 2.56, 5.12, 10.24, 20.48, 40.96, 81.92].",
+          "path": "docs/gen-ai/gen-ai-metrics.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/docs/gen-ai/gen-ai-metrics.md"
+        },
+        "reviewed": {
+          "excerpt": "### Metric: `gen_ai.tool.execution.duration`\n\nThis metric is [recommended][MetricRecommended] for instrumentations that can\nobserve tool executions performed by or on behalf of a GenAI agent.\n\nUnlike `gen_ai.agent.invocation.duration` (which is required), this metric is\nonly recommended because tools may be executed through paths that the agent\nframework does not observe, such as external MCP servers or\napplication-managed dispatch. Instrumentations SHOULD record this metric for\nevery tool execution they observe, but are not required to capture all tool\ncalls across the agentic system.",
+          "path": "docs/gen-ai/gen-ai-metrics.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2b382072b64546b093b512305e25cf90861cbc61/docs/gen-ai/gen-ai-metrics.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6H-J5i",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2b382072b64546b093b512305e25cf90861cbc61/docs/gen-ai/gen-ai-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/docs/gen-ai/gen-ai-metrics.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "This metric SHOULD be specified with [ExplicitBucketBoundaries] of\n[0.1, 0.2, 0.4, 0.8, 1.6, 3.2, 6.4, 12.8, 25.6, 51.2, 102.4, 204.8, 409.6].",
+          "path": "docs/gen-ai/gen-ai-metrics.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/docs/gen-ai/gen-ai-metrics.md"
+        },
+        "reviewed": {
+          "excerpt": "This metric SHOULD be specified with [ExplicitBucketBoundaries] of\n[0.01, 0.02, 0.04, 0.08, 0.16, 0.32, 0.64, 1.28, 2.56, 5.12, 10.24, 20.48, 40.96, 81.92].",
+          "path": "docs/gen-ai/gen-ai-metrics.md",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2b382072b64546b093b512305e25cf90861cbc61/docs/gen-ai/gen-ai-metrics.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6H-ZIz",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/023135df71130fc325b9b157f02fee0b02eee3e1/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/model/gen-ai/metrics.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - name: gen_ai.execute_tool.duration\n    annotations:\n      code_generation:\n        metric_value_type: double\n    brief: >\n      The duration of a single tool execution.\n    note: |\n      Instrumentation that can reliably bound a single tool call SHOULD\n      record this metric for every tool execution they can observe.",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/model/gen-ai/metrics.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - name: gen_ai.tool.execution.duration\n    annotations:\n      code_generation:\n        metric_value_type: double\n    brief: >\n      The duration of a single tool execution performed by or on behalf of a\n      GenAI agent.\n    note: |\n      Intended for instrumentations of agent frameworks (or of application\n      code that executes tools on behalf of an agent) that can reliably\n      bound a single tool call.",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/023135df71130fc325b9b157f02fee0b02eee3e1/model/gen-ai/metrics.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6IoXJ1",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/023135df71130fc325b9b157f02fee0b02eee3e1/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/model/gen-ai/metrics.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    note: |\n      Instrumentation that can reliably bound a single tool call SHOULD\n      record this metric for every tool execution they can observe.",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/model/gen-ai/metrics.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    note: |\n      Intended for instrumentations of agent frameworks (or of application\n      code that executes tools on behalf of an agent) that can reliably\n      bound a single tool call.\n\n      Unlike `gen_ai.agent.invocation.duration` (which is required), this\n      metric is only recommended because tools may be executed through\n      paths that the agent framework does not observe — for example,\n      external MCP servers or application-managed dispatch.\n      Instrumentations SHOULD record this metric for every tool execution\n      they observe but are not required to capture all tool calls across\n      the agentic system.",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/023135df71130fc325b9b157f02fee0b02eee3e1/model/gen-ai/metrics.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6IodHv",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/023135df71130fc325b9b157f02fee0b02eee3e1/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/model/gen-ai/metrics.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: gen_ai.tool.type\n        requirement_level: recommended\n      - ref: gen_ai.agent.name\n        requirement_level:\n          conditionally_required: When available.",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/model/gen-ai/metrics.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: gen_ai.tool.type\n        requirement_level: recommended\n      - ref: gen_ai.agent.name\n        requirement_level:\n          conditionally_required: when available",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/023135df71130fc325b9b157f02fee0b02eee3e1/model/gen-ai/metrics.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6Iodn-",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/023135df71130fc325b9b157f02fee0b02eee3e1/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/model/gen-ai/metrics.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - name: gen_ai.invoke_agent.duration\n    annotations:\n      code_generation:\n        metric_value_type: double\n    brief: >\n      The end-to-end duration of a single agent invocation,\n      from the moment the invocation starts until the agent emits\n      the last chunk of its final response or terminates with an error.",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/model/gen-ai/metrics.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - name: gen_ai.agent.invocation.duration\n    annotations:\n      code_generation:\n        metric_value_type: double\n    brief: >\n      The end-to-end duration of a single agent invocation,\n      from the moment the agent is invoked to the moment it produces its final\n      response (or terminates with an error).",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/023135df71130fc325b9b157f02fee0b02eee3e1/model/gen-ai/metrics.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6Ioi-x",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/023135df71130fc325b9b157f02fee0b02eee3e1/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/model/gen-ai/metrics.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM6Iouwr",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5beef3eb41f9a0f73e2504cd88b9e5f36dccdd81/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/model/gen-ai/metrics.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM6I26yL",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5beef3eb41f9a0f73e2504cd88b9e5f36dccdd81/changelog.d/201.enhancement.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/65884d0cb148d19214c1d865e24a0c3784432de8/changelog.d/201.enhancement.md"
+      ],
+      "id": "PRRT_kwDOSUeMrM6I27Y-",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    }
+  ]
+}

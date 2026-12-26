@@ -1,0 +1,40 @@
+{
+  "head": "d27c635490b86e67f67d1e8027bf8e47bde37d28",
+  "merge": "c644325a51b9979f5c1789a12689585030688846",
+  "merged": "2026-12-04T05:54:27Z",
+  "missing_roots": 0,
+  "number": 1170,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The suffix check lets these tests pass when the SDK propagates `APIConnectionError` but telemetry incorrectly records its underlying `ConnectionError` (or vice versa). Preserve the exact-value coverage required by the [instrumentation test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md): capture `exc_info` in both `pytest.raises` blocks and compare `error.type` with `fq_exception_type(exc_info.value)`. This supports both SDK behaviors without masking incorrect error attribution.",
+      "created": "2026-12-04T05:43:54Z",
+      "hunk": "@@ -109,7 +112,7 @@ def _assert_chat(\n \n def _assert_partial_failure(chat: Any, mode: ContentCapturingMode) -> None:\n     assert chat.status.status_code is trace.StatusCode.ERROR\n-    assert chat.attributes[\"error.type\"] == \"ConnectionError\"\n+    assert chat.attributes[\"error.type\"].endswith(\"ConnectionError\")",
+      "id": "PRRT_kwDOSbspP86_jJ7_",
+      "opened": "2026-12-04T05:43:55Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_stream_read_context.py",
+      "replies": [],
+      "reviewed": "d27c635490b86e67f67d1e8027bf8e47bde37d28",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1170#discussion_r4795907641"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This compatibility test now targets the `anthropic>=2.17` stream-error behavior, but the workspace `uv.lock` still resolves `anthropic` to 2.3.0. Please refresh the lock so locked workspace installs also exercise the supported SDK generation.",
+      "created": "2026-12-04T05:43:54Z",
+      "hunk": "@@ -33,6 +34,8 @@\n )\n \n _MESSAGES = [{\"role\": \"user\", \"content\": \"Say hello in one word.\"}]\n+# anthropic>=2.17 wraps stream read errors in APIConnectionError.",
+      "id": "PRRT_kwDOSbspP86_jJ7u",
+      "opened": "2026-12-04T05:43:55Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_stream_read_context.py",
+      "replies": [],
+      "reviewed": "d27c635490b86e67f67d1e8027bf8e47bde37d28",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1170#discussion_r4795907610"
+    }
+  ]
+}

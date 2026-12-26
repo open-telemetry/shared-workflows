@@ -1,0 +1,40 @@
+{
+  "head": "c37961008454888e8f918c2408038544e9d92353",
+  "merge": "25855fcd9d61df7cd572762448cc8aa5fe20e522",
+  "merged": "2026-12-10T21:18:57Z",
+  "missing_roots": 0,
+  "number": 598,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nThe plain read loop looks like something a cleanup would collapse into readAllBytes(). According to the review, readAllBytes() fails with 'Illegal seek' on a named pipe on JDK 21, and the database build compiles this class with a Java 21 toolchain.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/488#discussion_r4544343095",
+      "created": "2026-12-10T04:13:00Z",
+      "hunk": "@@ -44,6 +44,8 @@ static void waitAtGate(String gate) {\n     } catch (IOException error) {\n       throw new IllegalStateException(\"reaching the gate: \" + error.getMessage(), error);\n     }\n+    // Use a plain read loop: on JDK 21, readAllBytes() can try to seek a FIFO\n+    // and fail with \"Illegal seek\". The database build uses JDK 21 for this class.",
+      "id": "PRRT_kwDOTuzK5c7CIiGF",
+      "opened": "2026-12-10T04:13:00Z",
+      "path": "tools/java/scenario-support/src/main/java/io/opentelemetry/conformance/scenario/ScenarioGate.java",
+      "replies": [],
+      "reviewed": "138c2801f538457576f8b9622b09cf8cbd7a851b",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/598#discussion_r4867360211"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The database client and `scenario-support` both apply `otel-conformance.java-conventions`, which selects JDK 25 (`tools/java/gradle-plugins/src/main/kotlin/otel-conformance.java-conventions.gradle.kts:21`), not JDK 21. Please remove the incorrect build-version assertion while retaining the explanation of the JDK 21 FIFO issue.",
+      "created": "2026-12-10T04:15:01Z",
+      "hunk": "@@ -44,6 +44,8 @@ static void waitAtGate(String gate) {\n     } catch (IOException error) {\n       throw new IllegalStateException(\"reaching the gate: \" + error.getMessage(), error);\n     }\n+    // Use a plain read loop: on JDK 21, readAllBytes() can try to seek a FIFO\n+    // and fail with \"Illegal seek\". The database build uses JDK 21 for this class.",
+      "id": "PRRT_kwDOTuzK5c7CIkMp",
+      "opened": "2026-12-10T04:15:01Z",
+      "path": "tools/java/scenario-support/src/main/java/io/opentelemetry/conformance/scenario/ScenarioGate.java",
+      "replies": [],
+      "reviewed": "138c2801f538457576f8b9622b09cf8cbd7a851b",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/598#discussion_r4867374405"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a088091ce78c00b81bc87e81034b016be277047272b1ba89ff9187d012c26d55",
+  "input_digest": "58b91780ddeebeeb92a396a169d052f05b14df3e25cf2b7ff37d30f027d43588",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4801b273de3c6bf6533309ef1ea8d34c5303482c/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/be00aaa627def048f7fe43667db7744db51e1c83/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/543dfdf555d9fb95fd2bdef77ffe6bb379c525bf"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        argumentSet(\n            \"PolarDB preserves the pair for SQLSTATE 2201E\",\n            \"jdbc:polardb://localhost/db\",\n            \"2201E\",\n            1428,\n            \"2201E/1428\"));\n  }",
+          "path": "instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetterTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/be00aaa627def048f7fe43667db7744db51e1c83/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetterTest.java"
+        },
+        "reviewed": {
+          "excerpt": "        argumentSet(\n            \"PolarDB preserves the pair for SQLSTATE 2201E\",\n            \"jdbc:polardb://localhost/db\",\n            \"2201E\",\n            1428,\n            \"2201E/1428\"),\n        argumentSet(\n            \"PolarDB preserves the pair for SQLSTATE 2201F\",\n            \"jdbc:polardb://localhost/db\",\n            \"2201F\",\n            1428,\n            \"2201F/1428\"));\n  }",
+          "path": "instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetterTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4801b273de3c6bf6533309ef1ea8d34c5303482c/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetterTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87HxsN9",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

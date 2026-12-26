@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d55582db0a5807846d3c42a59980aa8ab4ca6d615dd019769d63a24dca7294d5",
+  "input_digest": "0dcb2a9fc3b1918d31d7eca87c91bd3f055fba1433694b38bbb707e8aac7dda4",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57c6f719ef698d7e2fdea65bd90301361bc3630e/scenarios/gen-ai/python/together/scenarios/multimodal.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3aa5586e486c073cc747a2fe0849bb779260bf6c/scenarios/gen-ai/python/together/scenarios/multimodal.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/8c714f71e6bc586fcec5c533074ae301fb819a9b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "ask(\n    \"meta-llama/Llama-4-Scout-17B-16E-Instruct\",\n    \"What is in this image?\",\n    {\"type\": \"image_url\", \"image_url\": {\"url\": IMAGE}},\n)\n\nask(\n    \"meta-llama/Llama-4-Scout-17B-16E-Instruct\",\n    \"What happens in this video?\",\n    {\"type\": \"video_url\", \"video_url\": {\"url\": VIDEO}},\n)\n\nask(\n    \"Qwen/Qwen2-Audio-7B-Instruct\",\n    \"What do you hear?\",\n    {\"type\": \"input_audio\", \"input_audio\": {\"data\": AUDIO, \"format\": \"wav\"}},\n)",
+          "path": "scenarios/gen-ai/python/together/scenarios/multimodal.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3aa5586e486c073cc747a2fe0849bb779260bf6c/scenarios/gen-ai/python/together/scenarios/multimodal.py"
+        },
+        "reviewed": {
+          "excerpt": "Together().chat.completions.create(\n    model=\"meta-llama/Llama-4-Scout-17B-16E-Instruct\",\n    messages=[\n        {\"role\": \"system\", \"content\": \"You are a helpful assistant.\"},\n        {\n            \"role\": \"user\",\n            \"content\": [\n                {\"type\": \"text\", \"text\": \"What is in this image?\"},\n                {\"type\": \"image_url\", \"image_url\": {\"url\": IMAGE}},\n            ],\n        },\n    ],\n    max_tokens=100,\n    temperature=0.5,\n)",
+          "path": "scenarios/gen-ai/python/together/scenarios/multimodal.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57c6f719ef698d7e2fdea65bd90301361bc3630e/scenarios/gen-ai/python/together/scenarios/multimodal.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dVTYq",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57c6f719ef698d7e2fdea65bd90301361bc3630e/scenarios/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3aa5586e486c073cc747a2fe0849bb779260bf6c/scenarios/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/8c714f71e6bc586fcec5c533074ae301fb819a9b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| `together` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `openinference`<br>no `openllmetry`: not compatible with together 2 |",
+          "path": "scenarios/gen-ai/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3aa5586e486c073cc747a2fe0849bb779260bf6c/scenarios/gen-ai/README.md"
+        },
+        "reviewed": {
+          "excerpt": "| `together` | inference, streaming, tool_calling, structured_output, multimodal, embeddings | `openinference`<br>no `openllmetry`: it wraps `together.resources.chat.completions.ChatCompletions`, renamed in together 2, so it records nothing |",
+          "path": "scenarios/gen-ai/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57c6f719ef698d7e2fdea65bd90301361bc3630e/scenarios/gen-ai/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dViMj",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

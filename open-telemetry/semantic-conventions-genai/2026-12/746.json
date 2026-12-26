@@ -1,0 +1,93 @@
+{
+  "head": "bb633d1fdd29e99bdb2ede211c1fb13ea25ee48a",
+  "merge": "7c8ed01183bf646d8c55d3754d23cb6986af7f47",
+  "merged": "2026-12-11T18:05:03Z",
+  "missing_roots": 0,
+  "number": 746,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The custom-operation fallback still admits any custom operation without a dedicated duration metric, contrary to the explicit-operation scope requested in #737. The inference and server attribute notes also permit custom names while their metric scope notes and `docs/gen-ai/gen-ai-metrics.md:25` exclude unlisted operations, leaving conflicting recording guidance. Restrict custom names to documented system-specific names for the listed operations, or remove the allowances, and make the source scope notes and introductory rule agree before regenerating the docs.",
+      "created": "2026-11-22T00:19:31Z",
+      "hunk": "@@ -36,18 +58,35 @@ metrics:\n     unit: \"s\"\n     brief: 'GenAI operation duration.'\n     note: >\n-      This metric SHOULD NOT be reported for inference, embeddings, execute tool, or invoke agent client\n-      operations; use `gen_ai.client.inference.duration`, `gen_ai.client.embeddings.duration`,\n-      `gen_ai.execute_tool.duration`, or `gen_ai.client.invoke_agent.duration` instead.\n+      Applies only to client operations that do not have a dedicated duration metric:\n+      `create_agent`, `fetch_response`, `create_memory_store`, `search_memory`,\n+      `create_memory`, `update_memory`, `upsert_memory`, `delete_memory`, and\n+      `delete_memory_store`.\n \n-      This metric SHOULD NOT be reported for retrieval operations.\n+      Instrumentations SHOULD NOT report this metric for other operations (for\n+      example, `realtime_inference` or `user_speech`), and SHOULD use dedicated\n+      metrics for inference (`gen_ai.client.inference.duration`), embeddings\n+      (`gen_ai.client.embeddings.duration`), execute tool\n+      (`gen_ai.execute_tool.duration`), retrieval (`gen_ai.retrieval.duration`),\n+      and client invoke agent (`gen_ai.client.invoke_agent.duration`).\n     stability: development\n     annotations:\n       code_generation:\n         metric_value_type: double\n     attributes:\n       - ref_group: metric_attributes.gen_ai\n       - ref_group: attributes.gen_ai.error\n+      - ref: gen_ai.operation.name\n+        annotations:\n+          markdown:\n+            omit_enum_table: true\n+        requirement_level: required\n+        examples: [\"create_agent\", \"fetch_response\", \"search_memory\"]\n+        note: >\n+          SHOULD be one of `create_agent`, `fetch_response`, `create_memory_store`,\n+          `search_memory`, `create_memory`, `update_memory`, `upsert_memory`,\n+          `delete_memory`, or `delete_memory_store`, or a custom operation name that\n+          does not have a dedicated duration metric.",
+      "id": "PRRT_kwDOSUeMrM66eGR3",
+      "opened": "2026-11-22T00:19:31Z",
+      "path": "model/gen-ai/metrics.yaml",
+      "replies": [],
+      "reviewed": "4e9572df9bf10bec8d10e0f6811654d035a6bebd",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/746#discussion_r4655733437"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The permitted operations are not demonstrated by the reference metric coverage. `reference/reports/gen-ai-client-operation-duration-metric.md` lists only `adk_a2a`, which runs an agent/model invocation, while the OpenAI `responses.retrieve` and `beta.assistants.create` scenarios and AgentCore memory scenarios emit spans but no `gen_ai.client.operation.duration`. Please record this metric around real calls for the listed operations and refresh their scenario outputs and reports so the new scope has supporting evidence.",
+      "created": "2026-11-22T00:19:31Z",
+      "hunk": "@@ -36,18 +58,35 @@ metrics:\n     unit: \"s\"\n     brief: 'GenAI operation duration.'\n     note: >\n-      This metric SHOULD NOT be reported for inference, embeddings, execute tool, or invoke agent client\n-      operations; use `gen_ai.client.inference.duration`, `gen_ai.client.embeddings.duration`,\n-      `gen_ai.execute_tool.duration`, or `gen_ai.client.invoke_agent.duration` instead.\n+      Applies only to client operations that do not have a dedicated duration metric:\n+      `create_agent`, `fetch_response`, `create_memory_store`, `search_memory`,\n+      `create_memory`, `update_memory`, `upsert_memory`, `delete_memory`, and\n+      `delete_memory_store`.",
+      "id": "PRRT_kwDOSUeMrM66eGRt",
+      "opened": "2026-11-22T00:19:31Z",
+      "path": "model/gen-ai/metrics.yaml",
+      "replies": [
+        {
+          "at": "2026-11-22T02:52:08Z",
+          "body": "Thanks for the review. Commit fe75d82 already removed the conflicting custom-operation allowances noted in the sibling review item and regenerated the docs (all 47 CI checks pass). Recording new live telemetry fixture outputs for additional external provider operations under reference/reports/ is outside the spec-wording stabilization scope of #737 and can be tracked separately once instrumentation coverage lands.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/746#discussion_r4656310771"
+        },
+        {
+          "at": "2026-11-25T19:03:22Z",
+          "body": "Added a focused reference in e851f1d5. The OpenAI scenario now records `gen_ai.client.operation.duration` with `gen_ai.operation.name=fetch_response` around `client.responses.retrieve()`, excluding the inference that created the response. The strict OpenAI scenario passed, and the regenerated snapshot and report show the metric. This covers one listed operation; the other operations are unchanged.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/746#discussion_r4699557272"
+        }
+      ],
+      "reviewed": "4e9572df9bf10bec8d10e0f6811654d035a6bebd",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/746#discussion_r4655733420"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** `gen_ai.client.operation.duration` is now scoped to an explicit list of operations, but only `fetch_response` has a reference scenario that records it. Existing scenarios already wrap `create_agent` and every memory operation in spans, yet they don't record this metric, so most of the listed scope has no reference backing.\n\n**Why:**\n\nUnder the reference-evaluation guidance, a scenario that could emit a signal but doesn't should be flagged. These scenarios already have the span boundaries the metric needs:\n- `create_agent`: [aws-bedrock-agent](https://github.com/open-telemetry/semantic-conventions-genai/blob/e851f1d5bdfeeeb4ea2e7753617e6cb99e1f9408/reference/scenarios/aws-bedrock-agent/scenario.py#L67-L93), [azure-ai-foundry](https://github.com/open-telemetry/semantic-conventions-genai/blob/e851f1d5bdfeeeb4ea2e7753617e6cb99e1f9408/reference/scenarios/azure-ai-foundry/scenario.py#L93-L105), and [openai-assistants](https://github.com/open-telemetry/semantic-conventions-genai/blob/e851f1d5bdfeeeb4ea2e7753617e6cb99e1f9408/reference/scenarios/openai-assistants/scenario.py#L96-L104).\n- `create_memory_store`, `create_memory`, `update_memory`, `search_memory`, `delete_memory`, and `delete_memory_store`: [aws-bedrock-agentcore](https://github.com/open-telemetry/semantic-conventions-genai/blob/e851f1d5bdfeeeb4ea2e7753617e6cb99e1f9408/reference/scenarios/aws-bedrock-agentcore/scenario.py#L58-L260).\n- `upsert_memory` and `search_memory`: [google-adk](https://github.com/open-telemetry/semantic-conventions-genai/blob/e851f1d5bdfeeeb4ea2e7753617e6cb99e1f9408/reference/scenarios/google-adk/scenario.py#L409-L425).\n\nOnly `reference/scenarios/openai/conformance.yaml` lists `gen_ai.client.operation.duration`.",
+      "created": "2026-11-25T19:29:50Z",
+      "hunk": "@@ -40,18 +58,34 @@ metrics:\n     unit: \"s\"\n     brief: 'GenAI operation duration.'\n     note: >\n-      This metric SHOULD NOT be reported for inference, embeddings, execute tool, or invoke agent client\n-      operations; use `gen_ai.client.inference.duration`, `gen_ai.client.embeddings.duration`,\n-      `gen_ai.execute_tool.duration`, or `gen_ai.client.invoke_agent.duration` instead.\n+      Applies only to client operations that do not have a dedicated duration metric:\n+      `create_agent`, `fetch_response`, `create_memory_store`, `search_memory`,\n+      `create_memory`, `update_memory`, `upsert_memory`, `delete_memory`, and\n+      `delete_memory_store`.",
+      "id": "PRRT_kwDOSUeMrM68Eo-s",
+      "opened": "2026-11-25T19:29:50Z",
+      "path": "model/gen-ai/metrics.yaml",
+      "replies": [
+        {
+          "at": "2026-12-03T01:27:54Z",
+          "body": "Thanks for the check — `@trask` added a focused reference in `e851f1d5` covering `fetch_response` (`gen_ai.client.operation.duration`) in the OpenAI scenario. Expanding additional provider scenarios (`aws-bedrock-agent`, `azure-ai-foundry`, `openai-assistants`, `aws-bedrock-agentcore`, `google-adk`) to emit new duration metrics is outside the spec-wording scope of #737 and can be tracked separately per instrumentation/scenario.\n\nAlso merged latest `main` in `2fba805` to resolve the `docs/gen-ai/openai.md` conflict with #743 (which removed the OpenAI `gen_ai.client.operation.duration` refinement).",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/746#discussion_r4778610044"
+        }
+      ],
+      "reviewed": "e851f1d5bdfeeeb4ea2e7753617e6cb99e1f9408",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/746#discussion_r4699857531"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "A streamed fetch can yield a response containing `model` and then raise, as the existing `check_fetch(\"completed\", \"stop\", stream_error=True)` case demonstrates. This skips the model assignment, so the duration is recorded with `error.type` but without the available `gen_ai.response.model`, placing failures in a model-less series. Preserve the last fetched model in the error-path attributes before recording.",
+      "created": "2026-12-05T02:04:50Z",
+      "hunk": "@@ -1844,16 +1860,23 @@ def _emit_fetch_response_span(client, response_id, starting_after=None, stream=F\n             # the original generation (already accounted for on that operation).\n             print(f\"    -> fetched {fetched.id} (status={getattr(fetched, 'status', None)})\")\n         except Exception as e:\n+            if duration is None:\n+                duration = perf_counter() - start_time\n+            error_type = f\"{type(e).__module__}.{type(e).__qualname__}\"\n+            metric_attributes[\"error.type\"] = error_type",
+      "id": "PRRT_kwDOSUeMrM6__2D5",
+      "opened": "2026-12-05T02:04:50Z",
+      "path": "reference/scenarios/openai/scenario.py",
+      "replies": [
+        {
+          "at": "2026-12-05T16:10:53Z",
+          "body": "Fixed in a952fcc. The error path now keeps the model from the last fetched response, so a streamed fetch that fails after yielding a response records `gen_ai.response.model` together with `error.type`. `run_fetch_response_checks` now asserts the recorded duration attributes for every fetch case, and the strict OpenAI scenario passes (`data.json` unchanged). The assertion fails if the new lines are removed.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/746#discussion_r4811930039"
+        }
+      ],
+      "reviewed": "c6b52602ce17f2525dde60cdbf13ed5e0648f03a",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/746#discussion_r4808365903"
+    }
+  ]
+}

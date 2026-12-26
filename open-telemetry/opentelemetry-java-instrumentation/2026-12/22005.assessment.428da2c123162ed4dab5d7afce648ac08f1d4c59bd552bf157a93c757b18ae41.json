@@ -1,0 +1,42 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a0e773a4d5878da52928ba63cb4b9b79ec9e3ab6aaea00fbd73ca57f5d7c1ef7",
+  "input_digest": "428da2c123162ed4dab5d7afce648ac08f1d4c59bd552bf157a93c757b18ae41",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a006f2fd9a7a2157d81991165afe7efd054251b4/instrumentation/redisson/redisson-common-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/common/v3_0/RedissonDbAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/901b575b4efa8b25cd03a3dcde4d1d5390fcab57/instrumentation/redisson/redisson-common-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/common/v3_0/RedissonDbAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a006f2fd9a7a2157d81991165afe7efd054251b4/instrumentation/redisson/redisson-common-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/common/v3_0/RedissonErrorCapture.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/901b575b4efa8b25cd03a3dcde4d1d5390fcab57/instrumentation/redisson/redisson-common-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/common/v3_0/RedissonErrorCapture.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a006f2fd9a7a2157d81991165afe7efd054251b4/instrumentation/redisson/redisson-common-3.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/AbstractRedissonAsyncClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/901b575b4efa8b25cd03a3dcde4d1d5390fcab57/instrumentation/redisson/redisson-common-3.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/AbstractRedissonAsyncClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a006f2fd9a7a2157d81991165afe7efd054251b4/instrumentation/redisson/redisson-common-3.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/AbstractRedissonClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/901b575b4efa8b25cd03a3dcde4d1d5390fcab57/instrumentation/redisson/redisson-common-3.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/AbstractRedissonClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/compare/a006f2fd9a7a2157d81991165afe7efd054251b4...9d57f6901fec2c8c1e9c29404488cdb53259a950",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/17bbe902de5994eac91e9400d86bc27c83b2216d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  @Nullable\n  public String getErrorType(\n      RedissonRequest request, @Nullable Void response, @Nullable Throwable error) {\n    String serverErrorCode = RedissonErrorCapture.getServerErrorCode(error);\n    if (serverErrorCode != null) {\n      return serverErrorCode;\n    }\n    return error != null ? error.getClass().getName() : null;\n  }\n\n  @Override\n  @Nullable\n  public String getDbResponseStatusCode(\n      RedissonRequest request, @Nullable Void response, @Nullable Throwable error) {\n    return RedissonErrorCapture.getServerErrorCode(error);\n  }",
+          "path": "instrumentation/redisson/redisson-common-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/common/v3_0/RedissonDbAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/901b575b4efa8b25cd03a3dcde4d1d5390fcab57/instrumentation/redisson/redisson-common-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/common/v3_0/RedissonDbAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  @Nullable\n  public String getErrorType(\n      RedissonRequest request, @Nullable Void response, @Nullable Throwable error) {\n    String serverErrorType = RedissonErrorCapture.getServerErrorType(error);\n    if (serverErrorType != null) {\n      return serverErrorType;\n    }\n    return error != null ? error.getClass().getName() : null;\n  }\n\n  @Override\n  @Nullable\n  public String getDbResponseStatusCode(\n      RedissonRequest request, @Nullable Void response, @Nullable Throwable error) {\n    return RedissonErrorCapture.getServerErrorType(error);\n  }",
+          "path": "instrumentation/redisson/redisson-common-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/common/v3_0/RedissonDbAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a006f2fd9a7a2157d81991165afe7efd054251b4/instrumentation/redisson/redisson-common-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/common/v3_0/RedissonDbAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87EGGPN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

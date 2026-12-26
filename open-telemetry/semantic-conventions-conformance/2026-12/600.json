@@ -1,0 +1,120 @@
+{
+  "head": "687151302e98b58fa121bc3817672c5cb07c9109",
+  "merge": "71ef8ced8dafbe60cacf78c6b588b40f8ca722fa",
+  "merged": "2026-12-11T17:07:01Z",
+  "missing_roots": 0,
+  "number": 600,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "kamphaus"
+      },
+      "body": "This also reruns fork PR runs automatically, which runs contributor code again without a maintainer acting. Should it be limited to `head_repository.full_name == github.repository`, like `renovate-autofix.yml` does?",
+      "created": "2026-12-10T21:15:46Z",
+      "hunk": "@@ -0,0 +1,15 @@\n+name: Rerun failed CI\n+\n+on:\n+  workflow_run: # zizmor: ignore[dangerous-triggers] The shared workflow only runs code from its pinned revision.",
+      "id": "PRRT_kwDOTuzK5c7CkOcB",
+      "opened": "2026-12-10T21:21:41Z",
+      "path": ".github/workflows/rerun-failed-ci.yml",
+      "replies": [
+        {
+          "at": "2026-12-11T03:44:26Z",
+          "body": "I don't think so, the reason renovate autofix is different is that it has secrets available",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/600#discussion_r4882802542"
+        }
+      ],
+      "reviewed": "779062acb973d9bef9db2ebe9159354dc9d795fd",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/600#discussion_r4879340581"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "kamphaus"
+      },
+      "body": "Runner jobs use a concurrency group keyed on `pull_request.number || github.ref` with `cancel-in-progress: true`. A rerun of an older failed commit joins the same group and cancels the jobs running for the newer commit. The newer run then ends as *cancelled*, not failed, so it never gets retried. As far as I can see, `ci_rerun.py` only checks that this is the latest attempt, not the latest commit. Could we skip the rerun when `head_sha` is no longer the branch/PR head?",
+      "created": "2026-12-10T21:15:46Z",
+      "hunk": "@@ -0,0 +1,15 @@\n+name: Rerun failed CI\n+\n+on:\n+  workflow_run: # zizmor: ignore[dangerous-triggers] The shared workflow only runs code from its pinned revision.\n+    workflows: [Runner]",
+      "id": "PRRT_kwDOTuzK5c7CkOcM",
+      "opened": "2026-12-10T21:21:41Z",
+      "path": ".github/workflows/rerun-failed-ci.yml",
+      "replies": [
+        {
+          "at": "2026-12-11T03:45:00Z",
+          "body": "https://github.com/open-telemetry/shared-workflows/pull/610",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/600#discussion_r4882806685"
+        },
+        {
+          "at": "2026-12-11T06:33:38Z",
+          "body": "Thanks, shared-workflows#610 covers PRs. One leftover case: push runs on `main` still get retried after `main` advances (the README calls this out), and since Runner's push concurrency group is `refs/heads/main` with `cancel-in-progress`, retrying an older `main` commit cancels the newer one's run. Could the shared script apply the same live-head check to push runs, i.e. only retry when `head_sha` is still the head of the pushed branch? Not blocking.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/600#discussion_r4884069186"
+        }
+      ],
+      "reviewed": "779062acb973d9bef9db2ebe9159354dc9d795fd",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/600#discussion_r4879340594"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "kamphaus"
+      },
+      "body": "On Renovate PRs, Runner fails on purpose when lock files or `data.json` are out of date, and `renovate-autofix.yml` listens for the same `completed` event. This would rerun the `scenarios` matrix up to 2 times on a failure that will always repeat, and those reruns would compete with the autofix commit's run. A rerun also keeps `actor == renovate[bot]`, so a failed rerun starts autofix again and can cancel the first one while it's pushing. Maybe skip Renovate PR runs here, or have autofix act only on `run_attempt == 1`?",
+      "created": "2026-12-10T21:15:46Z",
+      "hunk": "@@ -0,0 +1,15 @@\n+name: Rerun failed CI\n+\n+on:\n+  workflow_run: # zizmor: ignore[dangerous-triggers] The shared workflow only runs code from its pinned revision.\n+    workflows: [Runner]\n+    types: [completed]",
+      "id": "PRRT_kwDOTuzK5c7CkOcQ",
+      "opened": "2026-12-10T21:21:41Z",
+      "path": ".github/workflows/rerun-failed-ci.yml",
+      "replies": [
+        {
+          "at": "2026-12-11T03:59:09Z",
+          "body": "added\n\n```\nif: >-\n      github.event.workflow_run.event != 'pull_request' ||\n      github.event.workflow_run.actor.login != 'renovate[bot]'\n```",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/600#discussion_r4882910285"
+        }
+      ],
+      "reviewed": "779062acb973d9bef9db2ebe9159354dc9d795fd",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/600#discussion_r4879340601"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "kamphaus"
+      },
+      "body": "nit: other shared-workflow pins carry a version comment (e.g. `# v0.24.0` in `zizmor.yml`). Could this pin a tagged release with a comment, so Renovate keeps it in step with the others?",
+      "created": "2026-12-10T21:15:47Z",
+      "hunk": "@@ -0,0 +1,15 @@\n+name: Rerun failed CI\n+\n+on:\n+  workflow_run: # zizmor: ignore[dangerous-triggers] The shared workflow only runs code from its pinned revision.\n+    workflows: [Runner]\n+    types: [completed]\n+\n+permissions: {}\n+\n+jobs:\n+  rerun:\n+    permissions:\n+      actions: write\n+      contents: read\n+    uses: open-telemetry/shared-workflows/.github/workflows/ci-rerun.yml@89ea087110383d4b1e002273954b84ee52724b54",
+      "id": "PRRT_kwDOTuzK5c7CkOcW",
+      "opened": "2026-12-10T21:21:41Z",
+      "path": ".github/workflows/rerun-failed-ci.yml",
+      "replies": [
+        {
+          "at": "2026-12-11T03:54:17Z",
+          "body": "https://github.com/open-telemetry/semantic-conventions-conformance/commit/753bc383914868a91cd865aa88f707b28a2f6c45",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/600#discussion_r4882877298"
+        }
+      ],
+      "reviewed": "779062acb973d9bef9db2ebe9159354dc9d795fd",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/600#discussion_r4879340615"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "kamphaus"
+      },
+      "body": "nit: same as the other file, this pin has no `# vX.Y.Z` version comment.",
+      "created": "2026-12-10T21:15:47Z",
+      "hunk": "@@ -0,0 +1,17 @@\n+name: CI flake report\n+\n+on:\n+  schedule:\n+    - cron: '23 8 * * 1'\n+  workflow_dispatch:\n+\n+permissions: {}\n+\n+jobs:\n+  report:\n+    permissions:\n+      actions: read\n+      contents: read\n+    uses: open-telemetry/shared-workflows/.github/workflows/ci-rerun-report.yml@89ea087110383d4b1e002273954b84ee52724b54",
+      "id": "PRRT_kwDOTuzK5c7CkOcd",
+      "opened": "2026-12-10T21:21:41Z",
+      "path": ".github/workflows/ci-flake-report.yml",
+      "replies": [
+        {
+          "at": "2026-12-11T03:54:22Z",
+          "body": "https://github.com/open-telemetry/semantic-conventions-conformance/commit/753bc383914868a91cd865aa88f707b28a2f6c45",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/600#discussion_r4882877784"
+        }
+      ],
+      "reviewed": "779062acb973d9bef9db2ebe9159354dc9d795fd",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/600#discussion_r4879340625"
+    }
+  ]
+}

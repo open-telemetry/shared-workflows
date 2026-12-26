@@ -1,0 +1,25 @@
+{
+  "head": "175623f4982f3878a0268064eb19cce33eca4a03",
+  "merge": "4fbe1b2956bacdb4715f6f8291cec8facd450f38",
+  "merged": "2026-12-15T14:58:05Z",
+  "missing_roots": 0,
+  "number": 684,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "LangChain places calls with unparseable arguments in `answer.invalid_tool_calls`, not `answer.tool_calls`. If the response contains both a valid call and a malformed call, this guard passes and the second `invoke` sends a result for only the valid call. Reject non-empty `invalid_tool_calls` before constructing results so malformed calls cannot be silently skipped.",
+      "created": "2026-12-15T06:00:23Z",
+      "hunk": "@@ -40,11 +40,20 @@\n ]\n \n answer = with_tools.invoke(messages)\n+if not answer.tool_calls:\n+    raise ValueError(\"Expected at least one tool call in the first turn\")",
+      "id": "PRRT_kwDOTuzK5c7EOWUc",
+      "opened": "2026-12-15T06:00:23Z",
+      "path": "scenarios/gen-ai/python/openai/opentelemetry-langchain-openai/scenarios/tool_calling.py",
+      "replies": [],
+      "reviewed": "45d1c20443cf34ff0ed0d53900d6c9a45243b655",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/684#discussion_r4924963117"
+    }
+  ]
+}

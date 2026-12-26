@@ -1,0 +1,31 @@
+{
+  "head": "3bcb83bc91bfed3f7ca61a74c0a7141c4bbef7db",
+  "merge": "a1c6da27752085b170dd2594c6ca3a69121812ad",
+  "merged": "2026-12-18T08:50:00Z",
+  "missing_roots": 0,
+  "number": 22076,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** Restrict Triple status extraction to Triple requests: the exception class alone does not establish the RPC protocol. A binary (`dubbo://`) provider throwing `TriRpcStatus.INTERNAL.asException()` now records `rpc.status_code=INTERNAL` on its server span and duration metric, although binary Dubbo returns an `OK` envelope containing the business exception.\n\n**Why:** [TracingFilter.endProvider](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0378982ce0061a3e02c85b4b96f09da88d744509/instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/TracingFilter.java#L135-L142) passes the business exception to this getter without distinguishing protocols. In supported Dubbo 3.3.7, [AbstractProxyInvoker wraps service exceptions in a result](https://github.com/apache/dubbo/blob/3.3.7/dubbo-rpc/dubbo-rpc-api/src/main/java/org/apache/dubbo/rpc/proxy/AbstractProxyInvoker.java#L118-L128), and [HeaderExchangeHandler assigns Response.OK to normally completed results](https://github.com/apache/dubbo/blob/3.3.7/dubbo-remoting/dubbo-remoting-api/src/main/java/org/apache/dubbo/remoting/exchange/support/header/HeaderExchangeHandler.java#L109-L120). The [adopted server convention](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/rpc/dubbo.md#L243-L245) defines this attribute as the response status returned by the server, not a code carried inside an application exception. Leave uncaptured binary statuses absent rather than substituting a Triple code.",
+      "created": "2026-12-18T00:08:01Z",
+      "hunk": "@@ -52,6 +52,13 @@ public String getRpcMethodOriginal(DubboRequest request) {\n     return request.originalFullMethodName();\n   }\n \n+  @Override\n+  @Nullable\n+  public String getRpcStatusCode(\n+      DubboRequest request, @Nullable Result response, @Nullable Throwable error) {\n+    return DubboRpcStatus.getStatusCode(response, error);",
+      "id": "PRRT_kwDODJKVX87F4PmB",
+      "opened": "2026-12-18T00:08:01Z",
+      "path": "instrumentation/apache-dubbo-2.7/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/apachedubbo/v2_7/DubboRpcAttributesGetter.java",
+      "replies": [
+        {
+          "at": "2026-12-18T01:11:57Z",
+          "body": "Fixed in 3bcb83bc91bfed3f7ca61a74c0a7141c4bbef7db. The getter now requires `tri` on the captured request URL before reporting `rpc.status_code`. The regression test throws `TriRpcStatus.INTERNAL.asException()` over binary Dubbo and verifies that client and server spans and duration metrics omit the code. Error classification is unchanged.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22076#discussion_r4971542063"
+        }
+      ],
+      "reviewed": "0378982ce0061a3e02c85b4b96f09da88d744509",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22076#discussion_r4971042479"
+    }
+  ]
+}

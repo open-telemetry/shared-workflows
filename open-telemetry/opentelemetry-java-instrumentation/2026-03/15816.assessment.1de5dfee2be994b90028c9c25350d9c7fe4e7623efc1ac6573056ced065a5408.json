@@ -1,0 +1,91 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "1c97d9585f5968f74c4fe1b66dd9943eb25cceacb6c15e86ebfbabea32247ee0",
+  "input_digest": "1de5dfee2be994b90028c9c25350d9c7fe4e7623efc1ac6573056ced065a5408",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/50941ae333ca5a89fd07119c2f3f9fdd856ca723/.github/scripts/update-sdk-version.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/50941ae333ca5a89fd07119c2f3f9fdd856ca723/examples/extension/build.gradle",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a9f92ed9f4b24d2f6ab45508e0f796492589fb8/.github/scripts/update-sdk-version.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a9f92ed9f4b24d2f6ab45508e0f796492589fb8/examples/extension/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c9898714d81169576b6d0f84a94c4d1dce21c52a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "sed -Ei \"s/(\\\"opentelemetrySdk\\\" to )\\\"[^\\\"]*\\\"/\\1\\\"$version\\\"/\" examples/extension/build.gradle.kts",
+          "path": ".github/scripts/update-sdk-version.sh",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a9f92ed9f4b24d2f6ab45508e0f796492589fb8/.github/scripts/update-sdk-version.sh"
+        },
+        "reviewed": {
+          "excerpt": "sed -Ei \"s/(opentelemetrySdk *: )\\\"[^\\\"]*\\\"/\\1\\\"$version\\\"/\" examples/extension/build.gradle",
+          "path": ".github/scripts/update-sdk-version.sh",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/50941ae333ca5a89fd07119c2f3f9fdd856ca723/.github/scripts/update-sdk-version.sh"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85o8V0D",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4cdfd0bcd8db03d03c84c4d17e01d2b52b66cbc6/.github/scripts/update-version.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4cdfd0bcd8db03d03c84c4d17e01d2b52b66cbc6/examples/extension/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a9f92ed9f4b24d2f6ab45508e0f796492589fb8/.github/scripts/update-version.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a9f92ed9f4b24d2f6ab45508e0f796492589fb8/examples/extension/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c4b0d0ec269e6315f979ae1bd698e9294a2d6b84"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "sed -Ei \"s/(io.opentelemetry.instrumentation.muzzle-generation\\\"\\) version )\\\"[^\\\"]*\\\"/\\1\\\"$alpha_version\\\"/\" examples/extension/build.gradle.kts\nsed -Ei \"s/(io.opentelemetry.instrumentation.muzzle-check\\\"\\) version )\\\"[^\\\"]*\\\"/\\1\\\"$alpha_version\\\"/\" examples/extension/build.gradle.kts",
+          "path": ".github/scripts/update-version.sh",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a9f92ed9f4b24d2f6ab45508e0f796492589fb8/.github/scripts/update-version.sh"
+        },
+        "reviewed": {
+          "excerpt": "sed -Ei \"s/(io.opentelemetry.instrumentation.muzzle-generation\\\" version )\\\"[^\\\"]*\\\"/\\1\\\"$alpha_version\\\"/\" examples/extension/build.gradle.kts\nsed -Ei \"s/(io.opentelemetry.instrumentation.muzzle-check\\\" version )\\\"[^\\\"]*\\\"/\\1\\\"$alpha_version\\\"/\" examples/extension/build.gradle.kts",
+          "path": ".github/scripts/update-version.sh",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4cdfd0bcd8db03d03c84c4d17e01d2b52b66cbc6/.github/scripts/update-version.sh"
+        }
+      },
+      "id": "PRRT_kwDODJKVX850caKA",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4cdfd0bcd8db03d03c84c4d17e01d2b52b66cbc6/examples/extension/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a9f92ed9f4b24d2f6ab45508e0f796492589fb8/examples/extension/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c4b0d0ec269e6315f979ae1bd698e9294a2d6b84"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  deps.getValue(\"autoservice\").let {\n    compileOnly(it)\n    annotationProcessor(it)\n  }",
+          "path": "examples/extension/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a9f92ed9f4b24d2f6ab45508e0f796492589fb8/examples/extension/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  deps[\"autoservice\"]?.let {\n    compileOnly(it)\n    annotationProcessor(it)\n  }",
+          "path": "examples/extension/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4cdfd0bcd8db03d03c84c4d17e01d2b52b66cbc6/examples/extension/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX850caUf",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

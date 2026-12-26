@@ -1,0 +1,216 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "f9a76335418fff8bb954d3ffb0ff2dbf9cb3b147c18cb5add5a872f1429cf90a",
+  "input_digest": "f9a4b3b6fc9b80ea200b94acfe1f766ab8b8bd55c1256684bd3ad15dacae9527",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c1617926ecf432f22f439627367f76c1c74b005c/instrumentation/vertx/vertx-http-client/vertx-http-client-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v3_0/VertxHttpClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4c3dc3583f8b3e0e546bb2b4c3c5d2fa6ec9954/instrumentation/vertx/vertx-http-client/vertx-http-client-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v3_0/VertxHttpClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c1617926ecf432f22f439627367f76c1c74b005c/instrumentation/vertx/vertx-http-client/vertx-http-client-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v3_0/HttpRequestInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4c3dc3583f8b3e0e546bb2b4c3c5d2fa6ec9954/instrumentation/vertx/vertx-http-client/vertx-http-client-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v3_0/HttpRequestInstrumentation.java"
+      ],
+      "id": "PRRT_kwDODJKVX86Ywq4n",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c1617926ecf432f22f439627367f76c1c74b005c/instrumentation/vertx/vertx-http-client/vertx-http-client-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v5_0/VertxHttpClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4c3dc3583f8b3e0e546bb2b4c3c5d2fa6ec9954/instrumentation/vertx/vertx-http-client/vertx-http-client-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v5_0/VertxHttpClientTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "              request.sendHead().toCompletionStage().toCompletableFuture().get(30, SECONDS);\n              request.end();\n\n              return result.get(30, SECONDS);\n            });\n\n    assertThat(responseCode).isEqualTo(200);\n\n    testing.waitAndAssertTraces(\n        trace ->\n            trace.hasSpansSatisfyingExactly(\n                span -> span.hasName(\"parent\").hasKind(INTERNAL).hasNoParent(),\n                span -> span.hasKind(CLIENT).hasParent(trace.getSpan(0)),\n                span -> span.hasKind(SERVER).hasParent(trace.getSpan(1))));\n  }\n\n  @Override\n  protected void configure(HttpClientTestOptions.Builder optionsBuilder) {",
+          "path": "instrumentation/vertx/vertx-http-client/vertx-http-client-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v5_0/VertxHttpClientTest.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4c3dc3583f8b3e0e546bb2b4c3c5d2fa6ec9954/instrumentation/vertx/vertx-http-client/vertx-http-client-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v5_0/VertxHttpClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public void sendRequestWithCallback(\n      Future<HttpClientRequest> request,\n      String method,\n      URI uri,\n      Map<String, String> headers,\n      HttpClientResult httpClientResult) {\n    sendRequest(request)\n        .whenComplete((status, throwable) -> httpClientResult.complete(() -> status, throwable));\n  }\n\n  @Override\n  protected void configure(HttpClientTestOptions.Builder optionsBuilder) {",
+          "path": "instrumentation/vertx/vertx-http-client/vertx-http-client-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v5_0/VertxHttpClientTest.java",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c1617926ecf432f22f439627367f76c1c74b005c/instrumentation/vertx/vertx-http-client/vertx-http-client-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v5_0/VertxHttpClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Ywq42",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c1617926ecf432f22f439627367f76c1c74b005c/instrumentation/vertx/vertx-http-client/vertx-http-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v4_0/HttpRequestInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c1617926ecf432f22f439627367f76c1c74b005c/instrumentation/vertx/vertx-http-client/vertx-http-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v4_0/VertxHttpClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4c3dc3583f8b3e0e546bb2b4c3c5d2fa6ec9954/instrumentation/vertx/vertx-http-client/vertx-http-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v4_0/HttpRequestInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4c3dc3583f8b3e0e546bb2b4c3c5d2fa6ec9954/instrumentation/vertx/vertx-http-client/vertx-http-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v4_0/VertxHttpClientTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "              // Flush the request head before ending the request, so the headers (and the injected\n              // trace context) are written on sendHead() and end() is a genuine second call.\n              request.sendHead().toCompletionStage().toCompletableFuture().get(30, SECONDS);\n              request.end();\n\n              return result.get(30, SECONDS);\n            });\n\n    assertThat(responseCode).isEqualTo(200);\n\n    testing.waitAndAssertTraces(\n        trace ->\n            trace.hasSpansSatisfyingExactly(\n                span -> span.hasName(\"parent\").hasKind(INTERNAL).hasNoParent(),\n                span -> span.hasKind(CLIENT).hasParent(trace.getSpan(0)),\n                span -> span.hasKind(SERVER).hasParent(trace.getSpan(1))));\n  }\n\n  @Override\n  protected void configure(HttpClientTestOptions.Builder optionsBuilder) {",
+          "path": "instrumentation/vertx/vertx-http-client/vertx-http-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v4_0/VertxHttpClientTest.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4c3dc3583f8b3e0e546bb2b4c3c5d2fa6ec9954/instrumentation/vertx/vertx-http-client/vertx-http-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v4_0/VertxHttpClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "        .whenComplete((status, throwable) -> httpClientResult.complete(() -> status, throwable));\n  }\n\n  @Override\n  protected void configure(HttpClientTestOptions.Builder optionsBuilder) {",
+          "path": "instrumentation/vertx/vertx-http-client/vertx-http-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v4_0/VertxHttpClientTest.java",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c1617926ecf432f22f439627367f76c1c74b005c/instrumentation/vertx/vertx-http-client/vertx-http-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v4_0/VertxHttpClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Ywq5C",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/633380ae581497b7592338e64fa285752229caca/instrumentation/vertx/vertx-http-client/vertx-http-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v4_0/HttpRequestInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4c3dc3583f8b3e0e546bb2b4c3c5d2fa6ec9954/instrumentation/vertx/vertx-http-client/vertx-http-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v4_0/HttpRequestInstrumentation.java"
+      ],
+      "id": "PRRT_kwDODJKVX86YzHW9",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/633380ae581497b7592338e64fa285752229caca/instrumentation/vertx/vertx-http-client/vertx-http-client-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v3_0/HttpRequestInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4c3dc3583f8b3e0e546bb2b4c3c5d2fa6ec9954/instrumentation/vertx/vertx-http-client/vertx-http-client-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v3_0/HttpRequestInstrumentation.java"
+      ],
+      "id": "PRRT_kwDODJKVX86YzHWq",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/633380ae581497b7592338e64fa285752229caca/instrumentation/vertx/vertx-http-client/vertx-http-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v5_0/HttpRequestInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4c3dc3583f8b3e0e546bb2b4c3c5d2fa6ec9954/instrumentation/vertx/vertx-http-client/vertx-http-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v5_0/HttpRequestInstrumentation.java"
+      ],
+      "id": "PRRT_kwDODJKVX86YzHXZ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86ZAtyo",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fb0d0c0795aa12d9ac5b3999ae59fc114549275f/instrumentation/vertx/vertx-http-client/vertx-http-client-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v3_0/HttpRequestInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4c3dc3583f8b3e0e546bb2b4c3c5d2fa6ec9954/instrumentation/vertx/vertx-http-client/vertx-http-client-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v3_0/HttpRequestInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3b0b5e29f21f94eae0b4665295709af3fc80da72"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        // Skip if this request has already been instrumented.\n        Contexts contexts = CONTEXTS.get(request);\n        if (contexts != null) {\n          return null;\n        }",
+          "path": "instrumentation/vertx/vertx-http-client/vertx-http-client-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v3_0/HttpRequestInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4c3dc3583f8b3e0e546bb2b4c3c5d2fa6ec9954/instrumentation/vertx/vertx-http-client/vertx-http-client-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v3_0/HttpRequestInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "        // Vert.x can call sendHead()/end() more than once for a single request, and from a\n        // thread other than the connection's event loop. Start the span and inject the\n        // trace-context headers only on the first such call. Injecting on every call would\n        // repeatedly mutate the request's HeadersMultiMap, which is not thread-safe, while\n        // Vert.x may be serializing those same headers on the event loop. That data race can\n        // surface as a NullPointerException in HeadersMultiMap.names(). Injecting once keeps the\n        // instrumentation from adding a second, unsynchronized writer of the header map.\n        Contexts contexts = CONTEXTS.get(request);\n        if (contexts != null) {\n          return null;\n        }",
+          "path": "instrumentation/vertx/vertx-http-client/vertx-http-client-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v3_0/HttpRequestInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fb0d0c0795aa12d9ac5b3999ae59fc114549275f/instrumentation/vertx/vertx-http-client/vertx-http-client-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v3_0/HttpRequestInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cGI3s",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3b0b5e29f21f94eae0b4665295709af3fc80da72/instrumentation/vertx/vertx-http-client/vertx-http-client-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v3_0/HttpRequestInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4c3dc3583f8b3e0e546bb2b4c3c5d2fa6ec9954/instrumentation/vertx/vertx-http-client/vertx-http-client-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v3_0/HttpRequestInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b5bbb9cae8e09ff96496aa4018d6942fff0eefea"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        // Skip if this request has already been instrumented.\n        Contexts contexts = CONTEXTS.get(request);\n        if (contexts != null) {\n          return null;\n        }\n\n        Context parentContext = Context.current();\n        if (!instrumenter().shouldStart(parentContext, request)) {\n          return null;\n        }\n        Context context = instrumenter().start(parentContext, request);\n        CONTEXTS.set(request, new Contexts(parentContext, context));",
+          "path": "instrumentation/vertx/vertx-http-client/vertx-http-client-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v3_0/HttpRequestInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4c3dc3583f8b3e0e546bb2b4c3c5d2fa6ec9954/instrumentation/vertx/vertx-http-client/vertx-http-client-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v3_0/HttpRequestInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "        // Skip if this request has already reached a write-triggering call.\n        if (INSTRUMENTATION_STATE.get(request) != null) {\n          return null;\n        }\n        INSTRUMENTATION_STATE.set(request, RequestInstrumentationState.ATTEMPTED);\n\n        Context parentContext = Context.current();\n        if (!instrumenter().shouldStart(parentContext, request)) {\n          return null;\n        }\n        Context context = instrumenter().start(parentContext, request);\n        CONTEXTS.set(request, new Contexts(parentContext, context));",
+          "path": "instrumentation/vertx/vertx-http-client/vertx-http-client-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v3_0/HttpRequestInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3b0b5e29f21f94eae0b4665295709af3fc80da72/instrumentation/vertx/vertx-http-client/vertx-http-client-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v3_0/HttpRequestInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cLccH",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3b0b5e29f21f94eae0b4665295709af3fc80da72/instrumentation/vertx/vertx-http-client/vertx-http-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v4_0/HttpRequestInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4c3dc3583f8b3e0e546bb2b4c3c5d2fa6ec9954/instrumentation/vertx/vertx-http-client/vertx-http-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v4_0/HttpRequestInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b5bbb9cae8e09ff96496aa4018d6942fff0eefea"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      @Nullable\n      public static AdviceScope start(HttpClientRequest request) {\n        // Skip if this request has already been instrumented.\n        Contexts contexts = CONTEXTS.get(request);\n        if (contexts != null) {\n          return null;\n        }\n\n        Context parentContext = Context.current();\n        if (!instrumenter().shouldStart(parentContext, request)) {\n          return null;\n        }\n\n        Context context = instrumenter().start(parentContext, request);\n        CONTEXTS.set(request, new Contexts(parentContext, context));\n\n        return new AdviceScope(context);\n      }",
+          "path": "instrumentation/vertx/vertx-http-client/vertx-http-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v4_0/HttpRequestInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4c3dc3583f8b3e0e546bb2b4c3c5d2fa6ec9954/instrumentation/vertx/vertx-http-client/vertx-http-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v4_0/HttpRequestInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      @Nullable\n      public static AdviceScope start(HttpClientRequest request) {\n        // Skip if this request has already reached a write-triggering call.\n        if (INSTRUMENTATION_STATE.get(request) != null) {\n          return null;\n        }\n        INSTRUMENTATION_STATE.set(request, RequestInstrumentationState.ATTEMPTED);\n\n        Context parentContext = Context.current();\n        if (!instrumenter().shouldStart(parentContext, request)) {\n          return null;\n        }\n\n        Context context = instrumenter().start(parentContext, request);\n        CONTEXTS.set(request, new Contexts(parentContext, context));\n\n        return new AdviceScope(context);\n      }",
+          "path": "instrumentation/vertx/vertx-http-client/vertx-http-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v4_0/HttpRequestInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3b0b5e29f21f94eae0b4665295709af3fc80da72/instrumentation/vertx/vertx-http-client/vertx-http-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v4_0/HttpRequestInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cLcca",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3b0b5e29f21f94eae0b4665295709af3fc80da72/instrumentation/vertx/vertx-http-client/vertx-http-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v5_0/HttpRequestInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4c3dc3583f8b3e0e546bb2b4c3c5d2fa6ec9954/instrumentation/vertx/vertx-http-client/vertx-http-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v5_0/HttpRequestInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b5bbb9cae8e09ff96496aa4018d6942fff0eefea"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      public static AdviceScope start(HttpClientRequest request) {\n        // Skip if this request has already been instrumented.\n        Contexts contexts = CONTEXTS.get(request);\n        if (contexts != null) {\n          return null;\n        }\n        Context parentContext = Context.current();\n        if (!instrumenter().shouldStart(parentContext, request)) {\n          return null;\n        }\n        Context context = instrumenter().start(parentContext, request);\n        CONTEXTS.set(request, new Contexts(parentContext, context));\n        return new AdviceScope(context);\n      }",
+          "path": "instrumentation/vertx/vertx-http-client/vertx-http-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v5_0/HttpRequestInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f4c3dc3583f8b3e0e546bb2b4c3c5d2fa6ec9954/instrumentation/vertx/vertx-http-client/vertx-http-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v5_0/HttpRequestInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      public static AdviceScope start(HttpClientRequest request) {\n        // Skip if this request has already reached a write-triggering call.\n        if (INSTRUMENTATION_STATE.get(request) != null) {\n          return null;\n        }\n        INSTRUMENTATION_STATE.set(request, RequestInstrumentationState.ATTEMPTED);\n        Context parentContext = Context.current();\n        if (!instrumenter().shouldStart(parentContext, request)) {\n          return null;\n        }\n        Context context = instrumenter().start(parentContext, request);\n        CONTEXTS.set(request, new Contexts(parentContext, context));\n        return new AdviceScope(context);\n      }",
+          "path": "instrumentation/vertx/vertx-http-client/vertx-http-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v5_0/HttpRequestInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3b0b5e29f21f94eae0b4665295709af3fc80da72/instrumentation/vertx/vertx-http-client/vertx-http-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/httpclient/v5_0/HttpRequestInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cLcct",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

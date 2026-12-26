@@ -1,0 +1,61 @@
+{
+  "head": "27a7afd896ffe2e1c25246462e35bb156c27277b",
+  "merge": "b073a44b01a28cdde5b489083ede417382d66d30",
+  "merged": "2026-12-19T23:40:02Z",
+  "missing_roots": 0,
+  "number": 700,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "In the server scenario, `peer` is the `otel-conformance-java` Python wrapper, which launches the actual client JVM using `subprocess.call()`. If this timeout fires, killing only the wrapper leaves the client JVM running after the server is torn down. Terminate its descendants before killing the wrapper so the timeout cleans up the workload too.",
+      "created": "2026-12-17T21:03:14Z",
+      "hunk": "@@ -0,0 +1,167 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+package io.opentelemetry.conformance.rpc.rmi;\n+\n+import io.opentelemetry.conformance.scenario.ScenarioLifecycle;\n+import java.io.BufferedReader;\n+import java.io.IOException;\n+import java.io.InputStreamReader;\n+import java.net.InetAddress;\n+import java.net.ServerSocket;\n+import java.nio.charset.StandardCharsets;\n+import java.nio.file.Path;\n+import java.rmi.Remote;\n+import java.rmi.RemoteException;\n+import java.rmi.registry.LocateRegistry;\n+import java.rmi.server.RMIServerSocketFactory;\n+import java.rmi.server.UnicastRemoteObject;\n+import java.util.concurrent.TimeUnit;\n+\n+/** Runs an RMI workload with the client and server in separate JVMs. */\n+public final class RmiScenario {\n+  private static final String HOST = \"127.0.0.1\";\n+  private static final String SERVICE = \"echo\";\n+  private static final String FAILURE = \"echo failed\";\n+\n+  private RmiScenario() {}\n+\n+  public static void main(String[] args) throws Exception {\n+    switch (args[0]) {\n+      case \"client\" -> runClient(Operation.valueOf(args[1]));\n+      case \"peer-server\" ->\n+          runServer(port -> {\n+            System.out.println(port);\n+            System.out.flush();\n+            ScenarioLifecycle.waitForEof();\n+          });\n+      case \"peer-client\" -> call(Operation.valueOf(args[1]), Integer.parseInt(args[2]));\n+      default -> throw new IllegalArgumentException(\"unknown side: \" + args[0]);\n+    }\n+  }\n+\n+  public static void server(ProcessBuilder client) throws Exception {\n+    runServer(port -> {\n+      client.command().add(Integer.toString(port));\n+      awaitPeer(client.redirectError(ProcessBuilder.Redirect.INHERIT).start());\n+    });\n+  }\n+\n+  private static void runClient(Operation operation) throws Exception {\n+    Process peer = startPeerServer();\n+    try (var stdin = peer.getOutputStream();\n+        var stdout =\n+            new BufferedReader(\n+                new InputStreamReader(peer.getInputStream(), StandardCharsets.UTF_8))) {\n+      String port = stdout.readLine();\n+      if (port == null) {\n+        throw new IllegalStateException(\"RMI peer did not publish its registry port\");\n+      }\n+      call(operation, Integer.parseInt(port));\n+    } finally {\n+      awaitPeer(peer);\n+    }\n+  }\n+\n+  private static void runServer(ServerAction action) throws Exception {\n+    System.setProperty(\"java.rmi.server.hostname\", HOST);\n+    var sockets = new LoopbackSockets();\n+    var registry = LocateRegistry.createRegistry(0, null, sockets);\n+    var service = new EchoService();\n+    try {\n+      // Share the registry's loopback listener with the exported object.\n+      var stub = UnicastRemoteObject.exportObject(service, 0, null, sockets);\n+      try {\n+        registry.bind(SERVICE, stub);\n+        action.run(sockets.port);\n+      } finally {\n+        UnicastRemoteObject.unexportObject(service, true);\n+      }\n+    } finally {\n+      UnicastRemoteObject.unexportObject(registry, true);\n+    }\n+  }\n+\n+  private static void call(Operation operation, int port) throws Exception {\n+    var echo = (Echo) LocateRegistry.getRegistry(HOST, port).lookup(SERVICE);\n+    switch (operation) {\n+      case SUCCESS -> {\n+        String request = \"hello\";\n+        if (!request.equals(echo.success(request))) {\n+          throw new AssertionError(\"incorrect echo response\");\n+        }\n+      }\n+      case FAILURE -> {\n+        try {\n+          echo.failure();\n+          throw new AssertionError(\"expected an RMI service exception\");\n+        } catch (IllegalStateException e) {\n+          if (!FAILURE.equals(e.getMessage())) {\n+            throw e;\n+          }\n+        }\n+      }\n+    }\n+  }\n+\n+  private static Process startPeerServer() throws IOException {\n+    return new ProcessBuilder(\n+            Path.of(System.getProperty(\"java.home\"), \"bin\", \"java\").toString(),\n+            \"-cp\",\n+            System.getProperty(\"java.class.path\"),\n+            RmiScenario.class.getName(),\n+            \"peer-server\")\n+        .redirectError(ProcessBuilder.Redirect.INHERIT)\n+        .start();\n+  }\n+\n+  private static void awaitPeer(Process peer) throws InterruptedException {\n+    if (!peer.waitFor(30, TimeUnit.SECONDS)) {\n+      peer.destroyForcibly();",
+      "id": "PRRT_kwDOTuzK5c7Fz4Ge",
+      "opened": "2026-12-17T21:03:14Z",
+      "path": "scenarios/rpc/java/rmi/scenarios/src/main/java/io/opentelemetry/conformance/rpc/rmi/RmiScenario.java",
+      "replies": [
+        {
+          "at": "2026-12-17T22:08:51Z",
+          "body": "Fixed in `fcc0e82`. On timeout, we terminate the child JVM first and give the launcher a chance to reap it before killing the launcher if it’s still running. A forced timeout confirmed that neither process survived.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/700#discussion_r4969912586"
+        }
+      ],
+      "reviewed": "c6be219fd5dd660cdf1150060a51b6f93960c2e5",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/700#discussion_r4969133005"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "missing metrics is fixed in upcoming 3.0 release",
+      "created": "2026-12-17T21:03:35Z",
+      "hunk": "@@ -0,0 +1,23 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+scenarios:\n+  unary-success:\n+    spans:\n+      - match: {kind: client}\n+        expect:\n+          count: 1\n+          semantic_conventions:\n+            rpc.system.name: java_rmi\n+            rpc.method: io.opentelemetry.conformance.rpc.rmi.RmiScenario$Echo/success\n+    metrics: []",
+      "id": "PRRT_kwDOTuzK5c7Fz4wj",
+      "opened": "2026-12-17T21:03:35Z",
+      "path": "scenarios/rpc/java/rmi/contracts/client.yaml",
+      "replies": [],
+      "reviewed": "c6be219fd5dd660cdf1150060a51b6f93960c2e5",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/700#discussion_r4969137381"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "Looking into fixing this in the instrumentation so it will produce SERVER span even without trace context from CLIENT span.",
+      "created": "2026-12-17T22:10:46Z",
+      "hunk": "@@ -0,0 +1,25 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+package io.opentelemetry.conformance.rpc.rmi;\n+\n+public final class RmiAgentServerScenario {\n+  private RmiAgentServerScenario() {}\n+\n+  public static void main(String[] args) throws Exception {\n+    var client =\n+        new ProcessBuilder(\n+            \"otel-conformance-java\",\n+            \"run\",\n+            \"rmi:opentelemetry-javaagent\",\n+            RmiScenario.class.getName(),\n+            \"peer-client\",\n+            args[0]);\n+    // The server advice needs context injected by the client agent.",
+      "id": "PRRT_kwDOTuzK5c7F1tLY",
+      "opened": "2026-12-17T22:10:46Z",
+      "path": "scenarios/rpc/java/rmi/opentelemetry-javaagent/src/main/java/io/opentelemetry/conformance/rpc/rmi/RmiAgentServerScenario.java",
+      "replies": [],
+      "reviewed": "28c2412c5b16567403feb75ce3cb0f9fb8f566dd",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/700#discussion_r4969933525"
+    }
+  ]
+}

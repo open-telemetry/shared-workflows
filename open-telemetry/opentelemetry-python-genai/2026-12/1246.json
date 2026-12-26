@@ -1,0 +1,119 @@
+{
+  "head": "7a640932f29ef8add36f82211875c8feab1e2308",
+  "merge": "9c8e7799bc832cff0a730f08e7ddf5a74a9812ee",
+  "merged": "2026-12-15T17:08:02Z",
+  "missing_roots": 0,
+  "number": 1246,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "If the HTTP response's `close()` raises, the proxy still calls `_finalize_success()` from `finally`, permanently finalizing the wrapper without recording the close error. Route close exceptions to `_finalize_failure()` and re-raise them unchanged, reserving `_finalize_success()` for successful closure. The same issue affects `_finalize_on_aclose()` at `stream.py:478–481`, including cancellation.",
+      "created": "2026-12-13T23:26:02Z",
+      "hunk": "@@ -253,6 +262,14 @@ def __exit__(\n             self.close()\n             return False\n \n+    def _finalize_on_close(self, wrapped: WrappedT) -> WrappedT:\n+        \"\"\"Proxy ``wrapped`` so closing it finalizes this wrapper.\"\"\"\n+        return finalize_on_close(\n+            wrapped,\n+            self._finalize_success,\n+            execution_context=self._execution_context,",
+      "id": "PRRT_kwDOSbspP87DkNu1",
+      "opened": "2026-12-13T23:26:03Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+      "replies": [
+        {
+          "at": "2026-12-15T05:18:35Z",
+          "body": "Fixed in https://github.com/open-telemetry/opentelemetry-python-genai/commit/f7eba53089308629085700317b5701ddf3844105",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1246#discussion_r4924635641"
+        }
+      ],
+      "reviewed": "e3c4b9dc5bddc518eb2128900e31d5c8f36e4a65",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1246#discussion_r4906835320"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "When tracking is attached after a partial read or read failure, `is_stream_consumed` is already true, so this returns `exhausted=True, failed=False` without observing EOF. A raw-response close hook can therefore classify an interrupted or failed body as drained. Require attachment before reading, or handle already-started responses without treating this flag as proof of completion.",
+      "created": "2026-12-13T23:26:02Z",
+      "hunk": "@@ -689,6 +714,126 @@ def finalize_on_aclose(\n     )\n \n \n+class RawBodyState:\n+    \"\"\"Exhaustion and failure state for a tracked HTTP response byte stream.\n+\n+    Returned by :func:`track_raw_body` so a raw-response close hook can\n+    distinguish a caller-interrupted stream from one that drained to EOF or\n+    failed mid-read.\n+    \"\"\"\n+\n+    __slots__ = (\"exhausted\", \"failed\")\n+    exhausted: bool\n+    failed: bool\n+\n+    def __init__(self, *, exhausted: bool = False) -> None:\n+        self.exhausted = exhausted\n+        self.failed = False\n+\n+\n+class _BaseTrackingByteStream(_ObjectProxy):\n+    \"\"\"Transparent proxy base for tracking HTTP byte-stream EOF and errors.\"\"\"\n+\n+    def __init__(self, stream: object, state: RawBodyState) -> None:\n+        super().__init__(stream)\n+        self._self_state = state\n+\n+\n+class _SyncTrackingByteStream(_BaseTrackingByteStream):\n+    def __iter__(self) -> Iterator[bytes]:\n+        try:\n+            iterator = iter(self.__wrapped__)\n+        except BaseException:\n+            self._self_state.failed = True\n+            raise\n+\n+        def _drive() -> Iterator[bytes]:\n+            try:\n+                while True:\n+                    try:\n+                        chunk = next(iterator)\n+                    except StopIteration:\n+                        self._self_state.exhausted = True\n+                        return\n+                    except BaseException:\n+                        self._self_state.failed = True\n+                        raise\n+                    yield chunk\n+            finally:\n+                if isinstance(iterator, Generator):\n+                    iterator.close()\n+\n+        return _drive()\n+\n+\n+class _AsyncTrackingByteStream(_BaseTrackingByteStream):\n+    # wrapt.ObjectProxy defines __iter__ unconditionally; hide it on async-only\n+    # streams so isinstance(..., Iterable) and iter() match the wrapped stream.\n+    if not TYPE_CHECKING:\n+        __iter__ = None\n+\n+    def __aiter__(self) -> AsyncIterator[bytes]:\n+        try:\n+            iterator = aiter(self.__wrapped__)\n+        except BaseException:\n+            self._self_state.failed = True\n+            raise\n+\n+        async def _drive() -> AsyncIterator[bytes]:\n+            try:\n+                while True:\n+                    try:\n+                        chunk = await anext(iterator)\n+                    except StopAsyncIteration:\n+                        self._self_state.exhausted = True\n+                        return\n+                    except BaseException:\n+                        self._self_state.failed = True\n+                        raise\n+                    yield chunk\n+            finally:\n+                if isinstance(iterator, AsyncGenerator):\n+                    await iterator.aclose()\n+\n+        return _drive()\n+\n+\n+class _DualTrackingByteStream(\n+    _SyncTrackingByteStream, _AsyncTrackingByteStream\n+):\n+    pass\n+\n+\n+def track_raw_body(http_response: object) -> RawBodyState:\n+    \"\"\"Track whether an HTTP response's byte stream reaches EOF or fails.\n+\n+    Wraps ``http_response.stream`` in place when present and not already\n+    consumed (for example on ``httpx`` / ``httpx2`` responses, where\n+    ``is_stream_consumed`` flips when iteration starts rather than at EOF).\n+    \"\"\"\n+    state = RawBodyState(\n+        exhausted=bool(getattr(http_response, \"is_stream_consumed\", False))\n+    )",
+      "id": "PRRT_kwDOSbspP87DkNvG",
+      "opened": "2026-12-13T23:26:03Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+      "replies": [
+        {
+          "at": "2026-12-15T05:18:37Z",
+          "body": "No longer applicable - raw body tracking was removed in https://github.com/open-telemetry/opentelemetry-python-genai/commit/f7eba53089308629085700317b5701ddf3844105",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1246#discussion_r4924635936"
+        }
+      ],
+      "reviewed": "e3c4b9dc5bddc518eb2128900e31d5c8f36e4a65",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1246#discussion_r4906835344"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Neither new `interactions.get()` response-close hook is exercised; existing fetch early-close tests close the stream itself. Add cassette-backed public-client tests for `stream.response.close()` and `await stream.response.aclose()`, with capture on and off, asserting exactly one finalized `fetch_response` span and retained partial text, per the [testing requirements](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests). The async hook is at `interactions.py:1275`.",
+      "created": "2026-12-13T23:26:02Z",
+      "hunk": "@@ -1241,6 +1249,10 @@ def __init__(\n         self._self_stream_error = None\n         self._init_stream_state(telemetry_handler)\n \n+    @property\n+    def response(self) -> Any:\n+        return self._finalize_on_close(self._self_stream.response)",
+      "id": "PRRT_kwDOSbspP87DkNvV",
+      "opened": "2026-12-13T23:26:03Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [],
+      "reviewed": "e3c4b9dc5bddc518eb2128900e31d5c8f36e4a65",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1246#discussion_r4906835368"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "DylanRussell"
+      },
+      "body": "Nit: in _CloseFinalizingProxy.close() / _AcloseFinalizingProxy.aclose(), finally: self._self_finalize() still records success if close()/aclose() itself raises (unlike SyncStreamWrapper.close() / AsyncStreamWrapper._await_close(), which call _finalize_failure(error)). Consider adding an optional finalize_error callback to finalize_on_close / finalize_on_aclose and passing self._finalize_failure from _finalize_on_close / _finalize_on_aclose so close failures are recorded consistently.",
+      "created": "2026-12-14T17:11:30Z",
+      "hunk": "@@ -941,6 +941,10 @@ def __init__(\n         self._self_closed_hop_parts = []\n         self._init_stream_state(telemetry_handler)\n \n+    @property\n+    def response(self) -> Any:\n+        return self._finalize_on_close(self._self_stream.response)",
+      "id": "PRRT_kwDOSbspP87D8Dpk",
+      "opened": "2026-12-14T17:11:30Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [
+        {
+          "at": "2026-12-14T17:49:38Z",
+          "body": "Otherwise this part LGTM..",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1246#discussion_r4917554793"
+        },
+        {
+          "at": "2026-12-15T05:18:39Z",
+          "body": "Fixed in https://github.com/open-telemetry/opentelemetry-python-genai/commit/f7eba53089308629085700317b5701ddf3844105. Closing the response now goes through the same path as closing the stream, so close errors are recorded as failures. No new parameters needed. The old module-level helpers are deprecated.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1246#discussion_r4924636147"
+        }
+      ],
+      "reviewed": "e3c4b9dc5bddc518eb2128900e31d5c8f36e4a65",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1246#discussion_r4916993061"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "DylanRussell"
+      },
+      "body": "I'm thinking it is not be worth adding all this RawBodyState / track_raw_body stuff to utils when its just openai / anthropic that need it (and all of it is just to track finish-reason correctly).. Also are we considering deprecating anthropic tracing stuff in favor of native (so it may just be 1 library that needs it ?)..",
+      "created": "2026-12-14T17:32:59Z",
+      "hunk": "@@ -689,6 +714,126 @@ def finalize_on_aclose(\n     )\n \n \n+class RawBodyState:",
+      "id": "PRRT_kwDOSbspP87D8zyz",
+      "opened": "2026-12-14T17:32:59Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+      "replies": [
+        {
+          "at": "2026-12-14T17:38:53Z",
+          "body": "We don't patch raw response body for interactions API (it doesn't seem to be used all that much yet, doesn't seem worth it to add).. I opened an issue: https://github.com/open-telemetry/opentelemetry-python-genai/issues/1254",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1246#discussion_r4917408113"
+        },
+        {
+          "at": "2026-12-15T05:18:41Z",
+          "body": "Agreed, removed it in https://github.com/open-telemetry/opentelemetry-python-genai/commit/f7eba53089308629085700317b5701ddf3844105. Nothing used it yet. We can add it back with the openai raw-response work if needed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1246#discussion_r4924636448"
+        }
+      ],
+      "reviewed": "e3c4b9dc5bddc518eb2128900e31d5c8f36e4a65",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1246#discussion_r4917320330"
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "head": "8a04173b828893bceae55f2e13bd107891cb7b7d",
+  "merge": "23b54dc4c0c64bf667c4b88ca2ba38299f8205b7",
+  "merged": "2026-12-22T16:09:30Z",
+  "missing_roots": 0,
+  "number": 1276,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Portkey's conformance scenarios and cassettes contain no service tier, so conformance validation never exercises the new attributes or response-tier metric dimension. Add cassette-backed non-streaming and streaming coverage with exact request/response tier and metric assertions, as required by the [conformance review rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md#top-checks).",
+      "created": "2026-12-15T21:46:50Z",
+      "hunk": "@@ -388,6 +388,8 @@ def _apply_request_parameters(\n     if (choice_count := get_value(kwargs.get(\"n\"))) is not None:\n         if isinstance(choice_count, int) and choice_count != 1:\n             invocation.request_choice_count = choice_count\n+    if isinstance(service_tier := kwargs.get(\"service_tier\"), str):\n+        invocation.request_service_tier = service_tier",
+      "id": "PRRT_kwDOSbspP87Eq5EI",
+      "opened": "2026-12-15T21:46:51Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:29:12Z",
+          "body": "Addressed in [b2642bf77](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1276/commits/b2642bf778c8b2205375ea866e5a4bed7c7c56fc).",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1276#discussion_r4956364005"
+        }
+      ],
+      "reviewed": "6f8ad2e6c389c4af4915c18bb0a68ac0db852611",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1276#discussion_r4937325276"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Every test stream reports the same tier and is fully drained, so the tests would miss overwriting the first tier or stopping extraction after a tierless first chunk. Add sync/async public-client cases for delayed, conflicting, and absent tiers, asserting first-reported-tier retention and timing metrics' first-chunk snapshot. Also assert tier behavior on early close and provider/stream/caller errors, with content capture on/off, per the [test requirements](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md#top-checks).",
+      "created": "2026-12-15T21:46:51Z",
+      "hunk": "@@ -101,6 +101,13 @@ def _process_chunk(self, chunk: Any) -> None:\n             if model:\n                 self._self_invocation.response_model_name = str(model)\n \n+        # Set eagerly so the per-chunk streaming timing metrics carry\n+        # gen_ai.response.service_tier.\n+        if not self._self_invocation.response_service_tier:\n+            service_tier = get_property_value(chunk, \"service_tier\")\n+            if service_tier:\n+                self._self_invocation.response_service_tier = str(service_tier)",
+      "id": "PRRT_kwDOSbspP87Eq5FW",
+      "opened": "2026-12-15T21:46:51Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/wrappers.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:29:14Z",
+          "body": "Addressed in [b2642bf77](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1276/commits/b2642bf778c8b2205375ea866e5a4bed7c7c56fc).",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1276#discussion_r4956364300"
+        }
+      ],
+      "reviewed": "6f8ad2e6c389c4af4915c18bb0a68ac0db852611",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1276#discussion_r4937325398"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new tier assertions only cover successful, fully consumed chat calls, leaving prompt completions and failure finalization unprotected. Extend the public-API sync/async tests to prompt completions, provider errors, interrupted streams, and early closure, asserting that finalized spans retain the requested tier and any already-observed response tier. Existing error tests do not check these values; see the [test requirements](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md#top-checks).",
+      "created": "2026-12-16T23:59:04Z",
+      "hunk": "@@ -388,6 +388,8 @@ def _apply_request_parameters(\n     if (choice_count := get_value(kwargs.get(\"n\"))) is not None:\n         if isinstance(choice_count, int) and choice_count != 1:\n             invocation.request_choice_count = choice_count\n+    if isinstance(service_tier := kwargs.get(\"service_tier\"), str):\n+        invocation.request_service_tier = service_tier",
+      "id": "PRRT_kwDOSbspP87FTns9",
+      "opened": "2026-12-16T23:59:05Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:29:16Z",
+          "body": "Skipping async/error/early-close tests since tier reading is the same everywhere.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1276#discussion_r4956364532"
+        }
+      ],
+      "reviewed": "2826db044b365a2707e058a65fb5a7bb7a8cf2b9",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1276#discussion_r4955094355"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Neither inference conformance scenario sends `service_tier`, and none of the package's cassettes contains it. Consequently, Weaver never validates the new span attributes or response-tier metric dimension. Please extend the streamed and non-streamed scenarios/cassettes to emit and assert both tiers, as required by the [conformance rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md#top-checks).",
+      "created": "2026-12-16T23:59:04Z",
+      "hunk": "@@ -462,6 +464,9 @@ def set_response_properties(\n     if (model := get_property_value(result, \"model\")) is not None:\n         invocation.response_model_name = str(model)\n \n+    if service_tier := get_property_value(result, \"service_tier\"):\n+        invocation.response_service_tier = str(service_tier)",
+      "id": "PRRT_kwDOSbspP87FTntX",
+      "opened": "2026-12-16T23:59:05Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:29:19Z",
+          "body": "Addressed in [b2642bf77](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1276/commits/b2642bf778c8b2205375ea866e5a4bed7c7c56fc).",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1276#discussion_r4956364757"
+        }
+      ],
+      "reviewed": "2826db044b365a2707e058a65fb5a7bb7a8cf2b9",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1276#discussion_r4955094399"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Both mocked chunks contain the same tier, so the tests still pass if this first-value guard is removed. Add sync/async streams with changing tiers and with no tier until a later chunk, as required by the [test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md#top-checks). Assert that the span and duration metric retain the first reported tier, while timing metrics retain the first chunk's tier or omit it throughout if that chunk had none.",
+      "created": "2026-12-16T23:59:04Z",
+      "hunk": "@@ -101,6 +101,13 @@ def _process_chunk(self, chunk: Any) -> None:\n             if model:\n                 self._self_invocation.response_model_name = str(model)\n \n+        # Set eagerly so the per-chunk streaming timing metrics carry\n+        # gen_ai.response.service_tier.\n+        if not self._self_invocation.response_service_tier:\n+            service_tier = get_property_value(chunk, \"service_tier\")\n+            if service_tier:\n+                self._self_invocation.response_service_tier = str(service_tier)",
+      "id": "PRRT_kwDOSbspP87FTntv",
+      "opened": "2026-12-16T23:59:05Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/wrappers.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:29:20Z",
+          "body": "Addressed in [b2642bf77](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1276/commits/b2642bf778c8b2205375ea866e5a4bed7c7c56fc).",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1276#discussion_r4956364926"
+        }
+      ],
+      "reviewed": "2826db044b365a2707e058a65fb5a7bb7a8cf2b9",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1276#discussion_r4955094444"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This duplicates the SSE stream, SDK-version envelope handling, and transport patching in `tests/test_token_usage.py:112–223`, so SDK compatibility fixes must be maintained twice. Extract configurable shared test helpers and reuse them in both suites, following the [duplication rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/copilot-instructions.md#top-checks-all-prs).",
+      "created": "2026-12-16T23:59:05Z",
+      "hunk": "@@ -0,0 +1,217 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+from __future__ import annotations\n+\n+import json\n+from collections.abc import AsyncIterator, Iterator\n+\n+import httpx\n+import portkey_ai\n+import pytest\n+\n+from opentelemetry.sdk.metrics.export import InMemoryMetricReader\n+from opentelemetry.sdk.trace.export.in_memory_span_exporter import (\n+    InMemorySpanExporter,\n+)\n+\n+_REQUEST_TIER = \"gen_ai.request.service_tier\"\n+_RESPONSE_TIER = \"gen_ai.response.service_tier\"\n+\n+\n+class _ResponseStream(httpx.SyncByteStream, httpx.AsyncByteStream):\n+    def __init__(self, chunks: list[bytes]) -> None:\n+        self._chunks = chunks\n+\n+    def __iter__(self) -> Iterator[bytes]:",
+      "id": "PRRT_kwDOSbspP87FTnuB",
+      "opened": "2026-12-16T23:59:05Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_service_tier.py",
+      "replies": [],
+      "reviewed": "2826db044b365a2707e058a65fb5a7bb7a8cf2b9",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1276#discussion_r4955094474"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Tier assertions cover only successful chat calls, leaving prompt response parsing and tier retention on failure or early closure unverified. Extend public-client tests to supported sync/async prompt completions (streaming and non-streaming), provider errors, interrupted streams, caller exceptions, and early closure. Assert the requested tier on spans and any received tier on finalized spans and applicable metrics, as required by the [instrumentation test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-17T01:04:06Z",
+      "hunk": "@@ -462,6 +464,9 @@ def set_response_properties(\n     if (model := get_property_value(result, \"model\")) is not None:\n         invocation.response_model_name = str(model)\n \n+    if service_tier := get_property_value(result, \"service_tier\"):\n+        invocation.response_service_tier = str(service_tier)",
+      "id": "PRRT_kwDOSbspP87FU-J_",
+      "opened": "2026-12-17T01:04:06Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:29:22Z",
+          "body": "Skipping async/error/early-close tests since tier reading is the same everywhere.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1276#discussion_r4956365137"
+        }
+      ],
+      "reviewed": "3c25091ed6f12fadd6904c3356aafcb9b13a87ba",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1276#discussion_r4955708622"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "All populated tiers in the new stream tests are identical, so removing the first-tier guard still passes them. Use a different tier in the final chunk here; the existing span and duration assertions will then verify that the first populated tier wins, while timing metrics remain untagged. This covers the conditional behavior required by [the instrumentation test rules](../../instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-17T01:55:50Z",
+      "hunk": "@@ -0,0 +1,222 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+from __future__ import annotations\n+\n+import json\n+\n+import httpx\n+import portkey_ai\n+import pytest\n+\n+from opentelemetry.sdk.metrics.export import InMemoryMetricReader\n+from opentelemetry.sdk.trace.export.in_memory_span_exporter import (\n+    InMemorySpanExporter,\n+)\n+\n+from ._http_fake import json_response, patch_transport, sse_response\n+\n+_REQUEST_TIER = \"gen_ai.request.service_tier\"\n+_RESPONSE_TIER = \"gen_ai.response.service_tier\"\n+_TIMING_METRICS = (\n+    \"gen_ai.client.inference.time_to_first_chunk\",\n+    \"gen_ai.client.inference.time_per_output_chunk\",\n+)\n+_USAGE = {\"prompt_tokens\": 10, \"completion_tokens\": 3, \"total_tokens\": 13}\n+\n+\n+def _mock_http(\n+    monkeypatch: pytest.MonkeyPatch, tiers: list[str | None]\n+) -> None:\n+    \"\"\"Non-streaming responses carry ``tiers[0]``; streams send one chunk per tier.\"\"\"\n+\n+    def respond(request: httpx.Request) -> httpx.Response:\n+        base: dict[str, object] = {\n+            \"id\": \"completion-test\",\n+            \"created\": 1,\n+            \"model\": \"test-model\",\n+        }\n+        if not json.loads(request.content).get(\"stream\"):\n+            body: dict[str, object] = {\n+                **base,\n+                \"object\": \"chat.completion\",\n+                \"choices\": [\n+                    {\n+                        \"index\": 0,\n+                        \"message\": {\"role\": \"assistant\", \"content\": \"reply\"},\n+                        \"finish_reason\": \"stop\",\n+                    }\n+                ],\n+                \"usage\": _USAGE,\n+            }\n+            if tiers[0] is not None:\n+                body[\"service_tier\"] = tiers[0]\n+            return json_response(request, body)\n+\n+        chunks: list[dict[str, object]] = []\n+        for index, tier in enumerate(tiers):\n+            last = index == len(tiers) - 1\n+            chunk: dict[str, object] = {\n+                **base,\n+                \"object\": \"chat.completion.chunk\",\n+                \"choices\": [\n+                    {\n+                        \"index\": 0,\n+                        \"delta\": {\"content\": \"r\"},\n+                        \"finish_reason\": \"stop\" if last else None,\n+                    }\n+                ],\n+                \"usage\": _USAGE if last else None,\n+            }\n+            if tier is not None:\n+                chunk[\"service_tier\"] = tier\n+            chunks.append(chunk)\n+        return sse_response(request, chunks)\n+\n+    patch_transport(monkeypatch, respond)\n+\n+\n+def _metric_tiers(\n+    metric_reader: InMemoryMetricReader,\n+) -> dict[str, list[object]]:\n+    data = metric_reader.get_metrics_data()\n+    assert data is not None\n+    return {\n+        metric.name: [\n+            (point.attributes or {}).get(_RESPONSE_TIER)\n+            for point in metric.data.data_points\n+        ]\n+        for resource in data.resource_metrics\n+        for scope in resource.scope_metrics\n+        for metric in scope.metrics\n+    }\n+\n+\n+def _span_tiers(\n+    span_exporter: InMemorySpanExporter,\n+) -> tuple[object, object]:\n+    (span,) = span_exporter.get_finished_spans()\n+    assert span.attributes is not None\n+    return span.attributes.get(_REQUEST_TIER), span.attributes.get(\n+        _RESPONSE_TIER\n+    )\n+\n+\n+def _stream(tiers: list[str | None], monkeypatch: pytest.MonkeyPatch) -> None:\n+    _mock_http(monkeypatch, tiers)\n+    client = portkey_ai.Portkey(\n+        api_key=\"test-key\",\n+        provider=\"openai\",\n+        base_url=\"https://portkey.test/v1\",\n+    )\n+    stream = client.chat.completions.create(\n+        model=\"test-model\",\n+        messages=[{\"role\": \"user\", \"content\": \"hello\"}],\n+        stream=True,\n+        service_tier=\"auto\",\n+    )\n+    assert len(list(stream)) == len(tiers)\n+\n+\n+@pytest.mark.parametrize(\"streaming\", [False, True])\n+@pytest.mark.parametrize(\n+    \"asynchronous\",\n+    [\n+        False,\n+        pytest.param(\n+            True,\n+            marks=pytest.mark.skipif(\n+                not hasattr(portkey_ai, \"AsyncPortkey\"),\n+                reason=\"AsyncPortkey is unavailable in this SDK version\",\n+            ),\n+        ),\n+    ],\n+)\n+@pytest.mark.asyncio\n+async def test_chat_service_tier(\n+    monkeypatch: pytest.MonkeyPatch,\n+    instrument_portkey: object,\n+    span_exporter: InMemorySpanExporter,\n+    metric_reader: InMemoryMetricReader,\n+    asynchronous: bool,\n+    streaming: bool,\n+) -> None:\n+    _mock_http(monkeypatch, [\"default\", \"default\", \"default\"])\n+    client_type = (\n+        getattr(portkey_ai, \"AsyncPortkey\")\n+        if asynchronous\n+        else portkey_ai.Portkey\n+    )\n+    client = client_type(\n+        api_key=\"test-key\",\n+        provider=\"openai\",\n+        base_url=\"https://portkey.test/v1\",\n+    )\n+    result = client.chat.completions.create(\n+        model=\"test-model\",\n+        messages=[{\"role\": \"user\", \"content\": \"hello\"}],\n+        stream=streaming,\n+        service_tier=\"auto\",\n+    )\n+    if asynchronous:\n+        result = await result\n+    if streaming:\n+        if asynchronous:\n+            _ = [chunk async for chunk in result]\n+        else:\n+            _ = list(result)\n+\n+    assert _span_tiers(span_exporter) == (\"auto\", \"default\")\n+    metrics = _metric_tiers(metric_reader)\n+    expected = {\n+        \"gen_ai.client.inference.duration\",\n+        \"gen_ai.client.inference.operation.input_tokens\",\n+        \"gen_ai.client.inference.operation.output_tokens\",\n+    }\n+    if streaming:\n+        expected.update(_TIMING_METRICS)\n+    assert expected <= metrics.keys()\n+    for name, tiers in metrics.items():\n+        assert tiers and set(tiers) == {\"default\"}, name\n+\n+\n+def test_stream_service_tier_after_first_chunk(\n+    monkeypatch: pytest.MonkeyPatch,\n+    instrument_portkey: object,\n+    span_exporter: InMemorySpanExporter,\n+    metric_reader: InMemoryMetricReader,\n+) -> None:\n+    _stream([None, \"default\", \"default\"], monkeypatch)",
+      "id": "PRRT_kwDOSbspP87FV4oM",
+      "opened": "2026-12-17T01:55:51Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_service_tier.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:29:24Z",
+          "body": "Chat Completions streams don't change tier mid-stream, so we dropped the synthetic tier-change case.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1276#discussion_r4956365327"
+        }
+      ],
+      "reviewed": "b2642bf778c8b2205375ea866e5a4bed7c7c56fc",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1276#discussion_r4956111102"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Both callers supply SDK HTTP headers or `None`, so accepting `object` and casting to `Mapping[object, object]` unnecessarily discards the header contract. [AGENTS.md:167–169](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/AGENTS.md#guidelines) requires narrow instrumentation types. Accept `Mapping[str, str] | None` instead; it supports `httpx.Headers` without these untyped casts and field checks.",
+      "created": "2026-12-17T02:24:26Z",
+      "hunk": "@@ -447,6 +449,22 @@ def create_inference_invocation(\n     return invocation\n \n \n+_SERVICE_TIER_HEADER = \"x-gemini-service-tier\"\n+\n+\n+def extract_header_service_tier(headers: object) -> str | None:\n+    if not isinstance(headers, Mapping):\n+        return None\n+    headers_map = cast(Mapping[object, object], headers)\n+    value = headers_map.get(_SERVICE_TIER_HEADER)\n+    if value is None:\n+        for key, header_value in headers_map.items():\n+            if isinstance(key, str) and key.lower() == _SERVICE_TIER_HEADER:\n+                value = header_value\n+                break\n+    return value if isinstance(value, str) and value else None",
+      "id": "PRRT_kwDOSbspP87FWYQF",
+      "opened": "2026-12-17T02:24:27Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:29:26Z",
+          "body": "Intentional: `_headers` is a private SDK attribute (and can be missing or deleted), so `getattr` and runtime `Mapping` checks are used defensively.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1276#discussion_r4956365556"
+        }
+      ],
+      "reviewed": "0597e112896a319b69ba7ece23ca5c0f5074f3f7",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1276#discussion_r4956328717"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This new helper accepts an `Any` stream and probes its response with `getattr`, preventing static checking of header access. The [typing rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/AGENTS.md#guidelines) require SDK types rather than `Any` and reflective access on known types. Use the supported sync/async Portkey stream types and narrow any version-specific variants before accessing their headers.",
+      "created": "2026-12-17T02:24:27Z",
+      "hunk": "@@ -89,6 +90,25 @@ class _PortkeyStreamMixin:\n     _self_capture_content: bool\n     _self_choice_buffers: list[ChoiceBuffer]\n     _self_response_id: str | None\n+    _self_body_service_tier_set: bool\n+\n+    def _init_stream_state(\n+        self,\n+        stream: Any,",
+      "id": "PRRT_kwDOSbspP87FWYQj",
+      "opened": "2026-12-17T02:24:27Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/wrappers.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:29:28Z",
+          "body": "Intentional: `_headers` / stream response header access is kept defensive with `getattr` and runtime `Mapping` checks.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1276#discussion_r4956365794"
+        }
+      ],
+      "reviewed": "0597e112896a319b69ba7ece23ca5c0f5074f3f7",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1276#discussion_r4956328770"
+    }
+  ]
+}

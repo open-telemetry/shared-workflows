@@ -1,0 +1,68 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "23a8819584ba466280b9b034ae84fe990a698da291e9b9a60b3bcec7bace7243",
+  "input_digest": "1212c8ef55ac8dca156ceb505af3755c8b3bd0ec255f2253d48e042361c52853",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4e4aab67ede4f658ca6ef8bb7b6710b2745335d5/conventions/src/main/kotlin/otel.java-conventions.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4e4aab67ede4f658ca6ef8bb7b6710b2745335d5/conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/TestSuiteExecutions.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4e4aab67ede4f658ca6ef8bb7b6710b2745335d5/conventions/src/test/kotlin/io/opentelemetry/instrumentation/gradle/TestSuiteExecutionsTest.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/143427b3f14287776ec192bf2b7c7003ca5a2101/conventions/src/main/kotlin/otel.java-conventions.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/143427b3f14287776ec192bf2b7c7003ca5a2101/conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/TestSuiteExecutions.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/143427b3f14287776ec192bf2b7c7003ca5a2101/conventions/src/test/kotlin/io/opentelemetry/instrumentation/gradle/TestSuiteExecutionsTest.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/143427b3f14287776ec192bf2b7c7003ca5a2101/conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/OtelJavaExtension.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/82d4f08af5a88133ec08d5bb484ffee49adcb984"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        isEnabled =\n          isEnabled &&\n          testJavaVersion >= otelJava.minJavaVersionSupported.get() &&\n          (maxJavaVersion == null || testJavaVersion <= maxJavaVersion)\n      } else if (maxJavaVersion != null && maxJavaVersion < repositoryDefaultJavaToolchainVersion) {\n        // Tests capped below the repository default use their maximum supported test version,\n        // so commands like `./gradlew check` can cover all projects.\n        javaLauncher.set(\n          javaToolchains.launcherFor {\n            languageVersion.set(JavaLanguageVersion.of(maxJavaVersion.majorVersion))\n          }\n        )\n      }",
+          "path": "conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/OtelJavaExtension.kt",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/143427b3f14287776ec192bf2b7c7003ca5a2101/conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/OtelJavaExtension.kt"
+        },
+        "reviewed": {
+          "excerpt": "      isEnabled =\n        isEnabled &&\n        isTestJavaVersionAllowed(\n          testJavaVersion,\n          otelJava.minJavaVersionSupported.get(),\n          maxJavaVersion\n        )\n    } else {\n      val fallbackJavaVersion = defaultTestJavaVersion(maxJavaVersion, repositoryDefaultJavaToolchainVersion)\n      if (fallbackJavaVersion != null) {\n        // Tests capped below the repository default use their maximum supported test version,\n        // so commands like `./gradlew check` can cover all projects.\n        javaLauncher.set(\n          javaToolchains.launcherFor {\n            languageVersion.set(JavaLanguageVersion.of(fallbackJavaVersion.majorVersion))\n          }\n        )\n      }\n    }",
+          "path": "conventions/src/main/kotlin/otel.java-conventions.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4e4aab67ede4f658ca6ef8bb7b6710b2745335d5/conventions/src/main/kotlin/otel.java-conventions.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87GSzsV",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/82d4f08af5a88133ec08d5bb484ffee49adcb984/conventions/src/main/kotlin/otel.java-conventions.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/82d4f08af5a88133ec08d5bb484ffee49adcb984/conventions/src/test/kotlin/io/opentelemetry/instrumentation/gradle/TestSuiteExecutionsTest.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/143427b3f14287776ec192bf2b7c7003ca5a2101/conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/OtelJavaExtension.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/143427b3f14287776ec192bf2b7c7003ca5a2101/conventions/src/test/kotlin/io/opentelemetry/instrumentation/gradle/TestSuiteExecutionsTest.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a3d4583fcb7382528fe2aa7f4d5ce64b0daef31c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  fun `explicit Java version above the cap disables only capped tasks without changing the launcher`() {\n    configureJavaVersions(24)\n\n    assertLauncher(\"test\", 24, enabled = false)\n    assertLauncher(\"testVariant\", 24, enabled = false)\n    assertLauncher(\"uncappedTest\", 24, enabled = true)\n  }",
+          "path": "conventions/src/test/kotlin/io/opentelemetry/instrumentation/gradle/TestSuiteExecutionsTest.kt",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/143427b3f14287776ec192bf2b7c7003ca5a2101/conventions/src/test/kotlin/io/opentelemetry/instrumentation/gradle/TestSuiteExecutionsTest.kt"
+        },
+        "reviewed": {
+          "excerpt": "  @JunitTest\n  fun `suite Java version caps apply to realized defaults and variants`() {\n    val executionsPlugin = project.plugins.getPlugin(TestSuiteExecutionsPlugin::class.java)\n    val realizedDefault = test(\"test\")\n    suite(\"test\").executions {\n      maxJavaVersion = JavaVersion.VERSION_23\n      register(\"Variant\") {}\n    }\n\n    assertThat(executionsPlugin.maxJavaVersionFor(realizedDefault, null))\n      .isEqualTo(JavaVersion.VERSION_23)\n    assertThat(executionsPlugin.maxJavaVersionFor(test(\"testVariant\"), null))\n      .isEqualTo(JavaVersion.VERSION_23)\n  }",
+          "path": "conventions/src/test/kotlin/io/opentelemetry/instrumentation/gradle/TestSuiteExecutionsTest.kt",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/82d4f08af5a88133ec08d5bb484ffee49adcb984/conventions/src/test/kotlin/io/opentelemetry/instrumentation/gradle/TestSuiteExecutionsTest.kt"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87GTwx_",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

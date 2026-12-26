@@ -1,0 +1,25 @@
+{
+  "head": "7e3fc0d9b88f0e1c4a8cdb0deed511569f21c4cd",
+  "merge": "f3fe45406c64ca178a14ec9a2d0b3601b4150137",
+  "merged": "2026-12-19T22:34:01Z",
+  "missing_roots": 0,
+  "number": 888,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Would it be simpler to install Weaver in the `reference-scenarios` job with `setup-weaver`, like `policies` and `reference-status-report` already do? It restores the binary from the Actions cache, and `ensure_weaver()` picks it up from `PATH`, so scenario jobs stop downloading it from github.com. Then this line only needs a `timeout=` for local runs (keeping the `urllib.request` import), and the shared download module and its tests could go.\n\n```yaml\n      - name: Load shared version pins\n        id: versions\n        uses: $/.github/actions/load-version-pins\n\n      - name: Install Weaver\n        uses: open-telemetry/weaver/.github/actions/setup-weaver@f8e1b42fbd1e09df5263c26b7df6011eaafd454d\n        with:\n          version: '${{ steps.versions.outputs.weaver_version }}'\n```\n\n```suggestion\n    with urllib.request.urlopen(url, timeout=120) as response, destination.open(\"wb\") as out:\n        shutil.copyfileobj(response, out)\n```",
+      "created": "2026-12-19T21:34:57Z",
+      "hunk": "@@ -84,8 +84,7 @@ def _download_file(url: str, destination: Path) -> None:\n     parsed = urllib.parse.urlparse(url)\n     if parsed.scheme != \"https\" or parsed.hostname != \"github.com\":\n         raise RuntimeError(f\"Refusing to download non-github.com URL: {url}\")\n-    with urllib.request.urlopen(url) as response, destination.open(\"wb\") as out:\n-        shutil.copyfileobj(response, out)\n+    download_archive(url, destination, name=\"Weaver\")",
+      "id": "PRRT_kwDOSUeMrM7GkZf5",
+      "opened": "2026-12-19T21:35:49Z",
+      "path": "reference/src/semconv_genai/weaver.py",
+      "replies": [],
+      "reviewed": "d8397fb14e39ac4418760700155da28a2ff580e7",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/888#discussion_r4990047048"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "094b486fb55d5ed15ce6d8d8c0d1f7e409a0d01fb444d37d16534ad453bc6f45",
+  "input_digest": "5043859169d8eb33e0000f117b53b50cbcff4761a988fa5d9907f3c18f4b4b53",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e8f74f8b21305ca293826d21e04d414b46a362fc/.github/skills/compare-with-openinference/SKILL.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98b2ba860511651047164b373174983ae4847b68/.github/skills/compare-with-openinference/SKILL.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/c92a2124b530b6ebd28a562bb260c0bb8a1da3a2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "### 2. Semantic Conventions Schema Repository\nLocate `semantic-conventions-genai` registry using the pinned `SEMCONV_GENAI_REF` from `versions.env`:\n\n```sh\nSEMCONV_REF=$(grep SEMCONV_GENAI_REF versions.env | cut -d= -f2)\nSEMCONV_DIR=\"${HOME}/.cache/otel-conformance/semconv/genai-${SEMCONV_REF}\"\n\nif [ ! -d \"$SEMCONV_DIR\" ]; then\n  git clone https://github.com/open-telemetry/semantic-conventions-genai.git /tmp/semconv-genai\n  git -C /tmp/semconv-genai checkout \"$SEMCONV_REF\"\n  SEMCONV_DIR=\"/tmp/semconv-genai\"\nfi\n```",
+          "path": ".github/skills/compare-with-openinference/SKILL.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98b2ba860511651047164b373174983ae4847b68/.github/skills/compare-with-openinference/SKILL.md"
+        },
+        "reviewed": {
+          "excerpt": "### 2. Semantic Conventions Schema Repository\nLocate `semantic-conventions-genai` registry:\n- Check cached copy under `~/.cache/otel-conformance/semconv/semantic-conventions-genai-*`\n- Or clone:\n```sh\nif [ ! -d \"/tmp/semconv-genai\" ]; then\n  git clone --depth=1 https://github.com/open-telemetry/semantic-conventions-genai.git /tmp/semconv-genai\nfi\n```",
+          "path": ".github/skills/compare-with-openinference/SKILL.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e8f74f8b21305ca293826d21e04d414b46a362fc/.github/skills/compare-with-openinference/SKILL.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86fcZX9",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e8f74f8b21305ca293826d21e04d414b46a362fc/.github/skills/compare-with-openinference/SKILL.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98b2ba860511651047164b373174983ae4847b68/.github/skills/compare-with-openinference/SKILL.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/c92a2124b530b6ebd28a562bb260c0bb8a1da3a2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "ls /tmp/openinference/python/instrumentation/ | grep -i \"$LIB\"",
+          "path": ".github/skills/compare-with-openinference/SKILL.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/98b2ba860511651047164b373174983ae4847b68/.github/skills/compare-with-openinference/SKILL.md"
+        },
+        "reviewed": {
+          "excerpt": "ls /tmp/openinference/python/instrumentation/ | grep -i <lib>",
+          "path": ".github/skills/compare-with-openinference/SKILL.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e8f74f8b21305ca293826d21e04d414b46a362fc/.github/skills/compare-with-openinference/SKILL.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86fcZXc",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

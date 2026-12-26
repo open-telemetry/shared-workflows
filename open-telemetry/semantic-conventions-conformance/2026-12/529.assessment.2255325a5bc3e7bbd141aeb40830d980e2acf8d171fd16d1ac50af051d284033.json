@@ -1,0 +1,91 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "f2e4766337a50b2844fce6dbd7d087559d352dcf2da72305b46e3cf6cff36011",
+  "input_digest": "2255325a5bc3e7bbd141aeb40830d980e2acf8d171fd16d1ac50af051d284033",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8aec3b771ef01804a101c669be71de454ee640a3/tools/python/pyproject.toml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8aec3b771ef01804a101c669be71de454ee640a3/scenarios/http/python/requests/opentelemetry-requests/client/pyproject.toml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8fd1bf1e4fcf8fa2d8dbd27e32baf15ef8ed50a0/tools/python/pyproject.toml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8fd1bf1e4fcf8fa2d8dbd27e32baf15ef8ed50a0/scenarios/http/python/requests/opentelemetry-requests/client/pyproject.toml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/97cb483b6ff0363eab5e682985fa22dee4cd96a8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "dependencies = [\n  \"opentelemetry-api ~= 1.43\",\n  \"opentelemetry-sdk ~= 1.43\",\n  \"opentelemetry-exporter-otlp-proto-grpc ~= 1.43\",\n]",
+          "path": "tools/python/pyproject.toml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8fd1bf1e4fcf8fa2d8dbd27e32baf15ef8ed50a0/tools/python/pyproject.toml"
+        },
+        "reviewed": {
+          "excerpt": "dependencies = [\n  \"opentelemetry-api ~= 1.46\",\n  \"opentelemetry-sdk ~= 1.46\",\n  \"opentelemetry-exporter-otlp-proto-grpc ~= 1.46\",\n]",
+          "path": "tools/python/pyproject.toml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8aec3b771ef01804a101c669be71de454ee640a3/tools/python/pyproject.toml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6_8uIG",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8aec3b771ef01804a101c669be71de454ee640a3/tools/runner/src/opentelemetry/conformance/_session.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8aec3b771ef01804a101c669be71de454ee640a3/tools/runner/tests/test_session.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8fd1bf1e4fcf8fa2d8dbd27e32baf15ef8ed50a0/tools/runner/src/opentelemetry/conformance/_session.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8fd1bf1e4fcf8fa2d8dbd27e32baf15ef8ed50a0/tools/runner/tests/test_session.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/788dcb06c1eb37227688e0ce09cd50ca05005516"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    opened = session(directory, tmp_path / \"data.json\", report_dir=reports)\n    opened._dump(\n        \"inference\", SimpleNamespace(to_dict=lambda: {\"run\": \"second\"})\n    )",
+          "path": "tools/runner/tests/test_session.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8fd1bf1e4fcf8fa2d8dbd27e32baf15ef8ed50a0/tools/runner/tests/test_session.py"
+        },
+        "reviewed": {
+          "excerpt": "    opened = session(directory, tmp_path / \"data.json\", report_dir=reports)\n    opened._dump(\"inference\", SimpleNamespace(_report={\"run\": \"second\"}))",
+          "path": "tools/runner/tests/test_session.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8aec3b771ef01804a101c669be71de454ee640a3/tools/runner/tests/test_session.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6_8uIp",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8aec3b771ef01804a101c669be71de454ee640a3/tools/runner/tests/test_session.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8fd1bf1e4fcf8fa2d8dbd27e32baf15ef8ed50a0/tools/runner/tests/test_session.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/788dcb06c1eb37227688e0ce09cd50ca05005516"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    opened = session(directory, tmp_path / \"data.json\")\n    opened._weaver = WeaverSpec(  # noqa: SLF001\n        registry=\"model\", config=\"weaver.toml\", advice_data=\"advice.json\"\n    )\n    with pytest.raises(RuntimeError, match=\"weaver configured\"):\n        opened.run(\"inference\")\n\n    assert received[\"startup_timeout\"] == 2.5\n    assert received[\"config\"] == str(directory / \"weaver.toml\")\n    assert received[\"advice_data\"] == str(directory / \"advice.json\")",
+          "path": "tools/runner/tests/test_session.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8fd1bf1e4fcf8fa2d8dbd27e32baf15ef8ed50a0/tools/runner/tests/test_session.py"
+        },
+        "reviewed": {
+          "excerpt": "        variables={\"ROOT\": str(directory)},\n        weaver=WeaverSpec(registry=\"model\"),\n        env={},",
+          "path": "tools/runner/tests/test_session.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8aec3b771ef01804a101c669be71de454ee640a3/tools/runner/tests/test_session.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6_8uI-",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

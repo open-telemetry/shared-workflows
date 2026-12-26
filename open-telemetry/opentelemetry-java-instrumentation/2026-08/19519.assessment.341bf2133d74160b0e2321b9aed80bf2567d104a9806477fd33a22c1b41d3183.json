@@ -1,0 +1,60 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c0871efe4f58a5948292e60ef14b1d85781477f10d09ed6cba574641caea3e65",
+  "input_digest": "341bf2133d74160b0e2321b9aed80bf2567d104a9806477fd33a22c1b41d3183",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/099f7bcec9fd72ccf0af55508cca3885d21a4092/instrumentation/jboss-logmanager/jboss-logmanager-appender-1.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jbosslogmanager/appender/v1_1/LoggingEventMapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7633151d9190d930b85db46fcfce555ce72ff2fb/instrumentation/jboss-logmanager/jboss-logmanager-appender-1.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jbosslogmanager/appender/v1_1/LoggingEventMapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7633151d9190d930b85db46fcfce555ce72ff2fb/instrumentation/jboss-logmanager/jboss-logmanager-appender-1.1/metadata.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    mdcAttributes =\n        SelectorConfig.resolveLegacyLiteral(config, \"jboss-logmanager\", \"mdc-attributes\");\n  }",
+          "path": "instrumentation/jboss-logmanager/jboss-logmanager-appender-1.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jbosslogmanager/appender/v1_1/LoggingEventMapper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7633151d9190d930b85db46fcfce555ce72ff2fb/instrumentation/jboss-logmanager/jboss-logmanager-appender-1.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jbosslogmanager/appender/v1_1/LoggingEventMapper.java"
+        },
+        "reviewed": {
+          "excerpt": "    return deprecatedIncluded.isEmpty()\n        ? null\n        : IncludeExclude.builder().setIncluded(deprecatedIncluded).build();\n  }",
+          "path": "instrumentation/jboss-logmanager/jboss-logmanager-appender-1.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jbosslogmanager/appender/v1_1/LoggingEventMapper.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/099f7bcec9fd72ccf0af55508cca3885d21a4092/instrumentation/jboss-logmanager/jboss-logmanager-appender-1.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jbosslogmanager/appender/v1_1/LoggingEventMapper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YaCY_",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/da693191cdbff70e23358b469762724d743b7acc/instrumentation/jboss-logmanager/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7633151d9190d930b85db46fcfce555ce72ff2fb/instrumentation/jboss-logmanager/README.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Captured MDC attributes may contain sensitive information. Configure included and excluded patterns to limit the data exported as log attributes.",
+          "path": "instrumentation/jboss-logmanager/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7633151d9190d930b85db46fcfce555ce72ff2fb/instrumentation/jboss-logmanager/README.md"
+        },
+        "reviewed": {
+          "excerpt": "If neither selector property is configured, no MDC attributes are captured. Use `included=*` to capture every MDC attribute. An exclude-only selector captures every MDC attribute except those matching an excluded pattern and may expose sensitive information.",
+          "path": "instrumentation/jboss-logmanager/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/da693191cdbff70e23358b469762724d743b7acc/instrumentation/jboss-logmanager/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YmOWF",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

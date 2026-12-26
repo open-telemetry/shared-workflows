@@ -1,0 +1,39 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "891fee3f9bd260e92dc95c078fe675a6a0470352f95b03a9f58acb5b9e139211",
+  "input_digest": "663a73f5e75c800b48f6ad421a7efd334ab7d99ba2d5f3ef1c61d50801de0eb9",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1e23f6aac5a6ae6a13526bc8db30c8d4e0bddee8/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1720f62cc1bd2e0a725335800028f1b380aaf08a/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1e23f6aac5a6ae6a13526bc8db30c8d4e0bddee8/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1720f62cc1bd2e0a725335800028f1b380aaf08a/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1e23f6aac5a6ae6a13526bc8db30c8d4e0bddee8/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_responses.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1720f62cc1bd2e0a725335800028f1b380aaf08a/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_responses.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/be43ec845ad2a8aa82e36857083fea7aa38f4153"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if expected is None:\n        assert messages == []\n    else:\n        (message,) = messages\n        assert message.role == \"assistant\"\n        assert [(part.type, part.content) for part in message.parts] == [\n            (\"reasoning\", \"Thought step\"),\n        ]\n        assert message.finish_reason == expected",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_response_extractors.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1720f62cc1bd2e0a725335800028f1b380aaf08a/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_response_extractors.py"
+        },
+        "reviewed": {
+          "excerpt": "    if expected is None:\n        assert messages == []\n    else:\n        (message,) = messages\n        assert message.finish_reason == expected",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_response_extractors.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1e23f6aac5a6ae6a13526bc8db30c8d4e0bddee8/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_response_extractors.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87GWKUF",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

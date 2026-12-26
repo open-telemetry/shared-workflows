@@ -1,0 +1,167 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "751fa64fb1de41469def6a16f362d02861c008dc641ecfedd19a35fff8086805",
+  "input_digest": "32a5ae47df90697ba19faa3ec1fc4c5d090c49334b39a2ec25681d06484746d5",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7bcad4f5351826216021978cebbf31c9f91bf42f/reference/scenarios/litellm/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8093ec3766a7c23b55c3432c5a8858d6b9978b14/reference/scenarios/litellm/conformance.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - match:\n          attributes:\n            gen_ai.operation.name: chat\n            gen_ai.request.stream: true\n            gen_ai.response.cached: null\n          type: gen_ai.client.inference\n        expect:\n          count: 1\n          attributes:\n            gen_ai.response.time_to_first_chunk:\n              present: true\n            gen_ai.usage.input_tokens:\n              present: true\n            gen_ai.usage.output_tokens:\n              present: true\n      - match:\n          attributes:\n            gen_ai.operation.name: chat\n            gen_ai.request.stream: true\n            gen_ai.response.cached: true\n          type: gen_ai.client.inference\n        expect:\n          count: 1\n          attributes:\n            gen_ai.response.time_to_first_chunk:\n              present: true\n            gen_ai.usage.input_tokens:\n              present: false\n            gen_ai.usage.output_tokens:\n              present: false\n      - match:\n          attributes:\n            gen_ai.operation.name: embeddings\n            gen_ai.response.cached: null\n          type: gen_ai.client.embeddings\n        expect:\n          count: 1\n          attributes:\n            gen_ai.usage.input_tokens:\n              present: true\n      - match:\n          attributes:\n            gen_ai.operation.name: embeddings\n            gen_ai.response.cached: true\n          type: gen_ai.client.embeddings\n        expect:\n          count: 1\n          attributes:\n            gen_ai.usage.input_tokens:\n              present: false",
+          "path": "reference/scenarios/litellm/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8093ec3766a7c23b55c3432c5a8858d6b9978b14/reference/scenarios/litellm/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    spans:\n      - match:\n          attributes:\n            gen_ai.operation.name: chat\n          type: gen_ai.client.inference\n      - match:\n          attributes:\n            gen_ai.operation.name: generate_content\n          type: gen_ai.client.inference\n      - match:\n          attributes:\n            gen_ai.operation.name: text_completion\n          type: gen_ai.client.inference\n      - match:\n          attributes:\n            gen_ai.operation.name: embeddings\n          type: gen_ai.client.embeddings\n    expected_violations:\n      - id: genai_expected_attribute_missing\n        context:\n          missing_attribute: gen_ai.usage.input_tokens\n          operation: chat\n        reason: Cached response span intentionally omits token usage attributes; the conformance policy does not yet skip usage attributes when gen_ai.response.cached is true.\n      - id: genai_expected_attribute_missing\n        context:\n          missing_attribute: gen_ai.usage.output_tokens\n          operation: chat\n        reason: Cached response span intentionally omits token usage attributes; the conformance policy does not yet skip usage attributes when gen_ai.response.cached is true.\n      - id: genai_expected_attribute_missing\n        context:\n          missing_attribute: gen_ai.usage.input_tokens\n          operation: embeddings\n        reason: Cached response span intentionally omits token usage attributes; the conformance policy does not yet skip usage attributes when gen_ai.response.cached is true.",
+          "path": "reference/scenarios/litellm/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/7bcad4f5351826216021978cebbf31c9f91bf42f/reference/scenarios/litellm/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7Ar7oi",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a716c3f09a52a1064b2c8297bb47a5263740f831/reference/scenarios/litellm/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a716c3f09a52a1064b2c8297bb47a5263740f831/reference/scenarios/dspy/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a716c3f09a52a1064b2c8297bb47a5263740f831/reference/scenarios/dspy/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8093ec3766a7c23b55c3432c5a8858d6b9978b14/reference/scenarios/litellm/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8093ec3766a7c23b55c3432c5a8858d6b9978b14/reference/scenarios/dspy/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8093ec3766a7c23b55c3432c5a8858d6b9978b14/reference/scenarios/litellm/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8093ec3766a7c23b55c3432c5a8858d6b9978b14/reference/scenarios/dspy/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM7AwgMp",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/97285695915d95ea7f5566b7e0623472725824c7/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8093ec3766a7c23b55c3432c5a8858d6b9978b14/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/97285695915d95ea7f5566b7e0623472725824c7/reference/scenarios/litellm/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8093ec3766a7c23b55c3432c5a8858d6b9978b14/reference/scenarios/litellm/conformance.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM7BQpHo",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/97285695915d95ea7f5566b7e0623472725824c7/model/gen-ai/events.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/97285695915d95ea7f5566b7e0623472725824c7/reference/scenarios/dspy/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8093ec3766a7c23b55c3432c5a8858d6b9978b14/reference/scenarios/litellm/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8093ec3766a7c23b55c3432c5a8858d6b9978b14/reference/scenarios/dspy/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/af07c74520437c0c205b7ffb18c2ec44ba17eb05"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                reference_event_logger().emit(\n                    event_name=\"gen_ai.client.inference.operation.details\",\n                    severity_number=SeverityNumber.DEBUG,\n                    body=\"Inference operation details\",\n                    attributes=event_attrs,\n                )",
+          "path": "reference/scenarios/dspy/scenario.py",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8093ec3766a7c23b55c3432c5a8858d6b9978b14/reference/scenarios/dspy/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "                reference_event_logger().emit(\n                    event_name=\"gen_ai.client.inference.operation.details\",\n                    body=\"Inference operation details\",\n                    attributes=event_attrs,\n                )",
+          "path": "reference/scenarios/dspy/scenario.py",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/97285695915d95ea7f5566b7e0623472725824c7/reference/scenarios/dspy/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7BQpJy",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e5feaf93f991c49571955e48aed4789e7629f4ab/reference/scenarios/litellm/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8093ec3766a7c23b55c3432c5a8858d6b9978b14/reference/scenarios/litellm/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                    has_output = any(choice.delta.content for choice in chunk.choices)\n                    if has_output:\n                        output_chunks += 1\n                        if output_chunks == 1:\n                            ttfc = received_at - start_time\n                            span.set_attribute(\"gen_ai.response.time_to_first_chunk\", ttfc)\n                            if not is_cached:\n                                chunk_attributes = dict(metric_attributes)\n                                if response_model:\n                                    chunk_attributes[\"gen_ai.response.model\"] = response_model\n                                _inference_time_to_first_chunk.record(ttfc, chunk_attributes)",
+          "path": "reference/scenarios/litellm/scenario.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8093ec3766a7c23b55c3432c5a8858d6b9978b14/reference/scenarios/litellm/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "                    has_output = any(choice.delta.content for choice in chunk.choices)\n                    if has_output:\n                        output_chunks += 1\n                        if not is_cached:\n                            if chunk_attributes is None:\n                                chunk_attributes = dict(metric_attributes)\n                                if response_model:\n                                    chunk_attributes[\"gen_ai.response.model\"] = response_model\n                                ttfc = received_at - start_time\n                                span.set_attribute(\"gen_ai.response.time_to_first_chunk\", ttfc)\n                                _inference_time_to_first_chunk.record(ttfc, chunk_attributes)",
+          "path": "reference/scenarios/litellm/scenario.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e5feaf93f991c49571955e48aed4789e7629f4ab/reference/scenarios/litellm/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7CZPA5",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/38ce5c17a3456624ca7d691a4b5af317944e3fa8/reference/scenarios/litellm/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/38ce5c17a3456624ca7d691a4b5af317944e3fa8/reference/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8093ec3766a7c23b55c3432c5a8858d6b9978b14/reference/scenarios/litellm/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8093ec3766a7c23b55c3432c5a8858d6b9978b14/reference/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/8093ec3766a7c23b55c3432c5a8858d6b9978b14"
+      ],
+      "id": "PRRT_kwDOSUeMrM7EDfIG",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/38ce5c17a3456624ca7d691a4b5af317944e3fa8/reference/scenarios/litellm/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8093ec3766a7c23b55c3432c5a8858d6b9978b14/reference/scenarios/litellm/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/508761377f66d8adf0f0d6dd37bf3b562486f675"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    expected_counters = {\n        \"gen_ai.client.inference.usage.input_tokens\": chat_input_tokens + stream_input_tokens,\n        \"gen_ai.client.inference.usage.output_tokens\": chat_output_tokens + stream_output_tokens,\n        \"gen_ai.client.inference.usage.cache_read.input_tokens\": chat_cache_read_tokens,\n        \"gen_ai.client.inference.usage.cache_write.input_tokens\": chat_cache_write_tokens,\n        \"gen_ai.client.inference.usage.reasoning.output_tokens\": chat_reasoning_tokens,\n    }\n    for name, expected_total in expected_counters.items():\n        points = points_by_metric.get(name, [])\n        assert len(points) == 1, f\"{name}: expected 1 data point, got {len(points)}\"\n        assert \"gen_ai.response.cached\" not in (points[0].attributes or {}), (\n            f\"{name}: counter must not carry gen_ai.response.cached\"\n        )\n        assert points[0].value == expected_total, f\"{name}: expected total {expected_total}, got {points[0].value}\"",
+          "path": "reference/scenarios/litellm/scenario.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8093ec3766a7c23b55c3432c5a8858d6b9978b14/reference/scenarios/litellm/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    expected_counters = {\n        \"gen_ai.client.inference.usage.input_tokens\": chat_input_tokens + stream_input_tokens,\n        \"gen_ai.client.inference.usage.output_tokens\": chat_output_tokens + stream_output_tokens,\n    }\n    for name, expected_total in expected_counters.items():\n        points = points_by_metric.get(name, [])\n        assert len(points) == 1, f\"{name}: expected 1 data point, got {len(points)}\"\n        assert points[0].value == expected_total, f\"{name}: expected total {expected_total}, got {points[0].value}\"",
+          "path": "reference/scenarios/litellm/scenario.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/38ce5c17a3456624ca7d691a4b5af317944e3fa8/reference/scenarios/litellm/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7EDfJX",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM7EEU_N",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM7EDfJX",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM7FMtMb",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

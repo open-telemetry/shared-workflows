@@ -1,0 +1,34 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7c1f0523b582cd0bb46d1179a07b6bae973e89c2e74a1fc9d4dd6c2191d4f61b",
+  "input_digest": "a5e8276a8288f5ffdb6961462cf6ab4aaf4af6941069496c0ce37c430a08eafe",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ed482f5b7eecf211c4f0e9fc50bc49c36c85b715/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0631d13d2c625afd39e9e871b272753271e4cc36/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            == \"ConnectionError\"\n        )\n    else:\n        assert model_span.status.status_code == StatusCode.UNSET\n        assert error_attributes.ERROR_TYPE not in model_span.attributes\n    _assert_no_runs()",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0631d13d2c625afd39e9e871b272753271e4cc36/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py"
+        },
+        "reviewed": {
+          "excerpt": "    if ending == \"close\":\n        assert model_span.status.status_code == StatusCode.UNSET\n        assert error_attributes.ERROR_TYPE not in model_span.attributes\n    else:\n        assert model_span.status.status_code == StatusCode.ERROR\n        assert (\n            model_span.attributes[error_attributes.ERROR_TYPE]\n            == \"ConnectionError\"\n        )\n    _assert_no_runs()",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ed482f5b7eecf211c4f0e9fc50bc49c36c85b715/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87F3Pwe",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

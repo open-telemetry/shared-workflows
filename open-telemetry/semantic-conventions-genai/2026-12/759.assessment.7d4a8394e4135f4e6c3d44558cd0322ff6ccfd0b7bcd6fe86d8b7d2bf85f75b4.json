@@ -1,0 +1,148 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a5bcaa4873c316df44bb242bbf58d229c063d87688e5e75166878c550096bb29",
+  "input_digest": "7d4a8394e4135f4e6c3d44558cd0322ff6ccfd0b7bcd6fe86d8b7d2bf85f75b4",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/73d253555b8d4587057fc068cf9c4054d8e00add/reference/scenarios/google-adk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4dd33dbe17953fd770012c9efd68b318d028f05c/reference/scenarios/google-adk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/03d685b004d981953f02f08383f27390e45a197c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                    error_type = result.get(\"error_code\") if isinstance(result, dict) else None\n                    if error_type:\n                        span.set_attribute(\"error.type\", error_type)\n                        span.set_status(StatusCode.ERROR, result.get(\"error\", \"\"))\n                    # TODO: Determine how to represent this string result in the object-only schema.\n                    span.set_attribute(\"gen_ai.tool.call.result\", result)",
+          "path": "reference/scenarios/google-adk/scenario.py",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4dd33dbe17953fd770012c9efd68b318d028f05c/reference/scenarios/google-adk/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "                    error_type = result.get(\"error_code\") if isinstance(result, dict) else None\n                    if error_type:\n                        span.set_attribute(\"error.type\", error_type)\n                        span.set_status(StatusCode.ERROR, result.get(\"error\", \"\"))\n                    else:\n                        # TODO: Determine how to represent this string result in the object-only schema.\n                        span.set_attribute(\"gen_ai.tool.call.result\", result)",
+          "path": "reference/scenarios/google-adk/scenario.py",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/73d253555b8d4587057fc068cf9c4054d8e00add/reference/scenarios/google-adk/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM67hlqK",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/73d253555b8d4587057fc068cf9c4054d8e00add/model/gen-ai/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/73d253555b8d4587057fc068cf9c4054d8e00add/model/mcp/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/73d253555b8d4587057fc068cf9c4054d8e00add/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4dd33dbe17953fd770012c9efd68b318d028f05c/model/gen-ai/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4dd33dbe17953fd770012c9efd68b318d028f05c/model/mcp/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4dd33dbe17953fd770012c9efd68b318d028f05c/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/03d685b004d981953f02f08383f27390e45a197c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          is returned with `isError` set to `true`, this attribute SHOULD be set to\n          `_OTHER`.",
+          "path": "model/mcp/common.yaml",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4dd33dbe17953fd770012c9efd68b318d028f05c/model/mcp/common.yaml"
+        },
+        "reviewed": {
+          "excerpt": "          is returned with `isError` set to `true`, this attribute SHOULD be set to\n          `tool_error`.",
+          "path": "model/mcp/common.yaml",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/73d253555b8d4587057fc068cf9c4054d8e00add/model/mcp/common.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM67hlq6",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/03d685b004d981953f02f08383f27390e45a197c/reference/scenarios/google-genai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4dd33dbe17953fd770012c9efd68b318d028f05c/reference/scenarios/google-genai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/2dd0aa023f98355e30d1fdfb5fc660cfc704c9d8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                    result_parts = original(single, function_map)\n                    for result_part in result_parts:\n                        func_response = result_part.function_response.response\n                        tool_span.set_attribute(\"gen_ai.tool.call.result\", {\"output\": func_response})\n                        # The SDK catches tool exceptions and returns them as {\"error\": str(e)}.\n                        if isinstance(func_response, dict) and \"error\" in func_response:\n                            tool_span.set_attribute(\"error.type\", \"_OTHER\")\n                            tool_span.set_status(StatusCode.ERROR)\n                    parts.extend(result_parts)",
+          "path": "reference/scenarios/google-genai/scenario.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4dd33dbe17953fd770012c9efd68b318d028f05c/reference/scenarios/google-genai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "                    result_parts = original(single, function_map)\n                    for result_part in result_parts:\n                        tool_span.set_attribute(\n                            \"gen_ai.tool.call.result\",\n                            {\"output\": result_part.function_response.response},\n                        )\n                    parts.extend(result_parts)",
+          "path": "reference/scenarios/google-genai/scenario.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/03d685b004d981953f02f08383f27390e45a197c/reference/scenarios/google-genai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM67-eHh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6-b0Vp",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2dd0aa023f98355e30d1fdfb5fc660cfc704c9d8/changelog.d/759.breaking.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4dd33dbe17953fd770012c9efd68b318d028f05c/changelog.d/759.breaking.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/8f51d79c02362706e08686a66505450907bf821a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Set `error.type` to `_OTHER` instead of `tool_error` on MCP spans and operation metrics when `CallToolResult.isError` is `true`.",
+          "path": "changelog.d/759.breaking.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4dd33dbe17953fd770012c9efd68b318d028f05c/changelog.d/759.breaking.md"
+        },
+        "reviewed": {
+          "excerpt": "Set `error.type` to `_OTHER` instead of `tool_error` on MCP spans when `CallToolResult.isError` is `true`.",
+          "path": "changelog.d/759.breaking.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2dd0aa023f98355e30d1fdfb5fc660cfc704c9d8/changelog.d/759.breaking.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6-b0Wk",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2dd0aa023f98355e30d1fdfb5fc660cfc704c9d8/changelog.d/759.enhancement.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4dd33dbe17953fd770012c9efd68b318d028f05c/changelog.d/759.enhancement.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/8f51d79c02362706e08686a66505450907bf821a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Record `error.type` on `gen_ai.execute_tool` spans and `gen_ai.execute_tool.duration` metrics, `Error` span status, and `gen_ai.tool.call.result` when a tool result indicates an error.",
+          "path": "changelog.d/759.enhancement.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4dd33dbe17953fd770012c9efd68b318d028f05c/changelog.d/759.enhancement.md"
+        },
+        "reviewed": {
+          "excerpt": "Set `error.type` and `Error` span status on `gen_ai.execute_tool` when the tool result indicates an error, and record `gen_ai.tool.call.result` for such results.",
+          "path": "changelog.d/759.enhancement.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2dd0aa023f98355e30d1fdfb5fc660cfc704c9d8/changelog.d/759.enhancement.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6-b0Xt",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

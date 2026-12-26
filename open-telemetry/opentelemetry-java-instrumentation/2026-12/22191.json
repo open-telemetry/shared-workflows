@@ -1,0 +1,52 @@
+{
+  "head": "d6f16a80d117b9286ac4f1e6221221c6c8e08cb6",
+  "merge": "da50d69e23433533ff12f2204ca03d653996f4b5",
+  "merged": "2026-12-21T22:16:40Z",
+  "missing_roots": 0,
+  "number": 22191,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please clear `previous` after restoring it. Both the async callback wrapper and `ClientProtocolDecorator.Factory` capture this call context and can retain it after `close()`. For a nested async call, the new field therefore also retains the enclosing call's request and context after that call finishes, even though the reference is needed only until restoration.",
+      "created": "2026-12-19T04:00:42Z",
+      "hunk": "@@ -87,6 +97,6 @@ public void endSpan(@Nullable Throwable throwable) {\n   }\n \n   public void close() {\n-    current.remove();\n+    current.restore(previous);",
+      "id": "PRRT_kwDODJKVX87Ga9hv",
+      "opened": "2026-12-19T04:00:43Z",
+      "path": "instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ClientCallContext.java",
+      "replies": [
+        {
+          "at": "2026-12-21T22:07:32Z",
+          "body": "The callback can keep the outer context alive while the nested async call is in flight, but I don't see evidence of a leak. I'd prefer to leave `previous` alone unless we can show an actual leak.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22191#discussion_r5008633891"
+        }
+      ],
+      "reviewed": "d6f16a80d117b9286ac4f1e6221221c6c8e08cb6",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22191#discussion_r4986073894"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please add focused `ClientCallContext` regression tests for nested closure and failed startup; the existing Thrift tests do not protect these restoration paths. Verify that closing an inner call or throwing during its startup restores the outer call, closing the outer call clears the state, and startup failure without an outer call leaves no current state.",
+      "created": "2026-12-19T04:00:42Z",
+      "hunk": "@@ -87,6 +97,6 @@ public void endSpan(@Nullable Throwable throwable) {\n   }\n \n   public void close() {\n-    current.remove();\n+    current.restore(previous);",
+      "id": "PRRT_kwDODJKVX87Ga9iD",
+      "opened": "2026-12-19T04:00:43Z",
+      "path": "instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ClientCallContext.java",
+      "replies": [
+        {
+          "at": "2026-12-21T22:07:32Z",
+          "body": "I'm comfortable relying on the existing Thrift test coverage for this change. I don't think we need separate regression tests for `ClientCallContext` here.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22191#discussion_r5008633909"
+        }
+      ],
+      "reviewed": "d6f16a80d117b9286ac4f1e6221221c6c8e08cb6",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22191#discussion_r4986073927"
+    }
+  ]
+}

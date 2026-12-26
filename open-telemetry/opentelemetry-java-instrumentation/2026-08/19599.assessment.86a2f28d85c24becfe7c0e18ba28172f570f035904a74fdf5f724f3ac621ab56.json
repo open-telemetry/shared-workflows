@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d28151513c3d86f4da8f62ed2c3dd319ca996ece96cb3572f0da160fafe268ec",
+  "input_digest": "86a2f28d85c24becfe7c0e18ba28172f570f035904a74fdf5f724f3ac621ab56",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6947b2a93ce7f88a261d7ea42b06496ed1f7a5a4/instrumentation/log4j/log4j-appender-2.17/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d74cae12618297408445f39e1a6eb04a78f45236/instrumentation/log4j/log4j-appender-2.17/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5e6ca513c2ef7b813a1e2e9580d4e85304acd1fe"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "which in turn take precedence over the deprecated `captureMapMessageAttributes` setting. No\n`MapMessage` attributes are captured when the selector and the pattern settings are absent or empty\nand `captureMapMessageAttributes` is `false`, which is also its default.",
+          "path": "instrumentation/log4j/log4j-appender-2.17/library/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d74cae12618297408445f39e1a6eb04a78f45236/instrumentation/log4j/log4j-appender-2.17/library/README.md"
+        },
+        "reviewed": {
+          "excerpt": "which in turn take precedence over the deprecated `captureMapMessageAttributes` setting. No\n`MapMessage` attributes are captured only when every one of these sources is absent or empty.",
+          "path": "instrumentation/log4j/log4j-appender-2.17/library/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6947b2a93ce7f88a261d7ea42b06496ed1f7a5a4/instrumentation/log4j/log4j-appender-2.17/library/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ZcZmg",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6947b2a93ce7f88a261d7ea42b06496ed1f7a5a4/instrumentation/log4j/log4j-appender-2.17/library/src/main/java/io/opentelemetry/instrumentation/log4j/appender/v2_17/OpenTelemetryAppender.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d74cae12618297408445f39e1a6eb04a78f45236/instrumentation/log4j/log4j-appender-2.17/library/src/main/java/io/opentelemetry/instrumentation/log4j/appender/v2_17/OpenTelemetryAppender.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5e6ca513c2ef7b813a1e2e9580d4e85304acd1fe"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "     * <p>Only a non-empty selector set here takes precedence over the {@code\n     * mapMessageAttributesIncluded} and {@code mapMessageAttributesExcluded} settings, which in\n     * turn take precedence over the deprecated {@code captureMapMessageAttributes} setting. A\n     * {@code null} or empty selector carries no configuration, so it does not disable capture and\n     * the next configured source is used instead. No {@code MapMessage} attributes are captured\n     * when the selector and the pattern settings are absent or empty and {@code\n     * captureMapMessageAttributes} is {@code false}, which is also its default.",
+          "path": "instrumentation/log4j/log4j-appender-2.17/library/src/main/java/io/opentelemetry/instrumentation/log4j/appender/v2_17/OpenTelemetryAppender.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d74cae12618297408445f39e1a6eb04a78f45236/instrumentation/log4j/log4j-appender-2.17/library/src/main/java/io/opentelemetry/instrumentation/log4j/appender/v2_17/OpenTelemetryAppender.java"
+        },
+        "reviewed": {
+          "excerpt": "     * <p>Only a non-empty selector set here takes precedence over the {@code\n     * mapMessageAttributesIncluded} and {@code mapMessageAttributesExcluded} settings, which in\n     * turn take precedence over the deprecated {@code captureMapMessageAttributes} setting. A\n     * {@code null} or empty selector carries no configuration, so it does not disable capture and\n     * the next configured source is used instead. No {@code MapMessage} attributes are captured\n     * only when every one of these sources is absent or empty.",
+          "path": "instrumentation/log4j/log4j-appender-2.17/library/src/main/java/io/opentelemetry/instrumentation/log4j/appender/v2_17/OpenTelemetryAppender.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6947b2a93ce7f88a261d7ea42b06496ed1f7a5a4/instrumentation/log4j/log4j-appender-2.17/library/src/main/java/io/opentelemetry/instrumentation/log4j/appender/v2_17/OpenTelemetryAppender.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ZcZmo",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

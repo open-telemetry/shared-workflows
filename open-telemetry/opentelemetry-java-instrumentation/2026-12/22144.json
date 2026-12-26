@@ -1,0 +1,73 @@
+{
+  "head": "0d6d97610c59b9b5579e5412c7e946ac54dff7a5",
+  "merge": "a9cf1f632ae3d1254f40782e5c7052a6a4f018cc",
+  "merged": "2026-12-21T18:03:25Z",
+  "missing_roots": 0,
+  "number": 22144,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "With a bounded outgoing queue and discard-on-full enabled, JNATS can discard a request without throwing and still return its reply future; the [default-branch implementation](https://github.com/nats-io/nats.java/blob/9e0cd09c00c42fdf3c1fef9fcaf34a8e87704deb/src/main/java/io/nats/client/impl/NatsConnection.java#L2276-L2281) reports enqueue failure only through `messageDiscarded`. Clearing the eventual timeout error therefore records a successful Send in spans and metrics despite failed submission. Track the enqueue/discard outcome before suppressing reply errors and add queue-full regression coverage; the same fix is needed in the javaagent's `SpanFinisher.java:37`.",
+      "created": "2026-12-18T18:01:58Z",
+      "hunk": "@@ -337,13 +337,11 @@ private CompletableFuture<Message> requestAsync(Method method, Object[] args) th\n     return CompletableFutureBridge.wrap(\n         future,\n         parentContext,\n-        (result, exception) -> {\n-          if (result != null) {\n-            NatsRequest response = NatsRequest.create(delegate, result);\n-            instrumenter.end(context, notNullNatsRequest, response, exception);\n-          } else {\n-            instrumenter.end(context, notNullNatsRequest, null, exception);\n-          }\n+        (result, replyError) -> {\n+          NatsRequest response = result == null ? null : NatsRequest.create(delegate, result);\n+          // JNATS submits the publish before returning the future, which tracks the reply.\n+          Throwable operationError = notNullNatsRequest.isJetStreamSettlement() ? replyError : null;",
+      "id": "PRRT_kwDODJKVX87GQBKf",
+      "opened": "2026-12-18T18:01:59Z",
+      "path": "instrumentation/nats/nats-2.17/library/src/main/java/io/opentelemetry/instrumentation/nats/v2_17/OpenTelemetryConnection.java",
+      "replies": [
+        {
+          "at": "2026-12-18T18:22:14Z",
+          "body": "You're right that returning a future doesn't guarantee JNATS queued the publish. A discarded request and a delivered request that gets no reply can time out identically, so the timeout alone isn't evidence that the Send failed. I've clarified that limitation in the PR description.\n\nI'd handle explicit discard detection and queue-full coverage separately. It also affects plain publishes and synchronous requests, and newer JNATS versions can dispatch `messageDiscarded` after the Send span and metrics have already been recorded.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22144#discussion_r4981561277"
+        }
+      ],
+      "reviewed": "b3b04b0efca47258882f27add6ef9c3b88e33ed4",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22144#discussion_r4981325675"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** Discarded async requests now lose their error status and `error.type` when `discardMessagesWhenOutgoingQueueFull()` is enabled and the outgoing queue fills. Capture the discard outcome before suppressing reply-only errors, in both the javaagent and library completion paths.\n\n**Why:** JNATS 2.17.2 [only calls `messageDiscarded` when queueing fails](https://github.com/nats-io/nats.java/blob/2.17.2/src/main/java/io/nats/client/impl/NatsConnection.java#L1525-L1531), but [still returns the pending request future](https://github.com/nats-io/nats.java/blob/2.17.2/src/main/java/io/nats/client/impl/NatsConnection.java#L1192-L1196), which [eventually completes exceptionally on timeout](https://github.com/nats-io/nats.java/blob/2.17.2/src/main/java/io/nats/client/support/NatsRequestCompletableFuture.java#L40-L45). Neither the [agent registration](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8969de6e26319ea37bc40f70efb5566126171d78/instrumentation/nats/nats-2.17/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/nats/v2_17/NatsInstrumentationModule.java#L22-L27) nor [library configuration](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8969de6e26319ea37bc40f70efb5566126171d78/instrumentation/nats/nats-2.17/library/src/main/java/io/opentelemetry/instrumentation/nats/v2_17/NatsTelemetry.java#L68-L76) observes discard notifications. Previously that timeout reached `instrumenter.end`; this line and the [equivalent library callback](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8969de6e26319ea37bc40f70efb5566126171d78/instrumentation/nats/nats-2.17/library/src/main/java/io/opentelemetry/instrumentation/nats/v2_17/OpenTelemetryConnection.java#L340-L345) now discard it even though the message was never queued.",
+      "created": "2026-12-18T19:23:40Z",
+      "hunk": "@@ -30,12 +31,11 @@ class SpanFinisher implements BiConsumer<Message, Throwable> {\n   }\n \n   @Override\n-  public void accept(Message message, Throwable throwable) {\n-    if (message != null) {\n-      NatsRequest response = NatsRequest.create(connection, message);\n-      instrumenter.end(context, request, response, throwable);\n-    } else {\n-      instrumenter.end(context, request, null, throwable);\n-    }\n+  public void accept(@Nullable Message message, @Nullable Throwable replyError) {\n+    NatsRequest response = message == null ? null : NatsRequest.create(connection, message);\n+    // The future tracks the reply, not whether JNATS queued the publish.\n+    // JNATS reports discarded messages separately via ErrorListener.messageDiscarded.\n+    Throwable operationError = request.isJetStreamSettlement() ? replyError : null;",
+      "id": "PRRT_kwDODJKVX87GSJDU",
+      "opened": "2026-12-18T19:23:40Z",
+      "path": "instrumentation/nats/nats-2.17/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/nats/v2_17/SpanFinisher.java",
+      "replies": [
+        {
+          "at": "2026-12-18T19:43:14Z",
+          "body": "The discard case is real, but a delivered request that gets no reply times out the same way. Treating that timeout as a Send failure would misclassify both cases whenever delivery succeeds. As discussed [earlier](https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22144#discussion_r4981561277), I'm leaving explicit discard detection for separate work. It also affects plain publishes and synchronous requests, and newer JNATS versions can dispatch `messageDiscarded` after the Send span and metrics have been recorded. The PR description notes this limitation.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22144#discussion_r4982456761"
+        }
+      ],
+      "reviewed": "8969de6e26319ea37bc40f70efb5566126171d78",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22144#discussion_r4982251698"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Call `.hasException(exception)` in the assertion chain every time, and remove the `if` block and the lambda body. `hasException(null)` already checks that there is no exception event. This makes the success case check that too, so the assertion stays a single chain.\n\n**Why:** In SDK 1.69.1, `SpanDataAssert.hasException(null)` fails if the span has an exception event and passes otherwise: https://github.com/open-telemetry/opentelemetry-java/blob/v1.69.1/sdk/testing/src/main/java/io/opentelemetry/sdk/testing/assertj/SpanDataAssert.java#L385-L399. Other tests in this repo already use it this way.\n\n```suggestion\n                span ->\n                    span.hasName(\"request sub\")\n                        .hasKind(SpanKind.PRODUCER)\n                        .hasParent(trace.getSpan(0))\n                        .hasException(exception)\n                        .hasAttributesSatisfyingExactly(\n                            messagingAttributes(\n                                \"request\", \"sub\", clientId, equalTo(ERROR_TYPE, errorType)))));\n```",
+      "created": "2026-12-18T19:23:41Z",
+      "hunk": "@@ -331,27 +345,34 @@ private void assertPublishReceiveSpansSameTrace() {\n         });\n   }\n \n-  private void assertCancellationPublishSpan() {\n-    assertExceptionPublishSpan(\n-        new CancellationException(\n-            \"Future cancelled, response not registered in time, check connection status.\"));\n+  private void assertTimedOutRequest(CompletableFuture<Message> response)\n+      throws InterruptedException {\n+    assertTraceparentHeader(subscription);\n+    assertThat(response.handle((message, error) -> error))\n+        .succeedsWithin(Duration.ofSeconds(10))\n+        .satisfies(error ->\n+            assertThat(error)\n+                .isInstanceOf(CancellationException.class)\n+                .hasMessageStartingWith(\"Future cancelled, response not registered in time\"));\n+    assertRequestSpan(null);\n   }\n \n-  private void assertExceptionPublishSpan(Throwable exception) {\n+  private void assertRequestSpan(Throwable exception) {\n+    String errorType = exception == null ? null : exception.getClass().getName();\n     testing()\n         .waitAndAssertTraces(trace ->\n             trace.hasSpansSatisfyingExactly(\n                 span -> span.hasName(\"parent\").hasNoParent(),\n-                span ->\n-                    span.hasName(\"request sub\")\n-                        .hasKind(SpanKind.PRODUCER)\n-                        .hasParent(trace.getSpan(0))\n-                        .hasException(exception)\n-                        .hasAttributesSatisfyingExactly(\n-                            messagingAttributes(\n-                                \"request\",\n-                                \"sub\",\n-                                clientId,\n-                                equalTo(ERROR_TYPE, exception.getClass().getName())))));\n+                span -> {\n+                  span.hasName(\"request sub\")\n+                      .hasKind(SpanKind.PRODUCER)\n+                      .hasParent(trace.getSpan(0))\n+                      .hasAttributesSatisfyingExactly(\n+                          messagingAttributes(\n+                              \"request\", \"sub\", clientId, equalTo(ERROR_TYPE, errorType)));\n+                  if (exception != null) {\n+                    span.hasException(exception);\n+                  }\n+                }));",
+      "id": "PRRT_kwDODJKVX87GSJDb",
+      "opened": "2026-12-18T19:23:40Z",
+      "path": "instrumentation/nats/nats-2.17/testing/src/main/java/io/opentelemetry/instrumentation/nats/v2_17/AbstractNatsRequestTest.java",
+      "replies": [
+        {
+          "at": "2026-12-18T19:43:14Z",
+          "body": "Updated `assertRequestSpan` in 0d6d97610c59b9b5579e5412c7e946ac54dff7a5 to call `hasException(exception)` unconditionally. The timeout and cancellation cases now also check that the Send span has no exception event.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22144#discussion_r4982456771"
+        }
+      ],
+      "reviewed": "8969de6e26319ea37bc40f70efb5566126171d78",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22144#discussion_r4982251711"
+    }
+  ]
+}

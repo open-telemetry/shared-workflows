@@ -1,0 +1,46 @@
+{
+  "head": "78cda250bd31d4ba1aa98517b85cd68a8973f7e5",
+  "merge": "e3e735298ef41bbf8fa3c54a28a00c6fede030b2",
+  "merged": "2026-11-30T10:32:53Z",
+  "missing_roots": 0,
+  "number": 21565,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Apply the following simplifications directly to PR #21565 on its existing head `open-telemetry/opentelemetry-java-instrumentation:copilot/b8d540a6d05576de75c7203e0ce70d0197333959`. Keep the cloud-assigned branch; do not rename it, create a replacement branch, or open a separate PR as a workaround. Keep any platform-assigned follow-up branch if GitHub creates one.\n\n- In `instrumentation-docs`'s `SupportedLibrariesAuditorTest`, combine the new line-ending test with the existing missing-items audit test so there is one parameterized missing-items test for LF, CRLF, and CR. Keep both supported Libraries/Frameworks heading spellings and exercise the next-section cutoff on both sides: put the one missing library (`Beta` or equivalent) first in the local libraries table and only after the next section heading in the remote input; keep a local row after its next heading that would be incorrectly reported if parsed. Assert that exactly the expected library is reported. The missing library must not be a shared first row, since dropping the first data row on both sides can otherwise go unnoticed. Keep the existing no-missing case and representative Markdown table/link coverage; remove the now-unused duplicate missing-items fixture.\n- In `SuppressionListAuditorTest`, replace the older direct parser test with the short parameterized version. Keep LF, CRLF, and CR, a mix of valid and skipped rows, and assert the exact encounter order for deliberately nonalphabetical names with `containsExactly`. Keep the distinct end-to-end audit cases.\n- In `FileManager.isValidInstrumentationPath`, replace the `/javaagent` regex split and count with a comparison of the first and last index of the literal (equal for zero or one occurrence), and remove the now-unused pattern. Preserve the existing substring semantics on normalized paths and leave the separate exclusion regex unchanged.\n\nKeep the `String.lines()` iterator and early section exit in `SupportedLibrariesAuditor` and leave unrelated behavior alone. Run the focused `instrumentation-docs` auditor and file manager tests, following the repository's formatting workflow.",
+      "created": "2026-11-28T02:37:00Z",
+      "hunk": "@@ -20,13 +20,50 @@\n import java.util.Optional;\n import org.junit.jupiter.api.Test;\n import org.junit.jupiter.api.extension.ExtendWith;\n+import org.junit.jupiter.params.ParameterizedTest;\n+import org.junit.jupiter.params.provider.ValueSource;\n import org.mockito.MockedStatic;\n import org.mockito.junit.jupiter.MockitoExtension;\n \n @ExtendWith(MockitoExtension.class)\n @SuppressWarnings(\"unchecked\")\n class SupportedLibrariesAuditorTest {\n \n+  @ParameterizedTest\n+  @ValueSource(strings = {\"\\n\", \"\\r\\n\", \"\\r\"})\n+  void parsesLineEndingsAndStopsAtNextSection(String separator)",
+      "id": "PRRT_kwDODJKVX868_McW",
+      "opened": "2026-11-28T02:37:00Z",
+      "path": "instrumentation-docs/src/test/java/io/opentelemetry/instrumentation/docs/auditors/SupportedLibrariesAuditorTest.java",
+      "replies": [
+        {
+          "at": "2026-11-28T02:41:46Z",
+          "body": "Addressed in 1ea0488f. Focused auditor and FileManager tests passed with Spotless formatting.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21565#discussion_r4725103093"
+        }
+      ],
+      "reviewed": "170c8fd5948ab97207affcdbbd8ab38086d5a18e",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21565#discussion_r4725088165"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "```suggestion\nimport java.util.TreeSet;\nimport java.util.regex.Pattern;\n```",
+      "created": "2026-11-30T10:07:04Z",
+      "hunk": "@@ -26,6 +26,7 @@\n import java.util.Objects;\n import java.util.Set;\n import java.util.TreeMap;\n+import java.util.regex.Pattern;\n import java.util.TreeSet;",
+      "id": "PRRT_kwDODJKVX869co2C",
+      "opened": "2026-11-30T10:07:04Z",
+      "path": "instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/utils/DeclarativeConfigYamlGenerator.java",
+      "replies": [],
+      "reviewed": "124cce301d88bcaf8d1509fa752d10e6fb3e7928",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21565#discussion_r4737584380"
+    }
+  ]
+}

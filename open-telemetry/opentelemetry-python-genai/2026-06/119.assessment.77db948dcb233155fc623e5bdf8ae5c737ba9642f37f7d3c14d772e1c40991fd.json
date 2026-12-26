@@ -1,0 +1,116 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b0a98fdd61c5e13716a8139cb8b9527186c0a1081ae391f87e228030cf0b797e",
+  "input_digest": "77db948dcb233155fc623e5bdf8ae5c737ba9642f37f7d3c14d772e1c40991fd",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0f879ea764735c2291777431b96b70294b88c36d/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7bb0bab650b25f82d480a776e87e2680ec050063/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py"
+      ],
+      "id": "PRRT_kwDOSbspP86IRVkS",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0f879ea764735c2291777431b96b70294b88c36d/instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/streaming_base.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7bb0bab650b25f82d480a776e87e2680ec050063/instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/streaming_base.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0f879ea764735c2291777431b96b70294b88c36d/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7bb0bab650b25f82d480a776e87e2680ec050063/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py"
+      ],
+      "id": "PRRT_kwDOSbspP86IRVko",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86JdSYs",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1d3bde43f08fe8cb43a3d97abe2af596888cb1f4/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7bb0bab650b25f82d480a776e87e2680ec050063/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/c573cf07be7d8220ef482608edcfb4e46a71e940"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if config.response_mime_type == \"text/plain\":\n        invocation.output_type = \"text\"\n    elif config.response_mime_type == \"application/json\":\n        invocation.output_type = \"json\"\n    else:\n        invocation.output_type = config.response_mime_type",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7bb0bab650b25f82d480a776e87e2680ec050063/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py"
+        },
+        "reviewed": {
+          "excerpt": "    if response_mime_type := config.get(\"response_mime_type\"):\n        if response_mime_type == \"text/plain\":\n            attributes[gen_ai_attributes.GEN_AI_OUTPUT_TYPE] = \"text\"\n        elif response_mime_type == \"application/json\":\n            attributes[gen_ai_attributes.GEN_AI_OUTPUT_TYPE] = \"json\"\n        else:\n            attributes[gen_ai_attributes.GEN_AI_OUTPUT_TYPE] = (\n                response_mime_type\n            )",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1d3bde43f08fe8cb43a3d97abe2af596888cb1f4/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86JdklV",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/14f3f7097731b1bba824d8150516c442fbb3ece7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/dict_util.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7bb0bab650b25f82d480a776e87e2680ec050063/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/dict_util.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/77bf3c5cd58cacb9b5be493bd12e233634d360cb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    result = {}\n    for key, value in d.items():\n        if key not in exclude_keys:\n            result.update(\n                _flatten_value(f\"{key_prefix}.{key}\", value, exclude_keys)\n            )\n    return result",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/dict_util.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7bb0bab650b25f82d480a776e87e2680ec050063/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/dict_util.py"
+        },
+        "reviewed": {
+          "excerpt": "    result = {}\n    for key, value in [(k, v) for k, v in d.items() if k not in exclude_keys]:\n        result.update(\n            _flatten_value(f\"{key_prefix}.{key}\", value, exclude_keys)\n        )\n    return result",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/dict_util.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/14f3f7097731b1bba824d8150516c442fbb3ece7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/dict_util.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86KQUKd",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/14f3f7097731b1bba824d8150516c442fbb3ece7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7bb0bab650b25f82d480a776e87e2680ec050063/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7bb0bab650b25f82d480a776e87e2680ec050063/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _apply_request_attributes(\n    config: GenerateContentConfig,\n    allow_list: AllowList,\n    invocation: InferenceInvocation,\n) -> None:\n    invocation.temperature = config.temperature\n    invocation.top_p = config.top_p\n    invocation.top_k = config.top_k\n    invocation.request_choice_count = config.candidate_count\n    invocation.max_tokens = config.max_output_tokens",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7bb0bab650b25f82d480a776e87e2680ec050063/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py"
+        },
+        "reviewed": {
+          "excerpt": "def _apply_request_attributes(\n    config: Optional[GenerateContentConfigOrDict],\n    allow_list: AllowList,\n    invocation: InferenceInvocation,\n) -> None:\n    if not config:\n        return\n    config = _to_dict(config)\n    invocation.temperature = config.get(\"temperature\")\n    invocation.top_p = config.get(\"top_p\")\n    invocation.top_k = config.get(\"top_k\")\n    invocation.request_choice_count = config.get(\"candidate_count\")\n    invocation.max_tokens = config.get(\"max_output_tokens\")",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/14f3f7097731b1bba824d8150516c442fbb3ece7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86KQaFO",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

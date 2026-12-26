@@ -1,0 +1,241 @@
+{
+  "head": "d59e0fb65c8d1eb4b491b18dd4153580c906c953",
+  "merge": "984cd33869dc48a0121705af82e74f4a49915ac6",
+  "merged": "2026-12-23T21:39:09Z",
+  "missing_roots": 0,
+  "number": 526,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The generated Markdown leaves `<region>` unescaped, so Markdown renderers can treat it as an HTML tag and hide the placeholder. Format the endpoint as code in the model source, then regenerate the docs.",
+      "created": "2026-09-18T14:53:02Z",
+      "hunk": "@@ -50,6 +50,12 @@ attributes:\n           stability: development\n           value: \"aws.bedrock\"\n           brief: '[AWS Bedrock](https://aws.amazon.com/bedrock)'\n+        - id: oracle_cloud.generative_ai\n+          stability: development\n+          value: \"oracle_cloud.generative_ai\"\n+          brief: '[OCI Generative AI](https://docs.oracle.com/en-us/iaas/Content/generative-ai/home.htm)'\n+          note: >\n+            Used when accessing an 'inference.generativeai.<region>.oci.oraclecloud.com' endpoint.",
+      "id": "PRRT_kwDOSUeMrM6jyHI2",
+      "opened": "2026-09-18T14:53:03Z",
+      "path": "model/gen-ai/registry.yaml",
+      "replies": [
+        {
+          "at": "2026-09-18T15:13:56Z",
+          "body": "Done in b3d9bc60f172477226248e4361ad4db87909a19b — the note now formats the endpoint as code (`inference.generativeai.<region>.oci.oraclecloud.com`), docs regenerated.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/526#discussion_r4048018934"
+        }
+      ],
+      "reviewed": "f7f2f67070d6d5ea04388c1792c74120ed6e732b",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/526#discussion_r4047833876"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This adds a provider value that no reference scenario emits from a library API. The LiteLLM scenario constructs only `openai/...`, and the repository has no OCI scenario, so the change does not demonstrate that instrumentation can derive `oracle_cloud.generative_ai`. Add an OCI-capable library scenario that reads the provider from an SDK input, response, or library state, or defer the registry value until such coverage exists.",
+      "created": "2026-09-18T14:53:02Z",
+      "hunk": "@@ -50,6 +50,12 @@ attributes:\n           stability: development\n           value: \"aws.bedrock\"\n           brief: '[AWS Bedrock](https://aws.amazon.com/bedrock)'\n+        - id: oracle_cloud.generative_ai",
+      "id": "PRRT_kwDOSUeMrM6jyHId",
+      "opened": "2026-09-18T14:53:03Z",
+      "path": "model/gen-ai/registry.yaml",
+      "replies": [
+        {
+          "at": "2026-09-18T15:16:05Z",
+          "body": "Added a reference scenario in 57d9a2957fe614b841323bb6615b9ae85ecac888: `reference/scenarios/oci-generative-ai/`. OCI Generative AI serves the OpenAI API at `inference.generativeai.<region>.oci.oraclecloud.com/openai/v1`, so the stock `openai` SDK is the model-call boundary; the scenario drives a chat completion through the mock server's existing `/openai/v1` route and emits `gen_ai.provider.name=oracle_cloud.generative_ai`, mirroring how `azure-openai` emits `azure.ai.openai` for the `AzureOpenAI` client (there the value comes from the client class, here from the `base_url` host suffix). Runs clean under `uv run run-scenario oci-generative-ai`; README/reports regenerated.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/526#discussion_r4048035804"
+        }
+      ],
+      "reviewed": "f7f2f67070d6d5ea04388c1792c74120ed6e732b",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/526#discussion_r4047833841"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The scenario emits `oracle_cloud.generative_ai` unconditionally, without reading `client.base_url` or other SDK state that identifies OCI. The new client uses only the local mock URL, so the scenario does not demonstrate the host-based provider detection required by `.github/instructions/evaluate-reference.instructions.md`. Drop the unsupported emission until the client preserves a representative OCI endpoint, routes requests to the mock through a transport, and derives the provider from that endpoint.",
+      "created": "2026-11-20T03:45:11Z",
+      "hunk": "@@ -0,0 +1,65 @@\n+\"\"\"Reference implementation for OCI Generative AI (OpenAI-compatible endpoint).\"\"\"\n+\n+import os\n+\n+from reference_shared import flush_and_shutdown, mock_server_host_port, reference_tracer, setup_otel\n+\n+MOCK_BASE_URL = os.environ[\"MOCK_LLM_URL\"]\n+\n+# OCI Generative AI serves the OpenAI API at\n+# https://inference.generativeai.<region>.oci.oraclecloud.com/openai/v1.\n+# Instrumentation recognises the provider from that base_url host suffix\n+# (`.oci.oraclecloud.com`); the mock server stands in for the host here.\n+OCI_PROVIDER_NAME = \"oracle_cloud.generative_ai\"\n+\n+_reference_tracer = reference_tracer()\n+\n+\n+def run_chat_reference(client):\n+    \"\"\"Scenario: basic chat completion with reference implementation.\"\"\"\n+    print(\"  [chat] basic chat completion (reference implementation)\")\n+    request_model = \"meta.llama-3.3-70b-instruct\"\n+    host, port = mock_server_host_port(MOCK_BASE_URL)\n+    span_attributes = {\n+        \"gen_ai.operation.name\": \"chat\",\n+        \"gen_ai.provider.name\": OCI_PROVIDER_NAME,",
+      "id": "PRRT_kwDOSUeMrM6508XZ",
+      "opened": "2026-11-20T03:45:12Z",
+      "path": "reference/scenarios/oci-generative-ai/scenario.py",
+      "replies": [
+        {
+          "at": "2026-11-20T16:19:20Z",
+          "body": "Fixed in 2bd5e16e. The client is now configured with the real OCI base_url (`https://inference.generativeai.us-chicago-1.oci.oraclecloud.com/openai/v1`), and an httpx2 transport hands the requests to the mock server. `gen_ai.provider.name` is emitted only when `client.base_url`'s host ends in `.oci.oraclecloud.com`, and `server.address` / `server.port` come from the same `client.base_url`, so every value is read from client state.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/526#discussion_r4644847186"
+        }
+      ],
+      "reviewed": "a8368f71c4570d747da21cb69f3e3b391b9bb57e",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/526#discussion_r4638222840"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Without an explicit `kind`, the OTel tracer creates an `INTERNAL` span. This call crosses HTTP to a separate server, so the in-process-model exception in `model/gen-ai/spans.yaml:221-224` does not apply. Set `kind=SpanKind.CLIENT` so this reference emits the client inference span it is intended to validate.",
+      "created": "2026-11-20T03:45:11Z",
+      "hunk": "@@ -0,0 +1,65 @@\n+\"\"\"Reference implementation for OCI Generative AI (OpenAI-compatible endpoint).\"\"\"\n+\n+import os\n+\n+from reference_shared import flush_and_shutdown, mock_server_host_port, reference_tracer, setup_otel\n+\n+MOCK_BASE_URL = os.environ[\"MOCK_LLM_URL\"]\n+\n+# OCI Generative AI serves the OpenAI API at\n+# https://inference.generativeai.<region>.oci.oraclecloud.com/openai/v1.\n+# Instrumentation recognises the provider from that base_url host suffix\n+# (`.oci.oraclecloud.com`); the mock server stands in for the host here.\n+OCI_PROVIDER_NAME = \"oracle_cloud.generative_ai\"\n+\n+_reference_tracer = reference_tracer()\n+\n+\n+def run_chat_reference(client):\n+    \"\"\"Scenario: basic chat completion with reference implementation.\"\"\"\n+    print(\"  [chat] basic chat completion (reference implementation)\")\n+    request_model = \"meta.llama-3.3-70b-instruct\"\n+    host, port = mock_server_host_port(MOCK_BASE_URL)\n+    span_attributes = {\n+        \"gen_ai.operation.name\": \"chat\",\n+        \"gen_ai.provider.name\": OCI_PROVIDER_NAME,\n+        \"gen_ai.request.model\": request_model,\n+    }\n+    if host:\n+        span_attributes[\"server.address\"] = host\n+    if port is not None:\n+        span_attributes[\"server.port\"] = port\n+    with _reference_tracer.start_as_current_span(f\"chat {request_model}\", attributes=span_attributes) as span:",
+      "id": "PRRT_kwDOSUeMrM6508Xv",
+      "opened": "2026-11-20T03:45:12Z",
+      "path": "reference/scenarios/oci-generative-ai/scenario.py",
+      "replies": [
+        {
+          "at": "2026-11-20T16:19:23Z",
+          "body": "Fixed in 2bd5e16e: the span is now started with `kind=SpanKind.CLIENT`, as in the azure-openai scenario.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/526#discussion_r4644847799"
+        }
+      ],
+      "reviewed": "a8368f71c4570d747da21cb69f3e3b391b9bb57e",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/526#discussion_r4638222875"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Both token counts are available from the SDK, but this new scenario records them only on the span and emits no inference metrics. The same OpenAI SDK boundary records `gen_ai.client.inference.operation.input_tokens` and `gen_ai.client.inference.operation.output_tokens` in `reference/scenarios/azure-openai/scenario.py:113-114`. Add those histogram recordings with the provider dimension and regenerate the scenario data and reports, so the reference also demonstrates the provider value for token-cost metrics.",
+      "created": "2026-11-20T03:45:11Z",
+      "hunk": "@@ -0,0 +1,65 @@\n+\"\"\"Reference implementation for OCI Generative AI (OpenAI-compatible endpoint).\"\"\"\n+\n+import os\n+\n+from reference_shared import flush_and_shutdown, mock_server_host_port, reference_tracer, setup_otel\n+\n+MOCK_BASE_URL = os.environ[\"MOCK_LLM_URL\"]\n+\n+# OCI Generative AI serves the OpenAI API at\n+# https://inference.generativeai.<region>.oci.oraclecloud.com/openai/v1.\n+# Instrumentation recognises the provider from that base_url host suffix\n+# (`.oci.oraclecloud.com`); the mock server stands in for the host here.\n+OCI_PROVIDER_NAME = \"oracle_cloud.generative_ai\"\n+\n+_reference_tracer = reference_tracer()\n+\n+\n+def run_chat_reference(client):\n+    \"\"\"Scenario: basic chat completion with reference implementation.\"\"\"\n+    print(\"  [chat] basic chat completion (reference implementation)\")\n+    request_model = \"meta.llama-3.3-70b-instruct\"\n+    host, port = mock_server_host_port(MOCK_BASE_URL)\n+    span_attributes = {\n+        \"gen_ai.operation.name\": \"chat\",\n+        \"gen_ai.provider.name\": OCI_PROVIDER_NAME,\n+        \"gen_ai.request.model\": request_model,\n+    }\n+    if host:\n+        span_attributes[\"server.address\"] = host\n+    if port is not None:\n+        span_attributes[\"server.port\"] = port\n+    with _reference_tracer.start_as_current_span(f\"chat {request_model}\", attributes=span_attributes) as span:\n+        messages = [{\"role\": \"user\", \"content\": \"Say hello.\"}]\n+        resp = client.chat.completions.create(\n+            model=request_model,\n+            messages=messages,\n+        )\n+        span.set_attribute(\"gen_ai.response.model\", resp.model)\n+        span.set_attribute(\"gen_ai.response.id\", resp.id)\n+        span.set_attribute(\"gen_ai.response.finish_reasons\", [c.finish_reason for c in resp.choices])\n+        if resp.usage:\n+            span.set_attribute(\"gen_ai.usage.input_tokens\", resp.usage.prompt_tokens)\n+            span.set_attribute(\"gen_ai.usage.output_tokens\", resp.usage.completion_tokens)",
+      "id": "PRRT_kwDOSUeMrM6508YK",
+      "opened": "2026-11-20T03:45:12Z",
+      "path": "reference/scenarios/oci-generative-ai/scenario.py",
+      "replies": [
+        {
+          "at": "2026-11-20T16:19:25Z",
+          "body": "Fixed in 2bd5e16e: the scenario now records `gen_ai.client.inference.operation.input_tokens` and `.output_tokens` with the provider dimension (and `error.type` on failure), as azure-openai does; `data.json` and the metric reports are regenerated.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/526#discussion_r4644848330"
+        }
+      ],
+      "reviewed": "a8368f71c4570d747da21cb69f3e3b391b9bb57e",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/526#discussion_r4638222910"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "On SDK failure, this handler sets span status but omits the correlated WARN `gen_ai.client.inference.exception` log event recommended in `model/gen-ai/events.yaml:102-116`. Emit it through `reference_event_logger()` while the span is active, following `reference/scenarios/openai/scenario.py:353-357`. Exercise an SDK error response and regenerate the reference results to demonstrate the event, as required for capturable signals by `.github/instructions/evaluate-reference.instructions.md`.",
+      "created": "2026-11-20T16:25:09Z",
+      "hunk": "@@ -0,0 +1,129 @@\n+\"\"\"Reference implementation for OCI Generative AI (OpenAI-compatible endpoint).\"\"\"\n+\n+import os\n+\n+import httpx2\n+from opentelemetry.trace import SpanKind, StatusCode\n+from reference_shared import flush_and_shutdown, reference_meter, reference_tracer, setup_otel\n+\n+MOCK_BASE_URL = os.environ[\"MOCK_LLM_URL\"]\n+\n+# OCI Generative AI serves the OpenAI API at\n+# https://inference.generativeai.<region>.oci.oraclecloud.com/openai/v1.\n+# The client is configured with that real base_url; a transport hands the\n+# requests to the mock server, so the client's own state stays representative.\n+OCI_BASE_URL = \"https://inference.generativeai.us-chicago-1.oci.oraclecloud.com/openai/v1\"\n+OCI_HOST_SUFFIX = \".oci.oraclecloud.com\"\n+OCI_PROVIDER_NAME = \"oracle_cloud.generative_ai\"\n+\n+_reference_tracer = reference_tracer()\n+_reference_meter = reference_meter()\n+\n+_TOKEN_BUCKET_BOUNDARIES = (1, 4, 16, 64, 256, 1024, 4096, 16384, 65536, 262144, 1048576, 4194304, 16777216, 67108864)\n+_operation_input_tokens = _reference_meter.create_histogram(\n+    \"gen_ai.client.inference.operation.input_tokens\",\n+    unit=\"{token}\",\n+    description=\"The number of input (prompt) tokens used per inference operation.\",\n+    explicit_bucket_boundaries_advisory=_TOKEN_BUCKET_BOUNDARIES,\n+)\n+_operation_output_tokens = _reference_meter.create_histogram(\n+    \"gen_ai.client.inference.operation.output_tokens\",\n+    unit=\"{token}\",\n+    description=\"The number of output (completion) tokens used per inference operation.\",\n+    explicit_bucket_boundaries_advisory=_TOKEN_BUCKET_BOUNDARIES,\n+)\n+\n+\n+class _MockServerTransport(httpx2.BaseTransport):\n+    \"\"\"Sends each request to the mock server, keeping its path and query.\"\"\"\n+\n+    def __init__(self, mock_base_url):\n+        self._mock = httpx2.URL(mock_base_url)\n+        self._inner = httpx2.HTTPTransport()\n+\n+    def handle_request(self, request):\n+        request.url = request.url.copy_with(scheme=self._mock.scheme, host=self._mock.host, port=self._mock.port)\n+        request.headers[\"host\"] = self._mock.netloc.decode(\"ascii\")\n+        return self._inner.handle_request(request)\n+\n+    def close(self):\n+        self._inner.close()\n+\n+\n+def provider_attributes(client):\n+    \"\"\"Provider and server attributes, read from the client's configured base_url.\"\"\"\n+    base_url = client.base_url\n+    attributes = {}\n+    if base_url.host.endswith(OCI_HOST_SUFFIX):\n+        attributes[\"gen_ai.provider.name\"] = OCI_PROVIDER_NAME\n+    attributes[\"server.address\"] = base_url.host\n+    attributes[\"server.port\"] = base_url.port or (443 if base_url.scheme == \"https\" else 80)\n+    return attributes\n+\n+\n+def run_chat_reference(client):\n+    \"\"\"Scenario: basic chat completion with reference implementation.\"\"\"\n+    print(\"  [chat] basic chat completion (reference implementation)\")\n+    request_model = \"meta.llama-3.3-70b-instruct\"\n+    span_attributes = {\n+        \"gen_ai.operation.name\": \"chat\",\n+        \"gen_ai.request.model\": request_model,\n+        **provider_attributes(client),\n+    }\n+    metric_attributes = dict(span_attributes)\n+    input_token_count = 0\n+    output_token_count = 0\n+    with _reference_tracer.start_as_current_span(\n+        f\"chat {request_model}\",\n+        kind=SpanKind.CLIENT,\n+        attributes=span_attributes,\n+        record_exception=False,\n+    ) as span:\n+        try:\n+            messages = [{\"role\": \"user\", \"content\": \"Say hello.\"}]\n+            resp = client.chat.completions.create(\n+                model=request_model,\n+                messages=messages,\n+            )\n+            span.set_attribute(\"gen_ai.response.model\", resp.model)\n+            metric_attributes[\"gen_ai.response.model\"] = resp.model\n+            span.set_attribute(\"gen_ai.response.id\", resp.id)\n+            span.set_attribute(\"gen_ai.response.finish_reasons\", [c.finish_reason for c in resp.choices])\n+            if resp.usage:\n+                span.set_attribute(\"gen_ai.usage.input_tokens\", resp.usage.prompt_tokens)\n+                span.set_attribute(\"gen_ai.usage.output_tokens\", resp.usage.completion_tokens)\n+                if resp.usage.prompt_tokens is not None:\n+                    input_token_count = resp.usage.prompt_tokens\n+                if resp.usage.completion_tokens is not None:\n+                    output_token_count = resp.usage.completion_tokens\n+            print(f\"    -> {resp.choices[0].message.content[:60]}\")\n+        except Exception as e:\n+            span.set_status(StatusCode.ERROR, str(e))\n+            span.set_attribute(\"error.type\", type(e).__qualname__)\n+            metric_attributes[\"error.type\"] = type(e).__qualname__\n+            raise",
+      "id": "PRRT_kwDOSUeMrM66EqIC",
+      "opened": "2026-11-20T16:25:10Z",
+      "path": "reference/scenarios/oci-generative-ai/scenario.py",
+      "replies": [
+        {
+          "at": "2026-11-30T14:21:43Z",
+          "body": "Fixed in 280f2f65: the handler now emits the WARN `gen_ai.client.inference.exception` event through `reference_event_logger()` while the span is active, and a new `run_chat_error_reference` drives a 429 through the SDK (`openai.RateLimitError`) so the event shows up in the regenerated `data.json` and reports. The same commit adds the input/output messages, the `gen_ai.client.inference.operation.details` event, the usage counters and `gen_ai.client.inference.duration`. The scenario passes the conformance runner with `--strict`; the error span's missing response attributes are declared under `expected_violations`, same as the openai scenario.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/526#discussion_r4740459879"
+        }
+      ],
+      "reviewed": "2bd5e16e81bfcdc6a74d7c97e8b5554edebe9779",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/526#discussion_r4644911794"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`provider_attributes` hides the provider and server attribute assignments outside the SDK call site. Reference scenarios keep attribute names and their SDK sources inline, as documented in `reference/shared/reference_shared.py:23-25` and demonstrated in `reference/scenarios/openai/scenario.py:254-264`. Move these assignments into `run_chat_reference` so the provider detection can be checked beside the call it instruments.",
+      "created": "2026-11-20T16:25:10Z",
+      "hunk": "@@ -0,0 +1,129 @@\n+\"\"\"Reference implementation for OCI Generative AI (OpenAI-compatible endpoint).\"\"\"\n+\n+import os\n+\n+import httpx2\n+from opentelemetry.trace import SpanKind, StatusCode\n+from reference_shared import flush_and_shutdown, reference_meter, reference_tracer, setup_otel\n+\n+MOCK_BASE_URL = os.environ[\"MOCK_LLM_URL\"]\n+\n+# OCI Generative AI serves the OpenAI API at\n+# https://inference.generativeai.<region>.oci.oraclecloud.com/openai/v1.\n+# The client is configured with that real base_url; a transport hands the\n+# requests to the mock server, so the client's own state stays representative.\n+OCI_BASE_URL = \"https://inference.generativeai.us-chicago-1.oci.oraclecloud.com/openai/v1\"\n+OCI_HOST_SUFFIX = \".oci.oraclecloud.com\"\n+OCI_PROVIDER_NAME = \"oracle_cloud.generative_ai\"\n+\n+_reference_tracer = reference_tracer()\n+_reference_meter = reference_meter()\n+\n+_TOKEN_BUCKET_BOUNDARIES = (1, 4, 16, 64, 256, 1024, 4096, 16384, 65536, 262144, 1048576, 4194304, 16777216, 67108864)\n+_operation_input_tokens = _reference_meter.create_histogram(\n+    \"gen_ai.client.inference.operation.input_tokens\",\n+    unit=\"{token}\",\n+    description=\"The number of input (prompt) tokens used per inference operation.\",\n+    explicit_bucket_boundaries_advisory=_TOKEN_BUCKET_BOUNDARIES,\n+)\n+_operation_output_tokens = _reference_meter.create_histogram(\n+    \"gen_ai.client.inference.operation.output_tokens\",\n+    unit=\"{token}\",\n+    description=\"The number of output (completion) tokens used per inference operation.\",\n+    explicit_bucket_boundaries_advisory=_TOKEN_BUCKET_BOUNDARIES,\n+)\n+\n+\n+class _MockServerTransport(httpx2.BaseTransport):\n+    \"\"\"Sends each request to the mock server, keeping its path and query.\"\"\"\n+\n+    def __init__(self, mock_base_url):\n+        self._mock = httpx2.URL(mock_base_url)\n+        self._inner = httpx2.HTTPTransport()\n+\n+    def handle_request(self, request):\n+        request.url = request.url.copy_with(scheme=self._mock.scheme, host=self._mock.host, port=self._mock.port)\n+        request.headers[\"host\"] = self._mock.netloc.decode(\"ascii\")\n+        return self._inner.handle_request(request)\n+\n+    def close(self):\n+        self._inner.close()\n+\n+\n+def provider_attributes(client):\n+    \"\"\"Provider and server attributes, read from the client's configured base_url.\"\"\"\n+    base_url = client.base_url\n+    attributes = {}\n+    if base_url.host.endswith(OCI_HOST_SUFFIX):\n+        attributes[\"gen_ai.provider.name\"] = OCI_PROVIDER_NAME\n+    attributes[\"server.address\"] = base_url.host\n+    attributes[\"server.port\"] = base_url.port or (443 if base_url.scheme == \"https\" else 80)\n+    return attributes\n+\n+\n+def run_chat_reference(client):\n+    \"\"\"Scenario: basic chat completion with reference implementation.\"\"\"\n+    print(\"  [chat] basic chat completion (reference implementation)\")\n+    request_model = \"meta.llama-3.3-70b-instruct\"\n+    span_attributes = {\n+        \"gen_ai.operation.name\": \"chat\",\n+        \"gen_ai.request.model\": request_model,\n+        **provider_attributes(client),\n+    }",
+      "id": "PRRT_kwDOSUeMrM66EqIl",
+      "opened": "2026-11-20T16:25:10Z",
+      "path": "reference/scenarios/oci-generative-ai/scenario.py",
+      "replies": [
+        {
+          "at": "2026-11-30T14:21:46Z",
+          "body": "Fixed in 280f2f65: `provider_attributes` is gone; the provider and server attributes are now assigned inline in `run_chat_reference`, read from `client.base_url` right beside the SDK call.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/526#discussion_r4740460765"
+        }
+      ],
+      "reviewed": "2bd5e16e81bfcdc6a74d7c97e8b5554edebe9779",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/526#discussion_r4644911848"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Set `severity_number=SeverityNumber.DEBUG` on this event, as recommended by `model/gen-ai/events.yaml:68`. The shared logger does not supply a severity, so these message-content events currently have unspecified severity rather than DEBUG and will not be classified correctly by severity-based log filters.",
+      "created": "2026-12-04T14:06:18Z",
+      "hunk": "@@ -0,0 +1,212 @@\n+\"\"\"Reference implementation for OCI Generative AI (OpenAI-compatible endpoint).\"\"\"\n+\n+import os\n+import time\n+\n+import httpx2\n+from opentelemetry._logs import SeverityNumber\n+from opentelemetry.trace import SpanKind, StatusCode\n+from reference_shared import (\n+    flush_and_shutdown,\n+    reference_event_logger,\n+    reference_meter,\n+    reference_tracer,\n+    setup_otel,\n+)\n+\n+MOCK_BASE_URL = os.environ[\"MOCK_LLM_URL\"]\n+\n+# OCI Generative AI serves the OpenAI API at\n+# https://inference.generativeai.<region>.oci.oraclecloud.com/openai/v1.\n+# The client is configured with that real base_url; a transport hands the\n+# requests to the mock server, so the client's own state stays representative.\n+OCI_BASE_URL = \"https://inference.generativeai.us-chicago-1.oci.oraclecloud.com/openai/v1\"\n+OCI_HOST_SUFFIX = \".oci.oraclecloud.com\"\n+OCI_PROVIDER_NAME = \"oracle_cloud.generative_ai\"\n+\n+_reference_tracer = reference_tracer()\n+_reference_meter = reference_meter()\n+\n+# Bucket boundaries advised for each metric by docs/gen-ai/gen-ai-metrics.md.\n+_TOKEN_BUCKET_BOUNDARIES = (1, 4, 16, 64, 256, 1024, 4096, 16384, 65536, 262144, 1048576, 4194304, 16777216, 67108864)\n+_operation_input_tokens = _reference_meter.create_histogram(\n+    \"gen_ai.client.inference.operation.input_tokens\",\n+    unit=\"{token}\",\n+    description=\"The number of input (prompt) tokens used per inference operation.\",\n+    explicit_bucket_boundaries_advisory=_TOKEN_BUCKET_BOUNDARIES,\n+)\n+_operation_output_tokens = _reference_meter.create_histogram(\n+    \"gen_ai.client.inference.operation.output_tokens\",\n+    unit=\"{token}\",\n+    description=\"The number of output (completion) tokens used per inference operation.\",\n+    explicit_bucket_boundaries_advisory=_TOKEN_BUCKET_BOUNDARIES,\n+)\n+_input_token_usage = _reference_meter.create_counter(\n+    \"gen_ai.client.inference.usage.input_tokens\",\n+    unit=\"{token}\",\n+    description=\"The number of input (prompt) tokens used, including cached tokens.\",\n+)\n+_output_token_usage = _reference_meter.create_counter(\n+    \"gen_ai.client.inference.usage.output_tokens\",\n+    unit=\"{token}\",\n+    description=\"The number of output (completion) tokens used, including reasoning tokens.\",\n+)\n+_inference_duration = _reference_meter.create_histogram(\n+    \"gen_ai.client.inference.duration\",\n+    unit=\"s\",\n+    description=\"GenAI client inference operation duration.\",\n+    explicit_bucket_boundaries_advisory=(0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60),\n+)\n+\n+\n+class _MockServerTransport(httpx2.BaseTransport):\n+    \"\"\"Sends each request to the mock server, keeping its path and query.\"\"\"\n+\n+    def __init__(self, mock_base_url):\n+        self._mock = httpx2.URL(mock_base_url)\n+        self._inner = httpx2.HTTPTransport()\n+\n+    def handle_request(self, request):\n+        request.url = request.url.copy_with(scheme=self._mock.scheme, host=self._mock.host, port=self._mock.port)\n+        request.headers[\"host\"] = self._mock.netloc.decode(\"ascii\")\n+        return self._inner.handle_request(request)\n+\n+    def close(self):\n+        self._inner.close()\n+\n+\n+def run_chat_reference(client):\n+    \"\"\"Scenario: basic chat completion with reference implementation.\"\"\"\n+    print(\"  [chat] basic chat completion (reference implementation)\")\n+    request_model = \"meta.llama-3.3-70b-instruct\"\n+    messages = [{\"role\": \"user\", \"content\": \"Say hello.\"}]\n+    input_messages = [{\"role\": m[\"role\"], \"parts\": [{\"type\": \"text\", \"content\": m[\"content\"]}]} for m in messages]\n+    # The provider and server attributes come from the client's configured base_url.\n+    base_url = client.base_url\n+    span_attributes = {\n+        \"gen_ai.operation.name\": \"chat\",\n+        \"gen_ai.request.model\": request_model,\n+        \"server.address\": base_url.host,\n+        \"server.port\": base_url.port or (443 if base_url.scheme == \"https\" else 80),\n+    }\n+    if base_url.host.endswith(OCI_HOST_SUFFIX):\n+        span_attributes[\"gen_ai.provider.name\"] = OCI_PROVIDER_NAME\n+    metric_attributes = dict(span_attributes)\n+    input_tokens = output_tokens = 0\n+    with _reference_tracer.start_as_current_span(\n+        f\"chat {request_model}\",\n+        kind=SpanKind.CLIENT,\n+        attributes=span_attributes,\n+        record_exception=False,\n+    ) as span:\n+        span.set_attribute(\"gen_ai.input.messages\", input_messages)\n+        start_time = time.perf_counter()\n+        try:\n+            resp = client.chat.completions.create(\n+                model=request_model,\n+                messages=messages,\n+            )\n+            finish_reasons = [c.finish_reason for c in resp.choices]\n+            output_messages = [\n+                {\"role\": c.message.role, \"parts\": [{\"type\": \"text\", \"content\": c.message.content}]}\n+                for c in resp.choices\n+            ]\n+            span.set_attribute(\"gen_ai.response.model\", resp.model)\n+            metric_attributes[\"gen_ai.response.model\"] = resp.model\n+            span.set_attribute(\"gen_ai.response.id\", resp.id)\n+            span.set_attribute(\"gen_ai.response.finish_reasons\", finish_reasons)\n+            span.set_attribute(\"gen_ai.output.messages\", output_messages)\n+            usage = {}\n+            if resp.usage:\n+                usage[\"gen_ai.usage.input_tokens\"] = resp.usage.prompt_tokens\n+                usage[\"gen_ai.usage.output_tokens\"] = resp.usage.completion_tokens\n+                input_tokens = resp.usage.prompt_tokens or 0\n+                output_tokens = resp.usage.completion_tokens or 0\n+            for attribute, value in usage.items():\n+                span.set_attribute(attribute, value)\n+\n+            # Emit inference operation details event\n+            reference_event_logger().emit(\n+                event_name=\"gen_ai.client.inference.operation.details\",",
+      "id": "PRRT_kwDOSUeMrM6_unec",
+      "opened": "2026-12-04T14:06:18Z",
+      "path": "reference/scenarios/oci-generative-ai/scenario.py",
+      "replies": [
+        {
+          "at": "2026-12-04T15:06:35Z",
+          "body": "Done in 2029cd5: the operation details event is now emitted with `severity_number=SeverityNumber.DEBUG`, matching the SHOULD in `events.yaml`. The scenario still passes the conformance runner with `--strict`; `data.json` and the reports are unchanged since they do not record severity.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/526#discussion_r4801571718"
+        }
+      ],
+      "reviewed": "9d5f70db1486f5773130c3649d55e0f17901f71b",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/526#discussion_r4800843976"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "This note ties the value to the commercial-realm inference hostname, which excludes OCI sovereign/gov realms (different domain suffixes) and non-inference endpoints like Generative AI Agents. Unlike `gcp.vertex_ai`/`gcp.gemini`, there is no competing Oracle provider value to disambiguate, so consider dropping the note or phrasing it as an example:\n\n```suggestion\n```",
+      "created": "2026-12-19T21:52:01Z",
+      "hunk": "@@ -50,6 +50,12 @@ attributes:\n           stability: development\n           value: \"aws.bedrock\"\n           brief: '[AWS Bedrock](https://aws.amazon.com/bedrock)'\n+        - id: oracle_cloud.generative_ai\n+          stability: development\n+          value: \"oracle_cloud.generative_ai\"\n+          brief: '[OCI Generative AI](https://docs.oracle.com/en-us/iaas/Content/generative-ai/home.htm)'\n+          note: >\n+            Used when accessing an `inference.generativeai.<region>.oci.oraclecloud.com` endpoint.",
+      "id": "PRRT_kwDOSUeMrM7GkjoA",
+      "opened": "2026-12-19T22:01:52Z",
+      "path": "model/gen-ai/registry.yaml",
+      "replies": [
+        {
+          "at": "2026-12-23T18:59:04Z",
+          "body": "Dropped the note in d59e0fb6. Agreed: there is no second Oracle value to tell apart, and the hostname left out the other realms and the non-inference endpoints.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/526#discussion_r5037261108"
+        }
+      ],
+      "reviewed": "2029cd50ddf2a90f6389b07c0f70d7ee0cfaef17",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/526#discussion_r4990113297"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "question: do we need a dedicated reference scenario here? This duplicates the `openai` SDK setup with a mocked `base_url` rather than exercising the `oci` SDK (`oci.generative_ai_inference`), which adds CI and lockfile maintenance overhead. Adding a well-known `gen_ai.provider.name` value does not require a new scenario (see #663), so consider dropping `reference/scenarios/oci-generative-ai/` (or targeting the `oci` SDK if we want a scenario for it).",
+      "created": "2026-12-19T21:52:02Z",
+      "hunk": "@@ -0,0 +1,213 @@\n+\"\"\"Reference implementation for OCI Generative AI (OpenAI-compatible endpoint).\"\"\"",
+      "id": "PRRT_kwDOSUeMrM7GkjoC",
+      "opened": "2026-12-19T22:01:52Z",
+      "path": "reference/scenarios/oci-generative-ai/scenario.py",
+      "replies": [
+        {
+          "at": "2026-12-23T18:59:06Z",
+          "body": "No, it isn't needed. Removed `reference/scenarios/oci-generative-ai/` in d59e0fb6, so this is now the registry value, the regenerated registry pages and the changelog entry, like #663. A scenario on the `oci` SDK (`oci.generative_ai_inference`) can come separately if it is wanted.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/526#discussion_r5037261311"
+        }
+      ],
+      "reviewed": "2029cd50ddf2a90f6389b07c0f70d7ee0cfaef17",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/526#discussion_r4990113306"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: drop the `AzureOpenAI` comparison (and note that OCI does have its own native SDK class, `oci.generative_ai_inference.GenerativeAiInferenceClient`).\n\n```suggestion\ndirectly and owns inference. When using the `openai` SDK, the provider is\nrecognised from the client's `base_url` host (suffix `.oci.oraclecloud.com`).\nThe mock server\n```",
+      "created": "2026-12-19T22:00:33Z",
+      "hunk": "@@ -0,0 +1,15 @@\n+# oci-generative-ai\n+\n+OCI Generative AI exposes an OpenAI-compatible endpoint at\n+`https://inference.generativeai.<region>.oci.oraclecloud.com/openai/v1`, so the\n+stock `openai` SDK pointed at it is a **model-call boundary**: it calls the model\n+directly and owns inference. There is no OCI-specific client class; the provider\n+is recognised from the client's `base_url` host (suffix `.oci.oraclecloud.com`),\n+the same way `AzureOpenAI` is recognised from its client class. The mock server",
+      "id": "PRRT_kwDOSUeMrM7GkpRZ",
+      "opened": "2026-12-19T22:01:52Z",
+      "path": "reference/scenarios/oci-generative-ai/README.md",
+      "replies": [
+        {
+          "at": "2026-12-23T18:59:07Z",
+          "body": "Moot now: the scenario and its README are removed in d59e0fb6.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/526#discussion_r5037261561"
+        }
+      ],
+      "reviewed": "2029cd50ddf2a90f6389b07c0f70d7ee0cfaef17",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/526#discussion_r4990149185"
+    }
+  ]
+}

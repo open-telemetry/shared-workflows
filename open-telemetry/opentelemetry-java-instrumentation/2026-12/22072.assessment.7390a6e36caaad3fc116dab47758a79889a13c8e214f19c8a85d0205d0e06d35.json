@@ -1,0 +1,87 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "0eb1635ec7b921076355e914af7fe7a3f8e343503bcbea0d200db513df9e0da9",
+  "input_digest": "7390a6e36caaad3fc116dab47758a79889a13c8e214f19c8a85d0205d0e06d35",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f1b49b6dd28508d9d621854fb300b787c33d930a/instrumentation/lettuce/lettuce-5.1/library/src/test/java/io/opentelemetry/instrumentation/lettuce/v5_1/LettuceServerTargetTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/700fd50b5f9eeb7c7371b9e98a1d6f225e1e1363/instrumentation/lettuce/lettuce-5.1/library/src/test/java/io/opentelemetry/instrumentation/lettuce/v5_1/LettuceServerTargetTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0697b0740414698d0b20c1d62f760db755ef20e6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    testing.waitAndAssertTraces(trace ->\n        trace.hasSpansSatisfyingExactly(span ->\n            span.hasName(spanName)\n                .hasAttributesSatisfyingExactly(\n                    equalTo(DB_SYSTEM_NAME, REDIS),\n                    equalTo(DB_OPERATION_NAME, \"GET\"),\n                    equalTo(DB_QUERY_TEXT, \"GET\"),\n                    equalTo(SERVER_ADDRESS, serverAddress),\n                    equalTo(SERVER_PORT, serverPort),\n                    equalTo(NETWORK_PEER_ADDRESS, \"127.0.0.1\"),\n                    equalTo(NETWORK_PEER_PORT, 6379))));",
+          "path": "instrumentation/lettuce/lettuce-5.1/library/src/test/java/io/opentelemetry/instrumentation/lettuce/v5_1/LettuceServerTargetTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/700fd50b5f9eeb7c7371b9e98a1d6f225e1e1363/instrumentation/lettuce/lettuce-5.1/library/src/test/java/io/opentelemetry/instrumentation/lettuce/v5_1/LettuceServerTargetTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    testing.waitAndAssertTraces(trace ->\n        trace.hasSpansSatisfyingExactly(span ->\n            span.hasName(spanName)\n                .hasAttributesSatisfying(\n                    equalTo(SERVER_ADDRESS, serverAddress),\n                    equalTo(SERVER_PORT, serverPort),\n                    equalTo(NETWORK_PEER_ADDRESS, \"127.0.0.1\"),\n                    equalTo(NETWORK_PEER_PORT, 6379))));",
+          "path": "instrumentation/lettuce/lettuce-5.1/library/src/test/java/io/opentelemetry/instrumentation/lettuce/v5_1/LettuceServerTargetTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f1b49b6dd28508d9d621854fb300b787c33d930a/instrumentation/lettuce/lettuce-5.1/library/src/test/java/io/opentelemetry/instrumentation/lettuce/v5_1/LettuceServerTargetTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87FXMW2",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0697b0740414698d0b20c1d62f760db755ef20e6/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/700fd50b5f9eeb7c7371b9e98a1d6f225e1e1363/CHANGELOG.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Apache HttpClient 4.3 library instrumentation no longer automatically emits\n  `network.peer.address` or `network.peer.port` inferred from the route target.\n  Use `server.address` and `server.port` for logical destination grouping.\n- Standalone Lettuce `createTracing()` no longer infers `server.address` or `server.port` from\n  the peer. Pass the configured URI to `createTracing(RedisURI)` or the complete cluster seed\n  list to `createTracing(Iterable<RedisURI>)` to report the configured target.\n- `HttpClientUrlTemplate.with(...)` now returns a context without activating it. Append\n  `.makeCurrent()` when using the context in a scope.",
+          "path": "CHANGELOG.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/700fd50b5f9eeb7c7371b9e98a1d6f225e1e1363/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- Apache HttpClient 4.3 library instrumentation no longer automatically emits\n  `network.peer.address` or `network.peer.port` inferred from the route target.\n  Use `server.address` and `server.port` for logical destination grouping.\n- `HttpClientUrlTemplate.with(...)` now returns a context without activating it. Append\n  `.makeCurrent()` when using the context in a scope.",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0697b0740414698d0b20c1d62f760db755ef20e6/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87Fw_Z8",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0697b0740414698d0b20c1d62f760db755ef20e6/instrumentation/lettuce/lettuce-5.1/library/src/main/java/io/opentelemetry/instrumentation/lettuce/v5_1/LettuceTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/700fd50b5f9eeb7c7371b9e98a1d6f225e1e1363/instrumentation/lettuce/lettuce-5.1/library/src/main/java/io/opentelemetry/instrumentation/lettuce/v5_1/LettuceTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/700fd50b5f9eeb7c7371b9e98a1d6f225e1e1363/instrumentation/lettuce/lettuce-5.1/library/src/test/java/io/opentelemetry/instrumentation/lettuce/v5_1/LettuceServerTargetTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2387262fa07db9ec4b10636a60484f1882af7fe9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static String endpoint(RedisURI uri) {\n    String socket = uri.getSocket();\n    if (socket != null) {\n      return socket.startsWith(\"/\") ? socket : \"\";\n    }\n    return RedisServerTarget.endpoint(uri.getHost(), uri.getPort());\n  }",
+          "path": "instrumentation/lettuce/lettuce-5.1/library/src/main/java/io/opentelemetry/instrumentation/lettuce/v5_1/LettuceTelemetry.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/700fd50b5f9eeb7c7371b9e98a1d6f225e1e1363/instrumentation/lettuce/lettuce-5.1/library/src/main/java/io/opentelemetry/instrumentation/lettuce/v5_1/LettuceTelemetry.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static String endpoint(RedisURI uri) {\n    String socket = uri.getSocket();\n    return socket != null ? socket : RedisServerTarget.endpoint(uri.getHost(), uri.getPort());\n  }",
+          "path": "instrumentation/lettuce/lettuce-5.1/library/src/main/java/io/opentelemetry/instrumentation/lettuce/v5_1/LettuceTelemetry.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0697b0740414698d0b20c1d62f760db755ef20e6/instrumentation/lettuce/lettuce-5.1/library/src/main/java/io/opentelemetry/instrumentation/lettuce/v5_1/LettuceTelemetry.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87Fw_Zw",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

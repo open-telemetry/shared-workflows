@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "2370d9b023621e455070a6ab062113c55f1ace6544bcfbba4e23676c9af758db",
+  "input_digest": "d6373a5672e3e8e78e5eb76805ed5e2a3c4fe6602eeab5ff998d0b4c181a9d40",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f28fad4fd75f326e863a3904b51b5a08a5d369c1/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_uninstrument.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d678f0d9bb3b6b76c0de91b932766873fab22b48/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_uninstrument.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/0e16324ac73c86ed7a8f0aff4ef13059018d295f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        \"responses-stream-helper\": responses_stream_helper,\n        \"responses-retrieve\": lambda: _raw(\n            client.responses.with_raw_response.retrieve, response_id=\"resp_1\"\n        ),\n        \"responses-streaming-response-retrieve\": lambda: _streaming(\n            client.responses.with_streaming_response.retrieve,\n            response_id=\"resp_1\",\n        ),\n        \"responses-parse\": lambda: _raw(\n            client.responses.with_raw_response.parse,\n            **_RESPONSES,\n            text_format=Greeting,\n        ),",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_uninstrument.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d678f0d9bb3b6b76c0de91b932766873fab22b48/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_uninstrument.py"
+        },
+        "reviewed": {
+          "excerpt": "        \"responses-stream-helper\": responses_stream_helper,\n        \"responses-retrieve\": lambda: _raw(\n            client.responses.with_raw_response.retrieve, response_id=\"resp_1\"\n        ),\n        \"responses-parse\": lambda: _raw(\n            client.responses.with_raw_response.parse,\n            **_RESPONSES,\n            text_format=Greeting,\n        ),",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_uninstrument.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f28fad4fd75f326e863a3904b51b5a08a5d369c1/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_uninstrument.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87CiGTR",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

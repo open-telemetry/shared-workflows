@@ -1,0 +1,70 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a116c9f7a0a76ea9621b37bbd5284980365359c32cb108b3057761bec492f63d",
+  "input_digest": "042728128c9db6c6cbfa35fe545cf35be56b2de72ed4f79e256723df0e8f1d84",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc4ea211b0f2372185645998cc31c4473e6544aa/benchmark-overhead/src/test/java/io/opentelemetry/startup/AgentStartupBenchmark.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/103e7dbda17651336f5f7cf2a009e401443ebf36/benchmark-overhead/src/test/java/io/opentelemetry/startup/AgentStartupBenchmark.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc4ea211b0f2372185645998cc31c4473e6544aa/benchmark-overhead/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/103e7dbda17651336f5f7cf2a009e401443ebf36/benchmark-overhead/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e1170ab92b58ddadafa9b53a25188c5d9a4d2f3c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static double startupSeconds(int status, String body, String uptimeHeader) {\n    if (status != 200 || !\"Hi!\".equals(body)) {\n      throw new IllegalArgumentException(\n          \"Readiness must return HTTP 200 and body Hi!, got HTTP \" + status + \" and \" + body);\n    }\n    return uptimeSeconds(uptimeHeader);\n  }\n\n  static double petclinicStartupSeconds(int status, String body, String uptimeHeader) {\n    PetclinicStartupFixture.validateResponse(status, body);\n    return uptimeSeconds(uptimeHeader);\n  }",
+          "path": "benchmark-overhead/src/test/java/io/opentelemetry/startup/AgentStartupBenchmark.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/103e7dbda17651336f5f7cf2a009e401443ebf36/benchmark-overhead/src/test/java/io/opentelemetry/startup/AgentStartupBenchmark.java"
+        },
+        "reviewed": {
+          "excerpt": "  static double startupSeconds(int status, String body, String uptimeHeader) {\n    if (status != 200 || !\"Hi!\".equals(body)) {\n      throw new IllegalArgumentException(\n          \"Readiness must return HTTP 200 and body Hi!, got HTTP \" + status + \" and \" + body);\n    }\n    if (uptimeHeader == null) {\n      throw new IllegalArgumentException(\"Missing application JVM uptime response header\");\n    }",
+          "path": "benchmark-overhead/src/test/java/io/opentelemetry/startup/AgentStartupBenchmark.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc4ea211b0f2372185645998cc31c4473e6544aa/benchmark-overhead/src/test/java/io/opentelemetry/startup/AgentStartupBenchmark.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX866dc5Z",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e1170ab92b58ddadafa9b53a25188c5d9a4d2f3c/benchmark-overhead/src/test/java/io/opentelemetry/startup/AgentStartupBenchmark.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/103e7dbda17651336f5f7cf2a009e401443ebf36/benchmark-overhead/src/test/java/io/opentelemetry/startup/AgentStartupBenchmark.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e1170ab92b58ddadafa9b53a25188c5d9a4d2f3c/benchmark-overhead/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/103e7dbda17651336f5f7cf2a009e401443ebf36/benchmark-overhead/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e1170ab92b58ddadafa9b53a25188c5d9a4d2f3c/benchmark-overhead/src/test/java/io/opentelemetry/startup/PetclinicStartupUptimeAutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/103e7dbda17651336f5f7cf2a009e401443ebf36/benchmark-overhead/src/test/java/io/opentelemetry/startup/PetclinicStartupUptimeAutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e1170ab92b58ddadafa9b53a25188c5d9a4d2f3c/benchmark-overhead/src/test/java/io/opentelemetry/startup/PetclinicStartupUptimeResponseAdvice.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/103e7dbda17651336f5f7cf2a009e401443ebf36/benchmark-overhead/src/startupHelper/java/io/opentelemetry/startup/PetclinicStartupUptimeResponseAdvice.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e1170ab92b58ddadafa9b53a25188c5d9a4d2f3c/benchmark-overhead/src/startupHelper/resources/META-INF/spring.factories",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/103e7dbda17651336f5f7cf2a009e401443ebf36/benchmark-overhead/src/startupHelper/resources/META-INF/spring.factories"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        application.start();\n        ReadinessResult readiness = awaitReadiness(application, client, petclinic != null);\n        Instant cutoff = Instant.now();\n        double startupSeconds = readiness.uptimeSeconds();\n        String jvmVersion = readiness.jvmVersion();",
+          "path": "benchmark-overhead/src/test/java/io/opentelemetry/startup/AgentStartupBenchmark.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/103e7dbda17651336f5f7cf2a009e401443ebf36/benchmark-overhead/src/test/java/io/opentelemetry/startup/AgentStartupBenchmark.java"
+        },
+        "reviewed": {
+          "excerpt": "        application.start();\n        HttpResponse<String> response = awaitReadiness(application, client, petclinic != null);\n        Instant cutoff = Instant.now();\n        double startupSeconds =\n            uptimeSeconds(response.headers().firstValue(STARTUP_UPTIME_HEADER).orElse(null));\n        String jvmVersion =\n            petclinic == null\n                ? response.headers().firstValue(JVM_VERSION_HEADER).orElse(null)\n                : application.execInContainer(\"java\", \"-version\").getStderr().trim();",
+          "path": "benchmark-overhead/src/test/java/io/opentelemetry/startup/AgentStartupBenchmark.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e1170ab92b58ddadafa9b53a25188c5d9a4d2f3c/benchmark-overhead/src/test/java/io/opentelemetry/startup/AgentStartupBenchmark.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX866es2R",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

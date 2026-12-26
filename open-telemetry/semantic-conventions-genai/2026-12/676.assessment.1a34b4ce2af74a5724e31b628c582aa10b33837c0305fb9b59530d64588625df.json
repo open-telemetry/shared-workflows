@@ -1,0 +1,225 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7f269f8a4e86638610dac73e1aee255f43f671cf3fcd65df151e5ff3cc056c4c",
+  "input_digest": "1a34b4ce2af74a5724e31b628c582aa10b33837c0305fb9b59530d64588625df",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/14feaa5d4118a8578162bc18d8f90d4b8a17df55/docs/gen-ai/non-normative/models.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/14feaa5d4118a8578162bc18d8f90d4b8a17df55/model/gen-ai/gen-ai-tool-call-result.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7eabaff722a6bcb188bb180297abb75258e5af33/model/gen-ai/gen-ai-tool-call-result.json"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            \"title\": \"Parts\",\n            \"type\": \"array\"\n        }",
+          "path": "model/gen-ai/gen-ai-tool-call-result.json",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/7eabaff722a6bcb188bb180297abb75258e5af33/model/gen-ai/gen-ai-tool-call-result.json"
+        },
+        "reviewed": {
+          "excerpt": "                    \"type\": \"array\"\n                },\n                {\n                    \"type\": \"null\"\n                }\n            ],\n            \"default\": null,\n            \"description\": \"Content blocks that `value` cannot represent, such as images or files, as message parts.\",\n            \"title\": \"Parts\"\n        }",
+          "path": "model/gen-ai/gen-ai-tool-call-result.json",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/14feaa5d4118a8578162bc18d8f90d4b8a17df55/model/gen-ai/gen-ai-tool-call-result.json"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6y18Y0",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/14feaa5d4118a8578162bc18d8f90d4b8a17df55/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7eabaff722a6bcb188bb180297abb75258e5af33/reference/scenarios/anthropic/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            tool_result = original_run_tool(runner, tool, tool_use)\n            if tool_result.get(\"is_error\"):\n                tool_span.set_status(StatusCode.ERROR)\n                tool_span.set_attribute(\"error.type\", \"_OTHER\")",
+          "path": "reference/scenarios/anthropic/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/7eabaff722a6bcb188bb180297abb75258e5af33/reference/scenarios/anthropic/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "            tool_result = original_run_tool(runner, tool, tool_use)\n            if tool_result.get(\"is_error\"):\n                tool_span.set_status(StatusCode.ERROR)\n                return tool_result",
+          "path": "reference/scenarios/anthropic/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/14feaa5d4118a8578162bc18d8f90d4b8a17df55/reference/scenarios/anthropic/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6y18ZU",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/14feaa5d4118a8578162bc18d8f90d4b8a17df55/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/14feaa5d4118a8578162bc18d8f90d4b8a17df55/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7eabaff722a6bcb188bb180297abb75258e5af33/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/7eabaff722a6bcb188bb180297abb75258e5af33"
+      ],
+      "id": "PRRT_kwDOSUeMrM6y18Zr",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6zxqrD",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6zx2Wv",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/258ff319bc70273484d8cc5fa3656946aa227ff0/model/gen-ai/gen-ai-tool-call-result.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7eabaff722a6bcb188bb180297abb75258e5af33/model/gen-ai/gen-ai-tool-call-result.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/7eabaff722a6bcb188bb180297abb75258e5af33"
+      ],
+      "id": "PRRT_kwDOSUeMrM60q6Iu",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/0b18ddebf1d01d8a78c52aa12dd097a0dfcc3e8f/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7eabaff722a6bcb188bb180297abb75258e5af33/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/de2234794f520ba3a55c4b31f58aa96a36cb0856"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if source[\"type\"] == \"base64\":\n            return {\n                \"type\": \"blob\",\n                \"modality\": modality,\n                \"mime_type\": source[\"media_type\"],\n                \"content\": base64.b64decode(source[\"data\"]),\n            }",
+          "path": "reference/scenarios/anthropic/scenario.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/7eabaff722a6bcb188bb180297abb75258e5af33/reference/scenarios/anthropic/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        if source[\"type\"] == \"base64\":\n            return {\n                \"type\": \"blob\",\n                \"modality\": modality,\n                \"mime_type\": source[\"media_type\"],\n                \"content\": source[\"data\"],\n            }",
+          "path": "reference/scenarios/anthropic/scenario.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/0b18ddebf1d01d8a78c52aa12dd097a0dfcc3e8f/reference/scenarios/anthropic/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6-5clz",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/0b18ddebf1d01d8a78c52aa12dd097a0dfcc3e8f/reference/scenarios/mcp/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7eabaff722a6bcb188bb180297abb75258e5af33/reference/scenarios/mcp/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/de2234794f520ba3a55c4b31f58aa96a36cb0856"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if block[\"type\"] in (\"image\", \"audio\"):\n        return {\n            \"type\": \"blob\",\n            \"modality\": block[\"type\"],\n            \"mime_type\": block[\"mimeType\"],\n            \"content\": base64.b64decode(block[\"data\"]),\n        }",
+          "path": "reference/scenarios/mcp/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/7eabaff722a6bcb188bb180297abb75258e5af33/reference/scenarios/mcp/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    if block[\"type\"] in (\"image\", \"audio\"):\n        return {\"type\": \"blob\", \"modality\": block[\"type\"], \"mime_type\": block[\"mimeType\"], \"content\": block[\"data\"]}",
+          "path": "reference/scenarios/mcp/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/0b18ddebf1d01d8a78c52aa12dd097a0dfcc3e8f/reference/scenarios/mcp/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6-5cm4",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/0b18ddebf1d01d8a78c52aa12dd097a0dfcc3e8f/reference/scenarios/google-adk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7eabaff722a6bcb188bb180297abb75258e5af33/reference/scenarios/google-adk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/de2234794f520ba3a55c4b31f58aa96a36cb0856"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _function_response_part_to_message_part(part):\n    if part.inline_data is not None:\n        return {\n            \"type\": \"blob\",\n            \"modality\": part.inline_data.mime_type.split(\"/\")[0],\n            \"mime_type\": part.inline_data.mime_type,\n            \"content\": part.inline_data.data,\n        }",
+          "path": "reference/scenarios/google-adk/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/7eabaff722a6bcb188bb180297abb75258e5af33/reference/scenarios/google-adk/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "def _function_response_part_to_message_part(part):\n    if part.inline_data is not None:\n        return {\n            \"type\": \"blob\",\n            \"modality\": part.inline_data.mime_type.split(\"/\")[0],\n            \"mime_type\": part.inline_data.mime_type,\n            \"content\": base64.b64encode(part.inline_data.data).decode(),\n        }",
+          "path": "reference/scenarios/google-adk/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/0b18ddebf1d01d8a78c52aa12dd097a0dfcc3e8f/reference/scenarios/google-adk/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6-5cmV",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/de2234794f520ba3a55c4b31f58aa96a36cb0856/docs/gen-ai/non-normative/models.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7eabaff722a6bcb188bb180297abb75258e5af33/docs/gen-ai/non-normative/models.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/1604ceca67f211c738f2a02e7bb8bedbcfd0e676"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    model_config = ConfigDict(\n        extra=\"allow\",\n        json_schema_extra={\"anyOf\": [{\"required\": [\"value\"]}, {\"required\": [\"parts\"]}]},\n    )",
+          "path": "docs/gen-ai/non-normative/models.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/7eabaff722a6bcb188bb180297abb75258e5af33/docs/gen-ai/non-normative/models.py"
+        },
+        "reviewed": {
+          "excerpt": "    model_config = ConfigDict(extra=\"allow\")",
+          "path": "docs/gen-ai/non-normative/models.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/de2234794f520ba3a55c4b31f58aa96a36cb0856/docs/gen-ai/non-normative/models.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6-9ewh",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/de2234794f520ba3a55c4b31f58aa96a36cb0856/docs/gen-ai/non-normative/models.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7eabaff722a6bcb188bb180297abb75258e5af33/docs/gen-ai/non-normative/models.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/e35af954a882c670d2e2a3bca54e02efb0e34ce2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            \"The whole tool call result, or the structured data returned alongside `parts`. \"\n            \"If the instrumented library represents tool call results only as strings or content blocks, \"\n            \"instrumentations SHOULD do the best effort to deserialize a string result and otherwise record \"\n            \"it as is. Otherwise, instrumentations SHOULD NOT deserialize string results. \"\n            \"Text content blocks are recorded in `parts` without deserializing.\"",
+          "path": "docs/gen-ai/non-normative/models.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/7eabaff722a6bcb188bb180297abb75258e5af33/docs/gen-ai/non-normative/models.py"
+        },
+        "reviewed": {
+          "excerpt": "            \"The whole tool call result, or the structured data returned alongside `parts`. \"\n            \"If the result can't be an object at the point where the instrumentation reads it (for example, \"\n            \"it can only be a string or content blocks), instrumentations SHOULD try to deserialize a string \"\n            \"result and otherwise record it as is. If it can be an object, instrumentations SHOULD NOT \"\n            \"deserialize string results. Text content blocks are recorded in `parts` without deserializing.\"",
+          "path": "docs/gen-ai/non-normative/models.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/de2234794f520ba3a55c4b31f58aa96a36cb0856/docs/gen-ai/non-normative/models.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6-9ewm",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

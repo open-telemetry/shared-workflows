@@ -1,0 +1,52 @@
+{
+  "head": "ad88258ea9512d6c4a9612547333765be161840c",
+  "merge": "576c018e53e7e1a147c2a845720367326c3e5ea9",
+  "merged": "2026-12-11T23:43:30Z",
+  "missing_roots": 0,
+  "number": 609,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "These triggers are ignored when the last user message uses text parts, such as `content: [{\"type\": \"text\", \"text\": \"[MOCK_INCOMPLETE] hi\"}]`: `_last_user_text` returns an empty string, so both chat paths return the normal outcome or call an offered tool. This input form is already used in `tests/test_mock_server.py:3028-3029`. Extract text parts as well as string content, and cover both new markers in streaming and non-streaming tests.",
+      "created": "2026-12-11T02:56:48Z",
+      "hunk": "@@ -574,14 +643,16 @@ def _stream_chat(body):\n         for message in body.get(\"messages\", [])\n         if isinstance(message.get(\"content\"), str)\n     )\n-    empty = \"[MOCK_EMPTY_COMPLETION]\" in _last_user_text(body)\n+    user_text = _last_user_text(body)\n+    empty = \"[MOCK_EMPTY_COMPLETION]\" in user_text\n+    sentinel_finish_reason = None if empty else _chat_sentinel_finish_reason(user_text)",
+      "id": "PRRT_kwDOTuzK5c7CrXGv",
+      "opened": "2026-12-11T02:56:48Z",
+      "path": "tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+      "replies": [
+        {
+          "at": "2026-12-11T03:09:50Z",
+          "body": "addressed in https://github.com/open-telemetry/semantic-conventions-conformance/pull/609/commits/56c7d1ae2befd92bc7cb667cfa395fef6d5174b7",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/609#discussion_r4882560972"
+        }
+      ],
+      "reviewed": "b1983c9492ac5b57a412030f0ef2e39894cdeae8",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/609#discussion_r4882467909"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new termination details also leak into unfinished responses: `_unfinished()` preserves this field, so `[MOCK_INCOMPLETE]` requests emit `response.created`/`response.in_progress` (and background polling returns `queued`/`in_progress`) already reporting `max_output_tokens`. Clear `incomplete_details` in `_unfinished()` and retain it only on the terminal incomplete response, so clients do not observe a termination reason before generation finishes.",
+      "created": "2026-12-11T03:14:40Z",
+      "hunk": "@@ -238,6 +238,45 @@\n }\n \n \n+RESPONSES_INCOMPLETE_RESPONSE = {\n+    \"id\": \"resp-incomplete-001\",\n+    \"object\": \"response\",\n+    \"created_at\": 1700000000,\n+    \"status\": \"incomplete\",\n+    \"incomplete_details\": {\"reason\": \"max_output_tokens\"},",
+      "id": "PRRT_kwDOTuzK5c7Crpic",
+      "opened": "2026-12-11T03:14:40Z",
+      "path": "tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+      "replies": [
+        {
+          "at": "2026-12-11T03:26:11Z",
+          "body": "addressed in https://github.com/open-telemetry/semantic-conventions-conformance/pull/609/commits/ad88258ea9512d6c4a9612547333765be161840c",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/609#discussion_r4882669667"
+        }
+      ],
+      "reviewed": "56c7d1ae2befd92bc7cb667cfa395fef6d5174b7",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/609#discussion_r4882591948"
+    }
+  ]
+}

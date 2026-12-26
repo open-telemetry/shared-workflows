@@ -1,0 +1,70 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "aea946ef51df0aec9968bda83f57767d028c8caa3eff3202a3f76cfc3cc3e229",
+  "input_digest": "f1094f1d27522740bbf85e93e3c76b6b9505cde007ad31e7828eb3d8a6c68207",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/65a24dca48a4a298e7505d34a8d564509788dda2/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7a576ee88621f939ab079044923a44d286a794b0/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/65a24dca48a4a298e7505d34a8d564509788dda2/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7a576ee88621f939ab079044923a44d286a794b0/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP86nxmNK",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/277b5c9204ad71d378b476e09b9cf6154cb0f950/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7a576ee88621f939ab079044923a44d286a794b0/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP86qzL4I",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/277b5c9204ad71d378b476e09b9cf6154cb0f950/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7a576ee88621f939ab079044923a44d286a794b0/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP86qzXzB",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/277b5c9204ad71d378b476e09b9cf6154cb0f950/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7a576ee88621f939ab079044923a44d286a794b0/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/03347e6884e958e53d5486d537d75663c4f2abdd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _json_dumps_unless_str(value: object) -> str | None:\n    if value is None or isinstance(value, str):\n        return value\n    try:\n        return gen_ai_json_dumps(value, allow_nan=False)\n    except (TypeError, ValueError, RecursionError):\n        pass\n    # Callers may set objects (e.g. models) that weren't converted to AnyValue.\n    converted = object_to_any_value(value)\n    if converted is None or isinstance(converted, str):\n        return converted\n    return gen_ai_json_dumps(converted)",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7a576ee88621f939ab079044923a44d286a794b0/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py"
+        },
+        "reviewed": {
+          "excerpt": "def _json_dumps_unless_str(value: object) -> str | None:\n    if value is None or isinstance(value, str):\n        return value\n    try:\n        return gen_ai_json_dumps(value, allow_nan=False)\n    except (TypeError, ValueError):\n        pass\n    # Callers may set objects (e.g. models) that weren't converted to AnyValue.\n    converted = object_to_any_value(value)\n    if converted is None or isinstance(converted, str):\n        return converted\n    return gen_ai_json_dumps(converted)",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/277b5c9204ad71d378b476e09b9cf6154cb0f950/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86q4OxY",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

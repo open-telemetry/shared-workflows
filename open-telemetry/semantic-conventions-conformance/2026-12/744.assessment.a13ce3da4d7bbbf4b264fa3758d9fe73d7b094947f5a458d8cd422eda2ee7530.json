@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "5c6d034163d9ec4a12f5b48837acf7a84e1b1b83aca8aa21c53cc87dc645db51",
+  "input_digest": "a13ce3da4d7bbbf4b264fa3758d9fe73d7b094947f5a458d8cd422eda2ee7530",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2fd25cc3ee0c22e97118dfb5535b24d93e9e9e33/tools/gen-ai/mock-server/src/genai_mock_server/bedrock.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/9b4fb2cdafedbf20cd027b18fe3ecc75a44a0fe4/tools/gen-ai/mock-server/src/genai_mock_server/bedrock.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/3c1bac6a729313c266d232e56d44cb945a85e157"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _invoke_body(model_id, body):\n    if \"embed\" in model_id:\n        dimensions = body.get(\"dimensions\")\n        if not isinstance(dimensions, int) or isinstance(dimensions, bool) or dimensions <= 0:\n            dimensions = 1024\n        if \"titan-embed-text-v1\" in model_id:\n            return {\"embedding\": [0.001] * 1536, \"inputTextTokenCount\": 8}, 8, None\n        embedding_types = body.get(\"embeddingTypes\")\n        if not isinstance(embedding_types, list) or not embedding_types:\n            embedding_types = [\"float\"]\n        vector = [0.001] * dimensions\n        by_type = {\n            kind: [0] * dimensions if kind == \"binary\" else vector\n            for kind in embedding_types\n            if isinstance(kind, str)\n        }\n        resp = {\"inputTextTokenCount\": 8, \"embeddingsByType\": by_type}\n        if \"float\" in by_type:\n            resp[\"embedding\"] = vector\n        return resp, 8, None",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/bedrock.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/9b4fb2cdafedbf20cd027b18fe3ecc75a44a0fe4/tools/gen-ai/mock-server/src/genai_mock_server/bedrock.py"
+        },
+        "reviewed": {
+          "excerpt": "def _invoke_body(model_id, body):\n    if \"embed\" in model_id:\n        dimensions = body.get(\"dimensions\")\n        if not isinstance(dimensions, int) or isinstance(dimensions, bool) or dimensions <= 0:\n            dimensions = 256\n        vector = [0.001] * dimensions\n        resp = {\"embedding\": vector, \"inputTextTokenCount\": 8}\n        embedding_types = body.get(\"embeddingTypes\")\n        if isinstance(embedding_types, list) and embedding_types:\n            resp[\"embeddingsByType\"] = {\n                kind: [0] * dimensions if kind == \"binary\" else vector\n                for kind in embedding_types\n                if isinstance(kind, str)\n            }\n        return resp, 8, None",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/bedrock.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2fd25cc3ee0c22e97118dfb5535b24d93e9e9e33/tools/gen-ai/mock-server/src/genai_mock_server/bedrock.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7IikEP",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

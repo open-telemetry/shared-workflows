@@ -1,0 +1,102 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e156b0f95f5f332c06010347483f8cc388d4afcdcb2704a7f25ab1790827bc41",
+  "input_digest": "ac03da6b2d8f2ab2901c985a7c2d9be6610989464a46bccb02f057cba04fd77a",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea8d19c2c53d56ed5457233f08e99f2da117a613/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11f11b841fefb0e79b1c0f559ac0b05183838797/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py"
+      ],
+      "id": "PRRT_kwDOSbspP86dj-Pq",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea8d19c2c53d56ed5457233f08e99f2da117a613/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11f11b841fefb0e79b1c0f559ac0b05183838797/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/07368c6b3ee0fa1ae2c15b20363400e8770e22a2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    history_value: object = start_event.get(\"chat_history\", None)\n    history: Sequence[object] = (\n        cast(Sequence[object], history_value)\n        if isinstance(history_value, Sequence)\n        else cast(Sequence[object], ())\n    )\n    messages = [\n        _input_message(message)\n        for message in history or []\n        if isinstance(message, ChatMessage)\n    ]\n    user_message = start_event.get(\"user_msg\", None)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11f11b841fefb0e79b1c0f559ac0b05183838797/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py"
+        },
+        "reviewed": {
+          "excerpt": "    history_value: object = start_event.get(\"chat_history\", default=None)\n    history: Sequence[object] = (\n        cast(Sequence[object], history_value)\n        if isinstance(history_value, Sequence)\n        else cast(Sequence[object], ())\n    )\n    messages = [\n        _input_message(message)\n        for message in history or []\n        if isinstance(message, ChatMessage)\n    ]\n    user_message = start_event.get(\"user_msg\", default=None)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea8d19c2c53d56ed5457233f08e99f2da117a613/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86dj-Pv",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea8d19c2c53d56ed5457233f08e99f2da117a613/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/__init__.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11f11b841fefb0e79b1c0f559ac0b05183838797/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/__init__.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/07368c6b3ee0fa1ae2c15b20363400e8770e22a2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        span_handler = LlamaIndexSpanHandler(handler)\n        dispatcher = cast(\n            _Dispatcher, getattr(instrumentation, \"get_dispatcher\")()\n        )\n        dispatcher.add_span_handler(span_handler)\n        self._handler = handler\n        self._span_handler = span_handler",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/__init__.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11f11b841fefb0e79b1c0f559ac0b05183838797/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "        span_handler = LlamaIndexSpanHandler(handler)\n        dispatcher = cast(_Dispatcher, get_dispatcher())\n        dispatcher.span_handlers.append(span_handler)\n        self._handler = handler\n        self._span_handler = span_handler",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/__init__.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea8d19c2c53d56ed5457233f08e99f2da117a613/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86dj-P0",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cd6b9b41bfbc0774d32e371bd4187f6ce2d89120/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/__init__.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11f11b841fefb0e79b1c0f559ac0b05183838797/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/__init__.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cd6b9b41bfbc0774d32e371bd4187f6ce2d89120/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/conftest.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11f11b841fefb0e79b1c0f559ac0b05183838797/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/conftest.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cd6b9b41bfbc0774d32e371bd4187f6ce2d89120/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_instrumentor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11f11b841fefb0e79b1c0f559ac0b05183838797/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_instrumentor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/7daa02831f8d36d0306238056f80f21def8b8ba7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "from llama_index.core import instrumentation\nfrom llama_index.core.instrumentation.span_handlers import BaseSpanHandler",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/__init__.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11f11b841fefb0e79b1c0f559ac0b05183838797/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "from llama_index.core.instrumentation.span_handlers import BaseSpanHandler\nfrom llama_index_instrumentation import get_dispatcher",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/__init__.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cd6b9b41bfbc0774d32e371bd4187f6ce2d89120/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86eQNqa",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

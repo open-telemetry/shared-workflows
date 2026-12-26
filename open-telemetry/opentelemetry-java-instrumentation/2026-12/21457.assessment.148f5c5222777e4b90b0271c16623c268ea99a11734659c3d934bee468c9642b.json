@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "1272bc594522b091ac0952db47a51bbaee013a0948483a0c54787ef99213c84f",
+  "input_digest": "148f5c5222777e4b90b0271c16623c268ea99a11734659c3d934bee468c9642b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6cbc96826f5ebb1378040cd59b87e546842c9fea/instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/HttpHeadersSetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f8e81b6b948add78fa18ace1bdb6251a6db22676/instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/HttpHeadersSetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e339dfd369d03679d93835062d22f3bf3583b6ea"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "              if (carrier != null) {\n                // TreeMap.put preserves the existing key when a case-insensitive match is found,\n                // so remove first to ensure the injected header name replaces any differently cased\n                // key.\n                carrier.remove(key);\n                carrier.put(key, singletonList(value));\n              }",
+          "path": "instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/HttpHeadersSetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f8e81b6b948add78fa18ace1bdb6251a6db22676/instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/HttpHeadersSetter.java"
+        },
+        "reviewed": {
+          "excerpt": "              if (carrier != null) {\n                carrier.remove(key);\n                carrier.put(key, singletonList(value));\n              }",
+          "path": "instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/HttpHeadersSetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6cbc96826f5ebb1378040cd59b87e546842c9fea/instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/HttpHeadersSetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX8677zVH",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6cbc96826f5ebb1378040cd59b87e546842c9fea/instrumentation/java-http-client/testing/src/main/java/io/opentelemetry/instrumentation/javahttpclient/AbstractJavaHttpClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f8e81b6b948add78fa18ace1bdb6251a6db22676/instrumentation/java-http-client/testing/src/main/java/io/opentelemetry/instrumentation/javahttpclient/AbstractJavaHttpClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e339dfd369d03679d93835062d22f3bf3583b6ea"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    Map<String, String> headers =\n        Map.of(\"Traceparent\", \"00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01\");",
+          "path": "instrumentation/java-http-client/testing/src/main/java/io/opentelemetry/instrumentation/javahttpclient/AbstractJavaHttpClientTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f8e81b6b948add78fa18ace1bdb6251a6db22676/instrumentation/java-http-client/testing/src/main/java/io/opentelemetry/instrumentation/javahttpclient/AbstractJavaHttpClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    Map<String, String> headers = new HashMap<>();\n    for (String field :\n        testing.getOpenTelemetry().getPropagators().getTextMapPropagator().fields()) {\n      String capitalized = field.substring(0, 1).toUpperCase(Locale.ROOT) + field.substring(1);\n      String value =\n          field.equals(\"traceparent\")\n              ? \"00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01\"\n              : \"12345789\";\n      headers.put(capitalized, value);\n    }",
+          "path": "instrumentation/java-http-client/testing/src/main/java/io/opentelemetry/instrumentation/javahttpclient/AbstractJavaHttpClientTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6cbc96826f5ebb1378040cd59b87e546842c9fea/instrumentation/java-http-client/testing/src/main/java/io/opentelemetry/instrumentation/javahttpclient/AbstractJavaHttpClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX8678DXG",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

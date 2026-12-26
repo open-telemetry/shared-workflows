@@ -1,0 +1,130 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "200b0b43cb0e98c1d5c8b9b4db529066dc399e4a780ba33ec54745448426a081",
+  "input_digest": "266520df3cda59899c39debb9de4492bf436d47dd1e3fe0125153d3e3a0d8982",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7fb33b681d1318b709eec0b5c6333b9359dde182/tools/database/runner/src/database_conformance/_mongodb.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3b7cded48fd51cd6638db62adcf89ba300dd683b/tools/database/runner/src/database_conformance/_mongodb.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        \"--authenticationDatabase\",\n        \"admin\",\n        \"--eval\",\n        \"quit(db.adminCommand({getCmdLineOpts: 1}).parsed.security?.authorization === 'enabled' ? 0 : 1)\",\n    ),",
+          "path": "tools/database/runner/src/database_conformance/_mongodb.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3b7cded48fd51cd6638db62adcf89ba300dd683b/tools/database/runner/src/database_conformance/_mongodb.py"
+        },
+        "reviewed": {
+          "excerpt": "        \"--authenticationDatabase\",\n        \"admin\",\n        \"--eval\",\n        \"quit(db.adminCommand('ping').ok ? 0 : 1)\",\n    ),",
+          "path": "tools/database/runner/src/database_conformance/_mongodb.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7fb33b681d1318b709eec0b5c6333b9359dde182/tools/database/runner/src/database_conformance/_mongodb.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6wG61-",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bb22c8bb75b0c1ab9e50722d5ec66e5801e7d6e9/scenarios/database/contracts/mongodb.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bb22c8bb75b0c1ab9e50722d5ec66e5801e7d6e9/scenarios/database/contracts/mongodb-reactive.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3b7cded48fd51cd6638db62adcf89ba300dd683b/scenarios/database/contracts/mongodb.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3b7cded48fd51cd6638db62adcf89ba300dd683b/scenarios/database/contracts/mongodb-reactive.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3b7cded48fd51cd6638db62adcf89ba300dd683b/tools/database/runner/tests/test_mongodb_contracts.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3b7cded48fd51cd6638db62adcf89ba300dd683b/scenarios/database/java/mongodb/reactive/opentelemetry-javaagent/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/2661c5d9bae2bdd95e02dcb3bc666acb68c8bd92"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            db.namespace: conformance\n            db.collection.name: items\n            db.operation.name: find\n            server.address: 127.0.0.1\n            server.port: {present: true}",
+          "path": "scenarios/database/contracts/mongodb.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3b7cded48fd51cd6638db62adcf89ba300dd683b/scenarios/database/contracts/mongodb.yaml"
+        },
+        "reviewed": {
+          "excerpt": "            db.namespace: conformance\n            db.collection.name: items\n            db.operation.name: find\n            db.query.text: '{\"find\": \"items\", \"filter\": {\"_id\": \"?\"}, \"limit\": \"?\", \"singleBatch\": \"?\", \"$db\": \"?\", \"lsid\": {\"id\": \"?\"}}'\n            server.address: 127.0.0.1\n            server.port: {present: true}",
+          "path": "scenarios/database/contracts/mongodb.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bb22c8bb75b0c1ab9e50722d5ec66e5801e7d6e9/scenarios/database/contracts/mongodb.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6zAEsT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bb22c8bb75b0c1ab9e50722d5ec66e5801e7d6e9/scenarios/database/contracts/mongodb.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3b7cded48fd51cd6638db62adcf89ba300dd683b/scenarios/database/contracts/mongodb.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3b7cded48fd51cd6638db62adcf89ba300dd683b/scenarios/database/java/shared/mongodb/README.md"
+      ],
+      "id": "PRRT_kwDOTuzK5c6zAEsV",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bb22c8bb75b0c1ab9e50722d5ec66e5801e7d6e9/scenarios/database/java/shared/mongodb/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3b7cded48fd51cd6638db62adcf89ba300dd683b/scenarios/database/java/shared/mongodb/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bb22c8bb75b0c1ab9e50722d5ec66e5801e7d6e9/tools/database/runner/tests/test_mongodb_contracts.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3b7cded48fd51cd6638db62adcf89ba300dd683b/tools/database/runner/tests/test_mongodb_contracts.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/46109cba92705bcec9295ddf6140119fd6a26dfa"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "MongoDB semantic conventions do not define `db.query.text` or `db.query.summary`\non spans. The contract does not require them or reject extra attributes.",
+          "path": "scenarios/database/java/shared/mongodb/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3b7cded48fd51cd6638db62adcf89ba300dd683b/scenarios/database/java/shared/mongodb/README.md"
+        },
+        "reviewed": {
+          "excerpt": "MongoDB instrumentation does not currently emit `db.query.summary`. Coverage\nrecords that omission; the contracts accept the attribute if instrumentation\nstarts emitting it.",
+          "path": "scenarios/database/java/shared/mongodb/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bb22c8bb75b0c1ab9e50722d5ec66e5801e7d6e9/scenarios/database/java/shared/mongodb/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6zAEsX",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bb22c8bb75b0c1ab9e50722d5ec66e5801e7d6e9/scenarios/database/java/mongodb/sync/opentelemetry-javaagent/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3b7cded48fd51cd6638db62adcf89ba300dd683b/scenarios/database/java/mongodb/sync/opentelemetry-javaagent/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/6b4c855de8d3b21f1d8ec9a2fc8640023cec95fa"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "env:\n  OTEL_SEMCONV_STABILITY_OPT_IN: database\n  OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED: \"false\"",
+          "path": "scenarios/database/java/mongodb/sync/opentelemetry-javaagent/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3b7cded48fd51cd6638db62adcf89ba300dd683b/scenarios/database/java/mongodb/sync/opentelemetry-javaagent/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "env:\n  OTEL_LOGS_EXPORTER: none\n  OTEL_SEMCONV_STABILITY_OPT_IN: database\n  OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED: \"false\"",
+          "path": "scenarios/database/java/mongodb/sync/opentelemetry-javaagent/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bb22c8bb75b0c1ab9e50722d5ec66e5801e7d6e9/scenarios/database/java/mongodb/sync/opentelemetry-javaagent/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6zAEsb",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

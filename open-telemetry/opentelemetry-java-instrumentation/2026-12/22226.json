@@ -1,0 +1,55 @@
+{
+  "head": "eeddf09ef107095dc471a07337b75642f57f1d1a",
+  "merge": "5ed7955f82bc4231021d1c81a8b5b3d9aa2d2d11",
+  "merged": "2026-12-22T03:57:30Z",
+  "missing_roots": 0,
+  "number": 22226,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please add a regression in `Jdk8AsyncOperationEndStrategyTest` where `Instrumenter.end` throws for an already-completed future. Verify that it is invoked exactly once, with no error-path retry, and that the same exception propagates. The existing tests never make `end` throw, so they also pass with the original duplicate-completion bug.",
+      "created": "2026-12-22T02:57:18Z",
+      "hunk": "@@ -56,12 +56,14 @@ private static <REQUEST, RESPONSE> boolean tryToEndSynchronously(\n       return false;\n     }\n \n+    Object potentialResponse = null;\n+    Throwable error = null;\n     try {\n-      Object potentialResponse = future.join();\n-      instrumenter.end(context, request, tryToGetResponse(responseType, potentialResponse), null);\n+      potentialResponse = future.join();\n     } catch (Throwable t) {\n-      instrumenter.end(context, request, null, t);\n+      error = t;\n     }\n+    instrumenter.end(context, request, tryToGetResponse(responseType, potentialResponse), error);",
+      "id": "PRRT_kwDODJKVX87HVXOF",
+      "opened": "2026-12-22T02:57:19Z",
+      "path": "instrumentation-annotations-support/src/main/java/io/opentelemetry/instrumentation/annotations/support/async/Jdk8AsyncOperationEndStrategy.java",
+      "replies": [],
+      "reviewed": "83563c214bb45d4c7b1824d5b2ba3159f6aad3c4",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22226#discussion_r5011049494"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The sequential success test does not cover overlapping collectors or a throwing `Instrumenter.end`, so moving the completion claim after `end` would still pass. In `FlowUtilTest`, hold the first `end` call open while another collector completes, and separately recollect after `end` throws; verify exactly one completion attempt in each case. Also verify that a source failure still reaches a collector that loses the claim.",
+      "created": "2026-12-22T02:57:19Z",
+      "hunk": "@@ -9,12 +9,18 @@ import io.opentelemetry.context.Context\n import io.opentelemetry.instrumentation.api.instrumenter.Instrumenter\n import kotlinx.coroutines.flow.Flow\n import kotlinx.coroutines.flow.onCompletion\n+import java.util.concurrent.atomic.AtomicBoolean\n \n fun <REQUEST, RESPONSE, T> onComplete(\n   flow: Flow<T>,\n   instrumenter: Instrumenter<REQUEST, RESPONSE>,\n   context: Context,\n   request: REQUEST & Any,\n-): Flow<T> = flow.onCompletion { cause: Throwable? ->\n-  instrumenter.end(context, request, null, cause)\n+): Flow<T> {\n+  val ended = AtomicBoolean()\n+  return flow.onCompletion { cause: Throwable? ->\n+    if (ended.compareAndSet(false, true)) {\n+      instrumenter.end(context, request, null, cause)",
+      "id": "PRRT_kwDODJKVX87HVXO_",
+      "opened": "2026-12-22T02:57:19Z",
+      "path": "instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/src/main/kotlin/io/opentelemetry/javaagent/instrumentation/kotlinxcoroutines/v1_0/flow/FlowUtil.kt",
+      "replies": [],
+      "reviewed": "83563c214bb45d4c7b1824d5b2ba3159f6aad3c4",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22226#discussion_r5011049602"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please cover a throwing `Instrumenter.end` in `GuavaAsyncOperationEndStrategyTest` using an immediate successful future. Verify the original exception and exactly one invocation, including no subsequent error-path invocation. The existing immediate-future tests leave `end` non-throwing and therefore cannot detect a regression to the duplicate-completion behavior fixed here.",
+      "created": "2026-12-22T02:57:19Z",
+      "hunk": "@@ -57,12 +57,14 @@ private <REQUEST, RESPONSE> void end(\n         }\n         instrumenter.end(context, request, null, null);\n       } else {\n+        Object response = null;\n+        Throwable error = null;\n         try {\n-          Object response = Uninterruptibles.getUninterruptibly(future);\n-          instrumenter.end(context, request, tryToGetResponse(responseType, response), null);\n+          response = Uninterruptibles.getUninterruptibly(future);\n         } catch (Throwable t) {\n-          instrumenter.end(context, request, null, t);\n+          error = t;\n         }\n+        instrumenter.end(context, request, tryToGetResponse(responseType, response), error);",
+      "id": "PRRT_kwDODJKVX87HVXOt",
+      "opened": "2026-12-22T02:57:19Z",
+      "path": "instrumentation/guava-10.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/guava/v10_0/GuavaAsyncOperationEndStrategy.java",
+      "replies": [],
+      "reviewed": "83563c214bb45d4c7b1824d5b2ba3159f6aad3c4",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22226#discussion_r5011049566"
+    }
+  ]
+}

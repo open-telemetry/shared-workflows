@@ -1,0 +1,99 @@
+{
+  "head": "13a542b80c36c838e41128e80823089d82ebb1bb",
+  "merge": "abae7ac23247cc964c6601cd943c02e6a74b7021",
+  "merged": "2026-12-13T12:05:07Z",
+  "missing_roots": 0,
+  "number": 625,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please regenerate and commit this scenario's `data.json` with the entry-point change. It still records a missing-schema finding for `SpringWebfluxJavaagentServerScenario`, but Spring Boot derives its startup logger from the first `main` frame, which is now `SpringWebfluxServerScenario` ([upstream default-branch implementation](https://github.com/spring-projects/spring-boot/blob/1e2393bdd5d150bbc9b8defdcc8385f798785c3c/core/spring-boot/src/main/java/org/springframework/boot/SpringApplication.java#L279-L285)). The removed wrapper's scope will no longer be emitted, so the committed snapshot is stale and the coverage-freshness check in `.github/workflows/runner-scenarios.yml:247-254` will fail.",
+      "created": "2026-12-12T02:16:06Z",
+      "hunk": "@@ -19,4 +19,4 @@ scenarios:\n     # The requests are sent from outside the scenario, so a server run holds\n     # server telemetry only; the driver starts this command, chooses the port\n     # it binds, and closes its standard input when it is done.\n-    run: otel-http-drive --serve otel-conformance-java run spring-webflux:opentelemetry-javaagent SpringWebfluxJavaagentServerScenario\n+    run: otel-http-drive --serve otel-conformance-java run spring-webflux:opentelemetry-javaagent io.opentelemetry.conformance.http.springwebflux.SpringWebfluxServerScenario",
+      "id": "PRRT_kwDOTuzK5c7DLHUR",
+      "opened": "2026-12-12T02:16:06Z",
+      "path": "scenarios/http/java/spring-webflux/opentelemetry-javaagent/server/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-12T02:26:17Z",
+          "body": "Regenerated the snapshot in b05dbe1. The isolated measurement retains the missing-schema finding under the measured workload scope.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/625#discussion_r4896291303"
+        },
+        {
+          "at": "2026-12-12T02:30:20Z",
+          "body": "Verified `b05dbe1`: the regenerated snapshot retains the missing-schema finding under the workload’s fully qualified logger scope. The HTTP measurements are unchanged.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/625#discussion_r4896308680"
+        }
+      ],
+      "reviewed": "ed260810201bfbd2ae409a1c02c3b74ff2d80f93",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/625#discussion_r4896246453"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Fix the Spring WebFlux Java-agent server snapshot affected by this PR's direct launch. The finding is https://github.com/open-telemetry/semantic-conventions-conformance/pull/625#discussion_r4896246453. On the current head, `scenarios/http/java/spring-webflux/opentelemetry-javaagent/server/data.json` records a missing-schema finding for `SpringWebfluxJavaagentServerScenario`. Spring Boot 4.2.0 uses the main application class for its startup logger. The YAML now launches `io.opentelemetry.conformance.http.springwebflux.SpringWebfluxServerScenario` directly, so the removed wrapper is no longer the logger scope.\n\nRun the normal conformance measurement for just that Java-agent server package and commit only the verified entry-point-related change in its `data.json`. Keep the actual missing-schema finding under the measured new scope. Preserve all HTTP measurements, configuration, dependency pins, other snapshots, and the 27 direct launches. If the run introduces unrelated environment differences, compare on the same host and leave those out. If measurement cannot run or the snapshot change is not limited to this consequence, report the exact blocker or evidence rather than guessing or changing the workload, instrumentation, runner, or other files.\n\nUpdate this existing draft directly in `open-telemetry/semantic-conventions-conformance` on `copilot/cleanup-java-http-agent-entries`. Keep the cloud-assigned branch and any platform-assigned follow-up branch; do not rename a branch, create a replacement branch, or open a separate PR as a workaround.",
+      "created": "2026-12-12T02:21:27Z",
+      "hunk": "@@ -19,4 +19,4 @@ scenarios:\n     # The requests are sent from outside the scenario, so a server run holds\n     # server telemetry only; the driver starts this command, chooses the port\n     # it binds, and closes its standard input when it is done.\n-    run: otel-http-drive --serve otel-conformance-java run spring-webflux:opentelemetry-javaagent SpringWebfluxJavaagentServerScenario\n+    run: otel-http-drive --serve otel-conformance-java run spring-webflux:opentelemetry-javaagent io.opentelemetry.conformance.http.springwebflux.SpringWebfluxServerScenario",
+      "id": "PRRT_kwDOTuzK5c7DLKy2",
+      "opened": "2026-12-12T02:21:27Z",
+      "path": "scenarios/http/java/spring-webflux/opentelemetry-javaagent/server/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-12T02:26:16Z",
+          "body": "Updated in b05dbe1. The isolated measurement succeeded, and its snapshot matches the CI-generated blob with only the two scope-related fields changed.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/625#discussion_r4896291216"
+        }
+      ],
+      "reviewed": "ed260810201bfbd2ae409a1c02c3b74ff2d80f93",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/625#discussion_r4896270438"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Inline the no-argument `run()` body into the existing `public static void main(String[] args) throws Exception` in `scenarios/http/java/akka-http/scenarios/src/main/java/io/opentelemetry/conformance/http/akkahttp/AkkaHttpServerScenario.java`, then remove `run()`. Both the Java-agent and OBI scenario commands now invoke this main directly, and there are no other callers of the no-argument method. Keep the server routes, shutdown and flush behavior, Java package, both YAML launch commands, Gradle wiring, dependency pins, and measured snapshots unchanged. Make this Akka-only; leave the Spring WebFlux snapshot refresh and all other workloads alone. Run the focused Akka HTTP Java-agent conformance scenario and compare its output with the snapshot, reporting any concrete blocker.\n\nUpdate this existing draft directly in `open-telemetry/semantic-conventions-conformance` on `copilot/cleanup-java-http-agent-entries`. Keep the cloud-assigned branch and any platform-assigned follow-up branch; do not rename a branch, create a replacement branch, or open a separate PR as a workaround.",
+      "created": "2026-12-12T02:30:12Z",
+      "hunk": "@@ -19,4 +19,4 @@ scenarios:\n     # The requests are sent from outside the scenario, so a server run holds\n     # server telemetry only; the driver starts this command, chooses the port\n     # it binds, and closes its standard input when it is done.\n-    run: otel-http-drive --serve otel-conformance-java run akka-http:opentelemetry-javaagent AkkaHttpJavaagentServerScenario\n+    run: otel-http-drive --serve otel-conformance-java run akka-http:opentelemetry-javaagent io.opentelemetry.conformance.http.akkahttp.AkkaHttpServerScenario",
+      "id": "PRRT_kwDOTuzK5c7DLQRj",
+      "opened": "2026-12-12T02:30:12Z",
+      "path": "scenarios/http/java/akka-http/opentelemetry-javaagent/server/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-12T02:35:51Z",
+          "body": "Done in bd33067. The focused Java-agent scenario passed and produced a byte-identical snapshot; Akka formatting and compilation checks passed.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/625#discussion_r4896335046"
+        }
+      ],
+      "reviewed": "b05dbe1bc4a35dd02161f94b9cc726ed8565e0dc",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/625#discussion_r4896308158"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Finish removing redundant zero-argument `run()` shims from the 26 other Java HTTP workloads whose agent launchers this PR replaced. Leave the landed Akka change and Spring WebFlux snapshot fix intact.\n\nMove the entire `run()` body into the existing `main()` where no other callers remain: `ApacheHttpAsyncClientClientScenario`, `AsyncHttpClientClientScenario`, `HttpUrlConnectionClientScenario`, `JoddHttpClientScenario`, `ReactorNettyClientScenario`, `VertxHttpClientClientScenario`, `GrizzlyServerScenario`, `PekkoHttpServerScenario`, `TomcatServerScenario`, and `UndertowServerScenario`.\n\nMove just the default call into `main()` and retain the parameterized `run(...)` overloads used by the standalone launchers: `ApacheHttpClientClientScenario`, `ArmeriaClientScenario`, `ArmeriaServerScenario`, `HelidonServerScenario`, `JavaHttpClientClientScenario`, `JavaHttpServerServerScenario`, `JettyHttpClientClientScenario`, `NettyClientScenario`, `NettyServerScenario`, `OkHttpClientScenario`, `RatpackClientScenario`, `RatpackServerScenario`, `RestletServerScenario`, `ServletServerScenario`, `SpringWebfluxClientScenario`, and `SpringWebfluxServerScenario`.\n\nMake only these workload changes. Preserve existing route and request behavior, defaults, lifecycle, standalone SDK/instrumentation, module boundaries, YAML launch commands, and dependency pins. Do not change Spring Web MVC or any of the other drafts. Compile the affected modules, check for callers of the removed methods, and run representative Java-agent, OBI, and standalone scenarios, including both inlining patterns. Keep snapshots unchanged unless a fresh run shows a difference caused by this exact cleanup, and report concrete validation blockers without changing tools or configuration.\n\nUpdate this existing draft directly in `open-telemetry/semantic-conventions-conformance` on `copilot/cleanup-java-http-agent-entries`. Keep the cloud-assigned branch and any platform-assigned follow-up branch; do not rename branches, create a replacement branch, or open a separate PR as a workaround.",
+      "created": "2026-12-12T02:41:54Z",
+      "hunk": "@@ -18,4 +18,4 @@ setup: otel-conformance-java prepare apache-httpclient:opentelemetry-javaagent\n server:\n   run: http-mock-server --port ${PORT}\n \n-scenario_run: otel-conformance-java run apache-httpclient:opentelemetry-javaagent ApacheHttpClientJavaagentClientScenario\n+scenario_run: otel-conformance-java run apache-httpclient:opentelemetry-javaagent io.opentelemetry.conformance.http.apachehttpclient.ApacheHttpClientClientScenario",
+      "id": "PRRT_kwDOTuzK5c7DLbH3",
+      "opened": "2026-12-12T02:41:54Z",
+      "path": "scenarios/http/java/apache-httpclient/opentelemetry-javaagent/client/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-12T02:49:58Z",
+          "body": "Done in 13a542b. Java 25 modules compiled, and representative agent, OBI, and standalone scenarios passed. OBI omitted `host.type` on this host, also reproduced with unchanged Akka; snapshots remain unchanged. Helidon compilation is blocked: JDK 27 is unavailable and `api.foojay.io` does not resolve; its formatting check passed.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/625#discussion_r4896415298"
+        }
+      ],
+      "reviewed": "bd3306726e1c0690d5f44255b078360ca98e5dd8",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/625#discussion_r4896373538"
+    }
+  ]
+}

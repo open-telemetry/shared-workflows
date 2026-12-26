@@ -1,0 +1,88 @@
+{
+  "head": "a25fb1a9e21693a4ac2189edef9b7a391f34bc42",
+  "merge": "653ac7cb0de3ec96d96363a4b06d4992d2343fbc",
+  "merged": "2026-12-02T06:16:46Z",
+  "missing_roots": 0,
+  "number": 503,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "kamphaus"
+      },
+      "body": "nit: with `set()` here, any span a browser scenario emits is dropped from `data.json` without a trace, since `_read_sample` only records a span under the types the classifier returns. `test_browser_events_do_not_credit_http_spans` makes it clear that's deliberate, and it's fine while only `errors`, `console` and `web-vitals` are measured.\n\nThe README's \"Not covered yet\" list includes `fetch` and `xhr`, though. If one of those gets enabled in this scenario, the run would record `spans: {}` and pass with no findings. Could we log a warning when a browser run sees spans it doesn't classify, or at least note in `scenarios/browser/README.md` that span-emitting modules belong in an HTTP-domain scenario (like the HTTP Fetch one)?",
+      "created": "2026-11-24T20:38:52Z",
+      "hunk": "@@ -0,0 +1,31 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Conformance runs against browser event semantic conventions.\"\"\"\n+\n+from __future__ import annotations\n+\n+from pathlib import Path\n+from typing import Any, Mapping\n+\n+from opentelemetry.conformance import ClassifySpan, Domain, require_pin\n+\n+_HERE = Path(__file__).parent\n+\n+\n+def classifier(_coverage_model: Mapping[str, Any]) -> ClassifySpan:\n+    \"\"\"Browser scenarios currently measure events, with no span types.\"\"\"\n+    return lambda _name, _kind, _attributes: set()",
+      "id": "PRRT_kwDOTuzK5c67lLzB",
+      "opened": "2026-11-24T20:42:39Z",
+      "path": "tools/browser/runner/src/browser_conformance/__init__.py",
+      "replies": [
+        {
+          "at": "2026-11-26T21:54:53Z",
+          "body": "Went with the README note.\n",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/503#discussion_r4713657555"
+        }
+      ],
+      "reviewed": "88cecc8cd4c84c4d5bbd1c32fec99ffb5a7a2daf",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/503#discussion_r4686234481"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "kamphaus"
+      },
+      "body": "nit: reading `DOMAIN.coverage_model` fetches and resolves the pinned registry. With weaver installed but no network, this raises and the test fails instead of skipping. `test_http_model.py` and `test_database_model.py` put the model in a module-scoped fixture that also skips on `(OSError, RuntimeError)`. Same pattern here:\n\n```suggestion\n@pytest.fixture(name=\"model\", scope=\"module\")\ndef _model():\n    try:\n        check_weaver()\n    except WeaverNotInstalledError as error:\n        pytest.skip(str(error))\n    try:\n        return DOMAIN.coverage_model\n    except (OSError, RuntimeError) as error:\n        pytest.skip(f\"coverage model not available: {error}\")\n\n\n@pytest.mark.parametrize(\"event\", [\"exception\", \"browser.web_vital\"])\ndef test_registry_declares_the_browser_event(model, event: str) -> None:\n    assert event in model[\"events\"]\n```",
+      "created": "2026-11-24T20:38:52Z",
+      "hunk": "@@ -0,0 +1,30 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"The browser domain's registry and event-only coverage.\"\"\"\n+\n+import pytest\n+\n+from browser_conformance import DOMAIN\n+from opentelemetry.conformance import WeaverNotInstalledError, check_weaver\n+from opentelemetry.conformance._runners import domain, load\n+\n+\n+def test_runner_resolves_to_the_browser_domain() -> None:\n+    assert load(\"browser-conformance\") == DOMAIN.session\n+    assert domain(\"browser-conformance\") is DOMAIN\n+\n+\n+def test_browser_events_do_not_credit_http_spans() -> None:\n+    assert not DOMAIN.classifier({})(\n+        \"GET\", \"CLIENT\", {\"http.request.method\": \"GET\"}\n+    )\n+\n+\n+@pytest.mark.parametrize(\"event\", [\"exception\", \"browser.web_vital\"])\n+def test_registry_declares_the_browser_event(event: str) -> None:\n+    try:\n+        check_weaver()\n+    except WeaverNotInstalledError as error:\n+        pytest.skip(str(error))\n+    assert event in DOMAIN.coverage_model[\"events\"]",
+      "id": "PRRT_kwDOTuzK5c67lLzD",
+      "opened": "2026-11-24T20:42:39Z",
+      "path": "tools/browser/runner/tests/test_browser_model.py",
+      "replies": [
+        {
+          "at": "2026-11-26T21:54:55Z",
+          "body": "Switched to your fixture.\n",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/503#discussion_r4713657743"
+        }
+      ],
+      "reviewed": "88cecc8cd4c84c4d5bbd1c32fec99ffb5a7a2daf",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/503#discussion_r4686234495"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "kamphaus"
+      },
+      "body": "nit, for later: a separate pin is the point of this file, but worth keeping in mind for when it actually diverges from the HTTP pin. `docs/assets/data.js` `index()` keys signals by type and name across all runners, and throws `Conflicting declarations for event:exception in …` when two runners' registries declare the same signal differently. The site then shows the load error instead of any data. `exception` is generic enough that a non-browser target could emit it too.\n\nToday Renovate bumps every `depName=open-telemetry/semantic-conventions` pin in the same PR, so they stay in lockstep. Not blocking. It may just deserve a follow-up issue (key declarations per runner, or a check that shared signals agree) before the pins are allowed to drift.",
+      "created": "2026-11-24T20:38:53Z",
+      "hunk": "@@ -0,0 +1,4 @@\n+# Registry pin for browser conformance runs.\n+\n+# renovate: datasource=github-releases depName=open-telemetry/semantic-conventions versioning=semver\n+SEMCONV_REF=v1.45.0",
+      "id": "PRRT_kwDOTuzK5c67lLzZ",
+      "opened": "2026-11-24T20:42:39Z",
+      "path": "tools/browser/runner/src/browser_conformance/versions.env",
+      "replies": [],
+      "reviewed": "88cecc8cd4c84c4d5bbd1c32fec99ffb5a7a2daf",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/503#discussion_r4686234523"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "kamphaus"
+      },
+      "body": "nit: this link (and the new row in the root README) lands on `tools/browser/runner/`, which has no README. `tools/http/runner`, `tools/gen-ai/runner` and `tools/database/runner` each have one. A short one modelled on `tools/http/runner/README.md` would make this consistent: `pip install -e tools/runner -e tools/browser/runner`, `browser-conformance path/to/directory`, the `versions.env` pin, and why the classifier returns no span types.",
+      "created": "2026-11-24T20:38:53Z",
+      "hunk": "@@ -9,12 +9,9 @@ js/<browser>/<instrumentation>/\n     data.json           the coverage it produced, committed\n ```\n \n-No runner package covers browser conventions yet. These scenarios declare\n-`runner: http-conformance` because that runner pins the upstream registry\n-([`versions.env`](../../tools/http/runner/src/http_conformance/versions.env)),\n-which defines the `exception` and `browser.web_vital` events, and because its\n-span classifier only acts on spans carrying `http.request.method`. The report\n-files a target by its path, so these appear under `browser`.\n+These scenarios use [`browser-conformance`](../../tools/browser/runner), which",
+      "id": "PRRT_kwDOTuzK5c67lLzk",
+      "opened": "2026-11-24T20:42:39Z",
+      "path": "scenarios/browser/README.md",
+      "replies": [
+        {
+          "at": "2026-11-26T21:54:57Z",
+          "body": "Added one.\n",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/503#discussion_r4713657905"
+        }
+      ],
+      "reviewed": "88cecc8cd4c84c4d5bbd1c32fec99ffb5a7a2daf",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/503#discussion_r4686234537"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "0215e46565b0724fdfe21f17e25062f61cd695b77031334946aadfa3751b7673",
+  "input_digest": "6f5641b49f95afe403581534df1ad15f1047dac5e6f041836181d53a650d2253",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f75b17b119af1cf1dc2094bdf7204195650be052/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7b8dd2325533f1e427715df2d978f36d1f0ca2c8/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7bf89424606ee949fbdcd87c68e96f110366d79c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "### ⚠️ Breaking changes to non-stable APIs\n\n- Remove `LettuceTelemetryBuilder.setEncodingSpanEventsEnabled` and command-encoding event support\n  from the standalone Lettuce library. There is no replacement API.",
+          "path": "CHANGELOG.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7b8dd2325533f1e427715df2d978f36d1f0ca2c8/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "### ⚠️ Breaking changes to non-stable APIs\n\n- Remove the internal `DeprecatedInstrumentationNames` Java agent extension helper.\n  Register supported instrumentation names directly in the module constructor.\n- Remove `LettuceTelemetryBuilder.setEncodingSpanEventsEnabled` and command-encoding event support\n  from the standalone Lettuce library. There is no replacement API.",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f75b17b119af1cf1dc2094bdf7204195650be052/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86sDDhs",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

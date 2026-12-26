@@ -1,0 +1,387 @@
+{
+  "head": "2197c1b0fb28d0e85322de673af87a5ae4a58249",
+  "merge": "2177230d8b1219338476f1f312239849d8963573",
+  "merged": "2026-12-24T20:18:25Z",
+  "missing_roots": 0,
+  "number": 1209,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This reads the agent's current memory when a stream is finalized, which may already belong to a later run. For example, consume an ActionStep from one stream, complete another run on the same agent, then close the first stream: its span receives the second run's token totals. Track the first stream's own steps and run boundaries so delayed close or garbage collection cannot attribute another run's usage to it.",
+      "created": "2026-12-08T18:25:59Z",
+      "hunk": "@@ -407,18 +409,44 @@ def _record_run_answer(\n         ]\n \n \n+def _record_run_usage(\n+    invocation: LocalAgentInvocation,\n+    agent: MultiStepAgent,\n+    prior_steps: _MemorySteps,\n+    prior_count: int,\n+) -> None:\n+    # ``run()`` swaps in a new step list when it resets the memory and appends\n+    # to the old one otherwise. As in ``RunResult.token_usage``, a step without\n+    # counts leaves the total unknown.\n+    steps = agent.memory.steps\n+    run_steps = steps[prior_count:] if steps is prior_steps else steps",
+      "id": "PRRT_kwDOSbspP87BWulU",
+      "opened": "2026-12-08T18:26:00Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-08T20:07:11Z",
+          "body": "Fixed in 04d340c5: the stream now only sums its own run's steps, so a later run can't leak in.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r4846982382"
+        }
+      ],
+      "reviewed": "aa1a0bc2cbcf7df692f30327e9aad8bc3219bf93",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r4845624776"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new token totals are asserted only with fake models; the VCR-backed `AgentScenario` checks only the agent name and never exercises `run(stream=True)`. Extend conformance to assert exact input/output totals and `gen_ai.invoke_agent.duration` for both run modes, including a cassette-backed multi-step run with planning. This covers the new attributes and streamed-agent path under the [conformance requirements](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md#top-checks).",
+      "created": "2026-12-08T18:25:59Z",
+      "hunk": "@@ -407,18 +409,44 @@ def _record_run_answer(\n         ]\n \n \n+def _record_run_usage(\n+    invocation: LocalAgentInvocation,\n+    agent: MultiStepAgent,\n+    prior_steps: _MemorySteps,\n+    prior_count: int,\n+) -> None:\n+    # ``run()`` swaps in a new step list when it resets the memory and appends\n+    # to the old one otherwise. As in ``RunResult.token_usage``, a step without\n+    # counts leaves the total unknown.\n+    steps = agent.memory.steps\n+    run_steps = steps[prior_count:] if steps is prior_steps else steps\n+    usages: list[TokenUsage] = []\n+    for step in run_steps:\n+        if isinstance(step, (ActionStep, PlanningStep)):\n+            if step.token_usage is None:\n+                return\n+            usages.append(step.token_usage)\n+    if usages:\n+        invocation.input_tokens = sum(usage.input_tokens for usage in usages)\n+        invocation.output_tokens = sum(usage.output_tokens for usage in usages)",
+      "id": "PRRT_kwDOSbspP87BWumE",
+      "opened": "2026-12-08T18:26:00Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-08T20:07:20Z",
+          "body": "Needs a new multi-step cassette, so I left it as a known gap; happy to follow up separately.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r4846984200"
+        },
+        {
+          "at": "2026-12-17T18:23:26Z",
+          "body": "This shouldn't be deferred - conformance runs against `genai-mock-server`, so no cassette or provider access is needed. Could you drop the `gen_ai.usage.*` `expected_violations` from the `agent` scenario, since this PR fixes them, and add a `stream=True` run so live-check covers the streamed path too?\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r4967048279"
+        },
+        {
+          "at": "2026-12-17T20:43:17Z",
+          "body": "Added in 86b32294: `StreamedAgentScenario` runs the same agent with `stream=True`, reusing the cassette. The `agent` scenario doesn't declare any `expected_violations`, so there was nothing to drop there.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r4968884105"
+        }
+      ],
+      "reviewed": "aa1a0bc2cbcf7df692f30327e9aad8bc3219bf93",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r4845624860"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new positive usage assertions enable content capture and use non-streaming model generation, so gating usage on capture or dropping streamed-model counts could regress undetected. Add exact totals with capture disabled and with `stream_outputs=True`, including `stream=True`, while retaining absent-content assertions, as required by the [instrumentation test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-08T18:26:00Z",
+      "hunk": "@@ -459,16 +460,146 @@ def test_agent_run_metrics(\n         GenAI.GEN_AI_AGENT_NAME: \"CodeAgent\",\n         GenAI.GEN_AI_REQUEST_MODEL: \"fake-model\",\n     } in data_point_attributes(duration)\n-    # A run reports no token counts of its own: each model call records its\n+    # A run records no token metric of its own: each model call records its\n     # own, and totalling the steps here would count them a second time.\n     assert gen_ai_metrics.GEN_AI_CLIENT_TOKEN_USAGE not in metrics\n+    (agent_span,) = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 11\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 7\n+\n+\n+@pytest.mark.parametrize(\"stream\", [False, True])",
+      "id": "PRRT_kwDOSbspP87BWum1",
+      "opened": "2026-12-08T18:26:00Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/test_agents.py",
+      "replies": [
+        {
+          "at": "2026-12-08T20:07:35Z",
+          "body": "Added in 04d340c5: totals with capture disabled and with `stream_outputs=True`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r4846987095"
+        }
+      ],
+      "reviewed": "aa1a0bc2cbcf7df692f30327e9aad8bc3219bf93",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r4845624934"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "After yielding an `ActionStep`, resuming this stream after another run with `reset=False` expands the boundary to include that run's tokens: `FakeCodeModel` reports 22/14 instead of 11/7. Conversely, closing after the first tool-call event omits the 11/7 tokens in the step appended during cleanup, because no returned chunk updates the boundary ([SDK ordering](https://github.com/huggingface/smolagents/blob/d70f95ee6f03f670b05db903504b5d4c31d388c2/src/smolagents/agents.py#L602-L613)). Track steps added during each read and cleanup, excluding additions between operations, and assert totals for both cases while retaining the delayed-close tests.",
+      "created": "2026-12-08T20:35:15Z",
+      "hunk": "@@ -434,13 +466,21 @@ def __del__(self) -> None:\n             pass\n \n     def _process_chunk(self, chunk: _RunStreamChunk) -> None:\n+        self._self_run_end = len(self._self_steps)",
+      "id": "PRRT_kwDOSbspP87BapHs",
+      "opened": "2026-12-08T20:35:16Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-09T11:02:47Z",
+          "body": "Fixed in 9c3e0f51: the stream now sums only the steps added while it is read or closed, so a run in between no longer leaks in, and the step appended on close is counted. Both cases have a test.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r4855454562"
+        }
+      ],
+      "reviewed": "04d340c54b4dfdb19a82b2abe1aa8e0768ac93c7",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r4847343857"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "If the caller raises inside `with agent.run(..., stream=True)`, we end the span before closing the generator. smolagents can append an already-billed step during that close, so the span misses those tokens. Can we cover this alongside the explicit `close()` test and collect usage after cleanup without losing the original exception?",
+      "created": "2026-12-09T17:11:06Z",
+      "hunk": "@@ -452,6 +507,7 @@ def _on_stream_end(self) -> None:\n             _finish(self._self_agent_invocation)\n \n     def _on_stream_error(self, error: BaseException) -> None:\n+        self._record_usage()",
+      "id": "PRRT_kwDOSbspP87B5A10",
+      "opened": "2026-12-09T17:11:06Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-09T19:01:59Z",
+          "body": "Fixed in d6434817: when the caller raises inside the `with` block, the stream is now closed before the span fails, so the step smolagents appends on close is counted, and the caller's exception is the one that propagates.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r4862029958"
+        }
+      ],
+      "reviewed": "9c3e0f51ef436a9cf2ce6cf9e6a2c8784aaf24fe",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r4860544188"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "Could we add a companion test that raises inside `with agent.run(..., stream=True)` after the first tool-call event? That takes a different cleanup path than `stream.close()`. The test should check that the original exception propagates and the span still records 11 input and 7 output tokens.",
+      "created": "2026-12-09T17:11:27Z",
+      "hunk": "@@ -459,16 +462,233 @@ def test_agent_run_metrics(\n         GenAI.GEN_AI_AGENT_NAME: \"CodeAgent\",\n         GenAI.GEN_AI_REQUEST_MODEL: \"fake-model\",\n     } in data_point_attributes(duration)\n-    # A run reports no token counts of its own: each model call records its\n+    # A run records no token metric of its own: each model call records its\n     # own, and totalling the steps here would count them a second time.\n     assert gen_ai_metrics.GEN_AI_CLIENT_TOKEN_USAGE not in metrics\n+    (agent_span,) = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 11\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 7\n+\n+\n+@pytest.mark.parametrize(\"stream\", [False, True])\n+def test_run_reports_the_token_usage_of_all_its_steps(\n+    instrument_with_content, span_exporter, stream: bool\n+) -> None:\n+    # Two steps plus the answer synthesized at ``max_steps``: three calls.\n+    agent = CodeAgent(tools=[], model=NeverFinishingCodeModel(), max_steps=2)\n+    if stream:\n+        list(agent.run(\"Test question\", stream=True))\n+    else:\n+        agent.run(\"Test question\")\n+\n+    (agent_span,) = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 9\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 15\n+\n+\n+def test_run_token_usage_includes_planning_steps(\n+    instrument_with_content, span_exporter\n+) -> None:\n+    agent = CodeAgent(\n+        tools=[], model=FakeCodeModel(), max_steps=3, planning_interval=1\n+    )\n+    agent.run(\"Test question\")\n+\n+    (agent_span,) = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 22\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 14\n+\n+\n+@pytest.mark.parametrize(\"reset\", [True, False])\n+def test_run_token_usage_leaves_out_earlier_runs(\n+    instrument_with_content, span_exporter, reset: bool\n+) -> None:\n+    agent = CodeAgent(tools=[], model=FakeCodeModel(), max_steps=3)\n+    agent.run(\"First question\")\n+    agent.run(\"Second question\", reset=reset)\n+\n+    spans = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    assert len(spans) == 2\n+    for span in spans:\n+        assert attr(span, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 11\n+        assert attr(span, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 7\n+\n+\n+def test_run_rejected_before_it_starts_reports_no_token_usage(\n+    instrument_with_content, span_exporter\n+) -> None:\n+    agent = CodeAgent(tools=[], model=FakeCodeModel(), max_steps=3)\n+    agent.run(\"First question\")\n+    with pytest.raises(TypeError):\n+        agent.run(\"Second question\", unknown_argument=True)\n+\n+    _, rejected = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    assert rejected.status.status_code == StatusCode.ERROR\n+    assert attr(rejected, GenAI.GEN_AI_USAGE_INPUT_TOKENS) is None\n+    assert attr(rejected, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) is None\n+\n+\n+class _ModelWithoutTokenUsage(FakeCodeModel):\n+    def generate(self, messages: list[Any], **kwargs: Any) -> ChatMessage:\n+        message = super().generate(messages, **kwargs)\n+        message.token_usage = None\n+        return message\n+\n+\n+def test_run_with_a_step_without_token_counts_reports_no_token_usage(\n+    instrument_with_content, span_exporter\n+) -> None:\n+    agent = CodeAgent(tools=[], model=_ModelWithoutTokenUsage(), max_steps=3)\n+    agent.run(\"Test question\")\n+\n     (agent_span,) = spans_by_operation(\n         span_exporter.get_finished_spans(), \"invoke_agent\"\n     )\n     assert attr(agent_span, GenAI.GEN_AI_USAGE_INPUT_TOKENS) is None\n     assert attr(agent_span, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) is None\n \n \n+@pytest.mark.parametrize(\"stream\", [False, True])\n+def test_interrupted_run_reports_the_token_usage_of_finished_steps(\n+    instrument_with_content, span_exporter, stream: bool\n+) -> None:\n+    def _interrupt(step: ActionStep, agent: CodeAgent) -> None:\n+        agent.interrupt()\n+\n+    agent = CodeAgent(\n+        tools=[],\n+        model=NeverFinishingCodeModel(),\n+        max_steps=3,\n+        step_callbacks=[_interrupt],\n+    )\n+    with pytest.raises(AgentError, match=\"interrupted\"):\n+        if stream:\n+            list(agent.run(\"Test question\", stream=True))\n+        else:\n+            agent.run(\"Test question\")\n+\n+    (agent_span,) = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    assert agent_span.status.status_code == StatusCode.ERROR\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 3\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 5\n+\n+\n+def test_streaming_run_closed_early_reports_the_token_usage_of_finished_steps(\n+    instrument_with_content, span_exporter\n+) -> None:\n+    agent = CodeAgent(tools=[], model=NeverFinishingCodeModel(), max_steps=3)\n+    stream = agent.run(\"Test question\", stream=True)\n+    for step in stream:\n+        if isinstance(step, ActionStep):\n+            break\n+    stream.close()\n+\n+    (agent_span,) = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 3\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 5\n+\n+\n+@pytest.mark.parametrize(\"reset\", [True, False])\n+def test_streaming_run_closed_after_a_later_run_reports_only_its_own_usage(\n+    instrument_with_content, span_exporter, reset: bool\n+) -> None:\n+    agent = CodeAgent(tools=[], model=NeverFinishingCodeModel(), max_steps=3)\n+    stream = agent.run(\"First question\", stream=True)\n+    for step in stream:\n+        if isinstance(step, ActionStep):\n+            break\n+    agent.run(\"Second question\", reset=reset)\n+    stream.close()\n+\n+    later, streamed = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    assert attr(streamed, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 3\n+    assert attr(streamed, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 5\n+    assert attr(later, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 12\n+    assert attr(later, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 20\n+\n+\n+def test_streaming_run_resumed_after_a_later_run_reports_only_its_own_usage(\n+    instrument_with_content, span_exporter\n+) -> None:\n+    agent = CodeAgent(tools=[], model=NeverFinishingCodeModel(), max_steps=3)\n+    stream = agent.run(\"First question\", stream=True)\n+    for step in stream:\n+        if isinstance(step, ActionStep):\n+            break\n+    agent.run(\"Second question\", reset=False, max_steps=1)\n+    list(stream)\n+\n+    later, streamed = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    # The later run leaves the step count at 2, so the streamed run takes one\n+    # more step and then the max-steps answer: three model calls of its own.\n+    assert attr(streamed, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 9\n+    assert attr(streamed, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 15\n+    assert attr(later, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 6\n+    assert attr(later, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 10\n+\n+\n+def test_streaming_run_closed_mid_step_reports_the_step_appended_on_close(",
+      "id": "PRRT_kwDOSbspP87B5Bnk",
+      "opened": "2026-12-09T17:11:27Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/test_agents.py",
+      "replies": [
+        {
+          "at": "2026-12-09T19:08:28Z",
+          "body": "Added `test_caller_error_mid_step_reports_the_step_appended_on_close`: it raises a `ValueError` after the first `ToolCall` and checks that it propagates, that it's the recorded `error.type`, and the 11/7 totals.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r4862112664"
+        }
+      ],
+      "reviewed": "9c3e0f51ef436a9cf2ce6cf9e6a2c8784aaf24fe",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r4860549422"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The usage tracker retains full content-bearing steps even with content capture disabled, although it only needs token counts. After finalization, `_self_run_steps` and the watched list left by the final `StopIteration` can keep the previous run's prompts, observations, and images alive after the agent resets its memory. Accumulate only token counts and a missing-usage flag, and release the watched list after each read or cleanup operation.",
+      "created": "2026-12-15T18:05:27Z",
+      "hunk": "@@ -433,14 +468,59 @@ def __del__(self) -> None:\n         except BaseException:  # pylint: disable=broad-except\n             pass\n \n+    def __exit__(\n+        self,\n+        exc_type: type[BaseException] | None,\n+        exc_val: BaseException | None,\n+        exc_tb: TracebackType | None,\n+    ) -> Literal[False]:\n+        if exc_val is None:\n+            return super().__exit__(exc_type, exc_val, exc_tb)\n+        # smolagents appends the running step when the generator closes, so\n+        # close it before failing the span. Closing mid-step raises because\n+        # smolagents yields from ``finally``, and the caller's error wins.\n+        with self._execution_context():\n+            try:\n+                self._self_stream.close()\n+            except Exception:  # pylint: disable=broad-exception-caught\n+                _logger.debug(\n+                    \"smolagents stream close error after caller exception\",\n+                    exc_info=True,\n+                )\n+            finally:\n+                self._finalize_failure(exc_val)\n+        return False\n+\n+    @contextmanager\n+    def _execution_context(self) -> Iterator[None]:\n+        # Every read and every cleanup runs the generator here, so this is\n+        # where the run appends its steps, including the step smolagents\n+        # appends when the stream is closed mid-step.\n+        self._self_watched_steps = self._self_agent.memory.steps\n+        self._self_watched_from = len(self._self_watched_steps)\n+        with super()._execution_context():\n+            yield\n+\n+    def _collect_steps(self) -> None:\n+        steps = self._self_watched_steps\n+        if steps is not None:\n+            self._self_run_steps.extend(steps[self._self_watched_from :])",
+      "id": "PRRT_kwDOSbspP87EkAAz",
+      "opened": "2026-12-15T18:05:28Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-15T19:03:26Z",
+          "body": "Fixed in ed10f261: the stream now keeps only the token counts.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r4935115940"
+        }
+      ],
+      "reviewed": "d64348176ae8f38509a139230ee28b0e799a36ff",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r4934308671"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "The per-read step tracking works, but it's a lot of machinery and it keeps step objects (prompts, images) alive. What do you think about attributing steps through context instead? Each run sets a `ContextVar` while its code executes, and a wrapper on `MultiStepAgent._finalize_step` adds the step's `token_usage` to whichever run is current. That handles interleaved runs, `reset=True/False`, max-steps and planning steps without reading `agent.memory.steps`, and the `__exit__` reorder still covers the step finalized on close.\n\n```python\n_current_run_usage: ContextVar[_RunUsage | None] = ContextVar(\"smolagents_run_usage\", default=None)\n\n\ndef agent_finalize_step(wrapped, instance, args, kwargs):\n    result = wrapped(*args, **kwargs)\n    usage = _current_run_usage.get()\n    step = args[0] if args else kwargs.get(\"memory_step\")\n    if usage is not None and isinstance(step, (ActionStep, PlanningStep)):\n        usage.add(step)  # sums counts, remembers if any step had none\n    return result\n\n\nclass _AgentRunStreamWrapper(SyncStreamWrapper[_RunStreamChunk]):\n    @contextmanager\n    def _execution_context(self) -> Iterator[None]:\n        with super()._execution_context(), _counting(self._self_usage):\n            yield\n```\n\nIn `agent_run`, wrap `wrapped(*args, **kwargs)` in `_counting(usage)` and call `usage.apply(invocation)` in a `finally`. I tried it locally against the scenarios in this PR's tests (sequential, interleaved, resumed, closed mid-step, caller error, interrupted, planning, max steps, no content, managed agents) on 1.24 and 1.26 and they all pass.\n",
+      "created": "2026-12-15T18:08:48Z",
+      "hunk": "@@ -419,6 +448,12 @@ def __init__(\n         super().__init__(stream, invocation=invocation)\n         self._self_agent_invocation = invocation\n         self._self_agent = agent\n+        # Another run on the same agent can append to its memory between two\n+        # reads of this stream, or before it is closed, so only the steps\n+        # appended while this stream runs belong to it.\n+        self._self_run_steps: _MemorySteps = []\n+        self._self_watched_steps: _MemorySteps | None = None\n+        self._self_watched_from = 0",
+      "id": "PRRT_kwDOSbspP87EkHR_",
+      "opened": "2026-12-15T18:24:46Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-15T19:03:43Z",
+          "body": "Thanks, that's much simpler. Done in ed10f261 as you proposed, plus usage asserts in the managed agent test.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r4935119931"
+        }
+      ],
+      "reviewed": "d64348176ae8f38509a139230ee28b0e799a36ff",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r4934357810"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The single-step missing-usage test still passes if `self.missing = True` is removed, because `counted` remains false. It therefore does not protect the all-or-nothing total when some steps have counts and another does not. Add a public `agent.run()` test with a counted step followed by an uncounted step (for both run modes), asserting that both usage attributes are absent, as required by the [behavior-change test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md#top-checks).",
+      "created": "2026-12-15T19:15:17Z",
+      "hunk": "@@ -407,6 +412,60 @@ def _record_run_answer(\n         ]\n \n \n+class _RunUsage:\n+    def __init__(self) -> None:\n+        self.input_tokens: int = 0\n+        self.output_tokens: int = 0\n+        self.counted: bool = False\n+        self.missing: bool = False\n+\n+    def add(self, step: ActionStep | PlanningStep) -> None:\n+        usage = step.token_usage\n+        if usage is None:\n+            self.missing = True",
+      "id": "PRRT_kwDOSbspP87EmPKp",
+      "opened": "2026-12-15T19:15:18Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-15T19:32:04Z",
+          "body": "Fixed in de9473d4: the test now has counts on the first step only, in both run modes.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r4935516079"
+        }
+      ],
+      "reviewed": "ed10f2611459bcb6d43423551c2e1fc2392e3ba6",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r4935281784"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: `_finalize_step` runs the user's step callbacks, so if one raises, the step's tokens are never added. Counts are already set on the step at this point, so counting first avoids that:\n\n```suggestion\n    usage = _current_run_usage.get()\n    step = args[0] if args else kwargs.get(\"memory_step\")\n    if usage is not None and isinstance(step, (ActionStep, PlanningStep)):\n        usage.add(step)\n    return wrapped(*args, **kwargs)\n```\n\n```python\ndef test_run_with_a_raising_step_callback_reports_token_usage(\n    instrument_with_content, span_exporter\n) -> None:\n    def _raise(step: ActionStep, agent: CodeAgent) -> None:\n        raise KeyError(\"callback\")\n\n    agent = CodeAgent(\n        tools=[], model=FakeCodeModel(), max_steps=3, step_callbacks=[_raise]\n    )\n    with pytest.raises(KeyError):\n        agent.run(\"Test question\")\n\n    (agent_span,) = spans_by_operation(\n        span_exporter.get_finished_spans(), \"invoke_agent\"\n    )\n    assert attr(agent_span, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 11\n    assert attr(agent_span, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 7\n```",
+      "created": "2026-12-15T19:36:34Z",
+      "hunk": "@@ -407,6 +412,60 @@ def _record_run_answer(\n         ]\n \n \n+class _RunUsage:\n+    def __init__(self) -> None:\n+        self.input_tokens: int = 0\n+        self.output_tokens: int = 0\n+        self.counted: bool = False\n+        self.missing: bool = False\n+\n+    def add(self, step: ActionStep | PlanningStep) -> None:\n+        usage = step.token_usage\n+        if usage is None:\n+            self.missing = True\n+            return\n+        self.input_tokens += usage.input_tokens\n+        self.output_tokens += usage.output_tokens\n+        self.counted = True\n+\n+    def apply(self, invocation: LocalAgentInvocation) -> None:\n+        # As in ``RunResult.token_usage``, a step without counts leaves the\n+        # total unknown.\n+        if self.counted and not self.missing:\n+            invocation.input_tokens = self.input_tokens\n+            invocation.output_tokens = self.output_tokens\n+\n+\n+# A step counts toward the run whose code finalizes it, so interleaved runs on\n+# the same agent and managed agents each count only their own steps.\n+_current_run_usage: ContextVar[_RunUsage | None] = ContextVar(\n+    \"smolagents_run_usage\", default=None\n+)\n+\n+\n+@contextmanager\n+def _counting(usage: _RunUsage) -> Iterator[None]:\n+    previous = _current_run_usage.set(usage)\n+    try:\n+        yield\n+    finally:\n+        _current_run_usage.reset(previous)\n+\n+\n+def agent_finalize_step(\n+    wrapped: Callable[..., Any],\n+    instance: MultiStepAgent,\n+    args: tuple[Any, ...],\n+    kwargs: dict[str, Any],\n+) -> Any:\n+    result = wrapped(*args, **kwargs)\n+    usage = _current_run_usage.get()\n+    step = args[0] if args else kwargs.get(\"memory_step\")\n+    if usage is not None and isinstance(step, (ActionStep, PlanningStep)):\n+        usage.add(step)\n+    return result",
+      "id": "PRRT_kwDOSbspP87Em66l",
+      "opened": "2026-12-15T19:40:21Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-15T20:09:34Z",
+          "body": "Thanks, applied, with the test in both run modes in a95d77e7.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r4936030355"
+        }
+      ],
+      "reviewed": "de9473d4fa92e72e12d58e2d2b33d919231cc063",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r4935581858"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Usage is accumulated before the [SDK runs step callbacks](https://github.com/huggingface/smolagents/blob/0d5bf340c2799e5c8954d69b5760b9126f2041ff/src/smolagents/agents.py#L625-L625), so callbacks that populate or correct `token_usage` leave the span with missing or stale totals. A callback that raises also causes a step to be counted even though it is never appended to memory. Call the wrapped finalizer first, then accumulate usage only after it returns successfully.",
+      "created": "2026-12-15T20:11:02Z",
+      "hunk": "@@ -407,6 +412,59 @@ def _record_run_answer(\n         ]\n \n \n+class _RunUsage:\n+    def __init__(self) -> None:\n+        self.input_tokens: int = 0\n+        self.output_tokens: int = 0\n+        self.counted: bool = False\n+        self.missing: bool = False\n+\n+    def add(self, step: ActionStep | PlanningStep) -> None:\n+        usage = step.token_usage\n+        if usage is None:\n+            self.missing = True\n+            return\n+        self.input_tokens += usage.input_tokens\n+        self.output_tokens += usage.output_tokens\n+        self.counted = True\n+\n+    def apply(self, invocation: LocalAgentInvocation) -> None:\n+        # As in ``RunResult.token_usage``, a step without counts leaves the\n+        # total unknown.\n+        if self.counted and not self.missing:\n+            invocation.input_tokens = self.input_tokens\n+            invocation.output_tokens = self.output_tokens\n+\n+\n+# A step counts toward the run whose code finalizes it, so interleaved runs on\n+# the same agent and managed agents each count only their own steps.\n+_current_run_usage: ContextVar[_RunUsage | None] = ContextVar(\n+    \"smolagents_run_usage\", default=None\n+)\n+\n+\n+@contextmanager\n+def _counting(usage: _RunUsage) -> Iterator[None]:\n+    previous = _current_run_usage.set(usage)\n+    try:\n+        yield\n+    finally:\n+        _current_run_usage.reset(previous)\n+\n+\n+def agent_finalize_step(\n+    wrapped: Callable[..., Any],\n+    instance: MultiStepAgent,\n+    args: tuple[Any, ...],\n+    kwargs: dict[str, Any],\n+) -> Any:\n+    usage = _current_run_usage.get()\n+    step = args[0] if args else kwargs.get(\"memory_step\")\n+    if usage is not None and isinstance(step, (ActionStep, PlanningStep)):\n+        usage.add(step)\n+    return wrapped(*args, **kwargs)",
+      "id": "PRRT_kwDOSbspP87En_Yw",
+      "opened": "2026-12-15T20:11:02Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-15T20:14:44Z",
+          "body": "A raising callback doesn't undo the model call, so those tokens were spent and should be counted. Reading the counts in a `finally` after the wrapped call picks up callback corrections and still counts the step when a callback raises:\n\n```python\n    usage = _current_run_usage.get()\n    step = args[0] if args else kwargs.get(\"memory_step\")\n    try:\n        return wrapped(*args, **kwargs)\n    finally:\n        if usage is not None and isinstance(step, (ActionStep, PlanningStep)):\n            usage.add(step)\n```\n\nCould you also add a test where a callback sets `token_usage` on a step without counts?\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r4936101868"
+        },
+        {
+          "at": "2026-12-15T21:13:51Z",
+          "body": "Done in 35b3317b as you suggested, plus the test for a callback that sets the counts.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r4936884313"
+        }
+      ],
+      "reviewed": "73e8a67b648ee9f870c1bd95c19b1bfba56f9361",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r4936049097"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This invocation-backed wrapper overrides `_execution_context`, which the [util streaming contract](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/util/opentelemetry-util-genai/AGENTS.md#streaming-responses) explicitly excludes, and the new `__exit__` also duplicates the base lifecycle using private `_finalize_failure`. Calling `super()` preserves activation here, but counting and cleanup now depend on unsupported util internals. Add supported execution-scope and cleanup-ordering hooks in the util first, then use them without overriding its lifecycle.",
+      "created": "2026-12-17T17:24:22Z",
+      "hunk": "@@ -433,6 +494,36 @@ def __del__(self) -> None:\n         except BaseException:  # pylint: disable=broad-except\n             pass\n \n+    def __exit__(\n+        self,\n+        exc_type: type[BaseException] | None,\n+        exc_val: BaseException | None,\n+        exc_tb: TracebackType | None,\n+    ) -> Literal[False]:\n+        if exc_val is None:\n+            return super().__exit__(exc_type, exc_val, exc_tb)\n+        # smolagents appends the running step when the generator closes, so\n+        # close it before failing the span. Closing mid-step raises because\n+        # smolagents yields from ``finally``, and the caller's error wins.\n+        with self._execution_context():\n+            try:\n+                self._self_stream.close()\n+            except Exception:  # pylint: disable=broad-exception-caught\n+                _logger.debug(\n+                    \"smolagents stream close error after caller exception\",\n+                    exc_info=True,\n+                )\n+            finally:\n+                self._finalize_failure(exc_val)\n+        return False\n+\n+    @contextmanager\n+    def _execution_context(self) -> Iterator[None]:\n+        # A streamed run only executes while a read or a cleanup drives the\n+        # generator, and closing it mid-step finalizes the running step.\n+        with super()._execution_context(), _counting(self._self_usage):\n+            yield",
+      "id": "PRRT_kwDOSbspP87FtQsK",
+      "opened": "2026-12-17T17:24:22Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-17T18:23:26Z",
+          "body": "This was resolved without a change. The `__exit__` override duplicates the base lifecycle and calls the private `_finalize_failure`. Could we instead change `SyncStreamWrapper.__exit__` in util to close the stream before failing the span (separate PR), and drop the override here? Overriding `_execution_context` with a `super()` call is fine; we can update the util AGENTS.md to allow it.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r4967048471"
+        },
+        {
+          "at": "2026-12-17T20:51:32Z",
+          "body": "Sorry about resolving it without a reply. Opened #1313 to close the stream before failing it in util, which also allows the `_execution_context` override in the util AGENTS.md. I'll drop the `__exit__` override here once it's merged.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r4968985820"
+        }
+      ],
+      "reviewed": "c53e6515b355b4c811f8db03d814552a6c08d7d1",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r4966237849"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "After #1312, `with` on this stream raises `TypeError` since smolagents returns a generator, so this override can't be reached anymore. Could you drop it, together with the `Literal` and `TracebackType` imports? #1313 can be closed too: util AGENTS.md now allows this `_execution_context` override, and caller errors no longer fail the span.\n\n```suggestion\n```",
+      "created": "2026-12-23T00:20:59Z",
+      "hunk": "@@ -433,6 +494,36 @@ def __del__(self) -> None:\n         except BaseException:  # pylint: disable=broad-except\n             pass\n \n+    def __exit__(\n+        self,\n+        exc_type: type[BaseException] | None,\n+        exc_val: BaseException | None,\n+        exc_tb: TracebackType | None,\n+    ) -> Literal[False]:\n+        if exc_val is None:\n+            return super().__exit__(exc_type, exc_val, exc_tb)\n+        # smolagents appends the running step when the generator closes, so\n+        # close it before failing the span. Closing mid-step raises because\n+        # smolagents yields from ``finally``, and the caller's error wins.\n+        with self._execution_context():\n+            try:\n+                self._self_stream.close()\n+            except Exception:  # pylint: disable=broad-exception-caught\n+                _logger.debug(\n+                    \"smolagents stream close error after caller exception\",\n+                    exc_info=True,\n+                )\n+            finally:\n+                self._finalize_failure(exc_val)\n+        return False\n+\n+    @contextmanager",
+      "id": "PRRT_kwDOSbspP87H3K6Y",
+      "opened": "2026-12-23T00:27:16Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-23T08:50:02Z",
+          "body": "Dropped in 9ec57c29, along with the two imports. I also added `_execution_context` to the exceptions in `instrumentation/AGENTS.md` and the Copilot instructions, and closed #1313.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r5029994733"
+        }
+      ],
+      "reviewed": "86b32294f460669bb0998f59bb4c126eb12fafa9",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r5025842659"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "With #1312 this fails at `with` with `TypeError`. The `contextlib.closing` path is already covered by `test_caller_error_inside_closing` on main (would be nice to add the 11/7 asserts there), so how about covering the dropped stream instead? It goes through `__del__`, which also finalizes the running step. `ToolCall` and `lifecycle` aren't needed then.\n\n```suggestion\ndef test_abandoned_streaming_run_reports_the_step_appended_on_close(\n    instrument_with_content, span_exporter\n) -> None:\n    agent = CodeAgent(tools=[], model=FakeCodeModel(), max_steps=3)\n    _first_step_only(agent)\n    gc.collect()\n\n    (agent_span,) = spans_by_operation(\n        span_exporter.get_finished_spans(), \"invoke_agent\"\n    )\n    assert attr(agent_span, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 11\n    assert attr(agent_span, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 7\n```",
+      "created": "2026-12-23T00:20:59Z",
+      "hunk": "@@ -455,12 +458,284 @@ def test_agent_run_metrics(\n         GenAI.GEN_AI_REQUEST_MODEL: \"fake-model\",\n         \"gen_ai.agent.invocation.root\": True,\n     } in data_point_attributes(duration)\n+    (agent_span,) = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 11\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 7\n+    assert attr(agent_span, \"gen_ai.agent.invocation.root\") is True\n+\n+\n+@pytest.mark.parametrize(\"stream\", [False, True])\n+def test_run_reports_the_token_usage_of_all_its_steps(\n+    instrument_with_content, span_exporter, stream: bool\n+) -> None:\n+    # Two steps plus the answer synthesized at ``max_steps``: three calls.\n+    agent = CodeAgent(tools=[], model=NeverFinishingCodeModel(), max_steps=2)\n+    if stream:\n+        list(agent.run(\"Test question\", stream=True))\n+    else:\n+        agent.run(\"Test question\")\n+\n+    (agent_span,) = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 9\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 15\n+\n+\n+def test_run_token_usage_includes_planning_steps(\n+    instrument_with_content, span_exporter\n+) -> None:\n+    agent = CodeAgent(\n+        tools=[], model=FakeCodeModel(), max_steps=3, planning_interval=1\n+    )\n+    agent.run(\"Test question\")\n+\n+    (agent_span,) = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 22\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 14\n+\n+\n+@pytest.mark.parametrize(\"reset\", [True, False])\n+def test_run_token_usage_leaves_out_earlier_runs(\n+    instrument_with_content, span_exporter, reset: bool\n+) -> None:\n+    agent = CodeAgent(tools=[], model=FakeCodeModel(), max_steps=3)\n+    agent.run(\"First question\")\n+    agent.run(\"Second question\", reset=reset)\n+\n+    spans = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    assert len(spans) == 2\n+    for span in spans:\n+        assert attr(span, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 11\n+        assert attr(span, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 7\n+\n+\n+def test_run_rejected_before_it_starts_reports_no_token_usage(\n+    instrument_with_content, span_exporter\n+) -> None:\n+    agent = CodeAgent(tools=[], model=FakeCodeModel(), max_steps=3)\n+    agent.run(\"First question\")\n+    with pytest.raises(TypeError):\n+        agent.run(\"Second question\", unknown_argument=True)\n+\n+    _, rejected = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    assert rejected.status.status_code == StatusCode.ERROR\n+    assert attr(rejected, GenAI.GEN_AI_USAGE_INPUT_TOKENS) is None\n+    assert attr(rejected, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) is None\n+\n+\n+class _ModelWithTokenUsageOnlyOnTheFirstCall(NeverFinishingCodeModel):\n+    def __init__(self) -> None:\n+        super().__init__()\n+        self.calls = 0\n+\n+    def generate(self, messages: list[Any], **kwargs: Any) -> ChatMessage:\n+        message = super().generate(messages, **kwargs)\n+        self.calls += 1\n+        if self.calls > 1:\n+            message.token_usage = None\n+        return message\n+\n+\n+@pytest.mark.parametrize(\"stream\", [False, True])\n+def test_run_with_a_later_step_without_token_counts_reports_no_token_usage(\n+    instrument_with_content, span_exporter, stream: bool\n+) -> None:\n+    agent = CodeAgent(\n+        tools=[], model=_ModelWithTokenUsageOnlyOnTheFirstCall(), max_steps=2\n+    )\n+    if stream:\n+        list(agent.run(\"Test question\", stream=True))\n+    else:\n+        agent.run(\"Test question\")\n+\n     (agent_span,) = spans_by_operation(\n         span_exporter.get_finished_spans(), \"invoke_agent\"\n     )\n     assert attr(agent_span, GenAI.GEN_AI_USAGE_INPUT_TOKENS) is None\n     assert attr(agent_span, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) is None\n-    assert attr(agent_span, \"gen_ai.agent.invocation.root\") is True\n+\n+\n+@pytest.mark.parametrize(\"stream\", [False, True])\n+def test_interrupted_run_reports_the_token_usage_of_finished_steps(\n+    instrument_with_content, span_exporter, stream: bool\n+) -> None:\n+    def _interrupt(step: ActionStep, agent: CodeAgent) -> None:\n+        agent.interrupt()\n+\n+    agent = CodeAgent(\n+        tools=[],\n+        model=NeverFinishingCodeModel(),\n+        max_steps=3,\n+        step_callbacks=[_interrupt],\n+    )\n+    with pytest.raises(AgentError, match=\"interrupted\"):\n+        if stream:\n+            list(agent.run(\"Test question\", stream=True))\n+        else:\n+            agent.run(\"Test question\")\n+\n+    (agent_span,) = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    assert agent_span.status.status_code == StatusCode.ERROR\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 3\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 5\n+\n+\n+def test_streaming_run_closed_early_reports_the_token_usage_of_finished_steps(\n+    instrument_with_content, span_exporter\n+) -> None:\n+    agent = CodeAgent(tools=[], model=NeverFinishingCodeModel(), max_steps=3)\n+    stream = agent.run(\"Test question\", stream=True)\n+    for step in stream:\n+        if isinstance(step, ActionStep):\n+            break\n+    stream.close()\n+\n+    (agent_span,) = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 3\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 5\n+\n+\n+@pytest.mark.parametrize(\"reset\", [True, False])\n+def test_streaming_run_closed_after_a_later_run_reports_only_its_own_usage(\n+    instrument_with_content, span_exporter, reset: bool\n+) -> None:\n+    agent = CodeAgent(tools=[], model=NeverFinishingCodeModel(), max_steps=3)\n+    stream = agent.run(\"First question\", stream=True)\n+    for step in stream:\n+        if isinstance(step, ActionStep):\n+            break\n+    agent.run(\"Second question\", reset=reset)\n+    stream.close()\n+\n+    later, streamed = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    assert attr(streamed, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 3\n+    assert attr(streamed, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 5\n+    assert attr(later, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 12\n+    assert attr(later, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 20\n+\n+\n+def test_streaming_run_resumed_after_a_later_run_reports_only_its_own_usage(\n+    instrument_with_content, span_exporter\n+) -> None:\n+    agent = CodeAgent(tools=[], model=NeverFinishingCodeModel(), max_steps=3)\n+    stream = agent.run(\"First question\", stream=True)\n+    for step in stream:\n+        if isinstance(step, ActionStep):\n+            break\n+    agent.run(\"Second question\", reset=False, max_steps=1)\n+    list(stream)\n+\n+    later, streamed = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    # The later run leaves the step count at 2, so the streamed run takes one\n+    # more step and then the max-steps answer: three model calls of its own.\n+    assert attr(streamed, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 9\n+    assert attr(streamed, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 15\n+    assert attr(later, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 6\n+    assert attr(later, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 10\n+\n+\n+def test_streaming_run_closed_mid_step_reports_the_step_appended_on_close(\n+    instrument_with_content, span_exporter\n+) -> None:\n+    # smolagents appends the step it was running when the stream is closed,\n+    # after the last chunk was read.\n+    agent = CodeAgent(tools=[], model=FakeCodeModel(), max_steps=3)\n+    stream = agent.run(\"Test question\", stream=True)\n+    for _ in stream:\n+        break\n+    with pytest.raises(RuntimeError, match=\"generator ignored GeneratorExit\"):\n+        stream.close()\n+\n+    (agent_span,) = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 11\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 7\n+\n+\n+def test_caller_error_mid_step_reports_the_step_appended_on_close(\n+    instrument_with_content, span_exporter, lifecycle\n+) -> None:\n+    agent = CodeAgent(tools=[], model=FakeCodeModel(), max_steps=3)\n+\n+    with pytest.raises(ValueError, match=\"caller exploded\"):\n+        with agent.run(\"Test question\", stream=True) as stream:\n+            first = next(stream)\n+            raise ValueError(\"caller exploded\")\n+\n+    assert isinstance(first, ToolCall)\n+    (agent_span,) = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    assert agent_span.status.status_code == StatusCode.ERROR\n+    assert attr(agent_span, error_attributes.ERROR_TYPE) == \"ValueError\"\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 11\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 7\n+    assert lifecycle.leaked == []",
+      "id": "PRRT_kwDOSbspP87H3K6l",
+      "opened": "2026-12-23T00:27:16Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/test_agents.py",
+      "replies": [
+        {
+          "at": "2026-12-23T08:50:10Z",
+          "body": "Swapped it for your test in 9ec57c29, and added the 11/7 asserts to `test_caller_error_inside_closing`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r5029996100"
+        }
+      ],
+      "reviewed": "86b32294f460669bb0998f59bb4c126eb12fafa9",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r5025842682"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "These new usage assertions use fake model token counts only. Add exact usage assertions to the existing cassette-backed `test_tool_calling_agent_with_image` so the response-to-step mapping is also checked: the recorded response contains 1102 input and 34 output tokens.",
+      "created": "2026-12-23T08:55:15Z",
+      "hunk": "@@ -440,6 +441,8 @@ def test_streaming_run_with_stream_outputs(\n     )\n     outputs = parse_messages(agent_span, GenAI.GEN_AI_OUTPUT_MESSAGES)\n     assert outputs[0][\"parts\"][0][\"content\"] == \"Test result from CodeAgent\"\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 11\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 7",
+      "id": "PRRT_kwDOSbspP87IAxCz",
+      "opened": "2026-12-23T08:55:15Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/test_agents.py",
+      "replies": [
+        {
+          "at": "2026-12-23T09:01:52Z",
+          "body": "Added in 43aa7b72.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r5030128295"
+        }
+      ],
+      "reviewed": "7dd4ca44539bd40f2e4dc0b6ad9b3e6ab564e8d8",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r5030058027"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: this guarded the earlier step-tracking approach, but the stream only keeps counts now, so it can go.\n\n```suggestion\n```",
+      "created": "2026-12-24T02:03:27Z",
+      "hunk": "@@ -457,12 +462,277 @@ def test_agent_run_metrics(\n         GenAI.GEN_AI_REQUEST_MODEL: \"fake-model\",\n         \"gen_ai.agent.invocation.root\": True,\n     } in data_point_attributes(duration)\n+    (agent_span,) = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 11\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 7\n+    assert attr(agent_span, \"gen_ai.agent.invocation.root\") is True\n+\n+\n+@pytest.mark.parametrize(\"stream\", [False, True])\n+def test_run_reports_the_token_usage_of_all_its_steps(\n+    instrument_with_content, span_exporter, stream: bool\n+) -> None:\n+    # Two steps plus the answer synthesized at ``max_steps``: three calls.\n+    agent = CodeAgent(tools=[], model=NeverFinishingCodeModel(), max_steps=2)\n+    if stream:\n+        list(agent.run(\"Test question\", stream=True))\n+    else:\n+        agent.run(\"Test question\")\n+\n+    (agent_span,) = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 9\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 15\n+\n+\n+def test_run_token_usage_includes_planning_steps(\n+    instrument_with_content, span_exporter\n+) -> None:\n+    agent = CodeAgent(\n+        tools=[], model=FakeCodeModel(), max_steps=3, planning_interval=1\n+    )\n+    agent.run(\"Test question\")\n+\n+    (agent_span,) = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 22\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 14\n+\n+\n+@pytest.mark.parametrize(\"reset\", [True, False])\n+def test_run_token_usage_leaves_out_earlier_runs(\n+    instrument_with_content, span_exporter, reset: bool\n+) -> None:\n+    agent = CodeAgent(tools=[], model=FakeCodeModel(), max_steps=3)\n+    agent.run(\"First question\")\n+    agent.run(\"Second question\", reset=reset)\n+\n+    spans = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    assert len(spans) == 2\n+    for span in spans:\n+        assert attr(span, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 11\n+        assert attr(span, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 7\n+\n+\n+def test_run_rejected_before_it_starts_reports_no_token_usage(\n+    instrument_with_content, span_exporter\n+) -> None:\n+    agent = CodeAgent(tools=[], model=FakeCodeModel(), max_steps=3)\n+    agent.run(\"First question\")\n+    with pytest.raises(TypeError):\n+        agent.run(\"Second question\", unknown_argument=True)\n+\n+    _, rejected = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    assert rejected.status.status_code == StatusCode.ERROR\n+    assert attr(rejected, GenAI.GEN_AI_USAGE_INPUT_TOKENS) is None\n+    assert attr(rejected, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) is None\n+\n+\n+class _ModelWithTokenUsageOnlyOnTheFirstCall(NeverFinishingCodeModel):\n+    def __init__(self) -> None:\n+        super().__init__()\n+        self.calls = 0\n+\n+    def generate(self, messages: list[Any], **kwargs: Any) -> ChatMessage:\n+        message = super().generate(messages, **kwargs)\n+        self.calls += 1\n+        if self.calls > 1:\n+            message.token_usage = None\n+        return message\n+\n+\n+@pytest.mark.parametrize(\"stream\", [False, True])\n+def test_run_with_a_later_step_without_token_counts_reports_no_token_usage(\n+    instrument_with_content, span_exporter, stream: bool\n+) -> None:\n+    agent = CodeAgent(\n+        tools=[], model=_ModelWithTokenUsageOnlyOnTheFirstCall(), max_steps=2\n+    )\n+    if stream:\n+        list(agent.run(\"Test question\", stream=True))\n+    else:\n+        agent.run(\"Test question\")\n+\n     (agent_span,) = spans_by_operation(\n         span_exporter.get_finished_spans(), \"invoke_agent\"\n     )\n     assert attr(agent_span, GenAI.GEN_AI_USAGE_INPUT_TOKENS) is None\n     assert attr(agent_span, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) is None\n-    assert attr(agent_span, \"gen_ai.agent.invocation.root\") is True\n+\n+\n+@pytest.mark.parametrize(\"stream\", [False, True])\n+def test_interrupted_run_reports_the_token_usage_of_finished_steps(\n+    instrument_with_content, span_exporter, stream: bool\n+) -> None:\n+    def _interrupt(step: ActionStep, agent: CodeAgent) -> None:\n+        agent.interrupt()\n+\n+    agent = CodeAgent(\n+        tools=[],\n+        model=NeverFinishingCodeModel(),\n+        max_steps=3,\n+        step_callbacks=[_interrupt],\n+    )\n+    with pytest.raises(AgentError, match=\"interrupted\"):\n+        if stream:\n+            list(agent.run(\"Test question\", stream=True))\n+        else:\n+            agent.run(\"Test question\")\n+\n+    (agent_span,) = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    assert agent_span.status.status_code == StatusCode.ERROR\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 3\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 5\n+\n+\n+def test_streaming_run_closed_early_reports_the_token_usage_of_finished_steps(\n+    instrument_with_content, span_exporter\n+) -> None:\n+    agent = CodeAgent(tools=[], model=NeverFinishingCodeModel(), max_steps=3)\n+    stream = agent.run(\"Test question\", stream=True)\n+    for step in stream:\n+        if isinstance(step, ActionStep):\n+            break\n+    stream.close()\n+\n+    (agent_span,) = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 3\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 5\n+\n+\n+@pytest.mark.parametrize(\"reset\", [True, False])\n+def test_streaming_run_closed_after_a_later_run_reports_only_its_own_usage(\n+    instrument_with_content, span_exporter, reset: bool\n+) -> None:\n+    agent = CodeAgent(tools=[], model=NeverFinishingCodeModel(), max_steps=3)\n+    stream = agent.run(\"First question\", stream=True)\n+    for step in stream:\n+        if isinstance(step, ActionStep):\n+            break\n+    agent.run(\"Second question\", reset=reset)\n+    stream.close()\n+\n+    later, streamed = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    assert attr(streamed, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 3\n+    assert attr(streamed, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 5\n+    assert attr(later, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 12\n+    assert attr(later, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 20\n+\n+\n+def test_streaming_run_resumed_after_a_later_run_reports_only_its_own_usage(\n+    instrument_with_content, span_exporter\n+) -> None:\n+    agent = CodeAgent(tools=[], model=NeverFinishingCodeModel(), max_steps=3)\n+    stream = agent.run(\"First question\", stream=True)\n+    for step in stream:\n+        if isinstance(step, ActionStep):\n+            break\n+    agent.run(\"Second question\", reset=False, max_steps=1)\n+    list(stream)\n+\n+    later, streamed = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    # The later run leaves the step count at 2, so the streamed run takes one\n+    # more step and then the max-steps answer: three model calls of its own.\n+    assert attr(streamed, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 9\n+    assert attr(streamed, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 15\n+    assert attr(later, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 6\n+    assert attr(later, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 10\n+\n+\n+def test_streaming_run_closed_mid_step_reports_the_step_appended_on_close(\n+    instrument_with_content, span_exporter\n+) -> None:\n+    # smolagents appends the step it was running when the stream is closed,\n+    # after the last chunk was read.\n+    agent = CodeAgent(tools=[], model=FakeCodeModel(), max_steps=3)\n+    stream = agent.run(\"Test question\", stream=True)\n+    for _ in stream:\n+        break\n+    with pytest.raises(RuntimeError, match=\"generator ignored GeneratorExit\"):\n+        stream.close()\n+\n+    (agent_span,) = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 11\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 7\n+\n+\n+def test_abandoned_streaming_run_reports_the_step_appended_on_close(\n+    instrument_with_content, span_exporter\n+) -> None:\n+    agent = CodeAgent(tools=[], model=FakeCodeModel(), max_steps=3)\n+    _first_step_only(agent)\n+    gc.collect()\n+\n+    (agent_span,) = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 11\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 7\n+\n+\n+@pytest.mark.parametrize(\n+    (\"stream\", \"stream_outputs\"),\n+    [(False, False), (True, False), (True, True)],\n+)\n+def test_run_reports_token_usage_without_content_capture(\n+    instrument_no_content, span_exporter, stream: bool, stream_outputs: bool\n+) -> None:\n+    model = FakeStreamingCodeModel() if stream_outputs else FakeCodeModel()\n+    agent = CodeAgent(\n+        tools=[], model=model, max_steps=3, stream_outputs=stream_outputs\n+    )\n+    if stream:\n+        list(agent.run(\"Test question\", stream=True))\n+    else:\n+        agent.run(\"Test question\")\n+\n+    (agent_span,) = spans_by_operation(\n+        span_exporter.get_finished_spans(), \"invoke_agent\"\n+    )\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 11\n+    assert attr(agent_span, GenAI.GEN_AI_USAGE_OUTPUT_TOKENS) == 7\n+    assert attr(agent_span, GenAI.GEN_AI_INPUT_MESSAGES) is None\n+    assert attr(agent_span, GenAI.GEN_AI_OUTPUT_MESSAGES) is None\n+\n+\n+@pytest.mark.parametrize(\"drain\", [True, False])\n+def test_finished_streaming_run_does_not_keep_its_steps_alive(\n+    instrument_no_content, drain: bool\n+) -> None:\n+    agent = CodeAgent(tools=[], model=NeverFinishingCodeModel(), max_steps=3)\n+    stream = agent.run(\"Test question\", stream=True)\n+    for chunk in stream:\n+        if not drain and isinstance(chunk, ActionStep):\n+            break\n+    del chunk\n+    stream.close()\n+    step_ref = weakref.ref(\n+        next(s for s in agent.memory.steps if isinstance(s, ActionStep))\n+    )\n+\n+    # The caller still holds the finished stream.\n+    agent.memory.reset()\n+    gc.collect()\n+\n+    assert step_ref() is None\n \n ",
+      "id": "PRRT_kwDOSbspP87IZhA1",
+      "opened": "2026-12-24T02:14:30Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/test_agents.py",
+      "replies": [
+        {
+          "at": "2026-12-24T15:49:58Z",
+          "body": "Removed in 2197c1b0.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r5047936405"
+        }
+      ],
+      "reviewed": "43aa7b72563066ff0ce4816e60d6ad3900f5db19",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r5040985388"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "A step without counts, like a failed model call, drops the usage of the steps that already succeeded; summing the steps that have counts would report what was actually spent. The test for a later step without counts would then expect 3/5 instead of no usage.\n\n```suggestion\nclass _RunUsage:\n    def __init__(self) -> None:\n        self.input_tokens: int = 0\n        self.output_tokens: int = 0\n        self.counted: bool = False\n\n    def add(self, step: ActionStep | PlanningStep) -> None:\n        usage = step.token_usage\n        if usage is None:\n            return\n        self.input_tokens += usage.input_tokens\n        self.output_tokens += usage.output_tokens\n        self.counted = True\n\n    def apply(self, invocation: LocalAgentInvocation) -> None:\n        if self.counted:\n            invocation.input_tokens = self.input_tokens\n            invocation.output_tokens = self.output_tokens\n```",
+      "created": "2026-12-24T02:10:17Z",
+      "hunk": "@@ -407,6 +410,61 @@ def _record_run_answer(\n         ]\n \n \n+class _RunUsage:\n+    def __init__(self) -> None:\n+        self.input_tokens: int = 0\n+        self.output_tokens: int = 0\n+        self.counted: bool = False\n+        self.missing: bool = False\n+\n+    def add(self, step: ActionStep | PlanningStep) -> None:\n+        usage = step.token_usage\n+        if usage is None:\n+            self.missing = True\n+            return\n+        self.input_tokens += usage.input_tokens\n+        self.output_tokens += usage.output_tokens\n+        self.counted = True\n+\n+    def apply(self, invocation: LocalAgentInvocation) -> None:\n+        # As in ``RunResult.token_usage``, a step without counts leaves the\n+        # total unknown.\n+        if self.counted and not self.missing:\n+            invocation.input_tokens = self.input_tokens\n+            invocation.output_tokens = self.output_tokens",
+      "id": "PRRT_kwDOSbspP87IZnTV",
+      "opened": "2026-12-24T02:14:30Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-24T15:50:09Z",
+          "body": "Applied in 2197c1b0, the test now expects 3/5.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r5047937730"
+        }
+      ],
+      "reviewed": "43aa7b72563066ff0ce4816e60d6ad3900f5db19",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1209#discussion_r5041029628"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "83b97892f79a938fe2550389efaf69347be3e2924c1bea321771f9a62ee6e905",
+  "input_digest": "8385deb422a6ede685881c4204a64aa2a2db8a54af087b81ae95d27821673b94",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5e8242a985f71ea4f583661aa948e2e409d00887/.github/instructions/build-config.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ae0343175a418e4d661e2508eec17dbd887ad5a3/.github/instructions/build-config.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/df945a484ffa3f6fae21ba97e6730ad859400969"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "---\napplyTo: \"tox.ini,pytest.ini,pyproject.toml,uv.lock,.codespellrc,.pre-commit-config.yaml,scripts/**,.github/workflows/**,.github/actions/**\"\n---",
+          "path": ".github/instructions/build-config.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ae0343175a418e4d661e2508eec17dbd887ad5a3/.github/instructions/build-config.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "---\napplyTo: \"{tox.ini,pytest.ini,pyproject.toml,uv.lock,.codespellrc,.pre-commit-config.yaml,scripts/**,.github/workflows/**,.github/actions/**}\"\n---",
+          "path": ".github/instructions/build-config.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5e8242a985f71ea4f583661aa948e2e409d00887/.github/instructions/build-config.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86ZJpWn",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5e8242a985f71ea4f583661aa948e2e409d00887/.github/copilot-instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ae0343175a418e4d661e2508eec17dbd887ad5a3/.github/copilot-instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/df945a484ffa3f6fae21ba97e6730ad859400969"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Review the things a gate cannot decide: whether the change is correct, whether it matches the\nGenAI semantic conventions, whether it actually achieves what the PR claims, and whether it\nweakens or bypasses a gate. Style opinions that ruff does not enforce are not review comments.\n\n## 1. Shared configuration\n\nRepo-wide config is `tox.ini`, `pytest.ini`, root `pyproject.toml`, `.codespellrc`,\n`.pre-commit-config.yaml`, and `scripts/`. A change there affects every package, so:",
+          "path": ".github/copilot-instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ae0343175a418e4d661e2508eec17dbd887ad5a3/.github/copilot-instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "Review the things a gate cannot decide: whether the change is correct, whether it matches the\nGenAI semantic conventions, whether it actually achieves what the PR claims, and whether it\nweakens or bypasses a gate. Style opinions that ruff does not enforce are not review comments.\n\nRepo-wide config is `tox.ini`, `pytest.ini`, root `pyproject.toml`, `.codespellrc`,\n`.pre-commit-config.yaml`, and `scripts/`. A change there affects every package, so:",
+          "path": ".github/copilot-instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5e8242a985f71ea4f583661aa948e2e409d00887/.github/copilot-instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86ZJpXB",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

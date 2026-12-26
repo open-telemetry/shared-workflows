@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d289dae9ff4c658af4c688a3f6dfa2f4115787e854547f083378f6b013a1b042",
+  "input_digest": "e2eee89c0c6f255f75b68378b0a256e1b9d8cf73dd90df4857647d2dae579810",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b5537edf2b53d7ba67c86c49aed5cb39513f196c/.github/scripts/pull-request-dashboard/github_cli.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e798d2191e9975d943e1f925b3b640deead2764d/.github/scripts/pull-request-dashboard/github_cli.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/0d19caa8b0de800c3b97fb515371753164803ad1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                            reactionGroups {\n                                content\n                                users(first: 100) {\n                                    nodes {\n                                        login\n                                    }\n                                }\n                            }",
+          "path": ".github/scripts/pull-request-dashboard/github_cli.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e798d2191e9975d943e1f925b3b640deead2764d/.github/scripts/pull-request-dashboard/github_cli.py"
+        },
+        "reviewed": {
+          "excerpt": "                            reactionGroups {\n                                content\n                                users(first: 20) {\n                                    nodes {\n                                        login\n                                    }\n                                }\n                            }",
+          "path": ".github/scripts/pull-request-dashboard/github_cli.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/b5537edf2b53d7ba67c86c49aed5cb39513f196c/.github/scripts/pull-request-dashboard/github_cli.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6H7k5q",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b5537edf2b53d7ba67c86c49aed5cb39513f196c/.github/scripts/pull-request-dashboard/github_cli.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e798d2191e9975d943e1f925b3b640deead2764d/.github/scripts/pull-request-dashboard/github_cli.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/e24e76eed32d7e52e4cb12041c9ab9874e18d16a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                    reactionGroups {\n                        content\n                        users(first: 100) {\n                            nodes {\n                                login\n                            }\n                        }\n                    }",
+          "path": ".github/scripts/pull-request-dashboard/github_cli.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e798d2191e9975d943e1f925b3b640deead2764d/.github/scripts/pull-request-dashboard/github_cli.py"
+        },
+        "reviewed": {
+          "excerpt": "                    reactionGroups {\n                        content\n                        users(first: 20) {\n                            nodes {\n                                login\n                            }\n                        }\n                    }",
+          "path": ".github/scripts/pull-request-dashboard/github_cli.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/b5537edf2b53d7ba67c86c49aed5cb39513f196c/.github/scripts/pull-request-dashboard/github_cli.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6H7k6N",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

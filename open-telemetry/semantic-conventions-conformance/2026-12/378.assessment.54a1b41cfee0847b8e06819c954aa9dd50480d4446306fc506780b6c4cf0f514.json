@@ -1,0 +1,48 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a1808c67edc715d73412d5638626ba5f5159e75d598a12106111614f8551daad",
+  "input_digest": "54a1b41cfee0847b8e06819c954aa9dd50480d4446306fc506780b6c4cf0f514",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d74cf7d2a29ac96f4b9b9feaaeda517b716c3739/scenarios/gen-ai/python/dspy/opentelemetry-dspy/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d74cf7d2a29ac96f4b9b9feaaeda517b716c3739/scenarios/gen-ai/python/dspy/openinference/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1655b82bd7ac0dda03728bad733e4612b7dea00c/scenarios/gen-ai/python/dspy/opentelemetry-dspy/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1655b82bd7ac0dda03728bad733e4612b7dea00c/scenarios/gen-ai/python/dspy/openinference/conformance.yaml"
+      ],
+      "id": "PRRT_kwDOTuzK5c6vfT4x",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf113568cb9856360350a6fcb659c6e07e337574/tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1655b82bd7ac0dda03728bad733e4612b7dea00c/tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/c0422b37b2c9a387faad51bf51333c09e81c4c6d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    # Only the latest call matters: a `submit` from an earlier question in the\n    # history means this is a new question that still needs the tool.\n    last_call = next(\n        (item for item in reversed(request_input[:-1]) if item.get(\"type\") == \"function_call\"),\n        None,\n    )\n    if last_call is None or last_call.get(\"name\") == \"submit\":\n        return None\n    if any(\n        item.get(\"type\") == \"function_call_output\" and item.get(\"call_id\") == last_call.get(\"call_id\")\n        for item in request_input[:-1]\n    ):\n        return submit_tool\n    return None",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1655b82bd7ac0dda03728bad733e4612b7dea00c/tools/gen-ai/mock-server/src/genai_mock_server/openai.py"
+        },
+        "reviewed": {
+          "excerpt": "    if any(item.get(\"type\") == \"function_call_output\" for item in request_input[:-1]):\n        return submit_tool\n    return None",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf113568cb9856360350a6fcb659c6e07e337574/tools/gen-ai/mock-server/src/genai_mock_server/openai.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7IilHF",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "34f91606515363b7f35ff92b3d323b0cac7b551acf8313de2b47692d7a0d2ddc",
+  "input_digest": "60de1f510b2c9f967d6f7c59c76db47b358caf8ef8e5081e0bc259f98ac8c9ae",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/027343f7593ec17582073a408ccb41cbb2547995/instrumentation/vertx/vertx-sql-client/vertx-sql-client-common-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/common/v4_0/VertxSqlAddressGroup.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e2262f240afff35e0c74b7d0ff8743e251c8795c/instrumentation/vertx/vertx-sql-client/vertx-sql-client-common-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/common/v4_0/VertxServerTarget.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e2262f240afff35e0c74b7d0ff8743e251c8795c/instrumentation/vertx/vertx-sql-client/vertx-sql-client-common-4.0/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/common/v4_0/VertxServerTargetTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static DbServerTarget from(\n      @Nullable SqlConnectOptions connectOptions, String dbSystemName) {\n    if (connectOptions == null) {\n      return null;\n    }\n    String host = connectOptions.getHost();\n    if (host != null && host.startsWith(\"/\")) {\n      return DbServerTarget.unixSocket(host);\n    }\n    return addEndpoint(DbServerTarget.builder(defaultPort(dbSystemName)), connectOptions).build();\n  }",
+          "path": "instrumentation/vertx/vertx-sql-client/vertx-sql-client-common-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/common/v4_0/VertxServerTarget.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e2262f240afff35e0c74b7d0ff8743e251c8795c/instrumentation/vertx/vertx-sql-client/vertx-sql-client-common-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/common/v4_0/VertxServerTarget.java"
+        },
+        "reviewed": {
+          "excerpt": "    private static Endpoint from(@Nullable SqlConnectOptions database) {\n      if (database == null || database.getHost() == null) {\n        return null;\n      }\n      String host = database.getHost().trim();\n      if (host.isEmpty()) {\n        return null;\n      }\n      boolean unixSocket = host.startsWith(\"/\");\n      int configuredPort = database.getPort();\n      int port = configuredPort > 0 ? configuredPort : -1;\n      DbServerTarget target =\n          unixSocket\n              ? DbServerTarget.unixSocket(host)\n              : DbServerTarget.builder(1).addEndpoint(host, port).build();",
+          "path": "instrumentation/vertx/vertx-sql-client/vertx-sql-client-common-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/common/v4_0/VertxSqlAddressGroup.java",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/027343f7593ec17582073a408ccb41cbb2547995/instrumentation/vertx/vertx-sql-client/vertx-sql-client-common-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/common/v4_0/VertxSqlAddressGroup.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fTUtu",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/027343f7593ec17582073a408ccb41cbb2547995/instrumentation/vertx/vertx-sql-client/vertx-sql-client-common-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/common/v4_0/VertxSqlAddressGroup.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e2262f240afff35e0c74b7d0ff8743e251c8795c/instrumentation/vertx/vertx-sql-client/vertx-sql-client-common-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/common/v4_0/VertxServerTarget.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static DbServerTargetBuilder addEndpoint(\n      DbServerTargetBuilder builder, @Nullable SqlConnectOptions connectOptions) {\n    if (connectOptions == null) {\n      return builder.addEndpoint(null, -1);\n    }\n    return builder.addEndpoint(connectOptions.getHost(), connectOptions.getPort());\n  }",
+          "path": "instrumentation/vertx/vertx-sql-client/vertx-sql-client-common-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/common/v4_0/VertxServerTarget.java",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e2262f240afff35e0c74b7d0ff8743e251c8795c/instrumentation/vertx/vertx-sql-client/vertx-sql-client-common-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/common/v4_0/VertxServerTarget.java"
+        },
+        "reviewed": {
+          "excerpt": "      int configuredPort = database.getPort();\n      int port = configuredPort > 0 ? configuredPort : -1;\n      DbServerTarget target =\n          unixSocket\n              ? DbServerTarget.unixSocket(host)\n              : DbServerTarget.builder(1).addEndpoint(host, port).build();\n      if (target == null) {\n        return null;\n      }\n      return new Endpoint(host, port, unixSocket);",
+          "path": "instrumentation/vertx/vertx-sql-client/vertx-sql-client-common-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/common/v4_0/VertxSqlAddressGroup.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/027343f7593ec17582073a408ccb41cbb2547995/instrumentation/vertx/vertx-sql-client/vertx-sql-client-common-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/common/v4_0/VertxSqlAddressGroup.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fTUuk",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/027343f7593ec17582073a408ccb41cbb2547995/instrumentation/vertx/vertx-sql-client/vertx-sql-client-common-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/common/v4_0/VertxSqlClientRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e2262f240afff35e0c74b7d0ff8743e251c8795c/instrumentation/vertx/vertx-sql-client/vertx-sql-client-common-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/common/v4_0/VertxSqlClientRequest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public VertxSqlClientRequest(\n      String queryText,\n      VertxSqlClientInfo info,\n      boolean parameterizedQuery,\n      @Nullable Long operationBatchSize) {\n    this.queryText = queryText;\n    this.parameterizedQuery = parameterizedQuery;\n    this.operationBatchSize = operationBatchSize;\n    this.info = info;\n  }",
+          "path": "instrumentation/vertx/vertx-sql-client/vertx-sql-client-common-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/common/v4_0/VertxSqlClientRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e2262f240afff35e0c74b7d0ff8743e251c8795c/instrumentation/vertx/vertx-sql-client/vertx-sql-client-common-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/common/v4_0/VertxSqlClientRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private VertxSqlClientRequest(\n      String queryText,\n      @Nullable SqlConnectOptions sqlConnectOptions,\n      boolean parameterizedQuery,\n      String dbSystemName,\n      @Nullable Long operationBatchSize,\n      @Nullable VertxSqlAddressGroup addressGroup,\n      boolean configuredServerTarget) {\n    this.queryText = queryText;\n    this.sqlConnectOptions = sqlConnectOptions;\n    this.parameterizedQuery = parameterizedQuery;\n    this.dbSystemName = dbSystemName;\n    this.operationBatchSize = operationBatchSize;\n    this.addressGroup = addressGroup != null ? addressGroup.withDbSystem(dbSystemName) : null;\n    this.configuredServerTarget = configuredServerTarget;\n  }",
+          "path": "instrumentation/vertx/vertx-sql-client/vertx-sql-client-common-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/common/v4_0/VertxSqlClientRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/027343f7593ec17582073a408ccb41cbb2547995/instrumentation/vertx/vertx-sql-client/vertx-sql-client-common-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/common/v4_0/VertxSqlClientRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fTUvP",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b65dcdf724a80ebdd46ea61df57a7a2dfe7eab6b/instrumentation/vertx/vertx-sql-client/vertx-sql-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v4_0/QueryExecutorInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e2262f240afff35e0c74b7d0ff8743e251c8795c/instrumentation/vertx/vertx-sql-client/vertx-sql-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v4_0/QueryExecutorInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        scope.close();\n        if (throwable != null) {\n          VertxSqlClientUtil.endQuerySpanAndGetParentContext(instrumenter(), promise, throwable);\n        }",
+          "path": "instrumentation/vertx/vertx-sql-client/vertx-sql-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v4_0/QueryExecutorInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e2262f240afff35e0c74b7d0ff8743e251c8795c/instrumentation/vertx/vertx-sql-client/vertx-sql-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v4_0/QueryExecutorInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "        scope.close();\n        if (throwable != null) {\n          Scope parentScope = VertxSqlClientUtil.endQuerySpan(instrumenter(), promise, throwable);\n          if (parentScope != null) {\n            parentScope.close();\n          }\n        }",
+          "path": "instrumentation/vertx/vertx-sql-client/vertx-sql-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v4_0/QueryExecutorInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b65dcdf724a80ebdd46ea61df57a7a2dfe7eab6b/instrumentation/vertx/vertx-sql-client/vertx-sql-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v4_0/QueryExecutorInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86hDpvJ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b65dcdf724a80ebdd46ea61df57a7a2dfe7eab6b/instrumentation/vertx/vertx-sql-client/vertx-sql-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v4_0/VertxSqlClientInfoReference.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e2262f240afff35e0c74b7d0ff8743e251c8795c/instrumentation/vertx/vertx-sql-client/vertx-sql-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v4_0/VertxSqlClientInfoReference.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b65dcdf724a80ebdd46ea61df57a7a2dfe7eab6b/instrumentation/vertx/vertx-sql-client/vertx-sql-client-4.0/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v4_0/VertxSqlClientInfoReferenceTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e2262f240afff35e0c74b7d0ff8743e251c8795c/instrumentation/vertx/vertx-sql-client/vertx-sql-client-4.0/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v4_0/VertxSqlClientInfoReferenceTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86hDyB6",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b65dcdf724a80ebdd46ea61df57a7a2dfe7eab6b/instrumentation/vertx/vertx-sql-client/vertx-sql-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v4_0/PoolInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e2262f240afff35e0c74b7d0ff8743e251c8795c/instrumentation/vertx/vertx-sql-client/vertx-sql-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v4_0/PoolInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    public boolean decrementAndCheckNested() {\n      return callDepth.decrementAndGet() > 0;\n    }",
+          "path": "instrumentation/vertx/vertx-sql-client/vertx-sql-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v4_0/PoolInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e2262f240afff35e0c74b7d0ff8743e251c8795c/instrumentation/vertx/vertx-sql-client/vertx-sql-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v4_0/PoolInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "    public boolean isNested() {\n      return callDepth.decrementAndGet() > 0;\n    }",
+          "path": "instrumentation/vertx/vertx-sql-client/vertx-sql-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v4_0/PoolInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b65dcdf724a80ebdd46ea61df57a7a2dfe7eab6b/instrumentation/vertx/vertx-sql-client/vertx-sql-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/sqlclient/v4_0/PoolInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86grxUU",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

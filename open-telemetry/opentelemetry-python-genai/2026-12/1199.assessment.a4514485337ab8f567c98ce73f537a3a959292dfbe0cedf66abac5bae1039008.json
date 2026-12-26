@@ -1,0 +1,47 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "cbf22e342e513c89127ff509bf62e3b20b5f09eaf6b652ee6609f30af111f3ab",
+  "input_digest": "a4514485337ab8f567c98ce73f537a3a959292dfbe0cedf66abac5bae1039008",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7eac43d61a2d1da90affcf67669b8587f483fae4/util/opentelemetry-util-genai/tests/test_handler_agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5e486b03ef9d54a950d01d955495fa958bd34db/util/opentelemetry-util-genai/tests/test_handler_agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5e486b03ef9d54a950d01d955495fa958bd34db/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/6ad8e2a6fb4a67e6afbf3129cd2801a2ea88329d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        self.assertEqual(\n            duration_point.attributes[server_attributes.SERVER_PORT], 443\n        )\n\n        self.assertNotIn(\"gen_ai.client.token.usage\", metrics)\n\n        spans = self.memory_exporter.get_finished_spans()\n        self.assertEqual(len(spans), 1)\n        span_attrs = spans[0].attributes or {}\n        self.assertNotIn(GenAI.GEN_AI_PROVIDER_NAME, span_attrs)\n        self.assertEqual(span_attrs[GenAI.GEN_AI_USAGE_INPUT_TOKENS], 10)\n        self.assertEqual(span_attrs[GenAI.GEN_AI_USAGE_OUTPUT_TOKENS], 20)",
+          "path": "util/opentelemetry-util-genai/tests/test_handler_agent.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5e486b03ef9d54a950d01d955495fa958bd34db/util/opentelemetry-util-genai/tests/test_handler_agent.py"
+        },
+        "reviewed": {
+          "excerpt": "        self.assertEqual(\n            duration_point.attributes[server_attributes.SERVER_PORT], 443\n        )\n\n        self.assertIn(\"gen_ai.client.token.usage\", metrics)\n        token_points = metrics[\"gen_ai.client.token.usage\"]\n        self.assertEqual(len(token_points), 2)\n        for point in token_points:\n            self.assertEqual(\n                point.attributes[GenAI.GEN_AI_OPERATION_NAME], \"invoke_agent\"\n            )\n            self.assertNotIn(GenAI.GEN_AI_PROVIDER_NAME, point.attributes)",
+          "path": "util/opentelemetry-util-genai/tests/test_handler_agent.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7eac43d61a2d1da90affcf67669b8587f483fae4/util/opentelemetry-util-genai/tests/test_handler_agent.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87A4d-6",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ad8e2a6fb4a67e6afbf3129cd2801a2ea88329d/util/opentelemetry-util-genai/tests/test_handler_agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b5e486b03ef9d54a950d01d955495fa958bd34db/util/opentelemetry-util-genai/tests/test_handler_agent.py"
+      ],
+      "id": "PRRT_kwDOSbspP87BQXQP",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

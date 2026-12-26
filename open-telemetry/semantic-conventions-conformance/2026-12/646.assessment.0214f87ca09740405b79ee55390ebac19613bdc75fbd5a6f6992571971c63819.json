@@ -1,0 +1,135 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "5d608f47967bfa380309b0e45b9d531f182a3074a69f42f85018a8ae9a44c949",
+  "input_digest": "0214f87ca09740405b79ee55390ebac19613bdc75fbd5a6f6992571971c63819",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a2a3be9c5dc7f6740fec397760f30f8170c82963/scenarios/database/contracts/couchbase.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b5bf3519d468d06fe82da05500931e405ba348fa/scenarios/database/contracts/couchbase.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b5bf3519d468d06fe82da05500931e405ba348fa/scenarios/database/java/shared/couchbase/java-client/opentelemetry-javaagent/src/main/java/io/opentelemetry/conformance/database/couchbase/CouchbaseScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/5222a1fcacbf951c03c3731e7475207fa6e0a743"
+      ],
+      "id": "PRRT_kwDOTuzK5c7Dk08H",
+      "kind": "bug",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a2a3be9c5dc7f6740fec397760f30f8170c82963/tools/database/runner/tests/test_database_backends.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b5bf3519d468d06fe82da05500931e405ba348fa/tools/database/runner/tests/test_database_backends.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/5222a1fcacbf951c03c3731e7475207fa6e0a743"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def test_couchbase_binds_discovered_ports_and_initializes_bucket(\n    monkeypatch: pytest.MonkeyPatch,\n) -> None:\n    container = StubContainer(port=11210, published_port=11210)\n    install_stub(monkeypatch, _couchbase, container)\n    with Couchbase() as backend:\n        assert container.kwargs == {\"hostname\": \"localhost\"}\n        assert container.ports == {\n            \"8091/tcp\": (\"127.0.0.1\", 8091),\n            \"8092/tcp\": (\"127.0.0.1\", 8092),\n            \"11210/tcp\": (\"127.0.0.1\", 11210),\n        }\n        assert backend.variables[\"DATABASE_PORT\"] == \"11210\"\n        assert backend.variables[\"DATABASE_NAME\"] == \"conformance\"\n        assert container.transfers[0][1] == \"/tmp/otel-conformance-couchbase.sh\"\n        assert container.exec_config == ExecConfig(\n            command=[\"bash\", \"/tmp/otel-conformance-couchbase.sh\"],\n            environment={},\n        )\n        assert _couchbase.COUCHBASE.ready_command == (\n            \"curl\",\n            \"-fsS\",\n            \"http://127.0.0.1:8091/pools\",\n        )\n    assert container.stopped",
+          "path": "tools/database/runner/tests/test_database_backends.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b5bf3519d468d06fe82da05500931e405ba348fa/tools/database/runner/tests/test_database_backends.py"
+        },
+        "reviewed": {
+          "excerpt": "def test_couchbase_binds_discovered_ports_and_initializes_bucket(\n    monkeypatch: pytest.MonkeyPatch,\n) -> None:\n    container = StubContainer(port=11210, published_port=11210)\n    install_stub(monkeypatch, _couchbase, container)\n    backend = Couchbase().start()\n    try:\n        assert container.kwargs == {\"hostname\": \"localhost\"}\n        assert container.ports == {\n            \"8091/tcp\": (\"127.0.0.1\", 8091),\n            \"8092/tcp\": (\"127.0.0.1\", 8092),\n            \"11210/tcp\": (\"127.0.0.1\", 11210),\n        }\n        assert backend.variables[\"DATABASE_PORT\"] == \"11210\"\n        assert backend.variables[\"DATABASE_NAME\"] == \"conformance\"\n        assert container.transfers[0][1] == \"/tmp/otel-conformance-couchbase.sh\"\n        assert container.exec_config == ExecConfig(\n            command=[\"bash\", \"/tmp/otel-conformance-couchbase.sh\"],\n            environment={},\n        )\n        assert _couchbase.COUCHBASE.ready_command == (\n            \"curl\",\n            \"-fsS\",\n            \"http://127.0.0.1:8091/pools\",\n        )\n    finally:\n        backend.close()\n    assert container.stopped",
+          "path": "tools/database/runner/tests/test_database_backends.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a2a3be9c5dc7f6740fec397760f30f8170c82963/tools/database/runner/tests/test_database_backends.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Dk08W",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a2a3be9c5dc7f6740fec397760f30f8170c82963/scenarios/database/contracts/couchbase.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b5bf3519d468d06fe82da05500931e405ba348fa/scenarios/database/contracts/couchbase.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a2a3be9c5dc7f6740fec397760f30f8170c82963/tools/database/runner/tests/test_couchbase_contract.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b5bf3519d468d06fe82da05500931e405ba348fa/tools/database/runner/tests/test_couchbase_contract.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/5222a1fcacbf951c03c3731e7475207fa6e0a743"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    metrics: []\n    events: []",
+          "path": "scenarios/database/contracts/couchbase.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b5bf3519d468d06fe82da05500931e405ba348fa/scenarios/database/contracts/couchbase.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    # The runner reports an absent duration metric as a failure, even in report-only mode.\n    metrics:\n      - db.client.operation.duration\n    events: []",
+          "path": "scenarios/database/contracts/couchbase.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a2a3be9c5dc7f6740fec397760f30f8170c82963/scenarios/database/contracts/couchbase.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Dk08a",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a2a3be9c5dc7f6740fec397760f30f8170c82963/tools/database/runner/src/database_conformance/couchbase.sh",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b5bf3519d468d06fe82da05500931e405ba348fa/tools/database/runner/src/database_conformance/couchbase.sh",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b5bf3519d468d06fe82da05500931e405ba348fa/scenarios/database/java/shared/couchbase/java-client/opentelemetry-javaagent/src/main/java/io/opentelemetry/conformance/database/couchbase/CouchbaseScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/5222a1fcacbf951c03c3731e7475207fa6e0a743"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "couchbase-cli bucket-create -c 127.0.0.1 \\\n  -u Administrator -p conformance --bucket conformance \\\n  --bucket-type couchbase --bucket-ramsize 100 --bucket-replica 0 --wait",
+          "path": "tools/database/runner/src/database_conformance/couchbase.sh",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b5bf3519d468d06fe82da05500931e405ba348fa/tools/database/runner/src/database_conformance/couchbase.sh"
+        },
+        "reviewed": {
+          "excerpt": "couchbase-cli bucket-create -c 127.0.0.1 \\\n  -u Administrator -p conformance --bucket conformance \\\n  --bucket-type couchbase --bucket-ramsize 100 --bucket-replica 0 --wait\n\nfor _ in $(seq 1 120); do\n  if curl -fsS -u Administrator:conformance \\\n    http://127.0.0.1:8091/pools/default/buckets/conformance |\n    python3 -c 'import json, sys; b = json.load(sys.stdin); sys.exit(not (b.get(\"nodes\") and all(n.get(\"status\") == \"healthy\" for n in b[\"nodes\"]) and b.get(\"vBucketServerMap\", {}).get(\"vBucketMap\")))'; then\n    exit 0\n  fi\n  sleep 1\ndone\necho \"Couchbase bucket did not become ready\" >&2\nexit 1",
+          "path": "tools/database/runner/src/database_conformance/couchbase.sh",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a2a3be9c5dc7f6740fec397760f30f8170c82963/tools/database/runner/src/database_conformance/couchbase.sh"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Dk08b",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/33b0fd59fc7c0355734f35d5fa119fc998f9d16e/scenarios/database/java/couchbase/java-client/opentelemetry-javaagent/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b5bf3519d468d06fe82da05500931e405ba348fa/scenarios/database/java/couchbase/java-client/opentelemetry-javaagent/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/33b0fd59fc7c0355734f35d5fa119fc998f9d16e/scenarios/database/contracts/couchbase.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b5bf3519d468d06fe82da05500931e405ba348fa/scenarios/database/contracts/couchbase.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/33b0fd59fc7c0355734f35d5fa119fc998f9d16e/scenarios/database/java/shared/couchbase/java-client/opentelemetry-javaagent/src/main/java/CouchbaseJavaagentScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b5bf3519d468d06fe82da05500931e405ba348fa/scenarios/database/java/shared/couchbase/java-client/opentelemetry-javaagent/src/main/java/CouchbaseJavaagentScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/33b0fd59fc7c0355734f35d5fa119fc998f9d16e/scenarios/database/java/shared/couchbase/java-client/scenarios/src/main/java/io/opentelemetry/conformance/database/couchbase/CouchbaseScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b5bf3519d468d06fe82da05500931e405ba348fa/scenarios/database/java/shared/couchbase/java-client/opentelemetry-javaagent/src/main/java/io/opentelemetry/conformance/database/couchbase/CouchbaseScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/9f5b3c84b54a0aa511b505988157205b2ec8bb37"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "env:\n  OTEL_SEMCONV_STABILITY_OPT_IN: database\n  OTEL_INSTRUMENTATION_COMMON_V3_PREVIEW: \"true\"\n  OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED: \"false\"\n\nweaver:\n  config: ../../../../../../tools/java/weaver.toml\n\nsetup: otel-conformance-java prepare shared:couchbase:java-client:opentelemetry-javaagent\n\nscenarios:\n  kv:\n    run: otel-conformance-java run shared:couchbase:java-client:opentelemetry-javaagent io.opentelemetry.conformance.database.couchbase.CouchbaseScenario",
+          "path": "scenarios/database/java/couchbase/java-client/opentelemetry-javaagent/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b5bf3519d468d06fe82da05500931e405ba348fa/scenarios/database/java/couchbase/java-client/opentelemetry-javaagent/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "env:\n  OTEL_SEMCONV_STABILITY_OPT_IN: database\n  OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED: \"false\"\n\nweaver:\n  config: ../../../../../../tools/java/weaver.toml\n\nsetup: otel-conformance-java prepare shared:couchbase:java-client:opentelemetry-javaagent\n\nscenarios:\n  kv:\n    run: otel-conformance-java run shared:couchbase:java-client:opentelemetry-javaagent CouchbaseJavaagentScenario",
+          "path": "scenarios/database/java/couchbase/java-client/opentelemetry-javaagent/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/33b0fd59fc7c0355734f35d5fa119fc998f9d16e/scenarios/database/java/couchbase/java-client/opentelemetry-javaagent/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DlhS_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

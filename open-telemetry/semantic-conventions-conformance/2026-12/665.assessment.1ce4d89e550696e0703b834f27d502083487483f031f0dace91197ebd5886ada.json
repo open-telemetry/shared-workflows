@@ -1,0 +1,93 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c286764294b91f571c9c931274e641c7b5bda4f5ad48a87fe5ccdabc6236f548",
+  "input_digest": "1ce4d89e550696e0703b834f27d502083487483f031f0dace91197ebd5886ada",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c11ea2b70718e5bb67314a30953da0cd8b47a505/scenarios/database/java/clickhouse/client-v2/native/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c11ea2b70718e5bb67314a30953da0cd8b47a505/tools/database/sql-test-client/contracts/clickhouse.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/941f0e784c6ac96547d6c11992fd46c20f386c5a/scenarios/database/java/clickhouse/client-v2/native/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/941f0e784c6ac96547d6c11992fd46c20f386c5a/tools/database/sql-test-client/contracts/clickhouse.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/0eb34002c2f8b9a7d2b085db3597c55249fdd485"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "scenarios:\n  \"0000\":\n    metrics: null",
+          "path": "scenarios/database/java/clickhouse/client-v2/native/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/941f0e784c6ac96547d6c11992fd46c20f386c5a/scenarios/database/java/clickhouse/client-v2/native/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "scenarios:\n  \"0000\":\n    spans:\n      - match:\n          attributes:\n            db.system.name: clickhouse\n        expect:\n          count: 1\n          semantic_conventions:\n            db.system.name: clickhouse\n            db.namespace: conformance\n            db.query.summary: SELECT\n            db.query.text: SELECT ? AS result\n            server.address: 127.0.0.1\n            server.port:\n              present: true\n      - match:\n          name: POST\n          kind: CLIENT\n          attributes:\n            http.request.method: POST\n        expect:\n          count: 1\n          attributes:\n            http.response.status_code: 200\n            server.address: 127.0.0.1\n            server.port:\n              present: true\n    metrics: null\n    events: []",
+          "path": "scenarios/database/java/clickhouse/client-v2/native/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c11ea2b70718e5bb67314a30953da0cd8b47a505/scenarios/database/java/clickhouse/client-v2/native/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7EEHU2",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c11ea2b70718e5bb67314a30953da0cd8b47a505/scenarios/database/java/clickhouse/client-v2/native/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/941f0e784c6ac96547d6c11992fd46c20f386c5a/scenarios/database/java/clickhouse/client-v2/native/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c11ea2b70718e5bb67314a30953da0cd8b47a505/tools/database/sql-test-client/contracts/clickhouse.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/941f0e784c6ac96547d6c11992fd46c20f386c5a/tools/database/sql-test-client/contracts/clickhouse.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/0eb34002c2f8b9a7d2b085db3597c55249fdd485"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "scenario_run: otel-conformance-java run shared:clickhouse:client-v2:native ClickHouseNativeScenario\n\nweaver:\n  config: ../../../../../../tools/java/weaver.toml\n\nsetup: otel-conformance-java prepare shared:clickhouse:client-v2:native\n\nscenarios:\n  \"0000\":\n    metrics: null",
+          "path": "scenarios/database/java/clickhouse/client-v2/native/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/941f0e784c6ac96547d6c11992fd46c20f386c5a/scenarios/database/java/clickhouse/client-v2/native/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "scenario_run: otel-conformance-java run shared:clickhouse:client-v2:native ClickHouseNativeScenario\n\nenv:\n  OTEL_SEMCONV_STABILITY_OPT_IN: database\n\nweaver:\n  config: ../../../../../../tools/java/weaver.toml\n\nsetup: otel-conformance-java prepare shared:clickhouse:client-v2:native\n\nscenarios:\n  \"0000\":\n    spans:\n      - match:\n          attributes:\n            db.system.name: clickhouse\n        expect:\n          count: 1\n          semantic_conventions:\n            db.system.name: clickhouse\n            db.namespace: conformance\n            db.query.summary: SELECT\n            db.query.text: SELECT ? AS result\n            server.address: 127.0.0.1\n            server.port:\n              present: true\n      - match:\n          name: POST\n          kind: CLIENT\n          attributes:\n            http.request.method: POST\n        expect:\n          count: 1\n          attributes:\n            http.response.status_code: 200\n            server.address: 127.0.0.1\n            server.port:\n              present: true\n    metrics: null\n    events: []",
+          "path": "scenarios/database/java/clickhouse/client-v2/native/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c11ea2b70718e5bb67314a30953da0cd8b47a505/scenarios/database/java/clickhouse/client-v2/native/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7EENvR",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0eb34002c2f8b9a7d2b085db3597c55249fdd485/scenarios/database/java/clickhouse/client-v2/native/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/941f0e784c6ac96547d6c11992fd46c20f386c5a/scenarios/database/java/clickhouse/client-v2/native/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0eb34002c2f8b9a7d2b085db3597c55249fdd485/tools/database/sql-test-client/contracts/clickhouse.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/941f0e784c6ac96547d6c11992fd46c20f386c5a/tools/database/sql-test-client/contracts/clickhouse.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/ccb19171a779c0773879f0a98aa8fd1e30d0301e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "scenarios:\n  \"0000\":\n    metrics: null",
+          "path": "scenarios/database/java/clickhouse/client-v2/native/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/941f0e784c6ac96547d6c11992fd46c20f386c5a/scenarios/database/java/clickhouse/client-v2/native/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "scenarios:\n  \"0000\":\n    spans:\n      - match:\n          attributes:\n            db.system.name: clickhouse\n        expect:\n          count: 1\n          semantic_conventions:\n            db.system.name: clickhouse\n            db.namespace: conformance\n            db.query.summary: SELECT\n            db.query.text: SELECT ? AS result\n            server.address: 127.0.0.1\n            server.port:\n              present: true\n      - match:\n          name: POST\n          kind: CLIENT\n          attributes:\n            http.request.method: POST\n    metrics: null\n    events: []",
+          "path": "scenarios/database/java/clickhouse/client-v2/native/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0eb34002c2f8b9a7d2b085db3597c55249fdd485/scenarios/database/java/clickhouse/client-v2/native/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7EFgga",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

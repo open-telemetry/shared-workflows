@@ -1,0 +1,42 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "da6c92e0e95998c4184604dbedc09ce058a0fa608494b8faf453314bda76d8bd",
+  "input_digest": "ac531e7b0506e3e5afc03321ef9a1b31f6a7e1984314acfc25cef33ecb4d7384",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4acc9077410ecbdb677f6650315ad394867e1592/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5537c907d52ddfeaf023e46199e32dcb1d214972/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4acc9077410ecbdb677f6650315ad394867e1592/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5537c907d52ddfeaf023e46199e32dcb1d214972/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/4a8ec8fe3dfd0654f1405331302fe74cdba3a4ec"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    brief: >\n      Represents an agent planning or task decomposition phase.\n    note: |\n      The span SHOULD cover the logical operation as observed by the caller, including\n      automatic retries, until the response is fully received or the operation fails\n      or is cancelled.\n\n      The `gen_ai.operation.name` SHOULD be `plan`.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/5537c907d52ddfeaf023e46199e32dcb1d214972/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    brief: >\n      Represents an agent planning or task decomposition phase.\n    note: |\n      The `gen_ai.operation.name` SHOULD be `plan`.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4acc9077410ecbdb677f6650315ad394867e1592/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6-XQYy",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6_R2EB",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

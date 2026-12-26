@@ -1,0 +1,34 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "4ab6fff6f86831dccea3cd3cfb017df01ef1810981571554d38fff332175d500",
+  "input_digest": "9cc9c97da8d157b8143a5c0b3952cea45eef1422bc2aff235edcd2bec7ea3d2d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d37600c69917115cf76ae816cb3ba35d53a41311/javaagent-tooling/src/test/java/io/opentelemetry/javaagent/tooling/config/OtlpProtocolPropertiesSupplierTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26573c6a8ea85d87d55b2ae211f5075ea464f65b/javaagent-tooling/src/test/java/io/opentelemetry/javaagent/tooling/config/OtlpProtocolPropertiesSupplierTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    // then\n    assertThat(\n            AutoConfigureUtil.getConfig(autoConfiguredSdk).getString(\"otel.exporter.otlp.protocol\"))\n        .isEqualTo(\"grpc\");",
+          "path": "javaagent-tooling/src/test/java/io/opentelemetry/javaagent/tooling/config/OtlpProtocolPropertiesSupplierTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26573c6a8ea85d87d55b2ae211f5075ea464f65b/javaagent-tooling/src/test/java/io/opentelemetry/javaagent/tooling/config/OtlpProtocolPropertiesSupplierTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    // then\n    assertThat(autoConfiguredSdk.getOpenTelemetrySdk().toString())\n        .contains(\"OtlpGrpc\")\n        .doesNotContain(\"OtlpHttp\");",
+          "path": "javaagent-tooling/src/test/java/io/opentelemetry/javaagent/tooling/config/OtlpProtocolPropertiesSupplierTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d37600c69917115cf76ae816cb3ba35d53a41311/javaagent-tooling/src/test/java/io/opentelemetry/javaagent/tooling/config/OtlpProtocolPropertiesSupplierTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85otyTr",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

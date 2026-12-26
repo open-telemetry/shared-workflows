@@ -1,0 +1,118 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "95c19a4fb81cb29d99d0b9cd00df0423ad863de736662521c55b2d3c65345811",
+  "input_digest": "96d0f6811cd50c8419933b2801a75b94daf3fe08fa86a711c12a80e0af167368",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0fe0b066cf30f225a449e6f2ac2cde77e06edbb9/instrumentation/vibur-dbcp-11.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/viburdbcp/v11_0/ViburSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0fe0b066cf30f225a449e6f2ac2cde77e06edbb9/instrumentation/vibur-dbcp-11.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/viburdbcp/v11_0/ViburConfigInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0fe0b066cf30f225a449e6f2ac2cde77e06edbb9/instrumentation/vibur-dbcp-11.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/viburdbcp/v11_0/ViburDbcpDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec16bbbd68aa8e2d72831d87e6cf62b9b5e6cb7a/instrumentation/vibur-dbcp-11.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/viburdbcp/v11_0/ViburSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec16bbbd68aa8e2d72831d87e6cf62b9b5e6cb7a/instrumentation/vibur-dbcp-11.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/viburdbcp/v11_0/ViburConfigInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec16bbbd68aa8e2d72831d87e6cf62b9b5e6cb7a/instrumentation/vibur-dbcp-11.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/viburdbcp/v11_0/ViburDbcpDataSourceInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec16bbbd68aa8e2d72831d87e6cf62b9b5e6cb7a/instrumentation/vibur-dbcp-11.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/viburdbcp/v11_0/ViburInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/67a549799b450a3edd518de5813eedce102589d2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static void markDataSourceNameConfigured(ViburConfig config, @Nullable String name) {\n    // Vibur rejects invalid names and does not support renaming, so this state is monotonic.\n    if (name != null && !name.trim().isEmpty()) {\n      CONFIGURED_NAME_FIELD.set(config, true);\n    }\n  }\n\n  public static boolean isDataSourceNameConfigured(ViburConfig config) {\n    return Boolean.TRUE.equals(CONFIGURED_NAME_FIELD.get(config));\n  }",
+          "path": "instrumentation/vibur-dbcp-11.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/viburdbcp/v11_0/ViburSingletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec16bbbd68aa8e2d72831d87e6cf62b9b5e6cb7a/instrumentation/vibur-dbcp-11.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/viburdbcp/v11_0/ViburSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static void captureDefaultName(ViburConfig config) {\n    defaultNameField.set(config, config.getName());\n  }\n\n  public static boolean isDataSourceNameConfigured(ViburConfig config) {\n    String defaultName = defaultNameField.get(config);\n    return defaultName == null || !defaultName.equals(config.getName());\n  }",
+          "path": "instrumentation/vibur-dbcp-11.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/viburdbcp/v11_0/ViburSingletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0fe0b066cf30f225a449e6f2ac2cde77e06edbb9/instrumentation/vibur-dbcp-11.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/viburdbcp/v11_0/ViburSingletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86XwgkT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67a549799b450a3edd518de5813eedce102589d2/instrumentation/vibur-dbcp-11.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/viburdbcp/v11_0/ViburSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec16bbbd68aa8e2d72831d87e6cf62b9b5e6cb7a/instrumentation/vibur-dbcp-11.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/viburdbcp/v11_0/ViburSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7af57716947bba3f5c1c105f0c1efc0537c709f0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final VirtualField<ViburConfig, Boolean> CONFIGURED_NAME_FIELD =\n      VirtualField.find(ViburConfig.class, Boolean.class);\n\n  private static final ViburTelemetry telemetry = ViburTelemetry.create(GlobalOpenTelemetry.get());\n\n  public static ViburTelemetry telemetry() {\n    return telemetry;\n  }\n\n  public static void markDataSourceNameConfigured(ViburConfig config, @Nullable String name) {\n    // Vibur rejects invalid names and does not support renaming, so this state is monotonic.\n    if (name != null && !name.trim().isEmpty()) {\n      CONFIGURED_NAME_FIELD.set(config, true);\n    }\n  }\n\n  public static boolean isDataSourceNameConfigured(ViburConfig config) {\n    return Boolean.TRUE.equals(CONFIGURED_NAME_FIELD.get(config));\n  }",
+          "path": "instrumentation/vibur-dbcp-11.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/viburdbcp/v11_0/ViburSingletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec16bbbd68aa8e2d72831d87e6cf62b9b5e6cb7a/instrumentation/vibur-dbcp-11.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/viburdbcp/v11_0/ViburSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final VirtualField<ViburConfig, Boolean> configuredNameField =\n      VirtualField.find(ViburConfig.class, Boolean.class);\n\n  private static final ViburTelemetry telemetry = ViburTelemetry.create(GlobalOpenTelemetry.get());\n\n  public static ViburTelemetry telemetry() {\n    return telemetry;\n  }\n\n  public static void markDataSourceNameConfigured(ViburConfig config, @Nullable String name) {\n    if (name != null && !name.trim().isEmpty()) {\n      configuredNameField.set(config, true);\n    }\n  }\n\n  public static boolean isDataSourceNameConfigured(ViburConfig config) {\n    return Boolean.TRUE.equals(configuredNameField.get(config));\n  }",
+          "path": "instrumentation/vibur-dbcp-11.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/viburdbcp/v11_0/ViburSingletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67a549799b450a3edd518de5813eedce102589d2/instrumentation/vibur-dbcp-11.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/viburdbcp/v11_0/ViburSingletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86X5ndo",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67a549799b450a3edd518de5813eedce102589d2/instrumentation/vibur-dbcp-11.0/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec16bbbd68aa8e2d72831d87e6cf62b9b5e6cb7a/instrumentation/vibur-dbcp-11.0/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7af57716947bba3f5c1c105f0c1efc0537c709f0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "```java\nViburTelemetry viburTelemetry;\n\nvoid configure(OpenTelemetry openTelemetry, ViburDBCPDataSource viburDataSource) {\n  viburTelemetry = ViburTelemetry.create(openTelemetry);\n  viburTelemetry.registerMetrics(viburDataSource);\n}\n\nvoid destroy(ViburDBCPDataSource viburDataSource) {\n  viburTelemetry.unregisterMetrics(viburDataSource);\n}\n```\n\nThe single-argument `registerMetrics` method uses the data source name provided by Vibur DBCP. To\nuse an explicit pool name instead:\n\n```java\nvoid configureWithExplicitName(\n    OpenTelemetry openTelemetry, ViburDBCPDataSource viburDataSource) {\n  ViburTelemetry telemetry = ViburTelemetry.create(openTelemetry);\n  telemetry.registerMetrics(viburDataSource, \"orders-pool\");\n}\n```",
+          "path": "instrumentation/vibur-dbcp-11.0/library/README.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec16bbbd68aa8e2d72831d87e6cf62b9b5e6cb7a/instrumentation/vibur-dbcp-11.0/library/README.md"
+        },
+        "reviewed": {
+          "excerpt": "```java\nViburTelemetry viburTelemetry;\n\nvoid configure(OpenTelemetry openTelemetry, ViburDBCPDataSource viburDataSource) {\n  viburTelemetry = ViburTelemetry.create(openTelemetry);\n  viburTelemetry.registerMetrics(viburDataSource);\n}\n\nvoid destroy(ViburDBCPDataSource viburDataSource) {\n  viburTelemetry.unregisterMetrics(viburDataSource);\n}\n```",
+          "path": "instrumentation/vibur-dbcp-11.0/library/README.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67a549799b450a3edd518de5813eedce102589d2/instrumentation/vibur-dbcp-11.0/library/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86X5nds",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7af57716947bba3f5c1c105f0c1efc0537c709f0/instrumentation/vibur-dbcp-11.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec16bbbd68aa8e2d72831d87e6cf62b9b5e6cb7a/instrumentation/vibur-dbcp-11.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c7eca2dce65e2acb1f8675858394256c31f34078"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "description: >\n  This instrumentation enables database connection pool metrics for Vibur DBCP data sources. When\n  no pool name is explicitly configured, the JDBC URL and connection properties are used to derive\n  `server.address[:server.port][/db.namespace]`. If no server address or database namespace is\n  available, `vibur-dbcp` is used.",
+          "path": "instrumentation/vibur-dbcp-11.0/metadata.yaml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec16bbbd68aa8e2d72831d87e6cf62b9b5e6cb7a/instrumentation/vibur-dbcp-11.0/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "description: >\n  This instrumentation enables database connection pool metrics for Vibur DBCP data sources.",
+          "path": "instrumentation/vibur-dbcp-11.0/metadata.yaml",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7af57716947bba3f5c1c105f0c1efc0537c709f0/instrumentation/vibur-dbcp-11.0/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Y_j8Y",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

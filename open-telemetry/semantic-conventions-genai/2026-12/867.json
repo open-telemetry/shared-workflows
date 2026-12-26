@@ -1,0 +1,193 @@
+{
+  "head": "c70a1875f09abf6542adc585fc80659dc441c15f",
+  "merge": "be91a29c007560828cf82358377c5cf9a6d4f1c9",
+  "merged": "2026-12-18T04:46:49Z",
+  "missing_roots": 0,
+  "number": 867,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The gRPC refinement required `server.port` only when `server.address` is set and the port is present in `:authority`. Switching to the generic RPC parent without that override broadens the requirement, removing the explicit exemption for requests whose `:authority` omits the port. Preserve the gRPC-specific condition here and regenerate the docs.",
+      "created": "2026-12-17T04:37:37Z",
+      "hunk": "@@ -136,5 +137,43 @@ span_refinements:\n         The span name SHOULD follow the gRPC semantic conventions: it already\n         identifies the A2A method, so A2A instrumentation SHOULD NOT change it.\n     attributes:\n+      - ref: rpc.system.name\n+        annotations:\n+          markdown:\n+            omit_enum_table: true\n+        note: \"MUST be set to `grpc`.\"\n+        examples: [\"grpc\"]\n+      - ref: rpc.status_code\n+        requirement_level: required\n+        brief: >\n+          The string representation of the [status code](https://github.com/grpc/grpc/blob/v1.75.0/doc/statuscodes.md)\n+          returned by the server.\n+        examples: [\"OK\", \"DEADLINE_EXCEEDED\", \"UNAVAILABLE\"]\n+        note: \"\"\n+      - ref: error.type\n+        examples: [\"TASK_NOT_FOUND\", \"UNKNOWN\", \"DEADLINE_EXCEEDED\", \"UNIMPLEMENTED\", \"INTERNAL\", \"UNAVAILABLE\", \"DATA_LOSS\"]\n+        note: |\n+          Instrumentation SHOULD set `error.type` to:\n+\n+          - The [A2A error reason](https://a2a-protocol.org/latest/specification/#332-error-handling),\n+            for example `TASK_NOT_FOUND`, when available.\n+          - Otherwise, the gRPC status code if it represents an error:\n+            - `UNKNOWN`\n+            - `DEADLINE_EXCEEDED`\n+            - `UNIMPLEMENTED`\n+            - `INTERNAL`\n+            - `UNAVAILABLE`\n+            - `DATA_LOSS`\n+          - Otherwise, the exception type if the call fails before a status code\n+            is returned.\n+      - ref: server.address\n+        note: >\n+          See the [gRPC server span](https://opentelemetry.io/docs/specs/semconv/rpc/grpc/#server)\n+          conventions for how to populate this attribute.\n+      - ref: server.port\n+        examples: [50051]",
+      "id": "PRRT_kwDOSUeMrM7FYrV_",
+      "opened": "2026-12-17T04:37:38Z",
+      "path": "model/a2a/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-12-17T18:56:08Z",
+          "body": "Intentional - the note links to the upstream gRPC server span conventions, which define when the port is applicable.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/867#discussion_r4967484195"
+        }
+      ],
+      "reviewed": "b55424d5e8a9034f2f27876fa38c39e3df75d751",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/867#discussion_r4957322108"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This gives an available A2A reason unconditional precedence, contradicting the span note at lines 125–130, which gives an independent transport failure precedence. For example, an A2A error followed by a transport failure would retain the A2A reason under this algorithm. Qualify this branch to exclude independent transport failures, then regenerate the docs.",
+      "created": "2026-12-17T04:37:37Z",
+      "hunk": "@@ -136,5 +137,43 @@ span_refinements:\n         The span name SHOULD follow the gRPC semantic conventions: it already\n         identifies the A2A method, so A2A instrumentation SHOULD NOT change it.\n     attributes:\n+      - ref: rpc.system.name\n+        annotations:\n+          markdown:\n+            omit_enum_table: true\n+        note: \"MUST be set to `grpc`.\"\n+        examples: [\"grpc\"]\n+      - ref: rpc.status_code\n+        requirement_level: required\n+        brief: >\n+          The string representation of the [status code](https://github.com/grpc/grpc/blob/v1.75.0/doc/statuscodes.md)\n+          returned by the server.\n+        examples: [\"OK\", \"DEADLINE_EXCEEDED\", \"UNAVAILABLE\"]\n+        note: \"\"\n+      - ref: error.type\n+        examples: [\"TASK_NOT_FOUND\", \"UNKNOWN\", \"DEADLINE_EXCEEDED\", \"UNIMPLEMENTED\", \"INTERNAL\", \"UNAVAILABLE\", \"DATA_LOSS\"]\n+        note: |\n+          Instrumentation SHOULD set `error.type` to:\n+\n+          - The [A2A error reason](https://a2a-protocol.org/latest/specification/#332-error-handling),\n+            for example `TASK_NOT_FOUND`, when available.",
+      "id": "PRRT_kwDOSUeMrM7FYrVi",
+      "opened": "2026-12-17T04:37:38Z",
+      "path": "model/a2a/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-12-17T18:56:06Z",
+          "body": "Removed the conflicting paragraph from the span note in https://github.com/open-telemetry/semantic-conventions-genai/commit/5c9339db17a85e3fc5f1891f86ff65fea563b08f - A2A error reasons take priority on the A2A span.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/867#discussion_r4967483605"
+        }
+      ],
+      "reviewed": "b55424d5e8a9034f2f27876fa38c39e3df75d751",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/867#discussion_r4957322065"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "These error-selection rules change recording behavior, but neither `a2a-python` nor `adk_a2a` demonstrates them on a gRPC server span. Add an `a2a-sdk` gRPC operation under `reference/scenarios/a2a-python` that derives `error.type` from library status/details and checks reason selection, status fallback, and competing A2A and transport errors in the conformance run. The reference-coverage instructions require evidence on the affected signal under the changed recording condition.",
+      "created": "2026-12-17T16:59:59Z",
+      "hunk": "@@ -136,5 +128,43 @@ span_refinements:\n         The span name SHOULD follow the gRPC semantic conventions: it already\n         identifies the A2A method, so A2A instrumentation SHOULD NOT change it.\n     attributes:\n+      - ref: rpc.system.name\n+        annotations:\n+          markdown:\n+            omit_enum_table: true\n+        note: \"MUST be set to `grpc`.\"\n+        examples: [\"grpc\"]\n+      - ref: rpc.status_code\n+        requirement_level: required\n+        brief: >\n+          The string representation of the [status code](https://github.com/grpc/grpc/blob/v1.75.0/doc/statuscodes.md)\n+          returned by the server.\n+        examples: [\"OK\", \"DEADLINE_EXCEEDED\", \"UNAVAILABLE\"]\n+        note: \"\"\n+      - ref: error.type\n+        examples: [\"TASK_NOT_FOUND\", \"UNKNOWN\", \"DEADLINE_EXCEEDED\", \"UNIMPLEMENTED\", \"INTERNAL\", \"UNAVAILABLE\", \"DATA_LOSS\"]\n+        note: |\n+          Instrumentation SHOULD set `error.type` to:",
+      "id": "PRRT_kwDOSUeMrM7Fscbr",
+      "opened": "2026-12-17T17:00:00Z",
+      "path": "model/a2a/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-12-17T18:56:11Z",
+          "body": "Out of scope for this PR, which flattens the nested refinement for weaver v2 compatibility.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/867#discussion_r4967484675"
+        }
+      ],
+      "reviewed": "5c9339db17a85e3fc5f1891f86ff65fea563b08f",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/867#discussion_r4965880770"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This fallback excludes A2A protocol failures mapped to statuses such as `NOT_FOUND` or `INVALID_ARGUMENT` when no A2A reason is available. The span should still be marked `ERROR`, but none of these branches supplies the conditionally required `error.type`. Preserve the binding-status fallback from `a2a.error.attributes` in `model/a2a/common.yaml` for A2A failures, separately from the default gRPC server-error classification, and regenerate the docs.",
+      "created": "2026-12-17T16:59:59Z",
+      "hunk": "@@ -136,5 +128,43 @@ span_refinements:\n         The span name SHOULD follow the gRPC semantic conventions: it already\n         identifies the A2A method, so A2A instrumentation SHOULD NOT change it.\n     attributes:\n+      - ref: rpc.system.name\n+        annotations:\n+          markdown:\n+            omit_enum_table: true\n+        note: \"MUST be set to `grpc`.\"\n+        examples: [\"grpc\"]\n+      - ref: rpc.status_code\n+        requirement_level: required\n+        brief: >\n+          The string representation of the [status code](https://github.com/grpc/grpc/blob/v1.75.0/doc/statuscodes.md)\n+          returned by the server.\n+        examples: [\"OK\", \"DEADLINE_EXCEEDED\", \"UNAVAILABLE\"]\n+        note: \"\"\n+      - ref: error.type\n+        examples: [\"TASK_NOT_FOUND\", \"UNKNOWN\", \"DEADLINE_EXCEEDED\", \"UNIMPLEMENTED\", \"INTERNAL\", \"UNAVAILABLE\", \"DATA_LOSS\"]\n+        note: |\n+          Instrumentation SHOULD set `error.type` to:\n+\n+          - The [A2A error reason](https://a2a-protocol.org/latest/specification/#332-error-handling),\n+            for example `TASK_NOT_FOUND`, when available.\n+          - Otherwise, the gRPC status code if it represents an error:",
+      "id": "PRRT_kwDOSUeMrM7Fsccm",
+      "opened": "2026-12-17T17:00:00Z",
+      "path": "model/a2a/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-12-17T18:56:07Z",
+          "body": "Intentional - `NOT_FOUND` and `INVALID_ARGUMENT` are client-side errors, not server errors, matching gRPC server conventions when no A2A error reason is present.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/867#discussion_r4967483953"
+        }
+      ],
+      "reviewed": "5c9339db17a85e3fc5f1891f86ff65fea563b08f",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/867#discussion_r4965880874"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The gRPC-specific requirement level is lost here. The old refinement required `server.port` only when `server.address` is set and a port is present in `:authority`; this now inherits the broader RPC condition, `if applicable and if server.address is set`. Please copy the gRPC-specific `requirement_level` too, so flattening the refinement preserves its recording condition, and regenerate the docs.",
+      "created": "2026-12-17T16:59:59Z",
+      "hunk": "@@ -136,5 +128,43 @@ span_refinements:\n         The span name SHOULD follow the gRPC semantic conventions: it already\n         identifies the A2A method, so A2A instrumentation SHOULD NOT change it.\n     attributes:\n+      - ref: rpc.system.name\n+        annotations:\n+          markdown:\n+            omit_enum_table: true\n+        note: \"MUST be set to `grpc`.\"\n+        examples: [\"grpc\"]\n+      - ref: rpc.status_code\n+        requirement_level: required\n+        brief: >\n+          The string representation of the [status code](https://github.com/grpc/grpc/blob/v1.75.0/doc/statuscodes.md)\n+          returned by the server.\n+        examples: [\"OK\", \"DEADLINE_EXCEEDED\", \"UNAVAILABLE\"]\n+        note: \"\"\n+      - ref: error.type\n+        examples: [\"TASK_NOT_FOUND\", \"UNKNOWN\", \"DEADLINE_EXCEEDED\", \"UNIMPLEMENTED\", \"INTERNAL\", \"UNAVAILABLE\", \"DATA_LOSS\"]\n+        note: |\n+          Instrumentation SHOULD set `error.type` to:\n+\n+          - The [A2A error reason](https://a2a-protocol.org/latest/specification/#332-error-handling),\n+            for example `TASK_NOT_FOUND`, when available.\n+          - Otherwise, the gRPC status code if it represents an error:\n+            - `UNKNOWN`\n+            - `DEADLINE_EXCEEDED`\n+            - `UNIMPLEMENTED`\n+            - `INTERNAL`\n+            - `UNAVAILABLE`\n+            - `DATA_LOSS`\n+          - Otherwise, the exception type if the call fails before a status code\n+            is returned.\n+      - ref: server.address\n+        note: >\n+          See the [gRPC server span](https://opentelemetry.io/docs/specs/semconv/rpc/grpc/#server)\n+          conventions for how to populate this attribute.\n+      - ref: server.port\n+        examples: [50051]",
+      "id": "PRRT_kwDOSUeMrM7Fscde",
+      "opened": "2026-12-17T17:00:00Z",
+      "path": "model/a2a/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-12-17T18:56:10Z",
+          "body": "Intentional - the note links to the upstream gRPC server span conventions, which define when the port is applicable.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/867#discussion_r4967484419"
+        }
+      ],
+      "reviewed": "5c9339db17a85e3fc5f1891f86ff65fea563b08f",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/867#discussion_r4965880961"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Flattening this refinement to `rpc.call.server` drops the gRPC-specific overrides that came from `rpc.grpc.call.server`, not just the parent identifier. The generated README now describes `rpc.status_code` with the generic RPC guidance and changes the request/response header and trailer rules from gRPC metadata, including `-bin` handling, to generic RPC wording. That changes the published contract despite the PR's no-semantic-change goal. Copy the gRPC-specific attribute notes and overrides into this refinement before regenerating the docs.",
+      "created": "2026-12-17T19:29:12Z",
+      "hunk": "@@ -108,14 +108,15 @@ span_refinements:\n       - ref_group: a2a.agent.attributes\n \n   - id: a2a.grpc.server\n-    ref: rpc.grpc.call.server\n+    ref: rpc.call.server",
+      "id": "PRRT_kwDOSUeMrM7FxENs",
+      "opened": "2026-12-17T19:29:13Z",
+      "path": "model/a2a/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-12-17T20:07:53Z",
+          "body": "Intentional. The span note links to the upstream gRPC server span for gRPC-specific details, so we don't copy the long upstream header/trailer notes here. The gRPC `rpc.status_code` error list contradicts the A2A error guidance on this span; aligning them is tracked in #870.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/867#discussion_r4968393712"
+        }
+      ],
+      "reviewed": "ef2d0bf0caa9bdb9b9415908ccb3c9bcad06026f",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/867#discussion_r4967901377"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This excludes every AWS documentation URL in the repository, so lychee will stop catching broken links in unrelated docs. The stated workaround is for three pages linked by `docs/a2a/README.md`; narrow the pattern to those paths (or exact URLs) so the exception does not disable AWS link validation globally.",
+      "created": "2026-12-17T20:10:26Z",
+      "hunk": "@@ -21,6 +21,8 @@ exclude = [\n   '^https://www\\.perplexity\\.ai/$',\n   # Slack requires a signed-in session and returns 403 to automated requests.\n   '^https://cloud-native\\.slack\\.com/',\n+  # AWS docs return 403 to automated link-check requests.\n+  '^https://docs\\.aws\\.amazon\\.com/',",
+      "id": "PRRT_kwDOSUeMrM7FyQiS",
+      "opened": "2026-12-17T20:10:26Z",
+      "path": ".github/config/lychee.toml",
+      "replies": [
+        {
+          "at": "2026-12-17T20:14:48Z",
+          "body": "following what semconv does, all the future aws docs we might link would have the same problem",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/867#discussion_r4968486771"
+        }
+      ],
+      "reviewed": "ef2d0bf0caa9bdb9b9415908ccb3c9bcad06026f",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/867#discussion_r4968426207"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new target does not match the convention version pinned by this repository. `model/manifest.yaml` uses semantic-conventions v1.46.0, where this server span is referenced as `rpc.call.server`; `rpc.server.call` is the later renamed form. Weaver will therefore fail to resolve this refinement instead of fixing the nested `rpc.grpc.call.server` reference. Use the target named in the changelog and PR description, then regenerate the documentation.",
+      "created": "2026-12-18T04:29:39Z",
+      "hunk": "@@ -108,14 +108,15 @@ span_refinements:\n       - ref_group: a2a.agent.attributes\n \n   - id: a2a.grpc.server\n-    ref: grpc.server.call\n+    ref: rpc.server.call",
+      "id": "PRRT_kwDOSUeMrM7F8jAo",
+      "opened": "2026-12-18T04:29:40Z",
+      "path": "model/a2a/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-12-18T04:36:21Z",
+          "body": "`rpc.call.server` was renamed in v1.46.0. Upstream `grpc.yaml@v1.46.0` refines `rpc.server.call`, and CI resolves it fine.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/867#discussion_r4972962239"
+        }
+      ],
+      "reviewed": "e46836149118417666c9bfa1d009bae410e77b3a",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/867#discussion_r4972918361"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The changelog names both refinement IDs incorrectly: the model changes from `grpc.server.call` to `rpc.server.call`, not from `rpc.grpc.call.server` to `rpc.call.server`. Please correct this entry so the release note describes the actual change.",
+      "created": "2026-12-18T04:29:40Z",
+      "hunk": "@@ -0,0 +1 @@\n+Update the `a2a.grpc.server` span refinement to refine `rpc.call.server` directly instead of `rpc.grpc.call.server`.",
+      "id": "PRRT_kwDOSUeMrM7F8jA2",
+      "opened": "2026-12-18T04:29:40Z",
+      "path": "changelog.d/867.clarification.md",
+      "replies": [],
+      "reviewed": "e46836149118417666c9bfa1d009bae410e77b3a",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/867#discussion_r4972918395"
+    }
+  ]
+}

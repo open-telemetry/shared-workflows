@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d7b876fc1b51efed25f221722cdc918f688cd6337b5a26cb14bce798ef557f07",
+  "input_digest": "ce2a6057d59a85da2459c2d3a3afd8d3c182b7d843295a5bee8a58f9633b3ed3",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/05ee0ebfcce209c5e59c62ed872b594f113cc8c3/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_refusal.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a0208841b232b59a8ac126e8e5316d6ce5faa86f/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_refusal.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/77d0a3e58e0a8c06139a878bddcd13d80163face"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    (span,) = span_exporter.get_finished_spans()\n    assert json.loads(span.attributes[\"gen_ai.output.messages\"]) == [\n        {\n            \"role\": \"assistant\",\n            \"parts\": [\n                {\n                    \"type\": \"text\",\n                    \"content\": \"I'm sorry, I can't help with that.\",\n                }\n            ],\n            \"finish_reason\": \"stop\",\n            \"name\": None,\n        }\n    ]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_refusal.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a0208841b232b59a8ac126e8e5316d6ce5faa86f/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_refusal.py"
+        },
+        "reviewed": {
+          "excerpt": "    assert invocation.output_messages == [\n        OutputMessage(\n            role=\"assistant\",\n            finish_reason=\"stop\",\n            parts=[TextPart(content=\"I'm sorry, I can't help with that.\")],\n        )\n    ]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_refusal.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/05ee0ebfcce209c5e59c62ed872b594f113cc8c3/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_refusal.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86t7FFP",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "8a71ef5a3cd32e7c64b133aa052c363e114b41211b64d860657f42e21ea1ea0f",
+  "input_digest": "547ba23fd352dfab8f65d54e4e11db60bb17a437347d40057869e3695389a031",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/af89a7f18464d517adeebab481fdd0b8f75f8aba/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c12187c5a30249b41a01750824ec24d5d960f1ed/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/6dc053bc5d7b5b5a80c18a281c2467965c1ae79d"
+      ],
+      "id": "PRRT_kwDOSbspP87BSFAk",
+      "kind": "improvement",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/af89a7f18464d517adeebab481fdd0b8f75f8aba/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_messages_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/af89a7f18464d517adeebab481fdd0b8f75f8aba/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_messages.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c12187c5a30249b41a01750824ec24d5d960f1ed/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_messages.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c12187c5a30249b41a01750824ec24d5d960f1ed/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_sync_messages.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/c29ab452a25d4bc718f68832289c8ffe59e9b5b9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    with vcr.use_cassette(\"test_async_messages_create_basic.yaml\"):\n        await async_anthropic_client.messages.create(\n            **_UNSET_BASE_KWARGS, temperature=0, top_p=1\n        )\n\n    (span,) = span_exporter.get_finished_spans()\n    temperature = span.attributes[GenAIAttributes.GEN_AI_REQUEST_TEMPERATURE]\n    top_p = span.attributes[GenAIAttributes.GEN_AI_REQUEST_TOP_P]\n    assert temperature == 0.0\n    assert isinstance(temperature, float)\n    assert top_p == 1.0\n    assert isinstance(top_p, float)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_messages.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c12187c5a30249b41a01750824ec24d5d960f1ed/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_messages.py"
+        },
+        "reviewed": {
+          "excerpt": "def test_extract_params_records_whole_number_sampling_params_as_doubles():\n    params = extract_params(temperature=0, top_p=1)\n\n    assert params.temperature == 0.0\n    assert isinstance(params.temperature, float)\n    assert params.top_p == 1.0\n    assert isinstance(params.top_p, float)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_messages_extractors.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/af89a7f18464d517adeebab481fdd0b8f75f8aba/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_messages_extractors.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87BSFCl",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/af89a7f18464d517adeebab481fdd0b8f75f8aba/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c12187c5a30249b41a01750824ec24d5d960f1ed/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/6dc053bc5d7b5b5a80c18a281c2467965c1ae79d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _as_double(value: object) -> float | None:\n    if isinstance(value, (int, float)) and not isinstance(value, bool):\n        try:\n            return float(value)\n        except OverflowError:\n            # An integer too large for a double is not a valid sampling value;\n            # drop the attribute and leave the call itself to Anthropic.\n            return None\n    return None",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c12187c5a30249b41a01750824ec24d5d960f1ed/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py"
+        },
+        "reviewed": {
+          "excerpt": "def _as_double(value: object) -> float | None:\n    # The semantic conventions define temperature and top_p as doubles, so a\n    # whole number such as 1 is recorded as 1.0.\n    if isinstance(value, (int, float)) and not isinstance(value, bool):\n        return float(value)\n    return None",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/af89a7f18464d517adeebab481fdd0b8f75f8aba/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Bbedh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f90ffc968a8cc155b3c08889fb0c40377cfee85c/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c12187c5a30249b41a01750824ec24d5d960f1ed/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/f89e86067c015e071f2e55e6ff492acc45180abc"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if isinstance(extra_body, Mapping):\n        body = cast(Mapping[object, object], extra_body)\n        if temperature is None:\n            temperature = _as_double(body.get(\"temperature\"))\n        if top_p is None:\n            top_p = _as_double(body.get(\"top_p\"))",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c12187c5a30249b41a01750824ec24d5d960f1ed/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py"
+        },
+        "reviewed": {
+          "excerpt": "    if isinstance(extra_body, Mapping):\n        body = cast(Mapping[object, object], extra_body)\n        body_temperature = body.get(\"temperature\")\n        if (\n            temperature is None\n            and isinstance(body_temperature, (int, float))\n            and not isinstance(body_temperature, bool)\n        ):\n            temperature = float(body_temperature)\n\n        body_top_p = body.get(\"top_p\")\n        if (\n            top_p is None\n            and isinstance(body_top_p, (int, float))\n            and not isinstance(body_top_p, bool)\n        ):\n            top_p = float(body_top_p)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f90ffc968a8cc155b3c08889fb0c40377cfee85c/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87HqE-c",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f90ffc968a8cc155b3c08889fb0c40377cfee85c/instrumentation/opentelemetry-instrumentation-genai-anthropic/.changelog/1205.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c12187c5a30249b41a01750824ec24d5d960f1ed/instrumentation/opentelemetry-instrumentation-genai-anthropic/.changelog/1205.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b9d96bb53abc8da52575dd56e70e358ab434f1ca"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Record whole-number `temperature` and `top_p` named arguments as doubles.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/.changelog/1205.fixed",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c12187c5a30249b41a01750824ec24d5d960f1ed/instrumentation/opentelemetry-instrumentation-genai-anthropic/.changelog/1205.fixed"
+        },
+        "reviewed": {
+          "excerpt": "Record `gen_ai.request.temperature` and `gen_ai.request.top_p` passed as named arguments as doubles, as the semantic conventions define, also when the value is a whole number such as `0`.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/.changelog/1205.fixed",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f90ffc968a8cc155b3c08889fb0c40377cfee85c/instrumentation/opentelemetry-instrumentation-genai-anthropic/.changelog/1205.fixed"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87HqE-1",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

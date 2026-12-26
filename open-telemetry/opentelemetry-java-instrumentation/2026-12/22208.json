@@ -1,0 +1,40 @@
+{
+  "head": "47ac233ceafa78ddddf7033186360183ae5abb96",
+  "merge": "a8c7574d17d40cdf8e7d69538580121821a93b21",
+  "merged": "2026-12-23T07:51:38Z",
+  "missing_roots": 0,
+  "number": 22208,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "(makes more sense for spring-pulsar test to depend on pulsar)",
+      "created": "2026-12-21T21:27:52Z",
+      "hunk": "@@ -34,6 +35,15 @@ dependencies {\n }\n \n testing.suites {\n+  unitTests {\n+    dependencies {\n+      implementation(project(\":instrumentation:pulsar:pulsar-2.8:javaagent\"))",
+      "id": "PRRT_kwDODJKVX87HO4Cp",
+      "opened": "2026-12-21T21:27:52Z",
+      "path": "instrumentation/spring/spring-pulsar-1.0/javaagent/build.gradle.kts",
+      "replies": [],
+      "reviewed": "4637bb54d4a7c84d024d12db4780237da1da5da2",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22208#discussion_r5008192764"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "we can address this duplication after https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22204",
+      "created": "2026-12-21T21:30:46Z",
+      "hunk": "@@ -52,12 +62,20 @@ testing.suites {\n \n   executions(\"testReceiveSpansDisabled\") {\n     configureEach {\n+      if (otelProps.denyUnsafe) {\n+        enabled = false\n+      }\n       jvmArgs(\"-Dotel.instrumentation.common.messaging.experimental.receive-telemetry.enabled=false\")\n       telemetryConfig(\"otel.instrumentation.pulsar.experimental-span-attributes\", \"true\")\n     }\n   }\n \n   executions(\"test\") {\n+    configureEach {\n+      if (otelProps.denyUnsafe) {\n+        enabled = false\n+      }\n+    }",
+      "id": "PRRT_kwDODJKVX87HO8uN",
+      "opened": "2026-12-21T21:30:46Z",
+      "path": "instrumentation/spring/spring-pulsar-1.0/javaagent/build.gradle.kts",
+      "replies": [],
+      "reviewed": "4637bb54d4a7c84d024d12db4780237da1da5da2",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22208#discussion_r5008224798"
+    }
+  ]
+}

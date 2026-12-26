@@ -1,0 +1,119 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "209635c7fe03894b7fb33bb224083ba1a560834701c486d4947590712f445fcc",
+  "input_digest": "47b1c4fc1c03e150cc1255769764ede7ab0f218fe794dab3876a0e5566fc310f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "id": "PRRT_kwDOTuzK5c6b83No",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4cc5ec4120ecd2d6910bab2fe408132aa16a4aec/scenarios/gen-ai/python/litellm/scenarios/inference.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/911f697089118e05e23f9971c1575bb2507c85c1/scenarios/gen-ai/python/litellm/scenarios/inference.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        seed=42,\n        service_tier=\"default\",\n    )",
+          "path": "scenarios/gen-ai/python/litellm/scenarios/inference.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/911f697089118e05e23f9971c1575bb2507c85c1/scenarios/gen-ai/python/litellm/scenarios/inference.py"
+        },
+        "reviewed": {
+          "excerpt": "        seed=42,\n    )",
+          "path": "scenarios/gen-ai/python/litellm/scenarios/inference.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4cc5ec4120ecd2d6910bab2fe408132aa16a4aec/scenarios/gen-ai/python/litellm/scenarios/inference.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dEs1t",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4cc5ec4120ecd2d6910bab2fe408132aa16a4aec/scenarios/gen-ai/python/litellm/scenarios/streaming.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/911f697089118e05e23f9971c1575bb2507c85c1/scenarios/gen-ai/python/litellm/scenarios/streaming.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4cc5ec4120ecd2d6910bab2fe408132aa16a4aec/scenarios/gen-ai/python/openai/scenarios/streaming.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        seed=42,\n        service_tier=\"default\",\n        stream=True,\n        stream_options={\"include_usage\": True},",
+          "path": "scenarios/gen-ai/python/litellm/scenarios/streaming.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/911f697089118e05e23f9971c1575bb2507c85c1/scenarios/gen-ai/python/litellm/scenarios/streaming.py"
+        },
+        "reviewed": {
+          "excerpt": "        seed=42,\n        stream=True,\n        stream_options={\"include_usage\": True},",
+          "path": "scenarios/gen-ai/python/litellm/scenarios/streaming.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4cc5ec4120ecd2d6910bab2fe408132aa16a4aec/scenarios/gen-ai/python/litellm/scenarios/streaming.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dEs2G",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/92e7bbe9037ff8179e2348e1bc5dd96d43be2b80/scenarios/gen-ai/python/litellm/native/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/92e7bbe9037ff8179e2348e1bc5dd96d43be2b80/scenarios/gen-ai/python/litellm/native/embeddings.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/911f697089118e05e23f9971c1575bb2507c85c1/scenarios/gen-ai/python/litellm/native/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/911f697089118e05e23f9971c1575bb2507c85c1/scenarios/gen-ai/python/litellm/native/embeddings.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "import sys\nfrom pathlib import Path\n\nimport litellm\n\n# The shared programs, which sit beside the implementation directories rather\n# than in any one of them. Found from this file rather than from `PYTHONPATH`,\n# which a machine that already exports one would replace.\nsys.path.insert(0, str(Path(__file__).resolve().parents[1]))\n\nfrom scenarios import embeddings  # noqa: E402",
+          "path": "scenarios/gen-ai/python/litellm/native/embeddings.py",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/911f697089118e05e23f9971c1575bb2507c85c1/scenarios/gen-ai/python/litellm/native/embeddings.py"
+        },
+        "reviewed": {
+          "excerpt": "import litellm\n\nfrom scenarios import embeddings",
+          "path": "scenarios/gen-ai/python/litellm/native/embeddings.py",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/92e7bbe9037ff8179e2348e1bc5dd96d43be2b80/scenarios/gen-ai/python/litellm/native/embeddings.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dP913",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/92e7bbe9037ff8179e2348e1bc5dd96d43be2b80/tools/runner/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/92e7bbe9037ff8179e2348e1bc5dd96d43be2b80/tools/runner/pyproject.toml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/911f697089118e05e23f9971c1575bb2507c85c1/tools/runner/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/911f697089118e05e23f9971c1575bb2507c85c1/tools/runner/pyproject.toml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Not on PyPI yet — install it from a checkout: `pip install -e tools/runner`.\nA Python scenario also wants [`tools/python`](../python), the launcher its\n`run` command names.",
+          "path": "tools/runner/README.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/911f697089118e05e23f9971c1575bb2507c85c1/tools/runner/README.md"
+        },
+        "reviewed": {
+          "excerpt": "Not on PyPI yet — install it from a checkout: `pip install -e tools/runner[python]`.",
+          "path": "tools/runner/README.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/92e7bbe9037ff8179e2348e1bc5dd96d43be2b80/tools/runner/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dP917",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

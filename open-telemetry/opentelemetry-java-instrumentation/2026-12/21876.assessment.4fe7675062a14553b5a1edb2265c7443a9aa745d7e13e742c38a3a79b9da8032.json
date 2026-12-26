@@ -1,0 +1,261 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "311116860694a62f741e322093f2e8fb1a9d790b5f4dcf883b74c9c5a88ca205",
+  "input_digest": "4fe7675062a14553b5a1edb2265c7443a9aa745d7e13e742c38a3a79b9da8032",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d9c910b4e2866c4a7e6995ab9547d73ef419a44c/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesResult.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51a8b7f27d8b3bbbce5b2e711dd5c916be9e7b4f/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesResult.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51a8b7f27d8b3bbbce5b2e711dd5c916be9e7b4f/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/OpenAiResponse.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d9c910b4e2866c4a7e6995ab9547d73ef419a44c/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/OpenAITelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51a8b7f27d8b3bbbce5b2e711dd5c916be9e7b4f/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/OpenAITelemetryBuilder.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "import com.openai.models.responses.Response;\nimport javax.annotation.Nullable;\n\nfinal class OpenAiResponse {",
+          "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/OpenAiResponse.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51a8b7f27d8b3bbbce5b2e711dd5c916be9e7b4f/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/OpenAiResponse.java"
+        },
+        "reviewed": {
+          "excerpt": "import com.openai.models.responses.Response;\nimport javax.annotation.Nullable;\n\nfinal class ResponsesResult {",
+          "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesResult.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d9c910b4e2866c4a7e6995ab9547d73ef419a44c/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesResult.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86_8EbH",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b260cd1894106a1d3992611349fa22c712831fcb/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/OpenAiResponse.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51a8b7f27d8b3bbbce5b2e711dd5c916be9e7b4f/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/OpenAiResponse.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "final class OpenAiResponse {\n  @Nullable private final Response response;\n  @Nullable private final String errorType;\n\n  static OpenAiResponse create(@Nullable Response response) {\n    return create(response, null);\n  }\n\n  static OpenAiResponse create(@Nullable Response response, @Nullable String streamErrorCode) {\n    String errorType = streamErrorCode;\n    if (response != null && \"failed\".equals(status(response))) {\n      errorType =\n          response\n              ._error()\n              .asKnown()\n              .flatMap(responseError -> responseError._code().asKnown())\n              .flatMap(code -> code._value().asKnown())\n              .orElse(ResponsesAttributesGetter.OTHER);\n    }\n    return new OpenAiResponse(response, errorType);\n  }",
+          "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/OpenAiResponse.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51a8b7f27d8b3bbbce5b2e711dd5c916be9e7b4f/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/OpenAiResponse.java"
+        },
+        "reviewed": {
+          "excerpt": "final class OpenAiResponse {\n  @Nullable final Response response;\n  @Nullable final String streamErrorCode;\n\n  OpenAiResponse(@Nullable Response response, @Nullable String streamErrorCode) {\n    this.response = response;\n    this.streamErrorCode = streamErrorCode;\n  }",
+          "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/OpenAiResponse.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b260cd1894106a1d3992611349fa22c712831fcb/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/OpenAiResponse.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86_8sUs",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c4af1cb2a25738ee9db5a625a2888343e6a5f0e1/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51a8b7f27d8b3bbbce5b2e711dd5c916be9e7b4f/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/52ceb3e2afbe0437a608e78e6f28b53c0ca5eee3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public List<String> getResponseFinishReasons(\n      ResponseCreateRequest request, @Nullable OpenAiResponse response) {\n    Response sdkResponse = response == null ? null : response.getResponse();\n    if (sdkResponse == null) {\n      return emptyList();\n    }\n    String finishReason = finishReason(sdkResponse);\n    return finishReason == null ? emptyList() : singletonList(finishReason);\n  }",
+          "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51a8b7f27d8b3bbbce5b2e711dd5c916be9e7b4f/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "  public List<String> getResponseFinishReasons(\n      ResponseCreateRequest request, @Nullable OpenAiResponse result) {\n    Response response = result == null ? null : result.response();\n    if (response == null) {\n      return emptyList();\n    }\n    String finishReason = finishReason(response);\n    return finishReason == null ? emptyList() : singletonList(finishReason);\n  }",
+          "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c4af1cb2a25738ee9db5a625a2888343e6a5f0e1/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87AASCt",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c4af1cb2a25738ee9db5a625a2888343e6a5f0e1/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesSpanStatusExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51a8b7f27d8b3bbbce5b2e711dd5c916be9e7b4f/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesSpanStatusExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/52ceb3e2afbe0437a608e78e6f28b53c0ca5eee3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (response != null && response.getErrorType() != null) {\n      spanStatusBuilder.setStatus(StatusCode.ERROR);\n      return;\n    }\n    SpanStatusExtractor.getDefault().extract(spanStatusBuilder, request, response, error);",
+          "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesSpanStatusExtractor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51a8b7f27d8b3bbbce5b2e711dd5c916be9e7b4f/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesSpanStatusExtractor.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (getter.getErrorType(request, response, error) != null) {\n      spanStatusBuilder.setStatus(StatusCode.ERROR);\n      return;\n    }\n    SpanStatusExtractor.getDefault().extract(spanStatusBuilder, request, response, error);",
+          "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesSpanStatusExtractor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c4af1cb2a25738ee9db5a625a2888343e6a5f0e1/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesSpanStatusExtractor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87AATsb",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX87AAUBx",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c4af1cb2a25738ee9db5a625a2888343e6a5f0e1/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesSpanStatusExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51a8b7f27d8b3bbbce5b2e711dd5c916be9e7b4f/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesSpanStatusExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c4af1cb2a25738ee9db5a625a2888343e6a5f0e1/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/OpenAITelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51a8b7f27d8b3bbbce5b2e711dd5c916be9e7b4f/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/OpenAITelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c4af1cb2a25738ee9db5a625a2888343e6a5f0e1/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/OpenAiResponse.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51a8b7f27d8b3bbbce5b2e711dd5c916be9e7b4f/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/OpenAiResponse.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c4af1cb2a25738ee9db5a625a2888343e6a5f0e1/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51a8b7f27d8b3bbbce5b2e711dd5c916be9e7b4f/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/52ceb3e2afbe0437a608e78e6f28b53c0ca5eee3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "final class ResponsesSpanStatusExtractor\n    implements SpanStatusExtractor<ResponseCreateRequest, OpenAiResponse> {\n\n  @Override\n  public void extract(\n      SpanStatusBuilder spanStatusBuilder,\n      ResponseCreateRequest request,\n      @Nullable OpenAiResponse response,\n      @Nullable Throwable error) {\n    if (response != null && response.getErrorType() != null) {\n      spanStatusBuilder.setStatus(StatusCode.ERROR);\n      return;\n    }\n    SpanStatusExtractor.getDefault().extract(spanStatusBuilder, request, response, error);\n  }\n}",
+          "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesSpanStatusExtractor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51a8b7f27d8b3bbbce5b2e711dd5c916be9e7b4f/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesSpanStatusExtractor.java"
+        },
+        "reviewed": {
+          "excerpt": "final class ResponsesSpanStatusExtractor\n    implements SpanStatusExtractor<ResponseCreateRequest, OpenAiResponse> {\n\n  private final ResponsesAttributesGetter getter;\n\n  ResponsesSpanStatusExtractor(ResponsesAttributesGetter getter) {\n    this.getter = getter;\n  }\n\n  @Override\n  public void extract(\n      SpanStatusBuilder spanStatusBuilder,\n      ResponseCreateRequest request,\n      @Nullable OpenAiResponse response,\n      @Nullable Throwable error) {\n    if (getter.getErrorType(request, response, error) != null) {\n      spanStatusBuilder.setStatus(StatusCode.ERROR);\n      return;\n    }\n    SpanStatusExtractor.getDefault().extract(spanStatusBuilder, request, response, error);\n  }\n}",
+          "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesSpanStatusExtractor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c4af1cb2a25738ee9db5a625a2888343e6a5f0e1/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesSpanStatusExtractor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87AAy8h",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/52ceb3e2afbe0437a608e78e6f28b53c0ca5eee3/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/OpenAiResponse.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51a8b7f27d8b3bbbce5b2e711dd5c916be9e7b4f/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/OpenAiResponse.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/69b6499e73b2441a4a4cde9f8f190d4417b3a19a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  static String status(Response response) {\n    return response._status().asKnown().flatMap(s -> s._value().asString()).orElse(null);\n  }",
+          "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/OpenAiResponse.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51a8b7f27d8b3bbbce5b2e711dd5c916be9e7b4f/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/OpenAiResponse.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  static String status(Response response) {\n    return response._status().asKnown().map(s -> s.asString()).orElse(null);\n  }",
+          "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/OpenAiResponse.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/52ceb3e2afbe0437a608e78e6f28b53c0ca5eee3/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/OpenAiResponse.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87ABZ6X",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/52ceb3e2afbe0437a608e78e6f28b53c0ca5eee3/instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesAttributesGetterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51a8b7f27d8b3bbbce5b2e711dd5c916be9e7b4f/instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesAttributesGetterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/69b6499e73b2441a4a4cde9f8f190d4417b3a19a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void exceptionWithoutResponseSetsErrorStatus() {\n    SpanStatusBuilder statusBuilder = mock(SpanStatusBuilder.class);\n\n    new ResponsesSpanStatusExtractor()\n        .extract(statusBuilder, REQUEST, null, new IllegalStateException());\n    verify(statusBuilder).setStatus(StatusCode.ERROR);\n  }",
+          "path": "instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesAttributesGetterTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51a8b7f27d8b3bbbce5b2e711dd5c916be9e7b4f/instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesAttributesGetterTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void exceptionWithoutResponseSetsErrorStatus() {\n    AtomicReference<StatusCode> status = new AtomicReference<>();\n    SpanStatusBuilder statusBuilder =\n        new SpanStatusBuilder() {\n          @Override\n          public SpanStatusBuilder setStatus(StatusCode statusCode, String description) {\n            status.set(statusCode);\n            return this;\n          }\n        };\n\n    new ResponsesSpanStatusExtractor()\n        .extract(statusBuilder, REQUEST, null, new IllegalStateException());\n    assertThat(status.get()).isEqualTo(StatusCode.ERROR);\n  }",
+          "path": "instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesAttributesGetterTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/52ceb3e2afbe0437a608e78e6f28b53c0ca5eee3/instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesAttributesGetterTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87ABZ6o",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX87ABeu0",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX87ABZ6X",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/69b6499e73b2441a4a4cde9f8f190d4417b3a19a/instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51a8b7f27d8b3bbbce5b2e711dd5c916be9e7b4f/instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/44c35af5010802d225fe10a7053010540c0aa00d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      when(service.create(any(ResponseCreateParams.class), any()))\n          .thenReturn(CompletableFuture.completedFuture(response));\n      assertThat(telemetry.instrument(client).responses().create(params).join()).isSameAs(response);\n    } else {\n      OpenAIClient client = mock(OpenAIClient.class);\n      ResponseService service = mock(ResponseService.class);\n      when(client.responses()).thenReturn(service);\n      when(service.create(any(ResponseCreateParams.class), any())).thenReturn(response);",
+          "path": "instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51a8b7f27d8b3bbbce5b2e711dd5c916be9e7b4f/instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesTest.java"
+        },
+        "reviewed": {
+          "excerpt": "      when(service.create(any(), any())).thenReturn(CompletableFuture.completedFuture(response));\n      assertThat(telemetry.instrument(client).responses().create(params).join()).isSameAs(response);\n    } else {\n      OpenAIClient client = mock(OpenAIClient.class);\n      ResponseService service = mock(ResponseService.class);\n      when(client.responses()).thenReturn(service);\n      when(service.create(any(), any())).thenReturn(response);",
+          "path": "instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/69b6499e73b2441a4a4cde9f8f190d4417b3a19a/instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87AJH1s",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/44c35af5010802d225fe10a7053010540c0aa00d/instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51a8b7f27d8b3bbbce5b2e711dd5c916be9e7b4f/instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/bcbbce081fe8ac08d38159bfddeaaa2d50f5c4f9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void malformedStatusCompletesStream() throws JsonProcessingException {\n    ResponseStreamEvent event =\n        ResponseStreamEvent.ofCompleted(\n            ObjectMappers.jsonMapper()\n                .readValue(\n                    \"{\\\"type\\\":\\\"response.completed\\\",\\\"sequence_number\\\":0,\\\"response\\\":{\\\"status\\\":42}}\",\n                    ResponseCompletedEvent.class));",
+          "path": "instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51a8b7f27d8b3bbbce5b2e711dd5c916be9e7b4f/instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void malformedStatusCompletesStream() throws JsonProcessingException {\n    Response response = ObjectMappers.jsonMapper().readValue(\"{\\\"status\\\":42}\", Response.class);\n    ResponseStreamEvent event =\n        ResponseStreamEvent.ofCompleted(\n            ResponseCompletedEvent.builder().response(response).build());",
+          "path": "instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/44c35af5010802d225fe10a7053010540c0aa00d/instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ResponsesTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87AKekf",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

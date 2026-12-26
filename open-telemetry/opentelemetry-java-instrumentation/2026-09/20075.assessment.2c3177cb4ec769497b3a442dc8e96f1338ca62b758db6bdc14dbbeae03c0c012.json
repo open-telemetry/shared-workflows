@@ -1,0 +1,160 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "944711f51fc78a14cea4414af9d4bd68f50cbfc3cd84dc041b45e7aef741aae5",
+  "input_digest": "2c3177cb4ec769497b3a442dc8e96f1338ca62b758db6bdc14dbbeae03c0c012",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a1ff6055c667d70096a493a6d568270e897beeec/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RequestInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a24858ab510f3325ac0d67a97b877590a42c7cc/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RequestInstrumentation.java"
+      ],
+      "id": "PRRT_kwDODJKVX86g44r2",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/be221ed96593ad9e0053f5ee4c4cb7a8968f6cd3/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaServerTargets.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a24858ab510f3325ac0d67a97b877590a42c7cc/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaServerTargets.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  static RedisServerTarget get(@Nullable Object client) {\n    if (MUTABLE_POOL_CLASS != null && MUTABLE_POOL_CLASS.isInstance(client)) {\n      return ofMutablePool(client);\n    }\n    if (client instanceof RedisClientActorLike) {\n      return getClientTarget((RedisClientActorLike) client);\n    }\n    if (client instanceof Request) {\n      return get((Request) client);\n    }\n    return of(client);\n  }\n\n  @Nullable\n  private static RedisServerTarget get(Request request) {\n    RedisServerTarget target = REQUEST_TARGET.get(request);\n    if (target == null) {\n      target = of(request);\n      if (target != null) {\n        REQUEST_TARGET.set(request, target);\n      }\n    }\n    return target;\n  }",
+          "path": "instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaServerTargets.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a24858ab510f3325ac0d67a97b877590a42c7cc/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaServerTargets.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  public static RedisServerTarget get(@Nullable Object client) {\n    if (MUTABLE_POOL_CLASS != null && MUTABLE_POOL_CLASS.isInstance(client)) {\n      return ofMutablePool(client);\n    }\n    if (client instanceof RedisClientActorLike) {\n      return of(client);\n    }\n    if (client instanceof Request) {\n      return RediscalaSingletons.getServerTarget(REQUEST_TARGET, (Request) client);\n    }\n    return of(client);\n  }",
+          "path": "instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaServerTargets.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/be221ed96593ad9e0053f5ee4c4cb7a8968f6cd3/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaServerTargets.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86g8GkM",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/be221ed96593ad9e0053f5ee4c4cb7a8968f6cd3/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaServerTargets.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a24858ab510f3325ac0d67a97b877590a42c7cc/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaServerTargets.java"
+      ],
+      "id": "PRRT_kwDODJKVX86g8SM-",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ff7fe9d42555ee3d1d0febd19222bd74fd4b35f6/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/ServerEndpoint.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a24858ab510f3325ac0d67a97b877590a42c7cc/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/ServerEndpoint.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (client instanceof SentinelMonitoredRedisClient) {\n      RedisClientActorLike redisClient = ((SentinelMonitoredRedisClient) client).redisClient();\n      return redisClient != null ? create(redisClient) : null;\n    }\n    if (client instanceof SentinelMonitoredRedisBlockingClient) {\n      RedisClientActorLike redisClient =\n          ((SentinelMonitoredRedisBlockingClient) client).redisClient();\n      return redisClient != null ? create(redisClient) : null;\n    }\n    if (useMasterClient && client instanceof RedisClientMasterSlaves) {\n      return create(((RedisClientMasterSlaves) client).masterClient());\n    }",
+          "path": "instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/ServerEndpoint.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a24858ab510f3325ac0d67a97b877590a42c7cc/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/ServerEndpoint.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (client instanceof SentinelMonitoredRedisClient) {\n      RedisClientActorLike redisClient = ((SentinelMonitoredRedisClient) client).redisClient();\n      return redisClient != null ? create(redisClient) : null;\n    }\n    if (useMasterClient && client instanceof RedisClientMasterSlaves) {\n      return create(((RedisClientMasterSlaves) client).masterClient());\n    }",
+          "path": "instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/ServerEndpoint.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ff7fe9d42555ee3d1d0febd19222bd74fd4b35f6/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/ServerEndpoint.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86g_2Ch",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/faba43d96123befb02625b2faa3a7efb7b04d8ae/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaServerTargets.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a24858ab510f3325ac0d67a97b877590a42c7cc/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaServerTargets.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a24858ab510f3325ac0d67a97b877590a42c7cc/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaClientActorLikeInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a24858ab510f3325ac0d67a97b877590a42c7cc/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaInstrumentationModule.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (client instanceof RedisClientActorLike) {\n      return getClientTarget((RedisClientActorLike) client);\n    }",
+          "path": "instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaServerTargets.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a24858ab510f3325ac0d67a97b877590a42c7cc/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaServerTargets.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (client instanceof RedisClientActorLike) {\n      return of(client);\n    }",
+          "path": "instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaServerTargets.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/faba43d96123befb02625b2faa3a7efb7b04d8ae/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaServerTargets.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86iRRdL",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/faba43d96123befb02625b2faa3a7efb7b04d8ae/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaServerTargets.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a24858ab510f3325ac0d67a97b877590a42c7cc/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaServerTargets.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    while (iterator.hasNext()) {\n      endpoints.add(endpoint(iterator.next()));\n    }",
+          "path": "instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaServerTargets.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a24858ab510f3325ac0d67a97b877590a42c7cc/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaServerTargets.java"
+        },
+        "reviewed": {
+          "excerpt": "    while (iterator.hasNext()) {\n      Object server = iterator.next();\n      if (!(server instanceof RedisServer)) {\n        endpoints.add(null);\n        continue;\n      }\n      RedisServer redisServer = (RedisServer) server;\n      endpoints.add(RedisServerTarget.endpoint(redisServer.host(), redisServer.port()));\n    }",
+          "path": "instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaServerTargets.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/faba43d96123befb02625b2faa3a7efb7b04d8ae/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaServerTargets.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86iRU1Y",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/faba43d96123befb02625b2faa3a7efb7b04d8ae/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/faba43d96123befb02625b2faa3a7efb7b04d8ae/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaServerTargets.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a24858ab510f3325ac0d67a97b877590a42c7cc/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a24858ab510f3325ac0d67a97b877590a42c7cc/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaServerTargets.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  private static RedisServerTarget get(Request request) {\n    RedisServerTarget target = REQUEST_TARGET.get(request);\n    if (target == null) {\n      target = of(request);\n      if (target != null) {\n        REQUEST_TARGET.set(request, target);\n      }\n    }\n    return target;\n  }",
+          "path": "instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaServerTargets.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a24858ab510f3325ac0d67a97b877590a42c7cc/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaServerTargets.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  static <T> RedisServerTarget getServerTarget(\n      VirtualField<T, RedisServerTarget> targetField, T client) {\n    RedisServerTarget target = targetField.get(client);\n    if (target == null) {\n      target = RediscalaServerTargets.of(client);\n      if (target != null) {\n        targetField.set(client, target);\n      }\n    }\n    return target;\n  }",
+          "path": "instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaSingletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/faba43d96123befb02625b2faa3a7efb7b04d8ae/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaSingletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86iRWIF",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,414 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "2562359f35e6161381b44b7325929d0c49aadc384a0347d314ce2b5a33f16711",
+  "input_digest": "9dd2fc04c4387bd0aa32844cc53500c2dd09c6fa9430e9f45b77df15943294fd",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c6c64d0efa1119b5368a81db2e0e5e93a74c86ea/instrumentation/sofa-rpc-5.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/sofarpc/v5_4/OpenTelemetryClientFilter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c6c64d0efa1119b5368a81db2e0e5e93a74c86ea/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/sofarpc/v5_4/OpenTelemetryClientFilter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/32807ca70f80834074f7a4e4ad2c809440060d46"
+      ],
+      "id": "PRRT_kwDODJKVX86Y-1Ap",
+      "kind": "improvement",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c6c64d0efa1119b5368a81db2e0e5e93a74c86ea/instrumentation/sofa-rpc-5.4/javaagent/src/testSofaRpc/java/io/opentelemetry/javaagent/instrumentation/sofarpc/v5_4/SofaRpcAgentTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/javaagent/src/testSofaRpc/java/io/opentelemetry/javaagent/instrumentation/sofarpc/v5_4/SofaRpcAgentTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/test/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/32807ca70f80834074f7a4e4ad2c809440060d46"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/sofa-rpc-5.4/javaagent/src/testSofaRpc/java/io/opentelemetry/javaagent/instrumentation/sofarpc/v5_4/SofaRpcAgentTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/javaagent/src/testSofaRpc/java/io/opentelemetry/javaagent/instrumentation/sofarpc/v5_4/SofaRpcAgentTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void staticCompletionWithoutAsyncStateIsNoOp() throws Exception {\n    Method completeAsyncResponse = getStaticCompletionMethod();\n\n    completeAsyncResponse.invoke(\n        null, new ConsumerConfig<>(), new SofaRequest(), new SofaResponse(), null);\n  }",
+          "path": "instrumentation/sofa-rpc-5.4/javaagent/src/testSofaRpc/java/io/opentelemetry/javaagent/instrumentation/sofarpc/v5_4/SofaRpcAgentTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c6c64d0efa1119b5368a81db2e0e5e93a74c86ea/instrumentation/sofa-rpc-5.4/javaagent/src/testSofaRpc/java/io/opentelemetry/javaagent/instrumentation/sofarpc/v5_4/SofaRpcAgentTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Y_IYk",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c6c64d0efa1119b5368a81db2e0e5e93a74c86ea/instrumentation/sofa-rpc-5.4/javaagent/src/testSofaRpc/java/io/opentelemetry/javaagent/instrumentation/sofarpc/v5_4/SofaRpcAgentTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/javaagent/src/testSofaRpc/java/io/opentelemetry/javaagent/instrumentation/sofarpc/v5_4/SofaRpcAgentTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/sofarpc/v5_4/OpenTelemetryClientFilter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/32807ca70f80834074f7a4e4ad2c809440060d46"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/sofa-rpc-5.4/javaagent/src/testSofaRpc/java/io/opentelemetry/javaagent/instrumentation/sofarpc/v5_4/SofaRpcAgentTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/javaagent/src/testSofaRpc/java/io/opentelemetry/javaagent/instrumentation/sofarpc/v5_4/SofaRpcAgentTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    String metricName = emitStableRpcSemconv() ? \"rpc.client.call.duration\" : \"rpc.client.duration\";\n    if (emitOldRpcSemconv() || emitStableRpcSemconv()) {\n      testing.waitAndAssertMetrics(\n          \"io.opentelemetry.sofa-rpc-5.4\",\n          metricName,\n          metrics ->\n              metrics.anySatisfy(\n                  metric ->\n                      assertThat(metric)\n                          .hasHistogramSatisfying(\n                              histogram ->\n                                  histogram.hasPointsSatisfying(point -> point.hasCount(1)))));\n    }",
+          "path": "instrumentation/sofa-rpc-5.4/javaagent/src/testSofaRpc/java/io/opentelemetry/javaagent/instrumentation/sofarpc/v5_4/SofaRpcAgentTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c6c64d0efa1119b5368a81db2e0e5e93a74c86ea/instrumentation/sofa-rpc-5.4/javaagent/src/testSofaRpc/java/io/opentelemetry/javaagent/instrumentation/sofarpc/v5_4/SofaRpcAgentTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Y_IjU",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/32807ca70f80834074f7a4e4ad2c809440060d46/instrumentation/sofa-rpc-5.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/sofarpc/v5_4/OpenTelemetryClientFilter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/32807ca70f80834074f7a4e4ad2c809440060d46/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/sofarpc/v5_4/OpenTelemetryClientFilter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/12b1b1c2fb2abd38efea414bd03a1125280c051a"
+      ],
+      "id": "PRRT_kwDODJKVX86Zv7BB",
+      "kind": "bug",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/12b1b1c2fb2abd38efea414bd03a1125280c051a/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/test/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/29fb32450f5d8cd72a6bae29d270822ca6f91156"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static SofaRpcTelemetryBuilder builder(OpenTelemetry openTelemetry) {\n    return new SofaRpcTelemetryBuilder(openTelemetry);\n  }\n\n  SofaRpcTelemetry(\n      Instrumenter<SofaRpcRequest, SofaResponse> serverInstrumenter,\n      Instrumenter<SofaRpcRequest, SofaResponse> clientInstrumenter) {",
+          "path": "instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static SofaRpcTelemetryBuilder builder(OpenTelemetry openTelemetry) {\n    return new SofaRpcTelemetryBuilder(openTelemetry);\n  }\n\n  /**\n   * Completes telemetry for an asynchronous client request when a custom transport bypasses the\n   * standard SOFARPC callback path.\n   *\n   * <p>This method must be called with the same {@link SofaRequest} instance that was passed to the\n   * client filter. It safely does nothing when the request has no pending asynchronous telemetry or\n   * has already been completed.\n   */\n  public static void completeAsyncResponse(\n      SofaRequest request, @Nullable SofaResponse response, @Nullable Throwable exception) {\n    ExtensionLoader<Filter> loader = ExtensionLoaderFactory.getExtensionLoader(Filter.class);\n    if (loader.getExtensionClass(CLIENT_FILTER_NAME) == null) {\n      return;\n    }\n    Filter filter = loader.getExtension(CLIENT_FILTER_NAME);\n    filter.onAsyncResponse(null, request, response, exception);\n  }\n\n  SofaRpcTelemetry(\n      Instrumenter<SofaRpcRequest, SofaResponse> serverInstrumenter,\n      Instrumenter<SofaRpcRequest, SofaResponse> clientInstrumenter) {",
+          "path": "instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/12b1b1c2fb2abd38efea414bd03a1125280c051a/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Z6y7L",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/12b1b1c2fb2abd38efea414bd03a1125280c051a/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/29fb32450f5d8cd72a6bae29d270822ca6f91156"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static SofaRpcTelemetryBuilder builder(OpenTelemetry openTelemetry) {\n    return new SofaRpcTelemetryBuilder(openTelemetry);\n  }\n\n  SofaRpcTelemetry(\n      Instrumenter<SofaRpcRequest, SofaResponse> serverInstrumenter,\n      Instrumenter<SofaRpcRequest, SofaResponse> clientInstrumenter) {\n    this.serverInstrumenter = serverInstrumenter;\n    this.clientInstrumenter = clientInstrumenter;\n  }",
+          "path": "instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static SofaRpcTelemetryBuilder builder(OpenTelemetry openTelemetry) {\n    return new SofaRpcTelemetryBuilder(openTelemetry);\n  }\n\n  /**\n   * Completes telemetry for an asynchronous client request when a custom transport bypasses the\n   * standard SOFARPC callback path.\n   *\n   * <p>This method must be called with the same {@link SofaRequest} instance that was passed to the\n   * client filter. It safely does nothing when the request has no pending asynchronous telemetry or\n   * has already been completed.\n   */\n  public static void completeAsyncResponse(\n      SofaRequest request, @Nullable SofaResponse response, @Nullable Throwable exception) {\n    ExtensionLoader<Filter> loader = ExtensionLoaderFactory.getExtensionLoader(Filter.class);\n    if (loader.getExtensionClass(CLIENT_FILTER_NAME) == null) {\n      return;\n    }\n    Filter filter = loader.getExtension(CLIENT_FILTER_NAME);\n    filter.onAsyncResponse(null, request, response, exception);\n  }\n\n  SofaRpcTelemetry(\n      Instrumenter<SofaRpcRequest, SofaResponse> serverInstrumenter,\n      Instrumenter<SofaRpcRequest, SofaResponse> clientInstrumenter) {\n    this.serverInstrumenter = serverInstrumenter;\n    this.clientInstrumenter = clientInstrumenter;\n  }",
+          "path": "instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/12b1b1c2fb2abd38efea414bd03a1125280c051a/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Z6y7O",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0800b396ca61d4451fe3125858f7cd5acfff0897/instrumentation/sofa-rpc-5.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/sofarpc/v5_4/OpenTelemetryClientFilter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/sofarpc/v5_4/OpenTelemetryClientFilter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/bea4f8b87570cc6e10ed7e6b7cc1403f5514d33a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public void onAsyncResponse(\n      ConsumerConfig config, SofaRequest request, SofaResponse response, Throwable exception) {\n    delegate.onAsyncResponse(config, request, response, exception);\n  }",
+          "path": "instrumentation/sofa-rpc-5.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/sofarpc/v5_4/OpenTelemetryClientFilter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/sofarpc/v5_4/OpenTelemetryClientFilter.java"
+        },
+        "reviewed": {
+          "excerpt": "  public void onAsyncResponse(\n      ConsumerConfig config, SofaRequest request, SofaResponse response, Throwable exception) {\n    clientFilter().onAsyncResponse(config, request, response, exception);\n  }",
+          "path": "instrumentation/sofa-rpc-5.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/sofarpc/v5_4/OpenTelemetryClientFilter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0800b396ca61d4451fe3125858f7cd5acfff0897/instrumentation/sofa-rpc-5.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/sofarpc/v5_4/OpenTelemetryClientFilter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86bymr0",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bea4f8b87570cc6e10ed7e6b7cc1403f5514d33a/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/71027b2c27fc5f57342a33c854027548a92d4ab3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  SofaRpcTelemetry(\n      Instrumenter<SofaRpcRequest, SofaResponse> serverInstrumenter,\n      Instrumenter<SofaRpcRequest, SofaResponse> clientInstrumenter) {\n    this.serverInstrumenter = serverInstrumenter;\n    this.clientInstrumenter = clientInstrumenter;\n  }\n\n  /**\n   * Returns a new {@link Filter} for use as a client-side SOFARPC filter that records telemetry for\n   * outgoing RPC calls.\n   */\n  public Filter newClientFilter() {\n    return new TracingFilter(clientInstrumenter, true);\n  }",
+          "path": "instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java"
+        },
+        "reviewed": {
+          "excerpt": "  SofaRpcTelemetry(\n      Instrumenter<SofaRpcRequest, SofaResponse> serverInstrumenter,\n      Instrumenter<SofaRpcRequest, SofaResponse> clientInstrumenter) {\n    this.serverInstrumenter = serverInstrumenter;\n    this.clientInstrumenter = clientInstrumenter;\n  }\n\n  /**\n   * Completes telemetry for an asynchronous client request when a custom transport bypasses the\n   * standard SOFARPC callback path.\n   *\n   * <p>This method must be called with the same {@link SofaRequest} instance that was passed to the\n   * client filter. It safely does nothing when the request has no pending asynchronous telemetry or\n   * has already been completed.\n   */\n  public static void completeAsyncResponse(\n      SofaRequest request, @Nullable SofaResponse response, @Nullable Throwable exception) {\n    ExtensionLoader<Filter> loader = ExtensionLoaderFactory.getExtensionLoader(Filter.class);\n    if (loader.getExtensionClass(CLIENT_FILTER_NAME) == null) {\n      TracingFilter.completeAsyncRequest(request, response, exception);\n      return;\n    }\n    Filter filter = loader.getExtension(CLIENT_FILTER_NAME);\n    filter.onAsyncResponse(null, request, response, exception);\n  }\n\n  /**\n   * Returns a new {@link Filter} for use as a client-side SOFARPC filter that records telemetry for\n   * outgoing RPC calls.\n   */\n  public Filter newClientFilter() {\n    return new TracingFilter(clientInstrumenter, true);\n  }",
+          "path": "instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bea4f8b87570cc6e10ed7e6b7cc1403f5514d33a/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cMlbI",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bea4f8b87570cc6e10ed7e6b7cc1403f5514d33a/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/71027b2c27fc5f57342a33c854027548a92d4ab3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    private void complete(\n        SofaRequest request, @Nullable SofaResponse response, @Nullable Throwable exception) {\n      if (!completed.compareAndSet(false, true)) {\n        return;\n      }\n      ASYNC_STATE_FIELD.set(request, null);\n      Throwable error = exception != null ? exception : extractException(response);\n      SofaRpcRequest endRequest =\n          SofaRpcRequest.create(request, remoteAddress, localAddress, providerInfo);\n      instrumenter.end(context, endRequest, response, error);\n    }",
+          "path": "instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java"
+        },
+        "reviewed": {
+          "excerpt": "  static void completeAsyncRequest(\n      SofaRequest request, SofaResponse response, Throwable exception) {\n    AsyncState asyncState = ASYNC_STATE_FIELD.get(request);\n    if (asyncState == null || !asyncState.tryComplete()) {\n      return;\n    }\n    ASYNC_STATE_FIELD.set(request, null);\n\n    Throwable error = exception != null ? exception : extractException(response);\n    asyncState.end(request, response, error);\n  }",
+          "path": "instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bea4f8b87570cc6e10ed7e6b7cc1403f5514d33a/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cMlbJ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/71027b2c27fc5f57342a33c854027548a92d4ab3/instrumentation/sofa-rpc-5.4/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/javaagent/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "dependencies {\n  implementation(project(\":instrumentation:sofa-rpc-5.4:library\"))\n\n  library(\"com.alipay.sofa:sofa-rpc-all:5.4.0\")\n  testImplementation(project(\":instrumentation:sofa-rpc-5.4:testing\"))\n}",
+          "path": "instrumentation/sofa-rpc-5.4/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "dependencies {\n  implementation(project(\":instrumentation:sofa-rpc-5.4:library\"))\n\n  library(\"com.alipay.sofa:sofa-rpc-all:5.4.0\")\n}\n\ntesting {\n  suites {\n    register<JvmTestSuite>(\"testSofaRpc\") {\n      dependencies {\n        implementation(project(\":instrumentation:sofa-rpc-5.4:library\"))\n        implementation(project(\":instrumentation:sofa-rpc-5.4:testing\"))\n        implementation(\"com.alipay.sofa:sofa-rpc-all:${baseVersion(\"5.4.0\").orLatest()}\")\n      }\n    }\n  }\n}",
+          "path": "instrumentation/sofa-rpc-5.4/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/71027b2c27fc5f57342a33c854027548a92d4ab3/instrumentation/sofa-rpc-5.4/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86czu4M",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86czv0u",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/71027b2c27fc5f57342a33c854027548a92d4ab3/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/71027b2c27fc5f57342a33c854027548a92d4ab3/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/73805049f9543b87657512c8bd7ca872a1ebd38b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    this.clientInstrumenter = clientInstrumenter;\n  }\n\n  /**\n   * Returns a new {@link Filter} for use as a client-side SOFARPC filter that records telemetry for\n   * outgoing RPC calls.\n   */\n  public Filter newClientFilter() {\n    return new TracingFilter(clientInstrumenter, true);\n  }",
+          "path": "instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java"
+        },
+        "reviewed": {
+          "excerpt": "    this.clientInstrumenter = clientInstrumenter;\n  }\n\n  /**\n   * Completes telemetry for an asynchronous client request when a custom transport bypasses the\n   * standard SOFARPC callback path.\n   *\n   * <p>This method must be called with the same {@link SofaRequest} instance that was passed to the\n   * client filter. It safely does nothing when the request has no pending asynchronous telemetry or\n   * has already been completed.\n   */\n  public static void completeAsyncResponse(\n      SofaRequest request, @Nullable SofaResponse response, @Nullable Throwable exception) {\n    Filter filter = getClientFilter();\n    if (filter == null) {\n      TracingFilter.completeAsyncRequest(request, response, exception);\n      return;\n    }\n    filter.onAsyncResponse(null, request, response, exception);\n  }\n\n  @Nullable\n  private static Filter getClientFilter() {\n    Filter cachedFilter = cachedClientFilter;\n    if (cachedFilter != null) {\n      return cachedFilter;\n    }\n\n    synchronized (SofaRpcTelemetry.class) {\n      cachedFilter = cachedClientFilter;\n      if (cachedFilter != null) {\n        return cachedFilter;\n      }\n\n      ExtensionLoader<Filter> loader = ExtensionLoaderFactory.getExtensionLoader(Filter.class);\n      if (loader.getExtensionClass(CLIENT_FILTER_NAME) == null) {\n        return null;\n      }\n      cachedFilter = loader.getExtension(CLIENT_FILTER_NAME);\n      cachedClientFilter = cachedFilter;\n      return cachedFilter;\n    }\n  }\n\n  /**\n   * Returns a new {@link Filter} for use as a client-side SOFARPC filter that records telemetry for\n   * outgoing RPC calls.\n   */\n  public Filter newClientFilter() {\n    return new TracingFilter(clientInstrumenter, true);\n  }",
+          "path": "instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/71027b2c27fc5f57342a33c854027548a92d4ab3/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cz0y6",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/71027b2c27fc5f57342a33c854027548a92d4ab3/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java"
+      ],
+      "id": "PRRT_kwDODJKVX86cz4eK",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/71027b2c27fc5f57342a33c854027548a92d4ab3/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/dc23be108d0e318150142e4da0d887c063e97dee"
+      ],
+      "id": "PRRT_kwDODJKVX86cz6zW",
+      "kind": "improvement",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc23be108d0e318150142e4da0d887c063e97dee/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/test/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4f14215c09e330fb0661454ee0932d36aa13c93d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    Context context = instrumenter.start(parentContext, sofaRpcRequest);\n    AsyncState asyncState = null;\n    // Generic calls may not have an invocation type until the downstream filter resolves it.\n    if (isClientSide && (request.getInvokeType() == null || request.isAsync())) {\n      asyncState = new AsyncState(instrumenter, context, sofaRpcRequest);\n      ASYNC_STATE_FIELD.set(request, asyncState);\n    }",
+          "path": "instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java"
+        },
+        "reviewed": {
+          "excerpt": "    Context context = instrumenter.start(parentContext, sofaRpcRequest);\n    boolean isAsync = isClientSide && request.isAsync();\n    if (isAsync) {\n      request.addRequestProp(\n          ASYNC_STATE_KEY, new AsyncState(instrumenter, context, sofaRpcRequest));\n    }",
+          "path": "instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc23be108d0e318150142e4da0d887c063e97dee/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dF1tO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2cb003c146b44d3a83546b0889bff761d37b62eb/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/73805049f9543b87657512c8bd7ca872a1ebd38b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    this.clientInstrumenter = clientInstrumenter;\n  }\n\n  /**\n   * Returns a new {@link Filter} for use as a client-side SOFARPC filter that records telemetry for\n   * outgoing RPC calls.\n   */\n  public Filter newClientFilter() {\n    return new TracingFilter(clientInstrumenter, true);\n  }",
+          "path": "instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java"
+        },
+        "reviewed": {
+          "excerpt": "    this.clientInstrumenter = clientInstrumenter;\n  }\n\n  /**\n   * Completes telemetry for an asynchronous client request when a custom transport bypasses the\n   * standard SOFARPC callback path.\n   *\n   * <p>This method must be called with the same {@link SofaRequest} instance that was passed to the\n   * client filter. It safely does nothing when the request has no pending asynchronous telemetry or\n   * has already been completed.\n   */\n  public static void completeAsyncResponse(\n      SofaRequest request, @Nullable SofaResponse response, @Nullable Throwable exception) {\n    Filter filter = getClientFilter();\n    if (filter == null) {\n      TracingFilter.completeAsyncRequest(request, response, exception);\n      return;\n    }\n    filter.onAsyncResponse(null, request, response, exception);\n  }\n\n  @Nullable\n  private static Filter getClientFilter() {\n    Filter cachedFilter = cachedClientFilter;\n    if (cachedFilter != null) {\n      return cachedFilter;\n    }\n\n    synchronized (SofaRpcTelemetry.class) {\n      cachedFilter = cachedClientFilter;\n      if (cachedFilter != null) {\n        return cachedFilter;\n      }\n\n      ExtensionLoader<Filter> loader = ExtensionLoaderFactory.getExtensionLoader(Filter.class);\n      if (loader.getExtensionClass(CLIENT_FILTER_NAME) == null) {\n        return null;\n      }\n      cachedFilter = loader.getExtension(CLIENT_FILTER_NAME);\n      cachedClientFilter = cachedFilter;\n      return cachedFilter;\n    }\n  }\n\n  /**\n   * Returns a new {@link Filter} for use as a client-side SOFARPC filter that records telemetry for\n   * outgoing RPC calls.\n   */\n  public Filter newClientFilter() {\n    return new TracingFilter(clientInstrumenter, true);\n  }",
+          "path": "instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2cb003c146b44d3a83546b0889bff761d37b62eb/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87GQxaf",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2cb003c146b44d3a83546b0889bff761d37b62eb/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/73805049f9543b87657512c8bd7ca872a1ebd38b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    Context context = instrumenter.start(parentContext, sofaRpcRequest);\n    AsyncState asyncState = null;\n    // Generic calls may not have an invocation type until the downstream filter resolves it.\n    if (isClientSide && (request.getInvokeType() == null || request.isAsync())) {\n      asyncState = new AsyncState(instrumenter, context, sofaRpcRequest);\n      ASYNC_STATE_FIELD.set(request, asyncState);\n    }\n\n    SofaResponse response;\n    try (Scope ignored = context.makeCurrent()) {\n      response = invoker.invoke(request);\n    } catch (Throwable t) {\n      if (asyncState != null) {\n        asyncState.complete(request, null, t);\n      } else {\n        instrumenter.end(context, sofaRpcRequest, null, t);\n      }\n      throw t;\n    }\n\n    if (asyncState == null) {\n      instrumenter.end(context, sofaRpcRequest, response, extractException(response));\n    } else if (!request.isAsync()) {\n      asyncState.complete(request, response, null);\n    }\n\n    return response;",
+          "path": "instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java"
+        },
+        "reviewed": {
+          "excerpt": "    Context context = instrumenter.start(parentContext, sofaRpcRequest);\n    boolean isAsync = isClientSide && request.isAsync();\n    if (isAsync) {\n      ASYNC_STATE_FIELD.set(request, new AsyncState(instrumenter, context, sofaRpcRequest));\n    }\n\n    SofaResponse response;\n    try (Scope ignored = context.makeCurrent()) {\n      response = invoker.invoke(request);\n    } catch (Throwable t) {\n      if (isAsync) {\n        completeAsyncRequest(request, null, t);\n      } else {\n        instrumenter.end(context, sofaRpcRequest, null, t);\n      }\n      throw t;\n    }\n\n    if (!isAsync) {\n      instrumenter.end(context, sofaRpcRequest, response, extractException(response));\n    }\n\n    return response;",
+          "path": "instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2cb003c146b44d3a83546b0889bff761d37b62eb/instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87GQxbX",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/73805049f9543b87657512c8bd7ca872a1ebd38b/instrumentation/sofa-rpc-5.4/library/src/test/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/test/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8d7a2b825ba51d83fe00f7863c1810026dda5d52"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assertThat(request.getRequestProps())\n        .containsOnlyKeys(\"existing\")\n        .containsEntry(\"existing\", \"value\");\n  }\n\n  @Test\n  void explicitCallbackErrorWinsOverResponseError() {\n    IllegalStateException callbackError = new IllegalStateException(\"callback failed\");",
+          "path": "instrumentation/sofa-rpc-5.4/library/src/test/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilterTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f2a20f10b9c28f4fa68f7668c83bc9b161563ee/instrumentation/sofa-rpc-5.4/library/src/test/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilterTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    assertThat(request.getRequestProps())\n        .containsOnlyKeys(\"existing\")\n        .containsEntry(\"existing\", \"value\");\n  }\n\n  @Test\n  void asyncStateDoesNotRetainRequestCarrier() throws Exception {\n    WeakReference<SofaRequest> requestReference = startUncompletedAsyncRequest();\n\n    GcUtils.awaitGc(requestReference, Duration.ofSeconds(10));\n  }\n\n  @Test\n  void explicitCallbackErrorWinsOverResponseError() {\n    IllegalStateException callbackError = new IllegalStateException(\"callback failed\");",
+          "path": "instrumentation/sofa-rpc-5.4/library/src/test/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilterTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/73805049f9543b87657512c8bd7ca872a1ebd38b/instrumentation/sofa-rpc-5.4/library/src/test/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilterTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87Hu9ng",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "42f61dbd3e15e66820107dd427bdc07e67d9923d19ad148dd491b12ebfd8d2ee",
+  "input_digest": "87e32980e8efb0a6ae44f1cd977e847258034fef64f0313a56d4790f86a7495f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc771d2732226d20e9c75cce1088eb82cc8e1e7a/instrumentation/runtime-telemetry/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarAnalyzerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/39209fe613c146edb1e56465d9394649c8119ef1/instrumentation/runtime-telemetry/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarAnalyzerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/94723606de5f3c67783ad8d29934c88f5aee192a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void processUrl_EmitsManifestMetadata(@TempDir Path tempDir)\n      throws IOException, NoSuchAlgorithmException {\n    Path archive = tempDir.resolve(\"app.war\");\n    Manifest manifest = new Manifest();\n    manifest.getMainAttributes().put(Name.MANIFEST_VERSION, \"1.0\");\n    manifest.getMainAttributes().put(Name.IMPLEMENTATION_TITLE, \"Dummy App\");\n    manifest.getMainAttributes().put(Name.IMPLEMENTATION_VENDOR, \"OpenTelemetry\");",
+          "path": "instrumentation/runtime-telemetry/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarAnalyzerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/39209fe613c146edb1e56465d9394649c8119ef1/instrumentation/runtime-telemetry/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarAnalyzerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @ParameterizedTest\n  @CsvSource({\n    \"opentelemetry-javaagent-runtime-telemetry-1.0.jar, jar, javaagent\",\n    \"app.war, war, Dummy App\"\n  })\n  void processUrl_EmitsManifestMetadata(\n      String filename, String type, String title, @TempDir Path tempDir)\n      throws IOException, NoSuchAlgorithmException {\n    Path archive = tempDir.resolve(filename);\n    Manifest manifest = new Manifest();\n    manifest.getMainAttributes().put(Name.MANIFEST_VERSION, \"1.0\");\n    manifest.getMainAttributes().put(Name.IMPLEMENTATION_TITLE, title);\n    manifest.getMainAttributes().put(Name.IMPLEMENTATION_VENDOR, \"OpenTelemetry\");",
+          "path": "instrumentation/runtime-telemetry/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarAnalyzerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc771d2732226d20e9c75cce1088eb82cc8e1e7a/instrumentation/runtime-telemetry/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarAnalyzerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87HJ6fC",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

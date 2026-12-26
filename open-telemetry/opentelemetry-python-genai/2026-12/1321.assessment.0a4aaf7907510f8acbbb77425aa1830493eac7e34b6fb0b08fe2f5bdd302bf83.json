@@ -1,0 +1,113 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "3994fa9fe3a396e5e7069ce1b2ce2c77e030e3601c0324b221ebd3a68c79e062",
+  "input_digest": "0a4aaf7907510f8acbbb77425aa1830493eac7e34b6fb0b08fe2f5bdd302bf83",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5fa6f45427eeecbf7192294cdae1e3c2cfa10c70/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f0c099903ce50e3b53ee88a695ea02432fae1a9c/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/e9ca5e6a7e88dc4214a9440de9af02c34452935d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@pytest.mark.parametrize(\"runner\", [\"run\", \"run_sync\", \"run_streamed\"])\n@pytest.mark.parametrize(\"capture_mode\", [\"NO_CONTENT\", \"SPAN_ONLY\"])\ndef test_runner_records_tool_call_id(\n    runner: str,\n    capture_mode: str,\n    vcr: Any,\n    tracer_provider: TracerProvider,\n    logger_provider: LoggerProvider,\n    meter_provider: MeterProvider,\n    span_exporter: InMemorySpanExporter,\n) -> None:\n    cassette = (\n        \"test_runner_streamed_records_tool_call_id.yaml\"\n        if runner == \"run_streamed\"\n        else \"test_runner_records_tool_call_arguments.yaml\"\n    )\n    agent = agents.Agent(\n        name=\"test_agent\",\n        model=\"gpt-4o-mini\",\n        tools=[_get_weather],\n    )\n    with vcr.use_cassette(cassette):\n        with instrument(\n            OpenAIAgentsInstrumentor(),\n            tracer_provider=tracer_provider,\n            logger_provider=logger_provider,\n            meter_provider=meter_provider,\n            content_capture=capture_mode,\n        ):",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f0c099903ce50e3b53ee88a695ea02432fae1a9c/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py"
+        },
+        "reviewed": {
+          "excerpt": "@pytest.mark.parametrize(\"runner\", [\"run\", \"run_sync\", \"run_streamed\"])\n@pytest.mark.parametrize(\"capture_mode\", [\"NO_CONTENT\", \"SPAN_ONLY\"])\ndef test_runner_records_tool_call_id(\n    runner: str,\n    capture_mode: str,\n    tracer_provider: TracerProvider,\n    logger_provider: LoggerProvider,\n    meter_provider: MeterProvider,\n    span_exporter: InMemorySpanExporter,\n) -> None:\n    tool_call = {\n        \"type\": \"function_call\",\n        \"id\": \"fc_weather\",\n        \"call_id\": \"call_weather\",\n        \"name\": _get_weather.name,\n        \"arguments\": '{\"city\":\"Barcelona\"}',\n    }\n    agent = agents.Agent(\n        name=\"test_agent\",\n        model=_mock_model([tool_call], [_FINAL_MESSAGE]),\n        tools=[_get_weather],\n    )\n    with instrument(\n        OpenAIAgentsInstrumentor(),\n        tracer_provider=tracer_provider,\n        logger_provider=logger_provider,\n        meter_provider=meter_provider,\n        content_capture=capture_mode,\n    ):",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5fa6f45427eeecbf7192294cdae1e3c2cfa10c70/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87GSh_R",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5fa6f45427eeecbf7192294cdae1e3c2cfa10c70/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_processor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f0c099903ce50e3b53ee88a695ea02432fae1a9c/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_processor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f0c099903ce50e3b53ee88a695ea02432fae1a9c/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    cassette = (\n        \"test_runner_streamed_records_tool_call_id.yaml\"\n        if runner == \"run_streamed\"\n        else \"test_runner_records_tool_call_arguments.yaml\"\n    )\n    agent = agents.Agent(\n        name=\"test_agent\",\n        model=\"gpt-4o-mini\",\n        tools=[_get_weather],\n    )\n    with vcr.use_cassette(cassette):\n        with instrument(\n            OpenAIAgentsInstrumentor(),\n            tracer_provider=tracer_provider,\n            logger_provider=logger_provider,\n            meter_provider=meter_provider,\n            content_capture=capture_mode,\n        ):\n            if runner == \"run_sync\":\n                loop = asyncio.new_event_loop()\n                asyncio.set_event_loop(loop)\n                try:\n                    agents.Runner.run_sync(\n                        agent, \"what is the weather in Barcelona?\"\n                    )\n                finally:\n                    loop.close()\n                    asyncio.set_event_loop(None)\n            else:\n\n                async def _run() -> None:\n                    if runner == \"run\":\n                        await agents.Runner.run(\n                            agent, \"what is the weather in Barcelona?\"\n                        )\n                    else:\n                        result = agents.Runner.run_streamed(\n                            agent, \"what is the weather in Barcelona?\"\n                        )\n                        async for _ in result.stream_events():\n                            pass\n\n                asyncio.run(_run())\n\n    tool_span = next(\n        s\n        for s in span_exporter.get_finished_spans()\n        if s.name == f\"execute_tool {_get_weather.name}\"\n    )\n    assert tool_span.attributes is not None",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f0c099903ce50e3b53ee88a695ea02432fae1a9c/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py"
+        },
+        "reviewed": {
+          "excerpt": "def test_function_span_creates_tool_invocation() -> None:\n    handler = _build_handler()\n    handler.tool.return_value = MagicMock(\n        spec=ToolInvocation,\n        metric_attributes={},\n        should_capture_content=True,\n    )\n    processor = GenAITracingProcessor(handler, provider=\"openai\")\n    span = _Span(\n        FunctionSpanData(\n            name=\"get_weather\",\n            input=None,\n            output=None,\n        )\n    )\n\n    processor.on_span_start(span)\n    handler.tool.assert_called_once_with(\n        name=\"get_weather\",\n        tool_type=\"function\",\n    )\n    tool_invocation = handler.tool.return_value\n    assert \"gen_ai.provider.name\" not in tool_invocation.metric_attributes\n\n    # Input and output both get populated on the agents library span_data\n    # while the tool runs, i.e. after on_span_start; our on_span_end reads\n    # them.\n    processor.on_function_tool_call_id(span, \"call_weather_1\")\n    span.span_data.input = '{\"city\":\"BCN\"}'\n    span.span_data.output = \"sunny\"\n    processor.on_span_end(span)\n    assert tool_invocation.tool_call_id == \"call_weather_1\"\n    assert tool_invocation.arguments == {\"city\": \"BCN\"}\n    assert tool_invocation.tool_result == \"sunny\"\n    tool_invocation.stop.assert_called_once_with()",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_processor.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5fa6f45427eeecbf7192294cdae1e3c2cfa10c70/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_processor.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87GSiAV",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e9ca5e6a7e88dc4214a9440de9af02c34452935d/instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/__init__.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f0c099903ce50e3b53ee88a695ea02432fae1a9c/instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/__init__.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/d74f269bcac44209680dbd4140d47f5862f82fa7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _fallback_get_trace_processors() -> tuple[TracingProcessor, ...] | None:\n    trace_provider = get_trace_provider()\n    current = getattr(\n        getattr(trace_provider, \"_multi_processor\", None), \"_processors\", None\n    )\n    if current is None:\n        return None\n    return tuple(current)\n\n\ndef _get_trace_processors() -> tuple[TracingProcessor, ...] | None:\n    if _get_sdk_trace_processors is not None:\n        try:\n            return _get_sdk_trace_processors()\n        except NotImplementedError:\n            pass\n    return _fallback_get_trace_processors()\n\n\ndef _remove_trace_processor(processor: TracingProcessor) -> None:\n    if _remove_sdk_trace_processor is not None:\n        try:\n            _remove_sdk_trace_processor(processor)\n            return\n        except NotImplementedError:\n            pass\n    current = _get_trace_processors()\n    if current is None:\n        logger.debug(\n            \"Skipping trace processor reset on uninstrument because the \"\n            \"active trace provider does not expose registered processors.\"\n        )\n        return\n    set_trace_processors([p for p in current if p is not processor])",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/__init__.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f0c099903ce50e3b53ee88a695ea02432fae1a9c/instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "def _fallback_get_trace_processors() -> tuple[TracingProcessor, ...]:\n    trace_provider = get_trace_provider()\n    current = getattr(\n        getattr(trace_provider, \"_multi_processor\", None), \"_processors\", ()\n    )\n    return tuple(current)\n\n\ndef _get_trace_processors() -> tuple[TracingProcessor, ...]:\n    if _get_sdk_trace_processors is not None:\n        try:\n            return _get_sdk_trace_processors()\n        except NotImplementedError:\n            pass\n    return _fallback_get_trace_processors()\n\n\ndef _remove_trace_processor(processor: TracingProcessor) -> None:\n    if _remove_sdk_trace_processor is not None:\n        try:\n            _remove_sdk_trace_processor(processor)\n            return\n        except NotImplementedError:\n            pass\n    set_trace_processors(\n        [p for p in _get_trace_processors() if p is not processor]\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/__init__.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e9ca5e6a7e88dc4214a9440de9af02c34452935d/instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87HROFQ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e9ca5e6a7e88dc4214a9440de9af02c34452935d/instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/processor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f0c099903ce50e3b53ee88a695ea02432fae1a9c/instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/processor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/d74f269bcac44209680dbd4140d47f5862f82fa7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def on_function_tool_call_id(\n        self, span: Span[FunctionSpanData], call_id: str\n    ) -> None:\n        invocation = self._invocations.get(span)\n        if isinstance(invocation, ToolInvocation):\n            invocation.tool_call_id = call_id",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/processor.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f0c099903ce50e3b53ee88a695ea02432fae1a9c/instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/processor.py"
+        },
+        "reviewed": {
+          "excerpt": "    def on_function_tool_call_id(\n        self, span: Span[FunctionSpanData], call_id: str\n    ) -> None:\n        invocation = self._invocations.get(span)\n        if call_id and isinstance(invocation, ToolInvocation):\n            invocation.tool_call_id = call_id",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/processor.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e9ca5e6a7e88dc4214a9440de9af02c34452935d/instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/processor.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87HROFX",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

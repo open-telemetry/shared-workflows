@@ -1,0 +1,63 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7a79ef6ea03ee640c4ed00b8faad9abee3f4451c6457c66fe27201e996900b44",
+  "input_digest": "565611f3f9a5ee0bbc62faad27ec5bbdc47f40edce3c0ae0e51520f7b8af8347",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/196598c0427499157c0cbc719518cb05b7ce40e9/tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/40f89178a104a348cd20a67f24887e5bb7af9faf/tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/40f89178a104a348cd20a67f24887e5bb7af9faf/tools/gen-ai/runner/tests/test_genai_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/5440f2f0a42900cc3162d85fd266a84742c57fbe"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    for suffix in (base, base.removeprefix(\"gen_ai.\")):\n        if refinement.endswith(f\".{suffix}\"):\n            prefix = refinement.removesuffix(f\".{suffix}\")\n            return {\"provider\": _REFINEMENT_PROVIDERS.get(prefix, prefix)}\n    return None",
+          "path": "tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/40f89178a104a348cd20a67f24887e5bb7af9faf/tools/gen-ai/runner/src/genai_conformance/_coverage.py"
+        },
+        "reviewed": {
+          "excerpt": "    if provider := _REFINEMENT_PROVIDERS.get(refinement):\n        return {\"provider\": provider}\n    for suffix in (base, base.removeprefix(\"gen_ai.\")):\n        if refinement.endswith(f\".{suffix}\"):\n            return {\"provider\": refinement.removesuffix(f\".{suffix}\")}\n    return None",
+          "path": "tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/196598c0427499157c0cbc719518cb05b7ce40e9/tools/gen-ai/runner/src/genai_conformance/_coverage.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7HPvOb",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5440f2f0a42900cc3162d85fd266a84742c57fbe/tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/40f89178a104a348cd20a67f24887e5bb7af9faf/tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/40f89178a104a348cd20a67f24887e5bb7af9faf/tools/gen-ai/runner/tests/test_genai_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/b1bd89aa4d7e604f2856a5e0686ab4906dfdbbb4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    own = _own_id(refinement, base_names)\n    if attributes := _REFINEMENT_ATTRIBUTES.get(own):\n        match: dict[str, Any] = {\"any_present\": list(attributes)}\n        if own in _AMBIGUOUS_REFINEMENTS:\n            match[\"ambiguous\"] = True\n        return match",
+          "path": "tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/40f89178a104a348cd20a67f24887e5bb7af9faf/tools/gen-ai/runner/src/genai_conformance/_coverage.py"
+        },
+        "reviewed": {
+          "excerpt": "    own = refinement.removeprefix(f\"{base}.\")\n    if attributes := _REFINEMENT_ATTRIBUTES.get(own):\n        match: dict[str, Any] = {\"any_present\": list(attributes)}\n        if own in _AMBIGUOUS_REFINEMENTS:\n            match[\"ambiguous\"] = True\n        return match",
+          "path": "tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5440f2f0a42900cc3162d85fd266a84742c57fbe/tools/gen-ai/runner/src/genai_conformance/_coverage.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7HP-4v",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

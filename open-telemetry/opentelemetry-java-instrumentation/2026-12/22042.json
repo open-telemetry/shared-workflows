@@ -1,0 +1,25 @@
+{
+  "head": "4cdc1a9aebaba5317c6986f0de95d10bbd1ed137",
+  "merge": "b1cc862a77d042d24e0e4fed21a9d32c8e4ced8e",
+  "merged": "2026-12-17T06:00:10Z",
+  "missing_roots": 0,
+  "number": 22042,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** The major/minor-only rule needs an exception for established patch-qualified names such as `rxjava-3.1.1`. Its minimum is 3.1.1, while the sibling `rxjava-3.0` covers through 3.1.0. Applying this rule to rename the existing module would change its published artifact ID. Preserve existing patch-qualified names and allow the patch component when it identifies a compatibility boundary.\n\n**Why:** The RxJava javaagent build files declare `[3.0.0,3.1.0]` for `rxjava-3.0` and `[3.1.1,)` for `rxjava-3.1.1`. The latter's class-loader matcher requires `io.reactivex.rxjava3.operators.ConditionalSubscriber`, introduced in 3.1.1. Its library README documents the published dependency `opentelemetry-rxjava-3.1.1`; `otel.library-instrumentation.gradle.kts` derives `archivesName` from the parent directory, and `otel.publish-conventions.gradle.kts` derives the artifact ID from that value. Existing `xxl-job-1.9.2`, `xxl-job-2.1.2`, and `xxl-job-2.3.0` also contradict the blanket naming rule.\n\n```suggestion\n- For a third-party single-version module, normally use the major and minor components of its\n  minimum supported version in the name, such as `rxjava-2.0` for a minimum of `2.0.6`. Preserve\n  existing patch-qualified names, and include the patch component when needed to identify a\n  compatibility boundary within a minor version, such as `rxjava-3.1.1`. Keep the exact version\n  in dependency and Muzzle declarations where applicable.\n```",
+      "created": "2026-12-16T19:29:50Z",
+      "hunk": "@@ -24,7 +24,9 @@ Apply these rules to instrumentation modules and packages.\n \n ## Directories and subprojects\n \n-- A third-party single-version module includes its minimum supported version, such as `grpc-1.6`.\n+- For a third-party single-version module, use only the major and minor components of its minimum\n+  supported version in the name. For example, use `rxjava-2.0` for a minimum of `2.0.6`. Keep the\n+  exact version in dependency and Muzzle declarations where applicable.",
+      "id": "PRRT_kwDODJKVX87FMZHH",
+      "opened": "2026-12-16T19:29:50Z",
+      "path": ".github/instructions/instrumentation.instructions.md",
+      "replies": [],
+      "reviewed": "4cdc1a9aebaba5317c6986f0de95d10bbd1ed137",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22042#discussion_r4951917984"
+    }
+  ]
+}

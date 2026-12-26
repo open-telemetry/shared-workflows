@@ -1,0 +1,204 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "6a6f6d6b4d845538542ea4cb22b9b4a8f411205760444e1f7adc9c8dc8144dfd",
+  "input_digest": "03f119e4e4b80e5840df3e905866a0de396fa5b8837cb2dc089267afd2a92220",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f0d8767106e52160073ce50cfbe444d90909a103/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a2c0ef023299b06cf8ee400e7207377dd0b556aa/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "id": "PRRT_kwDOSbspP86LuFeY",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f0d8767106e52160073ce50cfbe444d90909a103/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a2c0ef023299b06cf8ee400e7207377dd0b556aa/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/f6be65ce9a0fe1a3c783fc8b6d78e86f0d0fa84e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# It doesn't make sense for this to be a List[InputMessage] (per semconv),\n# because this API doesn't take conversation history as input (unlike the generate_content API).\n# Conversation history is stored server-side and referenced via a interaction ID parameter.",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a2c0ef023299b06cf8ee400e7207377dd0b556aa/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        },
+        "reviewed": {
+          "excerpt": "# IT doesn't make sense this be a List[InputMessage] as per the sem-conv\n# as this API doesn't take the conversation histroy as inputs, unlike the generate_content API.\n# This API stores conversation history server side in a conversation ID param.",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f0d8767106e52160073ce50cfbe444d90909a103/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86LuFe2",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f0d8767106e52160073ce50cfbe444d90909a103/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a2c0ef023299b06cf8ee400e7207377dd0b556aa/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "id": "PRRT_kwDOSbspP86LuFen",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f0d8767106e52160073ce50cfbe444d90909a103/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a2c0ef023299b06cf8ee400e7207377dd0b556aa/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/f862ce30f3a194f58a7b233343dfaa153689c596"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        # Vertex AI does not support the interactions API yet, but eventually will.",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a2c0ef023299b06cf8ee400e7207377dd0b556aa/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        },
+        "reviewed": {
+          "excerpt": "        # Verrex ai does not support the interactions API yet, but eventually will.",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f0d8767106e52160073ce50cfbe444d90909a103/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86LuFfJ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f0d8767106e52160073ce50cfbe444d90909a103/instrumentation/opentelemetry-instrumentation-google-genai/dev/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a2c0ef023299b06cf8ee400e7207377dd0b556aa/instrumentation/opentelemetry-instrumentation-google-genai/dev/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/4156cd94c3bdc0def8dd27491af0715c18cc0d9a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "opentelemetry-util-genai = { git = \"https://github.com/open-telemetry/opentelemetry-python-genai.git\", branch = \"main\", subdirectory=\"util/opentelemetry-util-genai\" }\nopentelemetry-instrumentation-google-genai = { git = \"https://github.com/open-telemetry/opentelemetry-python-genai.git\", branch = \"main\", subdirectory=\"instrumentation/opentelemetry-instrumentation-google-genai\" }",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/dev/pyproject.toml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a2c0ef023299b06cf8ee400e7207377dd0b556aa/instrumentation/opentelemetry-instrumentation-google-genai/dev/pyproject.toml"
+        },
+        "reviewed": {
+          "excerpt": "opentelemetry-util-genai = { git = \"https://github.com/dylanrussell/opentelemetry-python-genai.git\", branch = \"interactions_api\", subdirectory=\"util/opentelemetry-util-genai\" }\nopentelemetry-instrumentation-google-genai = { git = \"https://github.com/dylanrussell/opentelemetry-python-genai.git\", branch = \"interactions_api\", subdirectory=\"instrumentation/opentelemetry-instrumentation-google-genai\" }",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/dev/pyproject.toml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f0d8767106e52160073ce50cfbe444d90909a103/instrumentation/opentelemetry-instrumentation-google-genai/dev/pyproject.toml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86LuFf8",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f0d8767106e52160073ce50cfbe444d90909a103/instrumentation/opentelemetry-instrumentation-google-genai/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a2c0ef023299b06cf8ee400e7207377dd0b556aa/instrumentation/opentelemetry-instrumentation-google-genai/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/f6be65ce9a0fe1a3c783fc8b6d78e86f0d0fa84e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "When using the instrumentor, all clients will automatically trace GenAI ``generate_content``, ``embed_content`` and ``interactions.create`` operations.",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/README.rst",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a2c0ef023299b06cf8ee400e7207377dd0b556aa/instrumentation/opentelemetry-instrumentation-google-genai/README.rst"
+        },
+        "reviewed": {
+          "excerpt": "When using the instrumentor, all clients will automatically trace GenAI ``generate_content`` operations. ",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/README.rst",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f0d8767106e52160073ce50cfbe444d90909a103/instrumentation/opentelemetry-instrumentation-google-genai/README.rst"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86LuFfZ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f0d8767106e52160073ce50cfbe444d90909a103/instrumentation/opentelemetry-instrumentation-google-genai/dev/call_instrumentation_lib_and_save_telemetry.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a2c0ef023299b06cf8ee400e7207377dd0b556aa/instrumentation/opentelemetry-instrumentation-google-genai/dev/call_instrumentation_lib_and_save_telemetry.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/f6be65ce9a0fe1a3c783fc8b6d78e86f0d0fa84e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "from google import genai\nfrom google.genai import types\nfrom google.protobuf import text_format",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/dev/call_instrumentation_lib_and_save_telemetry.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a2c0ef023299b06cf8ee400e7207377dd0b556aa/instrumentation/opentelemetry-instrumentation-google-genai/dev/call_instrumentation_lib_and_save_telemetry.py"
+        },
+        "reviewed": {
+          "excerpt": "from google import genai\nfrom google.protobuf import text_format",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/dev/call_instrumentation_lib_and_save_telemetry.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f0d8767106e52160073ce50cfbe444d90909a103/instrumentation/opentelemetry-instrumentation-google-genai/dev/call_instrumentation_lib_and_save_telemetry.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86LuFfm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f0d8767106e52160073ce50cfbe444d90909a103/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/base.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a2c0ef023299b06cf8ee400e7207377dd0b556aa/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/base.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a2c0ef023299b06cf8ee400e7207377dd0b556aa/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py"
+      ],
+      "id": "PRRT_kwDOSbspP86LuFgU",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86LwBgv",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4c5661b71d9f810e11e63e713ff1b19f4744c57/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a2c0ef023299b06cf8ee400e7207377dd0b556aa/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/4156cd94c3bdc0def8dd27491af0715c18cc0d9a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            request_model=kwargs.get(\"model\") or kwargs.get(\"agent\"),\n            operation_name=\"interactions.create\",",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a2c0ef023299b06cf8ee400e7207377dd0b556aa/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        },
+        "reviewed": {
+          "excerpt": "            request_model=kwargs.get(\"model\")\n            or kwargs.get(\"agent\")\n            or \"unknown\",\n            operation_name=\"interactions.create\",",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4c5661b71d9f810e11e63e713ff1b19f4744c57/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86LwG-L",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

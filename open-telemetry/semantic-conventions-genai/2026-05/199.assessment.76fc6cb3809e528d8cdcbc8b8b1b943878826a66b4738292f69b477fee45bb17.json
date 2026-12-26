@@ -1,0 +1,62 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "bfa8754a99f890e12b3391d206bf9464663bbaca06daf9987f89906799c588af",
+  "input_digest": "76fc6cb3809e528d8cdcbc8b8b1b943878826a66b4738292f69b477fee45bb17",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/410308b7d7c738d36e83d46addb62cb00245df0f/.github/scripts/pull-request-dashboard/publish_dashboard.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ba5e310ed94b193b810060b427de1d596d04725c/.github/scripts/pull-request-dashboard/publish_dashboard.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM6E5Zrb",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/410308b7d7c738d36e83d46addb62cb00245df0f/.github/scripts/pull-request-dashboard/publish_dashboard.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ba5e310ed94b193b810060b427de1d596d04725c/.github/scripts/pull-request-dashboard/publish_dashboard.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM6E5Zr6",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b6f25b11a196928758936d127926c1c2d73fffd6/.github/scripts/pull-request-dashboard/publish_dashboard.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ba5e310ed94b193b810060b427de1d596d04725c/.github/scripts/pull-request-dashboard/publish_dashboard.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/c728975cae1f7a459af43c295b70642745c8c194"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        for node in connection[\"nodes\"]:\n            if node[\"title\"] == DASHBOARD_TITLE:\n                return node[\"number\"]\n        page_info = connection[\"pageInfo\"]\n        if not page_info[\"hasNextPage\"]:\n            return None\n        after = page_info[\"endCursor\"]",
+          "path": ".github/scripts/pull-request-dashboard/publish_dashboard.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ba5e310ed94b193b810060b427de1d596d04725c/.github/scripts/pull-request-dashboard/publish_dashboard.py"
+        },
+        "reviewed": {
+          "excerpt": "        for node in connection[\"nodes\"]:\n            if node[\"title\"] != DASHBOARD_TITLE:\n                continue\n            numbers.append(node[\"number\"])\n        page_info = connection[\"pageInfo\"]\n        if not page_info[\"hasNextPage\"]:\n            break\n        after = page_info[\"endCursor\"]\n    return min(numbers) if numbers else None",
+          "path": ".github/scripts/pull-request-dashboard/publish_dashboard.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/b6f25b11a196928758936d127926c1c2d73fffd6/.github/scripts/pull-request-dashboard/publish_dashboard.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6E5jxr",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6E-btJ",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

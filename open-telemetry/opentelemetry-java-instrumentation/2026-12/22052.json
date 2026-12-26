@@ -1,0 +1,73 @@
+{
+  "head": "61dd3c044d0c790837aa702808eb87be5bdb40c5",
+  "merge": "899e58ac624fb0cf5f170d79d98f2e742dbda37d",
+  "merged": "2026-12-17T05:31:59Z",
+  "missing_roots": 0,
+  "number": 22052,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please use `hasAttributesSatisfyingExactly(...)` with the expected HTTP server attributes, including the nullable route expectation. This partial assertion silently accepts unexpected attributes; `.github/instructions/java-tests.instructions.md:296–298` explicitly prefers exact span-attribute assertions so those regressions are detected.",
+      "created": "2026-12-16T20:08:09Z",
+      "hunk": "@@ -5,17 +5,56 @@\n \n package io.opentelemetry.javaagent.instrumentation.restlet.v2_5.spring;\n \n+import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.assertThat;\n+import static io.opentelemetry.semconv.HttpAttributes.HTTP_ROUTE;\n+\n+import io.opentelemetry.api.trace.SpanKind;\n import io.opentelemetry.instrumentation.restlet.v2_5.spring.AbstractSpringServerTest;\n import io.opentelemetry.instrumentation.testing.junit.InstrumentationExtension;\n import io.opentelemetry.instrumentation.testing.junit.http.HttpServerInstrumentationExtension;\n import io.opentelemetry.instrumentation.testing.junit.http.HttpServerTestOptions;\n+import io.opentelemetry.testing.internal.armeria.common.HttpStatus;\n import org.junit.jupiter.api.extension.RegisterExtension;\n+import org.junit.jupiter.params.ParameterizedTest;\n+import org.junit.jupiter.params.provider.CsvSource;\n+import org.restlet.Request;\n+import org.restlet.Response;\n+import org.restlet.Restlet;\n+import org.restlet.data.Status;\n \n class SpringRouterTest extends AbstractSpringServerTest {\n \n   @RegisterExtension\n   static final InstrumentationExtension testing = HttpServerInstrumentationExtension.forAgent();\n \n+  @ParameterizedTest\n+  @CsvSource({\"/unmatched,\", \"/items/42, /items/{id}\"})\n+  void routeForNotFound(String path, String route) {\n+    assertThat(client.get(h1Address.resolve(path).toString()).aggregate().join().status())\n+        .isEqualTo(HttpStatus.NOT_FOUND);\n+\n+    testing()\n+        .waitAndAssertTraces(trace ->\n+            trace.hasSpansSatisfyingExactly(span ->\n+                span.hasKind(SpanKind.SERVER)\n+                    .hasName(route == null ? \"GET\" : \"GET \" + route)\n+                    .hasAttributesSatisfying(\n+                        attrs -> assertThat(attrs.get(HTTP_ROUTE)).isEqualTo(route))));",
+      "id": "PRRT_kwDODJKVX87FNmNM",
+      "opened": "2026-12-16T20:08:09Z",
+      "path": "instrumentation/restlet/restlet-2.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/spring/SpringRouterTest.java",
+      "replies": [
+        {
+          "at": "2026-12-16T20:45:55Z",
+          "body": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22052/changes/899240f1ef9ed3d8b206da36fcd87cb29323418d",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22052#discussion_r4952969889"
+        }
+      ],
+      "reviewed": "f8238cd191309009ee29457a9b2f070910ef8698",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22052#discussion_r4952446046"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Remove the `/unmatched` row and make this a plain `@Test` for `/items/42`. That case is already covered by the inherited `requestForNotFound`, and literal values would replace the empty-CSV-cell-as-null trick and the `route == null ? \"GET\" : ...` ternary.\n\n**Why:** The inherited [`requestForNotFound`](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6d1e6d6db92e1de60ad4e39b0b79dff2b78dc1af/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpServerTest.java#L372-L384) already runs in this class and in `SpringBeanRouterTest` with `expectedNotFoundRoute()` returning null, so it asserts the span name `GET`. [`HttpServerRoute.update`](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6d1e6d6db92e1de60ad4e39b0b79dff2b78dc1af/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpServerRoute.java#L114-L124) always renames the span when it records a route, so a span named `GET` already shows that no `http.route` was set. After the change, the `@ParameterizedTest` and `@CsvSource` imports can be dropped.",
+      "created": "2026-12-16T22:32:48Z",
+      "hunk": "@@ -5,17 +5,81 @@\n \n package io.opentelemetry.javaagent.instrumentation.restlet.v2_5.spring;\n \n+import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.assertThat;\n+import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.equalTo;\n+import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.satisfies;\n+import static io.opentelemetry.semconv.ClientAttributes.CLIENT_ADDRESS;\n+import static io.opentelemetry.semconv.HttpAttributes.HTTP_REQUEST_METHOD;\n+import static io.opentelemetry.semconv.HttpAttributes.HTTP_RESPONSE_STATUS_CODE;\n+import static io.opentelemetry.semconv.HttpAttributes.HTTP_ROUTE;\n+import static io.opentelemetry.semconv.NetworkAttributes.NETWORK_PEER_ADDRESS;\n+import static io.opentelemetry.semconv.NetworkAttributes.NETWORK_PEER_PORT;\n+import static io.opentelemetry.semconv.NetworkAttributes.NETWORK_PROTOCOL_VERSION;\n+import static io.opentelemetry.semconv.ServerAttributes.SERVER_ADDRESS;\n+import static io.opentelemetry.semconv.ServerAttributes.SERVER_PORT;\n+import static io.opentelemetry.semconv.UrlAttributes.URL_PATH;\n+import static io.opentelemetry.semconv.UrlAttributes.URL_SCHEME;\n+import static io.opentelemetry.semconv.UserAgentAttributes.USER_AGENT_ORIGINAL;\n+\n+import io.opentelemetry.api.trace.SpanKind;\n import io.opentelemetry.instrumentation.restlet.v2_5.spring.AbstractSpringServerTest;\n import io.opentelemetry.instrumentation.testing.junit.InstrumentationExtension;\n import io.opentelemetry.instrumentation.testing.junit.http.HttpServerInstrumentationExtension;\n import io.opentelemetry.instrumentation.testing.junit.http.HttpServerTestOptions;\n+import io.opentelemetry.testing.internal.armeria.common.HttpStatus;\n+import org.assertj.core.api.AbstractLongAssert;\n import org.junit.jupiter.api.extension.RegisterExtension;\n+import org.junit.jupiter.params.ParameterizedTest;\n+import org.junit.jupiter.params.provider.CsvSource;\n+import org.restlet.Request;\n+import org.restlet.Response;\n+import org.restlet.Restlet;\n+import org.restlet.data.Status;\n \n class SpringRouterTest extends AbstractSpringServerTest {\n \n   @RegisterExtension\n   static final InstrumentationExtension testing = HttpServerInstrumentationExtension.forAgent();\n \n+  @ParameterizedTest\n+  @CsvSource({\"/unmatched,\", \"/items/42, /items/{id}\"})\n+  void routeForNotFound(String path, String route) {",
+      "id": "PRRT_kwDODJKVX87FRs9B",
+      "opened": "2026-12-16T22:32:48Z",
+      "path": "instrumentation/restlet/restlet-2.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/spring/SpringRouterTest.java",
+      "replies": [
+        {
+          "at": "2026-12-17T04:20:50Z",
+          "body": "Removed the duplicate `/unmatched` case in 61dd3c044d0c790837aa702808eb87be5bdb40c5. The plain `@Test` now checks that `/items/42` returns 404 with span name `GET /items/{id}` and `http.route` set to `/items/{id}`. It passed alongside the inherited `requestForNotFound` in both Spring router classes.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22052#discussion_r4957204279"
+        }
+      ],
+      "reviewed": "6d1e6d6db92e1de60ad4e39b0b79dff2b78dc1af",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22052#discussion_r4954253017"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The unmatched-request case does not verify that `http.route` is absent: `AbstractHttpServerTest.assertServerSpan()` skips the route check when the expected route is null. Parameterize this exact-attribute test with `/items/42` and `/notFound`, expecting `/items/{id}` and null respectively, so it covers both matched and unmatched 404 responses.",
+      "created": "2026-12-17T04:27:59Z",
+      "hunk": "@@ -5,17 +5,79 @@\n \n package io.opentelemetry.javaagent.instrumentation.restlet.v2_5.spring;\n \n+import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.assertThat;\n+import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.equalTo;\n+import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.satisfies;\n+import static io.opentelemetry.semconv.ClientAttributes.CLIENT_ADDRESS;\n+import static io.opentelemetry.semconv.HttpAttributes.HTTP_REQUEST_METHOD;\n+import static io.opentelemetry.semconv.HttpAttributes.HTTP_RESPONSE_STATUS_CODE;\n+import static io.opentelemetry.semconv.HttpAttributes.HTTP_ROUTE;\n+import static io.opentelemetry.semconv.NetworkAttributes.NETWORK_PEER_ADDRESS;\n+import static io.opentelemetry.semconv.NetworkAttributes.NETWORK_PEER_PORT;\n+import static io.opentelemetry.semconv.NetworkAttributes.NETWORK_PROTOCOL_VERSION;\n+import static io.opentelemetry.semconv.ServerAttributes.SERVER_ADDRESS;\n+import static io.opentelemetry.semconv.ServerAttributes.SERVER_PORT;\n+import static io.opentelemetry.semconv.UrlAttributes.URL_PATH;\n+import static io.opentelemetry.semconv.UrlAttributes.URL_SCHEME;\n+import static io.opentelemetry.semconv.UserAgentAttributes.USER_AGENT_ORIGINAL;\n+\n+import io.opentelemetry.api.trace.SpanKind;\n import io.opentelemetry.instrumentation.restlet.v2_5.spring.AbstractSpringServerTest;\n import io.opentelemetry.instrumentation.testing.junit.InstrumentationExtension;\n import io.opentelemetry.instrumentation.testing.junit.http.HttpServerInstrumentationExtension;\n import io.opentelemetry.instrumentation.testing.junit.http.HttpServerTestOptions;\n+import io.opentelemetry.testing.internal.armeria.common.HttpStatus;\n+import org.assertj.core.api.AbstractLongAssert;\n+import org.junit.jupiter.api.Test;\n import org.junit.jupiter.api.extension.RegisterExtension;\n+import org.restlet.Request;\n+import org.restlet.Response;\n+import org.restlet.Restlet;\n+import org.restlet.data.Status;\n \n class SpringRouterTest extends AbstractSpringServerTest {\n \n   @RegisterExtension\n   static final InstrumentationExtension testing = HttpServerInstrumentationExtension.forAgent();\n \n+  @Test\n+  void retainsRouteWhenHandlerReturnsNotFound() {\n+    assertThat(client.get(h1Address.resolve(\"/items/42\").toString()).aggregate().join().status())\n+        .isEqualTo(HttpStatus.NOT_FOUND);",
+      "id": "PRRT_kwDODJKVX87FYhBX",
+      "opened": "2026-12-17T04:27:59Z",
+      "path": "instrumentation/restlet/restlet-2.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/spring/SpringRouterTest.java",
+      "replies": [
+        {
+          "at": "2026-12-17T04:28:44Z",
+          "body": "You're right that `assertServerSpan()` skips the attribute check when the expected route is null. Coverage here is indirect: the inherited `requestForNotFound` expects the span name `GET`. Restlet used `HttpServerRoute.update` to record `/*`, which also renamed the span to `GET /*`. Restoring that behavior would fail the inherited test. I'm keeping the standalone test focused on the distinct case where a matched handler returns 404 and must retain `/items/{id}`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22052#discussion_r4957260989"
+        }
+      ],
+      "reviewed": "61dd3c044d0c790837aa702808eb87be5bdb40c5",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22052#discussion_r4957254685"
+    }
+  ]
+}

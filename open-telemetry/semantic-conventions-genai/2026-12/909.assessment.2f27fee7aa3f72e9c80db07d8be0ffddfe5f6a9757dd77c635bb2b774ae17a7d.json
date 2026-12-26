@@ -1,0 +1,62 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "842adbd3bbb9f08605cd1b8878e2a4a9058fb9cccc4ccf826132ea6cf60f41dc",
+  "input_digest": "2f27fee7aa3f72e9c80db07d8be0ffddfe5f6a9757dd77c635bb2b774ae17a7d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d732e41237fb01d1723ef3dee0071c72c97cff8f/docs/gen-ai/non-normative/examples-agent-calls.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/153147e26dd8d4a1c930b593228837bd88eca853/docs/gen-ai/non-normative/examples-agent-calls.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/153147e26dd8d4a1c930b593228837bd88eca853",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/6c9c2acb373d03560b27fa97c31a1729b498d5d7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| `gen_ai.operation.name` | `\"invoke_agent\"` |\n| `gen_ai.agent.name` | `\"agent-b\"` |\n| `gen_ai.request.model` | `\"gpt-4o-mini\"` |",
+          "path": "docs/gen-ai/non-normative/examples-agent-calls.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/153147e26dd8d4a1c930b593228837bd88eca853/docs/gen-ai/non-normative/examples-agent-calls.md"
+        },
+        "reviewed": {
+          "excerpt": "| `gen_ai.operation.name` | `\"invoke_agent\"` |\n| `gen_ai.agent.name` | `\"agent-b\"` |\n| `gen_ai.request.model` | `\"gpt-4o-mini\"` |\n\n## Aggregating token usage for dashboards\n\nFor aggregate usage across requests, prefer\n[inference token metrics](/docs/README.md#inference-token-metrics) because\ntrace sampling does not affect them. This example applies\n[How to aggregate token usage](/docs/README.md#how-to-aggregate-token-usage)\nto an individual trace.",
+          "path": "docs/gen-ai/non-normative/examples-agent-calls.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/d732e41237fb01d1723ef3dee0071c72c97cff8f/docs/gen-ai/non-normative/examples-agent-calls.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7IVZDE",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/6c9c2acb373d03560b27fa97c31a1729b498d5d7/docs/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/153147e26dd8d4a1c930b593228837bd88eca853/docs/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/252f1f973572772d58a2a02918ffc6dad595f760"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "For example, in a trace where a coordinator delegates to a specialist:\n\n```text\ninvoke_agent coordinator      (150 input tokens, own calls only)\n├── chat                      (70 input tokens)\n├── invoke_agent specialist   (50 input tokens)\n│   └── chat                  (50 input tokens)\n└── chat                      (80 input tokens)\n```\n\nSum `chat` spans for the trace total (200), or use `invoke_agent` spans for a\nper-agent breakdown (150 and 50). Summing all spans double-counts them (400).",
+          "path": "docs/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/153147e26dd8d4a1c930b593228837bd88eca853/docs/README.md"
+        },
+        "reviewed": {
+          "excerpt": "For example, in one trace a coordinator makes two `chat` calls (70/15 and\n80/20 input/output tokens) and a specialist makes one (50/15). Sum all three\ncalls for a total of 200 input and 50 output tokens. Use the\n[`gen_ai.invoke_agent.internal` spans](/docs/gen-ai/registry/spans/gen_ai.invoke_agent.internal.md)\nfor the per-agent breakdown (150/35 for the coordinator and 50/15 for the\nspecialist). Adding those counts to the trace total would double it to 400/100.",
+          "path": "docs/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/6c9c2acb373d03560b27fa97c31a1729b498d5d7/docs/README.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7IWwwW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

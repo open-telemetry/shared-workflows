@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "f6307b44de0621028968a121514d5cbced766101c0c926f430d33c14e7ff79e1",
+  "input_digest": "501a9cb354097617f7cbcaf53f8ba7fdef93d04140f9820b1faa768540263f52",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5e54fddb49aca9ac0de22b7654b6e39e8a99447a/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4ed735172c436e686867523f7749ef50a9e3490b/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/18fe9c04faba1b52480100ed7bd3df7163701cb5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: Set up Python\n        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0\n        with:\n          python-version: \"3.15\"\n\n      # uv normally prefers interpreters it downloaded, so a fallback for\n      # one scenario can take precedence over 3.15 for later scenarios.\n      # Remove this step once all Python scenarios can run on 3.15.\n      - name: Prefer system Python for uv\n        if: matrix.language == 'python'\n        run: echo \"UV_PYTHON_PREFERENCE=system\" >> \"$GITHUB_ENV\"\n\n      - name: Set up uv\n        if: matrix.language == 'python'\n        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3",
+          "path": ".github/workflows/runner.yml",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4ed735172c436e686867523f7749ef50a9e3490b/.github/workflows/runner.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Set up Python\n        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0\n        with:\n          python-version: \"3.15\"\n\n      - name: Set up uv\n        if: matrix.language == 'python'\n        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3",
+          "path": ".github/workflows/runner.yml",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5e54fddb49aca9ac0de22b7654b6e39e8a99447a/.github/workflows/runner.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c66dq6Y",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

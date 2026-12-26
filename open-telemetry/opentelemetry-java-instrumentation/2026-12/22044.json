@@ -1,0 +1,70 @@
+{
+  "head": "7b3ff7e5870291997e4caeb134aba93bb5d3c020",
+  "merge": "40ddedbcb6994fa367ebf07378d3744ff16fb2ab",
+  "merged": "2026-12-17T07:42:20Z",
+  "missing_roots": 0,
+  "number": 22044,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "inline is conventions in this repo",
+      "created": "2026-12-16T19:56:28Z",
+      "hunk": "@@ -24,6 +24,11 @@ dependencies {\n   testImplementation(project(\":instrumentation:log4j:log4j-context-data:log4j-context-data-common:testing\"))\n }\n \n+val baggageProperties = listOf(\n+  \"-Dotel.instrumentation.log4j-context-data.baggage.included=baggage_*,new,shared,request.?\",\n+  \"-Dotel.instrumentation.log4j-context-data.baggage.excluded=request.x\",\n+)",
+      "id": "PRRT_kwDODJKVX87FNPmC",
+      "opened": "2026-12-16T19:56:27Z",
+      "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/javaagent/build.gradle.kts",
+      "replies": [],
+      "reviewed": "eeac7ec74c496083435d0ef1b148d4db317b60df",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22044#discussion_r4952288623"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "do we test declarative config for other .include/.exclude pairs?",
+      "created": "2026-12-16T19:56:46Z",
+      "hunk": "@@ -58,26 +63,35 @@ testing.suites {\n       filter {\n         includeTestsMatching(\"AutoLog4jBaggageTest\")\n       }\n-      jvmArgs(\"-Dotel.instrumentation.log4j-context-data.add-baggage=true\")\n+      jvmArgs(baggageProperties)\n       jvmArgs(\"-Dlog4j2.enable.threadlocals=true\")\n     }\n \n     register(\"AddBaggageDisableThreadLocals\") {\n       filter {\n         includeTestsMatching(\"AutoLog4jBaggageTest\")\n       }\n-      jvmArgs(\"-Dotel.instrumentation.log4j-context-data.add-baggage=true\")\n+      jvmArgs(baggageProperties)\n       jvmArgs(\"-Dlog4j2.enable.threadlocals=false\")\n     }\n \n     register(\"AddBaggageGarbageFree\") {\n       filter {\n         includeTestsMatching(\"AutoLog4jBaggageTest\")\n+        excludeTestsMatching(\"AutoLog4jBaggageTest.filtersBaggageByKey\")\n       }\n-      jvmArgs(\"-Dotel.instrumentation.log4j-context-data.add-baggage=true\")\n+      jvmArgs(\"-Dotel.instrumentation.log4j-context-data.baggage.included=*\")\n       jvmArgs(\"-Dlog4j2.enable.threadlocals=true\")\n       jvmArgs(\"-Dlog4j2.garbagefreeThreadContextMap=true\")\n     }\n+\n+    register(\"AddBaggageDeclarative\") {\n+      filter {\n+        includeTestsMatching(\"AutoLog4jBaggageTest.filtersBaggageByKey\")\n+      }\n+      jvmArgs(\"-Dotel.config.file=$projectDir/src/test/resources/baggage-config.yaml\")\n+      jvmArgs(\"-Dlog4j2.enable.threadlocals=true\")\n+    }",
+      "id": "PRRT_kwDODJKVX87FNQLM",
+      "opened": "2026-12-16T19:56:46Z",
+      "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/javaagent/build.gradle.kts",
+      "replies": [],
+      "reviewed": "eeac7ec74c496083435d0ef1b148d4db317b60df",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22044#discussion_r4952292564"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "is this typical of other .included/.excluded doc?",
+      "created": "2026-12-16T19:57:16Z",
+      "hunk": "@@ -1,15 +1,27 @@\n # Settings for the Log4j MDC instrumentation\n \n-| System property                                       | Type    | Default       | Description                                                            |\n-| ----------------------------------------------------- | ------- | ------------- | ---------------------------------------------------------------------- |\n-| `otel.instrumentation.log4j-context-data.add-baggage` | Boolean | `false`       | Enable exposing baggage entries through MDC, prefixed with `baggage.`. |\n-| `otel.instrumentation.common.mdc.resource-attributes` | String  |               | Comma separated list of resource attributes to expose through MDC.     |\n-| `otel.instrumentation.common.logging.trace-id-key`    | String  | `trace_id`    | Customize MDC key name for the trace id.                               |\n-| `otel.instrumentation.common.logging.span-id-key`     | String  | `span_id`     | Customize MDC key name for the span id.                                |\n-| `otel.instrumentation.common.logging.trace-flags-key` | String  | `trace_flags` | Customize MDC key name for the trace flags.                            |\n+| System property                                            | Type    | Default       | Description                                                                         |\n+| ---------------------------------------------------------- | ------- | ------------- | ----------------------------------------------------------------------------------- |\n+| `otel.instrumentation.log4j-context-data.baggage.included` | List    | Empty         | Comma-separated glob patterns for baggage keys to add. Use `*` to include all keys. |\n+| `otel.instrumentation.log4j-context-data.baggage.excluded` | List    | Empty         | Comma-separated glob patterns for baggage keys not to add.                          |\n+| `otel.instrumentation.common.mdc.resource-attributes`      | String  |               | Comma separated list of resource attributes to expose through MDC.                  |\n+| `otel.instrumentation.common.logging.trace-id-key`         | String  | `trace_id`    | Customize MDC key name for the trace id.                                            |\n+| `otel.instrumentation.common.logging.span-id-key`          | String  | `span_id`     | Customize MDC key name for the span id.                                             |\n+| `otel.instrumentation.common.logging.trace-flags-key`      | String  | `trace_flags` | Customize MDC key name for the trace flags.                                         |\n \n ## Baggage entries\n \n+Baggage enrichment is off unless you configure at least one inclusion or exclusion pattern.\n+Patterns match the original baggage keys case-sensitively: `*` matches any number of characters,\n+and `?` matches one character. Excluded patterns take precedence over included patterns.\n+If you set only excluded patterns, all other baggage entries are added.\n+\n+For example, to add all baggage entries to log events:\n+\n+```properties\n+otel.instrumentation.log4j-context-data.baggage.included=*\n+```\n+",
+      "id": "PRRT_kwDODJKVX87FNREU",
+      "opened": "2026-12-16T19:57:16Z",
+      "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/javaagent/README.md",
+      "replies": [],
+      "reviewed": "eeac7ec74c496083435d0ef1b148d4db317b60df",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22044#discussion_r4952298830"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "baggage_ is a little confusing example since we have other convention to prefix `baggage.`, so could be confused",
+      "created": "2026-12-16T19:58:47Z",
+      "hunk": "@@ -25,7 +25,8 @@ testing.suites {\n       filter {\n         includeTestsMatching(\"LibraryLog4j2BaggageTest\")\n       }\n-      jvmArgs(\"-Dotel.instrumentation.log4j-context-data.add-baggage=true\")\n+      jvmArgs(\"-Dotel.instrumentation.log4j-context-data.baggage.included=baggage_*,new,shared,request.?\")",
+      "id": "PRRT_kwDODJKVX87FNT9K",
+      "opened": "2026-12-16T19:58:47Z",
+      "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/build.gradle.kts",
+      "replies": [],
+      "reviewed": "eeac7ec74c496083435d0ef1b148d4db317b60df",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22044#discussion_r4952319176"
+    }
+  ]
+}

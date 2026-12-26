@@ -1,0 +1,46 @@
+{
+  "head": "946d3dd6c0b277ab1b3f47b08bbb8be96a277054",
+  "merge": "1655b82bd7ac0dda03728bad733e4612b7dea00c",
+  "merged": "2026-12-24T21:37:29Z",
+  "missing_roots": 0,
+  "number": 378,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Set `LITELLM_LOCAL_MODEL_COST_MAP: \"True\"` in both DSPy environments: this file and `scenarios/gen-ai/python/dspy/openinference/conformance.yaml`. DSPy imports LiteLLM, whose default import-time model-price-map download introduces an external request even in the in-memory retrieval scenario. The existing LiteLLM environments pin the bundled map for this reason (`scenarios/gen-ai/python/litellm/native/conformance.yaml:20-24` and `scenarios/gen-ai/python/litellm/openinference/conformance.yaml:17-21`). Apply the same setting here so mock-backed runs do not depend on the remote map.",
+      "created": "2026-10-23T05:48:48Z",
+      "hunk": "@@ -0,0 +1,24 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+runner: genai-conformance\n+instrumented_library: dspy\n+instrumentation_library: opentelemetry-instrumentation-genai-dspy\n+\n+server:\n+  run: genai-mock-server --port ${PORT}\n+\n+env:\n+  OPENAI_BASE_URL: ${MOCK_SERVER_URL}/v1\n+  OPENAI_API_KEY: test_openai_api_key\n+  OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT: SPAN_AND_EVENT",
+      "id": "PRRT_kwDOTuzK5c6vfT4x",
+      "opened": "2026-10-23T05:48:49Z",
+      "path": "scenarios/gen-ai/python/dspy/opentelemetry-dspy/conformance.yaml",
+      "replies": [],
+      "reviewed": "d74cf7d2a29ac96f4b9b9feaaeda517b716c3739",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/378#discussion_r4356543668"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "adityareddy-dev"
+      },
+      "body": "The two DSPy agent cases are fine in this PR since they ask a single question only. However, I asked the DSPy agent a second question and passed the history of the first question, the mock immediately returned `submit` instead of calling `get_current_weather`. This is because it returns `submit` if there is any `function_call_output` present in the history. The mock should only return `submit` if the last `function_call` is present in the history and it is not a `submit` action.",
+      "created": "2026-12-24T10:06:38Z",
+      "hunk": "@@ -391,12 +391,45 @@ def _responses_called_tool_info(items):\n     return called_names, call_ids\n \n \n-def _responses_tool_call_response(body, call_index=1):\n+def _responses_forced_tool(body):\n+    \"\"\"The tool ``tool_choice`` forces, or ``None`` when none is forced.\"\"\"\n+    tools = body.get(\"tools\") or []\n+    tool_choice = body.get(\"tool_choice\")\n+    if isinstance(tool_choice, dict) and tool_choice.get(\"type\") == \"function\":\n+        forced = tool_choice.get(\"name\")\n+        for tool in tools:\n+            if (tool.get(\"name\") or (tool.get(\"function\") or {}).get(\"name\")) == forced:\n+                return tool\n+    return None\n+\n+\n+def _responses_submit_after_tool(body, request_input):\n+    \"\"\"For DSPy ReAct follow-up turns, call ``submit`` after a tool output.\"\"\"\n+    tools = body.get(\"tools\") or []\n+    submit_tool = next(\n+        (\n+            tool\n+            for tool in tools\n+            if (tool.get(\"name\") or (tool.get(\"function\") or {}).get(\"name\")) == \"submit\"\n+        ),\n+        None,\n+    )\n+    if submit_tool is None or len(tools) < 2 or not request_input:\n+        return None\n+    last = request_input[-1]\n+    if last.get(\"role\") != \"user\" or \"turn_budget\" not in _extract_text_content(last.get(\"content\")):\n+        return None\n+    if any(item.get(\"type\") == \"function_call_output\" for item in request_input[:-1]):",
+      "id": "PRRT_kwDOTuzK5c7IilHF",
+      "opened": "2026-12-24T10:06:38Z",
+      "path": "tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+      "replies": [
+        {
+          "at": "2026-12-24T20:24:47Z",
+          "body": "thanks! addressed in https://github.com/open-telemetry/semantic-conventions-conformance/pull/378/commits/c0422b37b2c9a387faad51bf51333c09e81c4c6d",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/378#discussion_r5049949591"
+        }
+      ],
+      "reviewed": "bf113568cb9856360350a6fcb659c6e07e337574",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/378#discussion_r5044899557"
+    }
+  ]
+}

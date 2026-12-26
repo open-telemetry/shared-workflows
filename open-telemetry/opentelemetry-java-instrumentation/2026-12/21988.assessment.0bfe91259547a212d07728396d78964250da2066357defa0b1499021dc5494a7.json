@@ -1,0 +1,65 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b9d12024fb39c5c7aa3f580c1aca2c9b0098a5e252d219d8dfafdeb0d56c5cac",
+  "input_digest": "0bfe91259547a212d07728396d78964250da2066357defa0b1499021dc5494a7",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bdf4472f8a87d20a5c718b11e254932735f15ba3/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ThriftRpcAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b71ddf8c5cfd9ca453818afe39791e6e31345d74/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ThriftRpcAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0b5a0a861bec203d81598e49de52c0f817f20367"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  private static String getApplicationExceptionStatus(@Nullable Throwable error) {\n    if (error instanceof TApplicationException) {\n      int code = ((TApplicationException) error).getType();\n      if (code >= TApplicationException.UNKNOWN\n          && code <= TApplicationException.UNSUPPORTED_CLIENT_TYPE) {\n        return Integer.toString(code);\n      }\n    }\n    return null;\n  }",
+          "path": "instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ThriftRpcAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b71ddf8c5cfd9ca453818afe39791e6e31345d74/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ThriftRpcAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  private static String getApplicationExceptionStatus(@Nullable Throwable error) {\n    if (error instanceof TApplicationException) {\n      return Integer.toString(((TApplicationException) error).getType());\n    }\n    return null;\n  }",
+          "path": "instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ThriftRpcAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bdf4472f8a87d20a5c718b11e254932735f15ba3/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ThriftRpcAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87Dlqlh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bdf4472f8a87d20a5c718b11e254932735f15ba3/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ThriftRpcAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b71ddf8c5cfd9ca453818afe39791e6e31345d74/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ThriftRpcAttributesGetter.java"
+      ],
+      "id": "PRRT_kwDODJKVX87Dq8_6",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX87EI4Gc",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX87Dlqlh",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0b5a0a861bec203d81598e49de52c0f817f20367/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ThriftRpcAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b71ddf8c5cfd9ca453818afe39791e6e31345d74/instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ThriftRpcAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0b5a0a861bec203d81598e49de52c0f817f20367/instrumentation/thrift-0.13/library/src/test/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ThriftRpcAttributesGetterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b71ddf8c5cfd9ca453818afe39791e6e31345d74/instrumentation/thrift-0.13/library/src/test/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ThriftRpcAttributesGetterTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX87EJLhI",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

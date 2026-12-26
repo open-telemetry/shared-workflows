@@ -1,0 +1,48 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "14baee105bca7479ebada9b7d2874b562b5fd2b37684eee98fd0380630a565b6",
+  "input_digest": "f327fd103c2b414f11cc12134d3ac4cd5025cbf4188f5a89128bbaeb34a4b6d1",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f08f93aef1830a69c1b397fa4a71906d13f1482a/reference/scenarios/google-adk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d4013280ee1f4b69cf2f16f30b5ccdac914e93bd/reference/scenarios/google-adk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f08f93aef1830a69c1b397fa4a71906d13f1482a/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d4013280ee1f4b69cf2f16f30b5ccdac914e93bd/model/gen-ai/metrics.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM6yYPPp",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/cd3834c2c960500cd38fbe7f5099de0926640a33/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d4013280ee1f4b69cf2f16f30b5ccdac914e93bd/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/15422f2beb0c31137c23894cdcc74689b4a81fe7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      Each logical inference operation, which corresponds to one\n      `gen_ai.client.inference` span, counts once, no matter how many retry\n      attempts or provider requests it took.",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/d4013280ee1f4b69cf2f16f30b5ccdac914e93bd/model/gen-ai/metrics.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      Each logical inference operation, which corresponds to one\n      `gen_ai.client.inference` span, counts once, no matter how many attempts\n      or provider requests it took.",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/cd3834c2c960500cd38fbe7f5099de0926640a33/model/gen-ai/metrics.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6y0tJt",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

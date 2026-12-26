@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7d216f1180ae68a0a006c1bc12b6d154fe7bdfeca40064fae90442fad77889b6",
+  "input_digest": "182466f1515814c657130f6411f44d89c7cf9e66085798b55b83937e6f0b576d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/808b328f89b3074c31308348946439239a95f8ce/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/96d18bd392186a9a2e3d52449e7501bb290863f9/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1e3504c564b48ce069b58325f7b80a5b39b7b367"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Change the Java agent's `telemetry.distro.name` resource attribute from\n  `opentelemetry-java-instrumentation` to `opentelemetry-javaagent`.",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/96d18bd392186a9a2e3d52449e7501bb290863f9/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- Change the Java agent's `telemetry.distro.name` resource attribute from\n  `opentelemetry-java-instrumentation` to `opentelemetry-javaagent` when using flat configuration,\n  matching declarative configuration. Update filters that match the previous value.",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/808b328f89b3074c31308348946439239a95f8ce/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86os9k_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

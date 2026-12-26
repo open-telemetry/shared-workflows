@@ -1,0 +1,52 @@
+{
+  "head": "4fabbee06f5f643dc643080a983942242e0b34e5",
+  "merge": "7b1cf7b63883ce6fef693fce0ad70a393bf9151b",
+  "merged": "2026-12-24T23:52:57Z",
+  "missing_roots": 0,
+  "number": 730,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Nothing in this rule is GenAI-specific and it already applies to MCP metrics, so once it reads from the policy input it can move to the shared runner policies with a generic finding id.\n\n```suggestion\n\t\"histogram_bucket_boundaries\",\n```",
+      "created": "2026-12-23T23:42:02Z",
+      "hunk": "@@ -0,0 +1,58 @@\n+# Checks explicit-bucket histogram boundaries against the registry's\n+# `annotations.code_generation.explicit_bucket_boundaries` advisory, loaded\n+# through `data[\"coverage-model\"].metrics`.\n+#\n+# Helpers are prefixed `_genai_metric_` so they do not collide with sibling\n+# policy files in `package live_check_advice`.\n+\n+package live_check_advice\n+\n+import rego.v1\n+\n+_genai_metric_bounds_equal(actual, expected) if {\n+\tcount(actual) == count(expected)\n+\tevery i, bound in expected {\n+\t\tactual[i] == bound\n+\t}\n+}\n+\n+# Built with concat and json.marshal: weaver's sprintf eats the space after a\n+# verb, and json.marshal renders number arrays deterministically.\n+deny contains _genai_metric_finding(\n+\t\"genai_histogram_bucket_boundaries\",",
+      "id": "PRRT_kwDOTuzK5c7IXQuS",
+      "opened": "2026-12-23T23:43:05Z",
+      "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_metric_validation.rego",
+      "replies": [
+        {
+          "at": "2026-12-24T22:36:57Z",
+          "body": "Fixed in 4fabbee06f — moved to tools/runner/src/opentelemetry/conformance/policies/metric_validation.rego with finding ID \"histogram_bucket_boundaries\".",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/730#discussion_r5050703384"
+        }
+      ],
+      "reviewed": "374a9faf7ad45dd16fd2fb161bffa193a7a76766",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/730#discussion_r5039983476"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Weaver already passes the matched metric definition and its annotations directly to live-check policies, so this can read the bucket boundaries from the policy input instead of adding them to the coverage model.\n\n```suggestion\n\texpected := input.registry_group.annotations.code_generation.explicit_bucket_boundaries\n```",
+      "created": "2026-12-23T23:42:03Z",
+      "hunk": "@@ -0,0 +1,58 @@\n+# Checks explicit-bucket histogram boundaries against the registry's\n+# `annotations.code_generation.explicit_bucket_boundaries` advisory, loaded\n+# through `data[\"coverage-model\"].metrics`.\n+#\n+# Helpers are prefixed `_genai_metric_` so they do not collide with sibling\n+# policy files in `package live_check_advice`.\n+\n+package live_check_advice\n+\n+import rego.v1\n+\n+_genai_metric_bounds_equal(actual, expected) if {\n+\tcount(actual) == count(expected)\n+\tevery i, bound in expected {\n+\t\tactual[i] == bound\n+\t}\n+}\n+\n+# Built with concat and json.marshal: weaver's sprintf eats the space after a\n+# verb, and json.marshal renders number arrays deterministically.\n+deny contains _genai_metric_finding(\n+\t\"genai_histogram_bucket_boundaries\",\n+\tmetric.name,\n+\t{\n+\t\t\"metric\": metric.name,\n+\t\t\"expected\": expected,\n+\t\t\"actual\": actual,\n+\t},\n+\tconcat(\"\", [\n+\t\t\"Histogram '\",\n+\t\tmetric.name,\n+\t\t\"' has explicit bucket boundaries \",\n+\t\tjson.marshal(actual),\n+\t\t\"; expected \",\n+\t\tjson.marshal(expected),\n+\t\t\".\",\n+\t]),\n+) if {\n+\tmetric := input.sample.metric\n+\tmetric.instrument == \"histogram\"\n+\texpected := data[\"coverage-model\"].metrics[metric.name].explicit_bucket_boundaries",
+      "id": "PRRT_kwDOTuzK5c7IXQue",
+      "opened": "2026-12-23T23:43:05Z",
+      "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_metric_validation.rego",
+      "replies": [
+        {
+          "at": "2026-12-24T22:37:01Z",
+          "body": "Fixed in 4fabbee06f — now reads input.registry_group.annotations.code_generation.explicit_bucket_boundaries directly and reverted the coverage-model changes.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/730#discussion_r5050703729"
+        }
+      ],
+      "reviewed": "374a9faf7ad45dd16fd2fb161bffa193a7a76766",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/730#discussion_r5039983498"
+    }
+  ]
+}

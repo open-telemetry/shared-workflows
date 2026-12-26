@@ -1,0 +1,197 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "9117b68056610c920f791b6c0a5a56660d7cb2900443c2ad9b4e89a0257abef5",
+  "input_digest": "2e7479562faa2bbdd6ab4289704b513bfda5fdf33b7d212a582ea4c21b1aaf26",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1312aba39bad54be5afe009a52bf66fd253bf57f/scenarios/http/java/apache-httpasyncclient/scenarios/src/main/java/io/opentelemetry/conformance/http/apachehttpasyncclient/ApacheHttpAsyncClientClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b215bab9b1e4ce719510efc3fb83044e778e99e4/scenarios/http/java/apache-httpasyncclient/scenarios/src/main/java/io/opentelemetry/conformance/http/apachehttpasyncclient/ApacheHttpAsyncClientClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/c790ab857858f24fe2570d3ba7868554cba26f5a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            if (body != null) {\n              request.setEntity(\n                  new ByteArrayEntity(\n                      body.getBytes(StandardCharsets.UTF_8),\n                      ContentType.create(HttpContract.CONTENT_TYPE)));\n            }",
+          "path": "scenarios/http/java/apache-httpasyncclient/scenarios/src/main/java/io/opentelemetry/conformance/http/apachehttpasyncclient/ApacheHttpAsyncClientClientScenario.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b215bab9b1e4ce719510efc3fb83044e778e99e4/scenarios/http/java/apache-httpasyncclient/scenarios/src/main/java/io/opentelemetry/conformance/http/apachehttpasyncclient/ApacheHttpAsyncClientClientScenario.java"
+        },
+        "reviewed": {
+          "excerpt": "            if (body != null) {\n              request.setHeader(\"content-type\", HttpContract.CONTENT_TYPE);\n              request.setEntity(new StringEntity(body, StandardCharsets.UTF_8));\n            }",
+          "path": "scenarios/http/java/apache-httpasyncclient/scenarios/src/main/java/io/opentelemetry/conformance/http/apachehttpasyncclient/ApacheHttpAsyncClientClientScenario.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1312aba39bad54be5afe009a52bf66fd253bf57f/scenarios/http/java/apache-httpasyncclient/scenarios/src/main/java/io/opentelemetry/conformance/http/apachehttpasyncclient/ApacheHttpAsyncClientClientScenario.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6bzm7t",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1312aba39bad54be5afe009a52bf66fd253bf57f/scenarios/http/java/apache-httpclient/scenarios/src/main/java/io/opentelemetry/conformance/http/apachehttpclient/ApacheHttpClientClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b215bab9b1e4ce719510efc3fb83044e778e99e4/scenarios/http/java/apache-httpclient/scenarios/src/main/java/io/opentelemetry/conformance/http/apachehttpclient/ApacheHttpClientClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/c790ab857858f24fe2570d3ba7868554cba26f5a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            if (body != null) {\n              request.setEntity(\n                  new ByteArrayEntity(\n                      body.getBytes(StandardCharsets.UTF_8),\n                      ContentType.parse(HttpContract.CONTENT_TYPE)));\n            }",
+          "path": "scenarios/http/java/apache-httpclient/scenarios/src/main/java/io/opentelemetry/conformance/http/apachehttpclient/ApacheHttpClientClientScenario.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b215bab9b1e4ce719510efc3fb83044e778e99e4/scenarios/http/java/apache-httpclient/scenarios/src/main/java/io/opentelemetry/conformance/http/apachehttpclient/ApacheHttpClientClientScenario.java"
+        },
+        "reviewed": {
+          "excerpt": "            if (body != null) {\n              request.setEntity(new StringEntity(body, ContentType.APPLICATION_JSON));\n            }",
+          "path": "scenarios/http/java/apache-httpclient/scenarios/src/main/java/io/opentelemetry/conformance/http/apachehttpclient/ApacheHttpClientClientScenario.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1312aba39bad54be5afe009a52bf66fd253bf57f/scenarios/http/java/apache-httpclient/scenarios/src/main/java/io/opentelemetry/conformance/http/apachehttpclient/ApacheHttpClientClientScenario.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6bzm8M",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a68f74b2b80d08e854181593c14a33fd6c82e093/scenarios/http/java/async-http-client/scenarios/src/main/java/io/opentelemetry/conformance/http/asynchttpclient/AsyncHttpClientClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b215bab9b1e4ce719510efc3fb83044e778e99e4/scenarios/http/java/async-http-client/scenarios/src/main/java/io/opentelemetry/conformance/http/asynchttpclient/AsyncHttpClientClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/47f243b03da8858e8e2b4867c255d6d42338cdcd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            Response response =\n                client\n                    .executeRequest(request.build())\n                    .get(HttpClientWorkload.REQUEST_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);\n            return new HttpContract.Response(response.getStatusCode(), response.getResponseBody());",
+          "path": "scenarios/http/java/async-http-client/scenarios/src/main/java/io/opentelemetry/conformance/http/asynchttpclient/AsyncHttpClientClientScenario.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b215bab9b1e4ce719510efc3fb83044e778e99e4/scenarios/http/java/async-http-client/scenarios/src/main/java/io/opentelemetry/conformance/http/asynchttpclient/AsyncHttpClientClientScenario.java"
+        },
+        "reviewed": {
+          "excerpt": "            Response response = client.executeRequest(request.build()).get();\n            return new HttpContract.Response(response.getStatusCode(), response.getResponseBody());",
+          "path": "scenarios/http/java/async-http-client/scenarios/src/main/java/io/opentelemetry/conformance/http/asynchttpclient/AsyncHttpClientClientScenario.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a68f74b2b80d08e854181593c14a33fd6c82e093/scenarios/http/java/async-http-client/scenarios/src/main/java/io/opentelemetry/conformance/http/asynchttpclient/AsyncHttpClientClientScenario.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6b0l_Q",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/47f243b03da8858e8e2b4867c255d6d42338cdcd/scenarios/http/java/java-http-server/scenarios/src/main/java/io/opentelemetry/conformance/http/javahttpserver/JavaHttpServerServerScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b215bab9b1e4ce719510efc3fb83044e778e99e4/scenarios/http/java/java-http-server/scenarios/src/main/java/io/opentelemetry/conformance/http/javahttpserver/JavaHttpServerServerScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/8461ad7c9b71137569296aed4a3cc0b8822d23c6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    server.createContext(\"/health\", JavaHttpServerServerScenario::answer);\n    server.createContext(\"/users/\", JavaHttpServerServerScenario::answer);\n    server.createContext(\"/items\", JavaHttpServerServerScenario::answer);\n    server.createContext(\"/status/\", JavaHttpServerServerScenario::answer);",
+          "path": "scenarios/http/java/java-http-server/scenarios/src/main/java/io/opentelemetry/conformance/http/javahttpserver/JavaHttpServerServerScenario.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b215bab9b1e4ce719510efc3fb83044e778e99e4/scenarios/http/java/java-http-server/scenarios/src/main/java/io/opentelemetry/conformance/http/javahttpserver/JavaHttpServerServerScenario.java"
+        },
+        "reviewed": {
+          "excerpt": "    server.createContext(\"/\", JavaHttpServerServerScenario::answer);",
+          "path": "scenarios/http/java/java-http-server/scenarios/src/main/java/io/opentelemetry/conformance/http/javahttpserver/JavaHttpServerServerScenario.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/47f243b03da8858e8e2b4867c255d6d42338cdcd/scenarios/http/java/java-http-server/scenarios/src/main/java/io/opentelemetry/conformance/http/javahttpserver/JavaHttpServerServerScenario.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6b7BhJ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/47f243b03da8858e8e2b4867c255d6d42338cdcd/scenarios/http/java/java-http-client/scenarios/src/main/java/io/opentelemetry/conformance/http/javahttpclient/JavaHttpClientClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b215bab9b1e4ce719510efc3fb83044e778e99e4/scenarios/http/java/java-http-client/scenarios/src/main/java/io/opentelemetry/conformance/http/javahttpclient/JavaHttpClientClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/47f243b03da8858e8e2b4867c255d6d42338cdcd/scenarios/http/java/apache-httpclient/scenarios/src/main/java/io/opentelemetry/conformance/http/apachehttpclient/ApacheHttpClientClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b215bab9b1e4ce719510efc3fb83044e778e99e4/scenarios/http/java/apache-httpclient/scenarios/src/main/java/io/opentelemetry/conformance/http/apachehttpclient/ApacheHttpClientClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/47f243b03da8858e8e2b4867c255d6d42338cdcd/scenarios/http/java/jodd-http/scenarios/src/main/java/io/opentelemetry/conformance/http/joddhttp/JoddHttpClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b215bab9b1e4ce719510efc3fb83044e778e99e4/scenarios/http/java/jodd-http/scenarios/src/main/java/io/opentelemetry/conformance/http/joddhttp/JoddHttpClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/ded86877187f5f4fd40de1c2c86440911d5e9d28"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          HttpRequest.Builder request =\n              HttpRequest.newBuilder(URI.create(url))\n                  .timeout(HttpClientWorkload.REQUEST_TIMEOUT)\n                  .header(\"user-agent\", HttpContract.USER_AGENT);",
+          "path": "scenarios/http/java/java-http-client/scenarios/src/main/java/io/opentelemetry/conformance/http/javahttpclient/JavaHttpClientClientScenario.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b215bab9b1e4ce719510efc3fb83044e778e99e4/scenarios/http/java/java-http-client/scenarios/src/main/java/io/opentelemetry/conformance/http/javahttpclient/JavaHttpClientClientScenario.java"
+        },
+        "reviewed": {
+          "excerpt": "          HttpRequest.Builder request =\n              HttpRequest.newBuilder(URI.create(url)).header(\"user-agent\", HttpContract.USER_AGENT);",
+          "path": "scenarios/http/java/java-http-client/scenarios/src/main/java/io/opentelemetry/conformance/http/javahttpclient/JavaHttpClientClientScenario.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/47f243b03da8858e8e2b4867c255d6d42338cdcd/scenarios/http/java/java-http-client/scenarios/src/main/java/io/opentelemetry/conformance/http/javahttpclient/JavaHttpClientClientScenario.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6b7BhN",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/47f243b03da8858e8e2b4867c255d6d42338cdcd/scenarios/http/java/spring-webflux/opentelemetry-javaagent/server/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b215bab9b1e4ce719510efc3fb83044e778e99e4/scenarios/http/java/spring-webflux/opentelemetry-javaagent/server/conformance.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "setup: otel-conformance-java prepare spring-webflux:opentelemetry-javaagent\n\nscenarios:\n  server:\n    # The requests are sent from outside the scenario, so a server run holds\n    # server telemetry only; the driver starts this command, chooses the port\n    # it binds, and closes its standard input when it is done.\n    run: otel-http-drive --serve otel-conformance-java run --agent spring-webflux:opentelemetry-javaagent SpringWebfluxJavaagentServerScenario",
+          "path": "scenarios/http/java/spring-webflux/opentelemetry-javaagent/server/conformance.yaml",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b215bab9b1e4ce719510efc3fb83044e778e99e4/scenarios/http/java/spring-webflux/opentelemetry-javaagent/server/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": null,
+          "path": "scenarios/http/java/spring-webflux/opentelemetry-javaagent/server/conformance.yaml",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/47f243b03da8858e8e2b4867c255d6d42338cdcd/scenarios/http/java/spring-webflux/opentelemetry-javaagent/server/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6b7BhP",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/47f243b03da8858e8e2b4867c255d6d42338cdcd/scenarios/http/java/ratpack/scenarios/src/main/java/io/opentelemetry/conformance/http/ratpack/RatpackServerScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/47f243b03da8858e8e2b4867c255d6d42338cdcd/scenarios/http/java/ratpack/opentelemetry-javaagent/server/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/47f243b03da8858e8e2b4867c255d6d42338cdcd/scenarios/http/java/ratpack/opentelemetry-javaagent/src/main/java/RatpackJavaagentServerScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b215bab9b1e4ce719510efc3fb83044e778e99e4/scenarios/http/java/ratpack/opentelemetry-javaagent/server/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b215bab9b1e4ce719510efc3fb83044e778e99e4/scenarios/http/java/ratpack/opentelemetry-javaagent/src/main/java/RatpackJavaagentServerScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/ded86877187f5f4fd40de1c2c86440911d5e9d28"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "scenarios:\n  server:\n    # The requests are sent from outside the scenario, so a server run holds\n    # server telemetry only; the driver starts this command, chooses the port\n    # it binds, and closes its standard input when it is done.\n    run: otel-http-drive --serve otel-conformance-java run --agent ratpack:opentelemetry-javaagent RatpackJavaagentServerScenario",
+          "path": "scenarios/http/java/ratpack/opentelemetry-javaagent/server/conformance.yaml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b215bab9b1e4ce719510efc3fb83044e778e99e4/scenarios/http/java/ratpack/opentelemetry-javaagent/server/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": null,
+          "path": "scenarios/http/java/ratpack/opentelemetry-javaagent/server/conformance.yaml",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/47f243b03da8858e8e2b4867c255d6d42338cdcd/scenarios/http/java/ratpack/opentelemetry-javaagent/server/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6b7BhQ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

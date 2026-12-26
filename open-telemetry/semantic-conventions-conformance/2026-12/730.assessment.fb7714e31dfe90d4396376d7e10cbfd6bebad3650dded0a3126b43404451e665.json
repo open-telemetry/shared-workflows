@@ -1,0 +1,63 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "89fa1002e97cc49bcff4a044fed855f4b49877ba0d3bb9e2038115d98bc58fc0",
+  "input_digest": "fb7714e31dfe90d4396376d7e10cbfd6bebad3650dded0a3126b43404451e665",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/374a9faf7ad45dd16fd2fb161bffa193a7a76766/tools/gen-ai/runner/src/genai_conformance/policies/genai_metric_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7b1cf7b63883ce6fef693fce0ad70a393bf9151b/tools/gen-ai/runner/src/genai_conformance/policies/genai_metric_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/374a9faf7ad45dd16fd2fb161bffa193a7a76766/scenarios/gen-ai/js/tanstack-ai/native/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7b1cf7b63883ce6fef693fce0ad70a393bf9151b/scenarios/gen-ai/js/tanstack-ai/native/data.json"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      \"id\": \"histogram_bucket_boundaries\",\n      \"message\": \"Histogram 'gen_ai.client.operation.duration' has explicit bucket boundaries [0,5,10,25,50,75,100,250,500,750,1000,2500,5000,7500,10000]; expected [0.01,0.025,0.05,0.1,0.25,0.5,1,2.5,5,10,30,60].\",\n      \"signal_type\": \"metric\",\n      \"signal_name\": \"gen_ai.client.operation.duration\",",
+          "path": "scenarios/gen-ai/js/tanstack-ai/native/data.json",
+          "source": "merged-lookup-0-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7b1cf7b63883ce6fef693fce0ad70a393bf9151b/scenarios/gen-ai/js/tanstack-ai/native/data.json"
+        },
+        "reviewed": {
+          "excerpt": "      \"id\": \"genai_histogram_bucket_boundaries\",\n      \"message\": \"Histogram 'gen_ai.client.operation.duration' has explicit bucket boundaries [0,5,10,25,50,75,100,250,500,750,1000,2500,5000,7500,10000]; expected [0.01,0.025,0.05,0.1,0.25,0.5,1,2.5,5,10,30,60].\",\n      \"signal_type\": \"metric\",\n      \"signal_name\": \"gen_ai.client.operation.duration\",",
+          "path": "scenarios/gen-ai/js/tanstack-ai/native/data.json",
+          "source": "reviewed-lookup-0-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/374a9faf7ad45dd16fd2fb161bffa193a7a76766/scenarios/gen-ai/js/tanstack-ai/native/data.json"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7IXQuS",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/374a9faf7ad45dd16fd2fb161bffa193a7a76766/tools/gen-ai/runner/src/genai_conformance/policies/genai_metric_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/374a9faf7ad45dd16fd2fb161bffa193a7a76766/tools/runner/src/opentelemetry/conformance/weaver-templates/coverage-model/weaver.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7b1cf7b63883ce6fef693fce0ad70a393bf9151b/tools/gen-ai/runner/src/genai_conformance/policies/genai_metric_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7b1cf7b63883ce6fef693fce0ad70a393bf9151b/tools/runner/src/opentelemetry/conformance/weaver-templates/coverage-model/weaver.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        metrics: ([.refinements.metrics[]? | select(.id == .name)] | map({\n          key: .name,\n          value: {\n            attributes: attributes,\n            refinements: refinements($metrics; \"name\"; .name),\n          },\n        }) | from_entries),",
+          "path": "tools/runner/src/opentelemetry/conformance/weaver-templates/coverage-model/weaver.yaml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7b1cf7b63883ce6fef693fce0ad70a393bf9151b/tools/runner/src/opentelemetry/conformance/weaver-templates/coverage-model/weaver.yaml"
+        },
+        "reviewed": {
+          "excerpt": "        metrics: ([.refinements.metrics[]? | select(.id == .name)] | map({\n          key: .name,\n          value: (\n            {\n              attributes: attributes,\n              refinements: refinements($metrics; \"name\"; .name),\n            }\n            + (\n              if (.annotations?.code_generation?.explicit_bucket_boundaries // null) != null\n              then {explicit_bucket_boundaries: .annotations.code_generation.explicit_bucket_boundaries}\n              else {}\n              end\n            )\n          ),\n        }) | from_entries),",
+          "path": "tools/runner/src/opentelemetry/conformance/weaver-templates/coverage-model/weaver.yaml",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/374a9faf7ad45dd16fd2fb161bffa193a7a76766/tools/runner/src/opentelemetry/conformance/weaver-templates/coverage-model/weaver.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7IXQue",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

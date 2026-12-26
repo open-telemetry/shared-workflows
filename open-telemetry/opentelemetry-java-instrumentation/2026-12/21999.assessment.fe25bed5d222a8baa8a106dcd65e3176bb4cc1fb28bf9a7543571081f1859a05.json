@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c4ba2938f40c289785ec876294074c9acbf3df957400c70a6a9d610d2751ee4f",
+  "input_digest": "fe25bed5d222a8baa8a106dcd65e3176bb4cc1fb28bf9a7543571081f1859a05",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e285949d3d351e14bf4647b6ff5c6487e9b77510/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/RedisCommandSanitizer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/72ac3ab6fdb878a5ffabd9cd5b1a652ee8be566c/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/RedisCommandSanitizer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/dff34e035b8e86ebc45b337dcd0fe5d35b1dc713"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    // Keys\n    // MIGRATE can contain AUTH data\n    sanitizers.put(\"MIGRATE\", new CommandAndNumArgs(6));\n    sanitizers.put(\"RESTORE\", keepTwoArgs);\n    sanitizers.put(\"SCAN\", keepOneArg);",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/RedisCommandSanitizer.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/72ac3ab6fdb878a5ffabd9cd5b1a652ee8be566c/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/RedisCommandSanitizer.java"
+        },
+        "reviewed": {
+          "excerpt": "    // Keys\n    // MIGRATE can contain AUTH data\n    sanitizers.put(\"MIGRATE\", new CommandAndNumArgs(6));\n    sanitizers.put(\"RESTORE\", keepTwoArgs);\n    sanitizers.put(\"SCAN\", new Scan(1));",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/RedisCommandSanitizer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e285949d3d351e14bf4647b6ff5c6487e9b77510/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/RedisCommandSanitizer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87D4-2-",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

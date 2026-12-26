@@ -1,0 +1,40 @@
+{
+  "head": "7ddbce3b84d3f6aa1a83c23ad1c612ba29bcbb2b",
+  "merge": "bc2c4f8d4deb87a6ed1524dafdd7bbc2641c19b0",
+  "merged": "2026-11-29T01:10:35Z",
+  "missing_roots": 0,
+  "number": 1141,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: the inference path does the same thing without a comment, so this one could go.\n\n```suggestion\n```",
+      "created": "2026-11-29T00:43:20Z",
+      "hunk": "@@ -654,11 +654,12 @@ def _get_request_attributes(self) -> dict[str, AttributeValue]:\n \n     def _get_usage_attributes(self) -> dict[str, AttributeValue]:\n         attrs = super()._get_usage_attributes()\n-        if self._data.usage_cache_write_input_tokens is not None:\n+        # Cache tokens are recommended only when non-zero, as on inference spans.",
+      "id": "PRRT_kwDOSbspP869JiTh",
+      "opened": "2026-11-29T00:51:11Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py",
+      "replies": [],
+      "reviewed": "872ee6051120bbbc96e2cb26e60aacf16212531b",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1141#discussion_r4729443602"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: could be shorter, users only need the effect.\n\n```suggestion\nOmit zero `gen_ai.usage.cache_read.input_tokens` and `gen_ai.usage.cache_write.input_tokens` on remote agent invocation spans.\n```",
+      "created": "2026-11-29T00:43:21Z",
+      "hunk": "@@ -0,0 +1 @@\n+Omit zero `gen_ai.usage.cache_read.input_tokens` and `gen_ai.usage.cache_write.input_tokens` on remote agent invocation spans, matching inference spans and the semconv \"when available and non-zero\" requirement.",
+      "id": "PRRT_kwDOSbspP869JiTl",
+      "opened": "2026-11-29T00:51:11Z",
+      "path": "util/opentelemetry-util-genai/.changelog/1141.fixed",
+      "replies": [],
+      "reviewed": "872ee6051120bbbc96e2cb26e60aacf16212531b",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1141#discussion_r4729443606"
+    }
+  ]
+}

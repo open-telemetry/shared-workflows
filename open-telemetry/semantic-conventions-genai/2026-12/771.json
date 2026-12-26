@@ -1,0 +1,183 @@
+{
+  "head": "06d62283111c2049b6128641aafde9d0a8d8a325",
+  "merge": "7211a3e9dd12dfcb5dbc9b60665f32dd61eb4397",
+  "merged": "2026-12-09T20:36:56Z",
+  "missing_roots": 0,
+  "number": 771,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The recursive filter also strips nulls from embedded tool schemas, turning invalid `parameters: {\"type\": null}` into valid `{}` and erasing constraints such as `{\"const\": null}`. Limit normalization to optional GenAI-defined fields and preserve nulls within embedded schemas and arbitrary payloads. Apply the same boundary to the guidance in `docs/gen-ai/gen-ai-spans.md:540-541`.",
+      "created": "2026-11-29T21:08:49Z",
+      "hunk": "@@ -89,11 +91,15 @@ def unwrap(error: ValidationError) -> list[ValidationError]:\n \n \n def to_json(value: Any) -> Any:\n-    \"\"\"Serialize like the AnyValue JSON mapping: bytes (YAML `!!binary`) become base64 strings.\"\"\"\n+    \"\"\"\n+    Read the document as a consumer would: bytes (YAML `!!binary`) become base64\n+    strings like in the AnyValue JSON mapping, and properties with a null value\n+    are dropped since consumers should treat them the same as absent properties.\n+    \"\"\"\n     if isinstance(value, bytes):\n         return base64.b64encode(value).decode(\"ascii\")\n     if isinstance(value, dict):\n-        return {k: to_json(v) for k, v in value.items()}\n+        return {k: to_json(v) for k, v in value.items() if v is not None}",
+      "id": "PRRT_kwDOSUeMrM69STJ8",
+      "opened": "2026-11-29T21:08:50Z",
+      "path": "docs/gen-ai/non-normative/tests/test_schemas.py",
+      "replies": [
+        {
+          "at": "2026-11-29T21:33:00Z",
+          "body": "Intentional. These values are recorded as `AnyValue`, where `null` is an empty value with no meaning separate from absent, and that applies inside tool schemas and other payloads too. The mapping is now spelled out in the spec.\n\nAddressed in https://github.com/open-telemetry/semantic-conventions-genai/pull/771/commits/088b7386a629bcdf6c3e1a9e4f2cb70908eb2ae7",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/771#discussion_r4733271070"
+        }
+      ],
+      "reviewed": "f49f04580609aa6f45efbb16ae96185bed7388ab",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/771#discussion_r4733184741"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Removing the `default: null` annotation does not exclude null from optional `Any` fields. The generated schemas still have unconstrained `ToolCallRequestPart.arguments`, `ToolCallResponsePart.response`, and `MemoryRecord.content`, so explicit null values for those properties remain valid despite the stated change. Add the non-null constraint at those optional-field boundaries and regenerate the schemas, without restricting nulls inside arbitrary payloads.",
+      "created": "2026-11-29T21:08:49Z",
+      "hunk": "@@ -663,6 +664,26 @@ class PromptVariables(RootModel[dict[str, Any]]):\n }\n \n \n+class NonNullableOptionalJsonSchema(GenerateJsonSchema):\n+    \"\"\"\n+    Emits `Optional[...] = Field(default=None)` fields as non-required and\n+    non-nullable: values are recorded as OTLP `AnyValue`, where a null value\n+    is equivalent to an absent property, so the schema describes only the\n+    shape of populated values.\n+    \"\"\"\n+\n+    def nullable_schema(self, schema: core_schema.NullableSchema) -> JsonSchemaValue:\n+        return self.generate_inner(schema[\"schema\"])\n+\n+    def default_schema(\n+        self, schema: core_schema.WithDefaultSchema\n+    ) -> JsonSchemaValue:\n+        json_schema = super().default_schema(schema)\n+        if \"default\" in json_schema and json_schema[\"default\"] is None:\n+            del json_schema[\"default\"]\n+        return json_schema",
+      "id": "PRRT_kwDOSUeMrM69STKD",
+      "opened": "2026-11-29T21:08:50Z",
+      "path": "docs/gen-ai/non-normative/models.py",
+      "replies": [
+        {
+          "at": "2026-11-29T21:33:02Z",
+          "body": "Instrumentations should omit these and consumers treat an empty value as absent, so a `null` there means the same as for any other property. Keeping `Any` unconstrained avoids adding rules for free-form payloads.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/771#discussion_r4733271158"
+        }
+      ],
+      "reviewed": "f49f04580609aa6f45efbb16ae96185bed7388ab",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/771#discussion_r4733184756"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "All the new null-property fixtures go through `to_json`, which removes their nulls before the schema validator sees them. These snapshots therefore do not exercise the new rejection behavior: restoring nullable property schemas would leave them passing. Keep consumer-tolerance checks separate and add raw schema-validation cases that assert explicit null is rejected while omission remains valid.",
+      "created": "2026-11-29T21:08:50Z",
+      "hunk": "@@ -89,11 +91,15 @@ def unwrap(error: ValidationError) -> list[ValidationError]:\n \n \n def to_json(value: Any) -> Any:\n-    \"\"\"Serialize like the AnyValue JSON mapping: bytes (YAML `!!binary`) become base64 strings.\"\"\"\n+    \"\"\"\n+    Read the document as a consumer would: bytes (YAML `!!binary`) become base64\n+    strings like in the AnyValue JSON mapping, and properties with a null value\n+    are dropped since consumers should treat them the same as absent properties.\n+    \"\"\"\n     if isinstance(value, bytes):\n         return base64.b64encode(value).decode(\"ascii\")\n     if isinstance(value, dict):\n-        return {k: to_json(v) for k, v in value.items()}\n+        return {k: to_json(v) for k, v in value.items() if v is not None}",
+      "id": "PRRT_kwDOSUeMrM69STKI",
+      "opened": "2026-11-29T21:08:50Z",
+      "path": "docs/gen-ai/non-normative/tests/test_schemas.py",
+      "replies": [
+        {
+          "at": "2026-11-29T21:33:04Z",
+          "body": "Intentional. The tests validate documents the way consumers read them. The schemas are generated and committed, so a reintroduced `null` branch shows up in the diff.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/771#discussion_r4733271248"
+        }
+      ],
+      "reviewed": "f49f04580609aa6f45efbb16ae96185bed7388ab",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/771#discussion_r4733184767"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The scenario still runs with `uv run --frozen` in `reference/scenarios/anthropic/conformance.yaml:14,29`, but its committed `uv.lock` still resolves `opentelemetry-util-genai` to the PyPI release `1.2b0`. Frozen runs therefore keep using the old serializer rather than this Git revision, so changing the manifest alone does not demonstrate the new omission behavior. Regenerate and commit the scenario's lockfile with this dependency change.",
+      "created": "2026-11-29T21:08:50Z",
+      "hunk": "@@ -5,7 +5,7 @@ requires-python = \">=3.12\"\n dependencies = [\n     \"anthropic==2.12.0\",\n     \"genai-reference-shared\",\n-    \"opentelemetry-util-genai[upload]==1.2b0\",\n+    \"opentelemetry-util-genai[upload] @ git+https://github.com/open-telemetry/opentelemetry-python-genai@4d49bb90e081ac2c8c079e652190572efaaa4443#subdirectory=util/opentelemetry-util-genai\",",
+      "id": "PRRT_kwDOSUeMrM69STKQ",
+      "opened": "2026-11-29T21:08:50Z",
+      "path": "reference/scenarios/anthropic/pyproject.toml",
+      "replies": [
+        {
+          "at": "2026-11-29T21:33:06Z",
+          "body": "Addressed in https://github.com/open-telemetry/semantic-conventions-genai/pull/771/commits/dc4d9aa6ae62b8815e25c9a2c3fc7851933d3525",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/771#discussion_r4733271335"
+        }
+      ],
+      "reviewed": "f49f04580609aa6f45efbb16ae96185bed7388ab",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/771#discussion_r4733184782"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "aabmass"
+      },
+      "body": "Should we scope this (and the `(not recommended for producers)` note above) to optional fields defined by the GenAI schemas? Inside user-captured payloads like `gen_ai.tool.call.arguments`, `gen_ai.prompt.variables`, or tool `parameters` schemas, `null` in maps or arrays can be intentional and valuable for debugging, so maybe shouldn't be stripped?",
+      "created": "2026-12-02T04:55:37Z",
+      "hunk": "@@ -527,10 +532,24 @@ conforming to their JSON schemas. Instrumentations SHOULD populate fields when\n values are available, unless the field description says otherwise.\n \n The JSON schemas describe the structure of these attribute values in the\n-OpenTelemetry data model, not an export format or encoding. Producers SHOULD\n-use them as a reference for modeling values with language-specific `AnyValue`\n-types. For example, a property with `\"format\": \"binary\"` SHOULD be recorded as\n-a byte array, not a string.\n+OpenTelemetry data model, not an export format or encoding. Instrumentations\n+SHOULD NOT serialize these values to JSON strings. Instrumentations SHOULD use\n+the JSON schemas as a reference for modeling values with language-specific\n+[AnyValue](https://opentelemetry.io/docs/specs/otel/common/#anyvalue) types,\n+which OTLP exporters translate to the\n+[`AnyValue` proto](https://github.com/open-telemetry/opentelemetry-proto/blob/v1.11.1/opentelemetry/proto/common/v1/common.proto#L25-L53),\n+and map JSON Schema types as follows:\n+\n+| JSON Schema | AnyValue |\n+|---|---|\n+| `object` | map |\n+| `array` | array |\n+| `string` | string, or byte array for `\"format\": \"binary\"` |\n+| `integer`, `number`, `boolean` | int, double, bool |\n+| `null` (not recommended for producers) | empty value |\n+\n+Instrumentations SHOULD omit properties that have no value. Consumers should\n+treat a property with a `null` or empty value the same as an absent property.",
+      "id": "PRRT_kwDOSUeMrM6-b02h",
+      "opened": "2026-12-02T04:55:40Z",
+      "path": "docs/gen-ai/gen-ai-spans.md",
+      "replies": [
+        {
+          "at": "2026-12-02T19:05:32Z",
+          "body": "I'd rather keep one rule everywhere. If null vs absent matters in some payloads and not others, instrumentations have to know which is which, and consumers still can't rely on it, since backends handle null and missing keys differently. We can't promise the distinction survives the pipeline, so the convention treats them as equivalent across the board, tool call args and prompt variables included.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/771#discussion_r4774495193"
+        },
+        {
+          "at": "2026-12-02T20:52:45Z",
+          "body": "Following the discussion on the GenAI SIG call: instrumentations now omit null for known properties by default, may preserve null in user-provided objects such as tool call arguments when meaningful, and should preserve null array elements. https://github.com/open-telemetry/semantic-conventions-genai/commit/d7423764f953f78136a6d02b980d5ecf95107ad8",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/771#discussion_r4775886355"
+        }
+      ],
+      "reviewed": "088b7386a629bcdf6c3e1a9e4f2cb70908eb2ae7",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/771#discussion_r4764925897"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "aabmass"
+      },
+      "body": "Since `to_json` strips `None` before validation, the snapshot tests don't actually check that the schemas reject `null`, and they disagree with `case.schema.json` in editors. Should we validate the raw JSON here and test consumer null-stripping separately if we want coverage for it?",
+      "created": "2026-12-02T04:55:38Z",
+      "hunk": "@@ -89,11 +91,15 @@ def unwrap(error: ValidationError) -> list[ValidationError]:\n \n \n def to_json(value: Any) -> Any:\n-    \"\"\"Serialize like the AnyValue JSON mapping: bytes (YAML `!!binary`) become base64 strings.\"\"\"\n+    \"\"\"\n+    Read the document as a consumer would: bytes (YAML `!!binary`) become base64\n+    strings like in the AnyValue JSON mapping, and properties with a null value\n+    are dropped since consumers should treat them the same as absent properties.\n+    \"\"\"\n     if isinstance(value, bytes):\n         return base64.b64encode(value).decode(\"ascii\")\n     if isinstance(value, dict):\n-        return {k: to_json(v) for k, v in value.items()}\n+        return {k: to_json(v) for k, v in value.items() if v is not None}",
+      "id": "PRRT_kwDOSUeMrM6-b03r",
+      "opened": "2026-12-02T04:55:40Z",
+      "path": "docs/gen-ai/non-normative/tests/test_schemas.py",
+      "replies": [
+        {
+          "at": "2026-12-02T19:05:35Z",
+          "body": "Testing what the schema rejects isn't the goal. The schemas describe what producers should emit, and the tests check how a consumer reads a document. A test that the schema rejects `null` wouldn't catch anything useful, because consumers are told to treat null as absent anyway.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/771#discussion_r4774495773"
+        }
+      ],
+      "reviewed": "088b7386a629bcdf6c3e1a9e4f2cb70908eb2ae7",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/771#discussion_r4764926028"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "aabmass"
+      },
+      "body": "Minor nit: OTLP `AnyValue` actually can distinguish an empty value from an absent key in a `KeyValueList`, so maybe just drop the `AnyValue` rationale here and say it emits optional fields as non-required and non-nullable?",
+      "created": "2026-12-02T04:55:39Z",
+      "hunk": "@@ -663,6 +664,26 @@ class PromptVariables(RootModel[dict[str, Any]]):\n }\n \n \n+class NonNullableOptionalJsonSchema(GenerateJsonSchema):\n+    \"\"\"\n+    Emits `Optional[...] = Field(default=None)` fields as non-required and\n+    non-nullable: values are recorded as OTLP `AnyValue`, where a null value\n+    is equivalent to an absent property, so the schema describes only the",
+      "id": "PRRT_kwDOSUeMrM6-b04v",
+      "opened": "2026-12-02T04:55:40Z",
+      "path": "docs/gen-ai/non-normative/models.py",
+      "replies": [
+        {
+          "at": "2026-12-02T19:11:54Z",
+          "body": "Good point, dropped the rationale in https://github.com/open-telemetry/semantic-conventions-genai/commit/9cc043c2e2b8d8fe8eaba75ed14c5afe81ec0bef",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/771#discussion_r4774576416"
+        }
+      ],
+      "reviewed": "088b7386a629bcdf6c3e1a9e4f2cb70908eb2ae7",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/771#discussion_r4764926134"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "related: https://github.com/open-telemetry/semantic-conventions-genai/pull/676#issuecomment-7365155980\n\nadvocates for SHOULD for tool call result to record `{\"value\": null}` when can distinguish null object from void return type. \n\n\ncc @felixfbecker\n",
+      "created": "2026-12-03T03:40:59Z",
+      "hunk": "@@ -527,10 +532,28 @@ conforming to their JSON schemas. Instrumentations SHOULD populate fields when\n values are available, unless the field description says otherwise.\n \n The JSON schemas describe the structure of these attribute values in the\n-OpenTelemetry data model, not an export format or encoding. Producers SHOULD\n-use them as a reference for modeling values with language-specific `AnyValue`\n-types. For example, a property with `\"format\": \"binary\"` SHOULD be recorded as\n-a byte array, not a string.\n+OpenTelemetry data model, not an export format or encoding. Instrumentations\n+SHOULD NOT serialize these values to JSON strings. Instrumentations SHOULD use\n+the JSON schemas as a reference for modeling values with language-specific\n+[AnyValue](https://opentelemetry.io/docs/specs/otel/common/#anyvalue) types,\n+which OTLP exporters translate to the\n+[`AnyValue` proto](https://github.com/open-telemetry/opentelemetry-proto/blob/v1.11.1/opentelemetry/proto/common/v1/common.proto#L25-L53),\n+and map JSON Schema types as follows:\n+\n+| JSON Schema | AnyValue |\n+|---|---|\n+| `object` | map |\n+| `array` | array |\n+| `string` | string, or byte array for `\"format\": \"binary\"` |\n+| `integer`, `number`, `boolean` | int, double, bool |\n+| `null` (not recommended for known properties, see below) | empty value |\n+\n+Instrumentations SHOULD omit properties that have no value instead of setting\n+them to `null`. Instrumentations MAY preserve `null` property values in",
+      "id": "PRRT_kwDOSUeMrM6-9olj",
+      "opened": "2026-12-03T03:40:59Z",
+      "path": "docs/gen-ai/gen-ai-spans.md",
+      "replies": [
+        {
+          "at": "2026-12-09T20:34:55Z",
+          "body": "I'm going to merge this PR and we can continue this discussion scoped to tool result on #676 ",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/771#discussion_r4863228277"
+        }
+      ],
+      "reviewed": "d7423764f953f78136a6d02b980d5ecf95107ad8",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/771#discussion_r4779601204"
+    }
+  ]
+}

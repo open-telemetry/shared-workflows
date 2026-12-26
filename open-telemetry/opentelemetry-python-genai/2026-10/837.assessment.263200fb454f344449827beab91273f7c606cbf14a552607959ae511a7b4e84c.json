@@ -1,0 +1,196 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "5fb84e80ffe9db68d63e9d59910adf238b5fa67dcafb943a075fa72c788f190b",
+  "input_digest": "263200fb454f344449827beab91273f7c606cbf14a552607959ae511a7b4e84c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/486200c8553427b2b151b9be0097644640bff569/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2f899c2b5710fef0a0ec57b3363c1e8ed20aa3c5/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/compare/486200c8553427b2b151b9be0097644640bff569...f3cf107a16609f4964a5c9b4a13701873bca2bc5",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/3963d7bc39ed554f28d882f22359f95bb332761f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    _has_tool_search_types = (\n        importlib.util.find_spec(\n            \"openai.types.responses.response_tool_search_call\"\n        )\n        is not None\n    )\nexcept ImportError:\n    Response = None\n    ResponseFunctionToolCall = None\n    ResponseInputText = None\n    HAS_RESPONSES_TYPES = False\n    _has_tool_search_types = False",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_response_extractors.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2f899c2b5710fef0a0ec57b3363c1e8ed20aa3c5/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_response_extractors.py"
+        },
+        "reviewed": {
+          "excerpt": "    _has_tool_search_types = (\n        importlib.util.find_spec(\n            \"openai.types.responses.response_tool_search_call\"\n        )\n        is not None\n    )\n    _has_computer_tool_types = (\n        importlib.util.find_spec(\n            \"openai.types.responses.response_computer_tool_call\"\n        )\n        is not None\n    )\nexcept ImportError:\n    Response = None\n    ResponseFunctionToolCall = None\n    ResponseInputText = None\n    HAS_RESPONSES_TYPES = False\n    _has_tool_search_types = False\n    _has_computer_tool_types = False",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_response_extractors.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/486200c8553427b2b151b9be0097644640bff569/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_response_extractors.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86ocolK",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3963d7bc39ed554f28d882f22359f95bb332761f/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2f899c2b5710fef0a0ec57b3363c1e8ed20aa3c5/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3963d7bc39ed554f28d882f22359f95bb332761f/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2f899c2b5710fef0a0ec57b3363c1e8ed20aa3c5/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2f899c2b5710fef0a0ec57b3363c1e8ed20aa3c5/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_response_extractors.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# Empty when the SDK predates these types, which makes every check below False.\n_TOOL_CALL_MODELS: tuple[type[object], ...] = tuple(\n    model\n    for model in (\n        ResponseFunctionToolCall,\n        ResponseCustomToolCall,\n        ResponseComputerToolCall,\n    )\n    if model is not None\n)\n\n\ndef _is_tool_call_item(item: object) -> bool:\n    \"\"\"Whether a response output item is a client-side tool call.\"\"\"\n    return bool(_TOOL_CALL_MODELS) and isinstance(item, _TOOL_CALL_MODELS)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2f899c2b5710fef0a0ec57b3363c1e8ed20aa3c5/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py"
+        },
+        "reviewed": {
+          "excerpt": "# Empty when the SDK predates these types, which makes every check below False.\n_TOOL_CALL_MODELS = tuple(\n    model\n    for model in (ResponseFunctionToolCall, ResponseCustomToolCall)\n    if model is not None\n)\n\n\ndef _is_tool_call_item(item: object) -> bool:\n    \"\"\"Whether a response output item is a client-side tool call.\"\"\"\n    return bool(_TOOL_CALL_MODELS) and isinstance(item, _TOOL_CALL_MODELS)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3963d7bc39ed554f28d882f22359f95bb332761f/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86ogwWg",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3963d7bc39ed554f28d882f22359f95bb332761f/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2f899c2b5710fef0a0ec57b3363c1e8ed20aa3c5/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/8b1c61fe5bc1cb16c20853726296c53bd218e7c1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        \"computer_call_output\",\n    }\n)\n\n\ndef _get_input_message(item: object) -> InputMessage | None:\n    \"\"\"Convert one input item; a tool-call turn is flat, not a message.\"\"\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2f899c2b5710fef0a0ec57b3363c1e8ed20aa3c5/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py"
+        },
+        "reviewed": {
+          "excerpt": "_TOOL_OUTPUT_TYPES = frozenset(\n    {\"function_call_output\", \"custom_tool_call_output\"}\n)\n\n\ndef _get_input_message(item: object) -> InputMessage | None:\n    \"\"\"Convert one input item; a tool-call turn is flat, not a message.\"\"\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3963d7bc39ed554f28d882f22359f95bb332761f/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86ogwWn",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3963d7bc39ed554f28d882f22359f95bb332761f/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3963d7bc39ed554f28d882f22359f95bb332761f/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2f899c2b5710fef0a0ec57b3363c1e8ed20aa3c5/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2f899c2b5710fef0a0ec57b3363c1e8ed20aa3c5/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_responses.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/1b0ef92774232810552fd3127218eb0b1444e028"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            *first_response.output,\n            ComputerCallOutput(\n                type=\"computer_call_output\",\n                call_id=computer_call.call_id,\n                output={\n                    \"type\": \"computer_screenshot\",\n                    \"image_url\": COMPUTER_SCREENSHOT_DATA_URL,\n                },\n            ),\n        ],\n    )\n\n    first_span, second_span = span_exporter.get_finished_spans()\n    assert first_span.attributes[\n        GenAIAttributes.GEN_AI_RESPONSE_FINISH_REASONS\n    ] == (\"tool_calls\",)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2f899c2b5710fef0a0ec57b3363c1e8ed20aa3c5/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py"
+        },
+        "reviewed": {
+          "excerpt": "    assert_messages_attribute(\n        span.attributes[GenAIAttributes.GEN_AI_INPUT_MESSAGES],\n        EXPECTED_CUSTOM_TOOL_INPUT_MESSAGES,\n    )\n\n\n@pytest.mark.vcr()\n@pytest.mark.skipif(\n    not _has_tools_param,\n    reason=\"openai SDK too old to support 'tools' parameter on Responses.create\",\n)\ndef test_responses_create_captures_tool_call_content(\n    request, span_exporter, openai_client, instrument_with_content\n):",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3963d7bc39ed554f28d882f22359f95bb332761f/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86ogwWt",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/99178d59dcabb2e68490b3c63c1749fb3640e56f/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2f899c2b5710fef0a0ec57b3363c1e8ed20aa3c5/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/f3cf107a16609f4964a5c9b4a13701873bca2bc5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "COMPUTER_SCREENSHOT_DATA_URL: str = f\"data:image/png;base64,{_REAL_PNG_B64}\"\n_REAL_PNG_BYTES = base64.b64decode(_REAL_PNG_B64)\n\n\nDEFAULT_MODEL = \"gpt-4o-mini\"\nDEFAULT_EMBEDDING_MODEL = \"text-embedding-3-small\"\nREASONING_MODEL = \"gpt-5.1\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2f899c2b5710fef0a0ec57b3363c1e8ed20aa3c5/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_utils.py"
+        },
+        "reviewed": {
+          "excerpt": "COMPUTER_SCREENSHOT_DATA_URL: str = f\"data:image/png;base64,{_REAL_PNG_B64}\"\n_REAL_PNG_BYTES = base64.b64decode(_REAL_PNG_B64)\n\n\nclass _LocalResponsesHTTPServer(ThreadingHTTPServer):\n    response_payloads: list[dict[str, object]]\n    request_payloads: list[dict[str, object]]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/99178d59dcabb2e68490b3c63c1749fb3640e56f/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86qKHDb",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/99178d59dcabb2e68490b3c63c1749fb3640e56f/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2f899c2b5710fef0a0ec57b3363c1e8ed20aa3c5/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/f3cf107a16609f4964a5c9b4a13701873bca2bc5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@pytest.mark.vcr()\n@pytest.mark.skipif(\n    not _has_computer_call_output_input_type\n    or not _has_computer_tool_type\n    or not _supports_computer_call_response_output(),\n    reason=\"openai SDK cannot parse the GA computer tool loop\",\n)\ndef test_responses_create_captures_computer_tool_loop(\n    span_exporter: InMemorySpanExporter,\n    openai_client: OpenAI,\n    instrument_with_content: OpenAIInstrumentor,\n) -> None:\n    _skip_if_not_latest()\n\n    history = [\n        {\"role\": \"user\", \"content\": \"Take a screenshot of the current page.\"}\n    ]\n    first_response = openai_client.responses.create(",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2f899c2b5710fef0a0ec57b3363c1e8ed20aa3c5/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py"
+        },
+        "reviewed": {
+          "excerpt": "@pytest.mark.skipif(\n    not _has_computer_call_output_input_type\n    or not _has_computer_tool_type\n    or not _supports_computer_call_response_output(),\n    reason=\"openai SDK cannot parse the GA computer tool loop\",\n)\ndef test_responses_create_captures_computer_tool_loop(\n    request: pytest.FixtureRequest,\n    span_exporter: InMemorySpanExporter,\n    openai_client: OpenAI,\n    instrument_with_content: OpenAIInstrumentor,\n    vcr: VCR,\n) -> None:\n    _skip_if_not_latest()\n    _skip_without_computer_tool_cassette(request)\n\n    history = [\n        {\"role\": \"user\", \"content\": \"Take a screenshot of the current page.\"}\n    ]\n    with vcr.use_cassette(f\"{request.node.name}.yaml\"):\n        first_response = openai_client.responses.create(",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/99178d59dcabb2e68490b3c63c1749fb3640e56f/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86qKHDf",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/99178d59dcabb2e68490b3c63c1749fb3640e56f/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2f899c2b5710fef0a0ec57b3363c1e8ed20aa3c5/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/f3cf107a16609f4964a5c9b4a13701873bca2bc5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# Client-side tool calls, by the field holding the call's arguments. A custom\n# tool takes free-form text where a function takes a JSON arguments string.\n_TOOL_CALL_ARGUMENT_FIELDS = {\n    \"function_call\": \"arguments\",\n    \"custom_tool_call\": \"input\",\n}",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2f899c2b5710fef0a0ec57b3363c1e8ed20aa3c5/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py"
+        },
+        "reviewed": {
+          "excerpt": "# Client-side tool calls, by the field holding the call's arguments. A custom\n# tool takes free-form text where a function takes a JSON arguments string.\n# OpenAI places computer calls in response output and their results in request\n# input; action/actions and call_id belong to the call item.\n# https://github.com/openai/openai-python/blob/03b3ec474241fe3a73c4818dc6b886da28faaf91/src/openai/types/responses/response_output_item.py#L277-L285\n# https://github.com/openai/openai-python/blob/03b3ec474241fe3a73c4818dc6b886da28faaf91/src/openai/types/responses/response_computer_tool_call.py#L226-L255\n# https://github.com/openai/openai-python/blob/03b3ec474241fe3a73c4818dc6b886da28faaf91/src/openai/types/responses/response_input_item_param.py#L713-L719\n_TOOL_CALL_ARGUMENT_FIELDS = {\n    \"function_call\": \"arguments\",\n    \"custom_tool_call\": \"input\",\n}",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/99178d59dcabb2e68490b3c63c1749fb3640e56f/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86qnqLO",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

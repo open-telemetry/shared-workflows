@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c0c73b3b43ce1169da1de951bd4497e23d019b578892cc57aac5921bb4633d18",
+  "input_digest": "6103b9c665b068575df468a8b0826fcb3bc25f66c549222bc1891f484f399abc",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a3ee8bad43fc4a4adccc7f6ccceb4c03a0dde200/tools/runner/src/opentelemetry/conformance/_checks.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7064a65a88833daefa2664993b8b3bca9045257/tools/runner/src/opentelemetry/conformance/_checks.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/acbc28830f78ba60500c6bb29da03c2d09e46d66"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            \"signal_type\": \"log\" if kind == \"event\" else kind,\n            \"signal_name\": name,",
+          "path": "tools/runner/src/opentelemetry/conformance/_checks.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7064a65a88833daefa2664993b8b3bca9045257/tools/runner/src/opentelemetry/conformance/_checks.py"
+        },
+        "reviewed": {
+          "excerpt": "            \"signal_type\": kind,\n            \"signal_name\": name,",
+          "path": "tools/runner/src/opentelemetry/conformance/_checks.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a3ee8bad43fc4a4adccc7f6ccceb4c03a0dde200/tools/runner/src/opentelemetry/conformance/_checks.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7IilKZ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

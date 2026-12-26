@@ -1,0 +1,40 @@
+{
+  "head": "39e41630a91ec6c58a0a28b8e7745c814aa52e72",
+  "merge": "4ccec35698fb72c177a6faa307c8d0ba4d063b5e",
+  "merged": "2026-12-21T23:07:46Z",
+  "missing_roots": 0,
+  "number": 22195,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new RPC masking and restoration paths lack regression coverage, so the enclosing-request corruption could return undetected. Add tests for a suppressed inner RPC, verifying that its Call cannot consume the outer request and that normal and exceptional exits restore the outer request and context. Also verify that an exit with null entry state leaves an enclosing request untouched.",
+      "created": "2026-12-21T22:43:30Z",
+      "hunk": "@@ -27,17 +31,52 @@ public static void resetTableName() {\n     currentTableName.remove();\n   }\n \n-  public static void setRequestAndContext(RequestAndContext requestAndContext) {\n-    currentRequestAndContext.set(requestAndContext);\n-  }\n-\n   @Nullable\n   public static RequestAndContext getRequestAndContext() {\n     return currentRequestAndContext.get();\n   }\n \n-  public static void resetRequestAndContext() {\n-    currentRequestAndContext.remove();\n+  @Nullable\n+  public static RpcScope startRpc(\n+      Instrumenter<HbaseRequest, Void> instrumenter, HbaseRequest request) {\n+    Context parent = Context.current();\n+    if (!instrumenter.shouldStart(parent, request)) {\n+      // The nested Call must not pick up an enclosing request during an inline callback.\n+      RequestAndContext previous = currentRequestAndContext.set(null);\n+      return previous == null ? null : new RpcScope(previous);",
+      "id": "PRRT_kwDODJKVX87HQtec",
+      "opened": "2026-12-21T22:43:31Z",
+      "path": "instrumentation/hbase/hbase-client-common-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/common/v1_0/HbaseClientState.java",
+      "replies": [],
+      "reviewed": "39e41630a91ec6c58a0a28b8e7745c814aa52e72",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22195#discussion_r5008995950"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Existing nested Jedis tests run during reply processing, leaving this command-capture masking and restoration untested. Add regression tests that queue commands on an inner aggregated pipeline and a non-aggregated subtype while outer command queuing is active, including normal and exceptional inner exits. Assert that inner commands stay out of the outer batch, non-aggregated commands retain individual spans, and subsequent outer commands remain captured.",
+      "created": "2026-12-21T22:43:31Z",
+      "hunk": "@@ -8,30 +8,30 @@\n import static io.opentelemetry.javaagent.instrumentation.jedis.v3_0.JedisSingletons.transactionFramingSuppression;\n import static java.util.Collections.emptyList;\n \n+import io.opentelemetry.instrumentation.api.internal.ScopedThreadValue;\n import io.opentelemetry.instrumentation.api.util.VirtualField;\n import java.util.ArrayList;\n import java.util.List;\n+import javax.annotation.Nullable;\n import redis.clients.jedis.Pipeline;\n import redis.clients.jedis.PipelineBase;\n import redis.clients.jedis.Transaction;\n \n public final class JedisPipelineContext {\n-  private static final ThreadLocal<PipelineBase> currentPipeline = new ThreadLocal<>();\n+  private static final ScopedThreadValue<PipelineBase> currentPipeline = new ScopedThreadValue<>();\n   private static final VirtualField<PipelineBase, List<JedisRequest>> CAPTURED_REQUESTS =\n       VirtualField.find(PipelineBase.class, List.class);\n \n-  public static void enter(PipelineBase pipeline) {\n-    // Pipeline aggregates at sync(), Transaction at exec(); both capture their queued commands\n-    // here.\n-    // Other MultiKeyPipelineBase subtypes have no flush point, so leaving them uncaptured keeps\n-    // their per-command spans.\n-    if (pipeline instanceof Pipeline || pipeline instanceof Transaction) {\n-      currentPipeline.set(pipeline);\n-    }\n+  @Nullable\n+  public static PipelineBase enter(PipelineBase pipeline) {\n+    // Pipeline aggregates at sync() and Transaction at exec(). Mask any outer pipeline while\n+    // queuing on a subtype that is not aggregated (for example, ShardedJedisPipeline).\n+    return currentPipeline.set(\n+        pipeline instanceof Pipeline || pipeline instanceof Transaction ? pipeline : null);",
+      "id": "PRRT_kwDODJKVX87HQtgq",
+      "opened": "2026-12-21T22:43:31Z",
+      "path": "instrumentation/jedis/jedis-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v3_0/JedisPipelineContext.java",
+      "replies": [],
+      "reviewed": "39e41630a91ec6c58a0a28b8e7745c814aa52e72",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22195#discussion_r5008996152"
+    }
+  ]
+}

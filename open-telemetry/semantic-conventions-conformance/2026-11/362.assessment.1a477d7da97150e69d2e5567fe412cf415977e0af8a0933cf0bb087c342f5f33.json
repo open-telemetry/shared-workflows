@@ -1,0 +1,84 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d04d58307a945f293260b9d71c28e84a712320dbe42d379f03ad58780efc04a9",
+  "input_digest": "1a477d7da97150e69d2e5567fe412cf415977e0af8a0933cf0bb087c342f5f33",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fc5b3eb7cf374aacff48b55b3ce0d77ab91a4e8d/tools/gen-ai/mock-server/tests/test_mock_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c41a6f046a64e1239de018b2d94f83da8c16eebe/tools/gen-ai/mock-server/tests/test_mock_server.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def test_agentcore_evaluate_result_matches_the_evaluator_rating_scale(client):\n    evaluator = client.get(\"/evaluators/eval-mock-0123456789\").json\n    scale = evaluator[\"evaluatorConfig\"][\"llmAsAJudge\"][\"ratingScale\"][\"numerical\"]\n\n    span = {\"traceId\": \"4bf92f3577b34da6a3ce929d0e0e4736\", \"attributes\": {\"session.id\": \"session-001\"}}\n    response = client.post(\n        \"/evaluations/evaluate/eval-mock-0123456789\",\n        json={\"evaluationInput\": {\"sessionSpans\": [span]}},\n    )\n    (result,) = response.json[\"evaluationResults\"]\n\n    assert result[\"evaluatorId\"] == evaluator[\"evaluatorId\"]\n    assert result[\"evaluatorName\"] == evaluator[\"evaluatorName\"]\n    assert (result[\"value\"], result[\"label\"]) in {(entry[\"value\"], entry[\"label\"]) for entry in scale}\n    assert result[\"explanation\"]",
+          "path": "tools/gen-ai/mock-server/tests/test_mock_server.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c41a6f046a64e1239de018b2d94f83da8c16eebe/tools/gen-ai/mock-server/tests/test_mock_server.py"
+        },
+        "reviewed": {
+          "excerpt": "def test_endpoint_answers_deterministically(client, method, path, body):\n    first = getattr(client, method)(path, json=body)\n    assert first.status_code == 200, first.data\n\n    second = getattr(client, method)(path, json=body)\n    assert second.status_code == 200\n    assert first.get_data() == second.get_data()",
+          "path": "tools/gen-ai/mock-server/tests/test_mock_server.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fc5b3eb7cf374aacff48b55b3ce0d77ab91a4e8d/tools/gen-ai/mock-server/tests/test_mock_server.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6vSOS6",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/cc5229b661fbd4accf6b6a4096cd8fdd89c13bad/tools/gen-ai/mock-server/src/genai_mock_server/bedrock_agentcore.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c41a6f046a64e1239de018b2d94f83da8c16eebe/tools/gen-ai/mock-server/src/genai_mock_server/bedrock_agentcore.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "\"\"\"AWS Bedrock AgentCore Memory- and Evaluations-compatible endpoints.",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/bedrock_agentcore.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c41a6f046a64e1239de018b2d94f83da8c16eebe/tools/gen-ai/mock-server/src/genai_mock_server/bedrock_agentcore.py"
+        },
+        "reviewed": {
+          "excerpt": "\"\"\"AWS Bedrock AgentCore Memory-compatible endpoints.",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/bedrock_agentcore.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/cc5229b661fbd4accf6b6a4096cd8fdd89c13bad/tools/gen-ai/mock-server/src/genai_mock_server/bedrock_agentcore.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6yhm_p",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/cc5229b661fbd4accf6b6a4096cd8fdd89c13bad/tools/gen-ai/mock-server/tests/test_mock_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c41a6f046a64e1239de018b2d94f83da8c16eebe/tools/gen-ai/mock-server/tests/test_mock_server.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    (\n        \"bedrock-agentcore-evaluate\",\n        \"post\",\n        \"/evaluations/evaluate/eval-mock-0123456789\",\n        {\n            \"evaluationInput\": {\n                \"sessionSpans\": [\n                    {\n                        \"traceId\": \"4bf92f3577b34da6a3ce929d0e0e4736\",\n                        \"attributes\": {\"session.id\": \"session-001\"},\n                    }\n                ]\n            }\n        },\n    ),",
+          "path": "tools/gen-ai/mock-server/tests/test_mock_server.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c41a6f046a64e1239de018b2d94f83da8c16eebe/tools/gen-ai/mock-server/tests/test_mock_server.py"
+        },
+        "reviewed": {
+          "excerpt": "    (\n        \"bedrock-agentcore-evaluate\",\n        \"post\",\n        \"/evaluations/evaluate/eval-mock-0123456789\",\n        {\"evaluationInput\": {\"sessionSpans\": []}},\n    ),",
+          "path": "tools/gen-ai/mock-server/tests/test_mock_server.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/cc5229b661fbd4accf6b6a4096cd8fdd89c13bad/tools/gen-ai/mock-server/tests/test_mock_server.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6yhm_r",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

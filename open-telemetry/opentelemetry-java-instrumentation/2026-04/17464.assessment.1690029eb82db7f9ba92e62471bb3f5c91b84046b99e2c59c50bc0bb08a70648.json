@@ -1,0 +1,113 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "2c3ac7006dd69d2d0a0928b6a91138576f91378e71b1c65210853c601b2789f3",
+  "input_digest": "1690029eb82db7f9ba92e62471bb3f5c91b84046b99e2c59c50bc0bb08a70648",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9baa5ff63626dcd94bed0211d48c53ebef4fa3ec/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/DbConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/16611828989cced045a72412dcc4616abb52eaa3/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/DbConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d715550feb6eb7c48297608cdad8bf4b51facac0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (deprecatedValue != null) {\n      warnIfDeprecatedDeclarativeConfigurationUsed(\n          \"instrumentation/development: java: common: database:\"\n              + \" sqlcommenter/development: enabled\",\n          \"instrumentation/development: java: common: db: sqlcommenter/development: enabled\");\n      return deprecatedValue;\n    }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/DbConfig.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/16611828989cced045a72412dcc4616abb52eaa3/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/DbConfig.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (deprecatedValue != null) {\n      warnIfDeprecatedDeclarativeConfigurationUsed(\n          \".instrumentation/development.java.common.database.sqlcommenter/development.enabled\",\n          \".instrumentation/development.java.common.db.sqlcommenter/development.enabled\");\n      return deprecatedValue;\n    }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/DbConfig.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9baa5ff63626dcd94bed0211d48c53ebef4fa3ec/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/DbConfig.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX854zZ_V",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9baa5ff63626dcd94bed0211d48c53ebef4fa3ec/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/DbConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/16611828989cced045a72412dcc4616abb52eaa3/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/DbConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d715550feb6eb7c48297608cdad8bf4b51facac0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      warnIfDeprecatedDeclarativeConfigurationUsed(\n          \"instrumentation/development: java: common: database: statement_sanitizer: enabled\",\n          \"instrumentation/development: java: common: db: query_sanitization: enabled\");",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/DbConfig.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/16611828989cced045a72412dcc4616abb52eaa3/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/DbConfig.java"
+        },
+        "reviewed": {
+          "excerpt": "      warnIfDeprecatedDeclarativeConfigurationUsed(\n          \".instrumentation/development.java.common.database.statement_sanitizer.enabled\",\n          \".instrumentation/development.java.common.db.query_sanitization.enabled\");",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/DbConfig.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9baa5ff63626dcd94bed0211d48c53ebef4fa3ec/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/DbConfig.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX854zZ_a",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9baa5ff63626dcd94bed0211d48c53ebef4fa3ec/instrumentation/jdbc/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/16611828989cced045a72412dcc4616abb52eaa3/instrumentation/jdbc/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f128608944b1215b52c2a1e5133f0abfea5d8ca6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - name: otel.instrumentation.jdbc.query-sanitization.enabled\n    description: Enables query sanitization for database queries. Takes precedence over\n      otel.instrumentation.common.db.query-sanitization.enabled.",
+          "path": "instrumentation/jdbc/metadata.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/16611828989cced045a72412dcc4616abb52eaa3/instrumentation/jdbc/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - name: otel.instrumentation.jdbc.query-sanitization.enabled\n    description: Enables query sanitization for database queries. Takes precedent to \n      otel.instrumentation.common.db.query-sanitization.enabled.",
+          "path": "instrumentation/jdbc/metadata.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9baa5ff63626dcd94bed0211d48c53ebef4fa3ec/instrumentation/jdbc/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX854zZ_e",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9baa5ff63626dcd94bed0211d48c53ebef4fa3ec/docs/instrumentation-list.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/16611828989cced045a72412dcc4616abb52eaa3/docs/instrumentation-list.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9e6ed8bbbde2a6dca067f15202beb64bd7109064"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    - name: otel.instrumentation.jdbc.query-sanitization.enabled\n      description: Enables query sanitization for database queries. Takes precedence\n        over otel.instrumentation.common.db.query-sanitization.enabled.",
+          "path": "docs/instrumentation-list.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/16611828989cced045a72412dcc4616abb52eaa3/docs/instrumentation-list.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    - name: otel.instrumentation.jdbc.query-sanitization.enabled\n      description: Enables query sanitization for database queries. Takes precedent\n        to otel.instrumentation.common.db.query-sanitization.enabled.",
+          "path": "docs/instrumentation-list.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9baa5ff63626dcd94bed0211d48c53ebef4fa3ec/docs/instrumentation-list.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX854zZ_i",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

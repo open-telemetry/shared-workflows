@@ -1,0 +1,177 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "936eb99ba3cb105aace4c0a612ebf203b4e0a8cdb4da04ee3e6916d70ab7ebb4",
+  "input_digest": "b21ec17f2f8979e15d46365cdc7100bde9254a48e456c0b73588f8d2751b4e17",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4ab0911a0ff2cfb4be8b9e363373d2875f472cd1/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ad660b024f5507a47dca06a71a52c781a116de8/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/990720e2d7c43081cc874a0518b6ac14cab0b830"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _extract_reasoning_parts(\n    item: ResponseReasoningItem | ResponseReasoningItemParam,\n) -> list[ReasoningPart]:",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ad660b024f5507a47dca06a71a52c781a116de8/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py"
+        },
+        "reviewed": {
+          "excerpt": "def _extract_reasoning_parts(item: object) -> list[ReasoningPart]:",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4ab0911a0ff2cfb4be8b9e363373d2875f472cd1/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86oggmP",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4ab0911a0ff2cfb4be8b9e363373d2875f472cd1/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ad660b024f5507a47dca06a71a52c781a116de8/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_response_extractors.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def test_extract_input_messages_reasoning_before_parallel_tool_calls(\n    loaded_module,\n):\n    messages = loaded_module.get_input_messages(\n        [\n            {\n                \"id\": \"rs_1\",\n                \"type\": \"reasoning\",\n                \"summary\": [{\"type\": \"summary_text\", \"text\": \"Planning...\"}],\n            },\n            {\n                \"type\": \"function_call\",\n                \"call_id\": \"call_1\",\n                \"name\": \"f1\",\n                \"arguments\": \"{}\",\n            },\n            {\n                \"type\": \"function_call\",\n                \"call_id\": \"call_2\",\n                \"name\": \"f2\",\n                \"arguments\": \"{}\",\n            },\n        ]\n    )\n\n    assert [m.role for m in messages] == [\"assistant\", \"assistant\"]\n    assert [p.type for p in messages[0].parts] == [\"reasoning\"]\n    assert [p.id for p in messages[1].parts] == [\"call_1\", \"call_2\"]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_response_extractors.py",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ad660b024f5507a47dca06a71a52c781a116de8/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_response_extractors.py"
+        },
+        "reviewed": {
+          "excerpt": "    assert len(messages) == 3\n    assert [m.role for m in messages] == [\n        \"assistant\",\n        \"assistant\",\n        \"assistant\",\n    ]\n    assert messages[0].parts[0].type == \"tool_call\"\n    assert messages[1].parts[0].type == \"reasoning\"\n    assert messages[1].parts[0].content == \"Planning...\"\n    assert messages[2].parts[0].type == \"tool_call\"\n\n\ndef test_extract_input_messages_without_reasoning_part_type(loaded_module):",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_response_extractors.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4ab0911a0ff2cfb4be8b9e363373d2875f472cd1/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_response_extractors.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86oggmd",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4ab0911a0ff2cfb4be8b9e363373d2875f472cd1/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ad660b024f5507a47dca06a71a52c781a116de8/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/81b1e22f69371f3bf6c8e40850531f34015980e0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    (span,) = span_exporter.get_finished_spans()\n    # The replayed `reasoning` item is not recorded: it carries no readable\n    # text, and the response path drops such items too.\n    assert_messages_attribute(\n        span.attributes[GenAIAttributes.GEN_AI_INPUT_MESSAGES],\n        EXPECTED_CUSTOM_TOOL_INPUT_MESSAGES,\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ad660b024f5507a47dca06a71a52c781a116de8/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py"
+        },
+        "reviewed": {
+          "excerpt": "    (span,) = span_exporter.get_finished_spans()\n    # The replayed `reasoning` item has no readable text (encrypted only),\n    # so it is still dropped — only reasoning items with summary/content\n    # text are recorded.\n    assert_messages_attribute(\n        span.attributes[GenAIAttributes.GEN_AI_INPUT_MESSAGES],\n        EXPECTED_CUSTOM_TOOL_INPUT_MESSAGES,\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4ab0911a0ff2cfb4be8b9e363373d2875f472cd1/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86oggmj",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/81b1e22f69371f3bf6c8e40850531f34015980e0/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ad660b024f5507a47dca06a71a52c781a116de8/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/98445ca1d594dd2222f29cffb3ddd24ecb7baa51"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if item_type == \"reasoning\":\n        parts = _extract_reasoning_parts(item)\n        if not parts:\n            return None\n        return InputMessage(\n            role=Role.ASSISTANT.value,\n            parts=parts,\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ad660b024f5507a47dca06a71a52c781a116de8/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py"
+        },
+        "reviewed": {
+          "excerpt": "    if item_type == \"reasoning\" or (\n        ResponseReasoningItem is not None\n        and isinstance(item, ResponseReasoningItem)\n    ):\n        parts = _extract_reasoning_parts(item)\n        if not parts:\n            return None\n        return InputMessage(\n            role=Role.ASSISTANT.value,\n            parts=parts,\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/81b1e22f69371f3bf6c8e40850531f34015980e0/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86pRoO1",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/81b1e22f69371f3bf6c8e40850531f34015980e0/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/839.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ad660b024f5507a47dca06a71a52c781a116de8/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/839.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/e025075bb02fcf2cfee02b07020a36c3a4890bd3"
+      ],
+      "example": null,
+      "id": "PRRT_kwDOSbspP86pRoO_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/81b1e22f69371f3bf6c8e40850531f34015980e0/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ad660b024f5507a47dca06a71a52c781a116de8/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/98445ca1d594dd2222f29cffb3ddd24ecb7baa51"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if item_type == \"reasoning\":\n        parts = _extract_reasoning_parts(item)\n        if not parts:\n            return None",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ad660b024f5507a47dca06a71a52c781a116de8/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py"
+        },
+        "reviewed": {
+          "excerpt": "    if item_type == \"reasoning\" or (\n        ResponseReasoningItem is not None\n        and isinstance(item, ResponseReasoningItem)\n    ):\n        parts = _extract_reasoning_parts(item)\n        if not parts:\n            return None",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/81b1e22f69371f3bf6c8e40850531f34015980e0/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86pRx9o",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/81b1e22f69371f3bf6c8e40850531f34015980e0/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ad660b024f5507a47dca06a71a52c781a116de8/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/98445ca1d594dd2222f29cffb3ddd24ecb7baa51"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "from opentelemetry.util.genai.types import (\n    Error,\n    FunctionToolDefinition,\n    GenericToolDefinition,\n    InputMessage,\n    OutputMessage,\n    ReasoningPart,\n    Role,\n    ServerToolCallPart,\n    ServerToolCallResponsePart,\n    TextPart,\n    ToolCallResponsePart,\n    ToolDefinition,\n)\nfrom opentelemetry.util.genai.types import (\n    ToolCallRequestPart as ToolCall,\n)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ad660b024f5507a47dca06a71a52c781a116de8/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py"
+        },
+        "reviewed": {
+          "excerpt": "try:\n    from opentelemetry.util.genai.types import (\n        Error,\n        FunctionToolDefinition,\n        GenericToolDefinition,\n        InputMessage,\n        OutputMessage,\n        ReasoningPart,\n        Role,\n        ServerToolCallPart,\n        ServerToolCallResponsePart,\n        TextPart,\n        ToolCallResponsePart,\n    )\n    from opentelemetry.util.genai.types import (\n        ToolCallRequestPart as ToolCall,\n    )\nexcept ImportError:\n    Error = None\n    FunctionToolDefinition = None\n    GenericToolDefinition = None\n    InputMessage = None\n    OutputMessage = None\n    ReasoningPart = None\n    Role = None\n    ServerToolCallPart = None\n    ServerToolCallResponsePart = None\n    TextPart = None\n    ToolCall = None\n    ToolCallResponsePart = None",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/81b1e22f69371f3bf6c8e40850531f34015980e0/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86pRzmR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

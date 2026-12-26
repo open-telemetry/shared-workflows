@@ -1,0 +1,73 @@
+{
+  "head": "19417adc2053f353591bcf0645372842c3ef9923",
+  "merge": "bd856c81aec359aba71c0740f730663f6424f963",
+  "merged": "2026-12-19T21:40:56Z",
+  "missing_roots": 0,
+  "number": 869,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Both logging imports need the `_logs` namespace, as used in `reference/shared/reference_shared.py:12-17` and `reference/scenarios/openai/scenario.py:943`. The new module paths raise `ModuleNotFoundError` at startup, preventing the scenario and its checks from running. Restore the underscores in both imports.",
+      "created": "2026-12-17T07:12:31Z",
+      "hunk": "@@ -3,10 +3,15 @@\n import asyncio\n import os\n import time\n+from contextlib import contextmanager\n from typing import TypedDict\n+from unittest.mock import patch\n \n from langchain_core.tools import StructuredTool, ToolException, tool\n-from opentelemetry._logs import SeverityNumber\n+from opentelemetry.logs import SeverityNumber\n+from opentelemetry.sdk.logs.export import InMemoryLogRecordExporter, SimpleLogRecordProcessor",
+      "id": "PRRT_kwDOSUeMrM7FbgFI",
+      "opened": "2026-12-17T07:12:31Z",
+      "path": "reference/scenarios/langchain/scenario.py",
+      "replies": [
+        {
+          "at": "2026-12-18T00:41:27Z",
+          "body": "Thanks for flagging this. The scenario pins opentelemetry-api and opentelemetry-sdk 1.46.1, which support the public logging namespaces. The previous underscored namespaces were deprecated in favor of these imports (open-telemetry/opentelemetry-python#5731 and open-telemetry/opentelemetry-python#5732).\r\n\r\nI've verified both imports locally, and the LangChain strict conformance CI check passes. Keeping the current imports to avoid introducing deprecated dependencies.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/869#discussion_r4971306501"
+        }
+      ],
+      "reviewed": "b26bc87ff3a0c5e4f7d79e7b246b7038258d6026",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/869#discussion_r4958530637"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "On timeout, `ShellToolMiddleware` returns `status=\"error\"` with `artifact[\"timed_out\"]` and no exit code, so it ends up as `_OTHER`. What do you think about reporting it as `timeout`?\n\n```suggestion\n                if tool_message.artifact.get(\"timed_out\"):\n                    error_type = \"timeout\"\n                else:\n                    error_type = str(exit_code) if exit_code else \"_OTHER\"\n```\n",
+      "created": "2026-12-19T01:43:58Z",
+      "hunk": "@@ -306,37 +334,23 @@ class _AllowedShellInput(_ShellToolInput):\n     run_shell = shell_tool.func\n \n     def traced_shell(*, runtime, command=None, restart=False):\n-        tool_span_attributes = {\n-            \"gen_ai.operation.name\": \"execute_tool\",\n-            \"gen_ai.tool.name\": shell_tool.name,\n-            \"gen_ai.tool.type\": \"function\",\n-        }\n-        with _reference_tracer.start_as_current_span(\n-            f\"execute_tool {shell_tool.name}\", attributes=tool_span_attributes, record_exception=False\n-        ) as tool_span:\n-            try:\n-                tool_span.set_attribute(\"gen_ai.tool.description\", shell_tool.description)\n-                tool_span.set_attribute(\"gen_ai.tool.call.id\", runtime.tool_call_id)\n-                tool_span.set_attribute(\"gen_ai.tool.call.arguments\", {\"command\": command})\n-                tool_message = run_shell(runtime=runtime, command=command, restart=restart)\n-                # `direct`: the middleware reports the status the command exited\n-                # with on the artifact of the tool message it builds. It is None\n-                # when the command timed out and was killed before exiting.\n-                exit_code = tool_message.artifact.get(\"exit_code\")\n-                if exit_code is not None:\n-                    tool_span.set_attribute(\"process.exit.code\", exit_code)\n-                result = deserialize_tool_result(tool_message.content)\n-                tool_span.set_attribute(\"gen_ai.tool.call.result\", {\"value\": result})\n-                return tool_message\n-            except Exception as e:\n-                tool_span.set_status(StatusCode.ERROR, str(e))\n-                tool_span.set_attribute(\"error.type\", f\"{type(e).__module__}.{type(e).__qualname__}\")\n-                reference_event_logger().emit(\n-                    event_name=\"gen_ai.execute_tool.exception\",\n-                    severity_number=SeverityNumber.WARN,\n-                    exception=e,\n-                )\n-                raise\n+        agent_name = runtime.config.get(\"metadata\", {}).get(\"lc_agent_name\")\n+        with _tool_span(shell_tool, agent_name=agent_name) as (tool_span, metric_attributes):\n+            tool_span.set_attribute(\"gen_ai.tool.call.id\", runtime.tool_call_id)\n+            tool_span.set_attribute(\"gen_ai.tool.call.arguments\", {\"command\": command})\n+            tool_message = run_shell(runtime=runtime, command=command, restart=restart)\n+            # The middleware reports no exit code when a timeout kills the command.\n+            exit_code = tool_message.artifact.get(\"exit_code\")\n+            if exit_code is not None:\n+                tool_span.set_attribute(\"process.exit.code\", exit_code)\n+            result = deserialize_tool_result(tool_message.content)\n+            tool_span.set_attribute(\"gen_ai.tool.call.result\", {\"value\": result})\n+            if tool_message.status == \"error\":\n+                error_type = str(exit_code) if exit_code else \"_OTHER\"",
+      "id": "PRRT_kwDOSUeMrM7GZpkx",
+      "opened": "2026-12-19T01:47:55Z",
+      "path": "reference/scenarios/langchain/scenario.py",
+      "replies": [
+        {
+          "at": "2026-12-19T18:01:08Z",
+          "body": "Good catch, thanks! In 19417ad, `timed_out` now sets `error.type=\"timeout\"` on both the span and the duration metric. I added a zero-second command timeout to exercise that path without a sleep. The scenario also checks that the timeout span has no `process.exit.code`. The LangChain conformance job passed.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/869#discussion_r4989187817"
+        }
+      ],
+      "reviewed": "b26bc87ff3a0c5e4f7d79e7b246b7038258d6026",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/869#discussion_r4985510469"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This timeout is returned as a tool result without an error code, so `model/gen-ai/common.yaml:40-41` specifies `_OTHER`. Deriving `timeout` from the boolean `timed_out` flag makes both the span and histogram disagree with that convention. Use `_OTHER` here and update the timeout assertion at line 485.",
+      "created": "2026-12-19T18:03:38Z",
+      "hunk": "@@ -327,43 +355,32 @@ class _AllowedShellInput(_ShellToolInput):\n         command: Literal[\"ls -1a\"] = Field(description=\"The shell command to execute.\")\n         restart: Annotated[bool | None, SkipJsonSchema()] = None\n \n-    middleware = ShellToolMiddleware()\n+    middleware = ShellToolMiddleware(execution_policy=execution_policy)\n     shell_tool = middleware.tools[0]\n     shell_tool.args_schema = _AllowedShellInput\n     run_shell = shell_tool.func\n \n     def traced_shell(*, runtime, command=None, restart=False):\n-        tool_span_attributes = {\n-            \"gen_ai.operation.name\": \"execute_tool\",\n-            \"gen_ai.tool.name\": shell_tool.name,\n-            \"gen_ai.tool.type\": \"function\",\n-        }\n-        with _reference_tracer.start_as_current_span(\n-            f\"execute_tool {shell_tool.name}\", attributes=tool_span_attributes, record_exception=False\n-        ) as tool_span:\n-            try:\n-                tool_span.set_attribute(\"gen_ai.tool.description\", shell_tool.description)\n-                tool_span.set_attribute(\"gen_ai.tool.call.id\", runtime.tool_call_id)\n-                tool_span.set_attribute(\"gen_ai.tool.call.arguments\", {\"command\": command})\n-                tool_message = run_shell(runtime=runtime, command=command, restart=restart)\n-                # `direct`: the middleware reports the status the command exited\n-                # with on the artifact of the tool message it builds. It is None\n-                # when the command timed out and was killed before exiting.\n-                exit_code = tool_message.artifact.get(\"exit_code\")\n-                if exit_code is not None:\n-                    tool_span.set_attribute(\"process.exit.code\", exit_code)\n-                result = deserialize_tool_result(tool_message.content)\n-                tool_span.set_attribute(\"gen_ai.tool.call.result\", {\"value\": result})\n-                return tool_message\n-            except Exception as e:\n-                tool_span.set_status(StatusCode.ERROR, str(e))\n-                tool_span.set_attribute(\"error.type\", f\"{type(e).__module__}.{type(e).__qualname__}\")\n-                reference_event_logger().emit(\n-                    event_name=\"gen_ai.execute_tool.exception\",\n-                    severity_number=SeverityNumber.WARN,\n-                    exception=e,\n-                )\n-                raise\n+        agent_name = runtime.config.get(\"metadata\", {}).get(\"lc_agent_name\")\n+        with _tool_span(shell_tool, agent_name=agent_name) as (tool_span, metric_attributes):\n+            tool_span.set_attribute(\"gen_ai.tool.call.id\", runtime.tool_call_id)\n+            tool_span.set_attribute(\"gen_ai.tool.call.arguments\", {\"command\": command})\n+            tool_message = run_shell(runtime=runtime, command=command, restart=restart)\n+            # The middleware reports no exit code when a timeout kills the command.\n+            exit_code = tool_message.artifact.get(\"exit_code\")\n+            if exit_code is not None:\n+                tool_span.set_attribute(\"process.exit.code\", exit_code)\n+            result = deserialize_tool_result(tool_message.content)\n+            tool_span.set_attribute(\"gen_ai.tool.call.result\", {\"value\": result})\n+            if tool_message.status == \"error\":\n+                if tool_message.artifact.get(\"timed_out\"):\n+                    error_type = \"timeout\"",
+      "id": "PRRT_kwDOSUeMrM7GiZZk",
+      "opened": "2026-12-19T18:03:39Z",
+      "path": "reference/scenarios/langchain/scenario.py",
+      "replies": [
+        {
+          "at": "2026-12-19T18:04:59Z",
+          "body": "I kept `timeout` here following [the review suggestion](https://github.com/open-telemetry/semantic-conventions-genai/pull/869#discussion_r4985510469). [LangChain 1.7.0](https://github.com/langchain-ai/langchain/blob/langchain==1.7.0/libs/langchain_v1/langchain/agents/middleware/shell_tool.py#L837-L848) explicitly returns `timed_out=True` alongside `exit_code=None`. I’m treating that structured flag as the result’s machine-readable failure reason. A missing exit code alone never triggers this mapping.\n\nThe [fallback rule](https://github.com/open-telemetry/semantic-conventions-genai/blob/6af16dcc32c5506023c2a07ef79f9bed107a2e35/model/gen-ai/common.yaml#L40-L41) doesn’t explicitly cover a reason encoded as a flag. The scenario tests both cases: the generic handled error still gets `_OTHER`, and the explicit timeout gets `timeout` on both signals with `process.exit.code` omitted from the span.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/869#discussion_r4989209275"
+        }
+      ],
+      "reviewed": "19417adc2053f353591bcf0645372842c3ef9923",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/869#discussion_r4989201246"
+    }
+  ]
+}

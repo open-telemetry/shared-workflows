@@ -1,0 +1,103 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b8dc520ce4f0c0b74d683e5829c44a044f26b4e22a41965e7bef5420f7eb929b",
+  "input_digest": "d4ab127c3e3f04f092af2cf1b4a8aa06f2b7617311cdedcd912dbdb296bbd9eb",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d9d945dc5e67d283b7a45e618eb7b1bd71fd93da/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7535a957f8fab7a6f126d43c181bf57af33a6530/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/67ca4e29a9af353a2c9747626359fa7db969ba11"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Deprecate the OSHI `ProcessMetrics` library API and\n  `otel.instrumentation.oshi.experimental-metrics.enabled` configuration. They will be removed in\n  3.0. Under v3 preview, this setting is ignored and automatic process-metric registration is\n  suppressed. Outside v3 preview, the setting continues to opt in to these metrics, and explicit\n  library registration remains unchanged.",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7535a957f8fab7a6f126d43c181bf57af33a6530/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- Deprecate the OSHI `ProcessMetrics` library API and\n  `otel.instrumentation.oshi.experimental-metrics.enabled` configuration. They will be removed in\n  3.0.",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d9d945dc5e67d283b7a45e618eb7b1bd71fd93da/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86nX3zf",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d9d945dc5e67d283b7a45e618eb7b1bd71fd93da/instrumentation/oshi-5.0/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d9d945dc5e67d283b7a45e618eb7b1bd71fd93da/instrumentation/oshi-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/oshi/v5_0/MetricsRegistration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7535a957f8fab7a6f126d43c181bf57af33a6530/instrumentation/oshi-5.0/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7535a957f8fab7a6f126d43c181bf57af33a6530/instrumentation/oshi-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/oshi/v5_0/MetricsRegistration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/67ca4e29a9af353a2c9747626359fa7db969ba11"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| `otel.instrumentation.oshi.experimental-metrics.enabled` | Boolean | `false` | Deprecated. Outside v3 preview, enable the `runtime.java.memory` and `runtime.java.cpu_time` process metrics. This setting is ignored when `otel.instrumentation.common.v3-preview=true`. Will be removed in 3.0. Use the standard JVM metrics `jvm.memory.used` and `jvm.cpu.time` instead. These are not exact replacements: `jvm.memory.used` measures JVM memory pools rather than process RSS or virtual memory, and `jvm.cpu.time` does not separate user and system CPU time. |",
+          "path": "instrumentation/oshi-5.0/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7535a957f8fab7a6f126d43c181bf57af33a6530/instrumentation/oshi-5.0/README.md"
+        },
+        "reviewed": {
+          "excerpt": "| `otel.instrumentation.oshi.experimental-metrics.enabled` | Boolean | `false` | Deprecated. Enable the `runtime.java.memory` and `runtime.java.cpu_time` process metrics. Will be removed in 3.0. Use the standard JVM metrics `jvm.memory.used` and `jvm.cpu.time` instead. These are not exact replacements: `jvm.memory.used` measures JVM memory pools rather than process RSS or virtual memory, and `jvm.cpu.time` does not separate user and system CPU time. |",
+          "path": "instrumentation/oshi-5.0/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d9d945dc5e67d283b7a45e618eb7b1bd71fd93da/instrumentation/oshi-5.0/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86nX30J",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d9d945dc5e67d283b7a45e618eb7b1bd71fd93da/instrumentation/oshi-5.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7535a957f8fab7a6f126d43c181bf57af33a6530/instrumentation/oshi-5.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d9d945dc5e67d283b7a45e618eb7b1bd71fd93da/instrumentation/oshi-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/oshi/v5_0/MetricsRegistration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7535a957f8fab7a6f126d43c181bf57af33a6530/instrumentation/oshi-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/oshi/v5_0/MetricsRegistration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/67ca4e29a9af353a2c9747626359fa7db969ba11"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    description: >\n      Deprecated. Outside v3 preview, enables the experimental `runtime.java.memory` and\n      `runtime.java.cpu_time` metrics. This setting is ignored when\n      `otel.instrumentation.common.v3-preview=true`. Will be removed in 3.0.",
+          "path": "instrumentation/oshi-5.0/metadata.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7535a957f8fab7a6f126d43c181bf57af33a6530/instrumentation/oshi-5.0/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    description: >\n      Deprecated. Enables the experimental `runtime.java.memory` and `runtime.java.cpu_time` metrics.\n      Will be removed in 3.0.",
+          "path": "instrumentation/oshi-5.0/metadata.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d9d945dc5e67d283b7a45e618eb7b1bd71fd93da/instrumentation/oshi-5.0/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86nX30r",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c5c5c748453e48950b1dac4381fbf9b005a40177/docs/instrumentation-list.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7535a957f8fab7a6f126d43c181bf57af33a6530/docs/instrumentation-list.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7535a957f8fab7a6f126d43c181bf57af33a6530/instrumentation/oshi-5.0/metadata.yaml"
+      ],
+      "id": "PRRT_kwDODJKVX86nlGR2",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

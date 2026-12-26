@@ -1,0 +1,34 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "aba29d22dced4f07ed9039b2fd543860d400cbe13f714359696fe45e107d4b00",
+  "input_digest": "1b5a2061aa4cae178d1f5cfe57fdb7e4008e17336c75772c1d68916e1c564903",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4c125a36cef7c4d29852b3e0906676ae126b98e1/util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/instrumentor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/dac7e25686a26258f932dd78f36d0e6568708938/util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/instrumentor.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    overrides: dict[str, str] = {}\n    if content_capture is not None:\n        overrides[OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT] = (\n            content_capture\n        )",
+          "path": "util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/instrumentor.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/dac7e25686a26258f932dd78f36d0e6568708938/util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/instrumentor.py"
+        },
+        "reviewed": {
+          "excerpt": "    overrides: dict[str, str] = {}\n    if semconv is not None:\n        overrides[OTEL_SEMCONV_STABILITY_OPT_IN] = semconv\n    if content_capture is not None:\n        overrides[OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT] = (\n            content_capture\n        )",
+          "path": "util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/instrumentor.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4c125a36cef7c4d29852b3e0906676ae126b98e1/util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/instrumentor.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86PICHW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

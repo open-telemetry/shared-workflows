@@ -1,0 +1,89 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "1aaf637775428b738569d57551ea55b7bccd45f45815d49f69701cc017da785e",
+  "input_digest": "8434315cff0475db3867ee76d07c0f18fa494a0a40e17b6e8e3aaaa7c2f8a5e4",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/04dd9e3388b315f9d29f9477651fb155d76b8f24/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/078e09d69f0f4cdf8ffc7dcdee84fe93e6d7a549/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/4edc803192bd8f7e53c7ae37d0e3c843890c9556"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                    output_messages.append(output_message)\n                    finish_reasons.append(finish_reason)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/078e09d69f0f4cdf8ffc7dcdee84fe93e6d7a549/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+        },
+        "reviewed": {
+          "excerpt": "                    output_messages.append(output_message)\n                    if finish_reason:\n                        finish_reasons.append(finish_reason)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/04dd9e3388b315f9d29f9477651fb155d76b8f24/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86h8Kav",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/04dd9e3388b315f9d29f9477651fb155d76b8f24/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/078e09d69f0f4cdf8ffc7dcdee84fe93e6d7a549/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/4edc803192bd8f7e53c7ae37d0e3c843890c9556",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/078e09d69f0f4cdf8ffc7dcdee84fe93e6d7a549/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py"
+      ],
+      "id": "PRRT_kwDOSbspP86h8Ka8",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4edc803192bd8f7e53c7ae37d0e3c843890c9556/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/078e09d69f0f4cdf8ffc7dcdee84fe93e6d7a549/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/compare/4edc803192bd8f7e53c7ae37d0e3c843890c9556...fe0d08727ed048670ef13f30769e02aa6fc34ded",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/078e09d69f0f4cdf8ffc7dcdee84fe93e6d7a549"
+      ],
+      "id": "PRRT_kwDOSbspP86jbfRv",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4edc803192bd8f7e53c7ae37d0e3c843890c9556/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/078e09d69f0f4cdf8ffc7dcdee84fe93e6d7a549/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4edc803192bd8f7e53c7ae37d0e3c843890c9556/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4edc803192bd8f7e53c7ae37d0e3c843890c9556/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/invocation_manager.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/4d24cbe594de29ce3c8f20067e10ebf987eef061"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        nearest_agent_name: str | None = None\n        found_nearest_agent = False\n        ancestor_agent_names: set[str] = set()\n        while current is not None and current not in visited:\n            visited.add(current)\n            entity = self._invocation_manager.get_invocation(current)\n            if isinstance(entity, LocalAgentInvocation):\n                agent_name = self._invocation_manager.get_agent_name(current)\n                if not found_nearest_agent:\n                    nearest_agent_name = agent_name\n                    found_nearest_agent = True\n                if agent_name:\n                    ancestor_agent_names.add(agent_name.lower())\n            current = self._invocation_manager.get_parent_run_id(current)\n        return nearest_agent_name, ancestor_agent_names",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/078e09d69f0f4cdf8ffc7dcdee84fe93e6d7a549/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+        },
+        "reviewed": {
+          "excerpt": "        nearest_agent_name: str | None = None\n        ancestor_agent_names: set[str] = set()\n        while current is not None and current not in visited:\n            visited.add(current)\n            entity = self._invocation_manager.get_invocation(current)\n            if isinstance(entity, LocalAgentInvocation):\n                agent_name = self._invocation_manager.get_agent_name(current)\n                if nearest_agent_name is None:\n                    nearest_agent_name = agent_name\n                if agent_name:\n                    ancestor_agent_names.add(agent_name.lower())\n            current = self._invocation_manager.get_parent_run_id(current)\n        return nearest_agent_name, ancestor_agent_names",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4edc803192bd8f7e53c7ae37d0e3c843890c9556/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86jbnX4",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

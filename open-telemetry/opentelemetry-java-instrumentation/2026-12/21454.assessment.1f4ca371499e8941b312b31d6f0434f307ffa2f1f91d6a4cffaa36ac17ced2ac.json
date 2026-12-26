@@ -1,0 +1,417 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "71a59b45de19f95ce9bff455ec7618738d0224e11628e3d0e678aa6ef1863b51",
+  "input_digest": "1f4ca371499e8941b312b31d6f0434f307ffa2f1f91d6a4cffaa36ac17ced2ac",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f88116858f0f958cf603a2ce50cc551cf448a11e/instrumentation/mongo/mongo-3.1/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f88116858f0f958cf603a2ce50cc551cf448a11e/instrumentation/mongo/mongo-3.1/library/src/test/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoConfiguredTargetTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/instrumentation/mongo/mongo-3.1/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/instrumentation/mongo/mongo-3.1/library/src/test/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoConfiguredTargetTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/20204ed1971ab220335d782a4754416ee3c96627"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assertThat(testing.getSpans())\n        .singleElement()\n        .satisfies(span -> {\n          assertThat(span).hasKind(CLIENT);\n          String text = span.getAttributes().get(DB_QUERY_TEXT);\n          assertThat(text).isNotNull();\n          assertThat(BsonDocument.parse(text))\n              .isEqualTo(\n                  new BsonDocument(\"find\", new BsonString(\"items\"))\n                      .append(\n                          \"filter\",\n                          new BsonDocument(\n                              \"item\", new BsonString(sanitize ? \"?\" : \"example-value\"))));\n        });",
+          "path": "instrumentation/mongo/mongo-3.1/library/src/test/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoConfiguredTargetTest.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/instrumentation/mongo/mongo-3.1/library/src/test/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoConfiguredTargetTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    testing.waitAndAssertTraces(trace ->\n        trace.hasSpansSatisfyingExactly(span ->\n            span.hasKind(CLIENT)\n                .satisfies(data -> {\n                  String text = data.getAttributes().get(DB_QUERY_TEXT);\n                  assertThat(text).isNotNull();\n                  assertThat(\n                          BsonDocument.parse(text)\n                              .getDocument(\"filter\")\n                              .getString(\"item\")\n                              .getValue())\n                      .isEqualTo(sanitize ? \"?\" : \"example-value\");\n                })));",
+          "path": "instrumentation/mongo/mongo-3.1/library/src/test/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoConfiguredTargetTest.java",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f88116858f0f958cf603a2ce50cc551cf448a11e/instrumentation/mongo/mongo-3.1/library/src/test/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoConfiguredTargetTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX867T8P5",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03c41415c17ce81786476e0bb68f9e6e0de2c6e3/instrumentation/mongo/mongo-3.1/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/instrumentation/mongo/mongo-3.1/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/15eb6fd2ca3120df2aab7d7f7b9c787676b60283"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    register(\"QueryText\") {\n      filter.includeTestsMatching(\"*MongoClientTest\")\n      systemProperty(\"test.captureQueryText\", \"true\")\n      systemProperty(\"metadataConfig\", \"MongoTelemetryBuilder.setCaptureQueryText(true)\")\n    }",
+          "path": "instrumentation/mongo/mongo-3.1/library/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/instrumentation/mongo/mongo-3.1/library/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "    register(\"QueryText\") {\n      filter.includeTestsMatching(\"*MongoClientTest\")\n      systemProperty(\"otel.instrumentation.mongo.capture-query-text\", \"true\")\n      systemProperty(\"metadataConfig\", \"MongoTelemetryBuilder.setCaptureQueryText(true)\")\n    }",
+          "path": "instrumentation/mongo/mongo-3.1/library/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03c41415c17ce81786476e0bb68f9e6e0de2c6e3/instrumentation/mongo/mongo-3.1/library/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX867hAvm",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03c41415c17ce81786476e0bb68f9e6e0de2c6e3/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/mongo/MongoClientInstrumentationAutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/mongo/MongoClientInstrumentationAutoConfiguration.java"
+      ],
+      "id": "PRRT_kwDODJKVX867hAwM",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/15eb6fd2ca3120df2aab7d7f7b9c787676b60283/smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractJvmMongodbSpringStarterSmokeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractJvmMongodbSpringStarterSmokeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e9b771b584a717253aea567dbc7da08bf5a98a61"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void capturesQueryTextWhenEnabled() {\n    contextRunner =\n        contextRunner.withPropertyValues(\"otel.instrumentation.mongo.capture-query-text=true\");\n    runMongoClientTest(() -> {\n      mongoClient.getDatabase(\"test\").runCommand(new Document(\"find\", \"items\"));\n\n      testing.waitAndAssertTraces(trace ->\n          trace.hasSpansSatisfyingExactly(span ->\n              span.hasKind(SpanKind.CLIENT)\n                  .hasName(\"find items\")\n                  .hasAttribute(satisfies(DB_QUERY_TEXT, val -> val.isNotBlank()))));\n    });\n  }",
+          "path": "smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractJvmMongodbSpringStarterSmokeTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractJvmMongodbSpringStarterSmokeTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void capturesSanitizedQueryTextWhenEnabled() {\n    assertMongoQueryText(\n        contextRunner.withPropertyValues(\"otel.instrumentation.mongo.capture-query-text=true\"),\n        satisfies(\n            DB_QUERY_TEXT,\n            value ->\n                value\n                    .isNotNull()\n                    .satisfies(queryText ->\n                        assertThat(Document.parse(queryText).get(\"filter\", Document.class))\n                            .isEqualTo(new Document(\"item\", \"?\")))));\n  }",
+          "path": "smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractJvmMongodbSpringStarterSmokeTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/15eb6fd2ca3120df2aab7d7f7b9c787676b60283/smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractJvmMongodbSpringStarterSmokeTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX867hnno",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6eccf4fb014187eb91191f9b5e1e3356a53f456d/instrumentation/mongo/mongo-3.1/library/src/test/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoConfiguredTargetTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/instrumentation/mongo/mongo-3.1/library/src/test/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoConfiguredTargetTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/351d7507f3fccd2ea4e676fa8b92c4cf651ece7f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @RegisterExtension\n  private static final OpenTelemetryExtension testing = OpenTelemetryExtension.create();\n\n  private final MongoDbAttributesGetter getter =\n      new MongoDbAttributesGetter(true, DEFAULT_MAX_NORMALIZED_QUERY_LENGTH);",
+          "path": "instrumentation/mongo/mongo-3.1/library/src/test/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoConfiguredTargetTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/instrumentation/mongo/mongo-3.1/library/src/test/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoConfiguredTargetTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private final MongoDbAttributesGetter getter =\n      new MongoDbAttributesGetter(true, DEFAULT_MAX_NORMALIZED_QUERY_LENGTH);\n\n  @RegisterExtension\n  private static final LibraryInstrumentationExtension testing =\n      LibraryInstrumentationExtension.create();",
+          "path": "instrumentation/mongo/mongo-3.1/library/src/test/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoConfiguredTargetTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6eccf4fb014187eb91191f9b5e1e3356a53f456d/instrumentation/mongo/mongo-3.1/library/src/test/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoConfiguredTargetTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX867oFxV",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dd5daecf2de3ec578ee73a9554e178aeb1c56113/smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractJvmMongodbSpringStarterSmokeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractJvmMongodbSpringStarterSmokeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5075297607948ef18cf333907f7144170f0fff5b"
+      ],
+      "id": "PRRT_kwDODJKVX868HDuC",
+      "kind": "test coverage gap",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5075297607948ef18cf333907f7144170f0fff5b/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/DbConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5075297607948ef18cf333907f7144170f0fff5b/instrumentation/mongo/mongo-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_1/Mongo31Singletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5075297607948ef18cf333907f7144170f0fff5b/instrumentation/mongo/mongo-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_1/Mongo37Singletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/DbConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/instrumentation/mongo/mongo-3.1/library/src/main/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/instrumentation/mongo/mongo-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_1/Mongo31Singletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/instrumentation/mongo/mongo-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_1/Mongo37Singletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/46d492a8756a842b73b77ee326b4a55d523082a2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static boolean isQueryTextCaptureEnabled(OpenTelemetry openTelemetry) {\n    return DeclarativeConfigUtil.getInstrumentationConfig(openTelemetry, \"mongo\")\n        .getBoolean(\"capture_query_text\", false);\n  }",
+          "path": "instrumentation/mongo/mongo-3.1/library/src/main/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoConfig.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/instrumentation/mongo/mongo-3.1/library/src/main/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoConfig.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static boolean isQueryTextCaptureEnabled(\n      OpenTelemetry openTelemetry, String instrumentationName) {\n    return DeclarativeConfigUtil.getInstrumentationConfig(openTelemetry, instrumentationName)\n        .getBoolean(\"capture_query_text\", false);\n  }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/DbConfig.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5075297607948ef18cf333907f7144170f0fff5b/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/DbConfig.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX868a1Bd",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5075297607948ef18cf333907f7144170f0fff5b/instrumentation/mongo/mongo-3.1/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/instrumentation/mongo/mongo-3.1/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5075297607948ef18cf333907f7144170f0fff5b/instrumentation/mongo/mongo-3.1/library/src/test/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoConfiguredTargetTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/instrumentation/mongo/mongo-3.1/library/src/test/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoConfiguredTargetTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/20204ed1971ab220335d782a4754416ee3c96627"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "testing.suites {\n  executions(\"test\") {\n    register(\"QueryText\") {\n      filter.includeTestsMatching(\"*MongoClientTest\")\n      systemProperty(\"test.captureQueryText\", \"true\")\n      systemProperty(\"metadataConfig\", \"MongoTelemetryBuilder.setCaptureQueryText(true)\")\n    }\n  }\n}",
+          "path": "instrumentation/mongo/mongo-3.1/library/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/instrumentation/mongo/mongo-3.1/library/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "testing.suites {\n  executions(\"test\") {\n    configureDefault {\n      if (otelProps.collectMetadata) {\n        filter.includeTestsMatching(\"*MongoClientTest\")\n      }\n    }\n\n    register(\"QueryText\") {\n      filter.includeTestsMatching(\"*MongoClientTest\")\n      systemProperty(\"test.captureQueryText\", \"true\")\n      systemProperty(\"metadataConfig\", \"MongoTelemetryBuilder.setCaptureQueryText(true)\")\n    }\n  }\n}",
+          "path": "instrumentation/mongo/mongo-3.1/library/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5075297607948ef18cf333907f7144170f0fff5b/instrumentation/mongo/mongo-3.1/library/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX868a-oy",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5075297607948ef18cf333907f7144170f0fff5b/smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractJvmMongodbSpringStarterSmokeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5075297607948ef18cf333907f7144170f0fff5b/smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractMongodbSpringStarterSmokeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractJvmMongodbSpringStarterSmokeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractMongodbSpringStarterSmokeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/44b016774a70a9e75d38a99e37d844aeec78a0aa"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void capturesQueryTextWhenEnabled() {\n    contextRunner =\n        contextRunner.withPropertyValues(\"otel.instrumentation.mongo.capture-query-text=true\");\n    runMongoClientTest(() -> {\n      mongoClient.getDatabase(\"test\").runCommand(new Document(\"find\", \"items\"));\n\n      testing.waitAndAssertTraces(trace ->\n          trace.hasSpansSatisfyingExactly(span ->\n              span.hasKind(SpanKind.CLIENT)\n                  .hasName(\"find items\")\n                  .hasAttribute(satisfies(DB_QUERY_TEXT, val -> val.isNotBlank()))));\n    });\n  }",
+          "path": "smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractJvmMongodbSpringStarterSmokeTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractJvmMongodbSpringStarterSmokeTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void capturesSanitizedQueryTextWhenEnabled() {\n    assertMongoQueryText(\n        contextRunner.withPropertyValues(\"otel.instrumentation.mongo.capture-query-text=true\"),\n        satisfies(\n            DB_QUERY_TEXT,\n            val ->\n                val.isNotNull()\n                    .satisfies(v ->\n                        assertThat(Document.parse(v).get(\"filter\", Document.class))\n                            .isEqualTo(new Document(\"item\", \"?\")))));\n  }",
+          "path": "smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractJvmMongodbSpringStarterSmokeTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5075297607948ef18cf333907f7144170f0fff5b/smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractJvmMongodbSpringStarterSmokeTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX868bEoD",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5075297607948ef18cf333907f7144170f0fff5b/instrumentation/mongo/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/instrumentation/mongo/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c39931de74edc8ce6d8145365389c3de334dd43f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# Settings for the MongoDB Java Driver instrumentation\n\n| System property                                         | Type    | Default | Description                                                                                                                      |\n| ------------------------------------------------------- | ------- | ------- | -------------------------------------------------------------------------------------------------------------------------------- |\n| `otel.instrumentation.mongo.capture-query-text`         | Boolean | `false` | Enables capturing MongoDB query text in the `db.query.text` span attribute.                                                      |\n| `otel.instrumentation.mongo.query-sanitization.enabled` | Boolean | `true`  | Enables query sanitization for MongoDB queries. When unset, `otel.instrumentation.common.db.query-sanitization.enabled` applies. |",
+          "path": "instrumentation/mongo/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/instrumentation/mongo/README.md"
+        },
+        "reviewed": {
+          "excerpt": "# Settings for the MongoDB Java Driver instrumentation\n\n| System property                                         | Type    | Default | Description                                                |\n| ------------------------------------------------------- | ------- | ------- | ---------------------------------------------------------- |\n| `otel.instrumentation.mongo.capture-query-text`         | Boolean | `false` | Captures query text in the `db.query.text` span attribute. |\n| `otel.instrumentation.mongo.query-sanitization.enabled` | Boolean | `true`  | Masks query values when query text capture is enabled.     |\n\nWhen instrumenting a driver directly with `MongoTelemetry`, call\n`MongoTelemetry.builder(openTelemetry).setCaptureQueryText(true)` before building the telemetry.",
+          "path": "instrumentation/mongo/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5075297607948ef18cf333907f7144170f0fff5b/instrumentation/mongo/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX868bHNI",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX868bLVs",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX868g9GQ",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c39931de74edc8ce6d8145365389c3de334dd43f/instrumentation/mongo/mongo-3.1/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/instrumentation/mongo/mongo-3.1/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2b6ee8e6ccb81adefee97b62064eb339bedd62b3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - name: otel.instrumentation.mongo.capture-query-text\n    declarative_name: java.mongo.capture_query_text\n    description: Enables capturing MongoDB query text in the `db.query.text` span attribute.",
+          "path": "instrumentation/mongo/mongo-3.1/metadata.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/instrumentation/mongo/mongo-3.1/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - name: otel.instrumentation.mongo.capture-query-text\n    declarative_name: java.mongo.capture_query_text\n    description: Captures MongoDB query text in the db.query.text span attribute.",
+          "path": "instrumentation/mongo/mongo-3.1/metadata.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c39931de74edc8ce6d8145365389c3de334dd43f/instrumentation/mongo/mongo-3.1/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX868tPO1",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c39931de74edc8ce6d8145365389c3de334dd43f/instrumentation/mongo/mongo-4.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/instrumentation/mongo/mongo-4.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2b6ee8e6ccb81adefee97b62064eb339bedd62b3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - name: otel.instrumentation.mongo.capture-query-text\n    declarative_name: java.mongo.capture_query_text\n    description: Enables capturing MongoDB query text in the `db.query.text` span attribute.\n    type: boolean\n    default: false",
+          "path": "instrumentation/mongo/mongo-4.0/metadata.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/instrumentation/mongo/mongo-4.0/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - name: otel.instrumentation.mongo.capture-query-text\n    declarative_name: java.mongo.capture_query_text\n    description: Captures MongoDB query text in the db.query.text span attribute.\n    type: boolean\n    default: false",
+          "path": "instrumentation/mongo/mongo-4.0/metadata.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c39931de74edc8ce6d8145365389c3de334dd43f/instrumentation/mongo/mongo-4.0/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX868tP9p",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c39931de74edc8ce6d8145365389c3de334dd43f/instrumentation/mongo/mongo-async-3.3/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/instrumentation/mongo/mongo-async-3.3/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2b6ee8e6ccb81adefee97b62064eb339bedd62b3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - name: otel.instrumentation.mongo.capture-query-text\n    declarative_name: java.mongo.capture_query_text\n    description: Enables capturing MongoDB query text in the `db.query.text` span attribute.\n    type: boolean\n    default: false",
+          "path": "instrumentation/mongo/mongo-async-3.3/metadata.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/instrumentation/mongo/mongo-async-3.3/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - name: otel.instrumentation.mongo.capture-query-text\n    declarative_name: java.mongo.capture_query_text\n    description: Captures MongoDB query text in the db.query.text span attribute.\n    type: boolean\n    default: false",
+          "path": "instrumentation/mongo/mongo-async-3.3/metadata.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c39931de74edc8ce6d8145365389c3de334dd43f/instrumentation/mongo/mongo-async-3.3/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX868tRGw",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c39931de74edc8ce6d8145365389c3de334dd43f/instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2b6ee8e6ccb81adefee97b62064eb339bedd62b3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      \"name\": \"otel.instrumentation.mongo.capture-query-text\",\n      \"type\": \"java.lang.Boolean\",\n      \"description\": \"Enables capturing MongoDB query text in the <code>db.query.text</code> span attribute.\",\n      \"defaultValue\": false",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json"
+        },
+        "reviewed": {
+          "excerpt": "      \"name\": \"otel.instrumentation.mongo.capture-query-text\",\n      \"type\": \"java.lang.Boolean\",\n      \"description\": \"Capture MongoDB query text in the db.query.text span attribute.\",\n      \"defaultValue\": false",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c39931de74edc8ce6d8145365389c3de334dd43f/instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json"
+        }
+      },
+      "id": "PRRT_kwDODJKVX868t6oX",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c39931de74edc8ce6d8145365389c3de334dd43f/instrumentation/mongo/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/instrumentation/mongo/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2b6ee8e6ccb81adefee97b62064eb339bedd62b3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| `otel.instrumentation.mongo.capture-query-text`         | Boolean | `false` | Enables capturing MongoDB query text in the `db.query.text` span attribute.                                                      |",
+          "path": "instrumentation/mongo/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/instrumentation/mongo/README.md"
+        },
+        "reviewed": {
+          "excerpt": "| `otel.instrumentation.mongo.capture-query-text`         | Boolean | `false`   | Captures query text in the `db.query.text` span attribute.                                                                             |",
+          "path": "instrumentation/mongo/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c39931de74edc8ce6d8145365389c3de334dd43f/instrumentation/mongo/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX868t8R6",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c39931de74edc8ce6d8145365389c3de334dd43f/instrumentation/mongo/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/instrumentation/mongo/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2b6ee8e6ccb81adefee97b62064eb339bedd62b3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| `otel.instrumentation.mongo.query-sanitization.enabled` | Boolean | `true`  | Enables query sanitization for MongoDB queries. When unset, `otel.instrumentation.common.db.query-sanitization.enabled` applies. |",
+          "path": "instrumentation/mongo/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93d86212bc521a09f43417acc67c3697dbf6250d/instrumentation/mongo/README.md"
+        },
+        "reviewed": {
+          "excerpt": "| `otel.instrumentation.mongo.query-sanitization.enabled` | Boolean | Inherited | Masks query values when capture is enabled. Defaults to `otel.instrumentation.common.db.query-sanitization.enabled` (normally `true`). |",
+          "path": "instrumentation/mongo/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c39931de74edc8ce6d8145365389c3de334dd43f/instrumentation/mongo/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX868uK9l",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

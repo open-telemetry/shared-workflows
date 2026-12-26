@@ -1,0 +1,410 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "9b0386554d7caa7373b16e63140cef38e3d3f62d00d85157b1525a1e941d7c60",
+  "input_digest": "ddf3d4109cccb55659465402f8d0a4c8cfe2925ad66671658e89d34e42b350b1",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/026a3e0ecade91692b136e7bf5a1f4d8d3cb847c/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a29b1b1003c381025973a24ed2c796f5bee0d870"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Add the experimental Cassandra JMX metrics target system.\n  ([#19080](https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19080))\n- Add experimental JFR-based `jvm.thread.virtual.pinned` and `jvm.thread.virtual.submit_failed`\n  metrics for Java 19+ virtual threads; enable with\n  `otel.instrumentation.runtime-telemetry.emit-experimental-jfr-metrics=true`.\n  ([#19092](https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19092))",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- Add Cassandra JMX metrics target system.\n  ([#19080](https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19080))\n- Add Cassandra compaction byte-progress metrics via a code-based JMX handler. (#0)\n- Add `captureTemplate` and `captureArguments` options to the log4j, java-util-logging, and",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/026a3e0ecade91692b136e7bf5a1f4d8d3cb847c/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86SlfDS",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/026a3e0ecade91692b136e7bf5a1f4d8d3cb847c/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/026a3e0ecade91692b136e7bf5a1f4d8d3cb847c/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandlerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandlerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9db27f9f3702c4ccfdbc0fb1f43025ab11e043e0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static long parseLong(@Nullable String value) {\n    if (value == null) {\n      throw new NumberFormatException(\"null\");\n    }\n    return new BigInteger(value).longValueExact();\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static long parseLong(@Nullable Object value) {\n    if (value == null) {\n      return 0;\n    }\n    try {\n      return new BigInteger(value.toString()).longValue();\n    } catch (NumberFormatException e) {\n      return 0;\n    }\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/026a3e0ecade91692b136e7bf5a1f4d8d3cb847c/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86SlfDt",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/026a3e0ecade91692b136e7bf5a1f4d8d3cb847c/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a29b1b1003c381025973a24ed2c796f5bee0d870"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "public class CassandraCompactionProgressHandler implements ExperimentalJmxMetricHandler {",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java"
+        },
+        "reviewed": {
+          "excerpt": "public final class CassandraCompactionProgressHandler implements ExperimentalJmxMetricHandler {",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/026a3e0ecade91692b136e7bf5a1f4d8d3cb847c/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86SlfD7",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/17c185c89985e1ef3091411c4fe5c10c5c806a06/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/447ca8fdc3b5d8cbe2d4fb2f185d87bec5c758a1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final String METRIC_CURRENT = \"cassandra.compaction.progress.completed\";\n  private static final String METRIC_TOTAL = \"cassandra.compaction.progress.size\";",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java"
+        },
+        "reviewed": {
+          "excerpt": "  static final String METRIC_CURRENT = \"cassandra.compaction.progress.bytes\";\n  static final String METRIC_TOTAL = \"cassandra.compaction.progress.total\";",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/17c185c89985e1ef3091411c4fe5c10c5c806a06/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U2lkR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/17c185c89985e1ef3091411c4fe5c10c5c806a06/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/447ca8fdc3b5d8cbe2d4fb2f185d87bec5c758a1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            .setDescription(\"Bytes completed for in-flight compactions.\")\n            .setUnit(\"By\")\n            .ofLongs()\n            .buildObserver();\n\n    ObservableLongMeasurement totalGauge =\n        meter\n            .gaugeBuilder(METRIC_TOTAL)\n            .setDescription(\"Total bytes for in-flight compactions.\")",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java"
+        },
+        "reviewed": {
+          "excerpt": "            .setDescription(\"Bytes completed for in-flight compactions\")\n            .setUnit(\"By\")\n            .ofLongs()\n            .buildObserver();\n\n    ObservableLongMeasurement totalGauge =\n        meter\n            .gaugeBuilder(METRIC_TOTAL)\n            .setDescription(\"Total bytes for in-flight compactions\")",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/17c185c89985e1ef3091411c4fe5c10c5c806a06/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U2lkU",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/17c185c89985e1ef3091411c4fe5c10c5c806a06/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/447ca8fdc3b5d8cbe2d4fb2f185d87bec5c758a1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        } catch (ArithmeticException | NumberFormatException e) {\n          logger.log(\n              FINE,\n              \"cassandra.compaction.progress: byte value out of range or malformed, skipping entry\",\n              e);\n          continue;\n        }\n\n        Attributes attrs = buildAttributes(normalizeTaskType(taskType), keyspace, columnFamily);\n        groups.merge(\n            attrs, new long[] {completed, total}, (a, b) -> new long[] {a[0] + b[0], a[1] + b[1]});\n      }\n    } catch (Exception e) {\n      logger.log(FINE, \"cassandra.compaction.progress: failed to query CompactionManager\", e);",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java"
+        },
+        "reviewed": {
+          "excerpt": "        } catch (ArithmeticException e) {\n          logger.log(\n              WARNING,\n              \"cassandra.compaction.progress: byte value overflows long range, skipping entry\",\n              e);\n          continue;\n        }\n\n        Attributes attrs = buildAttributes(taskType, keyspace, columnFamily);\n        groups.merge(\n            attrs, new long[] {completed, total}, (a, b) -> new long[] {a[0] + b[0], a[1] + b[1]});\n      }\n    } catch (Exception e) {\n      logger.log(WARNING, \"cassandra.compaction.progress: failed to query CompactionManager\", e);",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/17c185c89985e1ef3091411c4fe5c10c5c806a06/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U2lkb",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/17c185c89985e1ef3091411c4fe5c10c5c806a06/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/447ca8fdc3b5d8cbe2d4fb2f185d87bec5c758a1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static long parseLong(@Nullable String value) {\n    if (value == null) {\n      throw new NumberFormatException(\"null\");\n    }\n    return new BigInteger(value).longValueExact();\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static long parseLong(@Nullable Object value) {\n    if (value == null) {\n      return 0;\n    }\n    try {\n      return new BigInteger(value.toString()).longValueExact();\n    } catch (NumberFormatException e) {\n      return 0;\n    }\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/17c185c89985e1ef3091411c4fe5c10c5c806a06/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U2lkf",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/17c185c89985e1ef3091411c4fe5c10c5c806a06/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandlerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandlerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/17c185c89985e1ef3091411c4fe5c10c5c806a06/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/447ca8fdc3b5d8cbe2d4fb2f185d87bec5c758a1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    Detector detector =\n        new Detector() {\n          @Override\n          public MBeanServerConnection getConnection() {\n            return connection;\n          }\n\n          @Override\n          public Collection<ObjectName> getObjectNames() {\n            return asList(objectName, objectName2);\n          }\n        };\n\n    Map<Attributes, long[]> merged = CassandraCompactionProgressHandler.queryGroups(() -> detector);\n\n    assertThat(merged).hasSize(1);\n    assertThat(merged.get(attrs(\"compaction\", \"ks1\", \"cf1\"))).containsExactly(150L, 350L);",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandlerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandlerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    Map<Attributes, long[]> first =\n        CassandraCompactionProgressHandler.queryCompactions(connection, objectName);\n    Map<Attributes, long[]> second =\n        CassandraCompactionProgressHandler.queryCompactions(connection, objectName2);\n\n    // Simulate what queryGroups does: merge across ObjectNames using the same merge function\n    Map<Attributes, long[]> merged = new HashMap<>(first);\n    second.forEach(\n        (attrs, values) ->\n            merged.merge(attrs, values, (a, b) -> new long[] {a[0] + b[0], a[1] + b[1]}));\n\n    assertThat(merged).hasSize(1);\n    assertThat(merged.get(attrs(\"COMPACTION\", \"ks1\", \"cf1\"))).containsExactly(150L, 350L);",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandlerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/17c185c89985e1ef3091411c4fe5c10c5c806a06/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandlerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U2lkn",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/17c185c89985e1ef3091411c4fe5c10c5c806a06/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/CassandraTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/CassandraTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/447ca8fdc3b5d8cbe2d4fb2f185d87bec5c758a1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static void triggerCompaction(GenericContainer<?> target, AtomicBoolean keepCompacting) {\n    Thread compactionThread =\n        new Thread(\n            () -> {\n              while (keepCompacting.get()) {\n                try {\n                  nodetool(target, \"compact\", \"--\", \"test\", \"data\");\n                } catch (InterruptedException e) {\n                  Thread.currentThread().interrupt();\n                  return;\n                } catch (Exception e) {\n                  if (!target.isRunning()) {\n                    return;\n                  }\n                  logger.warn(\"Background compaction failed\", e);\n                  return;\n                }\n              }\n            },\n            \"cassandra-compaction-trigger\");\n    compactionThread.setDaemon(true);\n    compactionThread.start();\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/CassandraTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/CassandraTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static void triggerCompaction(GenericContainer<?> target) {\n    Thread compactionThread =\n        new Thread(\n            () -> {\n              try {\n                nodetool(target, \"compact\", \"--\", \"test\", \"data\");\n              } catch (InterruptedException e) {\n                Thread.currentThread().interrupt();\n                logger.warning(\"Background compaction interrupted\");\n              } catch (Exception e) {\n                if (target.isRunning()) {\n                  logger.warning(\"Background compaction failed: \" + e.getMessage());\n                }\n              }\n            },\n            \"cassandra-compaction-trigger\");\n    compactionThread.setDaemon(true);\n    compactionThread.start();\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/CassandraTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/17c185c89985e1ef3091411c4fe5c10c5c806a06/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/CassandraTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U2lks",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/17c185c89985e1ef3091411c4fe5c10c5c806a06/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/CassandraTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/CassandraTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86U2lkv",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/39df0df77c734c1fc596a3a4c2fc3a32c3602f5f/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/63bb2c2f0ec64c525d50667841f55cb673a85f4a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static Attributes buildAttributes(String taskType, String keyspace, String columnFamily) {\n    return Attributes.of(\n        ATTR_TASK_TYPE, taskType, ATTR_KEYSPACE, keyspace, ATTR_TABLE, columnFamily);\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static Attributes buildAttributes(String taskType, String keyspace, String columnFamily) {\n    AttributesBuilder builder = Attributes.builder();\n    builder.put(ATTR_TASK_TYPE, taskType);\n    builder.put(ATTR_KEYSPACE, keyspace);\n    builder.put(ATTR_TABLE, columnFamily);\n    return builder.build();\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/39df0df77c734c1fc596a3a4c2fc3a32c3602f5f/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86VMMD-",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/39df0df77c734c1fc596a3a4c2fc3a32c3602f5f/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java"
+      ],
+      "id": "PRRT_kwDODJKVX86VMMDx",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/39df0df77c734c1fc596a3a4c2fc3a32c3602f5f/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/39df0df77c734c1fc596a3a4c2fc3a32c3602f5f/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandlerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandlerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/63bb2c2f0ec64c525d50667841f55cb673a85f4a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        Attributes attrs = buildAttributes(normalizeTaskType(taskType), keyspace, columnFamily);\n        groups.merge(\n            attrs, new long[] {completed, total}, (a, b) -> new long[] {a[0] + b[0], a[1] + b[1]});",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java"
+        },
+        "reviewed": {
+          "excerpt": "        Attributes attrs = buildAttributes(taskType, keyspace, columnFamily);\n        groups.merge(\n            attrs, new long[] {completed, total}, (a, b) -> new long[] {a[0] + b[0], a[1] + b[1]});",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/39df0df77c734c1fc596a3a4c2fc3a32c3602f5f/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86VMMEB",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/39df0df77c734c1fc596a3a4c2fc3a32c3602f5f/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandlerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/39df0df77c734c1fc596a3a4c2fc3a32c3602f5f/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandlerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/experimental-cassandra.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/945ef60d4a75942f620d3af1322953fa7fd98f1a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void handlerNameIsStable() {\n    assertThat(new CassandraCompactionProgressHandler().getName())\n        .isEqualTo(\"cassandra-compaction-progress\");\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandlerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandlerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void handlerNameIsStable() {\n    assertThat(new CassandraCompactionProgressHandler().getName())\n        .isEqualTo(CassandraCompactionProgressHandler.HANDLER_NAME);\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandlerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/39df0df77c734c1fc596a3a4c2fc3a32c3602f5f/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandlerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86VMMEG",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/39df0df77c734c1fc596a3a4c2fc3a32c3602f5f/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandlerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandlerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/945ef60d4a75942f620d3af1322953fa7fd98f1a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void skipsEntriesMissingDimensionFields() throws Exception {\n    when(connection.getAttribute(objectName, \"Compactions\"))\n        .thenReturn(\n            asList(\n                compactionEntry(\"Compaction\", \"ks1\", \"cf1\", \"10\", \"100\"),\n                compactionEntry(null, \"ks1\", \"cf1\", \"5\", \"50\"),\n                compactionEntry(\"Compaction\", null, \"cf1\", \"5\", \"50\"),\n                compactionEntry(\"Compaction\", \"ks1\", null, \"5\", \"50\")));",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandlerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandlerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void skipsEntriesMissingDimensionFields() throws Exception {\n    when(connection.getAttribute(objectName, \"Compactions\"))\n        .thenReturn(\n            asList(\n                compactionEntry(\"COMPACTION\", \"ks1\", \"cf1\", \"10\", \"100\"),\n                compactionEntry(\"COMPACTION\", null, \"cf1\", \"5\", \"50\"),\n                compactionEntry(\"COMPACTION\", \"ks1\", null, \"5\", \"50\")));",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandlerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/39df0df77c734c1fc596a3a4c2fc3a32c3602f5f/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/internal/handler/CassandraCompactionProgressHandlerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86VMMEI",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/39df0df77c734c1fc596a3a4c2fc3a32c3602f5f/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/CassandraTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/CassandraTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/945ef60d4a75942f620d3af1322953fa7fd98f1a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      for (int i = 0; i < COMPACTION_BATCHES; i++) {\n        seedCompactionBatch(target);\n        nodetool(target, \"flush\", \"test\", \"data\");\n      }",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/CassandraTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9382d94038d278166d76e5d730777df29f303351/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/CassandraTest.java"
+        },
+        "reviewed": {
+          "excerpt": "      for (int ignored = 0; ignored < COMPACTION_BATCHES; ignored++) {\n        seedCompactionBatch(target);\n        nodetool(target, \"flush\", \"test\", \"data\");\n      }",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/CassandraTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/39df0df77c734c1fc596a3a4c2fc3a32c3602f5f/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/CassandraTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86VMMEL",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86VMMES",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86U2lkv",
+      "status": "duplicate"
+    }
+  ]
+}

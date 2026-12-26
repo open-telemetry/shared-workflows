@@ -1,0 +1,345 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "067261780130d99a92d961a40d4e9e80748f7f5fbd770d109f1429d13354c709",
+  "input_digest": "cc19730f820e1967c8d322a04f9752f65820f0d6abc12bdfb8443c139e17ccb5",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cb12b986d923ed192fc15c3f740d4944585ce48f/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/internal/GenAiExceptionEventExtractors.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/internal/GenAiExceptionEventExtractors.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cb12b986d923ed192fc15c3f740d4944585ce48f/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9e33ee50daa49a39ad2db761290ca5a535bb3d62"
+      ],
+      "id": "PRRT_kwDODJKVX87GSzmf",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_at_or_before_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cb12b986d923ed192fc15c3f740d4944585ce48f/instrumentation/aws-sdk/aws-sdk-2.2/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation/aws-sdk/aws-sdk-2.2/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9cc66b7065ee067988f24d31c51d52b8a58d56a0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  executions(\"testRdsData\") {\n    register(\"ExperimentalAttributes\") {\n      systemProperty(\"test.captureExperimentalSpanAttributes\", \"true\")\n      systemProperty(\n        \"metadataConfig\",\n        \"AwsSdkTelemetryBuilder.setCaptureExperimentalSpanAttributes(true)\",\n      )\n    }\n  }\n\n  executions(\"testBedrockRuntime\") {\n    register(\"ExceptionSignalLogs\") {\n      jvmArgs(\"-Dotel.semconv.exception.signal.preview=logs\")\n      systemProperty(\"metadataConfig\", \"otel.semconv.exception.signal.preview=logs\")\n      filter.includeTestsMatching(\"Aws2BedrockRuntimeTest.failureEmitsConfiguredExceptionSignal\")\n    }\n  }\n}",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation/aws-sdk/aws-sdk-2.2/library/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  executions(\"testRdsData\") {\n    register(\"ExperimentalAttributes\") {\n      systemProperty(\"test.captureExperimentalSpanAttributes\", \"true\")\n      systemProperty(\n        \"metadataConfig\",\n        \"AwsSdkTelemetryBuilder.setCaptureExperimentalSpanAttributes(true)\",\n      )\n    }\n\n    executions(\"testBedrockRuntime\") {\n      register(\"ExceptionSignalLogs\") {\n        jvmArgs(\"-Dotel.semconv.exception.signal.preview=logs\")\n        systemProperty(\"metadataConfig\", \"otel.semconv.exception.signal.preview=logs\")\n        filter.includeTestsMatching(\"Aws2BedrockRuntimeTest.converseErrorEmitsConfiguredExceptionSignal\")\n      }\n    }\n  }\n}",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cb12b986d923ed192fc15c3f740d4944585ce48f/instrumentation/aws-sdk/aws-sdk-2.2/library/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87GSznW",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cb12b986d923ed192fc15c3f740d4944585ce48f/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cb12b986d923ed192fc15c3f740d4944585ce48f/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/AwsSdkInstrumenterFactory.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/AwsSdkInstrumenterFactory.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeAccess.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9e33ee50daa49a39ad2db761290ca5a535bb3d62"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "              .setSchemaUrl(GenAiSchemaUrls.SCHEMA_URL);\n          setGenAiClientInferenceExceptionEventExtractor(\n              builder, BedrockRuntimeAccess::isInference);\n        },\n        true);\n  }",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/AwsSdkInstrumenterFactory.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/AwsSdkInstrumenterFactory.java"
+        },
+        "reviewed": {
+          "excerpt": "              .setSchemaUrl(GenAiSchemaUrls.SCHEMA_URL);\n          setGenAiClientInferenceExceptionEventExtractor(builder);\n        },\n        true);\n  }",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/AwsSdkInstrumenterFactory.java",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cb12b986d923ed192fc15c3f740d4944585ce48f/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/AwsSdkInstrumenterFactory.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87GSzn_",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8162662c91f0bb0ff4ef75020a85f420ba3c7cff/instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AbstractAws2BedrockRuntimeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AbstractAws2BedrockRuntimeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8162662c91f0bb0ff4ef75020a85f420ba3c7cff/instrumentation/aws-sdk/aws-sdk-2.2/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation/aws-sdk/aws-sdk-2.2/javaagent/build.gradle.kts"
+      ],
+      "id": "PRRT_kwDODJKVX87GTA1f",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9e33ee50daa49a39ad2db761290ca5a535bb3d62/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0ed39f6e7258be932ffe8c88301c190d78268a61"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- OpenAI Chat Completions and Responses, Spring AI chat, and AWS Bedrock inference emit\n  `gen_ai.client.inference.exception` instead of `gen_ai.client.operation.exception` in exception\n  log mode. Match both names during a rolling upgrade. OpenAI embeddings, recognized Bedrock\n  embedding models, Cohere Rerank 3.5 on Bedrock, and Bedrock `InvokeModel` and\n  `InvokeModelWithResponseStream` requests that hide the model ID, such as provisioned model ARNs,\n  still use `gen_ai.client.operation.exception`.\n- For recognized AWS Bedrock embedding models, span names now start with `embeddings` and metrics use\n  `gen_ai.operation.name=embeddings`, even when exception logging is off. Update trace and metric\n  filters that matched `text_completion` for Titan Embed or `chat` for other embedding models.",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- OpenAI Chat Completions and Responses, Spring AI chat, and AWS Bedrock inference emit\n  `gen_ai.client.inference.exception` instead of `gen_ai.client.operation.exception` in exception\n  log mode. Match both names during a rolling upgrade. OpenAI embeddings and recognized Bedrock\n  embedding models still use the old name. Bedrock now sets `gen_ai.operation.name=embeddings`\n  for those models.",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9e33ee50daa49a39ad2db761290ca5a535bb3d62/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87GTtW4",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0ed39f6e7258be932ffe8c88301c190d78268a61/instrumentation/aws-sdk/aws-sdk-2.2/library/src/testBedrockRuntime/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/Aws2BedrockRuntimeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AbstractAws2BedrockRuntimeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AbstractAws2BedrockRuntimeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/539c8fbd2a6f9a8fc37670f2228b6f88c5180b31"
+      ],
+      "example": null,
+      "id": "PRRT_kwDODJKVX87GUtma",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/539c8fbd2a6f9a8fc37670f2228b6f88c5180b31/.github/scripts/instrumentations.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/.github/scripts/instrumentations.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/539c8fbd2a6f9a8fc37670f2228b6f88c5180b31/instrumentation/aws-sdk/aws-sdk-2.2/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation/aws-sdk/aws-sdk-2.2/library/build.gradle.kts"
+      ],
+      "id": "PRRT_kwDODJKVX87GVh54",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27b5acb1f32d24f6478a830508dd35348d3dd4fb/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/AwsSdkInstrumenterFactory.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/AwsSdkInstrumenterFactory.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeAccess.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "              .addOperationMetrics(GenAiClientMetrics.get())\n              .setSchemaUrl(GenAiSchemaUrls.SCHEMA_URL);\n          setGenAiClientInferenceExceptionEventExtractor(\n              builder, BedrockRuntimeAccess::isInference);",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/AwsSdkInstrumenterFactory.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/AwsSdkInstrumenterFactory.java"
+        },
+        "reviewed": {
+          "excerpt": "              .addOperationMetrics(GenAiClientMetrics.get())\n              .setSchemaUrl(GenAiSchemaUrls.SCHEMA_URL);\n          setGenAiClientInferenceExceptionEventExtractor(\n              builder, request -> !EMBEDDINGS.equals(getter.getOperationName(request)));",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/AwsSdkInstrumenterFactory.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27b5acb1f32d24f6478a830508dd35348d3dd4fb/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/AwsSdkInstrumenterFactory.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87GWOez",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27b5acb1f32d24f6478a830508dd35348d3dd4fb/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/62c5951a6f2f56fc63b770bf10ee5f047cf4e947",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/36bae0177e93edcf538727bcc33def98cecc24f7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    register(\"ExceptionSignalLogs\") {\n      telemetryConfig(\"otel.semconv.exception.signal.preview\", \"logs\")\n      filter.includeTestsMatching(\"ChatModelTest.errorEmitsConfiguredExceptionSignal\")\n    }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "    register(\"ExceptionSignalLogs\") {\n      telemetryConfig(\"otel.semconv.exception.signal.preview\", \"logs\")\n      filter.includeTestsMatching(\"ChatModelTest.callErrorEmitsConfiguredExceptionSignal\")\n    }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/27b5acb1f32d24f6478a830508dd35348d3dd4fb/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87GWOfa",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/36bae0177e93edcf538727bcc33def98cecc24f7/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8778597d24adbb59f01cbe13b59c6f7e7755cf49"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- OpenAI Chat Completions and Responses, Spring AI chat, and AWS Bedrock inference emit\n  `gen_ai.client.inference.exception` instead of `gen_ai.client.operation.exception` in exception\n  log mode. Match both names during a rolling upgrade. OpenAI embeddings, recognized Bedrock\n  embedding models, Cohere Rerank 3.5 on Bedrock, and Bedrock `InvokeModel` and\n  `InvokeModelWithResponseStream` requests that hide the model ID, such as provisioned model ARNs,\n  still use `gen_ai.client.operation.exception`.",
+          "path": "CHANGELOG.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- OpenAI Chat Completions and Responses, Spring AI chat, and AWS Bedrock inference emit\n  `gen_ai.client.inference.exception` instead of `gen_ai.client.operation.exception` in exception\n  log mode. Match both names during a rolling upgrade. OpenAI embeddings, recognized Bedrock\n  embedding models, and Bedrock `InvokeModel` targets that hide the model ID (such as provisioned\n  model ARNs) still use the old name.",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/36bae0177e93edcf538727bcc33def98cecc24f7/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87GWnKi",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c31b7ba5e40bc1088ad0a24eb606cb182330dfe/instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AbstractAws2BedrockRuntimeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c31b7ba5e40bc1088ad0a24eb606cb182330dfe/instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/resources/mappings/io.opentelemetry.instrumentation.awssdk.v2_2.abstractaws2bedrockruntimetest.failureemitsconfiguredexceptionsignal.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AbstractAws2BedrockRuntimeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/resources/mappings/io.opentelemetry.instrumentation.awssdk.v2_2.abstractaws2bedrockruntimetest.failureemitsconfiguredexceptionsignal.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/62c5951a6f2f56fc63b770bf10ee5f047cf4e947",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1427b201f43a7d7470e7bc11a6717003bf084d31"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "request:\n  method: POST\n  urlPathPattern: '/model/.+/invoke(-with-response-stream)?'\n  bodyPatterns:\n  - equalToJson: '{}'",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/resources/mappings/io.opentelemetry.instrumentation.awssdk.v2_2.abstractaws2bedrockruntimetest.failureemitsconfiguredexceptionsignal.yaml",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/resources/mappings/io.opentelemetry.instrumentation.awssdk.v2_2.abstractaws2bedrockruntimetest.failureemitsconfiguredexceptionsignal.yaml"
+        },
+        "reviewed": {
+          "excerpt": "request:\n  method: POST\n  urlPathPattern: '/model/.+/invoke'\n  bodyPatterns:\n  - equalToJson: '{}'",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/resources/mappings/io.opentelemetry.instrumentation.awssdk.v2_2.abstractaws2bedrockruntimetest.failureemitsconfiguredexceptionsignal.yaml",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c31b7ba5e40bc1088ad0a24eb606cb182330dfe/instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/resources/mappings/io.opentelemetry.instrumentation.awssdk.v2_2.abstractaws2bedrockruntimetest.failureemitsconfiguredexceptionsignal.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87GYbF0",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c31b7ba5e40bc1088ad0a24eb606cb182330dfe/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c31b7ba5e40bc1088ad0a24eb606cb182330dfe/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation/aws-sdk/aws-sdk-2.2/library/src/testBedrockRuntime/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/Aws2BedrockRuntimeTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  private static String getFoundationModelId(@Nullable String modelId) {\n    if (modelId == null) {\n      return null;\n    }\n    if (!modelId.startsWith(\"arn:\") && modelId.indexOf('/') >= 0) {\n      modelId = GATEWAY_TARGET_PREFIX.matcher(modelId).replaceFirst(\"\");\n    }\n    if (modelId.startsWith(\"arn:\")) {\n      int separator = modelId.indexOf('/');\n      if (separator < 0\n          || !(modelId.substring(0, separator).endsWith(\":foundation-model\")\n              || modelId.substring(0, separator).endsWith(\":inference-profile\"))) {\n        return null;\n      }\n      modelId = modelId.substring(separator + 1);\n    }\n    // A bare profile ID lacks the provider prefix of a foundation model ID.\n    return modelId.contains(\".\") ? modelId : null;\n  }",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  private static String getFoundationModelId(@Nullable String modelId) {\n    if (modelId == null) {\n      return null;\n    }\n    if (modelId.startsWith(\"arn:\")) {\n      int separator = modelId.indexOf('/');\n      if (separator < 0\n          || !(modelId.substring(0, separator).endsWith(\":foundation-model\")\n              || modelId.substring(0, separator).endsWith(\":inference-profile\"))) {\n        return null;\n      }\n      modelId = modelId.substring(separator + 1);\n    }\n    // A bare profile ID lacks the provider prefix of a foundation model ID.\n    return modelId.contains(\".\") ? modelId : null;\n  }",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c31b7ba5e40bc1088ad0a24eb606cb182330dfe/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87GYbFc",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3e7ace7796ef13ec355790c91a453712398c55d5/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3e7ace7796ef13ec355790c91a453712398c55d5/instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AbstractAws2BedrockRuntimeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AbstractAws2BedrockRuntimeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/022ec7c56e552058ac5965d50713f4598a9b29c1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static boolean isInference(ExecutionAttributes executionAttributes) {\n    SdkRequest request = executionAttributes.getAttribute(SDK_REQUEST_ATTRIBUTE);\n    if (request instanceof ConverseRequest || request instanceof ConverseStreamRequest) {\n      return true;\n    }\n    // An opaque InvokeModel target can serve embeddings despite the chat fallback.\n    String modelId = getFoundationModelId(getModelId(executionAttributes));\n    return modelId != null\n        && !EMBEDDING_MODEL_ID.matcher(modelId).matches()\n        && !modelId.equals(\"cohere.rerank-v3-5:0\");\n  }",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java"
+        },
+        "reviewed": {
+          "excerpt": "  static boolean isInference(ExecutionAttributes executionAttributes) {\n    SdkRequest request = executionAttributes.getAttribute(SDK_REQUEST_ATTRIBUTE);\n    if (request instanceof ConverseRequest || request instanceof ConverseStreamRequest) {\n      return true;\n    }\n    // An opaque InvokeModel target can serve embeddings despite the chat fallback.\n    String modelId = getFoundationModelId(getModelId(executionAttributes));\n    return modelId != null && !EMBEDDING_MODEL_ID.matcher(modelId).matches();\n  }",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3e7ace7796ef13ec355790c91a453712398c55d5/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87HPsGM",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3e7ace7796ef13ec355790c91a453712398c55d5/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AbstractAws2BedrockRuntimeTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  private static String getFoundationModelId(@Nullable String modelId) {\n    if (modelId == null) {\n      return null;\n    }\n    if (!modelId.startsWith(\"arn:\") && modelId.indexOf('/') >= 0) {\n      modelId = GATEWAY_TARGET_PREFIX.matcher(modelId).replaceFirst(\"\");\n    }\n    if (modelId.startsWith(\"arn:\")) {\n      int separator = modelId.indexOf('/');\n      if (separator < 0\n          || !(modelId.substring(0, separator).endsWith(\":foundation-model\")\n              || modelId.substring(0, separator).endsWith(\":inference-profile\"))) {\n        return null;\n      }\n      modelId = modelId.substring(separator + 1);\n    }\n    // A bare profile ID lacks the provider prefix of a foundation model ID.\n    return modelId.contains(\".\") ? modelId : null;\n  }",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  private static String getFoundationModelId(@Nullable String modelId) {\n    if (modelId == null) {\n      return null;\n    }\n    if (modelId.startsWith(\"arn:\")) {\n      int separator = modelId.indexOf('/');\n      if (separator < 0\n          || !(modelId.substring(0, separator).endsWith(\":foundation-model\")\n              || modelId.substring(0, separator).endsWith(\":inference-profile\"))) {\n        return null;\n      }\n      modelId = modelId.substring(separator + 1);\n    }\n    // A bare profile ID lacks the provider prefix of a foundation model ID.\n    return modelId.contains(\".\") ? modelId : null;\n  }",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3e7ace7796ef13ec355790c91a453712398c55d5/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87HPsGl",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/022ec7c56e552058ac5965d50713f4598a9b29c1/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c5951a6f2f56fc63b770bf10ee5f047cf4e947/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java"
+      ],
+      "id": "PRRT_kwDODJKVX87Hbzrx",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

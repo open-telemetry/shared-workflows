@@ -1,0 +1,66 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "cae3d8b68e16e795d6004f24314d793a616d8502d5bde719083d5054779e8c51",
+  "input_digest": "f16cf1fc348901555810924d94da20c363923933fed6a556ea4165112a840a94",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/065eace8b3b5eea5217b170e61316a65cc45a716/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3f1be96e333c5a9b777b0bea8f565192c481117e/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b04b16a9095822f11cd92d487d4ac396e0d31580"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    for candidate in candidates:\n        if not isinstance(candidate, NodeWithScore):\n            continue\n        try:\n            document_id = candidate.node_id\n            score = candidate.score\n            if score is not None and not math.isfinite(score):\n                score = None",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3f1be96e333c5a9b777b0bea8f565192c481117e/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py"
+        },
+        "reviewed": {
+          "excerpt": "    for candidate in candidates:\n        if not isinstance(candidate, NodeWithScore):\n            continue\n        documents.append(\n            RetrievalDocument(id=candidate.node_id, score=candidate.score)\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/065eace8b3b5eea5217b170e61316a65cc45a716/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86lAtK6",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/065eace8b3b5eea5217b170e61316a65cc45a716/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3f1be96e333c5a9b777b0bea8f565192c481117e/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b04b16a9095822f11cd92d487d4ac396e0d31580"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    for candidate in candidates:\n        if not isinstance(candidate, NodeWithScore):\n            continue\n        try:\n            document_id = candidate.node_id\n            score = candidate.score\n            if score is not None and not math.isfinite(score):\n                score = None\n        except BaseException:\n            _logger.warning(\n                \"Failed to extract retrieval document attributes\",\n                exc_info=True,\n            )\n            continue\n        documents.append(RetrievalDocument(id=document_id, score=score))",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3f1be96e333c5a9b777b0bea8f565192c481117e/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py"
+        },
+        "reviewed": {
+          "excerpt": "    for candidate in candidates:\n        if not isinstance(candidate, NodeWithScore):\n            continue\n        documents.append(\n            RetrievalDocument(id=candidate.node_id, score=candidate.score)\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/065eace8b3b5eea5217b170e61316a65cc45a716/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/_handler.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86lAtKr",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86lL9pY",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

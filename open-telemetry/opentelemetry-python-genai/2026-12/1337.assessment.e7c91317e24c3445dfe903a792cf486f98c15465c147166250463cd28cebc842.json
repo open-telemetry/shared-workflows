@@ -1,0 +1,94 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "0d51d1529777ef9f800d2218f0d90a9413bef584aef9c22e2676ff839550c90c",
+  "input_digest": "e7c91317e24c3445dfe903a792cf486f98c15465c147166250463cd28cebc842",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c9010a8d89ffc61bcf40cf50b7c3c950d3e87a05/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_conformance.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/69f625e98cf15ee4738b58a9da6bbe9a1adcd52e/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_conformance.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c9010a8d89ffc61bcf40cf50b7c3c950d3e87a05/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/text_completion_streaming.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/69f625e98cf15ee4738b58a9da6bbe9a1adcd52e/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/text_completion_streaming.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/69f625e98cf15ee4738b58a9da6bbe9a1adcd52e/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py"
+      ],
+      "id": "PRRT_kwDOSbspP87GugE0",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c9010a8d89ffc61bcf40cf50b7c3c950d3e87a05/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_agent_classification_corpus.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/69f625e98cf15ee4738b58a9da6bbe9a1adcd52e/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_agent_classification_corpus.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/69f625e98cf15ee4738b58a9da6bbe9a1adcd52e"
+      ],
+      "id": "PRRT_kwDOSbspP87GugEQ",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c9010a8d89ffc61bcf40cf50b7c3c950d3e87a05/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/69f625e98cf15ee4738b58a9da6bbe9a1adcd52e/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+      ],
+      "id": "PRRT_kwDOSbspP87GugEc",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c9010a8d89ffc61bcf40cf50b7c3c950d3e87a05/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/69f625e98cf15ee4738b58a9da6bbe9a1adcd52e/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+      ],
+      "id": "PRRT_kwDOSbspP87GugEn",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1868a0c22a1b029fdcfe65d7b0c057d573c5da0d/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_agent_classification_corpus.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/69f625e98cf15ee4738b58a9da6bbe9a1adcd52e/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_agent_classification_corpus.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/97a8cce00e2dd93a1b4ab407e732c050eee7cdbf"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assert [span.name for span in spans] == [\"chat\", expected_span_name]\n    chat_span, agent_span = spans\n    assert agent_span.parent is None\n    assert chat_span.parent.span_id == agent_span.context.span_id\n    if expected_name:\n        assert agent_span.attributes[\"gen_ai.agent.name\"] == expected_name\n    else:\n        assert \"gen_ai.agent.name\" not in agent_span.attributes\n\n    [point] = [\n        point\n        for resource in metric_reader.get_metrics_data().resource_metrics\n        for scope in resource.scope_metrics\n        for metric in scope.metrics\n        if metric.name == \"gen_ai.invoke_agent.inference_calls\"\n        for point in metric.data.data_points\n    ]\n    assert (point.count, point.sum) == (1, 1)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_agent_classification_corpus.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/69f625e98cf15ee4738b58a9da6bbe9a1adcd52e/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_agent_classification_corpus.py"
+        },
+        "reviewed": {
+          "excerpt": "    assert [span.name for span in spans] == [\"chat\", expected_span_name]\n    agent_span = spans[1]\n    assert agent_span.parent is None\n    if expected_name:\n        assert agent_span.attributes[\"gen_ai.agent.name\"] == expected_name\n    else:\n        assert \"gen_ai.agent.name\" not in agent_span.attributes",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_agent_classification_corpus.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1868a0c22a1b029fdcfe65d7b0c057d573c5da0d/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_agent_classification_corpus.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87HGxZh",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1a96abf093253b0b4585b12e76fd1f8112a30c09/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/69f625e98cf15ee4738b58a9da6bbe9a1adcd52e/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+      ],
+      "id": "PRRT_kwDOSbspP87HO4EQ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

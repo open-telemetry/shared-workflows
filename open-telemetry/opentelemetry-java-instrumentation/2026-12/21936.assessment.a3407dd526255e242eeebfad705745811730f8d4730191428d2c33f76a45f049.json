@@ -1,0 +1,106 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7f67e9c81e5f3969eab3341adbd16b12590cb774078a7db1d07c353ea011bc41",
+  "input_digest": "a3407dd526255e242eeebfad705745811730f8d4730191428d2c33f76a45f049",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/79ccff230ab2c69d94b8ee0dd6ffe27db87ee6c8/instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/CompletableFutureWrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/89cd5165f78ba4e0ba6712d7570b528e8692ac8f/instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/CompletableFutureWrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/697e577ddceddf42c308f90319431555134b8319"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public boolean cancel(boolean mayInterruptIfRunning) {\n    boolean cancelled;\n    try (Scope ignored = context.makeCurrent()) {\n      cancelled = super.cancel(mayInterruptIfRunning);\n    }\n    future.cancel(mayInterruptIfRunning);\n    return cancelled;\n  }",
+          "path": "instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/CompletableFutureWrapper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/89cd5165f78ba4e0ba6712d7570b528e8692ac8f/instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/CompletableFutureWrapper.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public boolean cancel(boolean mayInterruptIfRunning) {\n    if (!future.cancel(mayInterruptIfRunning)) {\n      return false;\n    }\n    try (Scope ignored = context.makeCurrent()) {\n      return super.cancel(mayInterruptIfRunning);\n    }\n  }",
+          "path": "instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/CompletableFutureWrapper.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/79ccff230ab2c69d94b8ee0dd6ffe27db87ee6c8/instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/CompletableFutureWrapper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87CXa__",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX87CXbfP",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX87CXa__",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/697e577ddceddf42c308f90319431555134b8319/instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/CompletableFutureWrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/89cd5165f78ba4e0ba6712d7570b528e8692ac8f/instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/CompletableFutureWrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0e47c729e52197a6f56eaacf41880a9171734382"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public boolean cancel(boolean mayInterruptIfRunning) {\n    boolean cancelled;\n    try (Scope ignored = context.makeCurrent()) {\n      cancelled = super.cancel(mayInterruptIfRunning);\n    }\n    future.cancel(mayInterruptIfRunning);\n    return cancelled;\n  }",
+          "path": "instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/CompletableFutureWrapper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/89cd5165f78ba4e0ba6712d7570b528e8692ac8f/instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/CompletableFutureWrapper.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public boolean cancel(boolean mayInterruptIfRunning) {\n    boolean cancelled = future.cancel(mayInterruptIfRunning);\n    try (Scope ignored = context.makeCurrent()) {\n      return super.cancel(mayInterruptIfRunning) || cancelled;\n    }\n  }",
+          "path": "instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/CompletableFutureWrapper.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/697e577ddceddf42c308f90319431555134b8319/instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/CompletableFutureWrapper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87Cb498",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/697e577ddceddf42c308f90319431555134b8319/instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/CompletableFutureWrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/89cd5165f78ba4e0ba6712d7570b528e8692ac8f/instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/CompletableFutureWrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/697e577ddceddf42c308f90319431555134b8319/instrumentation/java-http-client/library/src/test/java/io/opentelemetry/instrumentation/javahttpclient/JavaHttpClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/89cd5165f78ba4e0ba6712d7570b528e8692ac8f/instrumentation/java-http-client/library/src/test/java/io/opentelemetry/instrumentation/javahttpclient/JavaHttpClientTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX87Cb4-5",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/697e577ddceddf42c308f90319431555134b8319/instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/CompletableFutureWrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/89cd5165f78ba4e0ba6712d7570b528e8692ac8f/instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/CompletableFutureWrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0e47c729e52197a6f56eaacf41880a9171734382"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public boolean cancel(boolean mayInterruptIfRunning) {\n    boolean cancelled;\n    try (Scope ignored = context.makeCurrent()) {\n      cancelled = super.cancel(mayInterruptIfRunning);\n    }\n    future.cancel(mayInterruptIfRunning);\n    return cancelled;\n  }",
+          "path": "instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/CompletableFutureWrapper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/89cd5165f78ba4e0ba6712d7570b528e8692ac8f/instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/CompletableFutureWrapper.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public boolean cancel(boolean mayInterruptIfRunning) {\n    boolean cancelled = future.cancel(mayInterruptIfRunning);\n    try (Scope ignored = context.makeCurrent()) {\n      return super.cancel(mayInterruptIfRunning) || cancelled;\n    }\n  }",
+          "path": "instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/CompletableFutureWrapper.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/697e577ddceddf42c308f90319431555134b8319/instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/CompletableFutureWrapper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87Cb-0D",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

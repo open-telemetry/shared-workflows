@@ -1,0 +1,31 @@
+{
+  "head": "1e51b5b642e44d6b2bed5b0072772736b00db53f",
+  "merge": "7f3ceb70d57b4aa573dd4bfe4eb53dd39233ef48",
+  "merged": "2026-12-07T19:08:47Z",
+  "missing_roots": 0,
+  "number": 550,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This adds a new restriction on parent-to-child README links, but the PR description only explains splitting the existing README rules. The instruction-authoring guidance requires a concrete motivating case for new rules. Please add an example to the PR description and explain how following this rule would change the linking decision.",
+      "created": "2026-12-07T16:37:11Z",
+      "hunk": "@@ -4,12 +4,22 @@ applyTo: \"**/README.md\"\n \n # READMEs\n \n-- A README explains the directory’s purpose and what readers need to run, configure, or troubleshoot it. For internal behavior, document only what readers must do or what they can check to diagnose a failure.\n+- A README explains the directory's purpose and what readers need to run, configure, or troubleshoot it.\n \n-- Do not add READMEs for individual conformance scenarios. Use the domain README to explain what the workloads exercise and the language or workspace README to explain how to run them. Put any scenario-specific prerequisite or package choice beside the relevant command or comparison.\n+- For internal behavior, document only what readers must do or what they can check to diagnose a failure.\n+\n+- Do not add READMEs for individual conformance scenarios.\n+\n+- Use the domain README to explain what the workloads exercise.\n+\n+- Use the language or workspace README to explain how to run the workloads.\n+\n+- Put any scenario-specific prerequisite or package choice beside the relevant command or comparison.\n \n - A backend or shared workload that several scenarios use, such as a database backend, may have its own README. Put details that apply only to it there, not in a shared parent README.\n \n+- A parent README links to a more specific README only when its readers need that detail for a task the parent README covers.",
+      "id": "PRRT_kwDOTuzK5c7AvkYB",
+      "opened": "2026-12-07T16:37:11Z",
+      "path": ".github/instructions/readme.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-07T17:25:35Z",
+          "body": "I removed the new linking rule in 1e51b5b. The README changes now just split the existing requirements into separate bullets.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/550#discussion_r4829284765"
+        }
+      ],
+      "reviewed": "1e8acb6bbe3f9e97c3d8ddf92e0a1be490ca1097",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/550#discussion_r4828588598"
+    }
+  ]
+}

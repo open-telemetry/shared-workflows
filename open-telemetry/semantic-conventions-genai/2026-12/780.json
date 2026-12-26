@@ -1,0 +1,31 @@
+{
+  "head": "80ee8af4d500ea68ed2900737bef4b84c9fb5bba",
+  "merge": "d0343625ba02de62ecc1c3f56c08a5bc9fae4663",
+  "merged": "2026-12-24T18:27:01Z",
+  "missing_roots": 0,
+  "number": 780,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The removed spans-wide `gen_ai.provider.name` requirement also covered Embeddings, but the replacement notes cover only inference and fetch response. The Embeddings section at lines 476–478 now links only to the generic definition, which permits provider selection based on instrumentation's best knowledge. Preserve the mandatory `openai` value for embeddings too, preferably through an OpenAI embeddings refinement.",
+      "created": "2026-12-10T20:58:09Z",
+      "hunk": "@@ -31,20 +31,18 @@ The Semantic Conventions for [OpenAI](https://openai.com/) extend and override t\n \n ## Spans\n \n-`gen_ai.provider.name` MUST be set to `\"openai\"`.\n-\n ### Inference\n \n-<!-- weaver .refinements.spans[] | select(.id == \"openai.gen_ai.client.inference\") | .attributes |= map(select(.key != \"gen_ai.provider.name\")) -->\n+<!-- weaver signal(\"spans\"; \"openai.gen_ai.client.inference\") -->",
+      "id": "PRRT_kwDOSUeMrM7Cjt5l",
+      "opened": "2026-12-10T20:58:09Z",
+      "path": "docs/openai/README.md",
+      "replies": [
+        {
+          "at": "2026-12-10T22:56:47Z",
+          "body": "addressed in https://github.com/open-telemetry/semantic-conventions-genai/pull/780/commits/560a821547066aae44368cbe3d57b3ab3f146488",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/780#discussion_r4880525396"
+        }
+      ],
+      "reviewed": "ad197992c7002fe2e8c8c868a5fdf4411ac8093c",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/780#discussion_r4879120519"
+    }
+  ]
+}

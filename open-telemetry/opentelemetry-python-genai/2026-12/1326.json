@@ -1,0 +1,31 @@
+{
+  "head": "08b0643dd384d1d692d7cba6bf842fdb39b97832",
+  "merge": "1720f62cc1bd2e0a725335800028f1b380aaf08a",
+  "merged": "2026-12-19T22:13:39Z",
+  "missing_roots": 0,
+  "number": 1326,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "These cases check finish reasons but do not assert that a statusless reasoning summary reaches exported `gen_ai.output.messages`; the existing public-client reasoning tests request no summary. Add cassette-backed sync/async regression tests for streaming and non-streaming calls, asserting the exact reasoning part type and text with capture enabled and content absence with capture disabled, as required by the [instrumentation test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-18T22:22:21Z",
+      "hunk": "@@ -902,6 +902,52 @@ def test_extract_input_messages_reasoning_before_parallel_tool_calls(\n     assert [p.id for p in messages[1].parts] == [\"call_1\", \"call_2\"]\n \n \n+@pytest.mark.parametrize(\n+    (\"item_status\", \"response_status\", \"incomplete_details\", \"expected\"),\n+    [\n+        (None, \"completed\", None, \"stop\"),\n+        (None, \"incomplete\", None, \"incomplete\"),\n+        (None, \"incomplete\", {\"reason\": \"max_output_tokens\"}, \"length\"),\n+        (None, \"incomplete\", {\"reason\": \"content_filter\"}, \"content_filter\"),\n+        (None, \"failed\", None, \"error\"),\n+        (None, \"cancelled\", None, \"error\"),\n+        (None, \"in_progress\", None, None),\n+        (None, \"queued\", None, None),\n+        (\"in_progress\", \"completed\", None, None),\n+        (\"completed\", \"incomplete\", {\"reason\": \"max_output_tokens\"}, \"stop\"),\n+        (\n+            \"incomplete\",\n+            \"incomplete\",\n+            {\"reason\": \"max_output_tokens\"},\n+            \"incomplete\",\n+        ),\n+    ],\n+)\n+def test_extract_output_messages_uses_reasoning_status(\n+    loaded_module, item_status, response_status, incomplete_details, expected\n+):\n+    item = {\n+        \"id\": \"rs_1\",\n+        \"type\": \"reasoning\",\n+        \"summary\": [{\"type\": \"summary_text\", \"text\": \"Thought step\"}],\n+    }\n+    if item_status is not None:\n+        item[\"status\"] = item_status\n+    response = _make_response(\n+        output=[item],\n+        status=response_status,\n+        incomplete_details=incomplete_details,\n+    )\n+\n+    messages = loaded_module.get_output_messages_from_response(response)",
+      "id": "PRRT_kwDOSbspP87GWKUF",
+      "opened": "2026-12-18T22:22:21Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_response_extractors.py",
+      "replies": [
+        {
+          "at": "2026-12-18T23:12:51Z",
+          "body": "In be43ec84, `test_extract_output_messages_uses_reasoning_status` now asserts the assistant role and reasoning part.\nAdded sync and async `responses.create` tests via `httpx.MockTransport` for streaming and non-streaming across capture modes.\n\nRepo rules forbid fabricated VCR cassettes.\nNo OpenAI API key is available here to record a real one.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1326#discussion_r4984421145"
+        }
+      ],
+      "reviewed": "1e23f6aac5a6ae6a13526bc8db30c8d4e0bddee8",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1326#discussion_r4984004361"
+    }
+  ]
+}

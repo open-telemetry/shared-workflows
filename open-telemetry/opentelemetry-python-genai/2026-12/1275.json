@@ -1,0 +1,262 @@
+{
+  "head": "07c0238ff16fb1fdb98143a00b2eb7050105a821",
+  "merge": "e5d8eed049bbe16e3d26c05004544f1010fcebd7",
+  "merged": "2026-12-22T21:00:03Z",
+  "missing_roots": 0,
+  "number": 1275,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Neither `tests/conformance/inference.py` nor `inference_streaming.py` supplies `service_tier`, so conformance never exercises the new request attribute. Pass an explicit tier in both scenarios, update their cassettes, and assert the exported request/response values and metric placement, as required by the [conformance review rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md#top-checks).",
+      "created": "2026-12-15T21:46:28Z",
+      "hunk": "@@ -596,6 +603,7 @@ def on_chat_model_start(\n         llm_invocation.presence_penalty = presence_penalty\n         llm_invocation.stop_sequences = stop_sequences\n         llm_invocation.seed = seed\n+        llm_invocation.request_service_tier = request_service_tier",
+      "id": "PRRT_kwDOSbspP87Eq4aD",
+      "opened": "2026-12-15T21:46:29Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:29:03Z",
+          "body": "Addressed in [c51c8995a](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275/commits/c51c8995a54ad3140d117e885048f770cff9ed21).",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275#discussion_r4956362964"
+        }
+      ],
+      "reviewed": "669122d908d5d0e68210fabaa1222531c4680193",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275#discussion_r4937320791"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new tests do not isolate all response-tier sources or exercise conflicting values, so removing a fallback or changing precedence could go undetected. Add public-client regression cases for each source alone, conflicting tiers, and unset/non-string values, asserting the exact exported tier or its absence under the [behavior-change test rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md#top-checks).",
+      "created": "2026-12-15T21:46:29Z",
+      "hunk": "@@ -679,6 +688,10 @@ def on_llm_end(\n                     finish_reason = generation_info.get(\n                         \"finish_reason\"\n                     ) or generation_info.get(\"done_reason\")\n+                if response_service_tier is None:\n+                    response_service_tier = _service_tier(\n+                        generation_info\n+                    ) or _service_tier(message.response_metadata)",
+      "id": "PRRT_kwDOSbspP87Eq4af",
+      "opened": "2026-12-15T21:46:29Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:29:05Z",
+          "body": "Real public-client paths are covered in [c51c8995a](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275/commits/c51c8995a54ad3140d117e885048f770cff9ed21); skipping fabricated-metadata tests.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275#discussion_r4956363238"
+        }
+      ],
+      "reviewed": "669122d908d5d0e68210fabaa1222531c4680193",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275#discussion_r4937320842"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Replacing `_stream` and `_astream` fabricates the tier metadata and bypasses the langchain-openai conversion this change depends on, so these assertions cannot detect supported-version differences in where the tier appears. Add cassette-backed `.stream()`/`.astream()` tests with exact tier assertions in the oldest/latest test matrix, following the [public-client test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-15T21:46:29Z",
+      "hunk": "@@ -138,6 +138,75 @@ async def drain():\n     _assert_stream_metrics(metric_reader)\n \n \n+def _fake_stream_with_service_tier(\n+    self, messages, stop=None, run_manager=None, **kwargs\n+):\n+    yield from _fake_stream(self, messages)\n+    # langchain-openai reports the tier only on the chunk with the finish reason.\n+    yield ChatGenerationChunk(\n+        message=AIMessageChunk(content=\"\"),\n+        generation_info={\"finish_reason\": \"stop\", \"service_tier\": \"default\"},\n+    )\n+\n+\n+async def _fake_astream_with_service_tier(\n+    self, messages, stop=None, run_manager=None, **kwargs\n+):\n+    for chunk in _fake_stream_with_service_tier(self, messages):\n+        yield chunk\n+\n+\n+@pytest.mark.parametrize(\"asynchronous\", [False, True], ids=[\"sync\", \"async\"])\n+def test_stream_records_service_tier(\n+    span_exporter,\n+    metric_reader,\n+    start_instrumentation,\n+    chat_openai_gpt_3_5_turbo_model,\n+    monkeypatch,\n+    asynchronous,\n+):\n+    monkeypatch.setattr(ChatOpenAI, \"_stream\", _fake_stream_with_service_tier)\n+    monkeypatch.setattr(\n+        ChatOpenAI, \"_astream\", _fake_astream_with_service_tier",
+      "id": "PRRT_kwDOSbspP87Eq4bS",
+      "opened": "2026-12-15T21:46:29Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_streaming.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:29:06Z",
+          "body": "Addressed in [c51c8995a](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275/commits/c51c8995a54ad3140d117e885048f770cff9ed21).",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275#discussion_r4956363425"
+        }
+      ],
+      "reviewed": "669122d908d5d0e68210fabaa1222531c4680193",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275#discussion_r4937320923"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new signature accepts arbitrary `object` values, which the [typed-instrumentation guidance](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/AGENTS.md#guidelines) disallows. Use the already-imported `AnyValue` for these metadata mappings so accepted value shapes remain explicit.",
+      "created": "2026-12-16T23:57:30Z",
+      "hunk": "@@ -180,6 +180,11 @@ def _extract_prompt_context(\n     return _PromptContext(name=name, variables=effective_variables)\n \n \n+def _service_tier(source: Mapping[str, object] | None) -> str | None:",
+      "id": "PRRT_kwDOSbspP87FTl4-",
+      "opened": "2026-12-16T23:57:31Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:29:08Z",
+          "body": "Outdated; leaving as-is.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275#discussion_r4956363606"
+        }
+      ],
+      "reviewed": "8a98bd3796b7c28a7d365ef4eeb926f0fb7830a0",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275#discussion_r4955081812"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new tier assertions cover successful synchronous calls, leaving async and interrupted-call behavior unverified. Add `ainvoke`/`astream`, provider-error, stream-failure, and early-close cases under the [instrumentation test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests), checking exact span/metric tier values on async success. For failures and early closes before tier metadata arrives, assert that the requested tier remains on the span, the response tier is absent, and the requested tier never appears on metrics.",
+      "created": "2026-12-17T01:03:46Z",
+      "hunk": "@@ -598,6 +605,7 @@ def on_chat_model_start(\n         llm_invocation.presence_penalty = presence_penalty\n         llm_invocation.stop_sequences = stop_sequences\n         llm_invocation.seed = seed\n+        llm_invocation.request_service_tier = request_service_tier",
+      "id": "PRRT_kwDOSbspP87FU9s-",
+      "opened": "2026-12-17T01:03:46Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:29:10Z",
+          "body": "Skipping async/error/early-close tests since tier reading is the same everywhere.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275#discussion_r4956363820"
+        }
+      ],
+      "reviewed": "c51c8995a54ad3140d117e885048f770cff9ed21",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275#discussion_r4955705694"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "If `ChatOpenAI` gets `service_tier=\"default\"` and `extra_body={\"service_tier\": \"flex\"}`, the SDK sends `flex`, but the span records `default`. Can we follow the precedence already used in [#1271](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1271) and test the conflicting values?",
+      "created": "2026-12-17T16:53:43Z",
+      "hunk": "@@ -550,6 +556,7 @@ def on_chat_model_start(\n                 )\n                 stop_sequences = serialized_kwargs.get(\"stop_sequences\")\n             seed = params.get(\"seed\")\n+            request_service_tier = _service_tier(params)",
+      "id": "PRRT_kwDOSbspP87FsNYS",
+      "opened": "2026-12-17T16:53:43Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+      "replies": [
+        {
+          "at": "2026-12-22T20:28:40Z",
+          "body": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275/commits/21c8e0878c49cbfdb1e78503acf3c14508f3d270",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275#discussion_r5023476704"
+        }
+      ],
+      "reviewed": "c51c8995a54ad3140d117e885048f770cff9ed21",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275#discussion_r4965774143"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "The PR description says neither surfaces a tier, but the [existing Anthropic cassette](https://github.com/open-telemetry/opentelemetry-python-genai/blob/c51c8995a54ad3140d117e885048f770cff9ed21/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/cassettes/test_chat_anthropic_claude_sonnet_llm_call.yaml#L90) has `usage.service_tier`, which LangChain preserves in `llm_output`. `ChatBedrockConverse` preserves `serviceTier.type` in message metadata. The top-level `service_tier` lookup misses both.",
+      "created": "2026-12-17T16:54:09Z",
+      "hunk": "@@ -681,6 +690,10 @@ def on_llm_end(\n                     finish_reason = generation_info.get(\n                         \"finish_reason\"\n                     ) or generation_info.get(\"done_reason\")\n+                if response_service_tier is None:\n+                    response_service_tier = _service_tier(\n+                        generation_info\n+                    ) or _service_tier(message.response_metadata)",
+      "id": "PRRT_kwDOSbspP87FsOkq",
+      "opened": "2026-12-17T16:54:09Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+      "replies": [
+        {
+          "at": "2026-12-22T20:28:43Z",
+          "body": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275/commits/21c8e0878c49cbfdb1e78503acf3c14508f3d270",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275#discussion_r5023477348"
+        }
+      ],
+      "reviewed": "c51c8995a54ad3140d117e885048f770cff9ed21",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275#discussion_r4965782320"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "LangChain passes the partial result to `on_llm_error`. If the caller closes after receiving the tier-bearing finish chunk, the error path ignores that result and drops the tier.",
+      "created": "2026-12-17T16:54:35Z",
+      "hunk": "@@ -844,6 +857,7 @@ def on_llm_end(\n             llm_invocation.response_model_name = response_model\n         if response_id is not None:\n             llm_invocation.response_id = response_id\n+        llm_invocation.response_service_tier = response_service_tier",
+      "id": "PRRT_kwDOSbspP87FsPmA",
+      "opened": "2026-12-17T16:54:35Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+      "replies": [
+        {
+          "at": "2026-12-22T20:28:46Z",
+          "body": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275/commits/21c8e0878c49cbfdb1e78503acf3c14508f3d270",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275#discussion_r5023477979"
+        }
+      ],
+      "reviewed": "c51c8995a54ad3140d117e885048f770cff9ed21",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275#discussion_r4965789956"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "eternalcuriouslearner"
+      },
+      "body": "suggestion (non-blocking): Typing _service_tier, _request_service_tier, and _response_service_tier with Mapping[object, object] instead of Mapping[str, Any] lets isinstance(..., Mapping) narrow directly and removes all three cast(...) calls (L193, L205, L210). Also, checking isinstance(tier, str) and tier in _service_tier (and L211) avoids an empty-string asymmetry where  _response_service_tier falls through on \"\" (via if tier := ...) while _request_service_tier returns \"\".",
+      "created": "2026-12-22T04:35:14Z",
+      "hunk": "@@ -180,6 +181,38 @@ def _extract_prompt_context(\n     return _PromptContext(name=name, variables=effective_variables)\n \n \n+def _service_tier(source: Mapping[str, Any] | None) -> str | None:\n+    tier = source.get(\"service_tier\") if source else None",
+      "id": "PRRT_kwDOSbspP87HW-rT",
+      "opened": "2026-12-22T04:36:49Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+      "replies": [
+        {
+          "at": "2026-12-22T20:28:48Z",
+          "body": "Fixed the empty-string case in https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275/commits/0f92b1ca43e427035f914d91376030759b490d6c. Kept the casts: `Mapping` keys are invariant, so `dict[str, Any]` can't be passed as `Mapping[object, object]`, and pyright strict flags the narrowed value as partially unknown.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275#discussion_r5023478366"
+        }
+      ],
+      "reviewed": "852193c4abedf63456c05b43bc54ae1e80553884",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275#discussion_r5011760299"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "eternalcuriouslearner"
+      },
+      "body": "nitpick (non-blocking): can we please consider guarding if response_service_tier is not None: to match response_model and response_id directly above it or is it an overkill?",
+      "created": "2026-12-22T04:36:43Z",
+      "hunk": "@@ -844,9 +892,7 @@ def on_llm_end(\n             llm_invocation.response_model_name = response_model\n         if response_id is not None:\n             llm_invocation.response_id = response_id\n-\n-        llm_invocation.stop()\n-        self._invocation_manager.delete_invocation_state(run_id=run_id)\n+        llm_invocation.response_service_tier = response_service_tier",
+      "id": "PRRT_kwDOSbspP87HXAEE",
+      "opened": "2026-12-22T04:36:49Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+      "replies": [
+        {
+          "at": "2026-12-22T20:28:49Z",
+          "body": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275/commits/0f92b1ca43e427035f914d91376030759b490d6c",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275#discussion_r5023478633"
+        }
+      ],
+      "reviewed": "852193c4abedf63456c05b43bc54ae1e80553884",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275#discussion_r5011769915"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`ChatAnthropic(model_kwargs={\"service_tier\": \"standard_only\"}, ...)` sends the tier to Anthropic, but supported langchain-anthropic 1.9.1 keeps it under `invocation_params[\"model_kwargs\"]`. This helper only reads top-level parameters, so that request silently omits `gen_ai.request.service_tier`. Merge constructor `model_kwargs` before per-call parameters, retaining `extra_body` precedence, and add a constructor-configured Anthropic regression case.",
+      "created": "2026-12-22T20:34:31Z",
+      "hunk": "@@ -183,6 +184,38 @@ def _extract_prompt_context(\n     return _PromptContext(name=name, variables=effective_variables)\n \n \n+def _service_tier(source: Mapping[str, Any] | None) -> str | None:\n+    tier = source.get(\"service_tier\") if source else None\n+    return tier if isinstance(tier, str) and tier else None\n+\n+\n+def _request_service_tier(params: Mapping[str, Any]) -> str | None:\n+    # The OpenAI SDK merges extra_body over the request body, so it wins.\n+    extra_body = params.get(\"extra_body\")\n+    if isinstance(extra_body, Mapping) and \"service_tier\" in extra_body:\n+        return _service_tier(cast(Mapping[str, Any], extra_body))\n+    return _service_tier(params)",
+      "id": "PRRT_kwDOSbspP87HyAD2",
+      "opened": "2026-12-22T20:34:31Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+      "replies": [
+        {
+          "at": "2026-12-22T20:43:10Z",
+          "body": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275/commits/be2916f5b222f0cd5bb52aeefc8f7a9a14bb7c0d",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275#discussion_r5023645442"
+        }
+      ],
+      "reviewed": "0f92b1ca43e427035f914d91376030759b490d6c",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275#discussion_r5023544265"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Closing a partially consumed `.stream()`/`.astream()` passes `GeneratorExit` here, but `_record_response` fills missing finish reasons with `\"error\"`. The [finish-reason conventions](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/registry/spans/gen_ai.client.inference.md) require `\"interrupted\"` for caller-closed streams without an error. Pass an interruption-specific fallback for `GeneratorExit`, preserving provider-reported reasons and `\"error\"` for actual failures.",
+      "created": "2026-12-22T20:34:31Z",
+      "hunk": "@@ -1009,6 +1058,18 @@ def on_llm_error(\n             # If the invocation does not exist, we cannot set attributes or end it\n             return\n \n+        # langchain-core passes the partial result of a failed or closed stream\n+        # as chunks. Plain generations only carry the error's HTTP metadata.\n+        response = kwargs.get(\"response\")\n+        if isinstance(response, LLMResult):\n+            streamed: list[list[Generation]] = [\n+                [g for g in gens if isinstance(g, ChatGenerationChunk)]\n+                for gens in response.generations\n+            ]\n+            if streamed := [gens for gens in streamed if gens]:\n+                self._record_response(\n+                    llm_invocation, LLMResult(generations=streamed)\n+                )",
+      "id": "PRRT_kwDOSbspP87HyAEv",
+      "opened": "2026-12-22T20:34:31Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+      "replies": [
+        {
+          "at": "2026-12-22T20:43:13Z",
+          "body": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275/commits/07c0238ff16fb1fdb98143a00b2eb7050105a821",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275#discussion_r5023645928"
+        }
+      ],
+      "reviewed": "0f92b1ca43e427035f914d91376030759b490d6c",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1275#discussion_r5023544359"
+    }
+  ]
+}

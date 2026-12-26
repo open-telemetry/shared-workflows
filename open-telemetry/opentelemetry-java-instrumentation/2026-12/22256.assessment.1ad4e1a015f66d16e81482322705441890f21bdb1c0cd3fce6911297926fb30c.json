@@ -1,0 +1,36 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d58d009dcaecd2bec9353b093bb6473d99feaa2e109db6824f255f9b9577d602",
+  "input_digest": "1ad4e1a015f66d16e81482322705441890f21bdb1c0cd3fce6911297926fb30c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6ec2423922a373c8623080e08b6cbf751ee6f07/instrumentation/couchbase/couchbase-3.2/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_2/CouchbaseExceptionSignalTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6ec2423922a373c8623080e08b6cbf751ee6f07/.github/instructions/java-style.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2586449ee6c4193e2e90a96a5a8e6b9aa41e6aa4/instrumentation/couchbase/couchbase-3.2/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_2/CouchbaseExceptionSignalTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/33120ca84a79f9799b9277f5b8dd5b617908e4f5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    // The test also runs on SDK versions that expose the tracer only on the environment.\n    @SuppressWarnings(\"deprecation\")\n    RequestTracer tracer = environment.requestTracer();",
+          "path": "instrumentation/couchbase/couchbase-3.2/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_2/CouchbaseExceptionSignalTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2586449ee6c4193e2e90a96a5a8e6b9aa41e6aa4/instrumentation/couchbase/couchbase-3.2/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_2/CouchbaseExceptionSignalTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    // The test also runs on SDK versions that expose the tracer only on the environment.\n    @SuppressWarnings(\"OtelDeprecatedApiUsage\")\n    RequestTracer tracer = environment.requestTracer();",
+          "path": "instrumentation/couchbase/couchbase-3.2/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_2/CouchbaseExceptionSignalTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6ec2423922a373c8623080e08b6cbf751ee6f07/instrumentation/couchbase/couchbase-3.2/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_2/CouchbaseExceptionSignalTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87HwXGT",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

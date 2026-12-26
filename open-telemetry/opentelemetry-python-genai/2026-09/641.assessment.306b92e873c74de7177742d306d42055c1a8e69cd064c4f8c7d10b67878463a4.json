@@ -1,0 +1,45 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c3204edfff4e0679dbf13085b83118ba3e2f3af8bb6f27692dda17b21638457c",
+  "input_digest": "306b92e873c74de7177742d306d42055c1a8e69cd064c4f8c7d10b67878463a4",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/441736acabc56d490c2ca1ea6731387b542f33fa/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/10f354d3c7dbefd8c198b1feb78d4501e42a0c5d/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py"
+      ],
+      "id": "PRRT_kwDOSbspP86fv_RK",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/441736acabc56d490c2ca1ea6731387b542f33fa/instrumentation/opentelemetry-instrumentation-genai-anthropic/.changelog/641.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/10f354d3c7dbefd8c198b1feb78d4501e42a0c5d/instrumentation/opentelemetry-instrumentation-genai-anthropic/.changelog/641.fixed"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/.changelog/641.fixed",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/10f354d3c7dbefd8c198b1feb78d4501e42a0c5d/instrumentation/opentelemetry-instrumentation-genai-anthropic/.changelog/641.fixed"
+        },
+        "reviewed": {
+          "excerpt": "record cache token usage through the shared invocation fields instead of locally defined attribute name constants",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/.changelog/641.fixed",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/441736acabc56d490c2ca1ea6731387b542f33fa/instrumentation/opentelemetry-instrumentation-genai-anthropic/.changelog/641.fixed"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86gZy4c",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

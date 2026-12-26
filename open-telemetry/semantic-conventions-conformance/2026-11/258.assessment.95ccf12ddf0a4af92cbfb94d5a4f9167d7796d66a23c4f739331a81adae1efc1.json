@@ -1,0 +1,258 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ee0813d3d2e9524028bb8ef02b558502ea2abc8fe5d2c6e9cc1e7f8362d219f0",
+  "input_digest": "95ccf12ddf0a4af92cbfb94d5a4f9167d7796d66a23c4f739331a81adae1efc1",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/59b141f9888a2b2e4b6ec897e1cd0b2e82fb5560/scenarios/browser/js/package-lock.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/59b141f9888a2b2e4b6ec897e1cd0b2e82fb5560/scenarios/browser/js/package-lock.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/137c0e1c491069ec1d5b6c5551ccf893b994e1d9/scenarios/browser/js/package-lock.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/137c0e1c491069ec1d5b6c5551ccf893b994e1d9/scenarios/browser/js/package-lock.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/57497d11e5bdc19d8b710b0afe968d9dad449756"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    \"node_modules/@otel-conformance/browser-runner/node_modules/@opentelemetry/exporter-trace-otlp-proto\": {\n      \"version\": \"0.300.0\",\n      \"resolved\": \"https://registry.npmjs.org/@opentelemetry/exporter-trace-otlp-proto/-/exporter-trace-otlp-proto-0.300.0.tgz\",\n      \"integrity\": \"sha512-ZCWrexCUsfp5o5Eti91uvTlXMfszknzrPt3VM+jAk/Q5T53S/ix6mF07ndSHAhreQ5bKmBg3r1Ar4wkqQ1XlPQ==\",\n      \"license\": \"Apache-2.0\",\n      \"dependencies\": {\n        \"@opentelemetry/otlp-exporter-base\": \"0.300.0\",\n        \"@opentelemetry/otlp-transformer\": \"0.300.0\",\n        \"@opentelemetry/sdk-trace\": \"3.0.0\"\n      },",
+          "path": "scenarios/browser/js/package-lock.json",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/137c0e1c491069ec1d5b6c5551ccf893b994e1d9/scenarios/browser/js/package-lock.json"
+        },
+        "reviewed": {
+          "excerpt": "    \"node_modules/@opentelemetry/exporter-trace-otlp-proto\": {\n      \"version\": \"0.300.0\",\n      \"resolved\": \"https://registry.npmjs.org/@opentelemetry/exporter-trace-otlp-proto/-/exporter-trace-otlp-proto-0.300.0.tgz\",\n      \"integrity\": \"sha512-ZCWrexCUsfp5o5Eti91uvTlXMfszknzrPt3VM+jAk/Q5T53S/ix6mF07ndSHAhreQ5bKmBg3r1Ar4wkqQ1XlPQ==\",\n      \"license\": \"Apache-2.0\",\n      \"dependencies\": {\n        \"@opentelemetry/otlp-exporter-base\": \"0.300.0\",\n        \"@opentelemetry/otlp-transformer\": \"0.300.0\",\n        \"@opentelemetry/sdk-trace\": \"3.0.0\"\n      },",
+          "path": "scenarios/browser/js/package-lock.json",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/59b141f9888a2b2e4b6ec897e1cd0b2e82fb5560/scenarios/browser/js/package-lock.json"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6z1_mq",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57497d11e5bdc19d8b710b0afe968d9dad449756/scenarios/browser/js/package.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57497d11e5bdc19d8b710b0afe968d9dad449756/tools/js/browser-runner/package.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/137c0e1c491069ec1d5b6c5551ccf893b994e1d9/scenarios/browser/js/package.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/137c0e1c491069ec1d5b6c5551ccf893b994e1d9/tools/js/browser-runner/package.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/compare/57497d11e5bdc19d8b710b0afe968d9dad449756...ebfe8f62a3110baa702f6cd9ecfeb369f8d1b2ee"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"dependencies\": {\n    \"@opentelemetry/api\": \"1.10.0\",\n    \"@opentelemetry/exporter-trace-otlp-proto\": \"0.300.0\",\n    \"@opentelemetry/instrumentation\": \"0.300.0\",\n    \"@opentelemetry/sdk-trace\": \"3.0.0\",\n    \"esbuild\": \"0.28.2\",\n    \"playwright-core\": \"1.64.1\"\n  }",
+          "path": "tools/js/browser-runner/package.json",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/137c0e1c491069ec1d5b6c5551ccf893b994e1d9/tools/js/browser-runner/package.json"
+        },
+        "reviewed": {
+          "excerpt": "  \"dependencies\": {\n    \"@opentelemetry/exporter-trace-otlp-proto\": \"0.300.0\",\n    \"@opentelemetry/instrumentation\": \"0.300.0\",\n    \"@opentelemetry/sdk-trace\": \"3.0.0\",\n    \"esbuild\": \"0.28.2\",\n    \"playwright-core\": \"1.64.1\"\n  }",
+          "path": "tools/js/browser-runner/package.json",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57497d11e5bdc19d8b710b0afe968d9dad449756/tools/js/browser-runner/package.json"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6z3iVE",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57497d11e5bdc19d8b710b0afe968d9dad449756/.github/renovate.json5",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/137c0e1c491069ec1d5b6c5551ccf893b994e1d9/.github/renovate.json5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      \"matchFileNames\": [\n        \"scenarios/gen-ai/python/google-adk/**\"\n      ],\n      \"matchPackageNames\": [\n        \"opentelemetry-api\",\n        \"opentelemetry-sdk\",\n        \"opentelemetry-exporter-otlp-proto-grpc\",\n        \"opentelemetry-distro\"\n      ],\n      \"enabled\": false\n    },\n    {\n      // browser-instrumentation 0.8.1 requires the 0.222 SDK line. Delete\n      // this rule once it moves to 0.300, and bump these four packages with it.\n      \"matchFileNames\": [\"scenarios/browser/js/**\"],\n      \"matchPackageNames\": [\n        \"@opentelemetry/api\",\n        \"@opentelemetry/exporter-logs-otlp-proto\",\n        \"@opentelemetry/instrumentation\",\n        \"@opentelemetry/sdk-logs\"\n      ],\n      \"enabled\": false\n    }\n  ],",
+          "path": ".github/renovate.json5",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/137c0e1c491069ec1d5b6c5551ccf893b994e1d9/.github/renovate.json5"
+        },
+        "reviewed": {
+          "excerpt": "      \"matchFileNames\": [\n        \"scenarios/gen-ai/python/google-adk/**\"\n      ],\n      \"matchPackageNames\": [\n        \"opentelemetry-api\",\n        \"opentelemetry-sdk\",\n        \"opentelemetry-exporter-otlp-proto-grpc\",\n        \"opentelemetry-distro\"\n      ],\n      \"enabled\": false\n    }\n  ],",
+          "path": ".github/renovate.json5",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57497d11e5bdc19d8b710b0afe968d9dad449756/.github/renovate.json5"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6z3iVL",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57497d11e5bdc19d8b710b0afe968d9dad449756/scenarios/browser/js/chromium/opentelemetry-browser-instrumentation/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/137c0e1c491069ec1d5b6c5551ccf893b994e1d9/scenarios/browser/js/chrome/opentelemetry-browser-instrumentation/conformance.yaml"
+      ],
+      "id": "PRRT_kwDOTuzK5c6z3iVQ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57497d11e5bdc19d8b710b0afe968d9dad449756/scenarios/browser/js/chromium/opentelemetry-browser-instrumentation/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/137c0e1c491069ec1d5b6c5551ccf893b994e1d9/scenarios/browser/js/chromium/opentelemetry-browser-instrumentation/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/137c0e1c491069ec1d5b6c5551ccf893b994e1d9/scenarios/browser/js/chrome/opentelemetry-browser-instrumentation/conformance.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "runner: http-conformance\ninstrumented_library: chrome\ninstrumentation_library: \"@opentelemetry/browser-instrumentation\"",
+          "path": "scenarios/browser/js/chrome/opentelemetry-browser-instrumentation/conformance.yaml",
+          "source": "merged-lookup-0-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/137c0e1c491069ec1d5b6c5551ccf893b994e1d9/scenarios/browser/js/chrome/opentelemetry-browser-instrumentation/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "runner: http-conformance\ninstrumented_library: chromium\ninstrumentation_library: \"@opentelemetry/browser-instrumentation\"",
+          "path": "scenarios/browser/js/chromium/opentelemetry-browser-instrumentation/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57497d11e5bdc19d8b710b0afe968d9dad449756/scenarios/browser/js/chromium/opentelemetry-browser-instrumentation/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6z3iVT",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57497d11e5bdc19d8b710b0afe968d9dad449756/scenarios/browser/js/chromium/opentelemetry-browser-instrumentation/pages/errors.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/137c0e1c491069ec1d5b6c5551ccf893b994e1d9/scenarios/browser/js/chrome/opentelemetry-browser-instrumentation/pages/errors.js"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "exposeEvents(\n  {\n    instrumentations: [new ErrorsInstrumentation()],\n    events: { \"exception:TypeError\": 1, \"exception:Error\": 1 },\n  },\n  raiseErrors,\n);",
+          "path": "scenarios/browser/js/chrome/opentelemetry-browser-instrumentation/pages/errors.js",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/137c0e1c491069ec1d5b6c5551ccf893b994e1d9/scenarios/browser/js/chrome/opentelemetry-browser-instrumentation/pages/errors.js"
+        },
+        "reviewed": {
+          "excerpt": "exposeEvents(\n  { instrumentations: [new ErrorsInstrumentation()], events: { exception: 2 } },\n  raiseErrors,\n);",
+          "path": "scenarios/browser/js/chromium/opentelemetry-browser-instrumentation/pages/errors.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57497d11e5bdc19d8b710b0afe968d9dad449756/scenarios/browser/js/chromium/opentelemetry-browser-instrumentation/pages/errors.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6z3iVV",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57497d11e5bdc19d8b710b0afe968d9dad449756/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57497d11e5bdc19d8b710b0afe968d9dad449756/scenarios/browser/js/chrome/opentelemetry-browser-instrumentation/test/events.test.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/137c0e1c491069ec1d5b6c5551ccf893b994e1d9/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/137c0e1c491069ec1d5b6c5551ccf893b994e1d9/scenarios/browser/js/chrome/opentelemetry-browser-instrumentation/test/events.test.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/6a1e3552ce40a9c9e7872e872edf18b1784dd58e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          npm --prefix scenarios/browser/js ci\n          npm --prefix scenarios/browser/js run format:check\n          npm --prefix scenarios/browser/js test",
+          "path": ".github/workflows/runner.yml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/137c0e1c491069ec1d5b6c5551ccf893b994e1d9/.github/workflows/runner.yml"
+        },
+        "reviewed": {
+          "excerpt": "          npm --prefix scenarios/browser/js ci\n          npm --prefix scenarios/browser/js run format:check",
+          "path": ".github/workflows/runner.yml",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57497d11e5bdc19d8b710b0afe968d9dad449756/.github/workflows/runner.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6z3iVZ",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57497d11e5bdc19d8b710b0afe968d9dad449756/scenarios/browser/js/package.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/137c0e1c491069ec1d5b6c5551ccf893b994e1d9/scenarios/browser/js/package.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/6a1e3552ce40a9c9e7872e872edf18b1784dd58e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"devDependencies\": {\n    \"prettier\": \"3.9.10\"",
+          "path": "scenarios/browser/js/package.json",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/137c0e1c491069ec1d5b6c5551ccf893b994e1d9/scenarios/browser/js/package.json"
+        },
+        "reviewed": {
+          "excerpt": "  \"devDependencies\": {\n    \"prettier\": \"3.9.9\"",
+          "path": "scenarios/browser/js/package.json",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/57497d11e5bdc19d8b710b0afe968d9dad449756/scenarios/browser/js/package.json"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6z3iVe",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6a1e3552ce40a9c9e7872e872edf18b1784dd58e/.github/renovate.json5",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/137c0e1c491069ec1d5b6c5551ccf893b994e1d9/.github/renovate.json5",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/ebfe8f62a3110baa702f6cd9ecfeb369f8d1b2ee"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      // browser-instrumentation 0.8.1 requires the 0.222 SDK line. Delete\n      // this rule once it moves to 0.300, and bump these four packages with it.\n      \"matchFileNames\": [\"scenarios/browser/js/**\"],",
+          "path": ".github/renovate.json5",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/137c0e1c491069ec1d5b6c5551ccf893b994e1d9/.github/renovate.json5"
+        },
+        "reviewed": {
+          "excerpt": "      // browser-instrumentation 0.8.1 requires the 0.222 SDK line.\n      \"matchFileNames\": [\"scenarios/browser/js/**\"],",
+          "path": ".github/renovate.json5",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6a1e3552ce40a9c9e7872e872edf18b1784dd58e/.github/renovate.json5"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c60SG9l",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6a1e3552ce40a9c9e7872e872edf18b1784dd58e/scenarios/browser/js/chrome/opentelemetry-browser-instrumentation/events.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/137c0e1c491069ec1d5b6c5551ccf893b994e1d9/scenarios/browser/js/chrome/opentelemetry-browser-instrumentation/events.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/ebfe8f62a3110baa702f6cd9ecfeb369f8d1b2ee"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "/**\n * Counts records by event name and exception type. `emitted()` resolves once\n * each event in `expected` has been seen at least as often as it says, since\n * a browser event arrives from a listener or an observer after the workload\n * returned.\n */",
+          "path": "scenarios/browser/js/chrome/opentelemetry-browser-instrumentation/events.js",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/137c0e1c491069ec1d5b6c5551ccf893b994e1d9/scenarios/browser/js/chrome/opentelemetry-browser-instrumentation/events.js"
+        },
+        "reviewed": {
+          "excerpt": "/**\n * Counts records by event name and exception type. `emitted()` resolves once each event in\n * `expected` has been seen at least as often as it says, since a browser\n * event arrives from a listener or an observer after the workload returned.\n */",
+          "path": "scenarios/browser/js/chrome/opentelemetry-browser-instrumentation/events.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6a1e3552ce40a9c9e7872e872edf18b1784dd58e/scenarios/browser/js/chrome/opentelemetry-browser-instrumentation/events.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c60SG9y",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

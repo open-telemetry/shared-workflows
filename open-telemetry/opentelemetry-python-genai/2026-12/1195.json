@@ -1,0 +1,301 @@
+{
+  "head": "b7323797298c658ef8ca75f871af08e51ebf31d1",
+  "merge": "85c63b799583d3015f7c4c3399fbd327f219b72b",
+  "merged": "2026-12-21T22:41:23Z",
+  "missing_roots": 0,
+  "number": 1195,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Agno's conformance scenario executes its tool before starting the named agent, so it never validates the inherited `gen_ai.agent.name`; the streaming scenario covers workflows rather than agents. Add named-agent tool execution to conformance coverage, including sync and async streaming, and validate the exact tool agent name and expected metrics ([conformance rule](.github/instructions/instrumentation.instructions.md#top-checks)).",
+      "created": "2026-12-07T20:13:23Z",
+      "hunk": "@@ -964,6 +964,13 @@ def calculate(x: int, y: int) -> int:\n     assert tool_span.parent is not None\n     assert tool_span.parent.span_id == agent_span_id\n     assert tool_span.kind == SpanKind.INTERNAL\n+    assert (\n+        tool_span.attributes.get(GenAIAttributes.GEN_AI_AGENT_NAME)\n+        == \"math-agent\"\n+    )",
+      "id": "PRRT_kwDOSbspP87A185g",
+      "opened": "2026-12-07T20:13:25Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+      "replies": [],
+      "reviewed": "eb3afd1720dfe04f697711d4c0e8f346eba3c420",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1195#discussion_r4831380234"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`dspy.ReAct` is hard-coded by the instrumentor (`dspy/patch.py:298`), not application-provided, so inheritance now labels tool spans with a framework default as `gen_ai.agent.name`; `dspy.ReActV2` has the same issue. Omit the attribute unless an application-configured agent name is available, and assert that behavior in the sync, async, and content-capture-disabled tests.",
+      "created": "2026-12-07T20:13:24Z",
+      "hunk": "@@ -190,6 +190,9 @@ def test_react_sync_execution(\n     assert not any(s.name == \"execute_tool finish\" for s in spans)\n     assert tool_spans[0].parent is not None\n     assert tool_spans[0].parent.span_id == agent_span.context.span_id\n+    tool_attrs = tool_spans[0].attributes or {}\n+    assert tool_attrs.get(GenAI.GEN_AI_AGENT_NAME) == \"dspy.ReAct\"",
+      "id": "PRRT_kwDOSbspP87A186m",
+      "opened": "2026-12-07T20:13:25Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_react.py",
+      "replies": [],
+      "reviewed": "eb3afd1720dfe04f697711d4c0e8f346eba3c420",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1195#discussion_r4831380349"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new sampler tests use the same ambient context for agent and tool callbacks, so automatic inheritance satisfies them even without the explicit SDK-parent lookup. Add a public SDK tracing test with a missing or conflicting ambient agent and assert the sampler receives the SDK parent's name, including empty-name suppression ([test rule](.github/instructions/instrumentation.instructions.md#top-checks)).",
+      "created": "2026-12-07T20:13:24Z",
+      "hunk": "@@ -108,14 +108,22 @@ def on_span_start(self, span: Span[Any]) -> None:\n             self._invocations[span] = invocation\n             self._agent_spans[span.span_id] = span\n             return\n+        agent_span: Span[Any] | None = None\n         if span.parent_id is not None:\n             agent_span = self._agent_spans.get(span.parent_id)\n             if agent_span is not None:\n                 self._agent_spans[span.span_id] = agent_span\n         if isinstance(span_data, FunctionSpanData):\n+            agent_name = (\n+                agent_span.span_data.name\n+                if agent_span is not None\n+                and isinstance(agent_span.span_data, AgentSpanData)\n+                else None",
+      "id": "PRRT_kwDOSbspP87A187Z",
+      "opened": "2026-12-07T20:13:25Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/processor.py",
+      "replies": [],
+      "reviewed": "eb3afd1720dfe04f697711d4c0e8f346eba3c420",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1195#discussion_r4831380428"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Tool spans now contribute to the preceding `agent_names` collection. A report with a named triage agent, an unnamed specialist agent, and a tool carrying `weather_specialist` passes all these name assertions, masking an agent-name regression. Restrict the agent-name collection to `invoke_agent` spans and assert the two expected names, keeping the tool check separate ([test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests)).",
+      "created": "2026-12-10T15:06:01Z",
+      "hunk": "@@ -137,6 +137,26 @@ def validate(self, report: LiveCheckReport) -> None:\n             \"Triage and specialist must each surface their own gen_ai.agent.name; \"\n             f\"saw {sorted(agent_names)}\"\n         )\n+        tool_spans = [\n+            entry[\"span\"]\n+            for entry in report[\"samples\"]\n+            if \"span\" in entry",
+      "id": "PRRT_kwDOSbspP87CY9zK",
+      "opened": "2026-12-10T15:06:03Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/conformance/orchestration.py",
+      "replies": [
+        {
+          "at": "2026-12-10T17:26:45Z",
+          "body": "Scoped `agent_names` in `OrchestrationScenario.validate` to `invoke_agent` spans and asserted `{\"triage\", \"weather_specialist\"}` separately from the `execute_tool` check in b84e88c3.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1195#discussion_r4876335508"
+        }
+      ],
+      "reviewed": "5c277ba887692f4b220fb9f518c9495927e3ac38",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1195#discussion_r4874439141"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "DSPy supplies fixed `dspy.ReAct` and `dspy.ReActV2` labels as agent names, so this propagation newly labels child tool spans with framework class names rather than application-provided names. Correct the DSPy callers to pass an application-configured name, or omit it when unavailable, and update the new assertions in `tests/test_react.py:194` and `tests/test_react_v2.py:197` instead of filtering framework names in the shared util.",
+      "created": "2026-12-10T15:06:02Z",
+      "hunk": "@@ -129,6 +130,7 @@ def __init__(\n             output_messages=[],\n             system_instructions=[],\n         )\n+        context = with_agent_name(agent_name or None, context=context)",
+      "id": "PRRT_kwDOSbspP87CY90W",
+      "opened": "2026-12-10T15:06:03Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py",
+      "replies": [
+        {
+          "at": "2026-12-10T18:14:03Z",
+          "body": "Fixed in 8ec52cdb: since `dspy.ReAct`, `dspy.ReActV2`, and `dspy.Module` do not expose an application-configured agent name, omitted `agent_name` in DSPy's `ReAct`/`ReActV2` wrappers (so agent spans fall back to `invoke_agent` and `gen_ai.agent.name` is omitted on both `invoke_agent` and child `execute_tool` spans and metrics), updated the DSPy unit tests, added a `BREAKING:` changelog fragment in `instrumentation/opentelemetry-instrumentation-genai-dspy/.changelog/1195.changed`, and updated the PR description with the `gen_ai.agent.name` semantic conventions guidance.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1195#discussion_r4876988998"
+        }
+      ],
+      "reviewed": "5c277ba887692f4b220fb9f518c9495927e3ac38",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1195#discussion_r4874439271"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new intermediate-parent and nested unnamed-agent tests use hand-built `_Span` objects and manually ordered callbacks, so they cannot catch differences in SDK parent tracking or callback lifetimes. Exercise both cases with real `agents` span context managers under the instrumentor, following the [public-API testing rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests); the same issue occurs in the unnamed-agent test at line 666.",
+      "created": "2026-12-10T15:06:02Z",
+      "hunk": "@@ -559,3 +568,121 @@ def test_state_uses_weakref_so_dropped_spans_are_collected() -> None:\n \n     assert len(processor._invocations) == 0\n     assert not processor._agent_spans\n+\n+\n+def _make_sampling_processor() -> tuple[\n+    list[tuple[str, dict[str, AttributeValue]]],\n+    InMemorySpanExporter,\n+    GenAITracingProcessor,\n+]:\n+    captured_spans: list[tuple[str, dict[str, AttributeValue]]] = []\n+\n+    class _CapturingSampler:\n+        def should_sample(\n+            self,\n+            parent_context: Context | None,\n+            trace_id: int,\n+            name: str,\n+            kind: SpanKind | None = None,\n+            attributes: Attributes = None,\n+            links: Sequence[Link] | None = None,\n+        ) -> SamplingResult:\n+            captured_spans.append((name, dict(attributes or {})))\n+            return SamplingResult(Decision.RECORD_AND_SAMPLE, attributes)\n+\n+        def get_description(self) -> str:\n+            return \"_CapturingSampler\"\n+\n+    exporter = InMemorySpanExporter()\n+    provider = TracerProvider(sampler=_CapturingSampler())\n+    provider.add_span_processor(SimpleSpanProcessor(exporter))\n+    handler = TelemetryHandler(tracer_provider=provider)\n+    return (\n+        captured_spans,\n+        exporter,\n+        GenAITracingProcessor(handler, provider=\"openai\"),\n+    )\n+\n+\n+@pytest.mark.parametrize(\"via_intermediate\", [False, True])\n+def test_function_span_under_agent_sets_agent_name_at_span_start(\n+    via_intermediate: bool,\n+) -> None:\n+    captured_spans, exporter, processor = _make_sampling_processor()\n+\n+    agent_span = _Span(AgentSpanData(name=\"weather_specialist\"))\n+    processor.on_span_start(agent_span)",
+      "id": "PRRT_kwDOSbspP87CY91m",
+      "opened": "2026-12-10T15:06:03Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_processor.py",
+      "replies": [
+        {
+          "at": "2026-12-10T17:26:46Z",
+          "body": "Replaced both `_Span`-based tests in `tests/test_processor.py` with tests in `tests/test_instrumentor.py` using real `agents.trace` / `agent_span` / `handoff_span` / `function_span` context managers under `OpenAIAgentsInstrumentor` (clearing ambient OTel context in the intermediate-span case so it exercises SDK `parent_id` traversal) in b84e88c3.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1195#discussion_r4876335957"
+        }
+      ],
+      "reviewed": "5c277ba887692f4b220fb9f518c9495927e3ac38",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1195#discussion_r4874439393"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Qwen-Agent gains `gen_ai.agent.name` on `execute_tool` spans for the first time here, so this is newly supported telemetry rather than a change to existing support. Please classify this fragment as `added`; the same applies to `instrumentation/opentelemetry-instrumentation-genai-openai-agents/.changelog/1195.changed:1`.",
+      "created": "2026-12-10T15:06:03Z",
+      "hunk": "@@ -0,0 +1 @@\n+Set `gen_ai.agent.name` at span creation time on `execute_tool` spans when the agent has a name.",
+      "id": "PRRT_kwDOSbspP87CY92n",
+      "opened": "2026-12-10T15:06:03Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/.changelog/1195.added",
+      "replies": [
+        {
+          "at": "2026-12-10T17:26:48Z",
+          "body": "Renamed both `qwen-agent/.changelog/1195.changed` and `openai-agents/.changelog/1195.changed` to `1195.added` in b84e88c3 (kept `util-genai/.changelog/1195.changed` as `changed` since `ToolInvocation` already supported `gen_ai.agent.name` at span end).",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1195#discussion_r4876336514"
+        }
+      ],
+      "reviewed": "5c277ba887692f4b220fb9f518c9495927e3ac38",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1195#discussion_r4874439491"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This unnamed-agent regression uses an agent constructed via `__new__`, a mocked tool, and a replacement `_run`, so it never checks the real SDK's unnamed-agent initialization or tool dispatch. Please cover an actual unnamed `Assistant` with a registered `BaseTool` through `run()` using recorded provider responses, following `test_agent_run_with_tool_call` and the [testing rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-10T15:06:03Z",
+      "hunk": "@@ -185,3 +187,29 @@ def test_call_unknown_tool_records_span(span_exporter, instrument_no_content):\n     tool_spans = _get_tool_spans(span_exporter)\n     assert len(tool_spans) == 1\n     assert tool_spans[0].name == \"execute_tool nonexistent\"\n+\n+\n+def test_call_tool_omits_agent_name_when_unnamed(\n+    span_exporter, instrument_no_content\n+):\n+    \"\"\"Unnamed agents omit gen_ai.agent.name on execute_tool spans, standalone and inside run().\"\"\"\n+    agent = _StubAgent.create(name=None)\n+    tool = MagicMock()\n+    tool.description = \"Get weather information\"\n+    tool.call = MagicMock(return_value=\"Sunny\")\n+    agent.function_map = {\"get_weather\": tool}",
+      "id": "PRRT_kwDOSbspP87CY93h",
+      "opened": "2026-12-10T15:06:03Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/tests/test_tool.py",
+      "replies": [
+        {
+          "at": "2026-12-10T17:26:50Z",
+          "body": "Replaced the stubbed test in `tests/test_tool.py` with `test_unnamed_agent_run_with_tool_call_omits_agent_name` in `tests/test_agent.py`, running a real unnamed `Assistant` with the registered `BaseTool` through `run()` and replaying the existing `test_agent_run_with_tool_call` cassette in b84e88c3.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1195#discussion_r4876336960"
+        }
+      ],
+      "reviewed": "5c277ba887692f4b220fb9f518c9495927e3ac38",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1195#discussion_r4874439588"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The DSPy tests never run inside an enclosing named agent, so they cannot detect lost inheritance for direct tools or leaked outer names in ReAct/ReActV2. Add sync/async public-API tests inside `handler.invoke_local_agent(agent_name=\"outer\")`: direct `dspy.Tool` calls should inherit `outer`, while ReAct/ReActV2 and their child tools should omit it. Check sampling-time attributes, finished spans, and operation-duration metrics ([test requirements](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests)).",
+      "created": "2026-12-10T18:22:55Z",
+      "hunk": "@@ -838,12 +836,9 @@ def _start_agent_invocation(\n     instance: Module,\n     args: tuple[Any, ...],\n     kwargs: dict[str, Any],\n-    agent_name: str,\n     wrapped: Callable[..., Any],\n ) -> LocalAgentInvocation:\n-    invocation = handler.invoke_local_agent(\n-        agent_name=agent_name, _attach_to_context=False\n-    )\n+    invocation = handler.invoke_local_agent(_attach_to_context=False)",
+      "id": "PRRT_kwDOSbspP87CfGvT",
+      "opened": "2026-12-10T18:22:56Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+      "replies": [],
+      "reviewed": "8ec52cdb6c32bf8f88731575fd18e1b2d2d5fa27",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1195#discussion_r4877109520"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Passing `\"\"` suppresses the name only on this tool span, not in its context. For an unnamed Assistant, `create_agent_invocation()` still substitutes `\"Assistant\"` (`utils.py:292–294`), which the new util propagation publishes. A nested `handler.tool()` or `dspy.Tool` called from `BaseTool.call()` therefore inherits that framework type name on spans and metrics. Remove the class-name fallback at the agent caller and cover nested tool execution under an unnamed Assistant, so the context carries no agent name.",
+      "created": "2026-12-10T18:22:56Z",
+      "hunk": "@@ -98,10 +98,17 @@ def wrap_agent_call_tool(\n     tool_name = str(bound.get(\"tool_name\") or \"\")\n     tool_args: Any = bound.get(\"tool_args\")\n     tool = getattr(instance, \"function_map\", {}).get(tool_name)\n+    raw_agent_name = getattr(instance, \"name\", None)\n+    agent_name = (\n+        raw_agent_name\n+        if isinstance(raw_agent_name, str) and raw_agent_name\n+        else \"\"\n+    )\n \n     invocation = handler.tool(\n         tool_name,\n         tool_type=\"function\",\n+        agent_name=agent_name,",
+      "id": "PRRT_kwDOSbspP87CfGwd",
+      "opened": "2026-12-10T18:22:56Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/patch.py",
+      "replies": [],
+      "reviewed": "8ec52cdb6c32bf8f88731575fd18e1b2d2d5fa27",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1195#discussion_r4877109627"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The capturing sampler and provider setup are duplicated in Qwen-Agent's `tests/test_agent.py:84-116` and OpenAI Agents' `tests/test_instrumentor.py:808-834`. The copies already differ in sampler signature and cleanup. Add a reusable sampling-capture fixture to `opentelemetry.test_util_genai.fixtures` and consume it here instead of maintaining package-local provider/exporter plumbing ([shared-fixture rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests)).",
+      "created": "2026-12-11T19:36:46Z",
+      "hunk": "@@ -3,19 +3,70 @@\n \n \"\"\"Test configuration for DSPy instrumentation.\"\"\"\n \n-from collections.abc import Iterator\n+from __future__ import annotations\n+\n+from collections.abc import Iterator, Sequence\n \n import pytest\n \n+from opentelemetry.context import Context\n from opentelemetry.instrumentation.genai.dspy import DSPyInstrumentor\n from opentelemetry.sdk.logs import LoggerProvider\n from opentelemetry.sdk.metrics import MeterProvider\n from opentelemetry.sdk.trace import TracerProvider\n+from opentelemetry.sdk.trace.export import SimpleSpanProcessor\n+from opentelemetry.sdk.trace.export.in_memory_span_exporter import (\n+    InMemorySpanExporter,\n+)\n+from opentelemetry.sdk.trace.sampling import Decision, Sampler, SamplingResult\n from opentelemetry.test_util_genai.instrumentor import instrument\n+from opentelemetry.trace import Link, SpanKind, TraceState\n+from opentelemetry.util.types import Attributes, AttributeValue\n \n pytest_plugins = [\"opentelemetry.test_util_genai.fixtures\"]\n \n \n+class _CapturingSampler(Sampler):\n+    def __init__(\n+        self, captured: list[tuple[str, dict[str, AttributeValue]]]\n+    ) -> None:\n+        self._captured = captured\n+\n+    def should_sample(\n+        self,\n+        parent_context: Context | None,\n+        trace_id: int,\n+        name: str,\n+        kind: SpanKind | None = None,\n+        attributes: Attributes = None,\n+        links: Sequence[Link] | None = None,\n+        trace_state: TraceState | None = None,\n+    ) -> SamplingResult:\n+        self._captured.append((name, dict(attributes or {})))\n+        return SamplingResult(Decision.RECORD_AND_SAMPLE, attributes)\n+\n+    def get_description(self) -> str:\n+        return \"_CapturingSampler\"\n+\n+\n+@pytest.fixture\n+def sampling_tracer_provider() -> Iterator[\n+    tuple[\n+        list[tuple[str, dict[str, AttributeValue]]],\n+        InMemorySpanExporter,\n+        TracerProvider,\n+    ]\n+]:\n+    \"\"\"``TracerProvider`` that records sampling-time span names and attributes.\"\"\"\n+    captured: list[tuple[str, dict[str, AttributeValue]]] = []\n+    exporter = InMemorySpanExporter()\n+    provider = TracerProvider(sampler=_CapturingSampler(captured))\n+    provider.add_span_processor(SimpleSpanProcessor(exporter))",
+      "id": "PRRT_kwDOSbspP87DDglA",
+      "opened": "2026-12-11T19:36:46Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conftest.py",
+      "replies": [],
+      "reviewed": "e3da06e7dae26e3fda8709b88588c8801c74469d",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1195#discussion_r4892901928"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This records a Qwen-Agent telemetry breaking change, but the PR description lists only DSPy under breaking changes and describes Qwen-Agent only as gaining agent-name propagation on tools. Please also disclose that unnamed Qwen-Agent agent spans lose their class-name suffix and agent-name span/metric attributes, so consumers can identify affected queries and dashboards.",
+      "created": "2026-12-11T19:36:46Z",
+      "hunk": "@@ -0,0 +1 @@\n+BREAKING: Stop falling back to the agent class name for `gen_ai.agent.name` on unnamed agents, changing their span names to `invoke_agent` and omitting `gen_ai.agent.name` from their spans, metrics, and nested tool context per semantic conventions.",
+      "id": "PRRT_kwDOSbspP87DDglk",
+      "opened": "2026-12-11T19:36:46Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/.changelog/1195.changed",
+      "replies": [],
+      "reviewed": "e3da06e7dae26e3fda8709b88588c8801c74469d",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1195#discussion_r4892902002"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This collector is duplicated verbatim in `opentelemetry-instrumentation-genai-qwen-agent/tests/test_agent.py:80–93`, leaving scope and metric-point extraction maintained separately in two packages. Please move it into `opentelemetry-test-util-genai` and reuse it from both packages, following the [shared-helper rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/AGENTS.md#guidelines).",
+      "created": "2026-12-15T17:59:32Z",
+      "hunk": "@@ -198,6 +200,91 @@ def assert_agent_finish_reason(\n         assert output_msgs[0].get(\"finish_reason\") is None\n \n \n+def collect_metric_attributes(\n+    metric_reader: InMemoryMetricReader,\n+) -> dict[str, list[tuple[str, dict[str, AttributeValue]]]]:",
+      "id": "PRRT_kwDOSbspP87Ej0EK",
+      "opened": "2026-12-15T17:59:32Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_react.py",
+      "replies": [],
+      "reviewed": "0adec6c7de5941a596459433fc4dd6f38e24bd0d",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1195#discussion_r4934227100"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: this reads like a continuation of `context`; maybe make it an `agent_name` entry under `Args:`?\n\n```suggestion\n            agent_name: Name of the agent executing the tool. Defaults to the\n                name of the enclosing agent or workflow invocation in ``context``\n                (or the current context). Pass ``\"\"`` to suppress inheritance\n                and omit ``gen_ai.agent.name``.\n            context: An optional OpenTelemetry Context to parent the span.\n```",
+      "created": "2026-12-15T21:00:26Z",
+      "hunk": "@@ -528,6 +528,10 @@ def tool(\n         Args:\n             context: An optional OpenTelemetry Context to parent the span.\n \n+        ``agent_name`` defaults to the name of the enclosing agent or workflow\n+        invocation in ``context`` (or the current context) when ``None``. Pass\n+        ``\"\"`` to suppress inheritance and omit ``gen_ai.agent.name``.",
+      "id": "PRRT_kwDOSbspP87Epf_q",
+      "opened": "2026-12-15T21:06:02Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py",
+      "replies": [],
+      "reviewed": "8c640ae753d6152969c5e4637bd5ca23e03f88b4",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1195#discussion_r4936709327"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "`_call_tool` runs while this agent's invocation is current, and that context already carries its name (or `None` when unnamed), so the `\"\"` fallback isn't needed - inheriting gives the same result.\n\n```suggestion\n    invocation = handler.tool(\n        tool_name,\n        tool_type=\"function\",\n        _attach_to_context=False,\n    )\n```",
+      "created": "2026-12-15T21:05:02Z",
+      "hunk": "@@ -98,10 +98,17 @@ def wrap_agent_call_tool(\n     tool_name = str(bound.get(\"tool_name\") or \"\")\n     tool_args: Any = bound.get(\"tool_args\")\n     tool = getattr(instance, \"function_map\", {}).get(tool_name)\n+    raw_agent_name = getattr(instance, \"name\", None)\n+    agent_name = (\n+        raw_agent_name\n+        if isinstance(raw_agent_name, str) and raw_agent_name\n+        else \"\"\n+    )\n \n     invocation = handler.tool(\n         tool_name,\n         tool_type=\"function\",\n+        agent_name=agent_name,\n         _attach_to_context=False,",
+      "id": "PRRT_kwDOSbspP87Epoka",
+      "opened": "2026-12-15T21:06:02Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/patch.py",
+      "replies": [],
+      "reviewed": "8c640ae753d6152969c5e4637bd5ca23e03f88b4",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1195#discussion_r4936768246"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Qwen's `wrap_agent_call_tool` still calls `handler.tool()` without `agent_name` (`qwen_agent/patch.py:102–106`). A direct `_call_tool()` inside another agent's context therefore inherits that agent's name rather than the owning Qwen instance's name, including when the owner is unnamed. Pass the owner's name, or `\"\"` for an unnamed owner, at tool creation to prevent this incorrect attribution.",
+      "created": "2026-12-15T21:36:56Z",
+      "hunk": "@@ -94,18 +97,24 @@ def __init__(\n             ``invocation.tool_description`` on the returned invocation instead.\n         \"\"\"\n         _operation_name = GenAI.GenAiOperationNameValues.EXECUTE_TOOL.value\n+        resolved_agent_name = (\n+            (agent_name or None)\n+            if agent_name is not None\n+            else get_ambient_agent_name(context)",
+      "id": "PRRT_kwDOSbspP87Eqlwv",
+      "opened": "2026-12-15T21:36:57Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_tool_invocation.py",
+      "replies": [
+        {
+          "at": "2026-12-18T21:58:34Z",
+          "body": "Intentionally keeping context inheritance here per @lmolkova's review suggestion in https://github.com/open-telemetry/opentelemetry-python-genai/pull/1195#discussion_r4936768246 (`5072b9e3`). `_call_tool` is an internal method executed inside `Agent.run()`, where `_AgentRunStreamWrapper` already activates that agent's `LocalAgentInvocation` context (carrying its name, or `None` for unnamed agents to shadow any outer agent). Updated the stale `qwen-agent` bullet in the PR description to match.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1195#discussion_r4983789395"
+        }
+      ],
+      "reviewed": "5072b9e309c8d1b8a2a1517995dbfe42b12432e5",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1195#discussion_r4937193299"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: `Agent.__init__` always sets `name` (`Optional[str]`) since 0.0.20, so neither `getattr` nor `isinstance` is needed. Typing `agent_instance` as `Agent` (under `TYPE_CHECKING`) would let us read it directly.\n\n```suggestion\n    agent_name = agent_instance.name\n```\n",
+      "created": "2026-12-21T19:14:51Z",
+      "hunk": "@@ -289,8 +289,11 @@ def create_agent_invocation(\n ) -> LocalAgentInvocation:\n     \"\"\"Create and start an AgentInvocation for Agent.run().\"\"\"\n     llm_instance = getattr(agent_instance, \"llm\", None)\n+    raw_agent_name = getattr(agent_instance, \"name\", None)\n     agent_name = (\n-        getattr(agent_instance, \"name\", None) or type(agent_instance).__name__\n+        raw_agent_name\n+        if isinstance(raw_agent_name, str) and raw_agent_name\n+        else None\n     )",
+      "id": "PRRT_kwDOSbspP87HLF_U",
+      "opened": "2026-12-21T19:26:36Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/utils.py",
+      "replies": [],
+      "reviewed": "9b246d1f42bae8b3a7628cb7358873b66c2562b9",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1195#discussion_r5006543888"
+    }
+  ]
+}

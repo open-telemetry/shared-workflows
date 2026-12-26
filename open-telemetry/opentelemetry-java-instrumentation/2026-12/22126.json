@@ -1,0 +1,52 @@
+{
+  "head": "dbe421cbc9a79ed6b42d6047b94bc7389cdf9835",
+  "merge": "af337cedbdbb8889bc261f6afb40f4fb1cd45d33",
+  "merged": "2026-12-21T08:22:38Z",
+  "missing_roots": 0,
+  "number": 22126,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** Remove this changelog entry. The MCP instrumentation has not been released yet, so no user sees `rpc.response.status_code` replaced by `rpc.status_code`.\n\n**Why:** Repository guidance says to add a hand-written entry only for a deprecation or breaking change (https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c3fa71a7aff981311cfda6d9c5357d4d5baef5a/CONTRIBUTING.md#L26-L28). The module is included on this branch (https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c3fa71a7aff981311cfda6d9c5357d4d5baef5a/settings.gradle.kts#L484). It is not included in `settings.gradle.kts` at the v2.32.0, v2.33.0, v2.33.1, or v2.34.0 release tags, and v2.32.0 has no `metadata.yaml` for it. The old attribute name therefore never shipped, and the generated changelog will cover the change.\n\n```suggestion\n```",
+      "created": "2026-12-18T05:31:49Z",
+      "hunk": "@@ -492,6 +492,8 @@\n \n ### ⚠️ Breaking changes to non-stable APIs and experimental telemetry\n \n+- MCP client `tools/call` spans and `mcp.client.operation.duration` now record JSON-RPC error\n+  codes as `rpc.status_code` instead of `rpc.response.status_code`.",
+      "id": "PRRT_kwDODJKVX87F9fVX",
+      "opened": "2026-12-18T05:31:49Z",
+      "path": "CHANGELOG.md",
+      "replies": [
+        {
+          "at": "2026-12-18T16:50:40Z",
+          "body": "Removed the changelog entry in dbe421cbc9 and dropped the migration guidance from the PR description. The old key never shipped in the MCP instrumentation.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22126#discussion_r4980482146"
+        }
+      ],
+      "reviewed": "8c3fa71a7aff981311cfda6d9c5357d4d5baef5a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22126#discussion_r4973323983"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** These new assertions require MCP spans to have no schema URL, and the same check at lines 408-409 does this for the metric. They lock in an existing gap that is unrelated to the attribute rename, so a later fix to the schema URL would fail these tests. Remove both checks.\n\n**Why:** Repository guidance says a span defined by GenAI conventions uses the GenAI schema even when it carries RPC attributes (https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c3fa71a7aff981311cfda6d9c5357d4d5baef5a/.github/instructions/emitted-telemetry.instructions.md#L141-L148). MCP client spans and `mcp.client.operation.duration` are defined in semantic-conventions-genai, and its README specifies a schema URL for telemetry that follows it. `McpSingletons` never calls `setSchemaUrl` (https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c3fa71a7aff981311cfda6d9c5357d4d5baef5a/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpSingletons.java#L19-L32). Other GenAI instrumentations use `GenAiSchemaUrls.SCHEMA_URL`. Applying this suggestion also requires deleting the matching `.satisfies(...)` lines on the metric at lines 408-409.\n\n```suggestion\n```",
+      "created": "2026-12-18T05:31:49Z",
+      "hunk": "@@ -391,13 +391,29 @@ void recordsJsonRpcError() {\n                     .hasParent(trace.getSpan(0))\n                     .hasStatus(StatusData.error())\n                     .hasException(thrown)\n+                    .satisfies(spanData ->\n+                        assertThat(spanData.getInstrumentationScopeInfo().getSchemaUrl()).isNull())",
+      "id": "PRRT_kwDODJKVX87F9fVe",
+      "opened": "2026-12-18T05:31:49Z",
+      "path": "instrumentation/mcp-java-sdk-0.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpClientSessionInstrumentationTest.java",
+      "replies": [
+        {
+          "at": "2026-12-18T16:50:40Z",
+          "body": "The [v0.1.0 manifest](https://github.com/open-telemetry/semantic-conventions-genai/blob/v0.1.0/model/manifest.yaml#L7) specifies a schema URL for MCP even though the tagged README still says TODO. In dbe421cbc9 I set that URL on the instrumenter and replaced both null checks with assertions for the published URL.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22126#discussion_r4980482154"
+        }
+      ],
+      "reviewed": "8c3fa71a7aff981311cfda6d9c5357d4d5baef5a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22126#discussion_r4973323996"
+    }
+  ]
+}

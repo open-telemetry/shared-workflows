@@ -1,0 +1,158 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "503bee22fe9257891518b2404c1d2aa4869045d45b8c9fe4ebb53051a78da1e8",
+  "input_digest": "8fbe7b1360f732ff214678ecdc226e1cf19238d8d64e1fea2f76dfede365650e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ac0b54c7a7041ed6c5158b2a08c19ce809dbd0d/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f605357f30bd8210f5d87fc7ecfc32fa5ead6d02/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/compare/6ac0b54c7a7041ed6c5158b2a08c19ce809dbd0d...e32bdc96b91c2c0b94db0c590bf991c4e414991c",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/f605357f30bd8210f5d87fc7ecfc32fa5ead6d02"
+      ],
+      "id": "PRRT_kwDOSbspP87GenaG",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ac0b54c7a7041ed6c5158b2a08c19ce809dbd0d/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/text_completion.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ac0b54c7a7041ed6c5158b2a08c19ce809dbd0d/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_conformance.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f605357f30bd8210f5d87fc7ecfc32fa5ead6d02/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_conformance.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f605357f30bd8210f5d87fc7ecfc32fa5ead6d02/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/text_completion_streaming.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/76c3cc14e7481c7d1d2cffca7f7efbc847618a4d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        InferenceScenario(),\n        InferenceStreamingScenario(),\n        TextCompletionScenario(),\n        TextCompletionStreamingScenario(),\n        OpenAIMultimodalScenario(),",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_conformance.py",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f605357f30bd8210f5d87fc7ecfc32fa5ead6d02/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_conformance.py"
+        },
+        "reviewed": {
+          "excerpt": "        InferenceScenario(),\n        InferenceStreamingScenario(),\n        TextCompletionScenario(),\n        OpenAIMultimodalScenario(),",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_conformance.py",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ac0b54c7a7041ed6c5158b2a08c19ce809dbd0d/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_conformance.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87GenaZ",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/76c3cc14e7481c7d1d2cffca7f7efbc847618a4d/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/text_completion_streaming.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/76c3cc14e7481c7d1d2cffca7f7efbc847618a4d/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/text_completion.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/76c3cc14e7481c7d1d2cffca7f7efbc847618a4d/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_text_completion.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f605357f30bd8210f5d87fc7ecfc32fa5ead6d02/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/text_completion_streaming.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f605357f30bd8210f5d87fc7ecfc32fa5ead6d02/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/text_completion.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f605357f30bd8210f5d87fc7ecfc32fa5ead6d02/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_text_completion.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/87b9ae9dcc4b2532e1869575d03cd9db435eac8d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                with vcr.use_cassette(\n                    \"text_completion_streaming_conformance.yaml\"\n                ):\n                    for _ in completion_llm().stream(\n                        \"What is the capital of France?\"\n                    ):\n                        pass",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/text_completion_streaming.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f605357f30bd8210f5d87fc7ecfc32fa5ead6d02/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/text_completion_streaming.py"
+        },
+        "reviewed": {
+          "excerpt": "                llm = OpenAI(\n                    model=\"gpt-3.5-turbo-instruct\",\n                    temperature=0.1,\n                    max_tokens=20,\n                    top_p=0.9,\n                    frequency_penalty=0.5,\n                    presence_penalty=0.5,\n                    seed=100,\n                    # Older langchain-openai always sends logit_bias; setting\n                    # it keeps the request body the same across versions.\n                    logit_bias={},\n                )\n                with vcr.use_cassette(\n                    \"text_completion_streaming_conformance.yaml\"\n                ):\n                    for _ in llm.stream(\"What is the capital of France?\"):\n                        pass",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/text_completion_streaming.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/76c3cc14e7481c7d1d2cffca7f7efbc847618a4d/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/text_completion_streaming.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87GfDvo",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/39d4c5c3a6f9ea3ff64dd8ea4401c13c2d2dd633/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f605357f30bd8210f5d87fc7ecfc32fa5ead6d02/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/6523085e584656f982f3715635bf4ce67963325f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        elif ending == \"caller_error\":\n            with pytest.raises(ConnectionError) as raised:\n                if asynchronous:\n                    async with contextlib.aclosing(stream):\n                        await anext(stream)\n                        assert context.get_current() is before\n                        raise error\n                else:\n                    with contextlib.closing(stream):\n                        next(stream)\n                        assert context.get_current() is before\n                        raise error\n            assert raised.value is error",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f605357f30bd8210f5d87fc7ecfc32fa5ead6d02/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py"
+        },
+        "reviewed": {
+          "excerpt": "        elif ending == \"caller_error\":\n            with pytest.raises(ConnectionError) as raised:\n                if asynchronous:\n                    async with stream:\n                        await anext(stream)\n                        raise error\n                else:\n                    with stream:\n                        next(stream)\n                        raise error\n            assert raised.value is error",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/39d4c5c3a6f9ea3ff64dd8ea4401c13c2d2dd633/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Gkbem",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bdde8072d43ba5f7c54c61dd5f545b2de31d83a2/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f605357f30bd8210f5d87fc7ecfc32fa5ead6d02/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/e32bdc96b91c2c0b94db0c590bf991c4e414991c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        finish_reasons: list[str] = []\n        generation_count = 0\n        for generations in response.generations:\n            for generation in generations:\n                generation_count += 1\n                generation_info = generation.generation_info\n                if generation_info is not None:\n                    # Some LLMs (e.g. OllamaLLM) put the configured stop list\n                    # in ``finish_reason`` and the actual reason in\n                    # ``done_reason``.\n                    finish_reason = _first_string(\n                        generation_info.get(\"finish_reason\"),\n                        generation_info.get(\"done_reason\"),\n                    )\n                    if finish_reason is not None:\n                        finish_reasons.append(finish_reason)\n\n                if capture_content and generation.text:\n                    output_messages.append(\n                        OutputMessage(\n                            role=Role.ASSISTANT.value,\n                            parts=[TextPart(content=generation.text)],\n                        )\n                    )\n\n                _record_reported_token_usage(\n                    invocation, response, generation_info\n                )\n\n        # A partial list would misalign reasons with their generations.\n        if len(finish_reasons) != generation_count:\n            finish_reasons = []\n        _finish_inference(\n            invocation,\n            response,\n            output_messages,\n            finish_reasons,\n            served_model=None,\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f605357f30bd8210f5d87fc7ecfc32fa5ead6d02/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+        },
+        "reviewed": {
+          "excerpt": "        finish_reasons: list[str] = []\n        for generations in response.generations:\n            for generation in generations:\n                generation_info = generation.generation_info\n                if generation_info is not None:\n                    # Some LLMs (e.g. OllamaLLM) put the configured stop list\n                    # in ``finish_reason`` and the actual reason in\n                    # ``done_reason``.\n                    finish_reason = _first_string(\n                        generation_info.get(\"finish_reason\"),\n                        generation_info.get(\"done_reason\"),\n                    )\n                    if finish_reason is not None:\n                        finish_reasons.append(finish_reason)\n\n                if capture_content and generation.text:\n                    output_messages.append(\n                        OutputMessage(\n                            role=Role.ASSISTANT.value,\n                            parts=[TextPart(content=generation.text)],\n                        )\n                    )\n\n                _record_reported_token_usage(\n                    invocation, response, generation_info\n                )\n\n        _finish_inference(\n            invocation,\n            response,\n            output_messages,\n            finish_reasons,\n            served_model=None,\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bdde8072d43ba5f7c54c61dd5f545b2de31d83a2/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Gk7iT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bdde8072d43ba5f7c54c61dd5f545b2de31d83a2/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f605357f30bd8210f5d87fc7ecfc32fa5ead6d02/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/e32bdc96b91c2c0b94db0c590bf991c4e414991c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        elif ending == \"close\":\n            if asynchronous:\n                await anext(stream)\n                assert context.get_current() is before\n                await stream.aclose()\n            else:\n                next(stream)\n                assert context.get_current() is before\n                stream.close()",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f605357f30bd8210f5d87fc7ecfc32fa5ead6d02/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py"
+        },
+        "reviewed": {
+          "excerpt": "        elif ending == \"close\":\n            if asynchronous:\n                await anext(stream)\n                await stream.aclose()\n            else:\n                next(stream)\n                stream.close()",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bdde8072d43ba5f7c54c61dd5f545b2de31d83a2/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Gk7ib",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

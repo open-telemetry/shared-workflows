@@ -1,0 +1,75 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e99cc548f0eaa811796f2a63a71623b1b2a2043a54e34be5a6d475ec0bfc15bb",
+  "input_digest": "907e4fda5243602e759399c327bdc07a415cb217d56294956fbb00ee88ea5363",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/29e7c69a8d53e6fc3c5581a0640257a12fc5ac56/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0dc4e61a79156109fa2c2aec24e9f3f74dd30c64/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/9de659eb809ef7333b659bba6b1d09ebb9312d8e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    else:\n        score = getattr(doc, \"score\", None)\n        if score is None:\n            score = getattr(doc, \"relevance_score\", None)\n        if score is None:\n            metadata = getattr(doc, \"metadata\", None)\n            if isinstance(metadata, Mapping):\n                meta_map = cast(Mapping[str, Any], metadata)\n                score = meta_map.get(\"score\")\n                if score is None:\n                    score = meta_map.get(\"relevance_score\")\n            elif metadata is not None:\n                score = getattr(metadata, \"score\", None)\n                if score is None:\n                    score = getattr(metadata, \"relevance_score\", None)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0dc4e61a79156109fa2c2aec24e9f3f74dd30c64/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+        },
+        "reviewed": {
+          "excerpt": "    else:\n        score = getattr(doc, \"score\", None)\n        if score is None:\n            metadata = getattr(doc, \"metadata\", None)\n            if isinstance(metadata, Mapping):\n                meta_map = cast(Mapping[str, Any], metadata)\n                score = meta_map.get(\"score\")\n            elif metadata is not None:\n                score = getattr(metadata, \"score\", None)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/29e7c69a8d53e6fc3c5581a0640257a12fc5ac56/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86g-kSB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/29e7c69a8d53e6fc3c5581a0640257a12fc5ac56/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0dc4e61a79156109fa2c2aec24e9f3f74dd30c64/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0dc4e61a79156109fa2c2aec24e9f3f74dd30c64/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/9de659eb809ef7333b659bba6b1d09ebb9312d8e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            if isinstance(metadata, Mapping):\n                meta_map = cast(Mapping[str, Any], metadata)\n                score = meta_map.get(\"score\")\n                if score is None:\n                    score = meta_map.get(\"relevance_score\")\n            elif metadata is not None:\n                score = getattr(metadata, \"score\", None)\n                if score is None:\n                    score = getattr(metadata, \"relevance_score\", None)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0dc4e61a79156109fa2c2aec24e9f3f74dd30c64/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+        },
+        "reviewed": {
+          "excerpt": "            if isinstance(metadata, Mapping):\n                meta_map = cast(Mapping[str, Any], metadata)\n                score = meta_map.get(\"score\")\n            elif metadata is not None:\n                score = getattr(metadata, \"score\", None)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/29e7c69a8d53e6fc3c5581a0640257a12fc5ac56/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86g-kSf",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9de659eb809ef7333b659bba6b1d09ebb9312d8e/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_retriever.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9de659eb809ef7333b659bba6b1d09ebb9312d8e/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0dc4e61a79156109fa2c2aec24e9f3f74dd30c64/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_retriever.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0dc4e61a79156109fa2c2aec24e9f3f74dd30c64/instrumentation/opentelemetry-instrumentation-genai-langchain/README.rst"
+      ],
+      "id": "PRRT_kwDOSbspP86h0b5u",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

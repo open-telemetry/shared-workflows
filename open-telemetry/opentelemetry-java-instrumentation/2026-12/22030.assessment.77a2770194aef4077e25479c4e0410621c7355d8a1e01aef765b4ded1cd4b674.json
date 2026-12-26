@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "9cfe192ec0f2e41d758fe6bf4fa713f8740db4d4af57f4073135e56157f21d4a",
+  "input_digest": "77a2770194aef4077e25479c4e0410621c7355d8a1e01aef765b4ded1cd4b674",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/600fa8708ffc2fa12f89d305f702f2e6793e64bb/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7df9647f33e08accdb2387f50b2036ac6d0ae94f/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/568fc02670ae71e2e602f374f8fdb569d81163b5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Remove deprecated `ProcessMetrics` and `SystemMetrics.registerObservers(Meter)` from\n  `opentelemetry-oshi`. Use `SystemMetrics.registerObservers(OpenTelemetry)` for system metrics.\n- With `otel.instrumentation.apache-elasticjob.experimental-span-attributes=true`, replace the\n  `scheduling.apache-elasticjob.` span attribute prefix with `elasticjob.`.\n- Move `CodeAttributesGetter`, `CodeAttributesExtractor`, and `CodeSpanNameExtractor` from\n  `io.opentelemetry.instrumentation.api.incubator.semconv.code` in",
+          "path": "CHANGELOG.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7df9647f33e08accdb2387f50b2036ac6d0ae94f/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- Remove deprecated `ProcessMetrics` and `SystemMetrics.registerObservers(Meter)` from\n  `opentelemetry-oshi`. Use `SystemMetrics.registerObservers(OpenTelemetry)` for system metrics.\n- Move `CodeAttributesGetter`, `CodeAttributesExtractor`, and `CodeSpanNameExtractor` from\n  `io.opentelemetry.instrumentation.api.incubator.semconv.code` in",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/600fa8708ffc2fa12f89d305f702f2e6793e64bb/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87Eyiky",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

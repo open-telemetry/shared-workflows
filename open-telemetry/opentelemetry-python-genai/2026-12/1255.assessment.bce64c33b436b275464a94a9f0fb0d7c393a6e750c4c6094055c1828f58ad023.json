@@ -1,0 +1,303 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e3d2dd61402f8f34ab1160a90eed924c26b9efcd7c63365921c0d5e2cdbecec2",
+  "input_digest": "bce64c33b436b275464a94a9f0fb0d7c393a6e750c4c6094055c1828f58ad023",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/264e176d1ffb6a9cc09f554bdddbec1826140362/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_instruments.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/264e176d1ffb6a9cc09f554bdddbec1826140362/util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/conformance.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d63174c117761e98af4bca371db4f657913f391a/util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/conformance.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    for metric_name in (\n        \"gen_ai.client.inference.time_to_first_chunk\",\n        \"gen_ai.client.inference.time_per_output_chunk\",\n    ):\n        assert metric_name not in metric_names, (\n            f\"{operation} should not emit {metric_name}\"\n        )",
+          "path": "util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/conformance.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d63174c117761e98af4bca371db4f657913f391a/util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/conformance.py"
+        },
+        "reviewed": {
+          "excerpt": "    assert \"gen_ai.client.operation.time_to_first_chunk\" not in metric_names\n    assert \"gen_ai.client.operation.time_per_output_chunk\" not in metric_names",
+          "path": "util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/conformance.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/264e176d1ffb6a9cc09f554bdddbec1826140362/util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/conformance.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87FGur5",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/264e176d1ffb6a9cc09f554bdddbec1826140362/.weaver.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d63174c117761e98af4bca371db4f657913f391a/.weaver.toml"
+      ],
+      "id": "PRRT_kwDOSbspP87FGutp",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/264e176d1ffb6a9cc09f554bdddbec1826140362/util/opentelemetry-util-genai/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d63174c117761e98af4bca371db4f657913f391a/util/opentelemetry-util-genai/README.rst"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Metrics -- ``gen_ai.client.inference.duration``, ``gen_ai.client.embeddings.duration``,\n  ``gen_ai.client.invoke_agent.duration``, ``gen_ai.retrieval.duration``,\n  and ``gen_ai.client.operation.duration`` histograms.\n  ``gen_ai.client.token.usage`` and its ``gen_ai.token.type`` dimension are replaced\n  by ``gen_ai.client.inference.usage.*`` counters for aggregate inference usage,\n  ``gen_ai.client.inference.operation.input_tokens`` and\n  ``gen_ai.client.inference.operation.output_tokens`` histograms for per-operation\n  distributions, and the ``gen_ai.client.embeddings.operation.input_tokens``\n  histogram for embeddings. Update token queries to these instruments.\n  Streamed inference also records\n  ``gen_ai.client.inference.time_to_first_chunk`` and\n  ``gen_ai.client.inference.time_per_output_chunk``. Update queries for those\n  two histograms from the old ``gen_ai.client.operation.*`` names.",
+          "path": "util/opentelemetry-util-genai/README.rst",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d63174c117761e98af4bca371db4f657913f391a/util/opentelemetry-util-genai/README.rst"
+        },
+        "reviewed": {
+          "excerpt": "- Metrics -- ``gen_ai.client.inference.duration``, ``gen_ai.client.embeddings.duration``,\n  ``gen_ai.client.invoke_agent.duration``, ``gen_ai.retrieval.duration``,\n  and ``gen_ai.client.operation.duration`` histograms, plus inference token usage and per-operation token\n  counts. Streamed inference also records\n  ``gen_ai.client.inference.time_to_first_chunk`` and\n  ``gen_ai.client.inference.time_per_output_chunk``. Update queries for those\n  two histograms from the old ``gen_ai.client.operation.*`` names.",
+          "path": "util/opentelemetry-util-genai/README.rst",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/264e176d1ffb6a9cc09f554bdddbec1826140362/util/opentelemetry-util-genai/README.rst"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87FGuuc",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/264e176d1ffb6a9cc09f554bdddbec1826140362/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_base.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d63174c117761e98af4bca371db4f657913f391a/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/d63174c117761e98af4bca371db4f657913f391a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                for count in (\n                    self.text_output_tokens,\n                    self.image_output_tokens,\n                    self.audio_output_tokens,\n                )\n                if count is not None and count > 0\n            )\n        self._instruments.inference_input_tokens.record(\n            input_tokens,\n            attributes=attributes,\n            context=self._span_context,\n        )\n        self._instruments.inference_output_tokens.record(\n            output_tokens,\n            attributes=attributes,\n            context=self._span_context,\n        )",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d63174c117761e98af4bca371db4f657913f391a/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+        },
+        "reviewed": {
+          "excerpt": "        self._instruments.inference_input_tokens.record(\n            0 if self.input_tokens is None else self.input_tokens,\n            attributes=attributes,\n            context=self._span_context,\n        )\n        self._instruments.inference_output_tokens.record(\n            0 if self.output_tokens is None else self.output_tokens,\n            attributes=attributes,\n            context=self._span_context,\n        )",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_base.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/264e176d1ffb6a9cc09f554bdddbec1826140362/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_base.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87FHf3q",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/264e176d1ffb6a9cc09f554bdddbec1826140362/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_instruments.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d63174c117761e98af4bca371db4f657913f391a/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_instruments.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        self.time_to_first_chunk: Histogram = meter.create_histogram(\n            name=\"gen_ai.client.inference.time_to_first_chunk\",\n            description=\"Time from the start of a logical inference operation to the first chunk in its streaming response.\",\n            unit=\"s\",\n            explicit_bucket_boundaries_advisory=_GEN_AI_CLIENT_OPERATION_DURATION_BUCKETS,\n        )",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_instruments.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d63174c117761e98af4bca371db4f657913f391a/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_instruments.py"
+        },
+        "reviewed": {
+          "excerpt": "        self.time_to_first_chunk: Histogram = meter.create_histogram(\n            name=\"gen_ai.client.inference.time_to_first_chunk\",\n            description=\"Time to receive the first chunk, measured from when the client issues the generation request to when the first chunk is received in the response stream.\",\n            unit=\"s\",\n            explicit_bucket_boundaries_advisory=_GEN_AI_CLIENT_OPERATION_DURATION_BUCKETS,\n        )",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_instruments.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/264e176d1ffb6a9cc09f554bdddbec1826140362/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_instruments.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87FHf4H",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/264e176d1ffb6a9cc09f554bdddbec1826140362/util/opentelemetry-util-genai/.changelog/1255.changed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d63174c117761e98af4bca371db4f657913f391a/util/opentelemetry-util-genai/.changelog/1255.changed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d63174c117761e98af4bca371db4f657913f391a/util/opentelemetry-util-genai/README.rst"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Replace the `gen_ai.client.token.usage` histogram with the `gen_ai.client.inference.usage.*` counters and the `gen_ai.client.{inference,embeddings}.operation.*_tokens` histograms, and rename the streaming timing metrics to `gen_ai.client.inference.time_to_first_chunk` and `gen_ai.client.inference.time_per_output_chunk`.",
+          "path": "util/opentelemetry-util-genai/.changelog/1255.changed",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d63174c117761e98af4bca371db4f657913f391a/util/opentelemetry-util-genai/.changelog/1255.changed"
+        },
+        "reviewed": {
+          "excerpt": "Support new token usage metrics and rename the streaming timing metrics to match the GenAI semantic conventions.",
+          "path": "util/opentelemetry-util-genai/.changelog/1255.changed",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/264e176d1ffb6a9cc09f554bdddbec1826140362/util/opentelemetry-util-genai/.changelog/1255.changed"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87FHf4S",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/16a3c773b147f4226800da2cc2455f92f4a0aef2/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_base.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/16a3c773b147f4226800da2cc2455f92f4a0aef2/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d63174c117761e98af4bca371db4f657913f391a/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_base.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d63174c117761e98af4bca371db4f657913f391a/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @property\n    @abstractmethod\n    def _inference_data(self) -> _InferenceData:\n        \"\"\"Return the typed data container backing shared inference accessors.\"\"\"\n\n    @property\n    def provider(self) -> str | None:\n        return self._inference_data.provider_name",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_base.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d63174c117761e98af4bca371db4f657913f391a/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_base.py"
+        },
+        "reviewed": {
+          "excerpt": "    @property\n    @abstractmethod\n    def _inference_data(self) -> _InferenceData:\n        \"\"\"Return the typed data container backing shared inference accessors.\"\"\"\n\n    def _get_metric_attributes(self) -> dict[str, AttributeValue]:\n        data = self._inference_data\n        attrs = dict(self._start_attributes)\n        optional_attrs = (\n            (GenAI.GEN_AI_PROVIDER_NAME, data.provider_name),\n            (GenAI.GEN_AI_REQUEST_MODEL, data.request_model),\n            (GenAI.GEN_AI_RESPONSE_MODEL, data.response_model),\n            (server_attributes.SERVER_ADDRESS, data.server_address),\n            (server_attributes.SERVER_PORT, data.server_port),\n        )\n        attrs.update({k: v for k, v in optional_attrs if v is not None})\n        attrs.update(self.metric_attributes)\n        return attrs",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_base.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/16a3c773b147f4226800da2cc2455f92f4a0aef2/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_base.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87FHzjg",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/16a3c773b147f4226800da2cc2455f92f4a0aef2/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d63174c117761e98af4bca371db4f657913f391a/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        attrs.update(self.metric_attributes)\n        return attrs\n\n    def _record_token_metrics(\n        self, attributes: dict[str, AttributeValue]\n    ) -> None:\n        \"\"\"Record aggregate histograms and positive modality-aware usage counters.\"\"\"\n        input_tokens = self.input_tokens\n        if input_tokens is None:\n            input_tokens = sum(\n                count\n                for count in (\n                    self.text_input_tokens,\n                    self.image_input_tokens,\n                    self.audio_input_tokens,\n                )\n                if count is not None and count > 0\n            )\n        output_tokens = self.output_tokens\n        if output_tokens is None:\n            output_tokens = sum(\n                count\n                for count in (\n                    self.text_output_tokens,\n                    self.image_output_tokens,\n                    self.audio_output_tokens,\n                )\n                if count is not None and count > 0\n            )\n        self._instruments.inference_input_tokens.record(\n            input_tokens,\n            attributes=attributes,\n            context=self._span_context,\n        )\n        self._instruments.inference_output_tokens.record(\n            output_tokens,\n            attributes=attributes,\n            context=self._span_context,\n        )",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d63174c117761e98af4bca371db4f657913f391a/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+        },
+        "reviewed": {
+          "excerpt": "        attrs.update(self.metric_attributes)\n        return attrs\n\n    def _get_metric_token_counts(self) -> dict[str, int]:\n        counts: dict[str, int] = {}\n        if self.data.usage_input_tokens is not None:\n            counts[GenAI.GenAiTokenTypeValues.INPUT.value] = (\n                self.data.usage_input_tokens\n            )\n        if self.data.usage_output_tokens is not None:\n            counts[GenAI.GenAiTokenTypeValues.OUTPUT.value] = (\n                self.data.usage_output_tokens\n            )\n        return counts",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/16a3c773b147f4226800da2cc2455f92f4a0aef2/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87FHzkl",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bf4a98ffd44c6ac7593a6ae4f7b47537eef2eb62/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_base.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d63174c117761e98af4bca371db4f657913f391a/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/8666c5b6ba963694a5c9c27c46c6296fd1672cf2",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/d7a65552a9ee8892debe56d2b07f1884ef128e09"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _record_token_usage(\n        self,\n        counter: Counter,\n        total: int | None,\n        modalities: tuple[tuple[str, int | None], ...],\n        attributes: dict[str, AttributeValue],\n    ) -> None:\n        if (\n            total is not None\n            and sum(\n                count\n                for _, count in modalities\n                if count is not None and count > 0\n            )\n            > total\n        ):\n            modalities = ()\n        known_tokens = 0\n        for modality, count in modalities:\n            if count is not None and count > 0:\n                counter.add(\n                    count,\n                    attributes=attributes | {_GEN_AI_TOKEN_MODALITY: modality},\n                    context=self._span_context,\n                )\n                known_tokens += count\n        if total is not None and total > known_tokens:\n            counter.add(\n                total - known_tokens,\n                attributes=attributes | {_GEN_AI_TOKEN_MODALITY: \"unknown\"},\n                context=self._span_context,\n            )",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d63174c117761e98af4bca371db4f657913f391a/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _record_token_usage(\n        self,\n        counter: Counter,\n        total: int | None,\n        modalities: tuple[tuple[str, int | None], ...],\n        attributes: dict[str, AttributeValue],\n    ) -> None:\n        known_tokens = 0\n        for modality, count in modalities:\n            if count is not None and count > 0:\n                counter.add(\n                    count,\n                    attributes=attributes | {_GEN_AI_TOKEN_MODALITY: modality},\n                    context=self._span_context,\n                )\n                known_tokens += count\n        if total is not None and total > known_tokens:\n            counter.add(\n                total - known_tokens,\n                attributes=attributes | {_GEN_AI_TOKEN_MODALITY: \"unknown\"},\n                context=self._span_context,\n            )",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_base.py",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bf4a98ffd44c6ac7593a6ae4f7b47537eef2eb62/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_base.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87FJTq0",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d7a65552a9ee8892debe56d2b07f1884ef128e09/util/opentelemetry-util-genai/tests/test_handler_metrics.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d63174c117761e98af4bca371db4f657913f391a/util/opentelemetry-util-genai/tests/test_handler_metrics.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/8666c5b6ba963694a5c9c27c46c6296fd1672cf2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            self.assertEqual(point.count, 1)\n            self.assertEqual(point.sum, expected_total)\n\n    def test_modality_counts_exceeding_totals_use_only_aggregate(self) -> None:\n        handler = TelemetryHandler(\n            tracer_provider=self.tracer_provider,\n            meter_provider=self.meter_provider,\n        )\n        for model, total in ((\"positive\", 5), (\"zero\", 0)):\n            invocation = handler.inference(\"prov\", request_model=model)\n            invocation.input_tokens = total\n            invocation.text_input_tokens = 6\n            invocation.output_tokens = total\n            invocation.text_output_tokens = 6\n            invocation.cache_read_input_tokens = total\n            invocation.text_cache_read_input_tokens = 6\n            invocation.stop()\n        metrics = self._harvest_metrics()\n        for suffix in (\n            \"input_tokens\",\n            \"output_tokens\",\n            \"cache_read.input_tokens\",\n        ):\n            with self.subTest(counter=suffix):\n                (point,) = metrics[f\"gen_ai.client.inference.usage.{suffix}\"]\n                self.assertEqual(point.value, 5)\n                self.assertEqual(\n                    point.attributes[\"gen_ai.token.modality\"], \"unknown\"\n                )\n                self.assertEqual(\n                    point.attributes[GenAI.GEN_AI_REQUEST_MODEL], \"positive\"\n                )",
+          "path": "util/opentelemetry-util-genai/tests/test_handler_metrics.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d63174c117761e98af4bca371db4f657913f391a/util/opentelemetry-util-genai/tests/test_handler_metrics.py"
+        },
+        "reviewed": {
+          "excerpt": "        (point,) = metrics[\"gen_ai.client.inference.operation.input_tokens\"]\n        self.assertEqual(point.count, 1)\n        self.assertEqual(point.sum, 20)\n\n    def test_non_inference_operations_do_not_emit_token_metrics(self) -> None:",
+          "path": "util/opentelemetry-util-genai/tests/test_handler_metrics.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d7a65552a9ee8892debe56d2b07f1884ef128e09/util/opentelemetry-util-genai/tests/test_handler_metrics.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87FJo0w",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8666c5b6ba963694a5c9c27c46c6296fd1672cf2/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_base.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d63174c117761e98af4bca371db4f657913f391a/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _record_token_metrics(\n        self, attributes: dict[str, AttributeValue]\n    ) -> None:\n        \"\"\"Record aggregate histograms and positive modality-aware usage counters.\"\"\"\n        input_tokens = self.input_tokens\n        if input_tokens is None:\n            input_tokens = sum(\n                count\n                for count in (\n                    self.text_input_tokens,\n                    self.image_input_tokens,\n                    self.audio_input_tokens,\n                )\n                if count is not None and count > 0\n            )\n        output_tokens = self.output_tokens\n        if output_tokens is None:\n            output_tokens = sum(\n                count\n                for count in (\n                    self.text_output_tokens,\n                    self.image_output_tokens,\n                    self.audio_output_tokens,\n                )\n                if count is not None and count > 0\n            )",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d63174c117761e98af4bca371db4f657913f391a/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _record_token_metrics(\n        self, attributes: dict[str, AttributeValue]\n    ) -> None:\n        \"\"\"Record aggregate histograms and positive modality-aware usage counters.\"\"\"\n        input_tokens = self.input_tokens\n        if input_tokens is None:\n            input_tokens = sum(\n                count or 0\n                for count in (\n                    self.text_input_tokens,\n                    self.image_input_tokens,\n                    self.audio_input_tokens,\n                )\n            )\n        output_tokens = self.output_tokens\n        if output_tokens is None:\n            output_tokens = sum(\n                count or 0\n                for count in (\n                    self.text_output_tokens,\n                    self.image_output_tokens,\n                    self.audio_output_tokens,\n                )\n            )",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_base.py",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8666c5b6ba963694a5c9c27c46c6296fd1672cf2/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_base.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87FNM9c",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8666c5b6ba963694a5c9c27c46c6296fd1672cf2/util/opentelemetry-util-genai/tests/test_handler_metrics.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d63174c117761e98af4bca371db4f657913f391a/util/opentelemetry-util-genai/tests/test_handler_metrics.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        metrics = self._harvest_metrics()\n        for name in (\n            \"gen_ai.client.operation.duration\",\n            \"gen_ai.client.inference.duration\",\n            \"gen_ai.client.embeddings.duration\",\n            \"gen_ai.client.inference.time_to_first_chunk\",\n            \"gen_ai.client.inference.time_per_output_chunk\",\n            \"gen_ai.execute_tool.duration\",\n            \"gen_ai.retrieval.duration\",\n        ):\n            self.assertIn(name, metrics)\n            self.assertEqual(\n                tuple(metrics[name][0].explicit_bounds),\n                expected_bounds,\n                msg=f\"Unexpected bucket boundaries for {name}\",\n            )\n\n        expected_token_bounds = (\n            1,\n            4,\n            16,\n            64,\n            256,\n            1024,\n            4096,\n            16384,\n            65536,\n            262144,\n            1048576,\n            4194304,\n            16777216,\n            67108864,\n        )\n        for name in (\n            \"gen_ai.client.inference.operation.input_tokens\",\n            \"gen_ai.client.inference.operation.output_tokens\",\n            \"gen_ai.client.embeddings.operation.input_tokens\",\n        ):\n            self.assertIn(name, metrics)\n            (point,) = metrics[name]\n            self.assertEqual(\n                tuple(point.explicit_bounds),\n                expected_token_bounds,\n                msg=f\"Unexpected bucket boundaries for {name}\",\n            )\n\n    def test_inference_stop_records_duration_and_tokens_with_additional_attributes(\n        self,\n    ) -> None:",
+          "path": "util/opentelemetry-util-genai/tests/test_handler_metrics.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d63174c117761e98af4bca371db4f657913f391a/util/opentelemetry-util-genai/tests/test_handler_metrics.py"
+        },
+        "reviewed": {
+          "excerpt": "        metrics = self._harvest_metrics()\n        for name in (\n            \"gen_ai.client.operation.duration\",\n            \"gen_ai.client.inference.duration\",\n            \"gen_ai.client.embeddings.duration\",\n            \"gen_ai.client.inference.time_to_first_chunk\",\n            \"gen_ai.client.inference.time_per_output_chunk\",\n            \"gen_ai.execute_tool.duration\",\n            \"gen_ai.retrieval.duration\",\n        ):\n            self.assertIn(name, metrics)\n            self.assertEqual(\n                tuple(metrics[name][0].explicit_bounds),\n                expected_bounds,\n                msg=f\"Unexpected bucket boundaries for {name}\",\n            )\n\n    def test_inference_stop_records_duration_and_tokens_with_additional_attributes(\n        self,\n    ) -> None:",
+          "path": "util/opentelemetry-util-genai/tests/test_handler_metrics.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8666c5b6ba963694a5c9c27c46c6296fd1672cf2/util/opentelemetry-util-genai/tests/test_handler_metrics.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87FNM9k",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

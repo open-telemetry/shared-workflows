@@ -1,0 +1,31 @@
+{
+  "head": "33120ca84a79f9799b9277f5b8dd5b617908e4f5",
+  "merge": "2586449ee6c4193e2e90a96a5a8e6b9aa41e6aa4",
+  "merged": "2026-12-23T08:29:24Z",
+  "missing_roots": 0,
+  "number": 22256,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "For this intentional deprecated-API compatibility call, use `@SuppressWarnings(\"deprecation\")`. `.github/instructions/java-style.instructions.md:45–50` explicitly requires that form rather than suppressing `OtelDeprecatedApiUsage` directly.",
+      "created": "2026-12-22T19:32:52Z",
+      "hunk": "@@ -55,6 +61,46 @@ class CouchbaseExceptionSignalTest {\n   @RegisterExtension\n   private static final AutoCleanupExtension cleanup = AutoCleanupExtension.create();\n \n+  @Test\n+  void classifiesStatusOnlyOperationAndDispatchFailures() {\n+    ClusterEnvironment environment = ClusterEnvironment.builder().build();\n+    cleanup.deferCleanup(environment::shutdown);\n+    // The test also runs on SDK versions that expose the tracer only on the environment.\n+    @SuppressWarnings(\"OtelDeprecatedApiUsage\")",
+      "id": "PRRT_kwDODJKVX87HwXGT",
+      "opened": "2026-12-22T19:32:53Z",
+      "path": "instrumentation/couchbase/couchbase-3.2/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_2/CouchbaseExceptionSignalTest.java",
+      "replies": [
+        {
+          "at": "2026-12-22T20:05:38Z",
+          "body": "Switched to `@SuppressWarnings(\"deprecation\")` in 33120ca84a. Kept `environment.requestTracer()` for compatibility with Couchbase SDK 3.2.0.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22256#discussion_r5023209500"
+        }
+      ],
+      "reviewed": "d6ec2423922a373c8623080e08b6cbf751ee6f07",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22256#discussion_r5022808383"
+    }
+  ]
+}

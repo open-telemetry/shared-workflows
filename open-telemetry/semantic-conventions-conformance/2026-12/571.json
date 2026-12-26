@@ -1,0 +1,94 @@
+{
+  "head": "f4cb872806cc465a8470d5cbe4d722e2c5b7c172",
+  "merge": "59a7688d9dcf06104aa255a54c59ef7ad63a8832",
+  "merged": "2026-12-12T16:55:12Z",
+  "missing_roots": 0,
+  "number": 571,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing MySQL Connector/J PR directly, on the verified live head of open-telemetry/semantic-conventions-conformance, `copilot/add-java-database-conformance-coverage`. Keep the branch assigned by GitHub Copilot cloud agent. Do not rename it or create a replacement branch or another PR.\n\nFix the strict Pyright `reportUnnecessaryIsInstance` error in `_list_contract_scenarios`: `overrides` is annotated `Mapping[str, object]`, so Pyright flags the `isinstance(name, str)` check. A focused reproduction confirmed the diagnostic. Keep the runtime rejection of unquoted/non-string YAML ordinal keys, and use the same key-check typing approach as Oracle PR #574 at `da7f55cab9ad2daeac55cfaec3f28ffbc896ea54`, limited to the indexed override key check. Do not import the Oracle-only optional-count logic or scenario changes. Preserve the shared `scenarios` API, existing tests and MySQL coverage. Run strict Pyright and the relevant runner parser tests. Do not change the PR base or widen the scope.",
+      "created": "2026-12-09T03:13:17Z",
+      "hunk": "@@ -705,12 +705,26 @@ def _list_contract_scenarios(\n     run: tuple[str, ...],\n     directory: Path,\n     inherited: tuple[ExpectedViolation, ...],\n+    overrides: Mapping[str, object],\n ) -> Mapping[str, ScenarioSpec]:\n     contract = _require_mapping(document or {}, str(path))\n     entries = _require_list(contract.get(\"scenarios\"), f\"{path}.scenarios\")\n     if not entries:\n         raise SpecError(f\"{path}: declares no scenarios\")\n \n+    if any(not isinstance(name, str) for name in overrides):",
+      "id": "PRRT_kwDOTuzK5c7BjMd1",
+      "opened": "2026-12-09T03:13:17Z",
+      "path": "tools/runner/src/opentelemetry/conformance/_spec.py",
+      "replies": [
+        {
+          "at": "2026-12-09T03:15:41Z",
+          "body": "Fixed in 4ffe624. Strict Pyright passes, and all 72 runner parser tests pass, including the unquoted-key case.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/571#discussion_r4851114050"
+        }
+      ],
+      "reviewed": "fd93775c1ff425ae97726eedfd89ecb4623b92d9",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/571#discussion_r4851097806"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing pull request directly on the verified live head of open-telemetry/semantic-conventions-conformance, `copilot/add-java-database-conformance-coverage`. Keep the branch assigned by GitHub Copilot cloud agent. Do not rename it or create a replacement branch or another PR. Preserve this PR as a draft against `main`.\n\nRemove the YAML anchors and aliases introduced by this PR in `scenarios/database/java/mysql/jdbc/native/conformance.yaml`. Expand `*mysql_spans` and `*select_conventions` into explicit copies of their current values, and remove `&mysql_spans` and `&select_conventions` from the definitions. Preserve each case-specific span expectation. Write the values explicitly instead of using another YAML shortcut. Do not edit any other file or touch pre-existing YAML anchors elsewhere in the repository.\n\nThe YAML must parse to the same data before and after the edit. Compare the original and new parsed documents with the repository's YAML loader or PyYAML and report the result. Run the narrowest relevant contract check if available. Leave the workload, telemetry expectations, and generated snapshot unchanged.",
+      "created": "2026-12-09T04:02:06Z",
+      "hunk": "@@ -0,0 +1,84 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+runner: database-conformance\n+runner_config:\n+  backend: mysql\n+instrumented_library: jdbc\n+instrumentation_library: com.mysql:mysql-connector-j\n+scenario_contract: ../../../../../../tools/database/sql-test-client/contracts/mysql.yaml\n+scenario_run: otel-conformance-java run shared:jdbc:mysql-native MysqlNativeScenario\n+\n+env:\n+  JDBC_URL: jdbc:mysql://${DATABASE_HOST}:${DATABASE_PORT}/${DATABASE_NAME}?openTelemetry=REQUIRED\n+  JDBC_USER: ${DATABASE_USER}\n+  JDBC_PASSWORD: ${DATABASE_PASSWORD}\n+  OTEL_LOGS_EXPORTER: none\n+\n+weaver:\n+  config: ../../../../../../tools/java/weaver.toml\n+\n+setup: otel-conformance-java prepare shared:jdbc:mysql-native\n+\n+scenarios:\n+  \"0000\":\n+    spans:\n+      - match: &mysql_spans",
+      "id": "PRRT_kwDOTuzK5c7Bj9at",
+      "opened": "2026-12-09T04:02:06Z",
+      "path": "scenarios/database/java/mysql/jdbc/native/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-09T04:03:39Z",
+          "body": "Fixed in 0617060. PyYAML confirms the parsed documents are equal; the runner loader passed the MySQL native contract assertions. The pytest test could not start because `testcontainers` is not installed.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/571#discussion_r4851443768"
+        }
+      ],
+      "reviewed": "4ffe6241e75fe466ebb042739978e327901b776b",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/571#discussion_r4851433161"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing pull request directly on the verified live head of open-telemetry/semantic-conventions-conformance, `copilot/add-java-database-conformance-coverage`. Keep the branch assigned by GitHub Copilot cloud agent. Do not rename it or create a replacement branch or another PR. Preserve this PR as a draft against `main`.\n\nAddress the body-only finding in Copilot review 6254000442. The user confirmed to align native coverage with the shared SQL contract when it already tests CALL. `tools/database/sql-test-client/contracts/mysql.yaml` already runs `CALL conformance.noop()` and expects `db.stored_procedure.name: conformance.noop`. In `scenarios/database/java/mysql/jdbc/native/conformance.yaml`, restore that exact procedure-name check in case `\"0003\"` for the native CALL telemetry. Use a semantic expectation so a missing or wrong attribute is recorded as a conformance finding, not a workload failure. Keep the existing CALL workload and native span selection/count intact; do not add a new scenario or broaden the check to connection spans. Do not reintroduce YAML anchors or aliases.\n\nUpdate the focused native MySQL contract test to cover this expectation. Run that test and regenerate only the native MySQL `data.json` with the existing fixture and `--report-only`. Verify that the snapshot records a missing or incorrect name if that is what Connector/J emits. Leave the shared contracts, other modes and snapshots, and launcher code unchanged. Report any validation blocker rather than editing the snapshot by hand.",
+      "created": "2026-12-09T04:15:53Z",
+      "hunk": "@@ -0,0 +1,99 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+runner: database-conformance\n+runner_config:\n+  backend: mysql\n+instrumented_library: jdbc\n+instrumentation_library: com.mysql:mysql-connector-j\n+scenario_contract: ../../../../../../tools/database/sql-test-client/contracts/mysql.yaml\n+scenario_run: otel-conformance-java run shared:jdbc:mysql-native MysqlNativeScenario\n+\n+env:\n+  JDBC_URL: jdbc:mysql://${DATABASE_HOST}:${DATABASE_PORT}/${DATABASE_NAME}?openTelemetry=REQUIRED\n+  JDBC_USER: ${DATABASE_USER}\n+  JDBC_PASSWORD: ${DATABASE_PASSWORD}\n+  OTEL_LOGS_EXPORTER: none\n+\n+weaver:\n+  config: ../../../../../../tools/java/weaver.toml\n+\n+setup: otel-conformance-java prepare shared:jdbc:mysql-native\n+\n+scenarios:\n+  \"0000\":\n+    spans:\n+      - match:\n+          attributes: {db.system: mysql}\n+          kind: CLIENT\n+          type: db.mysql.client\n+      - match:\n+          attributes: {db.system: mysql, db.operation: SELECT}\n+        expect:\n+          count: 2\n+          instrumentation_scope: {name: MySQL Connector/J}\n+          semantic_conventions:\n+            db.system.name: mysql\n+            db.namespace: conformance\n+            db.query.summary: {present: true}\n+            db.query.text: {present: true}\n+            server.address: 127.0.0.1\n+            server.port: {present: true}\n+    metrics: null\n+  \"0001\":\n+    spans:\n+      - match:\n+          attributes: {db.system: mysql}\n+          kind: CLIENT\n+          type: db.mysql.client\n+      - match:\n+          attributes: {db.system: mysql, db.operation: SELECT}\n+        expect:\n+          count: 3\n+          instrumentation_scope: {name: MySQL Connector/J}\n+          semantic_conventions:\n+            db.system.name: mysql\n+            db.namespace: conformance\n+            db.query.summary: {present: true}\n+            db.query.text: {present: true}\n+            server.address: 127.0.0.1\n+            server.port: {present: true}\n+    metrics: null\n+  \"0002\":\n+    spans:\n+      - match:\n+          attributes: {db.system: mysql}\n+          kind: CLIENT\n+          type: db.mysql.client\n+      - match:\n+          attributes: {db.system: mysql, db.operation: \"(SQL batch)\"}\n+        expect:\n+          count: 1\n+          instrumentation_scope: {name: MySQL Connector/J}\n+          semantic_conventions:\n+            db.system.name: mysql\n+            db.namespace: conformance\n+            db.operation.batch.size: 2\n+            db.query.text: INSERT INTO conformance.items (id, name) VALUES (?, ?)\n+            server.address: 127.0.0.1\n+            server.port: {present: true}\n+    metrics: null\n+  \"0003\":\n+    spans:\n+      - match:\n+          attributes: {db.system: mysql}\n+          kind: CLIENT\n+          type: db.mysql.client\n+      - match:\n+          attributes: {db.system: mysql, db.operation: CALL}",
+      "id": "PRRT_kwDOTuzK5c7BkLax",
+      "opened": "2026-12-09T04:15:53Z",
+      "path": "scenarios/database/java/mysql/jdbc/native/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-09T04:21:13Z",
+          "body": "Fixed in 85da7c6. The focused test and all nine SQL contract tests pass. The regenerated report records the missing name on all three CALL spans.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/571#discussion_r4851567317"
+        }
+      ],
+      "reviewed": "06170609d8339545e60ea0c0808103399555141c",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/571#discussion_r4851528888"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "`present: true` is looser than the shared contract. Exact values would flag a wrong summary/text once Connector/J emits them. For that to work, the matcher needs narrowing (e.g. by `db.statement`). Right now it also selects the connection-init `Load server variables` span, which has different SQL.\n```suggestion\n            db.query.summary: SELECT conformance.items\n            db.query.text: SELECT count(*) >= ? FROM conformance.items\n```\n",
+      "created": "2026-12-11T23:28:46Z",
+      "hunk": "@@ -0,0 +1,100 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+runner: database-conformance\n+runner_config:\n+  backend: mysql\n+instrumented_library: jdbc\n+instrumentation_library: com.mysql:mysql-connector-j\n+scenario_contract: ../../../../../../tools/database/sql-test-client/contracts/mysql.yaml\n+scenario_run: otel-conformance-java run shared:jdbc:mysql-native MysqlNativeScenario\n+\n+env:\n+  JDBC_URL: jdbc:mysql://${DATABASE_HOST}:${DATABASE_PORT}/${DATABASE_NAME}?openTelemetry=REQUIRED\n+  JDBC_USER: ${DATABASE_USER}\n+  JDBC_PASSWORD: ${DATABASE_PASSWORD}\n+  OTEL_LOGS_EXPORTER: none\n+\n+weaver:\n+  config: ../../../../../../tools/java/weaver.toml\n+\n+setup: otel-conformance-java prepare shared:jdbc:mysql-native\n+\n+scenarios:\n+  \"0000\":\n+    spans:\n+      - match:\n+          attributes: {db.system: mysql}\n+          kind: CLIENT\n+          type: db.mysql.client\n+      - match:\n+          attributes: {db.system: mysql, db.operation: SELECT}\n+        expect:\n+          count: 2\n+          instrumentation_scope: {name: MySQL Connector/J}\n+          semantic_conventions:\n+            db.system.name: mysql\n+            db.namespace: conformance\n+            db.query.summary: {present: true}\n+            db.query.text: {present: true}",
+      "id": "PRRT_kwDOTuzK5c7DI5NF",
+      "opened": "2026-12-11T23:58:46Z",
+      "path": "scenarios/database/java/mysql/jdbc/native/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-12T02:18:53Z",
+          "body": "a429a118f15ccfe87a4ccd605f9347c3405e4d9a + #627",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/571#discussion_r4896258654"
+        }
+      ],
+      "reviewed": "85da7c612d2b67f0611803f67f68a34ed5585246",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/571#discussion_r4895264540"
+    }
+  ]
+}

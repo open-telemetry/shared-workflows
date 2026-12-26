@@ -1,0 +1,109 @@
+{
+  "head": "fc971bec23f52f4dc37d7be372ae3677c2e4a69e",
+  "merge": "e451ac9658dd9a5b3c14f52a865f904db2d7ba22",
+  "merged": "2026-12-22T21:31:15Z",
+  "missing_roots": 0,
+  "number": 901,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "is this needed? why do we need to test it's not present?",
+      "created": "2026-12-22T19:26:29Z",
+      "hunk": "@@ -31,7 +31,13 @@ scenarios:\n       - match:\n           attributes:\n             gen_ai.operation.name: chat\n+          kind: client\n           type: gen_ai.client.inference\n+        expect:\n+          count: 4\n+          attributes:\n+            aws.bedrock.guardrail.id:\n+              present: false",
+      "id": "PRRT_kwDOSUeMrM7HwKnY",
+      "opened": "2026-12-22T19:26:28Z",
+      "path": "reference/scenarios/aws-bedrock/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-22T19:43:36Z",
+          "body": "@lmolkova Done — I removed the unnecessary absence assertion from the default scenario.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/901#discussion_r5022952376"
+        }
+      ],
+      "reviewed": "02d53108893b45f825cf57e695973b568c714dc9",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/901#discussion_r5022722439"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "please test that it's present, no need to assert the value, it's not a unit test",
+      "created": "2026-12-22T19:27:15Z",
+      "hunk": "@@ -47,3 +53,28 @@ scenarios:\n     metrics:\n       - gen_ai.client.embeddings.duration\n       - gen_ai.client.embeddings.operation.input_tokens\n+\n+  guardrail:\n+    run: uv run --frozen --python 3.12 --project . python -c 'import scenario; scenario.main(guardrail=True)'\n+    expected_violations:\n+      - id: genai_expected_attribute_missing\n+        context:\n+          missing_attribute: gen_ai.response.id\n+          operation: chat\n+        reason: The Bedrock Converse response does not include a response id.\n+      - id: genai_expected_attribute_missing\n+        context:\n+          missing_attribute: gen_ai.response.model\n+          operation: chat\n+        reason: The Bedrock Converse response does not include a model.\n+    spans:\n+      - match:\n+          attributes:\n+            gen_ai.operation.name: chat\n+            gen_ai.provider.name: aws.bedrock\n+          kind: client\n+          type: gen_ai.client.inference\n+        expect:\n+          count: 1\n+          attributes:\n+            aws.bedrock.guardrail.id: sgi5gkybzqak",
+      "id": "PRRT_kwDOSUeMrM7HwL_V",
+      "opened": "2026-12-22T19:27:15Z",
+      "path": "reference/scenarios/aws-bedrock/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-22T19:43:37Z",
+          "body": "@lmolkova Done — the guardrail scenario now uses `present: true`, so it verifies presence without asserting the value.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/901#discussion_r5022952742"
+        }
+      ],
+      "reviewed": "02d53108893b45f825cf57e695973b568c714dc9",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/901#discussion_r5022732274"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The no-guardrail case checks the span count but never asserts that `aws.bedrock.guardrail.id` is absent. This leaves the omission half of the new \"if and only if\" rule untested. Add `present: false` to this expectation so recording the attribute on requests without `guardrailConfig` fails conformance.",
+      "created": "2026-12-22T19:53:13Z",
+      "hunk": "@@ -31,7 +31,10 @@ scenarios:\n       - match:\n           attributes:\n             gen_ai.operation.name: chat\n+          kind: client\n           type: gen_ai.client.inference\n+        expect:\n+          count: 4",
+      "id": "PRRT_kwDOSUeMrM7Hw8QU",
+      "opened": "2026-12-22T19:53:14Z",
+      "path": "reference/scenarios/aws-bedrock/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-22T20:16:34Z",
+          "body": "not needed",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/901#discussion_r5023336484"
+        }
+      ],
+      "reviewed": "b7b4be3e5ecbeddf9d35c73b098488581d03f639",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/901#discussion_r5023069169"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Scenario READMEs only describe the library and its operations table, so attribute-level notes like this are better left to `scenario.py` and `conformance.yaml`.\n\n```suggestion\n```",
+      "created": "2026-12-22T20:10:55Z",
+      "hunk": "@@ -13,3 +13,7 @@ code. (Knowledge Bases / Agents live in separate Bedrock services and scenarios.\n \n The embeddings error handler records a correlated\n `gen_ai.client.embeddings.exception` WARN log. This scenario does not exercise that path.\n+\n+The `reference` case omits `aws.bedrock.guardrail.id` on Converse requests without\n+a guardrail. The `guardrail` case records it from the `guardrailIdentifier` in\n+the request's `guardrailConfig`, passed to `client.converse()`.",
+      "id": "PRRT_kwDOSUeMrM7HxYBf",
+      "opened": "2026-12-22T20:13:36Z",
+      "path": "reference/scenarios/aws-bedrock/README.md",
+      "replies": [],
+      "reviewed": "b7b4be3e5ecbeddf9d35c73b098488581d03f639",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/901#discussion_r5023268901"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This removes the unconditional missing-guardrail violation, but `reference/scenarios/aws-bedrock/conformance.yaml:15-19` still expects it for the no-guardrail scenario. `reference/scenarios/aws-bedrock/data.json` also retains two findings based on the old requirement. Remove the obsolete expected violation and regenerate `data.json` against the updated model.",
+      "created": "2026-12-22T20:28:28Z",
+      "hunk": "@@ -1275,7 +1275,8 @@ span_refinements:\n       - ref: gen_ai.request.top_k\n         requirement_level: recommended\n       - ref: aws.bedrock.guardrail.id\n-        requirement_level: required\n+        requirement_level:\n+          conditionally_required: If and only if provided in the request.",
+      "id": "PRRT_kwDOSUeMrM7Hx1_y",
+      "opened": "2026-12-22T20:28:28Z",
+      "path": "model/gen-ai/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-12-22T20:36:04Z",
+          "body": "Done — I removed the obsolete expected violation and regenerated `data.json`; the no-guardrail scenario now passes against the conditional requirement.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/901#discussion_r5023563139"
+        }
+      ],
+      "reviewed": "ad7043471cf4b54192f107a14256de0e325854a7",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/901#discussion_r5023474382"
+    }
+  ]
+}

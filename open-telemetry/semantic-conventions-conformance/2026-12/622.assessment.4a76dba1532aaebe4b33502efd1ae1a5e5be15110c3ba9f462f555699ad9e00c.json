@@ -1,0 +1,91 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "fa0cd547cda92228b2d22e6cb919fd492e023951b151c0ee44b266d0599626c0",
+  "input_digest": "4a76dba1532aaebe4b33502efd1ae1a5e5be15110c3ba9f462f555699ad9e00c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/589e25776277fad6e5dce8789b75b5a891f027ae/scenarios/http/java/jetty/opentelemetry-javaagent/src/main/java/JettyJavaagentServerScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2bc14dc27e10fb3961dc0e4a5e88bba4dda2e7d5/scenarios/http/java/jetty/opentelemetry-javaagent/src/main/java/JettyJavaagentServerScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/589e25776277fad6e5dce8789b75b5a891f027ae/scenarios/http/java/jetty/opentelemetry-javaagent/server/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2bc14dc27e10fb3961dc0e4a5e88bba4dda2e7d5/scenarios/http/java/jetty/opentelemetry-javaagent/server/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/589e25776277fad6e5dce8789b75b5a891f027ae/scenarios/http/java/jetty/scenarios/src/main/java/io/opentelemetry/conformance/http/jetty/JettyServerScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2bc14dc27e10fb3961dc0e4a5e88bba4dda2e7d5/scenarios/http/java/jetty/scenarios/src/main/java/io/opentelemetry/conformance/http/jetty/JettyServerScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/7bbe894513991625daf5c9dd7def693ce4384456"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "scenarios:\n  server:\n    run: otel-http-drive --serve otel-conformance-java run jetty:opentelemetry-javaagent io.opentelemetry.conformance.http.jetty.JettyServerScenario",
+          "path": "scenarios/http/java/jetty/opentelemetry-javaagent/server/conformance.yaml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2bc14dc27e10fb3961dc0e4a5e88bba4dda2e7d5/scenarios/http/java/jetty/opentelemetry-javaagent/server/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "scenarios:\n  server:\n    run: otel-http-drive --serve otel-conformance-java run jetty:opentelemetry-javaagent JettyJavaagentServerScenario",
+          "path": "scenarios/http/java/jetty/opentelemetry-javaagent/server/conformance.yaml",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/589e25776277fad6e5dce8789b75b5a891f027ae/scenarios/http/java/jetty/opentelemetry-javaagent/server/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DLEo5",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8f2920a4d7720724be246e8713aa8e61fc1c0b7d/scenarios/http/java/jetty/scenarios/src/main/java/io/opentelemetry/conformance/http/jetty/JettyServerScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2bc14dc27e10fb3961dc0e4a5e88bba4dda2e7d5/scenarios/http/java/jetty/scenarios/src/main/java/io/opentelemetry/conformance/http/jetty/JettyServerScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/12725fe35b4d9f05ecd7681847f7354ed3157c9e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static void main(String[] args) throws Exception {\n    Server server = new Server();\n    server.setStopTimeout(5000);",
+          "path": "scenarios/http/java/jetty/scenarios/src/main/java/io/opentelemetry/conformance/http/jetty/JettyServerScenario.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2bc14dc27e10fb3961dc0e4a5e88bba4dda2e7d5/scenarios/http/java/jetty/scenarios/src/main/java/io/opentelemetry/conformance/http/jetty/JettyServerScenario.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static void main(String[] args) throws Exception {\n    run();\n  }\n\n  public static void run() throws Exception {\n    Server server = new Server();\n    server.setStopTimeout(5000);",
+          "path": "scenarios/http/java/jetty/scenarios/src/main/java/io/opentelemetry/conformance/http/jetty/JettyServerScenario.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8f2920a4d7720724be246e8713aa8e61fc1c0b7d/scenarios/http/java/jetty/scenarios/src/main/java/io/opentelemetry/conformance/http/jetty/JettyServerScenario.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DLXgK",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/12725fe35b4d9f05ecd7681847f7354ed3157c9e/scenarios/http/java/jetty/opentelemetry-javaagent/server/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2bc14dc27e10fb3961dc0e4a5e88bba4dda2e7d5/scenarios/http/java/jetty/opentelemetry-javaagent/server/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/6597809912e015b195349b0858cccde233a6ec4b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "scenarios:\n  server:\n    run: otel-http-drive --serve otel-conformance-java run jetty:opentelemetry-javaagent io.opentelemetry.conformance.http.jetty.JettyServerScenario",
+          "path": "scenarios/http/java/jetty/opentelemetry-javaagent/server/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2bc14dc27e10fb3961dc0e4a5e88bba4dda2e7d5/scenarios/http/java/jetty/opentelemetry-javaagent/server/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "scenarios:\n  server:\n    run: otel-http-drive --serve otel-conformance-java run jetty:opentelemetry-javaagent io.opentelemetry.conformance.http.jetty.JettyServerScenario\n    spans:\n      - match:\n          kind: SERVER\n        expect:\n          # Five exchanges plus the readiness request.\n          count: 6\n          instrumentation_scope:\n            name: io.opentelemetry.jetty-12.0\n    metrics:\n      - http.server.request.duration\n    events: []",
+          "path": "scenarios/http/java/jetty/opentelemetry-javaagent/server/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/12725fe35b4d9f05ecd7681847f7354ed3157c9e/scenarios/http/java/jetty/opentelemetry-javaagent/server/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DS8hj",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

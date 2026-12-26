@@ -1,0 +1,111 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d4db41386849ef3efc413e9c5d8b51dc0a6ea5ed4cb111edc44fed1c771ddd45",
+  "input_digest": "54d1093db19013a05bc0b2ce9d02f47d85eabc1ebf9ca22d49f5a7c9d384996d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a5fdbef37279a1e7bffa0d6c10fed32c016ac4d3/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9e211a215474023fb064a70806755785a41b9e4/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9e211a215474023fb064a70806755785a41b9e4/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractor.java"
+      ],
+      "id": "PRRT_kwDODJKVX86ewYD8",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a5fdbef37279a1e7bffa0d6c10fed32c016ac4d3/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9e211a215474023fb064a70806755785a41b9e4/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractorTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final class Response {\n    private final Long cacheReadInputTokens;\n    private final Long reasoningOutputTokens;\n\n    private Response(Long cacheReadInputTokens, Long reasoningOutputTokens) {\n      this.cacheReadInputTokens = cacheReadInputTokens;\n      this.reasoningOutputTokens = reasoningOutputTokens;\n    }\n  }",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractorTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9e211a215474023fb064a70806755785a41b9e4/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractorTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final class Response {\n    @Nullable private final Long cacheReadInputTokens;\n    @Nullable private final Long reasoningOutputTokens;\n\n    private Response(@Nullable Long cacheReadInputTokens, @Nullable Long reasoningOutputTokens) {\n      this.cacheReadInputTokens = cacheReadInputTokens;\n      this.reasoningOutputTokens = reasoningOutputTokens;\n    }\n  }",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractorTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a5fdbef37279a1e7bffa0d6c10fed32c016ac4d3/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractorTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ewYEW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f5a787e849b91407ec758add6d0b610fbc9900b0/instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ChatAttributesGetterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9e211a215474023fb064a70806755785a41b9e4/instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ChatAttributesGetterTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assertThat(getter.getUsageCacheReadInputTokens(REQUEST, response)).isEqualTo(12L);\n    assertThat(getter.getUsageReasoningOutputTokens(REQUEST, response)).isEqualTo(4L);",
+          "path": "instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ChatAttributesGetterTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9e211a215474023fb064a70806755785a41b9e4/instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ChatAttributesGetterTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    assertThat(getter.getUsageCacheReadInputTokens(REQUEST, response)).isEqualTo(12);\n    assertThat(getter.getUsageReasoningOutputTokens(REQUEST, response)).isEqualTo(4);",
+          "path": "instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ChatAttributesGetterTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f5a787e849b91407ec758add6d0b610fbc9900b0/instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ChatAttributesGetterTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fDY7X",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f5a787e849b91407ec758add6d0b610fbc9900b0/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9e211a215474023fb064a70806755785a41b9e4/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f5a787e849b91407ec758add6d0b610fbc9900b0/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9e211a215474023fb064a70806755785a41b9e4/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractorTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static final AttributeKey<Long> GEN_AI_USAGE_CACHE_READ_INPUT_TOKENS =\n      longKey(\"gen_ai.usage.cache_read.input_tokens\");\n  static final AttributeKey<Long> GEN_AI_USAGE_OUTPUT_TOKENS =\n      longKey(\"gen_ai.usage.output_tokens\");\n  static final AttributeKey<Long> GEN_AI_USAGE_REASONING_OUTPUT_TOKENS =\n      longKey(\"gen_ai.usage.reasoning.output_tokens\");",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9e211a215474023fb064a70806755785a41b9e4/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractor.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final AttributeKey<Long> GEN_AI_USAGE_CACHE_READ_INPUT_TOKENS =\n      longKey(\"gen_ai.usage.cache_read.input_tokens\");\n  static final AttributeKey<Long> GEN_AI_USAGE_OUTPUT_TOKENS =\n      longKey(\"gen_ai.usage.output_tokens\");\n  private static final AttributeKey<Long> GEN_AI_USAGE_REASONING_OUTPUT_TOKENS =\n      longKey(\"gen_ai.usage.reasoning.output_tokens\");",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f5a787e849b91407ec758add6d0b610fbc9900b0/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fDY82",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f5a787e849b91407ec758add6d0b610fbc9900b0/instrumentation/openai/openai-java-1.1/testing/src/main/resources/mappings/io.opentelemetry.instrumentation.openai.v1_1.abstractchattest.basic.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f5a787e849b91407ec758add6d0b610fbc9900b0/instrumentation/openai/openai-java-1.1/testing/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/AbstractChatTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9e211a215474023fb064a70806755785a41b9e4/instrumentation/openai/openai-java-1.1/testing/src/main/resources/mappings/io.opentelemetry.instrumentation.openai.v1_1.abstractchattest.basic.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9e211a215474023fb064a70806755785a41b9e4/instrumentation/openai/openai-java-1.1/testing/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/AbstractChatTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86fDY8S",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    }
+  ]
+}

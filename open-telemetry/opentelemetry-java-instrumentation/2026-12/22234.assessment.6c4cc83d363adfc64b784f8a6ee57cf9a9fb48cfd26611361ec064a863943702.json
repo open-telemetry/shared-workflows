@@ -1,0 +1,31 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "84ab3ca2af8538a5539770ef0d5e349719c0b627ae57bb95af389552023bc25b",
+  "input_digest": "6c4cc83d363adfc64b784f8a6ee57cf9a9fb48cfd26611361ec064a863943702",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4ba46085e950094ffb5d49b6789081879d2341eb/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/classes/ClassesLoadedHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fe244e9a4b79c400bdb355028f0d88056d181ed6/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/classes/ClassesLoadedHandler.java"
+      ],
+      "id": "PRRT_kwDODJKVX87HWEil",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/464ce501f95fe44f7d32af1ea80d22e5eaaac17c/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/cpu/OverallCpuLoadHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fe244e9a4b79c400bdb355028f0d88056d181ed6/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/cpu/OverallCpuLoadHandler.java"
+      ],
+      "id": "PRRT_kwDODJKVX87HWlTD",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7b8c7dfa7a2c60b073368c78dd4c7088da3fd92eea8bdcc872423d03e7c8fcc6",
+  "input_digest": "220d33afda14e44ddea27f11ee7484ca6177d9f1b8df50c246368ff86fb7f56d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a214e85503cd2a0291f88b61fccd17d554d734ba/instrumentation/spring/spring-core-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/core/v2_0/SimpleAsyncTaskExecutorInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bafe919677342ed3e1bfa8ff68eb9465c3097bd5/instrumentation/spring/spring-core-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/core/v2_0/SimpleAsyncTaskExecutorInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2464d04b4f4bf00f390d5408e1450497f88bbe5b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @Advice.OnMethodEnter(suppress = Throwable.class)\n    @Advice.AssignReturned.ToArguments(@ToArgument(0))\n    public static Runnable enterJobSubmit(@Advice.Argument(0) Runnable task) {\n      Context context = Java8BytecodeBridge.currentContext();\n      return ContextPropagatingRunnable.propagateContext(task, context);\n    }",
+          "path": "instrumentation/spring/spring-core-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/core/v2_0/SimpleAsyncTaskExecutorInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bafe919677342ed3e1bfa8ff68eb9465c3097bd5/instrumentation/spring/spring-core-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/core/v2_0/SimpleAsyncTaskExecutorInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "    @Advice.OnMethodEnter(suppress = Throwable.class)\n    @Nullable\n    public static PropagatedContext enterJobSubmit(@Advice.Argument(0) Runnable task) {\n      Context context = Java8BytecodeBridge.currentContext();\n      if (ExecutorAdviceHelper.shouldPropagateContext(context, task)) {\n        return ExecutorAdviceHelper.attachContextToTask(context, PROPAGATED_CONTEXT, task);\n      }\n      return null;\n    }",
+          "path": "instrumentation/spring/spring-core-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/core/v2_0/SimpleAsyncTaskExecutorInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a214e85503cd2a0291f88b61fccd17d554d734ba/instrumentation/spring/spring-core-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/core/v2_0/SimpleAsyncTaskExecutorInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX852ajcI",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

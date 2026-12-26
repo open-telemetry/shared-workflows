@@ -1,0 +1,31 @@
+{
+  "head": "f1bbe99f08cd65004b961e6041dd34b2bf344a4a",
+  "merge": "d86251a272b6e148b32e8ad75f946659babb0a34",
+  "merged": "2026-12-22T19:29:41Z",
+  "missing_roots": 0,
+  "number": 22222,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please retain a released Play milestone rather than a `-SNAPSHOT`: Gradle treats snapshots as changing dependencies, so later builds of the same source revision can resolve different framework artifacts. The snapshot exclusion in `.github/renovate.json5:116-121` covers only the Play plugin, not these runtime dependencies. Keep M9 here until a released successor is available.",
+      "created": "2026-12-22T00:13:48Z",
+      "hunk": "@@ -17,15 +17,15 @@ play {\n }\n \n dependencies {\n-  val playVersion = \"3.1.0-M9\"\n+  val playVersion = \"3.1.0-M10-83652770-SNAPSHOT\"",
+      "id": "PRRT_kwDODJKVX87HShAQ",
+      "opened": "2026-12-22T00:13:49Z",
+      "path": "smoke-tests/images/play/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-22T02:47:48Z",
+          "body": "Restored all five Play dependencies to `3.1.0-M9` in f1bbe99f08. I also restricted the examples' Sonatype snapshot repositories to `io.opentelemetry` and its subgroups so Renovate won't pick up Play snapshots from them.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22222#discussion_r5010979258"
+        }
+      ],
+      "reviewed": "863f5a9835329a149c7ad51358d712c4bc0e912e",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22222#discussion_r5009793788"
+    }
+  ]
+}

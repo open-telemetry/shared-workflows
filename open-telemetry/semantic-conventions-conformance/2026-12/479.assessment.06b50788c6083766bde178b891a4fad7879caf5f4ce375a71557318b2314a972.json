@@ -1,0 +1,123 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "2a6c7b35f0d6ba3048cb94e63d44e4496ae62ac6ae6a17a9cfcf0419ccacfd91",
+  "input_digest": "06b50788c6083766bde178b891a4fad7879caf5f4ce375a71557318b2314a972",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2bb09fbdd5dc5b3f0f8f38c04755615ee8191ddc/tools/http/test-client/contract.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2bb09fbdd5dc5b3f0f8f38c04755615ee8191ddc/scenarios/http/python/wsgi/opentelemetry-wsgi/server/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7261ad6146f6fe1657a9ac33ad9a3390233a2dba/tools/http/test-client/contract.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7261ad6146f6fe1657a9ac33ad9a3390233a2dba/scenarios/http/python/wsgi/opentelemetry-wsgi/server/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/0abf8a0c1ce5d26c521b8f19ded1081ced25ffc3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      \"signal_name\": \"GET /users/123\",\n      \"context\": {\n        \"kind\": \"server\",\n        \"target\": \"/users/123\"\n      }\n    },\n    {\n      \"id\": \"http_route_not_present\",\n      \"message\": \"Server span 'GET /users/456' uses target '/users/456' but lacks 'http.route', so the matched route and target cardinality cannot be verified.\",\n      \"signal_type\": \"span\",\n      \"signal_name\": \"GET /users/456\",\n      \"context\": {\n        \"kind\": \"server\",\n        \"target\": \"/users/456\"\n      }\n    },\n    {\n      \"id\": \"http_route_not_present\",\n      \"message\": \"Server span 'POST /items' uses target '/items' but lacks 'http.route', so the matched route and target cardinality cannot be verified.\",\n      \"signal_type\": \"span\",\n      \"signal_name\": \"POST /items\",",
+          "path": "scenarios/http/python/wsgi/opentelemetry-wsgi/server/data.json",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7261ad6146f6fe1657a9ac33ad9a3390233a2dba/scenarios/http/python/wsgi/opentelemetry-wsgi/server/data.json"
+        },
+        "reviewed": {
+          "excerpt": "      \"signal_name\": \"GET /users/123\",\n      \"context\": {\n        \"kind\": \"server\",\n        \"target\": \"/users/123\"\n      }\n    },\n    {\n      \"id\": \"http_route_not_present\",\n      \"message\": \"Server span 'POST /items' uses target '/items' but lacks 'http.route', so the matched route and target cardinality cannot be verified.\",\n      \"signal_type\": \"span\",\n      \"signal_name\": \"POST /items\",",
+          "path": "scenarios/http/python/wsgi/opentelemetry-wsgi/server/data.json",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2bb09fbdd5dc5b3f0f8f38c04755615ee8191ddc/scenarios/http/python/wsgi/opentelemetry-wsgi/server/data.json"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c61C8T7",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ec98b5fc75090932541c29e29f42e8df8afad917/tools/http/runner/src/http_conformance/policies/http_span_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7261ad6146f6fe1657a9ac33ad9a3390233a2dba/tools/http/runner/src/http_conformance/policies/http_span_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ec98b5fc75090932541c29e29f42e8df8afad917/scenarios/http/php/codeigniter/opentelemetry-codeigniter/server/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7261ad6146f6fe1657a9ac33ad9a3390233a2dba/scenarios/http/php/codeigniter/opentelemetry-codeigniter/server/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/2ef5c821b92a29c3675672e7962469f9e8228922"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "\t_http_span_kind(input.sample.span) == \"server\"\n\tpath := _http_attr_value(input.sample.span, \"url.path\")\n\tis_string(path)\n\tendswith(split(path, \"?\")[0], \"/users/456\")\n\tnot _http_has_attr(input.sample.span, \"url.query\")",
+          "path": "tools/http/runner/src/http_conformance/policies/http_span_validation.rego",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7261ad6146f6fe1657a9ac33ad9a3390233a2dba/tools/http/runner/src/http_conformance/policies/http_span_validation.rego"
+        },
+        "reviewed": {
+          "excerpt": "\t_http_span_kind(input.sample.span) == \"server\"\n\tpath := _http_attr_value(input.sample.span, \"url.path\")\n\tis_string(path)\n\tsplit(path, \"?\")[0] == \"/users/456\"\n\tnot _http_has_attr(input.sample.span, \"url.query\")",
+          "path": "tools/http/runner/src/http_conformance/policies/http_span_validation.rego",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ec98b5fc75090932541c29e29f42e8df8afad917/tools/http/runner/src/http_conformance/policies/http_span_validation.rego"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7ANClj",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ec98b5fc75090932541c29e29f42e8df8afad917/tools/http/runner/tests/test_http_policy.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7261ad6146f6fe1657a9ac33ad9a3390233a2dba/tools/http/runner/tests/test_http_policy.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/6669dc53fef05dcf9c402d5d93a0aafbcb73b56d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    targets = [\n        request.path\n        for request in REQUESTS\n        if request.method == \"GET\" and \"?\" in request.path\n    ]\n    assert len(targets) == 1, f\"expected one query request, got {targets}\"\n    path, _, query = targets[0].partition(\"?\")\n    return path, query",
+          "path": "tools/http/runner/tests/test_http_policy.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7261ad6146f6fe1657a9ac33ad9a3390233a2dba/tools/http/runner/tests/test_http_policy.py"
+        },
+        "reviewed": {
+          "excerpt": "    scenarios = yaml.safe_load(_CONTRACT.read_text(encoding=\"utf-8\"))[\n        \"scenarios\"\n    ]\n    targets = [\n        request[\"path\"]\n        for scenario in scenarios\n        if (request := scenario[\"action\"][\"request\"])\n        if request[\"method\"] == \"GET\" and \"?\" in request[\"path\"]\n    ]\n    assert len(targets) == 1, f\"expected one query request, got {targets}\"\n    path, _, query = targets[0].partition(\"?\")\n    return path, query",
+          "path": "tools/http/runner/tests/test_http_policy.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ec98b5fc75090932541c29e29f42e8df8afad917/tools/http/runner/tests/test_http_policy.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7ANCll",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c7DJh3T",
+      "kind": null,
+      "original": "PRRT_kwDOTuzK5c7ANClj",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/08b17d0d5542ad6fb5e50a0fea23b77a60d33542/tools/http/runner/src/http_conformance/policies/http_span_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7261ad6146f6fe1657a9ac33ad9a3390233a2dba/tools/http/runner/src/http_conformance/policies/http_span_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/8c8b3669ea81e27e9ece467ba564c697adb0afcd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "\tsprintf(\n\t\t\"Span '%v' is missing conditionally required attribute 'url.query' for contract request '/users/456?fields=name&verbose=true'\",\n\t\t[input.sample.span.name],\n\t),",
+          "path": "tools/http/runner/src/http_conformance/policies/http_span_validation.rego",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7261ad6146f6fe1657a9ac33ad9a3390233a2dba/tools/http/runner/src/http_conformance/policies/http_span_validation.rego"
+        },
+        "reviewed": {
+          "excerpt": "\tsprintf(\n\t\t\"Span '%v' is missing required attribute 'url.query' for contract request '/users/456?fields=name&verbose=true'\",\n\t\t[input.sample.span.name],\n\t),",
+          "path": "tools/http/runner/src/http_conformance/policies/http_span_validation.rego",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/08b17d0d5542ad6fb5e50a0fea23b77a60d33542/tools/http/runner/src/http_conformance/policies/http_span_validation.rego"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DJh3d",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

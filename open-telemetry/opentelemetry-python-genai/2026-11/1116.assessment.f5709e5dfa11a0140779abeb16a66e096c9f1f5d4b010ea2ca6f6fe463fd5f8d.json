@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "63730abefe1f64d1b08ef7fec29d4d9ac1be33049a9e404c270ea469423a5e37",
+  "input_digest": "f5709e5dfa11a0140779abeb16a66e096c9f1f5d4b010ea2ca6f6fe463fd5f8d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f5da1c43a0450a71b5df82f675733cb083598e57/util/opentelemetry-util-genai/tests/test_stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c7ea5fdba49e0b7a569356b550a69327efdde2b8/util/opentelemetry-util-genai/tests/test_stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/6ae56602a81bb0f9bfd98f316c601d19a357bf5c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    invocation = _suspended_tool_invocation()\n    spans_at_finalize = []\n\n    class _RecordingWrapper(wrapper_cls):\n        def _on_stream_error(self, error):\n            spans_at_finalize.append(get_current_span())\n            super()._on_stream_error(error)\n\n    wrapper = _RecordingWrapper(iter([\"a\", \"b\"]), invocation)\n    with pytest.raises(RuntimeError):\n        for _ in wrapper:\n            raise RuntimeError(\"caller error\")\n\n    del wrapper\n    gc.collect()\n\n    assert len(spans_at_finalize) == 1\n    assert spans_at_finalize[0] is not invocation.span\n    assert get_current_span() is not invocation.span",
+          "path": "util/opentelemetry-util-genai/tests/test_stream.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c7ea5fdba49e0b7a569356b550a69327efdde2b8/util/opentelemetry-util-genai/tests/test_stream.py"
+        },
+        "reviewed": {
+          "excerpt": "    invocation = _suspended_tool_invocation()\n    errors = []\n\n    class _RecordingWrapper(wrapper_cls):\n        def _on_stream_error(self, error):\n            errors.append(error)\n            super()._on_stream_error(error)\n\n    wrapper = _RecordingWrapper(iter([\"a\", \"b\"]), invocation)\n    with pytest.raises(RuntimeError):\n        for _ in wrapper:\n            raise RuntimeError(\"caller error\")\n\n    del wrapper\n    gc.collect()\n\n    assert len(errors) == 1\n    assert invocation.span.end_time is not None\n    assert get_current_span() is not invocation.span",
+          "path": "util/opentelemetry-util-genai/tests/test_stream.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f5da1c43a0450a71b5df82f675733cb083598e57/util/opentelemetry-util-genai/tests/test_stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP866ONkI",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f5da1c43a0450a71b5df82f675733cb083598e57/util/opentelemetry-util-genai/tests/test_stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c7ea5fdba49e0b7a569356b550a69327efdde2b8/util/opentelemetry-util-genai/tests/test_stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c7ea5fdba49e0b7a569356b550a69327efdde2b8/util/opentelemetry-util-genai/tests/test_stream.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    del wrapper\n    gc.collect()\n\n    assert len(spans_at_finalize) == 1\n    assert spans_at_finalize[0] is not invocation.span\n    assert get_current_span() is not invocation.span\n    span = invocation.span\n    assert span.end_time is not None\n    assert span.status.status_code is StatusCode.ERROR\n    assert span.attributes[\"error.type\"] == expected_error_type",
+          "path": "util/opentelemetry-util-genai/tests/test_stream.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c7ea5fdba49e0b7a569356b550a69327efdde2b8/util/opentelemetry-util-genai/tests/test_stream.py"
+        },
+        "reviewed": {
+          "excerpt": "    del wrapper\n    gc.collect()\n\n    assert len(errors) == 1\n    assert invocation.span.end_time is not None\n    assert get_current_span() is not invocation.span",
+          "path": "util/opentelemetry-util-genai/tests/test_stream.py",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f5da1c43a0450a71b5df82f675733cb083598e57/util/opentelemetry-util-genai/tests/test_stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP866ONkV",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "f6612ff804f92ce71b38fa0df5130eab4141e7156eca4ea228fa539950a44503",
+  "input_digest": "5e4da9464dce11a699824fa4058fddee2601d085ba80b16fb6a0992bee260052",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "id": "PRRT_kwDODJKVX85oeebq",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/28066c434086eb6b89f0ca61c00517d5169199b2/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/InstrumentationModuleInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/be30e0c903ded55d555ea2efaf591cd3eb62d130/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/InstrumentationModuleInstaller.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (!isInstrumentationEnabled(\n        instrumentationModule.instrumentationNames(),\n        instrumentationModule.defaultEnabled(config))) {",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/InstrumentationModuleInstaller.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/be30e0c903ded55d555ea2efaf591cd3eb62d130/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/InstrumentationModuleInstaller.java"
+        },
+        "reviewed": {
+          "excerpt": "    boolean defaultEnabled;\n    try {\n      defaultEnabled = instrumentationModule.defaultEnabled();\n    } catch (UnsupportedOperationException e) {\n      // fall back to the deprecated method\n      defaultEnabled = instrumentationModule.defaultEnabled(config);\n    }\n    if (!isInstrumentationEnabled(instrumentationModule.instrumentationNames(), defaultEnabled)) {",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/InstrumentationModuleInstaller.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/28066c434086eb6b89f0ca61c00517d5169199b2/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/InstrumentationModuleInstaller.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85oeo4P",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3fbe450a1dab2e5f35ec134e60a21549bc0eb6d6/testing/agent-exporter/src/main/java/io/opentelemetry/javaagent/testing/instrumentation/DenyUnsafeInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/be30e0c903ded55d555ea2efaf591cd3eb62d130/testing/agent-exporter/src/main/java/io/opentelemetry/javaagent/testing/instrumentation/DenyUnsafeInstrumentationModule.java"
+      ],
+      "id": "PRRT_kwDODJKVX85oj3oY",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3fbe450a1dab2e5f35ec134e60a21549bc0eb6d6/instrumentation/spring/spring-ws-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ws/v2_0/SpringWsInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/be30e0c903ded55d555ea2efaf591cd3eb62d130/instrumentation/spring/spring-ws-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ws/v2_0/SpringWsInstrumentationModule.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public boolean defaultEnabled() {\n    // this instrumentation only produces controller telemetry\n    return super.defaultEnabled() && ExperimentalConfig.get().controllerTelemetryEnabled();\n  }",
+          "path": "instrumentation/spring/spring-ws-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ws/v2_0/SpringWsInstrumentationModule.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/be30e0c903ded55d555ea2efaf591cd3eb62d130/instrumentation/spring/spring-ws-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ws/v2_0/SpringWsInstrumentationModule.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public boolean defaultEnabled() {\n    // this instrumentation only produces controller telemetry\n    return AgentConfig.instrumentationMode().equals(\"default\")\n        && ExperimentalConfig.get().controllerTelemetryEnabled();\n  }",
+          "path": "instrumentation/spring/spring-ws-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ws/v2_0/SpringWsInstrumentationModule.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3fbe450a1dab2e5f35ec134e60a21549bc0eb6d6/instrumentation/spring/spring-ws-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ws/v2_0/SpringWsInstrumentationModule.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85oj4-z",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8e6c9f3b77b61769caf947a3b93ab5f258863937/instrumentation/internal/internal-application-logger/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/internal/logging/ApplicationLoggingInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/be30e0c903ded55d555ea2efaf591cd3eb62d130/instrumentation/internal/internal-application-logger/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/internal/logging/ApplicationLoggingInstrumentationModule.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public boolean defaultEnabled() {\n    // only enable this instrumentation if the application logger is enabled\n    return super.defaultEnabled() && \"application\".equals(EarlyInitAgentConfig.get().getLogging());\n  }",
+          "path": "instrumentation/internal/internal-application-logger/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/internal/logging/ApplicationLoggingInstrumentationModule.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/be30e0c903ded55d555ea2efaf591cd3eb62d130/instrumentation/internal/internal-application-logger/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/internal/logging/ApplicationLoggingInstrumentationModule.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public boolean defaultEnabled() {\n    // only enable this instrumentation if the application logger is enabled\n    String logging =\n        DeclarativeConfigUtil.getInstrumentationConfig(GlobalOpenTelemetry.get(), \"agent\")\n            .getString(\"logging\");\n    return super.defaultEnabled() && \"application\".equals(logging);\n  }",
+          "path": "instrumentation/internal/internal-application-logger/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/internal/logging/ApplicationLoggingInstrumentationModule.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8e6c9f3b77b61769caf947a3b93ab5f258863937/instrumentation/internal/internal-application-logger/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/internal/logging/ApplicationLoggingInstrumentationModule.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85oubKm",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8e6c9f3b77b61769caf947a3b93ab5f258863937/testing/agent-exporter/src/main/java/io/opentelemetry/javaagent/testing/instrumentation/DenyUnsafeInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/be30e0c903ded55d555ea2efaf591cd3eb62d130/testing/agent-exporter/src/main/java/io/opentelemetry/javaagent/testing/instrumentation/DenyUnsafeInstrumentationModule.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public boolean defaultEnabled() {\n    // using a system property here will enable the instrumentation when declarative config is used\n    return Boolean.getBoolean(\"otel.instrumentation.deny-unsafe.enabled\");\n  }",
+          "path": "testing/agent-exporter/src/main/java/io/opentelemetry/javaagent/testing/instrumentation/DenyUnsafeInstrumentationModule.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/be30e0c903ded55d555ea2efaf591cd3eb62d130/testing/agent-exporter/src/main/java/io/opentelemetry/javaagent/testing/instrumentation/DenyUnsafeInstrumentationModule.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public boolean defaultEnabled() {\n    // This setting is for testing purposes only.\n    // We're using a system property here will enable the instrumentation even when declarative\n    // config is used.\n    // Otherwise, we'd need to patch YAML files to enable this instrumentation.\n    // It's still possible to enable/disable it via declarative config, this just controls the\n    // default.\n    return Boolean.getBoolean(\"otel.javaagent.testing.deny-unsafe\");\n  }",
+          "path": "testing/agent-exporter/src/main/java/io/opentelemetry/javaagent/testing/instrumentation/DenyUnsafeInstrumentationModule.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8e6c9f3b77b61769caf947a3b93ab5f258863937/testing/agent-exporter/src/main/java/io/opentelemetry/javaagent/testing/instrumentation/DenyUnsafeInstrumentationModule.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85oucqD",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

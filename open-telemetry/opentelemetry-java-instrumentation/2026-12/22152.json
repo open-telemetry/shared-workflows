@@ -1,0 +1,31 @@
+{
+  "head": "7b0767ad489b9df0e97ef246305c6f14a29587a3",
+  "merge": "56744e55c9ebac96cff094fdca40263bedcfa651",
+  "merged": "2026-12-21T07:52:31Z",
+  "missing_roots": 0,
+  "number": 22152,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** This move breaks the public API of a published artifact, but the PR adds no `CHANGELOG.md` entry. Any code that refers to `io.opentelemetry.instrumentation.sofarpc.v5_4.OpenTelemetryClientFilter` or `OpenTelemetryServerFilter` will stop compiling or loading, and this also applies to `OpenTelemetryServerFilter`.\n\n**Why:** `opentelemetry-sofa-rpc-5.4-autoconfigure` has been on Maven Central since 2.30.0-alpha. The published 2.34.0-alpha jar contains `io/opentelemetry/instrumentation/sofarpc/v5_4/OpenTelemetryClientFilter.class` and `OpenTelemetryServerFilter.class` as public classes, and its `META-INF/services/com.alipay.sofa.rpc.filter.Filter` lists those names. CONTRIBUTING.md and `.github/copilot-instructions.md` require an `Unreleased` CHANGELOG entry for breaking changes, including breaking changes to alpha APIs under \"Breaking changes to non-stable APIs\". Users who only rely on SPI auto-registration are unaffected because the `@Extension` aliases do not change.",
+      "created": "2026-12-18T19:25:52Z",
+      "hunk": "@@ -3,7 +3,7 @@\n  * SPDX-License-Identifier: Apache-2.0\n  */\n \n-package io.opentelemetry.instrumentation.sofarpc.v5_4;\n+package io.opentelemetry.instrumentation.sofarpc.v5_4.autoconfigure;",
+      "id": "PRRT_kwDODJKVX87GSMRw",
+      "opened": "2026-12-18T19:25:51Z",
+      "path": "instrumentation/sofa-rpc-5.4/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/autoconfigure/OpenTelemetryClientFilter.java",
+      "replies": [
+        {
+          "at": "2026-12-18T19:34:26Z",
+          "body": "Added an Unreleased changelog entry in 9aeabb9e8e02b93e8e2e3e0d83fd5d7b6da500de and migration guidance in the PR description. Direct references to either filter need the new package name. Automatic discovery is unchanged.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22152#discussion_r4982367178"
+        }
+      ],
+      "reviewed": "e011b49a91840316557271db94cc126c33a45fd5",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22152#discussion_r4982274252"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "29fbe32b913ceb3aa2e6f68cb99edfe8efb3db9cfffa47c1b1972688e4867e49",
+  "input_digest": "558005a6bec1c4a2dc8475b0d9a8b335dcce2913aaad65deeb1df700c5353469",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/405c34060bae5f1056bf3d42f3b0ec92d8b419a4/scenarios/gen-ai/python/crewai/openinference/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/405c34060bae5f1056bf3d42f3b0ec92d8b419a4/scenarios/gen-ai/python/crewai/openinference/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8b74211c6730f63c7532366027cda88195056fe2/scenarios/gen-ai/python/crewai/openinference/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8b74211c6730f63c7532366027cda88195056fe2/scenarios/gen-ai/python/crewai/openinference/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8b74211c6730f63c7532366027cda88195056fe2/scenarios/gen-ai/python/crewai/openinference/pyproject.toml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/c6c42552df65c80a8108ed3d51bf5d66281eae4d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"findings\": [\n    {\n      \"id\": \"missing_attribute\",\n      \"message\": \"Attribute 'crew_agents' does not exist in the registry.\",\n      \"signal_type\": \"span\",\n      \"signal_name\": \"Crew_<id>.kickoff\",\n      \"context\": {\n        \"attribute_key\": \"crew_agents\"\n      }\n    },",
+          "path": "scenarios/gen-ai/python/crewai/openinference/data.json",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8b74211c6730f63c7532366027cda88195056fe2/scenarios/gen-ai/python/crewai/openinference/data.json"
+        },
+        "reviewed": {
+          "excerpt": "  \"findings\": [\n    {\n      \"id\": \"missing_attribute\",\n      \"message\": \"Attribute 'crew_agents' does not exist in the registry.\",\n      \"signal_type\": \"span\",\n      \"signal_name\": \"Crew_8041d7e6-d0fd-42b9-9e60-4004ce2e02f3.kickoff\",\n      \"context\": {\n        \"attribute_key\": \"crew_agents\"\n      }\n    },",
+          "path": "scenarios/gen-ai/python/crewai/openinference/data.json",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/405c34060bae5f1056bf3d42f3b0ec92d8b419a4/scenarios/gen-ai/python/crewai/openinference/data.json"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dVWJT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6dVxhl",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6dWYto",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

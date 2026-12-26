@@ -1,0 +1,66 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "9f31dfee4d29b4ece50a2e97570ba91e07ecb1e676523ab4082f9121c49714d3",
+  "input_digest": "b5db538f7830f5490cc04bcffa9ac6208c3a9a5fb756de35910c8e1d97956a5e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9bb7de247015ea70a27cb28901761b1fd09a0630/instrumentation/graphql-java/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8ff8bbe4633a8ce8f3241b5afba04eeb5831908b/instrumentation/graphql-java/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/612046943cfdfe8cc877cdf86bd3fc7e05b01b58"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| `otel.instrumentation.graphql.capture-query`                       | Boolean | `true`  | Whether to capture the query in `graphql.document` span attribute.                                                                                                                                                      |\n\n## Settings for the GraphQL 20 instrumentation",
+          "path": "instrumentation/graphql-java/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8ff8bbe4633a8ce8f3241b5afba04eeb5831908b/instrumentation/graphql-java/README.md"
+        },
+        "reviewed": {
+          "excerpt": "| `otel.instrumentation.graphql.capture-query`                       | Boolean | `true`  | Whether to capture the query in `graphql.document` span attribute.                                                                                                                                                      |\n\nWith `otel.instrumentation.common.v3-preview=true`, GraphQL operation spans have `SERVER` kind\nand the [v1.44.0 GraphQL schema URL](https://opentelemetry.io/schemas/1.44.0).\nBy default, they remain `INTERNAL` spans without a schema URL. GraphQL 20 data-fetcher\nspans remain `INTERNAL` and have no schema URL in either mode.\n\n## Settings for the GraphQL 20 instrumentation",
+          "path": "instrumentation/graphql-java/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9bb7de247015ea70a27cb28901761b1fd09a0630/instrumentation/graphql-java/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mJ9dh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/612046943cfdfe8cc877cdf86bd3fc7e05b01b58/instrumentation/graphql-java/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8ff8bbe4633a8ce8f3241b5afba04eeb5831908b/instrumentation/graphql-java/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/64a9a359383c0e64f870647d23b890c2199fc51b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| `otel.instrumentation.graphql.capture-query`                       | Boolean | `true`  | Whether to capture the query in `graphql.document` span attribute.                                                                                                                                                      |\n\n## Settings for the GraphQL 20 instrumentation",
+          "path": "instrumentation/graphql-java/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8ff8bbe4633a8ce8f3241b5afba04eeb5831908b/instrumentation/graphql-java/README.md"
+        },
+        "reviewed": {
+          "excerpt": "| `otel.instrumentation.graphql.capture-query`                       | Boolean | `true`  | Whether to capture the query in `graphql.document` span attribute.                                                                                                                                                      |\n\nGraphQL operation spans use the\n[v1.44.0 OpenTelemetry schema URL](https://opentelemetry.io/schemas/1.44.0) and retain `INTERNAL`\nkind. The convention recommends `SERVER` kind, but GraphQL execution can run beneath an HTTP server\nor controller span, where a nested `SERVER` span could be suppressed. GraphQL 20 data-fetcher spans\nremain `INTERNAL` and have no OpenTelemetry schema URL.\n\n## Settings for the GraphQL 20 instrumentation",
+          "path": "instrumentation/graphql-java/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/612046943cfdfe8cc877cdf86bd3fc7e05b01b58/instrumentation/graphql-java/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mSENs",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86mSjQL",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

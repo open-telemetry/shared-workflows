@@ -1,0 +1,31 @@
+{
+  "head": "94723606de5f3c67783ad8d29934c88f5aee192a",
+  "merge": "39209fe613c146edb1e56465d9394649c8119ef1",
+  "merged": "2026-12-22T10:20:38Z",
+  "missing_roots": 0,
+  "number": 22198,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Delete the jar row and keep only the war case. The jar row builds a stand-in jar named like the agent artifact, so it looks like it checks the real built agent jar, as the deleted `archiveUrl(JarAnalyzer.class)` case did. Its checks already run elsewhere, so only the war row adds coverage.\n\n**Why:** Both rows create the same manifest-only archive and differ only by file extension. `JarDetailsTest.forUrl_handlesPathWithSpaces` already checks that the manifest becomes the `Title by Vendor` description: https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc771d2732226d20e9c75cce1088eb82cc8e1e7a/instrumentation/runtime-telemetry/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarDetailsTest.java#L31-L44. `processUrl_EmitsMavenMetadata` already checks that a temp `.jar` gets `package.type` `jar` and a file-name `package.path`.\n\n```suggestion\n  @CsvSource(\"app.war, war, Dummy App\")\n```",
+      "created": "2026-12-21T18:30:40Z",
+      "hunk": "@@ -19,28 +19,60 @@\n import io.opentelemetry.api.logs.Logger;\n import io.opentelemetry.api.trace.Tracer;\n import io.opentelemetry.sdk.testing.assertj.AttributesAssert;\n-import java.io.File;\n import java.io.IOException;\n-import java.net.MalformedURLException;\n+import java.io.OutputStream;\n import java.net.URL;\n import java.nio.file.Files;\n import java.nio.file.Path;\n import java.security.MessageDigest;\n import java.security.NoSuchAlgorithmException;\n import java.util.function.Consumer;\n+import java.util.jar.Attributes.Name;\n import java.util.jar.JarEntry;\n import java.util.jar.JarOutputStream;\n+import java.util.jar.Manifest;\n import java.util.stream.Stream;\n import org.junit.jupiter.api.Test;\n import org.junit.jupiter.api.io.TempDir;\n import org.junit.jupiter.params.ParameterizedTest;\n import org.junit.jupiter.params.provider.Arguments;\n+import org.junit.jupiter.params.provider.CsvSource;\n import org.junit.jupiter.params.provider.MethodSource;\n import org.mockito.ArgumentCaptor;\n import org.springframework.http.HttpRequest;\n \n class JarAnalyzerTest {\n \n+  @ParameterizedTest\n+  @CsvSource({\n+    \"opentelemetry-javaagent-runtime-telemetry-1.0.jar, jar, javaagent\",\n+    \"app.war, war, Dummy App\"\n+  })",
+      "id": "PRRT_kwDODJKVX87HJ6fC",
+      "opened": "2026-12-21T18:30:40Z",
+      "path": "instrumentation/runtime-telemetry/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarAnalyzerTest.java",
+      "replies": [
+        {
+          "at": "2026-12-21T21:33:57Z",
+          "body": "Removed the synthetic JAR row in 94723606de5f3c67783ad8d29934c88f5aee192a. With only `app.war` left, I switched the manifest case to a plain `@Test`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22198#discussion_r5008258076"
+        }
+      ],
+      "reviewed": "dc771d2732226d20e9c75cce1088eb82cc8e1e7a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22198#discussion_r5006031917"
+    }
+  ]
+}

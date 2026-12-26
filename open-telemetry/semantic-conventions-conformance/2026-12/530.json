@@ -1,0 +1,31 @@
+{
+  "head": "04cecf777b6a8c024684993e74988bdeb6e57de6",
+  "merge": "d128e503d11034ca2b2f0510f21c140f9471742a",
+  "merged": "2026-12-05T21:04:05Z",
+  "missing_roots": 0,
+  "number": 530,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "With `policies: [shared/checks.rego, scenario/checks.rego]`, the second copy silently overwrites the first, so Weaver never runs the shared policy and can miss conformance violations. Give copied files unique destination names while retaining the generated-policy conflict check, and add a regression test for matching basenames.",
+      "created": "2026-12-05T04:37:07Z",
+      "hunk": "@@ -268,21 +283,28 @@ def start_weaver(policies: str | None) -> WeaverLiveCheck:\n     @contextmanager\n     def _scenario_policies(\n         self, scenario: ScenarioSpec, weaver: WeaverSpec\n-    ) -> Generator[str | None, None, None]:\n-        \"\"\"Add instrumentation-scope validation to its advice policies.\"\"\"\n-        declared = (\n-            self._resolve_path(weaver.policies) if weaver.policies else None\n-        )\n+    ) -> Generator[list[str], None, None]:\n+        \"\"\"The declared advice policies plus instrumentation-scope validation.\n+\n+        Directories are passed to weaver as they are. A single file and the\n+        generated scope policy go into one temporary directory, since weaver\n+        takes directories.\n+        \"\"\"\n+        declared = [Path(self._resolve_path(p)) for p in weaver.policies]\n         with TemporaryDirectory(prefix=\"otel-conformance-policies-\") as root:\n-            policies = Path(root)\n-            if declared:\n-                source = Path(declared)\n+            extra = Path(root)\n+            policies: list[str] = []\n+            for source in declared:\n                 if source.is_dir():\n-                    for policy in source.glob(\"*.rego\"):\n-                        shutil.copy(policy, policies / policy.name)\n+                    policies.append(str(source))\n+                    if (source / _SCOPE_POLICY_NAME).exists():\n+                        raise SpecError(\n+                            \"declared advice policy conflicts with generated \"\n+                            f\"policy: {_SCOPE_POLICY_NAME}\"\n+                        )\n                 else:\n-                    shutil.copy(source, policies / source.name)\n-            generated = policies / _SCOPE_POLICY_NAME\n+                    shutil.copy(source, extra / source.name)",
+      "id": "PRRT_kwDOTuzK5c7ABg7W",
+      "opened": "2026-12-05T04:37:08Z",
+      "path": "tools/runner/src/opentelemetry/conformance/_session.py",
+      "replies": [
+        {
+          "at": "2026-12-05T19:26:44Z",
+          "body": "Fixed in a00ce8da - copied policy files get an index prefix so same-named files no longer collide; the generated-policy name check is kept. Added a regression test.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/530#discussion_r4812919476"
+        }
+      ],
+      "reviewed": "b6cad9435c939d8df6c17b70e0ac41cb31ad2081",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/530#discussion_r4809087000"
+    }
+  ]
+}

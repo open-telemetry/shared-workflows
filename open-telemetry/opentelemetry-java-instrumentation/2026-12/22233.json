@@ -1,0 +1,115 @@
+{
+  "head": "db644f316d28fc7b4a038d3419c06b2f9c41018c",
+  "merge": "3f940527c561855f03b0e8070ee312c259b05299",
+  "merged": "2026-12-23T03:11:47Z",
+  "missing_roots": 0,
+  "number": 22233,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "If `updateHostAndPort(replacement)` runs after the socket factory selects `original` but before `connect()` returns, this refresh labels the original socket with the replacement target. Because later calls skip refreshing an open socket, its spans keep reporting the wrong server. Capture the immutable configured target at the factory's target-selection boundary, carry it through successful connection establishment, and add an update-during-connect regression test.",
+      "created": "2026-12-22T03:40:50Z",
+      "hunk": "@@ -126,6 +130,25 @@ public static void onExit(\n     }\n   }\n \n+  @SuppressWarnings(\"unused\")\n+  public static class ConnectAdvice {\n+    @Advice.OnMethodEnter(suppress = Throwable.class, inline = false)\n+    public static boolean onEnter(@Advice.This Connection connection) {\n+      return connection.isConnected();\n+    }\n+\n+    @Advice.OnMethodExit(suppress = Throwable.class, inline = false)\n+    public static void onExit(\n+        @Advice.This Connection connection,\n+        @Advice.FieldValue(\"socketFactory\") JedisSocketFactory socketFactory,\n+        @Advice.Enter boolean wasConnected) {\n+      // A new socket uses the factory's current target; an open socket keeps its snapshot.\n+      if (!wasConnected && connection.isConnected()) {\n+        refreshServerTarget(connection, socketFactory);",
+      "id": "PRRT_kwDODJKVX87HWE-D",
+      "opened": "2026-12-22T03:40:50Z",
+      "path": "instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisConnectionInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-12-22T20:00:13Z",
+          "body": "I removed the Jedis refresh in 40de7e41. The PR no longer reads the factory target at `connect()` exit, so a concurrent update can't relabel the socket through this path.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22233#discussion_r5023149298"
+        }
+      ],
+      "reviewed": "df12eec3884fbb62c74a9d16e3a79bde56071853",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22233#discussion_r5011363375"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "When a command triggers reconnection lazily after a factory update, its `JedisRequest` captures the old target before `sendCommand()` calls `connect()`. Replacing `CONNECTION_INFO` here does not update that request, so the first command on the replacement socket still reports the original server. Arrange for the triggering command to capture the new connection's target without changing already-queued requests, and cover reconnection without an explicit preceding `connection.connect()` call.",
+      "created": "2026-12-22T03:40:50Z",
+      "hunk": "@@ -126,6 +130,25 @@ public static void onExit(\n     }\n   }\n \n+  @SuppressWarnings(\"unused\")\n+  public static class ConnectAdvice {\n+    @Advice.OnMethodEnter(suppress = Throwable.class, inline = false)\n+    public static boolean onEnter(@Advice.This Connection connection) {\n+      return connection.isConnected();\n+    }\n+\n+    @Advice.OnMethodExit(suppress = Throwable.class, inline = false)\n+    public static void onExit(\n+        @Advice.This Connection connection,\n+        @Advice.FieldValue(\"socketFactory\") JedisSocketFactory socketFactory,\n+        @Advice.Enter boolean wasConnected) {\n+      // A new socket uses the factory's current target; an open socket keeps its snapshot.\n+      if (!wasConnected && connection.isConnected()) {\n+        refreshServerTarget(connection, socketFactory);",
+      "id": "PRRT_kwDODJKVX87HWE-V",
+      "opened": "2026-12-22T03:40:50Z",
+      "path": "instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisConnectionInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-12-22T20:00:13Z",
+          "body": "I dropped the Jedis changes in 40de7e41. A reused connection can still report its previous configured target after a lazy reconnect. The guidance now explicitly allows that tradeoff rather than delaying span creation to capture the new target.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22233#discussion_r5023149310"
+        }
+      ],
+      "reviewed": "df12eec3884fbb62c74a9d16e3a79bde56071853",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22233#discussion_r5011363419"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "A `DefaultJedisSocketFactory.createSocket()` override that opens an application scope around `super.createSocket()` causes this Redis scope to outlive that enclosing scope. The Redis span inherits the socket-creation context, and closing its scope at send exit restores that context instead of the caller's. Capture the caller context and own scope acquisition/closure at the send boundary; keep the factory hook limited to metadata selection, and add a subclass regression for parentage and context restoration.",
+      "created": "2026-12-22T04:38:56Z",
+      "hunk": "@@ -68,6 +64,49 @@ public void transform(TypeTransformer transformer) {\n         getClass().getName() + \"$ConnectionReplyAdvice\");\n   }\n \n+  static final class PendingSend extends AdviceScope {\n+    private static final ScopedThreadValue<PendingSend> currentPendingSend =\n+        new ScopedThreadValue<>();\n+\n+    private final Connection connection;\n+    private final JedisRequest request;\n+    @Nullable private final PendingSend previous;\n+    @Nullable private AdviceScope started;\n+    private boolean targetSelected;\n+\n+    PendingSend(Connection connection, JedisRequest request) {\n+      super(null, null, request);\n+      this.connection = connection;\n+      this.request = request;\n+      previous = currentPendingSend.set(this);\n+    }\n+\n+    static void start(Connection connection, @Nullable RedisServerTarget target) {\n+      PendingSend pending = currentPendingSend.get();\n+      if (pending != null && pending.connection == connection) {\n+        pending.start(target);\n+      }\n+    }\n+\n+    private void start(@Nullable RedisServerTarget target) {\n+      if (!targetSelected) {\n+        targetSelected = true;\n+        started = AdviceScope.start(request.withServerTarget(target));",
+      "id": "PRRT_kwDODJKVX87HXCNC",
+      "opened": "2026-12-22T04:38:56Z",
+      "path": "instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisConnectionInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-12-22T20:00:13Z",
+          "body": "I removed the socket factory hook and deferred span creation in 40de7e41. The Redis scope opens and closes at the send boundary, so it no longer outlives an application scope inside `createSocket()`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22233#discussion_r5023149287"
+        }
+      ],
+      "reviewed": "7a692a75a36e66ebd66fa8f1362fe4f72865bc6d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22233#discussion_r5011784902"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "During Sentinel failover, a concurrent borrow can read the new `hostAndPort` before `HostAndPortAdvice` updates the factory metadata. This mismatch replaces the logical Sentinel target with the discovered master's address, which `refreshServerTarget()` then preserves for the open connection. Preserve logical targets independently of the physical-endpoint comparison, and add a regression covering this interleaving.",
+      "created": "2026-12-22T04:38:56Z",
+      "hunk": "@@ -38,17 +39,33 @@ public class JedisConfiguredTargets {\n \n   public static void setSocketFactoryTarget(\n       JedisSocketFactory socketFactory, HostAndPort hostAndPort) {\n+    String host = hostAndPort.getHost();\n+    int port = hostAndPort.getPort();\n     SOCKET_FACTORY_CONFIGURED_TARGET.set(\n-        socketFactory, ConfiguredTarget.create(currentOrDirectTarget(hostAndPort)));\n+        socketFactory, new SocketFactoryTarget(host, port, currentOrDirectTarget(host, port)));\n   }\n \n   @Nullable\n   static RedisServerTarget socketFactoryTarget(@Nullable JedisSocketFactory socketFactory) {\n-    ConfiguredTarget configuredTarget =\n+    SocketFactoryTarget configuredTarget =\n         socketFactory == null ? null : SOCKET_FACTORY_CONFIGURED_TARGET.get(socketFactory);\n     return configuredTarget == null ? null : configuredTarget.target;\n   }\n \n+  @Nullable\n+  static RedisServerTarget selectedSocketFactoryTarget(\n+      JedisSocketFactory socketFactory, HostAndPort selected) {\n+    String host = selected.getHost();\n+    int port = selected.getPort();\n+    SocketFactoryTarget configuredTarget = SOCKET_FACTORY_CONFIGURED_TARGET.get(socketFactory);\n+    if (configuredTarget != null\n+        && configuredTarget.port == port\n+        && Objects.equals(configuredTarget.host, host)) {\n+      return configuredTarget.target;\n+    }\n+    return RedisServerTarget.ofHostAndPort(host, port);",
+      "id": "PRRT_kwDODJKVX87HXCNS",
+      "opened": "2026-12-22T04:38:56Z",
+      "path": "instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisConfiguredTargets.java",
+      "replies": [
+        {
+          "at": "2026-12-22T20:00:14Z",
+          "body": "I removed the endpoint comparison and fallback in 40de7e41. The PR no longer substitutes the discovered master's address for the logical Sentinel target when the two reads disagree.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22233#discussion_r5023149319"
+        }
+      ],
+      "reviewed": "7a692a75a36e66ebd66fa8f1362fe4f72865bc6d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22233#discussion_r5011784929"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "For the delegating factory subclass in `defaultSocketFactoryUsesDefaultConfiguredTarget`, the factory-identity check rejects target capture, so this fallback starts the span only after `sendCommand()` connects and writes the command, or fails. This omits connection setup and sending from both span duration and `db.client.operation.duration`. Preserve send-entry timing for deferred starts, or start the fallback before sending, and add a duration regression for this subclass path.",
+      "created": "2026-12-22T04:38:56Z",
+      "hunk": "@@ -68,6 +64,49 @@ public void transform(TypeTransformer transformer) {\n         getClass().getName() + \"$ConnectionReplyAdvice\");\n   }\n \n+  static final class PendingSend extends AdviceScope {\n+    private static final ScopedThreadValue<PendingSend> currentPendingSend =\n+        new ScopedThreadValue<>();\n+\n+    private final Connection connection;\n+    private final JedisRequest request;\n+    @Nullable private final PendingSend previous;\n+    @Nullable private AdviceScope started;\n+    private boolean targetSelected;\n+\n+    PendingSend(Connection connection, JedisRequest request) {\n+      super(null, null, request);\n+      this.connection = connection;\n+      this.request = request;\n+      previous = currentPendingSend.set(this);\n+    }\n+\n+    static void start(Connection connection, @Nullable RedisServerTarget target) {\n+      PendingSend pending = currentPendingSend.get();\n+      if (pending != null && pending.connection == connection) {\n+        pending.start(target);\n+      }\n+    }\n+\n+    private void start(@Nullable RedisServerTarget target) {\n+      if (!targetSelected) {\n+        targetSelected = true;\n+        started = AdviceScope.start(request.withServerTarget(target));\n+      }\n+    }\n+\n+    @Override\n+    public void end(@Nullable Socket socket, @Nullable Throwable throwable) {\n+      currentPendingSend.restore(previous);\n+      if (!targetSelected) {\n+        started = AdviceScope.start(request);",
+      "id": "PRRT_kwDODJKVX87HXCNh",
+      "opened": "2026-12-22T04:38:56Z",
+      "path": "instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisConnectionInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-12-22T20:00:13Z",
+          "body": "I removed the deferred start and send-exit fallback in 40de7e41. For delegating factories, timing still starts at `sendCommand()` entry and includes connection setup and the command write.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22233#discussion_r5023149317"
+        }
+      ],
+      "reviewed": "7a692a75a36e66ebd66fa8f1362fe4f72865bc6d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22233#discussion_r5011784958"
+    }
+  ]
+}

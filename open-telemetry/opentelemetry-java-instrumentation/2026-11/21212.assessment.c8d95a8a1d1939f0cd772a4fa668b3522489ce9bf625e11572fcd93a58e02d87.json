@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "49435156614aa95ea57f44c3e513666eeb1c89df7d9c1e5d254eb1ca93d50d16",
+  "input_digest": "c8d95a8a1d1939f0cd772a4fa668b3522489ce9bf625e11572fcd93a58e02d87",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fc76894f617b56c4884b1c0bf728fcb2ccf2bad1/instrumentation/executors/bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/executors/ExecutorAdviceHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/58205b4302dee604ee37094ceb1c6a56af896e72/instrumentation/executors/bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/executors/ExecutorAdviceHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/235816e08c98a90c221915abea00c97bcf8a895c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (task instanceof ContextPropagatingRunnable || task instanceof ContextPropagatingCallable) {\n      return false;\n    }",
+          "path": "instrumentation/executors/bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/executors/ExecutorAdviceHelper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/58205b4302dee604ee37094ceb1c6a56af896e72/instrumentation/executors/bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/executors/ExecutorAdviceHelper.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (task instanceof ContextPropagatingRunnable || task instanceof ContextPropagatingCallable) {\n      return true;\n    }",
+          "path": "instrumentation/executors/bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/executors/ExecutorAdviceHelper.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fc76894f617b56c4884b1c0bf728fcb2ccf2bad1/instrumentation/executors/bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/executors/ExecutorAdviceHelper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX860F_NE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

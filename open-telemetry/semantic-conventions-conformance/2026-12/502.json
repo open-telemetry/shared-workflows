@@ -1,0 +1,61 @@
+{
+  "head": "0dcb7a18f1fe8ec53a647302543a7837ea1b628a",
+  "merge": "fdd9cbf6457ee5ac75fc608a821f4449ca87359c",
+  "merged": "2026-12-15T19:41:43Z",
+  "missing_roots": 0,
+  "number": 502,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "kamphaus"
+      },
+      "body": "nit: `*NettyClientScenario*` also matches the reactor-netty client's command line (`…reactornetty.ReactorNettyClientScenario`). CI runs the scenarios one after another, so this only bites when both run on one host at the same time, but then this package's OBI would also instrument the reactor-netty JVM and export its spans. It's the only `--args` pattern among the OBI packages that matches another package's main class. Anchoring on the package avoids it:\n\n```suggestion\nscenario_run: otel-conformance-obi run --exe '*/java' --args '*.netty.NettyClientScenario*' otel-conformance-java run netty:obi io.opentelemetry.conformance.http.netty.NettyClientScenario\n```",
+      "created": "2026-11-24T20:44:49Z",
+      "hunk": "@@ -0,0 +1,14 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+runner: http-conformance\n+instrumented_library: netty\n+instrumentation_library: go.opentelemetry.io/obi\n+scenario_contract: ../../../../../../tools/http/test-client/contract.yaml\n+\n+setup: otel-conformance-obi install -- otel-conformance-java prepare netty:obi\n+\n+server:\n+  run: http-mock-server --port ${PORT}\n+\n+scenario_run: otel-conformance-obi run --exe '*/java' --args '*NettyClientScenario*' otel-conformance-java run netty:obi io.opentelemetry.conformance.http.netty.NettyClientScenario",
+      "id": "PRRT_kwDOTuzK5c67lVe2",
+      "opened": "2026-11-24T20:47:48Z",
+      "path": "scenarios/http/java/netty/obi/client/conformance.yaml",
+      "replies": [],
+      "reviewed": "bed6a5e6237389c590cfb91707e40eff7e82805d",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/502#discussion_r4686301501"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "kamphaus"
+      },
+      "body": "The span names here come from the server's routes, not from WebClient: `data.json` records `GET /status/{code}` and `GET /users/{userId}` (lines 157 and 168), while the other 15 Java OBI clients record `GET /status/*` and `GET /users/*`.\n\n`SpringWebfluxClientScenario` passes a concrete URL to `.uri(url)`, so the templates come from the `@GetMapping`s in `SpringWebfluxServerScenario`, which ships in the same `spring-webflux:scenarios` jar this package runs. OBI scans the JVM's classpath for Spring, JAX-RS, Micronaut and Quarkus route annotations, whether or not the class is ever loaded ([`annotations.go`](https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation/blob/v1.0.0/pkg/internal/transform/route/harvest/java/annotations.go)). It applies the routes it finds to the process's client spans as well as its server spans ([`routes.go`](https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation/blob/v1.0.0/pkg/transform/routes.go#L289-L291); OBI's [own test](https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation/blob/v1.0.0/pkg/transform/routes_test.go#L315-L322) expects this).\n\nAfter the rebase onto #500 this gets more visible. The harvested routes are applied before the `unmatched` action, so this client keeps `url.template` while the other clients lose it. The report would then show WebClient as the only Java client where OBI sets `url.template`.\n\nCould the client run from a classpath without the server classes, e.g. a client-only project next to `spring-webflux:obi`? If you'd rather keep the shared jar, please say in this file and in the README that the client's span names and `url.template` come from the server's annotations.",
+      "created": "2026-11-24T20:44:49Z",
+      "hunk": "@@ -0,0 +1,14 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+runner: http-conformance\n+instrumented_library: spring-webflux\n+instrumentation_library: go.opentelemetry.io/obi\n+scenario_contract: ../../../../../../tools/http/test-client/contract.yaml\n+\n+setup: otel-conformance-obi install -- otel-conformance-java prepare spring-webflux:obi\n+\n+server:\n+  run: http-mock-server --port ${PORT}\n+\n+scenario_run: otel-conformance-obi run --exe '*/java' --args '*SpringWebfluxClientScenario*' otel-conformance-java run spring-webflux:obi io.opentelemetry.conformance.http.springwebflux.SpringWebfluxClientScenario",
+      "id": "PRRT_kwDOTuzK5c67lVet",
+      "opened": "2026-11-24T20:47:48Z",
+      "path": "scenarios/http/java/spring-webflux/obi/client/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-15T09:16:13Z",
+          "body": "I think this is more of a bug in OBI, harvested routes should not effect client templates\r\nit was fixed in https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation/pull/4579 and in the next OBI release this would be solved",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/502#discussion_r4926857221"
+        }
+      ],
+      "reviewed": "bed6a5e6237389c590cfb91707e40eff7e82805d",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/502#discussion_r4686301483"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "kamphaus"
+      },
+      "body": "nit: `main()` went in between `run()` and its Javadoc, so the comment now documents `main()`, and `run()` (which `ArmeriaJavaagentClientScenario` calls) has none:\n\n```suggestion\n  public static void main(String[] args) throws Exception {\n    run();\n  }\n\n  /** Runs it through a plain client, for a scenario whose instrumentation attaches itself. */\n  public static void run() throws Exception {\n```",
+      "created": "2026-11-24T20:44:50Z",
+      "hunk": "@@ -21,6 +21,10 @@ public final class ArmeriaClientScenario {\n   private ArmeriaClientScenario() {}\n \n   /** Runs it through a plain client, for a scenario whose instrumentation attaches itself. */\n+  public static void main(String[] args) throws Exception {\n+    run();\n+  }\n+\n   public static void run() throws Exception {",
+      "id": "PRRT_kwDOTuzK5c67lVfJ",
+      "opened": "2026-11-24T20:47:48Z",
+      "path": "scenarios/http/java/armeria/scenarios/src/main/java/io/opentelemetry/conformance/http/armeria/ArmeriaClientScenario.java",
+      "replies": [],
+      "reviewed": "bed6a5e6237389c590cfb91707e40eff7e82805d",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/502#discussion_r4686301540"
+    }
+  ]
+}

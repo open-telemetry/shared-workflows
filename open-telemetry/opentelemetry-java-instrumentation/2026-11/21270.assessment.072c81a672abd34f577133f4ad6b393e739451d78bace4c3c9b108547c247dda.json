@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e7b20d7bdb4f47dcf1b483a96ef29b552dae54a9d784610b0d69184a96b7ecfe",
+  "input_digest": "072c81a672abd34f577133f4ad6b393e739451d78bace4c3c9b108547c247dda",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/156a41ab2b0bb88a7e63c40583f58d4539a3f38f/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/TracingExecutionInterceptor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/152e91f065c97b4fb5cc73406b97233b92a38660/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/TracingExecutionInterceptor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f2e66ad2d852061ea0b039e92600b8eb71bbcbc2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          String errorMsg =\n              new BufferedReader(\n                      new InputStreamReader(new ByteArrayInputStream(buffer, 0, size), UTF_8))\n                  .lines()\n                  .collect(joining(\"\\n\"));",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/TracingExecutionInterceptor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/152e91f065c97b4fb5cc73406b97233b92a38660/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/TracingExecutionInterceptor.java"
+        },
+        "reviewed": {
+          "excerpt": "          String errorMsg =\n              new BufferedReader(\n                      new InputStreamReader(\n                          new ByteArrayInputStream(errorBody), Charset.defaultCharset()))\n                  .lines()\n                  .collect(joining(\"\\n\"));",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/TracingExecutionInterceptor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/156a41ab2b0bb88a7e63c40583f58d4539a3f38f/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/TracingExecutionInterceptor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX861oV6f",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/156a41ab2b0bb88a7e63c40583f58d4539a3f38f/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/TracingExecutionInterceptor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/152e91f065c97b4fb5cc73406b97233b92a38660/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/TracingExecutionInterceptor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f2e66ad2d852061ea0b039e92600b8eb71bbcbc2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if (responseBody.isPresent()) {\n          BufferedInputStream errorBody = new BufferedInputStream(responseBody.get());\n          errorBody.mark(ERROR_SIZE_LIMIT);\n          byte[] buffer = new byte[ERROR_SIZE_LIMIT];\n          int size = 0;\n          try {\n            // a single read may return only part of the available bytes\n            int read;\n            while (size < ERROR_SIZE_LIMIT\n                && (read = errorBody.read(buffer, size, ERROR_SIZE_LIMIT - size)) != -1) {\n              size += read;\n            }\n            errorBody.reset();\n          } catch (IOException e) {\n            throw new UncheckedIOException(e);\n          }",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/TracingExecutionInterceptor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/152e91f065c97b4fb5cc73406b97233b92a38660/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/TracingExecutionInterceptor.java"
+        },
+        "reviewed": {
+          "excerpt": "        if (responseBody.isPresent()) {\n          byte[] errorBody;\n          try {\n            errorBody = IoUtils.toByteArray(responseBody.get());\n          } catch (IOException e) {\n            throw new UncheckedIOException(e);\n          }",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/TracingExecutionInterceptor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/156a41ab2b0bb88a7e63c40583f58d4539a3f38f/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/TracingExecutionInterceptor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX861ojjB",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

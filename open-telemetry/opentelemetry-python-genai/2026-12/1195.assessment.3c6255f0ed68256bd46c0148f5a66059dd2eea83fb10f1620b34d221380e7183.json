@@ -1,0 +1,390 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b1a27d325dda51ebb5aebba779daf4fdffafd9f648cd515ddf28a9a57c9b77b6",
+  "input_digest": "3c6255f0ed68256bd46c0148f5a66059dd2eea83fb10f1620b34d221380e7183",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/eb3afd1720dfe04f697711d4c0e8f346eba3c420/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/eb3afd1720dfe04f697711d4c0e8f346eba3c420/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_conformance.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_conformance.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/a8094dcc015af8e2d970b6ebb4ed0b852f7aec30"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            def fake_response(*args: Any, **kwargs: Any) -> ModelResponse:\n                _make_tool_call(\"call-conformance\").execute()\n                return ModelResponse(content=\"Conformance Hello back!\")\n\n            agent = Agent(\n                name=\"test-conformance-agent\",\n                model=MockModel(id=\"mock-model\"),\n                session_id=\"session-conformance\",\n                tools=[_sample_tool],\n            )\n            with (\n                patch.object(Agent, \"run\", wraps=agent.run),\n                patch(\n                    \"agno.models.base.Model.response\",\n                    side_effect=fake_response,\n                ),\n            ):\n                agent.run(\"hello conformance world\")\n\n    def validate(self, report: LiveCheckReport) -> None:\n        super().validate(report)\n        assert _tool_agent_names(report) == [\"test-conformance-agent\"]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/agent.py",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/agent.py"
+        },
+        "reviewed": {
+          "excerpt": "            def sample_tool(x: int) -> int:\n                \"\"\"Double a number.\"\"\"\n                return x * 2\n\n            func = Function.from_callable(sample_tool)\n            func_call = FunctionCall(\n                function=func,\n                arguments={\"x\": 5},\n                call_id=\"call-conformance\",\n            )\n            func_call.execute()\n\n            agent = Agent(\n                name=\"test-conformance-agent\",\n                model=MockModel(id=\"mock-model\"),\n                session_id=\"session-conformance\",\n                tools=[sample_tool],\n            )\n            mock_output = ModelResponse(content=\"Conformance Hello back!\")\n            with (\n                patch.object(Agent, \"run\", wraps=agent.run),\n                patch(\n                    \"agno.models.base.Model.response\", return_value=mock_output\n                ),\n            ):\n                agent.run(\"hello conformance world\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/agent.py",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/eb3afd1720dfe04f697711d4c0e8f346eba3c420/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/agent.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87A185g",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/eb3afd1720dfe04f697711d4c0e8f346eba3c420/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_react.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_react.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/eb3afd1720dfe04f697711d4c0e8f346eba3c420/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_react_v2.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_react_v2.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assert tool_spans[0].parent is not None\n    assert tool_spans[0].parent.span_id == agent_span.context.span_id\n    tool_attrs = tool_spans[0].attributes or {}\n    assert GenAI.GEN_AI_AGENT_NAME not in tool_attrs",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_react.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_react.py"
+        },
+        "reviewed": {
+          "excerpt": "    assert tool_spans[0].parent is not None\n    assert tool_spans[0].parent.span_id == agent_span.context.span_id\n    tool_attrs = tool_spans[0].attributes or {}\n    assert tool_attrs.get(GenAI.GEN_AI_AGENT_NAME) == \"dspy.ReAct\"\n    assert isinstance(tool_attrs[GenAI.GEN_AI_AGENT_NAME], str)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_react.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/eb3afd1720dfe04f697711d4c0e8f346eba3c420/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_react.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87A186m",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/eb3afd1720dfe04f697711d4c0e8f346eba3c420/instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/processor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/eb3afd1720dfe04f697711d4c0e8f346eba3c420/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_processor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/processor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_processor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b84e88c3a3d4dd2d7e14aebdbbb864b71d942be4"
+      ],
+      "id": "PRRT_kwDOSbspP87A187Z",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5c277ba887692f4b220fb9f518c9495927e3ac38/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/conformance/orchestration.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/conformance/orchestration.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b84e88c3a3d4dd2d7e14aebdbbb864b71d942be4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        agent_names = {\n            attr[\"value\"]\n            for entry in report[\"samples\"]\n            if \"span\" in entry\n            and any(\n                attr[\"name\"] == \"gen_ai.operation.name\"\n                and attr[\"value\"] == \"invoke_agent\"\n                for attr in entry[\"span\"][\"attributes\"]\n            )\n            for attr in entry[\"span\"][\"attributes\"]\n            if attr[\"name\"] == \"gen_ai.agent.name\"\n        }\n        assert agent_names == {\"triage\", \"weather_specialist\"}, (\n            \"Triage and specialist must each surface their own gen_ai.agent.name; \"\n            f\"saw {sorted(agent_names)}\"\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/conformance/orchestration.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/conformance/orchestration.py"
+        },
+        "reviewed": {
+          "excerpt": "        agent_names = {\n            attr[\"value\"]\n            for entry in report[\"samples\"]\n            if \"span\" in entry\n            for attr in entry[\"span\"][\"attributes\"]\n            if attr[\"name\"] == \"gen_ai.agent.name\"\n        }\n        assert len(agent_names) >= 2, (\n            \"Triage and specialist must each surface their own gen_ai.agent.name; \"\n            f\"saw {sorted(agent_names)}\"\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/conformance/orchestration.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5c277ba887692f4b220fb9f518c9495927e3ac38/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/conformance/orchestration.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87CY9zK",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP87CY90W",
+      "kind": null,
+      "original": "PRRT_kwDOSbspP87A186m",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5c277ba887692f4b220fb9f518c9495927e3ac38/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_processor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_processor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    with instrument(\n        OpenAIAgentsInstrumentor(),\n        tracer_provider=sampling_tracer_provider,\n        logger_provider=logger_provider,\n        meter_provider=meter_provider,\n    ):\n        with (\n            agents.trace(\"agent_name_at_start\"),\n            agents.agent_span(name=\"weather_specialist\"),\n            agents.handoff_span(\n                from_agent=\"triage\", to_agent=\"weather_specialist\"\n            )\n            if via_intermediate\n            else nullcontext(),\n        ):\n            if via_intermediate:\n                # Clear OTel context so this exercises SDK parent_id traversal\n                # through the intermediate span rather than ambient fallback.\n                token = attach(Context())\n                try:\n                    with agents.function_span(name=\"get_weather\"):\n                        pass\n                finally:\n                    detach(token)\n            else:\n                with agents.function_span(name=\"get_weather\"):\n                    pass",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py"
+        },
+        "reviewed": {
+          "excerpt": "    agent_span = _Span(AgentSpanData(name=\"weather_specialist\"))\n    processor.on_span_start(agent_span)\n    parent_id = agent_span.span_id\n    intermediate = None\n    if via_intermediate:\n        intermediate = _Span(\n            HandoffSpanData(\n                from_agent=\"triage\", to_agent=\"weather_specialist\"\n            ),\n            parent_id=agent_span.span_id,\n        )\n        processor.on_span_start(intermediate)\n        parent_id = intermediate.span_id\n\n    fn_span = _Span(\n        FunctionSpanData(name=\"get_weather\", input=None, output=None),\n        parent_id=parent_id,\n    )\n    processor.on_span_start(fn_span)\n    processor.on_span_end(fn_span)\n    if intermediate is not None:\n        processor.on_span_end(intermediate)\n    processor.on_span_end(agent_span)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_processor.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5c277ba887692f4b220fb9f518c9495927e3ac38/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_processor.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87CY91m",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5c277ba887692f4b220fb9f518c9495927e3ac38/instrumentation/opentelemetry-instrumentation-genai-openai-agents/.changelog/1195.changed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/.changelog/1195.added",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-openai-agents/.changelog/1195.changed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b84e88c3a3d4dd2d7e14aebdbbb864b71d942be4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Set `gen_ai.agent.name` at span creation time on `execute_tool` spans when the agent has a name.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/.changelog/1195.added",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/.changelog/1195.added"
+        },
+        "reviewed": {
+          "excerpt": "Set `gen_ai.agent.name` at span creation time on `execute_tool` spans when a tool runs within an agent span.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/.changelog/1195.changed",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5c277ba887692f4b220fb9f518c9495927e3ac38/instrumentation/opentelemetry-instrumentation-genai-openai-agents/.changelog/1195.changed"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87CY92n",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5c277ba887692f4b220fb9f518c9495927e3ac38/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/tests/test_tool.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/tests/test_tool.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/tests/test_agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b84e88c3a3d4dd2d7e14aebdbbb864b71d942be4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@pytest.mark.vcr()\n@pytest.mark.cassette(\"test_agent_run_with_tool_call\")\n@pytest.mark.parametrize(\"nested_under_named_agent\", [False, True])\ndef test_unnamed_agent_run_with_tool_call_omits_agent_name(\n    nested_under_named_agent: bool,\n    sampled_spans: list[tuple[str, dict[str, AttributeValue]]],\n    span_exporter: InMemorySpanExporter,\n    sampling_tracer_provider: TracerProvider,\n    logger_provider: LoggerProvider,\n    meter_provider: MeterProvider,\n    metric_reader: InMemoryMetricReader,\n) -> None:\n    \"\"\"An unnamed Assistant omits gen_ai.agent.name on spans, metrics, and nested tools.\"\"\"\n    qwen_scope = \"opentelemetry.instrumentation.genai.qwen_agent\"\n    handler = TelemetryHandler(\n        tracer_provider=sampling_tracer_provider,\n        meter_provider=meter_provider,\n    )\n    tool_name = _register_weather_tool(nested_handler=handler)\n    with instrument(\n        QwenAgentInstrumentor(),\n        tracer_provider=sampling_tracer_provider,\n        logger_provider=logger_provider,\n        meter_provider=meter_provider,\n        content_capture=\"NO_CONTENT\",\n    ):\n        bot = Assistant(\n            llm={\"model\": \"qwen-max\", \"model_type\": \"qwen_dashscope\"},\n            function_list=[tool_name],\n        )\n        assert bot.name is None\n        outer_ctx = (\n            handler.invoke_local_agent(\n                agent_name=\"outer\", _attach_to_context=False\n            )\n            if nested_under_named_agent\n            else nullcontext()\n        )\n        with outer_ctx:\n            list(\n                bot.run(\n                    [\n                        {\n                            \"role\": \"user\",\n                            \"content\": (\n                                \"What is the weather in Beijing right now?\"\n                            ),\n                        }\n                    ]\n                )\n            )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/tests/test_agent.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/tests/test_agent.py"
+        },
+        "reviewed": {
+          "excerpt": "def test_call_tool_omits_agent_name_when_unnamed(\n    span_exporter, instrument_no_content\n):\n    \"\"\"Unnamed agents omit gen_ai.agent.name on execute_tool spans, standalone and inside run().\"\"\"\n    agent = _StubAgent.create(name=None)\n    tool = MagicMock()\n    tool.description = \"Get weather information\"\n    tool.call = MagicMock(return_value=\"Sunny\")\n    agent.function_map = {\"get_weather\": tool}\n\n    agent._call_tool(\"get_weather\", '{\"city\": \"Beijing\"}')\n\n    def _run_with_tool(messages, **kwargs):\n        agent._call_tool(\"get_weather\", '{\"city\": \"Beijing\"}')\n        yield [Message(role=\"assistant\", content=\"Sunny\")]\n\n    agent._run = _run_with_tool\n    list(agent.run([Message(role=\"user\", content=\"Weather?\")]))\n\n    tool_spans = _get_tool_spans(span_exporter)\n    assert len(tool_spans) == 2\n    for span in tool_spans:\n        attrs = dict(span.attributes or {})\n        assert GenAIAttributes.GEN_AI_AGENT_NAME not in attrs",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/tests/test_tool.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5c277ba887692f4b220fb9f518c9495927e3ac38/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/tests/test_tool.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87CY93h",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8ec52cdb6c32bf8f88731575fd18e1b2d2d5fa27/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_react.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8ec52cdb6c32bf8f88731575fd18e1b2d2d5fa27/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_react_v2.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_react.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_react_v2.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_tool.py"
+      ],
+      "id": "PRRT_kwDOSbspP87CfGvT",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8ec52cdb6c32bf8f88731575fd18e1b2d2d5fa27/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8ec52cdb6c32bf8f88731575fd18e1b2d2d5fa27/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/e3da06e7dae26e3fda8709b88588c8801c74469d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    llm_instance = getattr(agent_instance, \"llm\", None)\n    agent_name = agent_instance.name",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/utils.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/utils.py"
+        },
+        "reviewed": {
+          "excerpt": "    llm_instance = getattr(agent_instance, \"llm\", None)\n    agent_name = (\n        getattr(agent_instance, \"name\", None) or type(agent_instance).__name__\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/utils.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8ec52cdb6c32bf8f88731575fd18e1b2d2d5fa27/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87CfGwd",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e3da06e7dae26e3fda8709b88588c8801c74469d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conftest.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conftest.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/85c63b799583d3015f7c4c3399fbd327f219b72b",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/0adec6c7de5941a596459433fc4dd6f38e24bd0d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "pytest_plugins = [\"opentelemetry.test_util_genai.fixtures\"]\n\n\n@dataclass\nclass MockServer:\n    url: str = \"\"\n    base_url: str = \"\"\n    port: int = 0\n    requests: list[dict[str, Any]] = field(default_factory=list)\n\n    def __call__(self, environ: dict[str, Any], start_response: Any) -> Any:\n        size = int(environ.get(\"CONTENT_LENGTH\") or 0)\n        raw = environ[\"wsgi.input\"].read(size)\n        environ[\"wsgi.input\"] = io.BytesIO(raw)\n        path = environ[\"PATH_INFO\"]\n        if environ[\"REQUEST_METHOD\"] == \"POST\":\n            body = json.loads(raw)\n            self.requests.append({\"path\": path, \"body\": body})\n            if (\n                path == \"/v1/responses\" or path.endswith(\"/embeddings\")\n            ) and \"[MOCK_BAD_REQUEST]\" in raw.decode(\"utf-8\", errors=\"ignore\"):\n                payload = json.dumps(CHAT_BAD_REQUEST_ERROR).encode(\"utf-8\")\n                start_response(\n                    \"400 Bad Request\",\n                    [\n                        (\"Content-Type\", \"application/json\"),\n                        (\"Content-Length\", str(len(payload))),\n                    ],\n                )\n                return [payload]\n        return mock_server_app(environ, start_response)\n\n\n@contextmanager\ndef run_mock_server() -> Iterator[MockServer]:\n    recorded = MockServer()\n    server = make_server(\"127.0.0.1\", 0, recorded, threaded=True)\n    recorded.port = server.server_port\n    recorded.base_url = f\"http://127.0.0.1:{server.server_port}\"\n    recorded.url = f\"{recorded.base_url}/v1\"\n    thread = threading.Thread(target=server.serve_forever, daemon=True)\n    thread.start()\n    try:\n        yield recorded\n    finally:\n        server.shutdown()\n        server.server_close()\n        thread.join(timeout=5)\n        assert not thread.is_alive()\n\n\n@pytest.fixture\ndef mock_server() -> Iterator[MockServer]:\n    with run_mock_server() as recorded:\n        yield recorded",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conftest.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conftest.py"
+        },
+        "reviewed": {
+          "excerpt": "pytest_plugins = [\"opentelemetry.test_util_genai.fixtures\"]\n\n\nclass _CapturingSampler(Sampler):\n    def __init__(\n        self, captured: list[tuple[str, dict[str, AttributeValue]]]\n    ) -> None:\n        self._captured = captured\n\n    def should_sample(\n        self,\n        parent_context: Context | None,\n        trace_id: int,\n        name: str,\n        kind: SpanKind | None = None,\n        attributes: Attributes = None,\n        links: Sequence[Link] | None = None,\n        trace_state: TraceState | None = None,\n    ) -> SamplingResult:\n        self._captured.append((name, dict(attributes or {})))\n        return SamplingResult(Decision.RECORD_AND_SAMPLE, attributes)\n\n    def get_description(self) -> str:\n        return \"_CapturingSampler\"\n\n\n@pytest.fixture\ndef sampling_tracer_provider() -> Iterator[\n    tuple[\n        list[tuple[str, dict[str, AttributeValue]]],\n        InMemorySpanExporter,\n        TracerProvider,\n    ]\n]:\n    \"\"\"``TracerProvider`` that records sampling-time span names and attributes.\"\"\"\n    captured: list[tuple[str, dict[str, AttributeValue]]] = []\n    exporter = InMemorySpanExporter()\n    provider = TracerProvider(sampler=_CapturingSampler(captured))\n    provider.add_span_processor(SimpleSpanProcessor(exporter))\n    yield captured, exporter, provider\n    provider.shutdown()\n    exporter.clear()",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conftest.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e3da06e7dae26e3fda8709b88588c8801c74469d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conftest.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87DDglA",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e3da06e7dae26e3fda8709b88588c8801c74469d/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/.changelog/1195.changed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/.changelog/1195.changed"
+      ],
+      "id": "PRRT_kwDOSbspP87DDglk",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0adec6c7de5941a596459433fc4dd6f38e24bd0d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_react.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0adec6c7de5941a596459433fc4dd6f38e24bd0d/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/tests/test_agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_react.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/tests/test_agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/8c640ae753d6152969c5e4637bd5ca23e03f88b4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _spans_named(span_exporter, name):\n    return [s for s in span_exporter.get_finished_spans() if s.name == name]\n\n\n@pytest.mark.vcr()\ndef test_agent_run(span_exporter, instrument_with_content):",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/tests/test_agent.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/tests/test_agent.py"
+        },
+        "reviewed": {
+          "excerpt": "def _spans_named(span_exporter, name):\n    return [s for s in span_exporter.get_finished_spans() if s.name == name]\n\n\ndef _collect_metric_attributes(\n    metric_reader: InMemoryMetricReader,\n) -> dict[str, list[tuple[str, dict[str, AttributeValue]]]]:\n    metrics_data = metric_reader.get_metrics_data()\n    assert metrics_data is not None\n    by_name: dict[str, list[tuple[str, dict[str, AttributeValue]]]] = {}\n    for resource_metrics in metrics_data.resource_metrics:\n        for scope_metrics in resource_metrics.scope_metrics:\n            scope_name = scope_metrics.scope.name\n            for metric in scope_metrics.metrics:\n                points = by_name.setdefault(metric.name, [])\n                for point in metric.data.data_points:\n                    points.append((scope_name, dict(point.attributes or {})))\n    return by_name\n\n\n@pytest.mark.vcr()\ndef test_agent_run(span_exporter, instrument_with_content):",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/tests/test_agent.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0adec6c7de5941a596459433fc4dd6f38e24bd0d/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/tests/test_agent.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Ej0EK",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8c640ae753d6152969c5e4637bd5ca23e03f88b4/util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/5072b9e309c8d1b8a2a1517995dbfe42b12432e5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        Args:\n            agent_name: Name of the agent executing the tool. Defaults to the\n                name of the enclosing agent or workflow invocation in ``context``\n                (or the current context). Pass ``\"\"`` to suppress inheritance\n                and omit ``gen_ai.agent.name``.\n            context: An optional OpenTelemetry Context to parent the span.",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py"
+        },
+        "reviewed": {
+          "excerpt": "        Args:\n            context: An optional OpenTelemetry Context to parent the span.\n\n        ``agent_name`` defaults to the name of the enclosing agent or workflow\n        invocation in ``context`` (or the current context) when ``None``. Pass\n        ``\"\"`` to suppress inheritance and omit ``gen_ai.agent.name``.",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8c640ae753d6152969c5e4637bd5ca23e03f88b4/util/opentelemetry-util-genai/src/opentelemetry/util/genai/handler.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Epf_q",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8c640ae753d6152969c5e4637bd5ca23e03f88b4/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/5072b9e309c8d1b8a2a1517995dbfe42b12432e5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    tool = getattr(instance, \"function_map\", {}).get(tool_name)\n\n    invocation = handler.tool(\n        tool_name,\n        tool_type=\"function\",\n        _attach_to_context=False,\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    tool = getattr(instance, \"function_map\", {}).get(tool_name)\n    raw_agent_name = getattr(instance, \"name\", None)\n    agent_name = (\n        raw_agent_name\n        if isinstance(raw_agent_name, str) and raw_agent_name\n        else \"\"\n    )\n\n    invocation = handler.tool(\n        tool_name,\n        tool_type=\"function\",\n        agent_name=agent_name,\n        _attach_to_context=False,\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8c640ae753d6152969c5e4637bd5ca23e03f88b4/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Epoka",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5072b9e309c8d1b8a2a1517995dbfe42b12432e5/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5072b9e309c8d1b8a2a1517995dbfe42b12432e5/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_tool_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_tool_invocation.py"
+      ],
+      "id": "PRRT_kwDOSbspP87Eqlwv",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9b246d1f42bae8b3a7628cb7358873b66c2562b9/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b7323797298c658ef8ca75f871af08e51ebf31d1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def create_agent_invocation(\n    handler: TelemetryHandler,\n    agent_instance: Agent,\n    messages: QwenMessage | Sequence[QwenMessage] | None,\n) -> LocalAgentInvocation:\n    \"\"\"Create and start an AgentInvocation for Agent.run().\"\"\"\n    llm_instance = getattr(agent_instance, \"llm\", None)\n    agent_name = agent_instance.name",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/85c63b799583d3015f7c4c3399fbd327f219b72b/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/utils.py"
+        },
+        "reviewed": {
+          "excerpt": "def create_agent_invocation(\n    handler: TelemetryHandler,\n    agent_instance: Any,\n    messages: QwenMessage | Sequence[QwenMessage] | None,\n) -> LocalAgentInvocation:\n    \"\"\"Create and start an AgentInvocation for Agent.run().\"\"\"\n    llm_instance = getattr(agent_instance, \"llm\", None)\n    raw_agent_name = getattr(agent_instance, \"name\", None)\n    agent_name = (\n        raw_agent_name\n        if isinstance(raw_agent_name, str) and raw_agent_name\n        else None\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9b246d1f42bae8b3a7628cb7358873b66c2562b9/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87HLF_U",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

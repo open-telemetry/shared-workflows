@@ -1,0 +1,60 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a3a9d464e0787eff40c202a6ac446216ab3c82004efa148f4b3a96aa4df8aa08",
+  "input_digest": "b3800aa8582c0ef86932f916f35b3f38cade7588f2631e198c3139305be278a8",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6f6f0ad977d951dcaeb9ab74fd128ba1045d1464/tools/gen-ai/runner/src/genai_conformance/policies/genai_content_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d4289141898d3a0e7ed9820205526418f201d655/tools/gen-ai/runner/src/genai_conformance/policies/genai_content_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d4289141898d3a0e7ed9820205526418f201d655/tools/gen-ai/runner/tests/test_genai_content_policy.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "\tsome msg in document\n\tis_object(msg)\n\tkeys := object.keys(msg)\n\tnot \"parts\" in keys\n\tsome key in _content_unmapped_message_keys\n\tkey in keys\n}",
+          "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_content_validation.rego",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d4289141898d3a0e7ed9820205526418f201d655/tools/gen-ai/runner/src/genai_conformance/policies/genai_content_validation.rego"
+        },
+        "reviewed": {
+          "excerpt": "\tsome msg in document\n\tis_object(msg)\n\tnot \"parts\" in object.keys(msg)\n}",
+          "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_content_validation.rego",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6f6f0ad977d951dcaeb9ab74fd128ba1045d1464/tools/gen-ai/runner/src/genai_conformance/policies/genai_content_validation.rego"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7HtZ--",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6f6f0ad977d951dcaeb9ab74fd128ba1045d1464/tools/gen-ai/runner/tests/test_genai_content_policy.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d4289141898d3a0e7ed9820205526418f201d655/tools/gen-ai/runner/tests/test_genai_content_policy.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def test_known_part_types_follow_the_loaded_schema(tmp_path: Path) -> None:\n    \"\"\"Removing ``_OTHER`` from ``GenericPart.not.enum`` flags it.\"\"\"\n    check_weaver()\n    registry = DOMAIN.registry\n    model_path = coverage_model_for(registry, pin=DOMAIN._pin)\n    defaults = DOMAIN.weaver_defaults(registry, model_path)\n    assert defaults.advice_data is not None\n\n    staged = tmp_path / \"data\"\n    shutil.copytree(Path(defaults.advice_data).parent, staged)\n    schema_path = staged / \"gen-ai-input-messages.json\"\n    schema = json.loads(schema_path.read_text(encoding=\"utf-8\"))\n    known = schema[\"$defs\"][\"GenericPart\"][\"properties\"][\"type\"][\"not\"][\"enum\"]\n    known.remove(\"_OTHER\")\n    schema_path.write_text(json.dumps(schema), encoding=\"utf-8\")\n\n    advice = _run_content_policy(\n        tmp_path,\n        registry,\n        defaults.policies,\n        str(staged / \"*.json\"),\n        [\n            _span(\n                \"other-part\",\n                \"gen_ai.input.messages\",\n                [\n                    {\n                        \"role\": \"user\",\n                        \"parts\": [\n                            {\"type\": \"_OTHER\", \"type_original\": \"custom_block\"}\n                        ],\n                    }\n                ],\n            )\n        ],\n    )\n    assert _ids(advice[\"other-part\"]) == {\"genai_content_part_type\"}",
+          "path": "tools/gen-ai/runner/tests/test_genai_content_policy.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d4289141898d3a0e7ed9820205526418f201d655/tools/gen-ai/runner/tests/test_genai_content_policy.py"
+        },
+        "reviewed": {
+          "excerpt": "def test_known_part_types_follow_the_loaded_schema(tmp_path: Path) -> None:\n    \"\"\"A schema adding ``_OTHER`` to ``GenericPart.not.enum`` allows it.\"\"\"\n    check_weaver()\n    registry = DOMAIN.registry\n    model_path = coverage_model_for(registry, pin=DOMAIN._pin)\n    defaults = DOMAIN.weaver_defaults(registry, model_path)\n    assert defaults.advice_data is not None\n\n    staged = tmp_path / \"data\"\n    shutil.copytree(Path(defaults.advice_data).parent, staged)\n    schema_path = staged / \"gen-ai-input-messages.json\"\n    schema = json.loads(schema_path.read_text(encoding=\"utf-8\"))\n    known = schema[\"$defs\"][\"GenericPart\"][\"properties\"][\"type\"][\"not\"][\"enum\"]\n    if \"_OTHER\" not in known:\n        known.append(\"_OTHER\")\n    schema_path.write_text(json.dumps(schema), encoding=\"utf-8\")\n\n    advice = _run_content_policy(\n        tmp_path,\n        registry,\n        defaults.policies,\n        str(staged / \"*.json\"),\n        [\n            _span(\n                \"other-part\",\n                \"gen_ai.input.messages\",\n                [\n                    {\n                        \"role\": \"user\",\n                        \"parts\": [\n                            {\"type\": \"_OTHER\", \"type_original\": \"custom_block\"}\n                        ],\n                    }\n                ],\n            )\n        ],\n    )\n    assert \"genai_content_part_type\" not in _ids(advice[\"other-part\"])",
+          "path": "tools/gen-ai/runner/tests/test_genai_content_policy.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6f6f0ad977d951dcaeb9ab74fd128ba1045d1464/tools/gen-ai/runner/tests/test_genai_content_policy.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7HtZ_6",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

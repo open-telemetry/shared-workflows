@@ -1,0 +1,109 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "1b87d012956fc51ea13c4d371a2e2b4a74692cb725baa0bddd17d1fa69dbf219",
+  "input_digest": "ebfddb0bacff9f4edafbffbf77070d5ac0817c7c77287a9df7c81187c759bbfb",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5946508120dc4b8f7cf5eec13a5d8e92cff27f13/tools/http/runner/src/http_conformance/policies/http_span_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf0f986532d01f2cd41459fa38568cfc48b0a5f3/tools/http/runner/src/http_conformance/policies/http_span_validation.rego"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "_http_span_kind(span) := kind if {\n\tspan\n\t_http_has_attr(span, \"http.request.method\")\n\tkind := trim_prefix(lower(span.kind), \"span_kind_\")\n\tkind in {\"client\", \"server\"}\n}",
+          "path": "tools/http/runner/src/http_conformance/policies/http_span_validation.rego",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf0f986532d01f2cd41459fa38568cfc48b0a5f3/tools/http/runner/src/http_conformance/policies/http_span_validation.rego"
+        },
+        "reviewed": {
+          "excerpt": "_http_span_kind(span) := kind if {\n\tspan\n\t_http_has_attr(span, \"http.request.method\")\n\tkind := span.kind\n\tkind in {\"client\", \"server\"}\n}",
+          "path": "tools/http/runner/src/http_conformance/policies/http_span_validation.rego",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5946508120dc4b8f7cf5eec13a5d8e92cff27f13/tools/http/runner/src/http_conformance/policies/http_span_validation.rego"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6Xg9r9",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5946508120dc4b8f7cf5eec13a5d8e92cff27f13/tools/http/test-client/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf0f986532d01f2cd41459fa38568cfc48b0a5f3/tools/http/test-client/README.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "```python\nimport os\n\nfrom otel_http_test_client import drive\n\ndef send(method, url, body):\n    ...  # the library under test\n\ndrive(os.environ[\"MOCK_SERVER_URL\"], send=send)\n```",
+          "path": "tools/http/test-client/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf0f986532d01f2cd41459fa38568cfc48b0a5f3/tools/http/test-client/README.md"
+        },
+        "reviewed": {
+          "excerpt": "```python\ndrive(os.environ[\"MOCK_SERVER_URL\"], send=send)\n```",
+          "path": "tools/http/test-client/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5946508120dc4b8f7cf5eec13a5d8e92cff27f13/tools/http/test-client/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6Xg9sB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5946508120dc4b8f7cf5eec13a5d8e92cff27f13/tools/http/mock-server/src/http_mock_server/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf0f986532d01f2cd41459fa38568cfc48b0a5f3/tools/http/mock-server/src/http_mock_server/__init__.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "_USER = re.compile(r\"^/users/(?P<user_id>[0-9]+)$\")\n_STATUS = re.compile(r\"^/status/(?P<code>\\d+)$\")",
+          "path": "tools/http/mock-server/src/http_mock_server/__init__.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf0f986532d01f2cd41459fa38568cfc48b0a5f3/tools/http/mock-server/src/http_mock_server/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "_USER = re.compile(r\"^/users/(?P<user_id>[^/]+)$\")\n_STATUS = re.compile(r\"^/status/(?P<code>\\d+)$\")",
+          "path": "tools/http/mock-server/src/http_mock_server/__init__.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5946508120dc4b8f7cf5eec13a5d8e92cff27f13/tools/http/mock-server/src/http_mock_server/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6Xg9sF",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5946508120dc4b8f7cf5eec13a5d8e92cff27f13/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf0f986532d01f2cd41459fa38568cfc48b0a5f3/.github/workflows/runner.yml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: Install\n        run: |\n          python -m pip install --upgrade pip\n          python -m pip install pytest\n          python -m pip install \\\n            -e tools/runner \\\n            -e tools/gen-ai/mock-server \\\n            -e tools/gen-ai/runner \\\n            -e tools/http/mock-server \\\n            -e tools/http/runner",
+          "path": ".github/workflows/runner.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf0f986532d01f2cd41459fa38568cfc48b0a5f3/.github/workflows/runner.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Install\n        run: |\n          python -m pip install --upgrade pip\n          python -m pip install pytest\n          python -m pip install \\\n            -e tools/runner \\\n            -e tools/gen-ai/mock-server \\\n            -e tools/gen-ai/runner \\\n            -e tools/http/runner",
+          "path": ".github/workflows/runner.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5946508120dc4b8f7cf5eec13a5d8e92cff27f13/.github/workflows/runner.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6Xg9sI",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,324 @@
+{
+  "assessment_version": "b125ab435e1a3ad3546cdfb38f9d035a482f782453edb36fea88c1f02c5bb226",
+  "evidence_digest": "2952a9ebf89fe040bef83e1cdd5d062f8e0b6f7ad58f8a645624019c530cdb2d",
+  "input_digest": "b16cf0e6b0631433ebb41094162502d52a93a00925d11d74f3074d6522e35d41",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/396a952b1b14cfb6c6d0ea9aa0e624f8f50ef4f2/reference/scenarios/autogen/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/reference/scenarios/autogen/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM60JGG7",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/396a952b1b14cfb6c6d0ea9aa0e624f8f50ef4f2/reference/scenarios/crewai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/reference/scenarios/crewai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/reference/scenarios/crewai/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM60JGIL",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/396a952b1b14cfb6c6d0ea9aa0e624f8f50ef4f2/reference/scenarios/langchain/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/reference/scenarios/langchain/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/366c18d5cae0644756042093a0b14061bfa47788",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/reference/scenarios/langchain/conformance.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM60JGJ7",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/396a952b1b14cfb6c6d0ea9aa0e624f8f50ef4f2/reference/scenarios/google-adk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/reference/scenarios/google-adk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/reference/scenarios/google-adk/data.json"
+      ],
+      "id": "PRRT_kwDOSUeMrM60JGJB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/396a952b1b14cfb6c6d0ea9aa0e624f8f50ef4f2/reference/scenarios/openai-agents/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/reference/scenarios/openai-agents/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/366c18d5cae0644756042093a0b14061bfa47788",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/reference/scenarios/openai-agents/data.json"
+      ],
+      "id": "PRRT_kwDOSUeMrM60JGKq",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/396a952b1b14cfb6c6d0ea9aa0e624f8f50ef4f2/reference/scenarios/pydantic-ai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/reference/scenarios/pydantic-ai/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM60JGLa",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/396a952b1b14cfb6c6d0ea9aa0e624f8f50ef4f2/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/396a952b1b14cfb6c6d0ea9aa0e624f8f50ef4f2/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/compare/396a952b1b14cfb6c6d0ea9aa0e624f8f50ef4f2...18cfc3030e7177e205f113c1567b529a0cb7d0ee",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/366c18d5cae0644756042093a0b14061bfa47788"
+      ],
+      "id": "PRRT_kwDOSUeMrM60SlmK",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/396a952b1b14cfb6c6d0ea9aa0e624f8f50ef4f2/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/396a952b1b14cfb6c6d0ea9aa0e624f8f50ef4f2/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/366c18d5cae0644756042093a0b14061bfa47788"
+      ],
+      "id": "PRRT_kwDOSUeMrM60Slmw",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/396a952b1b14cfb6c6d0ea9aa0e624f8f50ef4f2/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/396a952b1b14cfb6c6d0ea9aa0e624f8f50ef4f2/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/model/gen-ai/metrics.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM60XwwB",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/396a952b1b14cfb6c6d0ea9aa0e624f8f50ef4f2/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/396a952b1b14cfb6c6d0ea9aa0e624f8f50ef4f2/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/model/gen-ai/metrics.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM60X-d4",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/396a952b1b14cfb6c6d0ea9aa0e624f8f50ef4f2/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/366c18d5cae0644756042093a0b14061bfa47788"
+      ],
+      "id": "PRRT_kwDOSUeMrM60YBZn",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ce993c1b6dfd8c8a4aedc1666035692a551d8cb1/reference/shared/reference_shared.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/reference/shared/reference_shared.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM65Je25",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e48ee4267e63b7478a6d0d65cd4f4ebdcf75e985/reference/scenarios/google-adk/test_scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/reference/scenarios/google-adk/test_scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/reference/scenarios/google-adk/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM65Jp50",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e48ee4267e63b7478a6d0d65cd4f4ebdcf75e985/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/366c18d5cae0644756042093a0b14061bfa47788"
+      ],
+      "id": "PRRT_kwDOSUeMrM65Jp7B",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/235aa435ef6108417a422562866d3a88f0f57a97/reference/shared/reference_shared.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/reference/shared/reference_shared.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM65KKgX",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/235aa435ef6108417a422562866d3a88f0f57a97/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/model/gen-ai/metrics.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM65KKg8",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/235aa435ef6108417a422562866d3a88f0f57a97/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/compare/235aa435ef6108417a422562866d3a88f0f57a97...18cfc3030e7177e205f113c1567b529a0cb7d0ee",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/2ab6ad14afe805847371b2a7544e51dd49c9bc9b"
+      ],
+      "id": "PRRT_kwDOSUeMrM65PztR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/235aa435ef6108417a422562866d3a88f0f57a97/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/2ab6ad14afe805847371b2a7544e51dd49c9bc9b"
+      ],
+      "id": "PRRT_kwDOSUeMrM65PztV",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/235aa435ef6108417a422562866d3a88f0f57a97/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/366c18d5cae0644756042093a0b14061bfa47788",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/2ab6ad14afe805847371b2a7544e51dd49c9bc9b"
+      ],
+      "id": "PRRT_kwDOSUeMrM65P3uY",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/235aa435ef6108417a422562866d3a88f0f57a97/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/compare/235aa435ef6108417a422562866d3a88f0f57a97...18cfc3030e7177e205f113c1567b529a0cb7d0ee",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/366c18d5cae0644756042093a0b14061bfa47788",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/2ab6ad14afe805847371b2a7544e51dd49c9bc9b"
+      ],
+      "id": "PRRT_kwDOSUeMrM65QIVD",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/235aa435ef6108417a422562866d3a88f0f57a97/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/compare/235aa435ef6108417a422562866d3a88f0f57a97...18cfc3030e7177e205f113c1567b529a0cb7d0ee",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/366c18d5cae0644756042093a0b14061bfa47788",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/2ab6ad14afe805847371b2a7544e51dd49c9bc9b"
+      ],
+      "id": "PRRT_kwDOSUeMrM65QL5i",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/46a29f05f42c8423b098750170660336ef8fcf88/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/5c66f31edd72323584420df6d4ac38f2db429b45",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/366c18d5cae0644756042093a0b14061bfa47788"
+      ],
+      "id": "PRRT_kwDOSUeMrM65llgq",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d36ed698c46d732c109e3241668427dd8ca63ab8/reference/shared/reference_shared.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/reference/shared/reference_shared.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/reference/scenarios/langchain/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/reference/scenarios/openai-agents/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/fa3914d0d4a4df4d253f999d3e3ba7e168031a5c"
+      ],
+      "id": "PRRT_kwDOSUeMrM68FN-l",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4b1d7a417650984c2f6ab4c6abbdb593d3ae01c5/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/compare/4b1d7a417650984c2f6ab4c6abbdb593d3ae01c5...18cfc3030e7177e205f113c1567b529a0cb7d0ee",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/366c18d5cae0644756042093a0b14061bfa47788",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/54e0d8b825ba7a67f5d571a0358bdb31359285eb"
+      ],
+      "id": "PRRT_kwDOSUeMrM6-AG_k",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/228577f5a32163ee268e4acaedecfc71e3e233fa/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/366c18d5cae0644756042093a0b14061bfa47788/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/4c5d5c5828e34aa0a9304fa83ba03f980ea39725"
+      ],
+      "id": "PRRT_kwDOSUeMrM6_hwZ9",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

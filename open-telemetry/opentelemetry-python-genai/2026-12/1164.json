@@ -1,0 +1,91 @@
+{
+  "head": "ea2009825786bb4a06893a5dc71f0bc2aa1f61ef",
+  "merge": "95b4352d262981656152ce4aeae1b452694d1277",
+  "merged": "2026-12-11T23:26:46Z",
+  "missing_roots": 0,
+  "number": 1164,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "OpenAI Agents-specific things should not be defined in the common util - please move the env var and getter to the openai-agents instrumentation.\n\nPlease also rename it to `OTEL_PYTHON_OPENAI_AGENTS_DISABLE_TRACE_EXPORT` to match other library-specific Python instrumentation settings, and only treat `true` (case-insensitive) as true, per the [spec](https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/#boolean).",
+      "created": "2026-12-03T02:50:14Z",
+      "hunk": "@@ -53,6 +54,28 @@ def get_content_capturing_mode() -> ContentCapturingMode:\n         return ContentCapturingMode.NO_CONTENT\n \n \n+def get_openai_agents_disable_trace_export() -> bool:",
+      "id": "PRRT_kwDOSbspP86-80UM",
+      "opened": "2026-12-03T03:03:40Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py",
+      "replies": [],
+      "reviewed": "2ddcadcb880e203983370de761edf018160c21cd",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1164#discussion_r4779247165"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: could be shorter\n\n```suggestion\nOr set ``OTEL_PYTHON_OPENAI_AGENTS_DISABLE_TRACE_EXPORT=true``.\n```",
+      "created": "2026-12-03T02:59:12Z",
+      "hunk": "@@ -90,6 +90,12 @@ is set) active alongside OpenTelemetry emission. Pass\n \n     OpenAIAgentsInstrumentor().instrument(disable_openai_trace_export=True)\n \n+For auto-instrumentation, set\n+``OTEL_INSTRUMENTATION_GENAI_OPENAI_AGENTS_DISABLE_TRACE_EXPORT=true`` before\n+starting the process. ``1`` is also accepted; the default is ``false``. An\n+explicit ``disable_openai_trace_export`` argument takes precedence over the\n+environment variable.",
+      "id": "PRRT_kwDOSbspP86-89hO",
+      "opened": "2026-12-03T03:03:40Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/README.rst",
+      "replies": [],
+      "reviewed": "2ddcadcb880e203983370de761edf018160c21cd",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1164#discussion_r4779309574"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "123liuziming"
+      },
+      "body": "Could we mention that enabling this option also pauses any custom trace processors already registered with the Agents SDK? The instrumentor replaces the SDK’s processor list and restores it on uninstrument(). That detail matters for applications that use a custom processor alongside OpenTelemetry.",
+      "created": "2026-12-03T08:19:30Z",
+      "hunk": "@@ -90,6 +90,12 @@ is set) active alongside OpenTelemetry emission. Pass\n \n     OpenAIAgentsInstrumentor().instrument(disable_openai_trace_export=True)\n \n+For auto-instrumentation, set\n+``OTEL_INSTRUMENTATION_GENAI_OPENAI_AGENTS_DISABLE_TRACE_EXPORT=true`` before\n+starting the process. ``1`` is also accepted; the default is ``false``. An\n+explicit ``disable_openai_trace_export`` argument takes precedence over the\n+environment variable.",
+      "id": "PRRT_kwDOSbspP86_CuHR",
+      "opened": "2026-12-03T08:19:30Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/README.rst",
+      "replies": [
+        {
+          "at": "2026-12-03T23:33:50Z",
+          "body": "added a line saying enablement replaces **all** trace processors registered. ",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1164#discussion_r4793089721"
+        }
+      ],
+      "reviewed": "2ddcadcb880e203983370de761edf018160c21cd",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1164#discussion_r4781769493"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This introduces an instrumentation-local environment setting, contrary to [instrumentation/AGENTS.md:93–94](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#L93-L94), which assigns configuration ownership to the shared util and explicitly prohibits local environment variables. Move the declaration and parsing into `opentelemetry-util-genai` and consume that configuration here, or establish an explicit policy exception for this SDK-specific switch.",
+      "created": "2026-12-03T23:34:58Z",
+      "hunk": "@@ -0,0 +1,41 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+from __future__ import annotations\n+\n+import logging\n+import os\n+\n+logger = logging.getLogger(__name__)\n+\n+\n+OTEL_PYTHON_OPENAI_AGENTS_DISABLE_TRACE_EXPORT = (\n+    \"OTEL_PYTHON_OPENAI_AGENTS_DISABLE_TRACE_EXPORT\"\n+)",
+      "id": "PRRT_kwDOSbspP86_cwiQ",
+      "opened": "2026-12-03T23:34:59Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/environment_variables.py",
+      "replies": [],
+      "reviewed": "ae6525b0b4dac60ae3bf7f2d22d2e1b71bd5d9a4",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1164#discussion_r4793099297"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: Let's keep this helper internal so we don't expose it as public API, consider also moving it into __init__.py\n\n```suggestion\ndef _get_openai_agents_disable_trace_export() -> bool:\n```",
+      "created": "2026-12-10T01:30:27Z",
+      "hunk": "@@ -0,0 +1,39 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+from __future__ import annotations\n+\n+import logging\n+import os\n+\n+logger = logging.getLogger(__name__)\n+\n+\n+OTEL_PYTHON_OPENAI_AGENTS_DISABLE_TRACE_EXPORT = (\n+    \"OTEL_PYTHON_OPENAI_AGENTS_DISABLE_TRACE_EXPORT\"\n+)\n+\"\"\"\n+.. envvar:: OTEL_PYTHON_OPENAI_AGENTS_DISABLE_TRACE_EXPORT\n+\n+Set to ``true`` (case-insensitive) to disable the OpenAI Agents SDK's native trace export so\n+traces flow only through OpenTelemetry. Defaults to ``false``. An explicit\n+``disable_openai_trace_export`` argument to ``instrument()`` takes precedence.\n+\"\"\"\n+\n+\n+def get_openai_agents_disable_trace_export() -> bool:",
+      "id": "PRRT_kwDOSbspP87CF-4l",
+      "opened": "2026-12-10T01:34:49Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/environment_variables.py",
+      "replies": [],
+      "reviewed": "4b395cc398d99253ddb16034ca7c34c7f70df774",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1164#discussion_r4866238786"
+    }
+  ]
+}

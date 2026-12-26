@@ -1,0 +1,47 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d3d9d772ac73f844ef3991363200bdea7c36cfc280dedecbfed313755d7fdb3d",
+  "input_digest": "c9a4411eafa9da4bd43427a990d8f40de13f8bd27d8c6c662c9e1b81babc329e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f03df2727e1a114414646fcd3c7b8cb891f32dd0/instrumentation/openai/openai-java-1.1/testing/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/AbstractResponsesTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6dd2dcd727ece74f808166e8a16872390e10f432/instrumentation/openai/openai-java-1.1/testing/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/AbstractResponsesTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f03df2727e1a114414646fcd3c7b8cb891f32dd0/.github/instructions/java-tests.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f5e0a929dc24ffa3ad4deb0e4288d100161d8b24"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                            equalTo(\n                                stringKey(\"gen_ai.request.previous_response.id\"), \"resp_previous\"),\n                            equalTo(stringKey(\"gen_ai.request.reasoning.level\"), \"high\"),",
+          "path": "instrumentation/openai/openai-java-1.1/testing/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/AbstractResponsesTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6dd2dcd727ece74f808166e8a16872390e10f432/instrumentation/openai/openai-java-1.1/testing/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/AbstractResponsesTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final AttributeKey<String> GEN_AI_REQUEST_PREVIOUS_RESPONSE_ID =\n      stringKey(\"gen_ai.request.previous_response.id\");\n  private static final AttributeKey<String> GEN_AI_REQUEST_REASONING_LEVEL =\n      stringKey(\"gen_ai.request.reasoning.level\");",
+          "path": "instrumentation/openai/openai-java-1.1/testing/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/AbstractResponsesTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f03df2727e1a114414646fcd3c7b8cb891f32dd0/instrumentation/openai/openai-java-1.1/testing/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/AbstractResponsesTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87GSuca",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a7202312d258b121b9857c19302d58f3df1ebd6f/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6dd2dcd727ece74f808166e8a16872390e10f432/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesGetter.java"
+      ],
+      "id": "PRRT_kwDODJKVX87HCSrn",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

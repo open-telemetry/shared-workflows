@@ -1,0 +1,103 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d00ea6b6fd67e21a2f73027437a79542ef9ad5500be9f1afa3d28d4eb90b4c6e",
+  "input_digest": "c0556fe71c8e891d4fc7dee822e6d31791d3e80c381bfa0958f9fe611fd7bbcf",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a30ac029e3120d87ff4a187752b89567a5e9f83d/instrumentation/opentelemetry-instrumentation-genai-dspy/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c4e31640f30a6fa722a487be00324f24603186d8/instrumentation/opentelemetry-instrumentation-genai-dspy/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/189b937ccdbcdd98087d2e8c366f4192f3916ecd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "This package provides the setup for instrumenting the\n`DSPy framework <https://pypi.org/project/dspy/>`_ with OpenTelemetry\nGenerative AI semantic conventions. DSPy operation instrumentation\nwill be added in follow-up changes.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/README.rst",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c4e31640f30a6fa722a487be00324f24603186d8/instrumentation/opentelemetry-instrumentation-genai-dspy/README.rst"
+        },
+        "reviewed": {
+          "excerpt": "This library allows tracing executions made through the\n`DSPy framework <https://pypi.org/project/dspy/>`_.\n\nIt produces spans following the `GenAI semantic conventions\n<https://opentelemetry.io/docs/specs/semconv/gen-ai/>`_.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/README.rst",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a30ac029e3120d87ff4a187752b89567a5e9f83d/instrumentation/opentelemetry-instrumentation-genai-dspy/README.rst"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86bLvPp",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a30ac029e3120d87ff4a187752b89567a5e9f83d/tox.ini",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c4e31640f30a6fa722a487be00324f24603186d8/tox.ini"
+      ],
+      "id": "PRRT_kwDOSbspP86bLvQN",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a30ac029e3120d87ff4a187752b89567a5e9f83d/instrumentation/opentelemetry-instrumentation-genai-dspy/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c4e31640f30a6fa722a487be00324f24603186d8/instrumentation/opentelemetry-instrumentation-genai-dspy/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/189b937ccdbcdd98087d2e8c366f4192f3916ecd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"Programming Language :: Python :: 3.12\",\n  \"Programming Language :: Python :: 3.13\",\n  \"Programming Language :: Python :: 3.14\",\n]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/pyproject.toml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c4e31640f30a6fa722a487be00324f24603186d8/instrumentation/opentelemetry-instrumentation-genai-dspy/pyproject.toml"
+        },
+        "reviewed": {
+          "excerpt": "  \"Programming Language :: Python :: 3.12\",\n  \"Programming Language :: Python :: 3.13\",\n]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/pyproject.toml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a30ac029e3120d87ff4a187752b89567a5e9f83d/instrumentation/opentelemetry-instrumentation-genai-dspy/pyproject.toml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86bLvQn",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a30ac029e3120d87ff4a187752b89567a5e9f83d/instrumentation/opentelemetry-instrumentation-genai-dspy/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c4e31640f30a6fa722a487be00324f24603186d8/instrumentation/opentelemetry-instrumentation-genai-dspy/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/189b937ccdbcdd98087d2e8c366f4192f3916ecd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "[tool.hatch.build.targets.wheel]\npackages = [\"src/opentelemetry\"]\n\n[tool.pytest.ini_options]\ntestpaths = [\"tests\"]\n\n\n[tool.towncrier]\ndirectory = \".changelog\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/pyproject.toml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c4e31640f30a6fa722a487be00324f24603186d8/instrumentation/opentelemetry-instrumentation-genai-dspy/pyproject.toml"
+        },
+        "reviewed": {
+          "excerpt": "[tool.hatch.build.targets.wheel]\npackages = [\"src/opentelemetry\"]\n\n\n[tool.towncrier]\ndirectory = \".changelog\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/pyproject.toml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a30ac029e3120d87ff4a187752b89567a5e9f83d/instrumentation/opentelemetry-instrumentation-genai-dspy/pyproject.toml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86bLvQ4",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86bNYsH",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

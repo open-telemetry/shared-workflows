@@ -1,0 +1,158 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "3a88fd7547f4662385cdf7ae736dc1a109ab87cb693396f23d3e0b4baa592235",
+  "input_digest": "a819c8e4d2b02a190d0c6cd214d8bd8f47d268f61c4698790c7c957d77aba56d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fd00e1f1fa28d3058d2a58a20e09d0a4cbd3b253/instrumentation/apache-commons-pool-2.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e659b381a0cc636fe815367b7b90801b49af9964/instrumentation/apache-commons-pool-2.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c4cfba69ecb22ad0f278bdb8837b7a2a44492a34"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "description: >\n  This instrumentation enables object pool metrics for Apache Commons Pool\n  GenericObjectPool and GenericKeyedObjectPool instances. When Apache DBCP instrumentation is\n  enabled, metrics for the GenericObjectPool backing an Apache DBCP BasicDataSource are excluded\n  because the DBCP instrumentation already reports database connection pool metrics for it.",
+          "path": "instrumentation/apache-commons-pool-2.0/metadata.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e659b381a0cc636fe815367b7b90801b49af9964/instrumentation/apache-commons-pool-2.0/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "description: >\n  This instrumentation enables object pool metrics for Apache Commons Pool\n  GenericObjectPool and GenericKeyedObjectPool instances. Pools managed by Apache DBCP are excluded\n  because the Apache DBCP instrumentation exports dedicated database connection pool metrics.",
+          "path": "instrumentation/apache-commons-pool-2.0/metadata.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fd00e1f1fa28d3058d2a58a20e09d0a4cbd3b253/instrumentation/apache-commons-pool-2.0/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86at0Gl",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1c2ab0e76fdb858c0231912e9152cfecf069b757/instrumentation/apache-commons-pool-2.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e659b381a0cc636fe815367b7b90801b49af9964/instrumentation/apache-commons-pool-2.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8587f87618b8c8558b5036286205a14107cc873d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "description: >\n  This instrumentation enables object pool metrics for Apache Commons Pool\n  GenericObjectPool and GenericKeyedObjectPool instances. When Apache DBCP instrumentation is\n  enabled, metrics for the GenericObjectPool backing an Apache DBCP BasicDataSource are excluded\n  because the DBCP instrumentation already reports database connection pool metrics for it.",
+          "path": "instrumentation/apache-commons-pool-2.0/metadata.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e659b381a0cc636fe815367b7b90801b49af9964/instrumentation/apache-commons-pool-2.0/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "description: >\n  This instrumentation enables object pool metrics for Apache Commons Pool\n  GenericObjectPool and GenericKeyedObjectPool instances. When the Apache DBCP instrumentation is\n  enabled, Apache DBCP-managed pools are excluded because that instrumentation exports dedicated\n  database connection pool metrics.",
+          "path": "instrumentation/apache-commons-pool-2.0/metadata.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1c2ab0e76fdb858c0231912e9152cfecf069b757/instrumentation/apache-commons-pool-2.0/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86a2Tlz",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1c2ab0e76fdb858c0231912e9152cfecf069b757/instrumentation/apache-dbcp-2.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e659b381a0cc636fe815367b7b90801b49af9964/instrumentation/apache-dbcp-2.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/dbc9ddcf927820564a617d84ed2bae3d0ce71b61"
+      ],
+      "id": "PRRT_kwDODJKVX86bRqDA",
+      "kind": "bug",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dbc9ddcf927820564a617d84ed2bae3d0ce71b61/instrumentation/apache-dbcp-2.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e659b381a0cc636fe815367b7b90801b49af9964/instrumentation/apache-dbcp-2.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/673db5f5247873cffcbe21ade94e223e5521d2ec"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      jvmArgs(\"-Dotel.instrumentation.apache-commons-pool.enabled=true\")\n    }\n\n  val testStableSemconv = register<Test>(\"testStableSemconv\") {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n\n    jvmArgs(\"-Dotel.semconv-stability.opt-in=database\")",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e659b381a0cc636fe815367b7b90801b49af9964/instrumentation/apache-dbcp-2.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "      jvmArgs(\"-Dotel.instrumentation.apache-commons-pool.enabled=true\")\n      systemProperty(\"metadataConfig\", \"otel.instrumentation.apache-commons-pool.enabled=true\")\n    }\n\n  test {\n    filter {\n      excludeTestsMatching(\n        \"ApacheDbcpInstrumentationTest.shouldNotReportCommonsPoolMetricsForInternalPool\",\n      )\n    }\n  }\n\n  val testStableSemconv = register<Test>(\"testStableSemconv\") {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n    filter {\n      excludeTestsMatching(\n        \"ApacheDbcpInstrumentationTest.shouldNotReportCommonsPoolMetricsForInternalPool\",\n      )\n    }\n\n    jvmArgs(\"-Dotel.semconv-stability.opt-in=database\")",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dbc9ddcf927820564a617d84ed2bae3d0ce71b61/instrumentation/apache-dbcp-2.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ceE0X",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dbc9ddcf927820564a617d84ed2bae3d0ce71b61/instrumentation/apache-dbcp-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e659b381a0cc636fe815367b7b90801b49af9964/instrumentation/apache-dbcp-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dbc9ddcf927820564a617d84ed2bae3d0ce71b61/instrumentation/apache-dbcp-2.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e659b381a0cc636fe815367b7b90801b49af9964/instrumentation/apache-dbcp-2.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/673db5f5247873cffcbe21ade94e223e5521d2ec"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void shouldNotReportCommonsPoolMetrics() throws Exception {\n    BasicDataSource dataSource = createDataSource();",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpInstrumentationTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e659b381a0cc636fe815367b7b90801b49af9964/instrumentation/apache-dbcp-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpInstrumentationTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void shouldNotReportCommonsPoolMetricsForInternalPool() throws Exception {\n    BasicDataSource dataSource = createDataSource();",
+          "path": "instrumentation/apache-dbcp-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpInstrumentationTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dbc9ddcf927820564a617d84ed2bae3d0ce71b61/instrumentation/apache-dbcp-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachedbcp/v2_0/ApacheDbcpInstrumentationTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ceGKh",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86ceMwM",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dbc9ddcf927820564a617d84ed2bae3d0ce71b61/instrumentation/apache-commons-pool-2.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e659b381a0cc636fe815367b7b90801b49af9964/instrumentation/apache-commons-pool-2.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/673db5f5247873cffcbe21ade94e223e5521d2ec"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "description: >\n  This instrumentation enables object pool metrics for Apache Commons Pool\n  GenericObjectPool and GenericKeyedObjectPool instances. When Apache DBCP instrumentation is\n  enabled, metrics for the GenericObjectPool backing an Apache DBCP BasicDataSource are excluded\n  because the DBCP instrumentation already reports database connection pool metrics for it.",
+          "path": "instrumentation/apache-commons-pool-2.0/metadata.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e659b381a0cc636fe815367b7b90801b49af9964/instrumentation/apache-commons-pool-2.0/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "description: >\n  This instrumentation enables object pool metrics for Apache Commons Pool\n  GenericObjectPool and GenericKeyedObjectPool instances. When the Apache DBCP instrumentation is\n  enabled, the connection pool that Apache DBCP creates for a BasicDataSource is excluded because\n  that instrumentation exports dedicated database connection pool metrics.",
+          "path": "instrumentation/apache-commons-pool-2.0/metadata.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dbc9ddcf927820564a617d84ed2bae3d0ce71b61/instrumentation/apache-commons-pool-2.0/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ceUfH",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

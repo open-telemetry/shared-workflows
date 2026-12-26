@@ -1,0 +1,73 @@
+{
+  "head": "b091d0f95ce816fbb35111a8a93bc0b108867803",
+  "merge": "6e99bf6d9c5ad2a12502716fe5c5b4e0e205743e",
+  "merged": "2026-12-11T19:08:36Z",
+  "missing_roots": 0,
+  "number": 604,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The Redis integration test still passes `agent=False` to `java_command` at `tools/database/runner/tests/test_redis_clients.py:115`. With prepared runtimes and Docker available, every parameterized case now fails with `TypeError: java_command() got an unexpected keyword argument 'agent'` before launching Java. Remove the obsolete keyword from that caller as part of this API migration.",
+      "created": "2026-12-11T01:50:59Z",
+      "hunk": "@@ -93,18 +92,25 @@ def java_command(\n     project: str,\n     main_class: str,\n     *,\n-    agent: bool,\n     arguments: Sequence[str] = (),",
+      "id": "PRRT_kwDOTuzK5c7CqTKm",
+      "opened": "2026-12-11T01:50:59Z",
+      "path": "tools/java/src/otel_conformance_java/__init__.py",
+      "replies": [
+        {
+          "at": "2026-12-11T02:00:25Z",
+          "body": "Fixed in c58f6a7cd1bd. The Redis integration test no longer passes `agent=False`, and no other `java_command` calls still pass the removed keyword.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/604#discussion_r4882073165"
+        }
+      ],
+      "reviewed": "066555c255c87d8da37c467c0558fee82f810c96",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/604#discussion_r4882003902"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update open-telemetry/semantic-conventions-conformance PR #604 directly on its verified head `copilot/remove-agent-option-and-validate-metadata`. The `java_command` signature no longer accepts `agent`, but `tools/database/runner/tests/test_redis_clients.py:115` still passes `agent=False`; each parameterized Redis integration case raises `TypeError` before launching Java when the test prerequisites are available. Remove that obsolete argument, preserving the rest of the scenario invocation and the metadata-driven agent behavior. Search for any other callers of `java_command` still passing this removed keyword and update only those if present. Run the narrowest available validation for the corrected caller and report if the Redis integration prerequisites are unavailable. Keep the PR's existing branch; do not rename it or create a replacement branch. If GitHub assigns a follow-up branch, keep that assigned branch.",
+      "created": "2026-12-11T01:54:14Z",
+      "hunk": "@@ -93,18 +92,25 @@ def java_command(\n     project: str,\n     main_class: str,\n     *,\n-    agent: bool,\n     arguments: Sequence[str] = (),\n ) -> list[str]:\n     \"\"\"The ``java`` invocation for one scenario.\"\"\"\n     # A path, not a name: two libraries can both have a `javaagent` project,\n     # and `prepareRuntime` flattens the same way.\n     runtime = root / RUNTIME / project.strip(\":\").replace(\":\", \"-\")\n-    command = [_runtime_java(runtime, project)]\n-    if agent:\n+    executable, agent_required = _runtime_metadata(runtime, project)",
+      "id": "PRRT_kwDOTuzK5c7CqWy1",
+      "opened": "2026-12-11T01:54:14Z",
+      "path": "tools/java/src/otel_conformance_java/__init__.py",
+      "replies": [
+        {
+          "at": "2026-12-11T01:56:18Z",
+          "body": "Fixed in c58f6a7. Java launcher tests passed (27); Redis integration cases skipped because the prepared runtimes are unavailable locally.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/604#discussion_r4882043165"
+        }
+      ],
+      "reviewed": "066555c255c87d8da37c467c0558fee82f810c96",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/604#discussion_r4882028592"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update open-telemetry/semantic-conventions-conformance PR #604 directly on its existing head branch `copilot/remove-agent-option-and-validate-metadata`. In `tools/java/tests/test_scenario.py`, fold `test_arguments_reach_the_scenario` into the CLI test currently named `test_agent_attachment_is_not_an_application_argument`. Pass `library`, `--agent`, `--option`, and `value with spaces` through `main()` after the main class and assert the exact Java command suffix, including the scenario launcher and main class. Keep the existing agent attachment and Windows subprocess flag assertions, and rename the combined test to describe the behavior it checks. Remove the now-redundant direct `java_command()` test. Keep this test-only: do not change metadata, either required JAR check, or launcher behavior. Run the focused Java launcher Python tests. Keep the PR head branch; do not rename it or create a replacement or follow-up PR as a workaround. If GitHub assigns a follow-up branch, keep that assigned branch.",
+      "created": "2026-12-11T01:59:00Z",
+      "hunk": "@@ -176,12 +194,17 @@ def test_agent_attachment_is_not_an_application_argument(\n         monkeypatch.setattr(otel_conformance_java, \"build_root\", lambda: root)\n         monkeypatch.setattr(otel_conformance_java.subprocess, \"call\", call)\n \n-        assert (\n-            otel_conformance_java.main([\"run\", \"--agent\", PROJECT, MAIN]) == 0\n-        )\n+        assert otel_conformance_java.main(\n+            [\"run\", PROJECT, MAIN, \"--agent\", \"value with spaces\"]",
+      "id": "PRRT_kwDOTuzK5c7Cqb42",
+      "opened": "2026-12-11T01:59:00Z",
+      "path": "tools/java/tests/test_scenario.py",
+      "replies": [
+        {
+          "at": "2026-12-11T02:00:39Z",
+          "body": "Updated in b091d0f. Focused Java launcher tests pass (26 passed).",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/604#discussion_r4882074934"
+        }
+      ],
+      "reviewed": "c58f6a7cd1bdc42c5b9a7da2c06c16b4ba96ba97",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/604#discussion_r4882062773"
+    }
+  ]
+}

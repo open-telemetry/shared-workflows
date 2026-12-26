@@ -1,0 +1,52 @@
+{
+  "head": "33244da15d55ba67f65578f310099104ee0d8265",
+  "merge": "3c78346abaea84d0c4ff7e1abee8118d9d022317",
+  "merged": "2026-12-22T17:56:04Z",
+  "missing_roots": 0,
+  "number": 1324,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "This drops the target libraries for all 16 packages from `uv sync --all-packages`, so IDE/pyright and ad-hoc pytest in the workspace venv lose them, not just the 3 that conflict. What about keeping `[instruments]` on the non-conflicting ones (if it still resolves)?\n\n```suggestion\n  \"opentelemetry-instrumentation-genai-agno[instruments]\",\n  \"opentelemetry-instrumentation-genai-anthropic[instruments]\",\n  \"opentelemetry-instrumentation-genai-bedrock[instruments]\",\n  \"opentelemetry-instrumentation-genai-claude-agent-sdk[instruments]\",\n  # instruments extras for crewai, qwenpaw and openai-agents conflict, see [tool.uv] conflicts\n  \"opentelemetry-instrumentation-genai-crewai\",\n  \"opentelemetry-instrumentation-genai-dspy[instruments]\",\n  \"opentelemetry-instrumentation-google-genai[instruments]\",\n  \"opentelemetry-instrumentation-genai-langchain[instruments]\",\n  \"opentelemetry-instrumentation-genai-llama-index[instruments]\",\n  \"opentelemetry-instrumentation-genai-ollama[instruments]\",\n  \"opentelemetry-instrumentation-genai-openai[instruments]\",\n  \"opentelemetry-instrumentation-genai-openai-agents\",\n  \"opentelemetry-instrumentation-genai-qwen-agent[instruments]\",\n  \"opentelemetry-instrumentation-genai-qwenpaw\",\n  \"opentelemetry-instrumentation-genai-smolagents[instruments]\",\n  \"opentelemetry-instrumentation-genai-weaviate-client[instruments]\",\n```",
+      "created": "2026-12-21T23:05:15Z",
+      "hunk": "@@ -11,44 +11,41 @@ dependencies = [\n   \"opentelemetry-test-utils\",\n   \"opentelemetry-test-util-genai\",\n   \"opentelemetry-util-genai\",\n-  \"opentelemetry-instrumentation-genai-agno[instruments]\",\n-  \"opentelemetry-instrumentation-genai-anthropic[instruments]\",\n-  \"opentelemetry-instrumentation-genai-bedrock[instruments]\",\n-  \"opentelemetry-instrumentation-genai-claude-agent-sdk[instruments]\",\n-  # crewai pulls in onnxruntime (via chromadb), which has no Python 3.15 wheels.\n-  \"opentelemetry-instrumentation-genai-crewai[instruments]; python_version < '3.15'\",\n-  \"opentelemetry-instrumentation-genai-dspy[instruments]\",\n-  \"opentelemetry-instrumentation-google-genai[instruments]\",\n-  \"opentelemetry-instrumentation-genai-langchain[instruments]\",\n-  \"opentelemetry-instrumentation-genai-llama-index[instruments]\",\n-  \"opentelemetry-instrumentation-genai-ollama[instruments]\",\n-  \"opentelemetry-instrumentation-genai-openai[instruments]\",\n-  \"opentelemetry-instrumentation-genai-openai-agents[instruments]\",\n-  \"opentelemetry-instrumentation-genai-qwen-agent[instruments]\",\n-  \"opentelemetry-instrumentation-genai-qwenpaw[instruments]\",\n-  \"opentelemetry-instrumentation-genai-smolagents[instruments]\",\n-  \"opentelemetry-instrumentation-genai-weaviate-client[instruments]\",\n+  \"opentelemetry-instrumentation-genai-agno\",\n+  \"opentelemetry-instrumentation-genai-anthropic\",\n+  \"opentelemetry-instrumentation-genai-bedrock\",\n+  \"opentelemetry-instrumentation-genai-claude-agent-sdk\",\n+  \"opentelemetry-instrumentation-genai-crewai\",\n+  \"opentelemetry-instrumentation-genai-dspy\",\n+  \"opentelemetry-instrumentation-google-genai\",\n+  \"opentelemetry-instrumentation-genai-langchain\",\n+  \"opentelemetry-instrumentation-genai-llama-index\",\n+  \"opentelemetry-instrumentation-genai-ollama\",\n+  \"opentelemetry-instrumentation-genai-openai\",\n+  \"opentelemetry-instrumentation-genai-openai-agents\",\n+  \"opentelemetry-instrumentation-genai-qwen-agent\",\n+  \"opentelemetry-instrumentation-genai-qwenpaw\",\n+  \"opentelemetry-instrumentation-genai-smolagents\",\n+  \"opentelemetry-instrumentation-genai-weaviate-client\",",
+      "id": "PRRT_kwDOSbspP87HRLro",
+      "opened": "2026-12-21T23:19:11Z",
+      "path": "pyproject.toml",
+      "replies": [
+        {
+          "at": "2026-12-22T17:10:30Z",
+          "body": "Ack.. we can keep it on the non conflicting ones..",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1324#discussion_r5020970747"
+        }
+      ],
+      "reviewed": "8f2c907131d81b6b5a45f29b5ae5f8d279fa2a01",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1324#discussion_r5009204411"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: a single set makes crewai and qwenpaw conflict with each other too, though both are fine on openai 2.x. Two pairs would keep them installable together:\n\n```suggestion\nconflicts = [\n  [\n    { package = \"opentelemetry-instrumentation-genai-crewai\", extra = \"instruments\" },\n    { package = \"opentelemetry-instrumentation-genai-openai-agents\", extra = \"instruments\" },\n  ],\n  [\n    { package = \"opentelemetry-instrumentation-genai-qwenpaw\", extra = \"instruments\" },\n    { package = \"opentelemetry-instrumentation-genai-openai-agents\", extra = \"instruments\" },\n  ],\n]\n```",
+      "created": "2026-12-21T23:05:15Z",
+      "hunk": "@@ -11,44 +11,41 @@ dependencies = [\n   \"opentelemetry-test-utils\",\n   \"opentelemetry-test-util-genai\",\n   \"opentelemetry-util-genai\",\n-  \"opentelemetry-instrumentation-genai-agno[instruments]\",\n-  \"opentelemetry-instrumentation-genai-anthropic[instruments]\",\n-  \"opentelemetry-instrumentation-genai-bedrock[instruments]\",\n-  \"opentelemetry-instrumentation-genai-claude-agent-sdk[instruments]\",\n-  # crewai pulls in onnxruntime (via chromadb), which has no Python 3.15 wheels.\n-  \"opentelemetry-instrumentation-genai-crewai[instruments]; python_version < '3.15'\",\n-  \"opentelemetry-instrumentation-genai-dspy[instruments]\",\n-  \"opentelemetry-instrumentation-google-genai[instruments]\",\n-  \"opentelemetry-instrumentation-genai-langchain[instruments]\",\n-  \"opentelemetry-instrumentation-genai-llama-index[instruments]\",\n-  \"opentelemetry-instrumentation-genai-ollama[instruments]\",\n-  \"opentelemetry-instrumentation-genai-openai[instruments]\",\n-  \"opentelemetry-instrumentation-genai-openai-agents[instruments]\",\n-  \"opentelemetry-instrumentation-genai-qwen-agent[instruments]\",\n-  \"opentelemetry-instrumentation-genai-qwenpaw[instruments]\",\n-  \"opentelemetry-instrumentation-genai-smolagents[instruments]\",\n-  \"opentelemetry-instrumentation-genai-weaviate-client[instruments]\",\n+  \"opentelemetry-instrumentation-genai-agno\",\n+  \"opentelemetry-instrumentation-genai-anthropic\",\n+  \"opentelemetry-instrumentation-genai-bedrock\",\n+  \"opentelemetry-instrumentation-genai-claude-agent-sdk\",\n+  \"opentelemetry-instrumentation-genai-crewai\",\n+  \"opentelemetry-instrumentation-genai-dspy\",\n+  \"opentelemetry-instrumentation-google-genai\",\n+  \"opentelemetry-instrumentation-genai-langchain\",\n+  \"opentelemetry-instrumentation-genai-llama-index\",\n+  \"opentelemetry-instrumentation-genai-ollama\",\n+  \"opentelemetry-instrumentation-genai-openai\",\n+  \"opentelemetry-instrumentation-genai-openai-agents\",\n+  \"opentelemetry-instrumentation-genai-qwen-agent\",\n+  \"opentelemetry-instrumentation-genai-qwenpaw\",\n+  \"opentelemetry-instrumentation-genai-smolagents\",\n+  \"opentelemetry-instrumentation-genai-weaviate-client\",\n ]\n \n \n # https://docs.astral.sh/uv/reference/settings/\n [tool.uv]\n package = false # https://docs.astral.sh/uv/reference/settings/#package\n required-version = \">=0.6.0\"\n-# crewai hard-pins the OpenTelemetry core stack to a narrow window\n-# (opentelemetry-api/-sdk >=1.42,<1.43) that can't coexist with this\n-# workspace's ~=1.46 floor. Override crewai's caps so the workspace lock\n-# resolves against the versions the util packages require. This is the\n-# lock-time analog of the conformance-only UV_OVERRIDE wired in tox.ini.\n+# crewai (<3) and qwenpaw (<=2.33) cap openai below 3, while openai-agents >=0.28\n+# requires openai >=3.48; resolve their instruments extras in separate lock forks.\n+conflicts = [\n+  [\n+    { package = \"opentelemetry-instrumentation-genai-crewai\", extra = \"instruments\" },\n+    { package = \"opentelemetry-instrumentation-genai-qwenpaw\", extra = \"instruments\" },\n+    { package = \"opentelemetry-instrumentation-genai-openai-agents\", extra = \"instruments\" },\n+  ],\n+]",
+      "id": "PRRT_kwDOSbspP87HRLsH",
+      "opened": "2026-12-21T23:19:11Z",
+      "path": "pyproject.toml",
+      "replies": [
+        {
+          "at": "2026-12-22T17:10:46Z",
+          "body": "Ack, applied suggestion",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1324#discussion_r5020973989"
+        }
+      ],
+      "reviewed": "8f2c907131d81b6b5a45f29b5ae5f8d279fa2a01",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1324#discussion_r5009204464"
+    }
+  ]
+}

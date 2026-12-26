@@ -1,0 +1,87 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ce85ab0a78fe1c943ec65d9b8d7d1b3da89bce9cb78ba3c958f56eb1d7bfb6a6",
+  "input_digest": "a8a0e70ea2363cd025d2da879602f21d8f17e292a3c18b1ef21a2dd1b666bb14",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a9e36e97d38649f761c4036de40f871565681f61/reference/scenarios/openai-agents/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2094b1f7788e73dad56a0d13de1a430dbd6f3712/reference/scenarios/openai-agents/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/69e9ee4ebbfb13568aedd61cb14388f726817cbd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| execute_tool (command) | Yes — the `Shell` sandbox capability runs a general command through `exec_command` | ✅ Implemented |\n\nTool execution also covers an SDK `ModelBehaviorError` raised by",
+          "path": "reference/scenarios/openai-agents/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2094b1f7788e73dad56a0d13de1a430dbd6f3712/reference/scenarios/openai-agents/README.md"
+        },
+        "reviewed": {
+          "excerpt": "| execute_tool (command) | Yes — the `Shell` sandbox capability runs a general command through `exec_command` | ✅ Implemented |\n\nThe scenario records `gen_ai.execute_tool.duration` in seconds for function\ntools, agent-as-tool delegations, sandbox commands, and handoffs. It checks\nthat each tool span has one matching duration measurement and that the SDK\nvalidation error appears on both the span and the metric as `error.type`.\n\nTool execution also covers an SDK `ModelBehaviorError` raised by",
+          "path": "reference/scenarios/openai-agents/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/a9e36e97d38649f761c4036de40f871565681f61/reference/scenarios/openai-agents/README.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7GZ0MN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/69e9ee4ebbfb13568aedd61cb14388f726817cbd/reference/scenarios/openai-agents/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2094b1f7788e73dad56a0d13de1a430dbd6f3712/reference/scenarios/openai-agents/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/4003bdfa45fae06a8bbfb819f1895a32ef1e0d76"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    metric_keys = (*_TOOL_METRIC_KEYS, \"error.type\")\n    for span, measurement in zip(tool_spans, durations.call_args_list, strict=True):\n        duration, attributes = measurement.args",
+          "path": "reference/scenarios/openai-agents/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2094b1f7788e73dad56a0d13de1a430dbd6f3712/reference/scenarios/openai-agents/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    metric_keys = (\"gen_ai.tool.name\", \"gen_ai.tool.type\", \"gen_ai.agent.name\", \"error.type\")\n    for span, measurement in zip(tool_spans, durations.call_args_list, strict=True):\n        duration, attributes = measurement.args",
+          "path": "reference/scenarios/openai-agents/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/69e9ee4ebbfb13568aedd61cb14388f726817cbd/reference/scenarios/openai-agents/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7GkJeC",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/69e9ee4ebbfb13568aedd61cb14388f726817cbd/reference/scenarios/openai-agents/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2094b1f7788e73dad56a0d13de1a430dbd6f3712/reference/scenarios/openai-agents/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/4003bdfa45fae06a8bbfb819f1895a32ef1e0d76"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    metric_keys = (*_TOOL_METRIC_KEYS, \"error.type\")",
+          "path": "reference/scenarios/openai-agents/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2094b1f7788e73dad56a0d13de1a430dbd6f3712/reference/scenarios/openai-agents/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    metric_keys = (\"gen_ai.tool.name\", \"gen_ai.tool.type\", \"gen_ai.agent.name\", \"error.type\")",
+          "path": "reference/scenarios/openai-agents/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/69e9ee4ebbfb13568aedd61cb14388f726817cbd/reference/scenarios/openai-agents/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7GkJee",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

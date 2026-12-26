@@ -1,0 +1,123 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "43d9a10eef64899a7328296cd61000e581bdcc4dad79f9e03dcb34c5f3a984dd",
+  "input_digest": "6920007e4a0645d6d34fc92d6a85c93d1d84dce6158b5695eeda464ca0e68770",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "id": "PRRT_kwDOSUeMrM6A7Fov",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/472d26aac1375b05abd51b7e5c68371e031cbeee/.github/copilot-instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/472d26aac1375b05abd51b7e5c68371e031cbeee/.github/instructions/reference-instrumentation.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/92eca42d8718a39b3cf13019977b3c29feeccb74/.github/copilot-instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/92eca42d8718a39b3cf13019977b3c29feeccb74/.github/instructions/reference-instrumentation.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/92eca42d8718a39b3cf13019977b3c29feeccb74/.github/instructions/reference-scenarios.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/1d53492938ab517ca7048c661103e29281e8c3aa"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "---\ndescription: \"Conventions for reference instrumentation under reference/scenarios. Covers inline attribute emission, span boundaries, public-entry-point usage, and what to ignore.\"\napplyTo: \"reference/scenarios/**/scenario.py\"\n---\n\n# Reference scenarios\n\nReference scenarios are runnable Python instrumentation that prove proposed\nGenAI conventions are capturable. They should be easy to scan: a reader\nshould see, at the instrumentation site, exactly what attributes get emitted\nand where each value comes from.\n\n## Attribute and tag emission\n\n- Set emitted attributes and tags inline at the instrumentation site. Do not\n  move emission into helper methods such as `setServerTags`,\n  `setServerAttributes`, `_set_server_attributes`, or similar wrappers.",
+          "path": ".github/instructions/reference-scenarios.instructions.md",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/92eca42d8718a39b3cf13019977b3c29feeccb74/.github/instructions/reference-scenarios.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "### Reference scenarios (`reference/scenarios/**/scenario.py`)\n\n- Convention changes under `model/` or `docs/` with no corresponding update\n  under `reference/` to demonstrate capturability.\n- Attribute or tag emission moved into helper methods such as\n  `setServerTags`, `setServerAttributes`, `_set_server_attributes`, or\n  similar wrappers. Reference instrumentation must set emitted attributes\n  inline at the instrumentation site so reviewers can see what is emitted.",
+          "path": ".github/copilot-instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/472d26aac1375b05abd51b7e5c68371e031cbeee/.github/copilot-instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6A7GTo",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/1d53492938ab517ca7048c661103e29281e8c3aa/.github/instructions/reference-scenarios.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/92eca42d8718a39b3cf13019977b3c29feeccb74/.github/instructions/reference-scenarios.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/4543992022694484e08309466988bc7145ab3ec4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Reference scenarios are runnable Python instrumentation that prove proposed\nGenAI conventions are capturable. They should be easy to scan: a reader",
+          "path": ".github/instructions/reference-scenarios.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/92eca42d8718a39b3cf13019977b3c29feeccb74/.github/instructions/reference-scenarios.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "Reference scenarios are runnable Python instrumentation that proves proposed\nGenAI conventions are capturable. They should be easy to scan: a reader",
+          "path": ".github/instructions/reference-scenarios.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/1d53492938ab517ca7048c661103e29281e8c3aa/.github/instructions/reference-scenarios.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6A9NO8",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/1d53492938ab517ca7048c661103e29281e8c3aa/.github/instructions/reference-scenarios.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/1d53492938ab517ca7048c661103e29281e8c3aa/reference/scenarios/claude-agent-sdk/mock_cli.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/92eca42d8718a39b3cf13019977b3c29feeccb74/.github/instructions/reference-scenarios.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/92eca42d8718a39b3cf13019977b3c29feeccb74/reference/scenarios/claude-agent-sdk/mock_cli.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/fda1e979ce64407bd15afbf401f69336425ee985"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "applyTo: \"reference/scenarios/**/scenario.py\"",
+          "path": ".github/instructions/reference-scenarios.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/92eca42d8718a39b3cf13019977b3c29feeccb74/.github/instructions/reference-scenarios.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "applyTo: \"reference/scenarios/**/*.py\"",
+          "path": ".github/instructions/reference-scenarios.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/1d53492938ab517ca7048c661103e29281e8c3aa/.github/instructions/reference-scenarios.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6A9NOz",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/1d53492938ab517ca7048c661103e29281e8c3aa/.github/instructions/reference-scenarios.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/92eca42d8718a39b3cf13019977b3c29feeccb74/.github/instructions/reference-scenarios.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/fda1e979ce64407bd15afbf401f69336425ee985"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- The span must be open around the library invocation. `sampling_relevant`\n  request attributes go in the span-start arguments; response attributes are\n  set from the returned object inside the same `with` block.",
+          "path": ".github/instructions/reference-scenarios.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/92eca42d8718a39b3cf13019977b3c29feeccb74/.github/instructions/reference-scenarios.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- The span must be open around the library invocation. `sampling_relevant`\n  request attributes go in the span-start arguments; response attributes are\n  set from the returned object inside the same `with` / `using` block.",
+          "path": ".github/instructions/reference-scenarios.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/1d53492938ab517ca7048c661103e29281e8c3aa/.github/instructions/reference-scenarios.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6A9NO_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

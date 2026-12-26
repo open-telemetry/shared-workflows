@@ -1,0 +1,261 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e104b303b2826b60e5d656032d5ffbf05f080ef9b20c3d4c1e2ed3925fa9d8c7",
+  "input_digest": "b0c8085cca3f290fac40b47868fb5e742ba85e07c4cf5e04a8cf8f69a0936c0d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c3e070989c5da99b2faf638977ca6d54408b65f6/scripts/version_utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ce361c6d41f47c4aff84b1223b402c73f852582/scripts/version_utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/bf42db989aa9a50a7b3c3c777437ff6c99f407e5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        version_file = get_version_file_path(pkg_dir)\n        if not version_file:\n            print(\n                f\"Error: package '{args.package}' does not use dynamic versioning.\",\n                file=sys.stderr,\n            )\n            return 1\n        if not version_file.exists():\n            print(\n                f\"Error: version file '{version_file}' does not exist.\",\n                file=sys.stderr,\n            )\n            return 1\n        current_version = get_version_from_file(version_file)",
+          "path": "scripts/version_utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ce361c6d41f47c4aff84b1223b402c73f852582/scripts/version_utils.py"
+        },
+        "reviewed": {
+          "excerpt": "        version_file = get_version_file_path(pkg_dir)\n        if not version_file:\n            print(f\"Error: package '{args.package}' does not use dynamic versioning.\", file=sys.stderr)\n            return 1\n        current_version = get_version_from_file(version_file)",
+          "path": "scripts/version_utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c3e070989c5da99b2faf638977ca6d54408b65f6/scripts/version_utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86YVibe",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c3e070989c5da99b2faf638977ca6d54408b65f6/.github/actions/bump-package/action.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c3e070989c5da99b2faf638977ca6d54408b65f6/eachdist.ini",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c3e070989c5da99b2faf638977ca6d54408b65f6/scripts/tox_matrix.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c3e070989c5da99b2faf638977ca6d54408b65f6/.github/workflows/_release-finalize.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ce361c6d41f47c4aff84b1223b402c73f852582/.github/actions/bump-package/action.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ce361c6d41f47c4aff84b1223b402c73f852582/.github/workflows/_release-finalize.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b88b6275b7809ffe8013028b453012344165bb39"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    - name: Run bump-patch\n      if: inputs.operation == 'bump-patch'\n      shell: bash\n      run: ./scripts/prepare_package_for_patch_release.sh \"${{ inputs.package }}\"\n\n    - name: Compute resulting version\n      shell: bash",
+          "path": ".github/actions/bump-package/action.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ce361c6d41f47c4aff84b1223b402c73f852582/.github/actions/bump-package/action.yml"
+        },
+        "reviewed": {
+          "excerpt": "    - name: Run bump-minor\n      if: inputs.operation == 'bump-minor'\n      shell: bash\n      run: uv run python ./scripts/version_utils.py bump --package \"${{ inputs.package }}\" --dev\n\n    - name: Run bump-major\n      if: inputs.operation == 'bump-major'\n      shell: bash\n      run: uv run python ./scripts/version_utils.py bump --package \"${{ inputs.package }}\" --major\n\n    - name: Compute resulting version\n      shell: bash",
+          "path": ".github/actions/bump-package/action.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c3e070989c5da99b2faf638977ca6d54408b65f6/.github/actions/bump-package/action.yml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86YVicE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8106f5a246c70e1242f44719d92597c8b5c71f23/.github/actions/bump-package/action.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ce361c6d41f47c4aff84b1223b402c73f852582/.github/actions/bump-package/action.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ce361c6d41f47c4aff84b1223b402c73f852582/.github/workflows/_release-finalize.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/bf42db989aa9a50a7b3c3c777437ff6c99f407e5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    - name: Run bump-patch\n      if: inputs.operation == 'bump-patch'\n      shell: bash\n      run: ./scripts/prepare_package_for_patch_release.sh \"${{ inputs.package }}\"\n\n    - name: Compute resulting version",
+          "path": ".github/actions/bump-package/action.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ce361c6d41f47c4aff84b1223b402c73f852582/.github/actions/bump-package/action.yml"
+        },
+        "reviewed": {
+          "excerpt": "    - name: Run bump-patch\n      if: inputs.operation == 'bump-patch'\n      shell: bash\n      run: ./scripts/prepare_package_for_patch_release.sh \"${{ inputs.package }}\"\n\n    - name: Run bump-minor\n      if: inputs.operation == 'bump-minor'\n      shell: bash\n      run: uv run python ./scripts/version_utils.py bump --package \"${{ inputs.package }}\" --dev\n\n    - name: Run bump-major\n      if: inputs.operation == 'bump-major'\n      shell: bash\n      run: uv run python ./scripts/version_utils.py bump --package \"${{ inputs.package }}\" --major\n\n    - name: Compute resulting version",
+          "path": ".github/actions/bump-package/action.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8106f5a246c70e1242f44719d92597c8b5c71f23/.github/actions/bump-package/action.yml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86YWpxd",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8106f5a246c70e1242f44719d92597c8b5c71f23/.github/actions/bump-package/action.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ce361c6d41f47c4aff84b1223b402c73f852582/.github/actions/bump-package/action.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8106f5a246c70e1242f44719d92597c8b5c71f23/.github/workflows/bump-package-major.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ce361c6d41f47c4aff84b1223b402c73f852582/.github/workflows/bump-package-major.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/bf42db989aa9a50a7b3c3c777437ff6c99f407e5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    - name: Run bump-patch\n      if: inputs.operation == 'bump-patch'\n      shell: bash\n      run: ./scripts/prepare_package_for_patch_release.sh \"${{ inputs.package }}\"\n\n    - name: Compute resulting version\n      shell: bash",
+          "path": ".github/actions/bump-package/action.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ce361c6d41f47c4aff84b1223b402c73f852582/.github/actions/bump-package/action.yml"
+        },
+        "reviewed": {
+          "excerpt": "    - name: Run bump-patch\n      if: inputs.operation == 'bump-patch'\n      shell: bash\n      run: ./scripts/prepare_package_for_patch_release.sh \"${{ inputs.package }}\"\n\n    - name: Run bump-minor\n      if: inputs.operation == 'bump-minor'\n      shell: bash\n      run: uv run python ./scripts/version_utils.py bump --package \"${{ inputs.package }}\" --dev\n\n    - name: Run bump-major\n      if: inputs.operation == 'bump-major'\n      shell: bash\n      run: uv run python ./scripts/version_utils.py bump --package \"${{ inputs.package }}\" --major\n\n    - name: Compute resulting version\n      shell: bash",
+          "path": ".github/actions/bump-package/action.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8106f5a246c70e1242f44719d92597c8b5c71f23/.github/actions/bump-package/action.yml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86YWqE9",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8106f5a246c70e1242f44719d92597c8b5c71f23/.github/workflows/_release-finalize.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ce361c6d41f47c4aff84b1223b402c73f852582/.github/workflows/_release-finalize.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/bf42db989aa9a50a7b3c3c777437ff6c99f407e5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          uv run ./scripts/version_utils.py bump --dev",
+          "path": ".github/workflows/_release-finalize.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ce361c6d41f47c4aff84b1223b402c73f852582/.github/workflows/_release-finalize.yml"
+        },
+        "reviewed": {
+          "excerpt": "          uv run python ./scripts/version_utils.py bump --dev",
+          "path": ".github/workflows/_release-finalize.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8106f5a246c70e1242f44719d92597c8b5c71f23/.github/workflows/_release-finalize.yml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86YWqaA",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8106f5a246c70e1242f44719d92597c8b5c71f23/.github/workflows/release-all.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ce361c6d41f47c4aff84b1223b402c73f852582/.github/workflows/release-all.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/bf42db989aa9a50a7b3c3c777437ff6c99f407e5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        run: |\n          uv run ./scripts/version_utils.py bump --dev",
+          "path": ".github/workflows/release-all.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ce361c6d41f47c4aff84b1223b402c73f852582/.github/workflows/release-all.yml"
+        },
+        "reviewed": {
+          "excerpt": "        run: |\n          uv run python ./scripts/version_utils.py bump --dev",
+          "path": ".github/workflows/release-all.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8106f5a246c70e1242f44719d92597c8b5c71f23/.github/workflows/release-all.yml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86YWqlN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8106f5a246c70e1242f44719d92597c8b5c71f23/scripts/prepare_package_for_patch_release.sh",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ce361c6d41f47c4aff84b1223b402c73f852582/scripts/prepare_package_for_patch_release.sh",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/bf42db989aa9a50a7b3c3c777437ff6c99f407e5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "uv run ./scripts/version_utils.py bump --package \"$package\" --patch",
+          "path": "scripts/prepare_package_for_patch_release.sh",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ce361c6d41f47c4aff84b1223b402c73f852582/scripts/prepare_package_for_patch_release.sh"
+        },
+        "reviewed": {
+          "excerpt": "uv run python ./scripts/version_utils.py bump --package \"$package\" --patch",
+          "path": "scripts/prepare_package_for_patch_release.sh",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8106f5a246c70e1242f44719d92597c8b5c71f23/scripts/prepare_package_for_patch_release.sh"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86YWrQh",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8106f5a246c70e1242f44719d92597c8b5c71f23/scripts/prepare_package_for_release.sh",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ce361c6d41f47c4aff84b1223b402c73f852582/scripts/prepare_package_for_release.sh",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/bf42db989aa9a50a7b3c3c777437ff6c99f407e5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "uv run ./scripts/version_utils.py bump --package \"$package\" --release",
+          "path": "scripts/prepare_package_for_release.sh",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ce361c6d41f47c4aff84b1223b402c73f852582/scripts/prepare_package_for_release.sh"
+        },
+        "reviewed": {
+          "excerpt": "uv run python ./scripts/version_utils.py bump --package \"$package\" --release",
+          "path": "scripts/prepare_package_for_release.sh",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8106f5a246c70e1242f44719d92597c8b5c71f23/scripts/prepare_package_for_release.sh"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86YWrdq",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8106f5a246c70e1242f44719d92597c8b5c71f23/scripts/version_utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ce361c6d41f47c4aff84b1223b402c73f852582/scripts/version_utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP86YXKLc",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8106f5a246c70e1242f44719d92597c8b5c71f23/util/opentelemetry-util-genai/tests/test_version_utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ce361c6d41f47c4aff84b1223b402c73f852582/util/opentelemetry-util-genai/tests/test_version_utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/bf42db989aa9a50a7b3c3c777437ff6c99f407e5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class TestVersionUtilsCheck(unittest.TestCase):\n    def setUp(self):\n        self.temp_dir = tempfile.TemporaryDirectory()\n        self.repo_root = Path(self.temp_dir.name)\n        self.ini_path = self.repo_root / \"eachdist.ini\"",
+          "path": "util/opentelemetry-util-genai/tests/test_version_utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5ce361c6d41f47c4aff84b1223b402c73f852582/util/opentelemetry-util-genai/tests/test_version_utils.py"
+        },
+        "reviewed": {
+          "excerpt": "class TestVersionUtilsCheck(unittest.TestCase):\n    def setUp(self):\n        import tempfile\n        self.temp_dir = tempfile.TemporaryDirectory()\n        self.repo_root = Path(self.temp_dir.name)\n        self.ini_path = self.repo_root / \"eachdist.ini\"",
+          "path": "util/opentelemetry-util-genai/tests/test_version_utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8106f5a246c70e1242f44719d92597c8b5c71f23/util/opentelemetry-util-genai/tests/test_version_utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86YXKxb",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

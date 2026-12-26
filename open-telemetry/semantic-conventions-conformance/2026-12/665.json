@@ -1,0 +1,73 @@
+{
+  "head": "d956d998ef003bad285b8ab7ec62b97d14bf3716",
+  "merge": "941f0e784c6ac96547d6c11992fd46c20f386c5a",
+  "merged": "2026-12-15T18:20:37Z",
+  "missing_roots": 0,
+  "number": 665,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The native launcher enables only ClickHouse's span recorder, not HTTP instrumentation, so it does not emit the required HTTP `POST` span. This makes scenario `0000` fail with “expected 1 span(s) … saw 0”, even with `--report-only`, because span-count mismatches are hard failures. Remove the HTTP expectation from this native override while leaving the shared contract unchanged.",
+      "created": "2026-12-14T21:29:45Z",
+      "hunk": "@@ -0,0 +1,49 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+runner: database-conformance\n+runner_config:\n+  backend: clickhouse\n+instrumented_library: clickhouse-client-v2\n+instrumentation_library: com.clickhouse:client-v2\n+scenario_contract: ../../../../../../tools/database/sql-test-client/contracts/clickhouse.yaml\n+scenario_run: otel-conformance-java run shared:clickhouse:client-v2:native ClickHouseNativeScenario\n+\n+env:\n+  OTEL_SEMCONV_STABILITY_OPT_IN: database\n+\n+weaver:\n+  config: ../../../../../../tools/java/weaver.toml\n+\n+setup: otel-conformance-java prepare shared:clickhouse:client-v2:native\n+\n+scenarios:\n+  \"0000\":\n+    spans:\n+      - match:\n+          attributes:\n+            db.system.name: clickhouse\n+        expect:\n+          count: 1\n+          semantic_conventions:\n+            db.system.name: clickhouse\n+            db.namespace: conformance\n+            db.query.summary: SELECT\n+            db.query.text: SELECT ? AS result\n+            server.address: 127.0.0.1\n+            server.port:\n+              present: true\n+      - match:\n+          name: POST\n+          kind: CLIENT\n+          attributes:\n+            http.request.method: POST\n+        expect:\n+          count: 1\n+          attributes:\n+            http.response.status_code: 200\n+            server.address: 127.0.0.1\n+            server.port:\n+              present: true",
+      "id": "PRRT_kwDOTuzK5c7EEHU2",
+      "opened": "2026-12-14T21:29:45Z",
+      "path": "scenarios/database/java/clickhouse/client-v2/native/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-14T21:45:51Z",
+          "body": "Fixed in 0eb3400. The optional selector no longer requires a POST span or checks its attributes, so an absent HTTP span can't fail the native scenario. The shared SQL contract and Java-agent expectations are unchanged.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/665#discussion_r4920714077"
+        }
+      ],
+      "reviewed": "c11ea2b70718e5bb67314a30953da0cd8b47a505",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/665#discussion_r4920512305"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR directly on open-telemetry/semantic-conventions-conformance:copilot/add-native-instrumentation-conformance-scenario. Remove the HTTP POST span expectation only from the native scenario override. Keep the existing shared SQL contract and Java-agent expectations intact, and keep the native database span count and semantic-convention checks. Remove OTEL_SEMCONV_STABILITY_OPT_IN from the native package only: the pinned ClickHouse recorder defines its own attribute names and does not read it. Rerun the native scenario so it records the actual database spans and semantic findings in data.json without failing a hard count for a span it does not emit. Check the existing Java-agent workload is unchanged. Use only the requested first-party instrumentation, with no Micrometer Tracing and no Java agent in the native scenario. Keep any platform-assigned follow-up branch if GitHub creates one; do not rename, create, or request a replacement branch or a new PR.",
+      "created": "2026-12-14T21:33:15Z",
+      "hunk": "@@ -0,0 +1,49 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+runner: database-conformance\n+runner_config:\n+  backend: clickhouse\n+instrumented_library: clickhouse-client-v2\n+instrumentation_library: com.clickhouse:client-v2\n+scenario_contract: ../../../../../../tools/database/sql-test-client/contracts/clickhouse.yaml\n+scenario_run: otel-conformance-java run shared:clickhouse:client-v2:native ClickHouseNativeScenario\n+\n+env:\n+  OTEL_SEMCONV_STABILITY_OPT_IN: database\n+\n+weaver:\n+  config: ../../../../../../tools/java/weaver.toml\n+\n+setup: otel-conformance-java prepare shared:clickhouse:client-v2:native\n+\n+scenarios:\n+  \"0000\":\n+    spans:\n+      - match:\n+          attributes:\n+            db.system.name: clickhouse\n+        expect:\n+          count: 1\n+          semantic_conventions:\n+            db.system.name: clickhouse\n+            db.namespace: conformance\n+            db.query.summary: SELECT\n+            db.query.text: SELECT ? AS result\n+            server.address: 127.0.0.1\n+            server.port:\n+              present: true\n+      - match:\n+          name: POST",
+      "id": "PRRT_kwDOTuzK5c7EENvR",
+      "opened": "2026-12-14T21:33:15Z",
+      "path": "scenarios/database/java/clickhouse/client-v2/native/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-14T21:39:13Z",
+          "body": "Updated in 0eb3400. The native run passed and reproduced the existing snapshot; the Java-agent run passed unchanged. The pinned recorder actually emitted a `POST` child span, so a match-only mapping recognizes it without requiring it or asserting HTTP attributes.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/665#discussion_r4920629262"
+        }
+      ],
+      "reviewed": "c11ea2b70718e5bb67314a30953da0cd8b47a505",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/665#discussion_r4920555332"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR directly on open-telemetry/semantic-conventions-conformance:copilot/add-native-instrumentation-conformance-scenario. Share the ClickHouse contract span and event expectations between Java agent and native. In tools/database/sql-test-client/contracts/clickhouse.yaml, keep the database span selector, count and semantic-convention checks unchanged, and make the existing HTTP POST client span entry match-only by removing its entire expect block. Neither variant should require the HTTP span or assert its attributes. Preserve both existing metrics in the shared contract and keep the shared events list unchanged. In scenarios/database/java/clickhouse/client-v2/native/conformance.yaml, remove the duplicate spans and events entries so the indexed scenario override contains only metrics: null. No runner changes, no instrumentation changes, and no unrelated scenario changes. Run both ClickHouse variants and update their snapshots only if regenerated results differ. Preserve its draft state and keep the branch assigned by GitHub. Keep any platform-assigned follow-up branch if GitHub creates one; do not rename, create, or request a replacement branch or a new PR.",
+      "created": "2026-12-14T22:20:03Z",
+      "hunk": "@@ -0,0 +1,39 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+runner: database-conformance\n+runner_config:\n+  backend: clickhouse\n+instrumented_library: clickhouse-client-v2\n+instrumentation_library: com.clickhouse:client-v2\n+scenario_contract: ../../../../../../tools/database/sql-test-client/contracts/clickhouse.yaml\n+scenario_run: otel-conformance-java run shared:clickhouse:client-v2:native ClickHouseNativeScenario\n+\n+weaver:\n+  config: ../../../../../../tools/java/weaver.toml\n+\n+setup: otel-conformance-java prepare shared:clickhouse:client-v2:native\n+\n+scenarios:\n+  \"0000\":\n+    spans:",
+      "id": "PRRT_kwDOTuzK5c7EFgga",
+      "opened": "2026-12-14T22:20:02Z",
+      "path": "scenarios/database/java/clickhouse/client-v2/native/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-14T22:25:20Z",
+          "body": "Updated in ccb1917. Both variants passed in report-only mode; their snapshots were unchanged. The native run retained its semantic-convention findings.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/665#discussion_r4921182036"
+        }
+      ],
+      "reviewed": "0eb34002c2f8b9a7d2b085db3597c55249fdd485",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/665#discussion_r4921119499"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "42f6cc75cc5c9821020e8ef8fa4aa0bc88b4de0b207ad8d2d92c6fb1486f6728",
+  "input_digest": "e6631bfe4534bc54766fbf7747570628bdca3f9c880f4e2e4daeb1a11433f344",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/239a1597873b33798d49da0543f241aa1a2da8fb/instrumentation/restlet/restlet-2.5/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae97d09bcd96ca4ce1379b820bf1e76621d039da/instrumentation/restlet/restlet-2.5/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d5b2a09294414aeac6a26693d3ead7651ac06724"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  if (!otelProps.testLatestDeps) {\n    // The JDK connector in Restlet 2.5 times out in the shared high-concurrency server tests.\n    testRuntimeOnly(\"org.restlet:org.restlet.ext.jetty:2.5.0\")\n  }\n}\n\ntasks.test {\n  systemProperty(\"collectMetadata\", otelProps.collectMetadata)\n}",
+          "path": "instrumentation/restlet/restlet-2.5/library/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ae97d09bcd96ca4ce1379b820bf1e76621d039da/instrumentation/restlet/restlet-2.5/library/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  if (!otelProps.testLatestDeps) {\n    // The JDK connector in Restlet 2.5 times out in the shared high-concurrency server tests.\n    testRuntimeOnly(\"org.restlet:org.restlet.ext.jetty:2.5.0\")\n  }\n}",
+          "path": "instrumentation/restlet/restlet-2.5/library/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/239a1597873b33798d49da0543f241aa1a2da8fb/instrumentation/restlet/restlet-2.5/library/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86-CRiB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

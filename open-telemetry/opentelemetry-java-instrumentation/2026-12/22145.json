@@ -1,0 +1,25 @@
+{
+  "head": "e7aeba017d93526d45749e1ce5b273d23a414b96",
+  "merge": "00d224b1e8457558c91416e8cd08971a29e7d3dd",
+  "merged": "2026-12-21T08:56:34Z",
+  "missing_roots": 0,
+  "number": 22145,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Exclude Artemis's `jakarta.jms-api` in every mode and drop the `testLatestDeps` check. That keeps one rule for where the API comes from: `library(...)` supplies it in both modes. The check also suggests that latest-dependency runs need Artemis's API, which they do not.\n\n**Why:** In latest-dependency mode, `library(...)` already adds `jakarta.jms:jakarta.jms-api` to `testImplementation` and requires `latest.release` or a pinned version no lower than the declared one ([base convention](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf34bf2777b2968841bb363f60e22a3ec75c704c/conventions/src/main/kotlin/io.opentelemetry.instrumentation.base.gradle.kts#L126-L141)). Artemis's transitive 3.1.0 request therefore cannot affect the resolved version, so removing it there changes nothing. In baseline mode, the exclusion works the same as in the PR.\n\n```suggestion\n  testImplementation(\"org.apache.activemq:artemis-jakarta-client:2.27.1\") {\n    // Use the jakarta.jms-api version from library() instead of Artemis's 3.1.0.\n    exclude(group = \"jakarta.jms\", module = \"jakarta.jms-api\")\n  }\n```",
+      "created": "2026-12-18T18:47:25Z",
+      "hunk": "@@ -30,7 +30,12 @@ dependencies {\n \n   library(\"jakarta.jms:jakarta.jms-api:3.0.0\")\n \n-  testImplementation(\"org.apache.activemq:artemis-jakarta-client:2.27.1\")\n+  testImplementation(\"org.apache.activemq:artemis-jakarta-client:2.27.1\") {\n+    if (!otelProps.testLatestDeps) {\n+      // Use the library() baseline instead of the Jakarta Messaging 3.1.0 API from Artemis.\n+      exclude(group = \"jakarta.jms\", module = \"jakarta.jms-api\")\n+    }\n+  }",
+      "id": "PRRT_kwDODJKVX87GRN5j",
+      "opened": "2026-12-18T18:47:25Z",
+      "path": "instrumentation/jms/jms-3.0/javaagent/build.gradle.kts",
+      "replies": [],
+      "reviewed": "bf34bf2777b2968841bb363f60e22a3ec75c704c",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22145#discussion_r4981849145"
+    }
+  ]
+}

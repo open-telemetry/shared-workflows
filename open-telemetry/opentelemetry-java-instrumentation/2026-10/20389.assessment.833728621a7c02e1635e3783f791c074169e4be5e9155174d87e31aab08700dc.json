@@ -1,0 +1,51 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "af7e2cc57019a00efc49f6760fb854edf4185dea7ed4a228d2c45de5abf26f46",
+  "input_digest": "833728621a7c02e1635e3783f791c074169e4be5e9155174d87e31aab08700dc",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c4ba43342637cd8a3148aa639d90792ecdbc6980/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5055ffcac54be3680c52360f7345e363d626d120/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java"
+      ],
+      "id": "PRRT_kwDODJKVX86oyHCm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86pbfLz",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3f4ff41406cc8ae1f7571f73fbbffb43cbbca9f5/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5055ffcac54be3680c52360f7345e363d626d120/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c8e60a57cd2378fe420fd36890e7a93eabe8ab1a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Remove `MessageOperation` and its overloads in the messaging attribute, span-name and span-kind\n  extractors from `opentelemetry-instrumentation-api-incubator`.\n  `MessagingAttributesGetter` no longer requires or exposes `getMessageBodySize()` or\n  `getMessageEnvelopeSize()`.",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5055ffcac54be3680c52360f7345e363d626d120/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- Remove `MessageOperation` and its overloads in the messaging attribute, span-name and span-kind\n  extractors from `opentelemetry-instrumentation-api-incubator`. Use `MessagingOperationType` and\n  supply a system-specific operation name, for example\n  `MessagingAttributesExtractor.create(getter, MessagingOperationType.SEND, \"send\")` instead of\n  `MessagingAttributesExtractor.create(getter, MessageOperation.PUBLISH)`.\n  Replace producer and consumer metric factories `getForOperationType()` and\n  `getForOperationTypeWithOldMetrics()` with `get()`.\n  `MessagingAttributesGetter` no longer requires or exposes `getMessageBodySize()` or\n  `getMessageEnvelopeSize()`; remove their overrides. The internal\n  `MessagingProcessInstrumenterFactory.create()` no longer takes a receive-enabled argument.\n  These API removals do not change the adopted v1.43.0 messaging telemetry.",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3f4ff41406cc8ae1f7571f73fbbffb43cbbca9f5/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86prrr8",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

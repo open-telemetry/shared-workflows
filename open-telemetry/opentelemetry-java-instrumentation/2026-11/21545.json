@@ -1,0 +1,46 @@
+{
+  "head": "ddc462acefa2c55db8d02a59424b1945e91e132a",
+  "merge": "b9e175b396e94ecae243247379da6c632b80afc2",
+  "merged": "2026-11-30T11:33:44Z",
+  "missing_roots": 0,
+  "number": 21545,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing draft PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/open-telemetryidentity-capture-setting-renames`. Do not create another PR as a workaround. Keep the branch assigned by GitHub Copilot cloud agent; do not rename it or create a replacement branch. Keep any platform-assigned follow-up branch if GitHub creates one.\n\nMake the two shared identity capture descriptions concise and parallel. In `instrumentation-docs/src/main/resources/shared-config-definitions.yaml`, use “Capture the authenticated user name as `user.name`.” for `common.capture-user-name` and “Capture the authenticated user's roles as `user.roles`.” for `common.capture-user-roles`. Use the same sentences in the corresponding comments in `docs/declarative-configuration-example.yaml`. Remove the repeated prose about default-off behavior because the metadata and the YAML example already show `false`. The Spring Security README already matches the user-name wording; leave its module-specific roles description and granted-authority explanation intact.\n\nKeep this a documentation-only change on top of the existing 3.0 renames. Do not change setting keys, `false` defaults, emitted attributes, existing tests, generated `docs/instrumentation-list.yaml`, or unrelated files. Run the focused metadata validation if feasible.",
+      "created": "2026-11-27T04:43:22Z",
+      "hunk": "@@ -152,16 +152,16 @@ configurations:\n     type: string\n     default: trace_id\n \n-  common.user.name.enabled:\n-    name: otel.instrumentation.common.user.name.enabled\n-    declarative_name: java.common.user.name.enabled\n+  common.capture-user-name:\n+    name: otel.instrumentation.common.capture-user-name\n+    declarative_name: java.common.capture_user_name\n     description: \"Enables capturing the `user.name` identity attribute. Identity attributes are not captured by default.\"\n     type: boolean\n     default: false\n \n-  common.user.roles.enabled:\n-    name: otel.instrumentation.common.user.roles.enabled\n-    declarative_name: java.common.user.roles.enabled\n+  common.capture-user-roles:\n+    name: otel.instrumentation.common.capture-user-roles\n+    declarative_name: java.common.capture_user_roles",
+      "id": "PRRT_kwDODJKVX868pc4r",
+      "opened": "2026-11-27T04:43:22Z",
+      "path": "instrumentation-docs/src/main/resources/shared-config-definitions.yaml",
+      "replies": [
+        {
+          "at": "2026-11-27T04:48:18Z",
+          "body": "Updated both shared descriptions and the declarative example comments as requested; the `false` defaults and setting keys are unchanged. Focused metadata validation passed. Commit: `82fdca1a`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21545#discussion_r4715778187"
+        }
+      ],
+      "reviewed": "53e2ed4130d2c55762911002ef91b83339ccbe0c",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21545#discussion_r4715754436"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n  and `otel.instrumentation.common.capture-user-roles`, respectively.\n```",
+      "created": "2026-11-27T19:02:54Z",
+      "hunk": "@@ -4,6 +4,11 @@\n \n ### ⚠️ Breaking changes\n \n+- Rename `otel.instrumentation.common.user.name.enabled` and\n+  `otel.instrumentation.common.user.roles.enabled` to `otel.instrumentation.common.capture-user-name`\n+  and `otel.instrumentation.common.capture-user-roles`, respectively. In YAML, use\n+  `java.common.capture_user_name` and `java.common.capture_user_roles`.",
+      "id": "PRRT_kwDODJKVX8686B2R",
+      "opened": "2026-11-27T19:02:54Z",
+      "path": "CHANGELOG.md",
+      "replies": [],
+      "reviewed": "f3d1e75fcd8f1f73101415f97ae01b489b865e16",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21545#discussion_r4722870557"
+    }
+  ]
+}

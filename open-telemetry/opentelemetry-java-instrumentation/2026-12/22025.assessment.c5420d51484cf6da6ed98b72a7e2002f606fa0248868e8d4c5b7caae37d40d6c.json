@@ -1,0 +1,34 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b63d8dbf99d51d57db039d58f3d534aba5710363d63c4dab9761444ce1f7f152",
+  "input_digest": "c5420d51484cf6da6ed98b72a7e2002f606fa0248868e8d4c5b7caae37d40d6c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4111a8665603b50234eb302210df6c0dba3f920e/docs/contributing/javaagent-test-infra.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/778e15e8827d0e315c9e8f20c5f9f51df0ef96c9/docs/contributing/javaagent-test-infra.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "If the test expects spans from another instrumentation, declare that scope on the test fixture\nwith `allowAdditionalSpanScopes(...)` rather than setting a Gradle property. If there is no default\nand the fixture declares no scopes, trace assertions reject instrumentation spans. Spans from the\nshared test helpers are still allowed.",
+          "path": "docs/contributing/javaagent-test-infra.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/778e15e8827d0e315c9e8f20c5f9f51df0ef96c9/docs/contributing/javaagent-test-infra.md"
+        },
+        "reviewed": {
+          "excerpt": "The instrumentation Gradle convention sets `test.expectedInstrumentationScopeName` on JVM test\ntasks. For other test runners or projects that do not use this convention, set the system property\nto the expected scope name in the test process.",
+          "path": "docs/contributing/javaagent-test-infra.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4111a8665603b50234eb302210df6c0dba3f920e/docs/contributing/javaagent-test-infra.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87EviwL",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

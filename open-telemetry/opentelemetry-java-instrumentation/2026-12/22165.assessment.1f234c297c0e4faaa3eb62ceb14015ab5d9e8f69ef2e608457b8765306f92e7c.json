@@ -1,0 +1,91 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "618468bf2610dcdb0565e6634d6345ef31690354bddcf26c7af0868ecc87f864",
+  "input_digest": "1f234c297c0e4faaa3eb62ceb14015ab5d9e8f69ef2e608457b8765306f92e7c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/670aa618f9ed2b293777b28d365eb1b24869a84d/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e8eacb874ed02c702e6f8733192dac5b0f689b4a/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e8eacb874ed02c702e6f8733192dac5b0f689b4a/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1a7109fe89439f958a5b9ac40aa202c21b86c2d7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static void assertTraceWithoutResponseMetadata(\n      boolean streaming, List<String> finishReasons) {\n    testing.waitAndAssertTraces(trace ->\n        trace.hasSpansSatisfyingExactly(\n            span -> span.hasName(\"parent\").hasKind(INTERNAL).hasNoParent(),\n            span ->\n                span.hasName(\"chat \" + MODEL)\n                    .hasKind(CLIENT)\n                    .hasParent(trace.getSpan(0))\n                    .hasStatus(StatusData.unset())\n                    .hasAttributesSatisfyingExactly(\n                        equalTo(GEN_AI_PROVIDER_NAME, \"test\"),\n                        equalTo(GEN_AI_OPERATION_NAME, CHAT),\n                        equalTo(GEN_AI_REQUEST_MODEL, MODEL),\n                        equalTo(GEN_AI_REQUEST_FREQUENCY_PENALTY, 0.1),\n                        equalTo(GEN_AI_REQUEST_MAX_TOKENS, 42L),\n                        equalTo(GEN_AI_REQUEST_PRESENCE_PENALTY, 0.2),\n                        equalTo(GEN_AI_REQUEST_STOP_SEQUENCES, singletonList(\"stop-sequence\")),\n                        equalTo(GEN_AI_REQUEST_STREAM, streaming ? true : null),\n                        equalTo(GEN_AI_REQUEST_TEMPERATURE, 0.3),\n                        equalTo(GEN_AI_REQUEST_TOP_K, 4.0),\n                        equalTo(GEN_AI_REQUEST_TOP_P, 0.5),\n                        equalTo(GEN_AI_RESPONSE_FINISH_REASONS, finishReasons))));\n  }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e8eacb874ed02c702e6f8733192dac5b0f689b4a/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    testing.waitAndAssertTraces(trace ->\n        trace.hasSpansSatisfyingExactly(span ->\n            span.hasName(\"chat \" + MODEL)\n                .hasStatus(StatusData.unset())\n                .hasAttributesSatisfying(\n                    equalTo(GEN_AI_RESPONSE_FINISH_REASONS, asList(\"error\", \"content_filter\")),\n                    equalTo(ERROR_TYPE, null))));",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelTest.java",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/670aa618f9ed2b293777b28d365eb1b24869a84d/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87GS19K",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1a7109fe89439f958a5b9ac40aa202c21b86c2d7/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e8eacb874ed02c702e6f8733192dac5b0f689b4a/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1a7109fe89439f958a5b9ac40aa202c21b86c2d7/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e8eacb874ed02c702e6f8733192dac5b0f689b4a/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ee9115d0290f1d1520868f800f81eef15d204149"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public List<String> getResponseFinishReasons(\n      SpringAiRequest request, @Nullable SpringAiResponse response) {\n    if (response == null) {\n      return emptyList();\n    }\n    List<Generation> generations = response.response().getResults();\n    List<String> reasons = new ArrayList<>(generations.size());\n    boolean hasFinishReason = false;\n    for (Generation generation : generations) {\n      ChatGenerationMetadata metadata = generation.getMetadata();\n      String reason = metadata == null ? null : metadata.getFinishReason();\n      if (reason == null || reason.isEmpty()) {\n        reasons.add(\"error\");\n      } else {\n        reasons.add(reason);\n        hasFinishReason = true;\n      }\n    }\n    return hasFinishReason || response.streamInterrupted() ? reasons : emptyList();\n  }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e8eacb874ed02c702e6f8733192dac5b0f689b4a/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "  public List<String> getResponseFinishReasons(\n      SpringAiRequest request, @Nullable SpringAiResponse response) {\n    if (response == null) {\n      return emptyList();\n    }\n    return response.response().getResults().stream()\n        .map(Generation::getMetadata)\n        .map(SpringAiAttributesGetter::finishReason)\n        .collect(toList());\n  }\n\n  private static String finishReason(@Nullable ChatGenerationMetadata metadata) {\n    String reason = metadata == null ? null : metadata.getFinishReason();\n    return reason == null || reason.isEmpty() ? \"error\" : reason;\n  }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1a7109fe89439f958a5b9ac40aa202c21b86c2d7/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87GU-ob",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1a7109fe89439f958a5b9ac40aa202c21b86c2d7/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e8eacb874ed02c702e6f8733192dac5b0f689b4a/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1a7109fe89439f958a5b9ac40aa202c21b86c2d7/.github/instructions/changelog.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ee9115d0290f1d1520868f800f81eef15d204149"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- GenAI error type getters now return the final value. Returning `null` omits `error.type`; overrides\n  should return `error == null ? null : error.getClass().getName()` for the exception-class fallback.\n- RPC attribute getters return the final `error.type`; returning `null` omits it even when an\n  exception exists.",
+          "path": "CHANGELOG.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e8eacb874ed02c702e6f8733192dac5b0f689b4a/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- GenAI error type getters now return the final value. Returning `null` omits `error.type`; overrides\n  should return `error == null ? null : error.getClass().getName()` for the exception-class fallback.\n- Spring AI chat spans report one `gen_ai.response.finish_reasons` entry per observed generation.\n  A missing reason appears as `\"error\"` rather than being skipped. Use span status, not this\n  placeholder, to determine whether the chat operation failed.\n- RPC attribute getters return the final `error.type`; returning `null` omits it even when an\n  exception exists.",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1a7109fe89439f958a5b9ac40aa202c21b86c2d7/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87GU-og",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

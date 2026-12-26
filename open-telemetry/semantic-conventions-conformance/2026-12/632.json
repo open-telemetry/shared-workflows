@@ -1,0 +1,31 @@
+{
+  "head": "9e1fd71e6213a24ed7b1f40020e9876127afc698",
+  "merge": "446741b1127ab2a3c5c72144ec8d9e2283d1ad72",
+  "merged": "2026-12-12T18:53:30Z",
+  "missing_roots": 0,
+  "number": 632,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The opt-in key is still always camelCase, so `include_server_side_tool_invocations` is not exercised independently. Removing that branch from `_google_search_response` leaves all four parameter rows unchanged, although a snake-case request then loses its call/result parts. Parameterize the opt-in key and add one row using the snake-case key with the other keys kept canonical.",
+      "created": "2026-12-12T18:15:59Z",
+      "hunk": "@@ -54,23 +54,28 @@ def test_code_execution_returns_a_call_and_result(\n     assert response.json[\"usageMetadata\"][\"promptTokenCount\"] > 0\n \n \n-@pytest.mark.parametrize(\"tool_key\", [\"googleSearch\", \"google_search\"])\n @pytest.mark.parametrize(\n-    \"endpoint\",\n+    (\"tool_key\", \"config_key\", \"endpoint\"),\n     [\n-        \"/v1beta/models/gemini-2.5-flash:generateContent\",\n-        \"/v1/projects/test/locations/us-central1/publishers/google/models/gemini-2.5-flash:generateContent\",\n+        (\"googleSearch\", \"toolConfig\", \"/v1beta/models/gemini-3.8-flash:generateContent\"),\n+        (\"google_search\", \"toolConfig\", \"/v1beta/models/gemini-3.8-flash:generateContent\"),\n+        (\"googleSearch\", \"tool_config\", \"/v1beta/models/gemini-3.8-flash:generateContent\"),\n+        (\n+            \"googleSearch\",\n+            \"toolConfig\",\n+            \"/v1/projects/test/locations/us-central1/publishers/google/models/gemini-2.5-flash:generateContent\",\n+        ),\n     ],\n )\n def test_google_search_returns_a_linked_call_and_result(\n-    client: FlaskClient, tool_key: str, endpoint: str\n+    client: FlaskClient, tool_key: str, config_key: str, endpoint: str\n ) -> None:\n     body = {\n         \"contents\": [\n             {\"role\": \"user\", \"parts\": [{\"text\": \"Search for OpenTelemetry.\"}]}\n         ],\n         \"tools\": [{tool_key: {}}],\n-        \"toolConfig\": {\"includeServerSideToolInvocations\": True},\n+        config_key: {\"includeServerSideToolInvocations\": True},",
+      "id": "PRRT_kwDOTuzK5c7DT0Ut",
+      "opened": "2026-12-12T18:15:59Z",
+      "path": "tools/gen-ai/mock-server/tests/test_google_hosted_tools.py",
+      "replies": [
+        {
+          "at": "2026-12-12T18:34:24Z",
+          "body": "Added a Gemini test row in `9e1fd71e` that changes only the opt-in key to `include_server_side_tool_invocations`. [Alloy's Gemini client preserves that spelling on the wire](https://github.com/alloy-ex/alloy/blob/v0.16.0/test/alloy/provider/gemini_test.exs#L777-L801). Disabling the snake-case lookup made only the new row fail.\n\n<sub>AI-authored reply via GitHub Copilot.</sub>",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/632#discussion_r4899974638"
+        }
+      ],
+      "reviewed": "a262f4670a2d210def9e14d2f12b5d4e1e8ab54a",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/632#discussion_r4899891108"
+    }
+  ]
+}

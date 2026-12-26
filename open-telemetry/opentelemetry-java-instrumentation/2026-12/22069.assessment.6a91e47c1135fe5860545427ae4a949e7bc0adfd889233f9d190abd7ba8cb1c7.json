@@ -1,0 +1,25 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "49c27d0c5791636a25ee9cc2f6554b2a66f9fe6ea874e8b44a4d734fe87560df",
+  "input_digest": "6a91e47c1135fe5860545427ae4a949e7bc0adfd889233f9d190abd7ba8cb1c7",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "id": "PRRT_kwDODJKVX87FS_my",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d272ea1e71760b5be695f778d8da36cb1fd1d1a4/instrumentation/elasticsearch/elasticsearch-transport-5.3/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b8b4d7bed1c3cf99e8ebace5be02b2a7655a965a/instrumentation/elasticsearch/elasticsearch-transport-5.3/javaagent/build.gradle.kts"
+      ],
+      "id": "PRRT_kwDODJKVX87FUJef",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

@@ -1,0 +1,232 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "33fcb76d46fcbcaaba87d2fb648ead7b6112f486b3b4c56367f146b6c5aeecdf",
+  "input_digest": "0a30d300ab659f92d19eb8b612d391f5b8e65dc39b95f07a90db033cecfb5af5",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/62701a292004bd23a0314b20c84fd46f2de18995/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d9279ab7dafd8a0ccd2148fb493fb429a74adc97/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "_template_applies(template) if {\n\tevery attr in template.attributes {\n\t\tis_string(_attrs[attr])\n\t\t_attrs[attr] != \"\"\n\t}\n}",
+          "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d9279ab7dafd8a0ccd2148fb493fb429a74adc97/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego"
+        },
+        "reviewed": {
+          "excerpt": "_template_applies(template) if {\n\tevery attr in template.attributes {\n\t\tis_string(_attrs[attr])\n\t}\n}",
+          "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/62701a292004bd23a0314b20c84fd46f2de18995/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7GboW8",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/62701a292004bd23a0314b20c84fd46f2de18995/tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/62701a292004bd23a0314b20c84fd46f2de18995/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d9279ab7dafd8a0ccd2148fb493fb429a74adc97/tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d9279ab7dafd8a0ccd2148fb493fb429a74adc97/tools/gen-ai/runner/tests/test_genai_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d9279ab7dafd8a0ccd2148fb493fb429a74adc97/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "_applies(candidate) if {\n\t_attrs[\"gen_ai.provider.name\"] == candidate.match.provider\n}",
+          "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d9279ab7dafd8a0ccd2148fb493fb429a74adc97/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego"
+        },
+        "reviewed": {
+          "excerpt": "_applies(candidate) if {\n\t_provider_matches(_attrs[\"gen_ai.provider.name\"], candidate.match.provider)\n}\n\n_provider_matches(provider, name) if provider == name\n\n_provider_matches(provider, name) if {\n\tis_string(provider)\n\tstartswith(provider, concat(\"\", [name, \".\"]))\n}",
+          "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/62701a292004bd23a0314b20c84fd46f2de18995/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7GboWt",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/62701a292004bd23a0314b20c84fd46f2de18995/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/62701a292004bd23a0314b20c84fd46f2de18995/scenarios/gen-ai/python/openai/openllmetry/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d9279ab7dafd8a0ccd2148fb493fb429a74adc97/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d9279ab7dafd8a0ccd2148fb493fb429a74adc97/scenarios/gen-ai/python/openai/openllmetry/data.json"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    {\n      \"id\": \"genai_span_name_format\",\n      \"message\": \"chat span name should be 'chat gpt-4o-audio-preview', got 'openai.chat'\",\n      \"signal_type\": \"span\",\n      \"signal_name\": \"openai.chat\",\n      \"context\": {\n        \"expected_form\": \"chat gpt-4o-audio-preview\",\n        \"operation\": \"chat\",\n        \"template\": \"{gen_ai.operation.name} {gen_ai.request.model}\"\n      }\n    },",
+          "path": "scenarios/gen-ai/python/openai/openllmetry/data.json",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d9279ab7dafd8a0ccd2148fb493fb429a74adc97/scenarios/gen-ai/python/openai/openllmetry/data.json"
+        },
+        "reviewed": {
+          "excerpt": "    {\n      \"id\": \"genai_span_name_format\",\n      \"message\": \"chat span name should be 'chat gpt-4o-audio-preview', got 'openai.chat'\",\n      \"signal_type\": \"span\",\n      \"signal_name\": \"openai.chat\",\n      \"context\": {\n        \"expected_form\": \"chat gpt-4o-audio-preview\",\n        \"keyed_attr\": \"gen_ai.request.model\",\n        \"operation\": \"chat\"\n      }\n    },",
+          "path": "scenarios/gen-ai/python/openai/openllmetry/data.json",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/62701a292004bd23a0314b20c84fd46f2de18995/scenarios/gen-ai/python/openai/openllmetry/data.json"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7GboXD",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/aa6963d4ed138f51bbc94c7662a8dffe18275eff/tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/aa6963d4ed138f51bbc94c7662a8dffe18275eff/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d9279ab7dafd8a0ccd2148fb493fb429a74adc97/tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d9279ab7dafd8a0ccd2148fb493fb429a74adc97/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d9279ab7dafd8a0ccd2148fb493fb429a74adc97/tools/gen-ai/runner/tests/test_genai_policy.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/ecccb3b30b04959c2af885bee3209cd7e739353e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "_template_for(definition) := applicable[0] if {\n\tapplicable := [t | some t in definition.name; _template_applies(t)]\n}\n\n_expected_name := _render(_template_for(_definition))\n\n_accepted_names contains _expected_name\n\n_accepted_names contains _render(_template_for(c)) if {\n\t_definition.match.ambiguous\n\tsome c in _applicable\n}\n\n# Built with concat: weaver's sprintf eats the space after a verb, so\n# `%v %v` renders as `<a><b>`.\ndeny contains _genai_finding(\n\t\"genai_span_name_format\",\n\t{\n\t\t\"operation\": _op,\n\t\t\"template\": _template_for(_definition).pattern,\n\t\t\"expected_form\": _expected_name,\n\t},\n\tconcat(\"\", [_op, \" span name should be '\", _expected_name, \"', got '\", _span.name, \"'\"]),\n) if {\n\tnot _span.name in _accepted_names\n}",
+          "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d9279ab7dafd8a0ccd2148fb493fb429a74adc97/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego"
+        },
+        "reviewed": {
+          "excerpt": "_expected_name := name if {\n\tapplicable := [t | some t in _definition.name; _template_applies(t)]\n\tname := _render(applicable[0])\n}\n\n# Built with concat: weaver's sprintf eats the space after a verb, so\n# `%v %v` renders as `<a><b>`.\ndeny contains _genai_finding(\n\t\"genai_span_name_format\",\n\t{\"operation\": _op, \"expected_form\": _expected_name},\n\tconcat(\"\", [_op, \" span name should be '\", _expected_name, \"', got '\", _span.name, \"'\"]),\n) if {\n\t_expected_name != _span.name\n}",
+          "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/aa6963d4ed138f51bbc94c7662a8dffe18275eff/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7GbsxQ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/aa6963d4ed138f51bbc94c7662a8dffe18275eff/tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d9279ab7dafd8a0ccd2148fb493fb429a74adc97/tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/ecccb3b30b04959c2af885bee3209cd7e739353e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        operation = str(attributes.get(\"gen_ai.operation.name\", \"\")).lower()\n        if operation in _KNOWN_OPERATIONS:\n            # A span of the wrong kind still counts toward its operation's\n            # types. A known operation the registry has no type for is not\n            # guessed from attributes.\n            by_kind = resolved.operations.get(operation, {})\n            if kind in by_kind:\n                return {by_kind[kind]}\n            return set(by_kind.values())\n\n        matched = {",
+          "path": "tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d9279ab7dafd8a0ccd2148fb493fb429a74adc97/tools/gen-ai/runner/src/genai_conformance/_coverage.py"
+        },
+        "reviewed": {
+          "excerpt": "        operation = str(attributes.get(\"gen_ai.operation.name\", \"\")).lower()\n        by_kind = resolved.operations.get(operation)\n        if by_kind:\n            # A span of the wrong kind still counts toward its operation's types.\n            return {by_kind[kind]} if kind in by_kind else set(by_kind.values())\n\n        matched = {",
+          "path": "tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/aa6963d4ed138f51bbc94c7662a8dffe18275eff/tools/gen-ai/runner/src/genai_conformance/_coverage.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Gbsxd",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ecccb3b30b04959c2af885bee3209cd7e739353e/tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d9279ab7dafd8a0ccd2148fb493fb429a74adc97/tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d9279ab7dafd8a0ccd2148fb493fb429a74adc97/tools/gen-ai/runner/tests/test_genai_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/198462a451e9e7906f4a8b5472cdd044ba4b4311"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    # Older registries have a workflow type of their own; newer ones fold\n    # workflows into the in-process agent invocation below.\n    _SpanType(\n        (\"gen_ai.invoke_workflow.internal\",),\n        frozenset({\"invoke_workflow\"}),\n        frozenset({\"gen_ai.workflow.name\"}),\n    ),\n    _SpanType(\n        (\"gen_ai.invoke_agent.internal\",),\n        frozenset({\"invoke_agent\", \"invoke_runner\", \"invoke_workflow\"}),\n        _AGENT_ATTRIBUTES | {\"gen_ai.workflow.name\"},\n    ),",
+          "path": "tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d9279ab7dafd8a0ccd2148fb493fb429a74adc97/tools/gen-ai/runner/src/genai_conformance/_coverage.py"
+        },
+        "reviewed": {
+          "excerpt": "    # Older registries have a workflow type of their own; newer ones fold\n    # workflows into the in-process agent invocation below.\n    _SpanType(\n        (\"gen_ai.invoke_workflow.internal\",),\n        frozenset({\"invoke_workflow\"}),\n        frozenset({\"gen_ai.workflow.name\"}),\n    ),\n    _SpanType(\n        (\"gen_ai.invoke_agent.internal\",),\n        frozenset({\"invoke_agent\", \"invoke_runner\", \"invoke_workflow\"}),\n        _AGENT_ATTRIBUTES,\n    ),",
+          "path": "tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ecccb3b30b04959c2af885bee3209cd7e739353e/tools/gen-ai/runner/src/genai_conformance/_coverage.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Gb0oF",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ecccb3b30b04959c2af885bee3209cd7e739353e/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d9279ab7dafd8a0ccd2148fb493fb429a74adc97/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d9279ab7dafd8a0ccd2148fb493fb429a74adc97/tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/198462a451e9e7906f4a8b5472cdd044ba4b4311"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "_expected_name := _render(_template_for(_definition))\n\n_accepted_names contains _expected_name\n\n_accepted_names contains _render(_template_for(c)) if {\n\t_definition.match.ambiguous\n\tsome c in _applicable\n}",
+          "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d9279ab7dafd8a0ccd2148fb493fb429a74adc97/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego"
+        },
+        "reviewed": {
+          "excerpt": "_expected_name := _name_for(_definition)\n\n_accepted_names contains _name_for(c) if some c in _applicable",
+          "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ecccb3b30b04959c2af885bee3209cd7e739353e/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Gb0oN",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/198462a451e9e7906f4a8b5472cdd044ba4b4311/tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/198462a451e9e7906f4a8b5472cdd044ba4b4311/tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d9279ab7dafd8a0ccd2148fb493fb429a74adc97/tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d9279ab7dafd8a0ccd2148fb493fb429a74adc97/tools/gen-ai/runner/tests/test_genai_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/489f9744c80874a0cd2e22b70298e4abca45602a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        kind = definition.get(\"kind\")\n        resolved.kinds[name] = kind\n        # Like operations, an identifying attribute goes to the first type of\n        # a kind that lists it, e.g. a declared workflow type keeps\n        # `gen_ai.workflow.name` from the in-process agent type.\n        kind_claimed = claimed.setdefault(kind, set())\n        if identifying := span_type.identifying - kind_claimed:\n            resolved.identifying[name] = identifying\n            kind_claimed.update(identifying)\n        for operation in sorted(span_type.operations):",
+          "path": "tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d9279ab7dafd8a0ccd2148fb493fb429a74adc97/tools/gen-ai/runner/src/genai_conformance/_coverage.py"
+        },
+        "reviewed": {
+          "excerpt": "        kind = definition.get(\"kind\")\n        resolved.kinds[name] = kind\n        if span_type.identifying:\n            resolved.identifying[name] = span_type.identifying\n        for operation in sorted(span_type.operations):",
+          "path": "tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/198462a451e9e7906f4a8b5472cdd044ba4b4311/tools/gen-ai/runner/src/genai_conformance/_coverage.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7GcBTd",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c7GcI1t",
+      "kind": null,
+      "original": "PRRT_kwDOTuzK5c7GcBTd",
+      "status": "duplicate"
+    }
+  ]
+}

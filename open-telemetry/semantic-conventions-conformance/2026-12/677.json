@@ -1,0 +1,178 @@
+{
+  "head": "0768df0220f69c3db05b558e896884dd17669c28",
+  "merge": "c08c822374d4fefde39965b016c786b155161955",
+  "merged": "2026-12-15T19:30:19Z",
+  "missing_roots": 0,
+  "number": 677,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Apply the repository Java formatter to the new RPC Gradle build on this PR. A read-only google-java-format comparison against d646ef8d84c6669363676a982cfa6e9920605aed confirmed noncanonical formatting in the two ServerCalls.asyncUnaryCall lambdas in GrpcWorkload.java. Run the narrow RPC spotlessApply task before validation, then run the RPC Gradle build as wired in runner-checks.yml. Commit only required RPC formatting changes and do not change the workload, conformance expectations, or snapshots. Update this PR directly at open-telemetry/semantic-conventions-conformance:copilot/add-first-rpc-conformance-domain, not a follow-up PR as a workaround. Keep the assigned branch; do not rename it or create a replacement branch. If GitHub creates a follow-up branch itself, keep that platform-assigned branch.",
+      "created": "2026-12-15T02:28:13Z",
+      "hunk": "@@ -0,0 +1,113 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+package io.opentelemetry.conformance.rpc;\n+\n+import io.grpc.Channel;\n+import io.grpc.ManagedChannel;\n+import io.grpc.ManagedChannelBuilder;\n+import io.grpc.MethodDescriptor;\n+import io.grpc.Server;\n+import io.grpc.ServerBuilder;\n+import io.grpc.ServerServiceDefinition;\n+import io.grpc.Status;\n+import io.grpc.StatusRuntimeException;\n+import io.grpc.netty.shaded.io.grpc.netty.NettyServerBuilder;\n+import io.grpc.stub.ClientCalls;\n+import io.grpc.stub.ServerCalls;\n+import java.io.ByteArrayInputStream;\n+import java.io.IOException;\n+import java.io.InputStream;\n+import java.net.InetSocketAddress;\n+import java.nio.charset.StandardCharsets;\n+import java.util.concurrent.TimeUnit;\n+import java.util.function.UnaryOperator;\n+\n+/** A deterministic unary gRPC workload; neither side initializes instrumentation. */\n+public final class GrpcWorkload {\n+  private static final String SERVICE = \"conformance.Echo\";\n+  private static final MethodDescriptor.Marshaller<byte[]> MARSHALLER =\n+      new MethodDescriptor.Marshaller<>() {\n+        @Override\n+        public InputStream stream(byte[] value) {\n+          return new ByteArrayInputStream(value);\n+        }\n+\n+        @Override\n+        public byte[] parse(InputStream input) {\n+          try {\n+            return input.readAllBytes();\n+          } catch (IOException e) {\n+            throw new IllegalStateException(e);\n+          }\n+        }\n+      };\n+  private static final MethodDescriptor<byte[], byte[]> SUCCESS = method(\"Success\");\n+  private static final MethodDescriptor<byte[], byte[]> FAILURE = method(\"Failure\");\n+\n+  private GrpcWorkload() {}\n+\n+  private static MethodDescriptor<byte[], byte[]> method(String name) {\n+    return MethodDescriptor.<byte[], byte[]>newBuilder()\n+        .setType(MethodDescriptor.MethodType.UNARY)\n+        .setFullMethodName(MethodDescriptor.generateFullMethodName(SERVICE, name))\n+        .setRequestMarshaller(MARSHALLER)\n+        .setResponseMarshaller(MARSHALLER)\n+        .build();\n+  }\n+\n+  public static Server startServer(UnaryOperator<ServerBuilder<?>> customize) throws IOException {\n+    ServerServiceDefinition service =\n+        ServerServiceDefinition.builder(SERVICE)\n+            .addMethod(\n+                SUCCESS,\n+                ServerCalls.asyncUnaryCall((request, response) -> {",
+      "id": "PRRT_kwDOTuzK5c7EKq-b",
+      "opened": "2026-12-15T02:28:13Z",
+      "path": "scenarios/rpc/java/grpc/scenarios/src/main/java/io/opentelemetry/conformance/rpc/GrpcWorkload.java",
+      "replies": [
+        {
+          "at": "2026-12-15T02:32:17Z",
+          "body": "At `d646ef8`, `:grpc:scenarios:spotlessApply` produced no changes: the configured google-java-format 2.0.0 also reproduces the file exactly in a direct comparison. The RPC Gradle `build` passed on Java 25. No formatting commit was needed.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/677#discussion_r4923403838"
+        }
+      ],
+      "reviewed": "d646ef8d84c6669363676a982cfa6e9920605aed",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/677#discussion_r4923373344"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "These two lambdas are not formatted with the `googleJavaFormat()` configuration in `tools/java/gradle-plugins/src/main/kotlin/otel-conformance.java-conventions.gradle.kts:48`. The newly added RPC `build` step runs Spotless checks, so it will fail on this file even though scenario preparation succeeds. Run the RPC build's `spotlessApply` task and commit the formatting changes.",
+      "created": "2026-12-15T02:41:04Z",
+      "hunk": "@@ -0,0 +1,113 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+package io.opentelemetry.conformance.rpc;\n+\n+import io.grpc.Channel;\n+import io.grpc.ManagedChannel;\n+import io.grpc.ManagedChannelBuilder;\n+import io.grpc.MethodDescriptor;\n+import io.grpc.Server;\n+import io.grpc.ServerBuilder;\n+import io.grpc.ServerServiceDefinition;\n+import io.grpc.Status;\n+import io.grpc.StatusRuntimeException;\n+import io.grpc.netty.shaded.io.grpc.netty.NettyServerBuilder;\n+import io.grpc.stub.ClientCalls;\n+import io.grpc.stub.ServerCalls;\n+import java.io.ByteArrayInputStream;\n+import java.io.IOException;\n+import java.io.InputStream;\n+import java.net.InetSocketAddress;\n+import java.nio.charset.StandardCharsets;\n+import java.util.concurrent.TimeUnit;\n+import java.util.function.UnaryOperator;\n+\n+/** A deterministic unary gRPC workload; neither side initializes instrumentation. */\n+public final class GrpcWorkload {\n+  private static final String SERVICE = \"conformance.Echo\";\n+  private static final MethodDescriptor.Marshaller<byte[]> MARSHALLER =\n+      new MethodDescriptor.Marshaller<>() {\n+        @Override\n+        public InputStream stream(byte[] value) {\n+          return new ByteArrayInputStream(value);\n+        }\n+\n+        @Override\n+        public byte[] parse(InputStream input) {\n+          try {\n+            return input.readAllBytes();\n+          } catch (IOException e) {\n+            throw new IllegalStateException(e);\n+          }\n+        }\n+      };\n+  private static final MethodDescriptor<byte[], byte[]> SUCCESS = method(\"Success\");\n+  private static final MethodDescriptor<byte[], byte[]> FAILURE = method(\"Failure\");\n+\n+  private GrpcWorkload() {}\n+\n+  private static MethodDescriptor<byte[], byte[]> method(String name) {\n+    return MethodDescriptor.<byte[], byte[]>newBuilder()\n+        .setType(MethodDescriptor.MethodType.UNARY)\n+        .setFullMethodName(MethodDescriptor.generateFullMethodName(SERVICE, name))\n+        .setRequestMarshaller(MARSHALLER)\n+        .setResponseMarshaller(MARSHALLER)\n+        .build();\n+  }\n+\n+  public static Server startServer(UnaryOperator<ServerBuilder<?>> customize) throws IOException {\n+    ServerServiceDefinition service =\n+        ServerServiceDefinition.builder(SERVICE)\n+            .addMethod(\n+                SUCCESS,\n+                ServerCalls.asyncUnaryCall((request, response) -> {\n+                  response.onNext(request);\n+                  response.onCompleted();\n+                }))\n+            .addMethod(\n+                FAILURE,\n+                ServerCalls.asyncUnaryCall((request, response) ->\n+                    response.onError(Status.INVALID_ARGUMENT.asRuntimeException())))",
+      "id": "PRRT_kwDOTuzK5c7EK5SE",
+      "opened": "2026-12-15T02:41:04Z",
+      "path": "scenarios/rpc/java/grpc/scenarios/src/main/java/io/opentelemetry/conformance/rpc/GrpcWorkload.java",
+      "replies": [
+        {
+          "at": "2026-12-15T02:44:44Z",
+          "body": "No change needed. This layout differs under google-java-format 1.28.0, but the configured version is 2.0.0, which leaves `GrpcWorkload.java` unchanged at `d646ef8`. The [formatting follow-up](https://github.com/open-telemetry/semantic-conventions-conformance/pull/677#discussion_r4923403838) also ran the RPC Spotless task and Gradle build on JDK 25 without a formatting change.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/677#discussion_r4923497510"
+        }
+      ],
+      "reviewed": "d646ef8d84c6669363676a982cfa6e9920605aed",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/677#discussion_r4923471425"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Fix the Runner lint failure introduced by the RPC PR, without changing production behavior. The failed job https://github.com/open-telemetry/semantic-conventions-conformance/actions/runs/49445557724/job/152210476645 uses Ruff 0.17.7 and reports PLC0207 on identifier.split(\"/\")[-1] in test_the_side_segment_is_recognised at tools/report/tests/test_discover.py:46. Keep both HTTP and RPC cases and their facet assertions. Use explicit expected facet parameters or a single bounded right split so Ruff passes without a suppression. Run Ruff 0.17.7 and the focused report discovery tests before committing. Do not edit the RPC workload, semantic-convention expectations, dependencies, or snapshots. Update this PR directly at open-telemetry/semantic-conventions-conformance:copilot/add-first-rpc-conformance-domain, not a follow-up PR as a workaround. Keep the assigned branch; do not rename it or create a replacement branch. If GitHub creates a follow-up branch itself, keep that platform-assigned branch.",
+      "created": "2026-12-15T02:48:34Z",
+      "hunk": "@@ -28,16 +28,25 @@ def test_a_directory_with_no_reduction_is_not_a_target(tmp_path: Path) -> None:\n     ]\n \n \n-def test_the_side_segment_is_recognised(tmp_path: Path) -> None:\n-    write_target(tmp_path, \"http/java/okhttp/opentelemetry-javaagent/client\")\n+@pytest.mark.parametrize(\n+    (\"identifier\", \"domain\"),\n+    [\n+        (\"http/java/okhttp/opentelemetry-javaagent/client\", \"http\"),\n+        (\"rpc/java/grpc/opentelemetry-javaagent/server\", \"rpc\"),\n+    ],\n+)\n+def test_the_side_segment_is_recognised(\n+    tmp_path: Path, identifier: str, domain: str\n+) -> None:\n+    write_target(tmp_path, identifier)\n     (target,) = discover(tmp_path)\n     assert (target.domain, target.language, target.side) == (\n-        \"http\",\n+        domain,\n         \"java\",\n-        \"client\",\n+        identifier.split(\"/\")[-1],",
+      "id": "PRRT_kwDOTuzK5c7ELBXk",
+      "opened": "2026-12-15T02:48:34Z",
+      "path": "tools/report/tests/test_discover.py",
+      "replies": [
+        {
+          "at": "2026-12-15T02:50:25Z",
+          "body": "Fixed in c93effa. Ruff 0.17.7 passes, and all 12 focused discovery tests pass.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/677#discussion_r4923539652"
+        }
+      ],
+      "reviewed": "d646ef8d84c6669363676a982cfa6e9920605aed",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/677#discussion_r4923525895"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Parametrize only the domain and side, and assert literal library and instrumentation values. The test would no longer compute its expected values by splitting the input path, which repeats the parsing it is supposed to check.\n\n**Why:** The library and instrumentation values don't affect side detection, so a shared literal path keeps both cases and makes each expected value visible.\n\n```suggestion\n@pytest.mark.parametrize(\n    (\"domain\", \"side\"), [(\"http\", \"client\"), (\"rpc\", \"server\")]\n)\ndef test_the_side_segment_is_recognised(\n    tmp_path: Path, domain: str, side: str\n) -> None:\n    write_target(tmp_path, f\"{domain}/java/lib/opentelemetry-javaagent/{side}\")\n    (target,) = discover(tmp_path)\n    assert (target.domain, target.language, target.side) == (\n        domain,\n        \"java\",\n        side,\n    )\n    assert target.library == \"lib\"\n    assert target.instrumentation == \"opentelemetry-javaagent\"\n```",
+      "created": "2026-12-15T03:59:41Z",
+      "hunk": "@@ -28,16 +28,25 @@ def test_a_directory_with_no_reduction_is_not_a_target(tmp_path: Path) -> None:\n     ]\n \n \n-def test_the_side_segment_is_recognised(tmp_path: Path) -> None:\n-    write_target(tmp_path, \"http/java/okhttp/opentelemetry-javaagent/client\")\n+@pytest.mark.parametrize(\n+    (\"identifier\", \"domain\"),\n+    [\n+        (\"http/java/okhttp/opentelemetry-javaagent/client\", \"http\"),\n+        (\"rpc/java/grpc/opentelemetry-javaagent/server\", \"rpc\"),\n+    ],\n+)\n+def test_the_side_segment_is_recognised(\n+    tmp_path: Path, identifier: str, domain: str\n+) -> None:\n+    write_target(tmp_path, identifier)\n     (target,) = discover(tmp_path)\n     assert (target.domain, target.language, target.side) == (\n-        \"http\",\n+        domain,\n         \"java\",\n-        \"client\",\n+        identifier.rsplit(\"/\", 1)[-1],\n     )\n-    assert target.library == \"okhttp\"\n-    assert target.instrumentation == \"opentelemetry-javaagent\"\n+    assert target.library == identifier.split(\"/\")[-3]\n+    assert target.instrumentation == identifier.split(\"/\")[-2]",
+      "id": "PRRT_kwDOTuzK5c7EMNy5",
+      "opened": "2026-12-15T03:59:41Z",
+      "path": "tools/report/tests/test_discover.py",
+      "replies": [
+        {
+          "at": "2026-12-15T04:28:15Z",
+          "body": "Updated in 9bcde534. The test takes the expected facets directly, without splitting the input path, and keeps distinct HTTP/OkHttp and RPC/gRPC cases.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/677#discussion_r4924272086"
+        }
+      ],
+      "reviewed": "c93effa548902b5b4993a432ac333b9b6756935b",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/677#discussion_r4924039893"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** The server can return and close its SDK before the final call's `onComplete()` runs, intermittently dropping server spans and duration metrics on a busy runner. Await application-level call completion or drain an owned server executor before returning.\n\n**Why:** gRPC 1.86.0 [queues closure callbacks on the application executor](https://github.com/grpc/grpc-java/blob/v1.86.0/core/src/main/java/io/grpc/internal/ServerImpl.java#L919-L936), but [signals server termination when its transports terminate](https://github.com/grpc/grpc-java/blob/v1.86.0/core/src/main/java/io/grpc/internal/ServerImpl.java#L353-L364), without joining those callbacks. The pinned instrumentation [ends server instrumentation in `onComplete()`](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/v2.34.0/instrumentation/grpc-1.6/library/src/main/java/io/opentelemetry/instrumentation/grpc/v1_6/TracingServerInterceptor.java#L201-L212), while [the library launcher closes its SDK immediately after this method returns](https://github.com/open-telemetry/semantic-conventions-conformance/blob/c93effa548902b5b4993a432ac333b9b6756935b/scenarios/rpc/java/grpc/opentelemetry-library/src/main/java/GrpcLibraryScenario.java#L13-L22).",
+      "created": "2026-12-15T03:59:41Z",
+      "hunk": "@@ -0,0 +1,85 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+package io.opentelemetry.conformance.rpc;\n+\n+import io.grpc.ManagedChannelBuilder;\n+import io.grpc.Server;\n+import io.grpc.ServerBuilder;\n+import java.io.BufferedReader;\n+import java.io.IOException;\n+import java.io.InputStreamReader;\n+import java.nio.charset.StandardCharsets;\n+import java.nio.file.Path;\n+import java.util.concurrent.TimeUnit;\n+import java.util.function.UnaryOperator;\n+\n+/** Runs the measured side in this JVM and the uninstrumented peer in another JVM. */\n+public final class GrpcScenario {\n+  private GrpcScenario() {}\n+\n+  public static void main(String[] args) throws Exception {\n+    switch (args[0]) {\n+      case \"client\" -> client(UnaryOperator.identity());\n+      case \"server\" -> server(UnaryOperator.identity());\n+      case \"peer-server\" -> peerServer();\n+      case \"peer-client\" -> GrpcWorkload.call(Integer.parseInt(args[1]), UnaryOperator.identity());\n+      default -> throw new IllegalArgumentException(\"unknown side: \" + args[0]);\n+    }\n+  }\n+\n+  public static void client(UnaryOperator<ManagedChannelBuilder<?>> customize) throws Exception {\n+    Process peer = peer(\"peer-server\");\n+    try {\n+      BufferedReader output =\n+          new BufferedReader(new InputStreamReader(peer.getInputStream(), StandardCharsets.UTF_8));\n+      int port = Integer.parseInt(output.readLine());\n+      GrpcWorkload.call(port, customize);\n+    } finally {\n+      peer.getOutputStream().close();\n+      finish(peer);\n+    }\n+  }\n+\n+  public static void server(UnaryOperator<ServerBuilder<?>> customize) throws Exception {\n+    Server server = GrpcWorkload.startServer(customize);\n+    try {\n+      Process peer = peer(\"peer-client\", Integer.toString(server.getPort()));\n+      finish(peer);\n+    } finally {\n+      server.shutdownNow().awaitTermination(10, TimeUnit.SECONDS);",
+      "id": "PRRT_kwDOTuzK5c7EMNym",
+      "opened": "2026-12-15T03:59:41Z",
+      "path": "scenarios/rpc/java/grpc/scenarios/src/main/java/io/opentelemetry/conformance/rpc/GrpcScenario.java",
+      "replies": [
+        {
+          "at": "2026-12-15T04:28:15Z",
+          "body": "Fixed in b2a18791. The scenario now owns the server executor and waits for queued call callbacks to finish after transport shutdown, before returning to the launcher that closes the SDK.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/677#discussion_r4924272073"
+        }
+      ],
+      "reviewed": "c93effa548902b5b4993a432ac333b9b6756935b",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/677#discussion_r4924039861"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Replace the raw read with `ScenarioLifecycle.waitForEof()` and add its import. The named helper makes the peer's shutdown-on-EOF protocol explicit rather than expressing it as an unexplained single-byte read.\n\n**Why:** The parent sends no bytes and only closes the pipe, so the existing [read-until-EOF helper](https://github.com/open-telemetry/semantic-conventions-conformance/blob/c93effa548902b5b4993a432ac333b9b6756935b/tools/java/scenario-support/src/main/java/io/opentelemetry/conformance/scenario/ScenarioLifecycle.java#L16-L27) preserves behavior for this protocol.\n\n```suggestion\n      ScenarioLifecycle.waitForEof();\n```",
+      "created": "2026-12-15T03:59:41Z",
+      "hunk": "@@ -0,0 +1,85 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+package io.opentelemetry.conformance.rpc;\n+\n+import io.grpc.ManagedChannelBuilder;\n+import io.grpc.Server;\n+import io.grpc.ServerBuilder;\n+import java.io.BufferedReader;\n+import java.io.IOException;\n+import java.io.InputStreamReader;\n+import java.nio.charset.StandardCharsets;\n+import java.nio.file.Path;\n+import java.util.concurrent.TimeUnit;\n+import java.util.function.UnaryOperator;\n+\n+/** Runs the measured side in this JVM and the uninstrumented peer in another JVM. */\n+public final class GrpcScenario {\n+  private GrpcScenario() {}\n+\n+  public static void main(String[] args) throws Exception {\n+    switch (args[0]) {\n+      case \"client\" -> client(UnaryOperator.identity());\n+      case \"server\" -> server(UnaryOperator.identity());\n+      case \"peer-server\" -> peerServer();\n+      case \"peer-client\" -> GrpcWorkload.call(Integer.parseInt(args[1]), UnaryOperator.identity());\n+      default -> throw new IllegalArgumentException(\"unknown side: \" + args[0]);\n+    }\n+  }\n+\n+  public static void client(UnaryOperator<ManagedChannelBuilder<?>> customize) throws Exception {\n+    Process peer = peer(\"peer-server\");\n+    try {\n+      BufferedReader output =\n+          new BufferedReader(new InputStreamReader(peer.getInputStream(), StandardCharsets.UTF_8));\n+      int port = Integer.parseInt(output.readLine());\n+      GrpcWorkload.call(port, customize);\n+    } finally {\n+      peer.getOutputStream().close();\n+      finish(peer);\n+    }\n+  }\n+\n+  public static void server(UnaryOperator<ServerBuilder<?>> customize) throws Exception {\n+    Server server = GrpcWorkload.startServer(customize);\n+    try {\n+      Process peer = peer(\"peer-client\", Integer.toString(server.getPort()));\n+      finish(peer);\n+    } finally {\n+      server.shutdownNow().awaitTermination(10, TimeUnit.SECONDS);\n+    }\n+  }\n+\n+  private static void peerServer() throws Exception {\n+    Server server = GrpcWorkload.startServer(UnaryOperator.identity());\n+    try {\n+      System.out.println(server.getPort());\n+      System.out.flush();\n+      System.in.read();",
+      "id": "PRRT_kwDOTuzK5c7EMNyq",
+      "opened": "2026-12-15T03:59:41Z",
+      "path": "scenarios/rpc/java/grpc/scenarios/src/main/java/io/opentelemetry/conformance/rpc/GrpcScenario.java",
+      "replies": [
+        {
+          "at": "2026-12-15T04:28:15Z",
+          "body": "Switched the peer server to `ScenarioLifecycle.waitForEof()` in 1ec1b85d. The parent still signals shutdown by closing the pipe.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/677#discussion_r4924272079"
+        }
+      ],
+      "reviewed": "c93effa548902b5b4993a432ac333b9b6756935b",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/677#discussion_r4924039866"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Pass `channel` straight to both `blockingUnaryCall` calls and drop the `Channel timedChannel = channel;` alias. The alias adds no timeout or behaviour (the deadline is on `CallOptions`), so its name suggests something the code doesn't do. The `io.grpc.Channel` import then becomes unused and can be removed.\n\n```suggestion\n      byte[] request = \"hello\".getBytes(StandardCharsets.UTF_8);\n      byte[] response =\n          ClientCalls.blockingUnaryCall(\n              channel,\n              SUCCESS,\n              io.grpc.CallOptions.DEFAULT.withDeadlineAfter(10, TimeUnit.SECONDS),\n              request);\n      if (!java.util.Arrays.equals(request, response)) {\n        throw new AssertionError(\"incorrect echo response\");\n      }\n      try {\n        ClientCalls.blockingUnaryCall(\n            channel,\n```",
+      "created": "2026-12-15T03:59:41Z",
+      "hunk": "@@ -0,0 +1,113 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+package io.opentelemetry.conformance.rpc;\n+\n+import io.grpc.Channel;\n+import io.grpc.ManagedChannel;\n+import io.grpc.ManagedChannelBuilder;\n+import io.grpc.MethodDescriptor;\n+import io.grpc.Server;\n+import io.grpc.ServerBuilder;\n+import io.grpc.ServerServiceDefinition;\n+import io.grpc.Status;\n+import io.grpc.StatusRuntimeException;\n+import io.grpc.netty.shaded.io.grpc.netty.NettyServerBuilder;\n+import io.grpc.stub.ClientCalls;\n+import io.grpc.stub.ServerCalls;\n+import java.io.ByteArrayInputStream;\n+import java.io.IOException;\n+import java.io.InputStream;\n+import java.net.InetSocketAddress;\n+import java.nio.charset.StandardCharsets;\n+import java.util.concurrent.TimeUnit;\n+import java.util.function.UnaryOperator;\n+\n+/** A deterministic unary gRPC workload; neither side initializes instrumentation. */\n+public final class GrpcWorkload {\n+  private static final String SERVICE = \"conformance.Echo\";\n+  private static final MethodDescriptor.Marshaller<byte[]> MARSHALLER =\n+      new MethodDescriptor.Marshaller<>() {\n+        @Override\n+        public InputStream stream(byte[] value) {\n+          return new ByteArrayInputStream(value);\n+        }\n+\n+        @Override\n+        public byte[] parse(InputStream input) {\n+          try {\n+            return input.readAllBytes();\n+          } catch (IOException e) {\n+            throw new IllegalStateException(e);\n+          }\n+        }\n+      };\n+  private static final MethodDescriptor<byte[], byte[]> SUCCESS = method(\"Success\");\n+  private static final MethodDescriptor<byte[], byte[]> FAILURE = method(\"Failure\");\n+\n+  private GrpcWorkload() {}\n+\n+  private static MethodDescriptor<byte[], byte[]> method(String name) {\n+    return MethodDescriptor.<byte[], byte[]>newBuilder()\n+        .setType(MethodDescriptor.MethodType.UNARY)\n+        .setFullMethodName(MethodDescriptor.generateFullMethodName(SERVICE, name))\n+        .setRequestMarshaller(MARSHALLER)\n+        .setResponseMarshaller(MARSHALLER)\n+        .build();\n+  }\n+\n+  public static Server startServer(UnaryOperator<ServerBuilder<?>> customize) throws IOException {\n+    ServerServiceDefinition service =\n+        ServerServiceDefinition.builder(SERVICE)\n+            .addMethod(\n+                SUCCESS,\n+                ServerCalls.asyncUnaryCall((request, response) -> {\n+                  response.onNext(request);\n+                  response.onCompleted();\n+                }))\n+            .addMethod(\n+                FAILURE,\n+                ServerCalls.asyncUnaryCall((request, response) ->\n+                    response.onError(Status.INVALID_ARGUMENT.asRuntimeException())))\n+            .build();\n+    return customize\n+        .apply(NettyServerBuilder.forAddress(new InetSocketAddress(\"127.0.0.1\", 0)))\n+        .addService(service)\n+        .build()\n+        .start();\n+  }\n+\n+  public static void call(int port, UnaryOperator<ManagedChannelBuilder<?>> customize)\n+      throws InterruptedException {\n+    ManagedChannel channel =\n+        customize.apply(ManagedChannelBuilder.forAddress(\"127.0.0.1\", port).usePlaintext()).build();\n+    try {\n+      Channel timedChannel = channel;\n+      byte[] request = \"hello\".getBytes(StandardCharsets.UTF_8);\n+      byte[] response =\n+          ClientCalls.blockingUnaryCall(\n+              timedChannel,\n+              SUCCESS,\n+              io.grpc.CallOptions.DEFAULT.withDeadlineAfter(10, TimeUnit.SECONDS),\n+              request);\n+      if (!java.util.Arrays.equals(request, response)) {\n+        throw new AssertionError(\"incorrect echo response\");\n+      }\n+      try {\n+        ClientCalls.blockingUnaryCall(\n+            timedChannel,",
+      "id": "PRRT_kwDOTuzK5c7EMNyv",
+      "opened": "2026-12-15T03:59:41Z",
+      "path": "scenarios/rpc/java/grpc/scenarios/src/main/java/io/opentelemetry/conformance/rpc/GrpcWorkload.java",
+      "replies": [
+        {
+          "at": "2026-12-15T04:28:15Z",
+          "body": "Removed `timedChannel` and the unused import in 44328f1f. Both calls now use `channel` directly and keep their deadlines in `CallOptions`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/677#discussion_r4924272074"
+        }
+      ],
+      "reviewed": "c93effa548902b5b4993a432ac333b9b6756935b",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/677#discussion_r4924039878"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Keep the `rpc.system.name == \"required\"` check, which guards the classifier's identifying attribute, and drop the `rpc.method` requirement-level assertion. Nothing in the RPC runner depends on that level, so the assertion only copies registry data.\n\n**Why:** The HTTP model test checks requirement levels only because its policy hard-codes them ([test_http_model.py](https://github.com/open-telemetry/semantic-conventions-conformance/blob/c93effa548902b5b4993a432ac333b9b6756935b/tools/http/runner/tests/test_http_model.py#L43-L49)). This PR adds no RPC policy.\n\n```suggestion\n    assert span[\"attributes\"][\"rpc.system.name\"] == \"required\"\n```",
+      "created": "2026-12-15T03:59:41Z",
+      "hunk": "@@ -0,0 +1,36 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"The RPC definitions in the pinned upstream registry.\"\"\"\n+\n+import pytest\n+\n+from opentelemetry.conformance import check_weaver\n+from opentelemetry.conformance._runners import domain, load\n+from rpc_conformance import DOMAIN\n+\n+\n+def test_runner_resolves_to_rpc_domain() -> None:\n+    assert load(\"rpc-conformance\") == DOMAIN.session\n+    assert domain(\"rpc-conformance\") is DOMAIN\n+\n+\n+@pytest.fixture(name=\"model\", scope=\"module\")\n+def _model():\n+    check_weaver()\n+    return DOMAIN.coverage_model\n+\n+\n+@pytest.mark.parametrize(\"kind\", [\"client\", \"server\"])\n+def test_registry_declares_rpc_call(model, kind: str) -> None:\n+    span_type = f\"rpc.call.{kind}\"\n+    assert DOMAIN.classifier(model)(\n+        \"Echo\", kind, {\"rpc.system.name\": \"grpc\"}\n+    ) == {span_type}\n+    span = model[\"spans\"][span_type]\n+    assert span[\"kind\"] == kind\n+    assert span[\"attributes\"][\"rpc.system.name\"] == \"required\"\n+    assert (\n+        span[\"attributes\"][\"rpc.method\"]\n+        == \"conditionally_required_conditional\"\n+    )",
+      "id": "PRRT_kwDOTuzK5c7EMNzE",
+      "opened": "2026-12-15T03:59:41Z",
+      "path": "tools/rpc/runner/tests/test_rpc_model.py",
+      "replies": [
+        {
+          "at": "2026-12-15T04:28:15Z",
+          "body": "Removed the exact `rpc.method` requirement-level assertion in c022a219. The test still checks the span kind and that `rpc.system.name` is required.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/677#discussion_r4924272085"
+        }
+      ],
+      "reviewed": "c93effa548902b5b4993a432ac333b9b6756935b",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/677#discussion_r4924039907"
+    }
+  ]
+}

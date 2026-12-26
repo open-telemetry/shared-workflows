@@ -1,0 +1,130 @@
+{
+  "head": "c8705b82303012e2ffe0940dfbfd1dd3419b1ebf",
+  "merge": "0d8f9776052a13c9442957216124302d18af572f",
+  "merged": "2026-12-22T20:11:40Z",
+  "missing_roots": 0,
+  "number": 1311,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This async caller-error test only checks that `error.type` is absent; it would pass if the span status were incorrectly set to `ERROR`. The synchronous counterpart asserts `UNSET`, so this should assert the same exact status here.",
+      "created": "2026-12-17T20:31:38Z",
+      "hunk": "@@ -502,17 +502,17 @@ async def test_async_converse_stream_caller_error(\n         )\n \n         with pytest.raises(ValueError, match=\"caller error\"):\n-            async with response[\"stream\"] as stream:\n+            with contextlib.closing(response[\"stream\"]) as stream:\n                 async for _ in stream:\n                     raise ValueError(\"caller error\")\n \n     spans = span_exporter.get_finished_spans()\n     assert len(spans) == 1\n-    assert spans[0].attributes[ErrorAttributes.ERROR_TYPE] == \"ValueError\"\n+    assert ErrorAttributes.ERROR_TYPE not in spans[0].attributes",
+      "id": "PRRT_kwDOSbspP87Fy8wl",
+      "opened": "2026-12-17T20:31:40Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_async.py",
+      "replies": [
+        {
+          "at": "2026-12-17T23:13:39Z",
+          "body": "Done: added the `UNSET` assert.\n\nhttps://github.com/open-telemetry/opentelemetry-python-genai/commit/b038dfe963e8dbf7fd362970b06cadc9db79ab9b",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1311#discussion_r4970570087"
+        }
+      ],
+      "reviewed": "ebc47a0ab6ed9045d23931ba994b9994531e22f6",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1311#discussion_r4968723627"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This async caller-error test only checks that `error.type` is absent; it would pass if the span status were incorrectly set to `ERROR`. The corresponding synchronous test asserts `UNSET`, so this should assert the exact status here too.",
+      "created": "2026-12-17T20:31:39Z",
+      "hunk": "@@ -1139,17 +1138,17 @@ async def test_async_invoke_model_stream_caller_error(\n         )\n \n         with pytest.raises(ValueError, match=\"caller error\"):\n-            async with response[\"body\"] as stream:\n+            with contextlib.closing(response[\"body\"]) as stream:\n                 async for _ in stream:\n                     raise ValueError(\"caller error\")\n \n     spans = span_exporter.get_finished_spans()\n     assert len(spans) == 1\n-    assert spans[0].attributes[ErrorAttributes.ERROR_TYPE] == \"ValueError\"\n+    assert ErrorAttributes.ERROR_TYPE not in spans[0].attributes",
+      "id": "PRRT_kwDOSbspP87Fy8xl",
+      "opened": "2026-12-17T20:31:40Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_async.py",
+      "replies": [
+        {
+          "at": "2026-12-17T23:13:41Z",
+          "body": "Done: added the `UNSET` assert.\n\nhttps://github.com/open-telemetry/opentelemetry-python-genai/commit/b038dfe963e8dbf7fd362970b06cadc9db79ab9b",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1311#discussion_r4970570310"
+        }
+      ],
+      "reviewed": "ebc47a0ab6ed9045d23931ba994b9994531e22f6",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1311#discussion_r4968723736"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The `caller_error` and `close` cases no longer assert the final status or the absence of `error.type`, so this parameterized test would still pass if the wrapper incorrectly recorded a caller-side error. Assert the expected non-error finalization for the non-provider-error branch.",
+      "created": "2026-12-17T20:31:39Z",
+      "hunk": "@@ -246,7 +247,8 @@ async def test_chat_stream_failure_and_close(\n             assert raised.value is error\n     assert context.get_current() is before\n     (model_span,) = _spans(span_exporter, _LC_SCOPE)\n-    if ending != \"close\":\n+    # A caller error inside closing() only reaches the stream as a close.\n+    if ending == \"provider_error\":\n         assert model_span.status.status_code == StatusCode.ERROR",
+      "id": "PRRT_kwDOSbspP87Fy8y2",
+      "opened": "2026-12-17T20:31:40Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py",
+      "replies": [
+        {
+          "at": "2026-12-17T23:07:37Z",
+          "body": "Today both cases end with ERROR and `error.type=GeneratorExit`: LangChain forwards the close to `on_llm_error`. That's a bug, fixed in #1316. Once it lands, this test will assert UNSET and no `error.type` for `close` and `caller_error`.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1311#discussion_r4970515502"
+        }
+      ],
+      "reviewed": "ebc47a0ab6ed9045d23931ba994b9994531e22f6",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1311#discussion_r4968723873"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Reminder: whichever of #1311 or #1316 lands second will add the UNSET asserts for `close` and `caller_error` here, and that commit can be linked in https://github.com/open-telemetry/opentelemetry-python-genai/pull/1311#discussion_r4970515502",
+      "created": "2026-12-17T23:17:26Z",
+      "hunk": "@@ -246,7 +248,8 @@ async def test_chat_stream_failure_and_close(\n             assert raised.value is error\n     assert context.get_current() is before\n     (model_span,) = _spans(span_exporter, _LC_SCOPE)\n-    if ending != \"close\":\n+    # A caller error inside closing() only reaches the stream as a close.",
+      "id": "PRRT_kwDOSbspP87F3PvC",
+      "opened": "2026-12-17T23:17:26Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py",
+      "replies": [],
+      "reviewed": "b038dfe963e8dbf7fd362970b06cadc9db79ab9b",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1311#discussion_r4970603900"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This assertion also passes for an unrelated error type, or for an unexpected `error.type` on the successful non-2.0.0 path. Please assert `RuntimeError` for 2.0.0 and absence of the attribute otherwise, so the test protects both close-failure recording and successful early close, as required by the [exact-value test guidance](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-17T23:36:19Z",
+      "hunk": "@@ -625,23 +625,31 @@ async def reply_stream(*, inputs: Any) -> Any:\n \n \n @pytest.mark.asyncio\n-async def test_caller_error(\n+async def test_caller_error_in_aclosing(\n     instrument_with_content: Any, span_exporter: Any\n ) -> None:\n     error = ValueError(\"caller failed\")\n     stream = make_runtime().run(runtime_request())\n-    with pytest.raises(ValueError) as raised:\n-        async with stream:\n+    v2_0_0 = version(\"qwenpaw\") == \"2.0.0\"\n+    with pytest.raises(RuntimeError if v2_0_0 else ValueError) as raised:\n+        async with aclosing(stream):\n             await anext(stream)\n             await anext(stream)\n             raise error\n-    assert raised.value is error\n-    if version(\"qwenpaw\") == \"2.0.0\":\n+    if v2_0_0:\n+        # QwenPaw 2.0.0 rejects aclose(), which replaces the caller's error.\n+        assert raised.value.__context__ is error\n         with suppress(GeneratorExit):\n             await anext(stream.__wrapped__)\n+    else:\n+        assert raised.value is error\n     assert stream.ag_frame is None\n     (span,) = span_exporter.get_finished_spans()\n-    assert span.attributes[ERROR_TYPE] == \"ValueError\"\n+    # The caller's error only reaches the stream as aclose(), an early end.\n+    assert span.status.status_code is (\n+        StatusCode.ERROR if v2_0_0 else StatusCode.UNSET\n+    )\n+    assert span.attributes.get(ERROR_TYPE) != \"ValueError\"",
+      "id": "PRRT_kwDOSbspP87F3oYZ",
+      "opened": "2026-12-17T23:36:19Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_runtime.py",
+      "replies": [
+        {
+          "at": "2026-12-17T23:58:36Z",
+          "body": "Done: asserts `RuntimeError` on qwenpaw 2.0.0 and no `error.type` otherwise.\n\nhttps://github.com/open-telemetry/opentelemetry-python-genai/commit/9c35e69ed264246907f862831d2c2b621944baaf",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1311#discussion_r4970965372"
+        }
+      ],
+      "reviewed": "b038dfe963e8dbf7fd362970b06cadc9db79ab9b",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1311#discussion_r4970774466"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "oops-shlok"
+      },
+      "body": "Nit: sync streams gained `__enter__` and `close()` in portkey-ai 1.11.2, so this could say \"before 1.11.2\" instead of \"1.x\". The `hasattr` check itself is fine",
+      "created": "2026-12-19T23:50:41Z",
+      "hunk": "@@ -335,6 +337,10 @@ async def test_sdk_detailed_usage(\n     )\n \n \n+# portkey-ai 1.x sync streams have neither ``with`` nor ``close()``.",
+      "id": "PRRT_kwDOSbspP87GliAo",
+      "opened": "2026-12-19T23:53:43Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_token_usage.py",
+      "replies": [
+        {
+          "at": "2026-12-22T19:52:57Z",
+          "body": "Addressed in c8705b82303012e2ffe0940dfbfd1dd3419b1ebf",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1311#discussion_r5023065935"
+        }
+      ],
+      "reviewed": "9c35e69ed264246907f862831d2c2b621944baaf",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1311#discussion_r4990527761"
+    }
+  ]
+}

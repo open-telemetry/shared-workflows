@@ -1,0 +1,87 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "9fc9b646ab126ad8f1a4f9d0c389b8f6076a4b456b2bfd54b08a1ba4791b9bf6",
+  "input_digest": "3fa73c08d8a04cc6a6cf95f3e23671cf57625000b59cfb75987800bc69cb9ea5",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fedf9a96528531bda282f7da968cec2ddd471a9f/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchBodyExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/187baa495fac27ede16a9a2f17e3b0129728b729/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchBodyExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ebfd773aee67f832abc7ccd435d809ea17a3d8da"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      JsonGenerator jsonpGenerator = mapper.jsonProvider().createGenerator(writer);\n      if (mapper instanceof JacksonJsonpMapper && jsonpGenerator instanceof JacksonJsonpGenerator) {\n        JacksonJsonpGenerator jacksonJsonpGenerator = (JacksonJsonpGenerator) jsonpGenerator;\n        JsonGenerator generator =\n            sanitize\n                ? new JacksonJsonpGenerator(\n                    new SanitizingJacksonJsonGenerator(jacksonJsonpGenerator.jacksonGenerator()))\n                : jsonpGenerator;\n        try (generator) {\n          mapper.serialize(item, generator);\n        }\n      } else {\n        JsonGenerator generator =\n            sanitize ? new SanitizingJsonGenerator(jsonpGenerator) : jsonpGenerator;\n        try (generator) {\n          JsonpUtils.serialize(item, generator, null, mapper);\n        }\n      }",
+          "path": "instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchBodyExtractor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/187baa495fac27ede16a9a2f17e3b0129728b729/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchBodyExtractor.java"
+        },
+        "reviewed": {
+          "excerpt": "      if (mapper instanceof JacksonJsonpMapper) {\n        // Use Jackson-based sanitizing generator for JacksonJsonpMapper\n        JacksonJsonpGenerator jacksonJsonpGenerator =\n            (JacksonJsonpGenerator) mapper.jsonProvider().createGenerator(writer);\n        com.fasterxml.jackson.core.JsonGenerator jacksonGenerator =\n            jacksonJsonpGenerator.jacksonGenerator();\n        com.fasterxml.jackson.core.JsonGenerator sanitizingGenerator =\n            new SanitizingJacksonJsonGenerator(jacksonGenerator);\n        try (JsonGenerator generator = new JacksonJsonpGenerator(sanitizingGenerator)) {\n          mapper.serialize(item, generator);\n        }",
+          "path": "instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchBodyExtractor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fedf9a96528531bda282f7da968cec2ddd471a9f/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchBodyExtractor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86c4y6W",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fedf9a96528531bda282f7da968cec2ddd471a9f/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchBodyExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/187baa495fac27ede16a9a2f17e3b0129728b729/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchBodyExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/17acdad34290d6289f45082b305d14ba11d51d36"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      return serialize(mapper, request, sanitize, MAX_QUERY_BODY_LENGTH);\n    } catch (Throwable t) {\n      logger.log(FINE, \"Failure extracting body\", t);\n      return null;\n    }",
+          "path": "instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchBodyExtractor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/187baa495fac27ede16a9a2f17e3b0129728b729/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchBodyExtractor.java"
+        },
+        "reviewed": {
+          "excerpt": "      return serializeSanitized(mapper, request, MAX_QUERY_BODY_LENGTH);\n    } catch (RuntimeException e) {\n      logger.log(FINE, \"Failure extracting body\", e);\n      return null;\n    }",
+          "path": "instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchBodyExtractor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fedf9a96528531bda282f7da968cec2ddd471a9f/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchBodyExtractor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86c4y6q",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fedf9a96528531bda282f7da968cec2ddd471a9f/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchBodyExtractorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/187baa495fac27ede16a9a2f17e3b0129728b729/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchBodyExtractorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1ed62df1834a2bacbaaeaacc531bcdce9ec0f78e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                                        val.asString()\n                                            .doesNotContain(accentedCharacter)\n                                            .containsPattern(\"\\\\\\\\u00[eE]9\")\n                                            .contains(\"\\\"?\\\"\"))),",
+          "path": "instrumentation/opensearch/opensearch-java-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchBodyExtractorTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/187baa495fac27ede16a9a2f17e3b0129728b729/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchBodyExtractorTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    assertThat(result).isEqualTo(\"{\\\"m\\\\u00E9ssage\\\":\\\"?\\\"}\");",
+          "path": "instrumentation/opensearch/opensearch-java-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchBodyExtractorTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fedf9a96528531bda282f7da968cec2ddd471a9f/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchBodyExtractorTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86c4y6_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

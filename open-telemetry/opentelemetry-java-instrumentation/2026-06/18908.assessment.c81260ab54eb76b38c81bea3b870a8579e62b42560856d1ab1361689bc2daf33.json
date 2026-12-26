@@ -1,0 +1,630 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "8b7e13c815a0f24722bec9b26e8cd20383ac00637cb90cb725b8f1112571f05c",
+  "input_digest": "c81260ab54eb76b38c81bea3b870a8579e62b42560856d1ab1361689bc2daf33",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/309f180bd5be3b8f7ca7b21056cb1a8053fa4c5e/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java"
+      ],
+      "id": "PRRT_kwDODJKVX86H0C0i",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/309f180bd5be3b8f7ca7b21056cb1a8053fa4c5e/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static Set<String> resolveOptInValues(OpenTelemetry openTelemetry) {\n    DeclarativeConfigProperties generalConfig =\n        SemconvStability.getGeneralInstrumentationConfig(openTelemetry);\n    return resolveStringList(\n        generalConfig.get(\"semconv_stability\"), \"opt_in\", \"otel.semconv-stability.opt-in\");\n  }\n\n  private static Set<String> resolveStableOptInValues(\n      OpenTelemetry openTelemetry, DeclarativeConfigProperties generalConfig) {\n    return resolveStableOptInValues(generalConfig, resolveOptInValues(openTelemetry));\n  }\n\n  static Set<String> resolveStableOptInValues(\n      DeclarativeConfigProperties generalConfig, Set<String> fallbackValues) {\n    if (generalConfig.getPropertyKeys().contains(\"stability_opt_in_list\")) {\n      return resolveGeneralStableFlags(generalConfig);\n    }\n    return fallbackValues;\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void legacyDeclarativeOptInIsIgnoredForStableDomains() {\n    DeclarativeConfigProperties config =\n        new TestDeclarativeConfigProperties(\n            mapOf(\"semconv_stability\", mapOf(\"opt_in\", singletonList(\"database\"))));\n\n    SemconvStability.SemconvSelection selection =\n        SemconvStability.resolveSemconvSelection(\n            config, \"db\", \"database\", false, emptySet(), emptySet());\n\n    assertThat(selection.emitOld()).isTrue();\n    assertThat(selection.emitStable()).isFalse();\n  }",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/309f180bd5be3b8f7ca7b21056cb1a8053fa4c5e/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86H0C11",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/309f180bd5be3b8f7ca7b21056cb1a8053fa4c5e/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java"
+      ],
+      "id": "PRRT_kwDODJKVX86H0C1N",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/309f180bd5be3b8f7ca7b21056cb1a8053fa4c5e/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java"
+      ],
+      "id": "PRRT_kwDODJKVX86H0C1e",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/309f180bd5be3b8f7ca7b21056cb1a8053fa4c5e/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86H0C2I",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/309f180bd5be3b8f7ca7b21056cb1a8053fa4c5e/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java"
+      ],
+      "id": "PRRT_kwDODJKVX86H0C2X",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3a9961043f39af0426deb9f02bed56a7b298f9b/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/bfe2d348c1c5a96d5a1f68626cafc89f0cf351b0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static Set<String> resolveStringListWithFallbackValue(\n      DeclarativeConfigProperties config, String key, @Nullable String fallbackValue) {\n    if (config.getPropertyKeys().contains(key)) {\n      return new HashSet<>(config.getScalarList(key, String.class, emptyList()));\n    }\n    return fallbackValue == null ? emptySet() : parseCommaSeparatedSet(fallbackValue);\n  }\n\n  static Set<String> parseCommaSeparatedSet(String value) {\n    return asList(value.split(\",\")).stream()\n        .map(String::trim)\n        .filter(v -> !v.isEmpty())\n        .collect(toSet());\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (values.isEmpty()) {\n      String value = ConfigPropertiesUtil.getString(\"otel.semconv-stability.opt-in\");\n      if (value != null) {\n        return new HashSet<>(asList(value.split(\",\")));\n      }\n    }\n    return values;\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3a9961043f39af0426deb9f02bed56a7b298f9b/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JKBr6",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3a9961043f39af0426deb9f02bed56a7b298f9b/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/bfe2d348c1c5a96d5a1f68626cafc89f0cf351b0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static Set<String> resolveStringListWithFallbackValue(\n      DeclarativeConfigProperties config, String key, @Nullable String fallbackValue) {\n    if (config.getPropertyKeys().contains(key)) {\n      return new HashSet<>(config.getScalarList(key, String.class, emptyList()));\n    }\n    return fallbackValue == null ? emptySet() : parseCommaSeparatedSet(fallbackValue);\n  }\n\n  static Set<String> parseCommaSeparatedSet(String value) {\n    return asList(value.split(\",\")).stream()\n        .map(String::trim)\n        .filter(v -> !v.isEmpty())\n        .collect(toSet());\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (values.isEmpty()) {\n      String value = ConfigPropertiesUtil.getString(\"otel.semconv-stability.preview\");\n      if (value != null) {\n        return new HashSet<>(asList(value.split(\",\")));\n      }\n    }\n    return values;\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3a9961043f39af0426deb9f02bed56a7b298f9b/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JKBsj",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3a9961043f39af0426deb9f02bed56a7b298f9b/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/caf36bee005cacd4be20aa75052b191b74bddfc8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "import java.util.Set;\nimport java.util.stream.Collectors;\nimport org.junit.jupiter.api.Test;",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java"
+        },
+        "reviewed": {
+          "excerpt": "import java.util.Set;\nimport java.util.stream.Collectors;\nimport javax.annotation.Nullable;\nimport org.junit.jupiter.api.Test;",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3a9961043f39af0426deb9f02bed56a7b298f9b/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JKBtO",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3a9961043f39af0426deb9f02bed56a7b298f9b/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/caf36bee005cacd4be20aa75052b191b74bddfc8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @Override\n    public String getString(String name) {\n      Object value = values.get(name);\n      return value instanceof String ? (String) value : null;\n    }\n\n    @Override\n    public Boolean getBoolean(String name) {\n      Object value = values.get(name);\n      return value instanceof Boolean ? (Boolean) value : null;\n    }",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    @Override\n    @Nullable\n    public String getString(String name) {\n      Object value = values.get(name);\n      return value instanceof String ? (String) value : null;\n    }\n\n    @Override\n    @Nullable\n    public Boolean getBoolean(String name) {\n      Object value = values.get(name);\n      return value instanceof Boolean ? (Boolean) value : null;\n    }",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3a9961043f39af0426deb9f02bed56a7b298f9b/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JKBtu",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3a9961043f39af0426deb9f02bed56a7b298f9b/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/caf36bee005cacd4be20aa75052b191b74bddfc8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "import java.util.Set;\nimport java.util.stream.Collectors;\nimport org.junit.jupiter.api.Test;",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java"
+        },
+        "reviewed": {
+          "excerpt": "import java.util.Set;\nimport java.util.stream.Collectors;\nimport javax.annotation.Nullable;\nimport org.junit.jupiter.api.Test;",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3a9961043f39af0426deb9f02bed56a7b298f9b/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JKBuc",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3a9961043f39af0426deb9f02bed56a7b298f9b/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/caf36bee005cacd4be20aa75052b191b74bddfc8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @Override\n    public Integer getInt(String name) {\n      Object value = values.get(name);\n      return value instanceof Integer ? (Integer) value : null;\n    }",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    @Override\n    @Nullable\n    public Integer getInt(String name) {\n      Object value = values.get(name);\n      return value instanceof Integer ? (Integer) value : null;\n    }",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3a9961043f39af0426deb9f02bed56a7b298f9b/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JKBvA",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3a9961043f39af0426deb9f02bed56a7b298f9b/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/caf36bee005cacd4be20aa75052b191b74bddfc8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @Override\n    public String getString(String name) {\n      Object value = values.get(name);\n      return value instanceof String ? (String) value : null;\n    }\n\n    @Override\n    public Boolean getBoolean(String name) {\n      Object value = values.get(name);\n      return value instanceof Boolean ? (Boolean) value : null;\n    }",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    @Override\n    @Nullable\n    public String getString(String name) {\n      Object value = values.get(name);\n      return value instanceof String ? (String) value : null;\n    }\n\n    @Override\n    @Nullable\n    public Boolean getBoolean(String name) {\n      Object value = values.get(name);\n      return value instanceof Boolean ? (Boolean) value : null;\n    }",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3a9961043f39af0426deb9f02bed56a7b298f9b/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JKBvZ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3a9961043f39af0426deb9f02bed56a7b298f9b/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/caf36bee005cacd4be20aa75052b191b74bddfc8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "import java.util.Set;\nimport java.util.stream.Collectors;\nimport org.junit.jupiter.api.Test;",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java"
+        },
+        "reviewed": {
+          "excerpt": "import java.util.Set;\nimport java.util.stream.Collectors;\nimport javax.annotation.Nullable;\nimport org.junit.jupiter.api.Test;",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3a9961043f39af0426deb9f02bed56a7b298f9b/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JKBv2",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/caf36bee005cacd4be20aa75052b191b74bddfc8/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c337e832b403b10a8f915a6e85f3869d26b1a63f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  SemconvMode database() {\n    SemconvDomain.Builder domain = SemconvDomain.builder(\"db\").flagKey(\"database\");\n    if (v3Preview) {\n      domain.defaultMode(SemconvMode.V1_STABLE);\n    } else {\n      domain\n          .defaultMode(SemconvMode.V0_STABLE)\n          .otherSupportedModes(SemconvMode.V1_STABLE, SemconvMode.V1_STABLE.withDualEmit());\n    }\n    return resolveSemconvSelection(domain.build());\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java"
+        },
+        "reviewed": {
+          "excerpt": "  static SemconvSelection resolveSemconvSelection(\n      DeclarativeConfigProperties generalConfig,\n      String domainConfigName,\n      String legacyKey,\n      boolean v3Preview,\n      Set<String> stabilityOptInValues,\n      Set<String> legacyFallbackValues) {\n    SemconvSelection domainSelection =\n        resolveDomainSemconvSelection(generalConfig, domainConfigName);\n    if (domainSelection != null) {\n      return domainSelection;\n    }\n    if (!stabilityOptInValues.isEmpty()) {\n      return SemconvSelection.fromFallback(legacyKey, v3Preview, stabilityOptInValues);\n    }\n    return SemconvSelection.fromFallback(legacyKey, v3Preview, legacyFallbackValues);\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/caf36bee005cacd4be20aa75052b191b74bddfc8/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JKsb_",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/caf36bee005cacd4be20aa75052b191b74bddfc8/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c337e832b403b10a8f915a6e85f3869d26b1a63f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private Set<String> effectivePreviewFlags() {\n    if (v3Preview) {\n      return previewFlags;\n    }\n    return combine(stableFlags, previewFlags);\n  }\n\n  private static Set<String> resolveOptInValues(OpenTelemetry openTelemetry) {\n    DeclarativeConfigProperties generalConfig =\n        SemconvStability.getGeneralInstrumentationConfig(openTelemetry);\n    return resolveStringList(\n        generalConfig.get(\"semconv_stability\"), \"opt_in\", \"otel.semconv-stability.opt-in\");\n  }\n\n  private static Set<String> resolveStableOptInValues(\n      OpenTelemetry openTelemetry, DeclarativeConfigProperties generalConfig) {\n    return resolveStableOptInValues(generalConfig, resolveOptInValues(openTelemetry));\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java"
+        },
+        "reviewed": {
+          "excerpt": "    emitOldServicePeerSemconv = shouldEmitOld(\"service.peer\", v3Preview, previewValues);\n    emitStableServicePeerSemconv = shouldEmitStable(\"service.peer\", v3Preview, previewValues);\n\n    SemconvSelection rpcSelection =\n        resolveSemconvSelection(\n            generalConfig, \"rpc\", \"rpc\", v3Preview, stabilityOptInValues, previewValues);",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/caf36bee005cacd4be20aa75052b191b74bddfc8/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JK9Hu",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/43fb8f3c72ae39551b4eef5403344a4603b4eaa6/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java"
+      ],
+      "id": "PRRT_kwDODJKVX86JRbyH",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/43fb8f3c72ae39551b4eef5403344a4603b4eaa6/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/43fb8f3c72ae39551b4eef5403344a4603b4eaa6/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java"
+      ],
+      "id": "PRRT_kwDODJKVX86JRbyY",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/12fbbdb8a42f76c39d2900fc5294d8f29efcb92b/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/12fbbdb8a42f76c39d2900fc5294d8f29efcb92b/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86JR8em",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/12fbbdb8a42f76c39d2900fc5294d8f29efcb92b/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/12fbbdb8a42f76c39d2900fc5294d8f29efcb92b/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java"
+      ],
+      "id": "PRRT_kwDODJKVX86JR8es",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/158dbeffbc5f12c2c4978e2ac9a797271ebeef4d/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6c4fdfd15d8dc59d3839ade5662b93985d8f0536"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static Set<String> resolveStableOptInValues(\n      OpenTelemetry openTelemetry, DeclarativeConfigProperties generalConfig) {\n    return resolveStableOptInValues(generalConfig, resolveOptInValues(openTelemetry));\n  }\n\n  static Set<String> resolveStableOptInValues(\n      DeclarativeConfigProperties generalConfig, Set<String> fallbackValues) {\n    if (generalConfig.getPropertyKeys().contains(\"stability_opt_in_list\")) {\n      return resolveGeneralStableFlags(generalConfig);\n    }\n    return fallbackValues;\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static Set<String> resolveStableOptInValues(\n      OpenTelemetry openTelemetry, DeclarativeConfigProperties generalConfig) {\n    return combine(resolveGeneralStableFlags(generalConfig), resolveOptInValues(openTelemetry));\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/158dbeffbc5f12c2c4978e2ac9a797271ebeef4d/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JSnj6",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6c4fdfd15d8dc59d3839ade5662b93985d8f0536/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d615d95a7d6ab86f957728739ad27b8a96979205"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @SuppressWarnings(\"deprecation\") // using deprecated config property fallback\n  private static Set<String> resolveStringList(\n      DeclarativeConfigProperties config, String key, String fallbackProperty) {\n    return resolveStringListWithFallbackValue(\n        config, key, ConfigPropertiesUtil.getString(fallbackProperty));\n  }\n\n  static Set<String> resolveStringListWithFallbackValue(\n      DeclarativeConfigProperties config, String key, @Nullable String fallbackValue) {\n    if (config.getPropertyKeys().contains(key)) {\n      return new HashSet<>(config.getScalarList(key, String.class, emptyList()));\n    }\n    return fallbackValue == null ? emptySet() : parseCommaSeparatedSet(fallbackValue);\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java"
+        },
+        "reviewed": {
+          "excerpt": "  @SuppressWarnings(\"deprecation\") // using deprecated config property fallback\n  private static Set<String> resolveStringList(\n      DeclarativeConfigProperties config, String key, String fallbackProperty) {\n    Set<String> values = new HashSet<>(config.getScalarList(key, String.class, emptyList()));\n    if (!values.isEmpty()) {\n      return values;\n    }\n    String value = ConfigPropertiesUtil.getString(fallbackProperty);\n    return value == null ? emptySet() : parseCommaSeparatedSet(value);\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6c4fdfd15d8dc59d3839ade5662b93985d8f0536/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvSelectionResolver.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JSrN_",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d615d95a7d6ab86f957728739ad27b8a96979205/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ccc72d88ac9d2dc0000bd204a09fb57936dc0d64"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  void stableOptInAppliesToDatabaseAndCode() {\n    // general:\n    //   stability_opt_in_list: \"database, code\"\n    //\n    // Same resolver input is also produced by bridged otel.semconv-stability.opt-in=database,code.\n    DeclarativeConfigProperties general = general(stabilityOptInList(\"database, code\"));",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  void stableOptInAppliesToDatabaseAndCode() {\n    // general:\n    //   stability_opt_in_list: [database, code]\n    //\n    // Same resolver input is also produced by bridged otel.semconv-stability.opt-in=database,code.\n    DeclarativeConfigProperties general = general(stabilityOptInList(\"database, code\"));",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d615d95a7d6ab86f957728739ad27b8a96979205/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JS0lC",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d615d95a7d6ab86f957728739ad27b8a96979205/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ccc72d88ac9d2dc0000bd204a09fb57936dc0d64"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  void stableOptInAppliesToDatabaseAndCode() {\n    // general:\n    //   stability_opt_in_list: \"database, code\"\n    //\n    // Same resolver input is also produced by bridged otel.semconv-stability.opt-in=database,code.\n    DeclarativeConfigProperties general = general(stabilityOptInList(\"database, code\"));",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  void stableOptInAppliesToDatabaseAndCode() {\n    // general:\n    //   stability_opt_in_list: [database, code]\n    //\n    // Same resolver input is also produced by bridged otel.semconv-stability.opt-in=database,code.\n    DeclarativeConfigProperties general = general(stabilityOptInList(\"database, code\"));",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d615d95a7d6ab86f957728739ad27b8a96979205/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JS0lH",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d615d95a7d6ab86f957728739ad27b8a96979205/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ccc72d88ac9d2dc0000bd204a09fb57936dc0d64"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void stableOptInDupDualEmitsDatabaseAndCodeWhenV3PreviewIsDisabled() {\n    // general:\n    //   stability_opt_in_list: \"database/dup, code/dup\"\n    // java:\n    //   common:\n    //     v3_preview: false\n    DeclarativeConfigProperties general = general(stabilityOptInList(\"database/dup, code/dup\"));",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void stableOptInDupDualEmitsDatabaseAndCodeWhenV3PreviewIsDisabled() {\n    // general:\n    //   stability_opt_in_list: [database/dup, code/dup]\n    // java:\n    //   common:\n    //     v3_preview: false\n    DeclarativeConfigProperties general = general(stabilityOptInList(\"database/dup, code/dup\"));",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d615d95a7d6ab86f957728739ad27b8a96979205/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JS0lK",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d615d95a7d6ab86f957728739ad27b8a96979205/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ccc72d88ac9d2dc0000bd204a09fb57936dc0d64"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void stableOptInDupEmitsStableDatabaseAndCodeWhenV3PreviewIsEnabled() {\n    // general:\n    //   stability_opt_in_list: \"database/dup, code/dup\"\n    // java:\n    //   common:\n    //     v3_preview: true\n    DeclarativeConfigProperties general = general(stabilityOptInList(\"database/dup, code/dup\"));",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void stableOptInDupEmitsStableDatabaseAndCodeWhenV3PreviewIsEnabled() {\n    // general:\n    //   stability_opt_in_list: [database/dup, code/dup]\n    // java:\n    //   common:\n    //     v3_preview: true\n    DeclarativeConfigProperties general = general(stabilityOptInList(\"database/dup, code/dup\"));",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d615d95a7d6ab86f957728739ad27b8a96979205/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JS0lN",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d615d95a7d6ab86f957728739ad27b8a96979205/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ccc72d88ac9d2dc0000bd204a09fb57936dc0d64"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void stableOptInAppliesToDatabaseAndCode() {\n    // general:\n    //   stability_opt_in_list: \"database, code\"",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void stableOptInAppliesToDatabaseAndCode() {\n    // general:\n    //   stability_opt_in_list: [database, code]",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d615d95a7d6ab86f957728739ad27b8a96979205/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JS0lQ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d615d95a7d6ab86f957728739ad27b8a96979205/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ccc72d88ac9d2dc0000bd204a09fb57936dc0d64"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void stableOptInAppliesToDatabaseAndCode() {\n    // general:\n    //   stability_opt_in_list: \"database, code\"",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void stableOptInAppliesToDatabaseAndCode() {\n    // general:\n    //   stability_opt_in_list: [database, code]",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d615d95a7d6ab86f957728739ad27b8a96979205/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JS0lT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ccc72d88ac9d2dc0000bd204a09fb57936dc0d64/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9bd2664d22107a2342aebc0599882e24687b3ac/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/SemconvStabilityTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c9bd2664d22107a2342aebc0599882e24687b3ac"
+      ],
+      "id": "PRRT_kwDODJKVX86J3U98",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

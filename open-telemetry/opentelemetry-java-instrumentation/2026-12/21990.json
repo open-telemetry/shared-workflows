@@ -1,0 +1,25 @@
+{
+  "head": "a4595e7b153edc2ae6d7bfadef2150e75ee54a44",
+  "merge": "6ab8456b2655a2d9b486ae7cd89dd67012d7f797",
+  "merged": "2026-12-14T19:55:31Z",
+  "missing_roots": 0,
+  "number": 21990,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This also removes the schema URL from default `ERROR_ONLY` SSL spans, but the new SSL assertions run only in the `ConnectionSpan` executions, which enable SSL telemetry; the default executions exclude those test classes. Please add a failing-handshake test with SSL telemetry left off that asserts a null schema URL, so the changed default mode is covered as well as `ENABLED`.",
+      "created": "2026-12-14T19:33:29Z",
+      "hunk": "@@ -287,9 +287,7 @@ public Instrumenter<REQUEST, RESPONSE> build() {\n   public <BUILDERREQUEST, BUILDERRESPONSE>\n       InstrumenterBuilder<BUILDERREQUEST, BUILDERRESPONSE> instrumenterBuilder(\n           SpanNameExtractor<? super BUILDERREQUEST> spanNameExtractor) {\n-    return Instrumenter.<BUILDERREQUEST, BUILDERRESPONSE>builder(\n-            openTelemetry, instrumentationName, spanNameExtractor)\n-        .setSchemaUrl(HttpSchemaUrls.SCHEMA_URL);\n+    return Instrumenter.builder(openTelemetry, instrumentationName, spanNameExtractor);",
+      "id": "PRRT_kwDODJKVX87EAngu",
+      "opened": "2026-12-14T19:33:30Z",
+      "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/builder/internal/DefaultHttpClientInstrumenterBuilder.java",
+      "replies": [],
+      "reviewed": "a4595e7b153edc2ae6d7bfadef2150e75ee54a44",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21990#discussion_r4918989304"
+    }
+  ]
+}

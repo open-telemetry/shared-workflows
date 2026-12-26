@@ -1,0 +1,151 @@
+{
+  "head": "66ff7fc2914475ce6761b09f5d2ff77b97c9bee3",
+  "merge": "0f95c51e668e82f6148f8db631fd67122d2558b8",
+  "merged": "2026-12-08T19:14:12Z",
+  "missing_roots": 0,
+  "number": 21903,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this PR to support the full OpenAI Java SDK 5.0.0 in the existing `instrumentation/openai/openai-java-1.1` library and javaagent. Keep the `com.openai:openai-java#+` pin at `5.0.0` and leave the AWS CRT update untouched. Target the existing PR head `open-telemetry/opentelemetry-java-instrumentation:otelbot/update-latest-dep-versions` directly; do not create a separate PR as a workaround. Keep any branch GitHub assigns to this work, including a platform-assigned follow-up branch; do not rename or replace it.\n\n`testLatestDeps2` fails because Muzzle finds 27 changed SDK references in chat, embeddings, and streaming telemetry; compiled fixtures also hit `NoSuchMethodError`. `testLatestDeps3` fails compiling `ChatTest` against model getters that now return `Optional` and `OpenAiErrorTypeTest` against the changed `headers()` signature. In production, prefer the SDK's compatible `_field().asKnown()` accessors where typed getter signatures changed, as `ResponsesAttributesGetter` already does. Adapt the existing reflective function tool-call accessors too: v5 changes the return types of `id`, `function`, `name`, and `arguments`, which Muzzle does not detect. Preserve the existing wrappers, public API, settings, scope, and telemetry for supported SDK versions. Missing v5 fields should not break application calls or erase stream metadata already captured. Keep the change in the existing module unless concrete compatibility evidence shows that is infeasible.\n\nUpdate the shared fixtures and library tests as needed for both SDK shapes. Exercise baseline 1.1.0, previous latest 4.119.0, and 5.0.0 across the library and javaagent; include chat, embeddings, Responses, streaming, and tool-call capture. Update the Muzzle range and corresponding supported-library declarations based on what actually passes, preserving older support. Run narrow formatting and relevant tests, including latest-dependency tests and Muzzle, and report any verification that could not run. Keep the diff limited to OpenAI 5 compatibility and the existing pin updates.",
+      "created": "2026-12-07T16:32:54Z",
+      "hunk": "@@ -63,7 +63,7 @@\n     \"com.ning:async-http-client#+\": \"1.9.40\",\n     \"com.ning:async-http-client#1.8.+\": \"1.8.17\",\n     \"com.ning:async-http-client#1.9.+\": \"1.9.40\",\n-    \"com.openai:openai-java#+\": \"4.119.0\",\n+    \"com.openai:openai-java#+\": \"5.0.0\",",
+      "id": "PRRT_kwDODJKVX87AvaMe",
+      "opened": "2026-12-07T16:32:53Z",
+      "path": ".github/config/latest-dep-versions.json",
+      "replies": [],
+      "reviewed": "2f837ca006f651393229cc7f4dbcfcc09c2e352f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21903#discussion_r4828521903"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Finish the OpenAI Java 5.0.0 compatibility work on this PR. Update the existing head `open-telemetry/opentelemetry-java-instrumentation:otelbot/update-latest-dep-versions` directly, not a separate PR. Keep any platform-assigned branch, including a follow-up branch GitHub creates; do not rename or replace it. Keep the OpenAI `5.0.0` pin and AWS CRT update as they are.\n\nThe first attempt left known binary mismatches in `ChatCompletionEventsHelper.emitPromptLogEvents` and its content helpers. The live head still uses `content()` for system, developer, user and tool prompts, `toolCallId()`, and `text()` and `refusal()` for parts. The original `testLatestDeps2` Muzzle log flagged these exact signatures; for example, `ChatCompletionSystemMessageParam.content()` returns `Content` on 1.1.0 but `Optional<Content>` on 5.0.0. Use compatible `_field().asKnown()` reads as the existing Responses instrumentation does. Check all 27 mismatches in Actions job 146414731017 against the final code, plus reflective paths that Muzzle cannot see. Preserve prompt capture settings, emitted values for valid inputs, and the safe handling of absent v5 fields. Do not weaken or suppress Muzzle to hide mismatches.\n\nAudit the test fixtures against both SDK shapes. `AbstractEmbeddingsTest` still calls `CreateEmbeddingResponse.data()` and `AbstractResponsesTest` still calls `Response.id()` and stream-event `response()`; check those and the remaining direct getters in shared `AbstractChatTest` for the same compile/runtime mismatch. Add focused coverage for any newly handled missing streaming fields; keep the existing sync/async, content, tool-call, and error assertions. Run module `spotlessApply` before validation. Verify the existing library and installed javaagent across 1.1.0, 4.119.0, and 5.0.0, with the pinned latest mode, and run Muzzle for the supported range. The javaagent's declared range and supported-library catalog still stop at 3; update them based on verified compatibility without dropping older support. Report exact validation outcomes or blockers rather than claiming unrun checks passed.",
+      "created": "2026-12-07T17:15:24Z",
+      "hunk": "@@ -49,7 +51,8 @@ static void emitPromptLogEvents(\n       Logger eventLogger,\n       ChatCompletionCreateParams request,\n       boolean captureMessageContent) {\n-    for (ChatCompletionMessageParam msg : request.messages()) {\n+    for (ChatCompletionMessageParam msg :\n+        request._messages().asKnown().orElse(Collections.emptyList())) {",
+      "id": "PRRT_kwDODJKVX87Aw3gR",
+      "opened": "2026-12-07T17:15:23Z",
+      "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ChatCompletionEventsHelper.java",
+      "replies": [
+        {
+          "at": "2026-12-07T17:58:56Z",
+          "body": "Addressed in 440ee08c. Library and javaagent tests passed with SDK 1.1.0, 4.119.0 (temporarily selected), and pinned 5.0.0; module Spotless and Muzzle passed. CodeQL analysis was skipped because its database was too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21903#discussion_r4829726620"
+        }
+      ],
+      "reviewed": "c48c4d6112364970ad7e64ce3e58acff8ab6d09f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21903#discussion_r4829152813"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Make one narrow performance correction on this PR's existing head `open-telemetry/opentelemetry-java-instrumentation:otelbot/update-latest-dep-versions`. Do not create a separate PR; keep any platform-assigned branch and do not rename or replace it.\n\nThe latest Copilot review raised the empty-list fallback in new enhanced `for` loops. This is actionable under `.github/instructions/java-performance.instructions.md`: `StreamListener.onChunk` runs once per chunk and sends both the SDK list and `Collections.emptyList()` through the same enhanced loop. `ChatCompletionEventsHelper.emitPromptLogEvents` and `emitCompletionLogEvents` introduce the same pattern on the request/response path. Skip iteration when the `JsonField` list is absent instead of using a second list type at those three loop sites. In `onChunk`, keep `seenChunk`, model, ID, and usage updates before the absent-choices check so partial response telemetry is preserved. Preserve present-empty behavior, captured content, existing regression assertions, and the 5.0.0 pin. Do not change stream pipelines or test helpers merely to remove an `emptyList()` fallback. Run narrow Spotless and relevant baseline and pinned-latest OpenAI tests, and report outcomes or blockers.",
+      "created": "2026-12-07T18:07:42Z",
+      "hunk": "@@ -53,21 +56,27 @@ final class StreamListener implements ChunkListener<ChatCompletionChunk> {\n \n   @Override\n   public void onChunk(ChatCompletionChunk chunk) {\n-    model = chunk.model();\n-    responseId = chunk.id();\n-    chunk.usage().ifPresent(u -> usage = u);\n-\n-    for (ChatCompletionChunk.Choice choice : chunk.choices()) {\n+    seenChunk = true;\n+    chunk._model().asKnown().ifPresent(value -> model = value);\n+    chunk._id().asKnown().ifPresent(value -> responseId = value);\n+    chunk._usage().asKnown().ifPresent(value -> usage = value);\n+\n+    for (ChatCompletionChunk.Choice choice : chunk._choices().asKnown().orElse(emptyList())) {",
+      "id": "PRRT_kwDODJKVX87Ayc8u",
+      "opened": "2026-12-07T18:07:41Z",
+      "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/StreamListener.java",
+      "replies": [
+        {
+          "at": "2026-12-07T18:20:44Z",
+          "body": "Addressed in 5322c8f7. Spotless and library/javaagent tests passed with baseline and pinned-latest dependencies. CodeQL skipped analysis because the changes were classified as trivial.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21903#discussion_r4830005375"
+        }
+      ],
+      "reviewed": "440ee08c83695fe550a5645d716b0587f68ff979",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21903#discussion_r4829838362"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Reconcile this existing upper PR, #21903, with its prerequisite #21913 now that the raw function tool-call accessor change has landed on the lower branch. Work directly on the existing PR head `open-telemetry/opentelemetry-java-instrumentation:otelbot/update-latest-dep-versions`, not on a separate PR as a workaround. Keep the branch assigned by GitHub Copilot cloud agent; do not rename it or create a replacement branch. If GitHub assigns a follow-up branch, keep it. Preserve this PR's base `copilot/openai-telemetry-extraction-prefactor` and non-draft state; do not modify #21913, change native stack metadata, close or merge either PR, or touch `main`.\n\n#21913 head `eb7342f568c1173fd1e54363a488e3a7a18caa1b` now contains the entire reflected `V3FunctionAccess` switch to cached `_function`, `_id`, `_name`, and `_arguments` raw `JsonField` accessors. The upper PR should inherit that implementation unchanged with no `ChatCompletionEventsHelper.java` diff relative to the lower tip. If that exact prerequisite commit is not an ancestor of the upper branch, incorporate it into the upper branch without a force-push or overwriting concurrent work. A normal Git merge of the verified prerequisite commit into the upper branch is acceptable if needed; do not merge either pull request through GitHub. If the prerequisite or upper head changed unexpectedly or you cannot safely incorporate the prerequisite history, report the blocker rather than removing the implementation or touching another branch.\n\nThe lower PR's new `ChatCompletionEventsHelperTest.exportsV3FunctionToolCalls` builds its assistant prompt from `completion.choices().get(0).message().toolCalls().get()`. Under SDK 5, the typed getter signatures differ. Adapt only that inherited test extraction to the compatible raw field pattern already used by the upper PR's shared fixtures, keeping its assertions, missing/malformed cases, and message-content gating. Preserve the rest of the SDK 5 upgrade, the streamed tool-call `_type()` adaptation, the OpenAI 5.0.0 and AWS CRT 0.50.3 pins, the Muzzle range, and existing unique coverage. Confirm the lower commit is inherited and the reflected helper is absent from the upper diff. Run scoped `spotlessApply`, baseline and `-PtestLatestDeps=true` OpenAI library tests, and OpenAI javaagent Muzzle if feasible; report exact results or blockers.",
+      "created": "2026-12-07T23:01:56Z",
+      "hunk": "@@ -425,18 +452,20 @@ private static class V3FunctionAccess implements FunctionAccess {\n                 \"com.openai.models.chat.completions.ChatCompletionMessageFunctionToolCall\",\n                 false,\n                 ChatCompletionMessageToolCall.class.getClassLoader());\n-        id = lookup.findVirtual(functionToolCallClass, \"id\", MethodType.methodType(String.class));\n+        id =\n+            lookup.findVirtual(\n+                functionToolCallClass, \"_id\", MethodType.methodType(JsonField.class));\n         Class<?> functionClass =\n             Class.forName(\n                 \"com.openai.models.chat.completions.ChatCompletionMessageFunctionToolCall$Function\",\n                 false,\n                 functionToolCallClass.getClassLoader());\n         function =\n             lookup.findVirtual(\n-                functionToolCallClass, \"function\", MethodType.methodType(functionClass));\n-        name = lookup.findVirtual(functionClass, \"name\", MethodType.methodType(String.class));\n+                functionToolCallClass, \"_function\", MethodType.methodType(JsonField.class));\n+        name = lookup.findVirtual(functionClass, \"_name\", MethodType.methodType(JsonField.class));",
+      "id": "PRRT_kwDODJKVX87A6aYe",
+      "opened": "2026-12-07T23:01:56Z",
+      "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ChatCompletionEventsHelper.java",
+      "replies": [
+        {
+          "at": "2026-12-07T23:13:24Z",
+          "body": "Addressed in `1b2e93c7`. The upper branch now includes prerequisite `eb7342f568c1173fd1e54363a488e3a7a18caa1b`; `ChatCompletionEventsHelper.java` is unchanged relative to that commit, and the inherited tool-call test now extracts fields via `_field().asKnown()`. Spotless, baseline and pinned-latest library tests, and javaagent Muzzle passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21903#discussion_r4833448190"
+        }
+      ],
+      "reviewed": "5a4cf86b5038e061c02c5dd251e49679525f457b",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21903#discussion_r4833336336"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "On older SDKs, the typed `Type` wrapper can retain a non-string JSON value, and its `toString()` simply stringifies that value ([SDK implementation](https://github.com/openai/openai-java/blob/9909810ad71dfe332c9c502c113ab86510d2bbc5/openai-java-core/src/main/kotlin/com/openai/models/chat/completions/ChatCompletionChunk.kt#L2893-L2898), also verified in v1.1.0). Consequently, a later chunk with `\"type\":42` now overwrites a previously valid `\"function\"` with `\"42\"`, whereas the previous `_value().asString()` omitted malformed values. Convert the wrapper to JSON and accept only a string, preserving the existing buffered type otherwise.",
+      "created": "2026-12-07T23:24:16Z",
+      "hunk": "@@ -86,11 +86,20 @@ void append(ChatCompletionChunk.Choice.Delta delta) {\n         }\n         ToolCallBuffer buffer = toolCalls.computeIfAbsent(index, unused -> new ToolCallBuffer());\n         toolCall._id().asKnown().ifPresent(id -> buffer.id = id);\n-        toolCall\n-            ._type()\n-            .asKnown()\n-            .flatMap(type -> type._value().asString())\n-            .ifPresent(type -> buffer.type = type);\n+        // The SDK uses a typed wrapper through 4.x and raw JSON starting in 5.0.\n+        JsonField<?> type = toolCall._type();\n+        String typeValue = type.asString().orElse(null);\n+        if (typeValue == null) {\n+          Object knownType = type.asKnown().orElse(null);\n+          if (knownType instanceof JsonField<?>) {\n+            typeValue = ((JsonField<?>) knownType).asString().orElse(null);\n+          } else if (knownType != null) {\n+            typeValue = knownType.toString();",
+      "id": "PRRT_kwDODJKVX87A65wa",
+      "opened": "2026-12-07T23:24:16Z",
+      "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/StreamedMessageBuffer.java",
+      "replies": [
+        {
+          "at": "2026-12-07T23:44:49Z",
+          "body": "Fixed in a92d0825; non-string JSON no longer replaces the buffered type. Baseline and pinned-latest library tests and Muzzle passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21903#discussion_r4833738771"
+        }
+      ],
+      "reviewed": "1b2e93c7588e889b96b7085c59f5e8a3aef53cc3",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21903#discussion_r4833551855"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Fix the streamed tool-call type regression reported at https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21903#discussion_r4833551855. Update this existing PR directly on `open-telemetry/opentelemetry-java-instrumentation:otelbot/update-latest-dep-versions`; do not create a separate PR as a workaround. Keep the branch assigned by GitHub Copilot cloud agent, including any platform-assigned follow-up branch; do not rename or replace it. Leave the PR base `copilot/openai-telemetry-extraction-prefactor`, non-draft state, stack metadata, and #21913 unchanged. Do not close or merge either PR.\n\nIn `instrumentation/openai/openai-java-1.1`'s `StreamedMessageBuffer`, accept only actual string values in both the older SDK typed-wrapper path and the SDK 5 raw JSON path. A wrapper's `toString()` can turn malformed JSON such as `42` into a string and overwrite a valid buffered type. Read the wrapper's raw JSON string value using a compatibility-safe approach rather than stringifying it. Keep valid strings, including unrecognized strings, and leave the buffered type unchanged when a later chunk has a missing or non-string type. Preserve the existing buffering behavior, SDK pins, Muzzle compatibility, and the inherited `ChatCompletionEventsHelper.java` implementation.\n\nAdd one focused regression case in `StreamedMessageBufferTest`: append a tool call with type `function`, then a chunk at the same tool index with numeric `type: 42`, and assert the buffered output still has `function`. Cover the baseline and pinned SDK 5 via the existing library test task. Keep the diff limited to this fix and regression test. Run module-scoped `spotlessApply` first, then the relevant baseline and `-PtestLatestDeps=true` OpenAI library tests and OpenAI javaagent Muzzle if feasible. Report results or blockers.",
+      "created": "2026-12-07T23:32:04Z",
+      "hunk": "@@ -86,11 +86,20 @@ void append(ChatCompletionChunk.Choice.Delta delta) {\n         }\n         ToolCallBuffer buffer = toolCalls.computeIfAbsent(index, unused -> new ToolCallBuffer());\n         toolCall._id().asKnown().ifPresent(id -> buffer.id = id);\n-        toolCall\n-            ._type()\n-            .asKnown()\n-            .flatMap(type -> type._value().asString())\n-            .ifPresent(type -> buffer.type = type);\n+        // The SDK uses a typed wrapper through 4.x and raw JSON starting in 5.0.\n+        JsonField<?> type = toolCall._type();\n+        String typeValue = type.asString().orElse(null);\n+        if (typeValue == null) {\n+          Object knownType = type.asKnown().orElse(null);\n+          if (knownType instanceof JsonField<?>) {\n+            typeValue = ((JsonField<?>) knownType).asString().orElse(null);\n+          } else if (knownType != null) {\n+            typeValue = knownType.toString();",
+      "id": "PRRT_kwDODJKVX87A7ECI",
+      "opened": "2026-12-07T23:32:04Z",
+      "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/StreamedMessageBuffer.java",
+      "replies": [
+        {
+          "at": "2026-12-07T23:44:50Z",
+          "body": "Fixed in a92d0825. Scoped Spotless, baseline and pinned-latest library tests, and javaagent Muzzle passed. CodeQL skipped analysis because its database was too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21903#discussion_r4833738793"
+        }
+      ],
+      "reviewed": "1b2e93c7588e889b96b7085c59f5e8a3aef53cc3",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21903#discussion_r4833623612"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "I think it would be better to remove the ceiling. Looks like we forgot to remove it when the instrumentation was updated for openai-java 3",
+      "created": "2026-12-08T09:18:40Z",
+      "hunk": "@@ -9,7 +9,7 @@ muzzle {\n   pass {\n     group.set(\"com.openai\")\n     module.set(\"openai-java\")\n-    versions.set(\"[1.1.0,3)\")\n+    versions.set(\"[1.1.0,6)\")",
+      "id": "PRRT_kwDODJKVX87BGNbR",
+      "opened": "2026-12-08T09:18:40Z",
+      "path": "instrumentation/openai/openai-java-1.1/javaagent/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-08T18:38:53Z",
+          "body": "```suggestion\n    versions.set(\"[1.1.0,)\")\n```",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21903#discussion_r4845791192"
+        }
+      ],
+      "reviewed": "a92d08255a5117a1f5ea67552eccc2cb48369690",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21903#discussion_r4838463194"
+    }
+  ]
+}

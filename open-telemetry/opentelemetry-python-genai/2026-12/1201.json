@@ -1,0 +1,196 @@
+{
+  "head": "e27f5933698903acb76df3987826d0bac3aced77",
+  "merge": "e7a5fa1121de25d2768ab1cfa7d3ea95a08927be",
+  "merged": "2026-12-15T21:19:49Z",
+  "missing_roots": 0,
+  "number": 1201,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please extend the Anthropic multimodal conformance scenario with a file-backed base64 source. Its existing blob assertions all include payload bytes, so this new metadata-only representation is exercised only by regular tests and never reaches Weaver validation. The [conformance rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md#top-checks) requires scenarios to exercise new modes; assert the blob metadata and absence of `content` there.",
+      "created": "2026-12-08T14:49:04Z",
+      "hunk": "@@ -147,21 +148,24 @@ def _extract_base64_blob(\n ) -> MessagePart | None:\n     \"\"\"Convert an Anthropic base64 source to a GenAI message part.\n \n-    String data becomes a ``BlobPart``; file-backed data is dropped so it is\n-    never read.\n+    String data becomes a ``BlobPart`` with decoded bytes; file-backed data\n+    becomes a ``BlobPart`` without ``content`` so it is never read.\n     \"\"\"\n     if not isinstance(source, dict):\n         return None\n     source_dict = cast(dict[str, object], source)\n+    media_type = source_dict.get(\"media_type\")\n+    mime_type = media_type if isinstance(media_type, str) else None\n     data = source_dict.get(\"data\")\n     if not isinstance(data, str):\n+        if isinstance(data, PathLike) or callable(getattr(data, \"read\", None)):\n+            return BlobPart(mime_type=mime_type, modality=modality)",
+      "id": "PRRT_kwDOSbspP87BPuaF",
+      "opened": "2026-12-08T14:49:05Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py",
+      "replies": [],
+      "reviewed": "a565e956ff527bfd08fe1253aea8b8aa186216e8",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1201#discussion_r4842567606"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new audio/video assertions call `_extract_single_message` directly, leaving exported blob metadata and capture-disabled behavior unchecked. Add public sync/async LM regressions asserting the exact metadata with `content` omitted, and no captured messages when capture is disabled; also exercise this shape in `tests/conformance/lm.py`, as required by the [testing and conformance rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md#top-checks).",
+      "created": "2026-12-08T14:49:04Z",
+      "hunk": "@@ -1078,8 +1078,37 @@ def test_extract_multimodal_and_generic_parts() -> None:\n     extracted_av = _extract_single_message(av_msg)\n     assert extracted_av is not None\n     assert len(extracted_av.parts) == 2\n-    assert extracted_av.parts[0] == GenericPart(type=\"audio\")\n-    assert extracted_av.parts[1] == GenericPart(type=\"video\")\n+    assert extracted_av.parts[0] == BlobPart(\n+        mime_type=\"audio/wav\", modality=\"audio\"\n+    )",
+      "id": "PRRT_kwDOSbspP87BPube",
+      "opened": "2026-12-08T14:49:05Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_lm.py",
+      "replies": [],
+      "reviewed": "a565e956ff527bfd08fe1253aea8b8aa186216e8",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1201#discussion_r4842567765"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please update `SEMCONV_GENAI_REF` alongside this change. At the pinned revision `94f432d7126f5884d30a2cdde6f4e89908ebb6fd`, the reference model still declares required `content: bytes`, so the util now diverges from the model used by conformance tooling. The [model-alignment rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/util-genai.instructions.md#2-semantic-conventions) requires matching the pinned revision; select one containing semconv PR #144.",
+      "created": "2026-12-08T14:49:05Z",
+      "hunk": "@@ -274,13 +274,16 @@ class Modality(StrEnum):\n class BlobPart(_AnyValueMapping):\n     \"\"\"Represents binary data sent inline to the model\n \n+    ``content`` may be omitted (``None``) when an instrumentation observes an\n+    inline blob without capturing its payload bytes.\n+\n     This model is specified as part of semconv in `GenAI messages Python models - BlobPart\n     <https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/non-normative/models.py>`__.\n     \"\"\"\n \n     mime_type: str | None\n     modality: Modality | str\n-    content: bytes\n+    content: bytes | None = None",
+      "id": "PRRT_kwDOSbspP87BPudC",
+      "opened": "2026-12-08T14:49:05Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+      "replies": [],
+      "reviewed": "a565e956ff527bfd08fe1253aea8b8aa186216e8",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1201#discussion_r4842567898"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "Could we call out the compatibility impact in the changelog? Existing `BlobPart(...)` calls still work, but a custom completion hook that reads `part.content` as bytes can now get `None`. For example, `len(part.content)` will raise on a metadata-only blob. Readers need to handle `None` separately from `b\"\"`.",
+      "created": "2026-12-08T20:34:06Z",
+      "hunk": "@@ -274,13 +274,16 @@ class Modality(StrEnum):\n class BlobPart(_AnyValueMapping):\n     \"\"\"Represents binary data sent inline to the model\n \n+    ``content`` may be omitted (``None``) when an instrumentation observes an\n+    inline blob without capturing its payload bytes.\n+\n     This model is specified as part of semconv in `GenAI messages Python models - BlobPart\n     <https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/non-normative/models.py>`__.\n     \"\"\"\n \n     mime_type: str | None\n     modality: Modality | str\n-    content: bytes\n+    content: bytes | None = None",
+      "id": "PRRT_kwDOSbspP87Bam0L",
+      "opened": "2026-12-08T20:34:06Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+      "replies": [
+        {
+          "at": "2026-12-11T18:13:57Z",
+          "body": "Ack.. wrote a long changelog entry clarifying it.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1201#discussion_r4891902756"
+        }
+      ],
+      "reviewed": "7cd9dbc19ff98331e1befecf8aeeb0b6d3d320c0",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1201#discussion_r4847328162"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The prior extractor assertion dropped file-backed base64 sources, while this change now emits a `BlobPart` for them. That is newly supported telemetry, so please classify this fragment as `.added` rather than `.changed`.",
+      "created": "2026-12-11T18:22:45Z",
+      "hunk": "@@ -0,0 +1 @@\n+Record file-backed base64 image and document sources as `BlobPart` without `content` (without reading the file or stream) instead of dropping the part.",
+      "id": "PRRT_kwDOSbspP87DBdVt",
+      "opened": "2026-12-11T18:22:47Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/.changelog/1201.added",
+      "replies": [],
+      "reviewed": "a0e8ce23aa8c1b7af7b56941eea522aa3a875931",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1201#discussion_r4892005528"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`tests/conformance/lm.py` only sends a text prompt, so no DSPy conformance scenario exercises these new audio/video blob parts. Extend a scenario to assert their modality, MIME type, and absent `content`, as required by the [conformance rule](.github/instructions/instrumentation.instructions.md#top-checks).",
+      "created": "2026-12-11T18:22:46Z",
+      "hunk": "@@ -421,7 +421,10 @@ def _extract_part(\n         if p_type_str in (\"audio\", \"video\") and data is not None:\n             # Inline audio and video payloads are omitted from telemetry spans\n             # because they can be massive.\n-            return GenericPart(type=p_type_str)\n+            return BlobPart(\n+                mime_type=media_type_str,\n+                modality=_derive_modality(p_type_str, media_type_str),\n+            )",
+      "id": "PRRT_kwDOSbspP87DBdWl",
+      "opened": "2026-12-11T18:22:47Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/utils.py",
+      "replies": [],
+      "reviewed": "a0e8ce23aa8c1b7af7b56941eea522aa3a875931",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1201#discussion_r4892005611"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This new block tests the private extractor directly and duplicates the dictionary-message case already exercised through `lm()`/`lm.acall()` by `test_lm_inline_audio_video_exported_as_contentless_blob_parts`. Please remove the redundant block and retain the public-API regression test, as required by the [test guidance](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-11T18:22:46Z",
+      "hunk": "@@ -1078,8 +1149,37 @@ def test_extract_multimodal_and_generic_parts() -> None:\n     extracted_av = _extract_single_message(av_msg)\n     assert extracted_av is not None\n     assert len(extracted_av.parts) == 2\n-    assert extracted_av.parts[0] == GenericPart(type=\"audio\")\n-    assert extracted_av.parts[1] == GenericPart(type=\"video\")\n+    assert extracted_av.parts[0] == BlobPart(\n+        mime_type=\"audio/wav\", modality=\"audio\"\n+    )\n+    assert extracted_av.parts[1] == BlobPart(\n+        mime_type=\"video/mp4\", modality=\"video\"\n+    )\n+    assert extracted_av.parts[0].content is None\n+    assert extracted_av.parts[1].content is None\n+\n+    av_dict_msg = _extract_single_message(\n+        {\n+            \"role\": \"user\",\n+            \"content\": [\n+                {\n+                    \"type\": \"audio\",\n+                    \"data\": \"aGVsbG8=\",\n+                    \"media_type\": \"audio/wav\",\n+                },\n+                {\n+                    \"type\": \"video\",\n+                    \"data\": \"aGVsbG8=\",\n+                    \"media_type\": \"video/mp4\",\n+                },\n+            ],\n+        }\n+    )\n+    assert av_dict_msg is not None\n+    assert av_dict_msg.parts == [\n+        BlobPart(mime_type=\"audio/wav\", modality=\"audio\"),\n+        BlobPart(mime_type=\"video/mp4\", modality=\"video\"),\n+    ]",
+      "id": "PRRT_kwDOSbspP87DBdXI",
+      "opened": "2026-12-11T18:22:47Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_lm.py",
+      "replies": [],
+      "reviewed": "a0e8ce23aa8c1b7af7b56941eea522aa3a875931",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1201#discussion_r4892005670"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This fragment combines the release note with a multi-sentence API compatibility explanation. Keep it to one short user-visible change and compatibility note, as required by [the changelog guidance](AGENTS.md#changelog); detailed handling guidance belongs in the README.",
+      "created": "2026-12-11T18:22:47Z",
+      "hunk": "@@ -0,0 +1 @@\n+Make `BlobPart.content` optional (`bytes | None = None`), omitting `content` when unset during span, event, and upload serialization. Existing `BlobPart(...)` calls still work, but readers of `part.content` (such as custom completion hooks) may now receive `None` for metadata-only blobs instead of `bytes` and need to handle `None` separately from `b\"\"`.",
+      "id": "PRRT_kwDOSbspP87DBdX1",
+      "opened": "2026-12-11T18:22:47Z",
+      "path": "util/opentelemetry-util-genai/.changelog/1201.changed",
+      "replies": [],
+      "reviewed": "a0e8ce23aa8c1b7af7b56941eea522aa3a875931",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1201#discussion_r4892005735"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "The SDK detects file inputs with `isinstance(obj, (io.IOBase, os.PathLike))` (`anthropic._files.is_base64_file_input`). Matching it avoids `getattr` and keeps us in sync with what the SDK actually reads (needs `from io import IOBase`):\n\n```suggestion\n        if isinstance(data, (IOBase, PathLike)):\n```",
+      "created": "2026-12-15T18:22:05Z",
+      "hunk": "@@ -143,21 +144,24 @@ def _extract_base64_blob(\n ) -> MessagePart | None:\n     \"\"\"Convert an Anthropic base64 source to a GenAI message part.\n \n-    String data becomes a ``BlobPart``; file-backed data is dropped so it is\n-    never read.\n+    String data becomes a ``BlobPart`` with decoded bytes; file-backed data\n+    becomes a ``BlobPart`` without ``content`` so it is never read.\n     \"\"\"\n     if not isinstance(source, dict):\n         return None\n     source_dict = cast(dict[str, object], source)\n+    media_type = source_dict.get(\"media_type\")\n+    mime_type = media_type if isinstance(media_type, str) else None\n     data = source_dict.get(\"data\")\n     if not isinstance(data, str):\n+        if isinstance(data, PathLike) or callable(getattr(data, \"read\", None)):",
+      "id": "PRRT_kwDOSbspP87EkjgH",
+      "opened": "2026-12-15T18:23:48Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/utils.py",
+      "replies": [],
+      "reviewed": "97463fa65d89a9433568afdbf43c8e07181b07de",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1201#discussion_r4934550187"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: the exact equality above already checks there's no `content`.\n\n```suggestion\n```",
+      "created": "2026-12-15T18:22:05Z",
+      "hunk": "@@ -161,6 +183,36 @@ def validate(self, report: LiveCheckReport) -> None:\n         for name, expected in expected_usage.items():\n             assert _attr(span, name) == expected, name\n \n+        input_messages = _attr(span, \"gen_ai.input.messages\")\n+        assert input_messages == [\n+            {\n+                \"role\": \"user\",\n+                \"parts\": [\n+                    {\n+                        \"type\": \"text\",\n+                        \"content\": \"What is the capital of France?\",\n+                    },\n+                    {\n+                        \"type\": \"blob\",\n+                        \"modality\": \"audio\",\n+                        \"mime_type\": \"audio/wav\",\n+                    },\n+                    {\n+                        \"type\": \"blob\",\n+                        \"modality\": \"video\",\n+                        \"mime_type\": \"video/mp4\",\n+                    },\n+                ],\n+            }\n+        ]\n+        blob_parts = [\n+            part\n+            for part in input_messages[0][\"parts\"]\n+            if part[\"type\"] == \"blob\"\n+        ]\n+        assert len(blob_parts) == 2\n+        assert all(\"content\" not in part for part in blob_parts)",
+      "id": "PRRT_kwDOSbspP87EkjgQ",
+      "opened": "2026-12-15T18:23:48Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/lm.py",
+      "replies": [],
+      "reviewed": "97463fa65d89a9433568afdbf43c8e07181b07de",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1201#discussion_r4934550207"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: same here, the equality check above covers it.\n\n```suggestion\n```",
+      "created": "2026-12-15T18:22:05Z",
+      "hunk": "@@ -343,6 +343,95 @@ def test_lm_call_sync_messages(\n     assert input_messages[0][\"parts\"][0][\"content\"] == \"Capital of Germany?\"\n \n \n+@pytest.mark.anyio\n+@pytest.mark.parametrize(\"asynchronous\", [False, True], ids=[\"sync\", \"async\"])\n+@pytest.mark.parametrize(\n+    \"capture_content\", [True, False], ids=[\"span\", \"none\"]\n+)\n+async def test_lm_inline_audio_video_exported_as_contentless_blob_parts(\n+    asynchronous: bool,\n+    capture_content: bool,\n+    tracer_provider: TracerProvider,\n+    logger_provider: LoggerProvider,\n+    meter_provider: MeterProvider,\n+    span_exporter,\n+) -> None:\n+    messages = [\n+        {\n+            \"role\": \"user\",\n+            \"content\": [\n+                {\n+                    \"type\": \"audio\",\n+                    \"data\": \"aGVsbG8=\",\n+                    \"media_type\": \"audio/wav\",\n+                },\n+                {\n+                    \"type\": \"video\",\n+                    \"data\": \"aGVsbG8=\",\n+                    \"media_type\": \"video/mp4\",\n+                },\n+            ],\n+        }\n+    ]\n+    with instrument(\n+        DSPyInstrumentor(),\n+        tracer_provider=tracer_provider,\n+        logger_provider=logger_provider,\n+        meter_provider=meter_provider,\n+        content_capture=\"SPAN_ONLY\" if capture_content else \"NO_CONTENT\",\n+    ):\n+        lm = FakeLM(responses=[\"Described\"])\n+        if _USES_CUSTOM_ENGINE:\n+            request = dspy.lm15.Request(\n+                model=lm.model,\n+                messages=[\n+                    dspy.lm15.Message(\n+                        role=\"user\",\n+                        parts=[\n+                            dspy.lm15.AudioPart(\n+                                data=\"aGVsbG8=\", media_type=\"audio/wav\"\n+                            ),\n+                            dspy.lm15.VideoPart(\n+                                data=\"aGVsbG8=\", media_type=\"video/mp4\"\n+                            ),\n+                        ],\n+                    )\n+                ],\n+            )\n+            res = await lm.acall(request) if asynchronous else lm(request)\n+        elif asynchronous:\n+            res = await lm.acall(messages=messages)\n+        else:\n+            res = lm(messages=messages)\n+\n+    assert res is not None\n+    (span,) = span_exporter.get_finished_spans()\n+    attrs = span.attributes or {}\n+    if capture_content:\n+        assert attrs[GenAI.GEN_AI_INPUT_MESSAGES] == (\n+            {\n+                \"role\": \"user\",\n+                \"parts\": (\n+                    {\n+                        \"type\": \"blob\",\n+                        \"modality\": \"audio\",\n+                        \"mime_type\": \"audio/wav\",\n+                    },\n+                    {\n+                        \"type\": \"blob\",\n+                        \"modality\": \"video\",\n+                        \"mime_type\": \"video/mp4\",\n+                    },\n+                ),\n+            },\n+        )\n+        for part in attrs[GenAI.GEN_AI_INPUT_MESSAGES][0][\"parts\"]:\n+            assert \"content\" not in part",
+      "id": "PRRT_kwDOSbspP87Ekjgp",
+      "opened": "2026-12-15T18:23:48Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_lm.py",
+      "replies": [],
+      "reviewed": "97463fa65d89a9433568afdbf43c8e07181b07de",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1201#discussion_r4934550237"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new metadata-only blob assertions cover only non-streaming calls, so streaming conformance would still pass if these parts were dropped. Extend `LMStreamingScenario` (`lm.py:309`) with inline audio/video and assert their metadata and absent `content`, retaining existing stream checks; cover file-backed blobs in Anthropic's `tests/conformance/inference_streaming.py:83` as well. See the [conformance coverage rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md#top-checks).",
+      "created": "2026-12-15T18:27:03Z",
+      "hunk": "@@ -132,7 +132,29 @@ def run(\n             content_capture=\"SPAN_ONLY\",\n         ):\n             lm = FakeLM(responses=[\"Paris\"])\n-            lm(\"What is the capital of France?\")\n+            lm(\n+                dspy.lm15.Request(\n+                    model=lm.model,\n+                    messages=[\n+                        dspy.lm15.Message(\n+                            role=\"user\",\n+                            parts=[\n+                                dspy.lm15.TextPart(\n+                                    text=\"What is the capital of France?\"\n+                                ),\n+                                dspy.lm15.AudioPart(\n+                                    data=\"aGVsbG8=\",\n+                                    media_type=\"audio/wav\",\n+                                ),\n+                                dspy.lm15.VideoPart(",
+      "id": "PRRT_kwDOSbspP87EktIi",
+      "opened": "2026-12-15T18:27:04Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/lm.py",
+      "replies": [],
+      "reviewed": "97463fa65d89a9433568afdbf43c8e07181b07de",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1201#discussion_r4934616077"
+    }
+  ]
+}

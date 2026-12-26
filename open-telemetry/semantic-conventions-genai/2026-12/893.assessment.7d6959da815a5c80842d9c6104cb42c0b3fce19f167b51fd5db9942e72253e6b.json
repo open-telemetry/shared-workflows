@@ -1,0 +1,65 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "f0948690f6ef8b703fc005a2bb887fad5dfeb96a97ddf3b1dea43d6aeb14f8c2",
+  "input_digest": "7d6959da815a5c80842d9c6104cb42c0b3fce19f167b51fd5db9942e72253e6b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c84eca30a3a476b9c55137a0aff6a72f2694704d/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c84eca30a3a476b9c55137a0aff6a72f2694704d/docs/gen-ai/registry/spans/gen_ai.invoke_agent.internal.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c84eca30a3a476b9c55137a0aff6a72f2694704d/reference/reports/invoke-agent-internal-span.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/31250b0a8ddce30841165f18330a6b270c0d4793/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/31250b0a8ddce30841165f18330a6b270c0d4793/docs/gen-ai/registry/spans/gen_ai.invoke_agent.internal.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/31250b0a8ddce30841165f18330a6b270c0d4793/reference/reports/invoke-agent-internal-span.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/36163b0eb0ecd884ceb5b3482b9f36dbaa86557f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| gen_ai.data_source.id | (none) |\n\n## Recommended\n\n| Attribute | Supporting Libraries |\n| --- | --- |\n| gen_ai.request.model | [adk_a2a], [agent-framework], [autogen], [crewai], [google-adk], [langchain], [openai-agents], [pydantic-ai] |\n| gen_ai.response.finish_reasons | [adk_a2a], [agent-framework], [autogen], [crewai], [google-adk], [langchain], [openai-agents], [pydantic-ai] |",
+          "path": "reference/reports/invoke-agent-internal-span.md",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/31250b0a8ddce30841165f18330a6b270c0d4793/reference/reports/invoke-agent-internal-span.md"
+        },
+        "reviewed": {
+          "excerpt": "| gen_ai.data_source.id | (none) |\n| gen_ai.output.type | (none) |\n| gen_ai.request.choice.count | [crewai], [google-adk] |\n| gen_ai.request.seed | [agent-framework], [autogen], [crewai], [pydantic-ai] |\n\n## Recommended\n\n| Attribute | Supporting Libraries |\n| --- | --- |\n| gen_ai.request.frequency_penalty | [agent-framework], [autogen], [crewai], [google-adk], [pydantic-ai] |\n| gen_ai.request.max_tokens | [agent-framework], [autogen], [crewai], [google-adk], [pydantic-ai] |\n| gen_ai.request.model | [adk_a2a], [agent-framework], [autogen], [crewai], [google-adk], [langchain], [openai-agents], [pydantic-ai] |\n| gen_ai.request.presence_penalty | [agent-framework], [autogen], [crewai], [google-adk], [pydantic-ai] |\n| gen_ai.request.stop_sequences | [agent-framework], [autogen], [crewai], [google-adk], [pydantic-ai] |\n| gen_ai.request.temperature | [agent-framework], [autogen], [crewai], [google-adk], [pydantic-ai] |\n| gen_ai.request.top_p | [agent-framework], [autogen], [crewai], [google-adk], [pydantic-ai] |\n| gen_ai.response.finish_reasons | [adk_a2a], [agent-framework], [autogen], [crewai], [google-adk], [langchain], [openai-agents], [pydantic-ai] |",
+          "path": "reference/reports/invoke-agent-internal-span.md",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/c84eca30a3a476b9c55137a0aff6a72f2694704d/reference/reports/invoke-agent-internal-span.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7GkLUy",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/36163b0eb0ecd884ceb5b3482b9f36dbaa86557f/changelog.d/%2Bremove-internal-agent-request-params.breaking.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/31250b0a8ddce30841165f18330a6b270c0d4793/changelog.d/%2Bremove-internal-agent-request-params.breaking.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/3b785a6b9e09827bb696cf6441eb9efc16ada259"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Remove model request-parameter attributes (`gen_ai.request.max_tokens`, `gen_ai.request.choice.count`, `gen_ai.request.temperature`, `gen_ai.request.top_p`, `gen_ai.request.stop_sequences`, `gen_ai.request.frequency_penalty`, `gen_ai.request.presence_penalty`, `gen_ai.request.seed`, and `gen_ai.output.type`) from the `gen_ai.invoke_agent.internal` span. `gen_ai.request.model` remains on the span.",
+          "path": "changelog.d/+remove-internal-agent-request-params.breaking.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/31250b0a8ddce30841165f18330a6b270c0d4793/changelog.d/%2Bremove-internal-agent-request-params.breaking.md"
+        },
+        "reviewed": {
+          "excerpt": "Remove the `attributes.gen_ai.request.params` group and the following request-parameter attributes from the `gen_ai.invoke_agent.internal` span:\n\n- `gen_ai.request.max_tokens`\n\n- `gen_ai.request.choice.count`\n\n- `gen_ai.request.temperature`\n\n- `gen_ai.request.top_p`\n\n- `gen_ai.request.stop_sequences`\n\n- `gen_ai.request.frequency_penalty`\n\n- `gen_ai.request.presence_penalty`\n\n- `gen_ai.request.seed`\n\n- `gen_ai.output.type`\n\nThe `gen_ai.request.model` attribute remains on the span.",
+          "path": "changelog.d/+remove-internal-agent-request-params.breaking.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/36163b0eb0ecd884ceb5b3482b9f36dbaa86557f/changelog.d/%2Bremove-internal-agent-request-params.breaking.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7GkhRs",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

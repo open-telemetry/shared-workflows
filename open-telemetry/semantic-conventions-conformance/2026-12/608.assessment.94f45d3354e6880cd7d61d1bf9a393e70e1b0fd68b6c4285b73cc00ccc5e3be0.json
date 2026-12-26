@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "aa2a2756c7756c68c8cf8dfa6f659462ffc09837a6f5382c8ed9a1b2969a7e12",
+  "input_digest": "94f45d3354e6880cd7d61d1bf9a393e70e1b0fd68b6c4285b73cc00ccc5e3be0",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/08febdae922157c37ed23f57fdd8ada618243189/tools/js/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2c9cd624ecf07ff10c805d77a95f8237cbf35887/tools/js/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/bae989fca6bdfc2c2596e4d8a5cf0f359040ae8a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "```sh\nnpm ci --ignore-scripts --prefix tools/js/browser-runner\nnpm --prefix tools/js/browser-runner exec playwright-core install chromium\n```",
+          "path": "tools/js/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2c9cd624ecf07ff10c805d77a95f8237cbf35887/tools/js/README.md"
+        },
+        "reviewed": {
+          "excerpt": "```sh\nnpm --prefix tools/js/browser-runner exec playwright-core install chromium\n```",
+          "path": "tools/js/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/08febdae922157c37ed23f57fdd8ada618243189/tools/js/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DIy7X",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

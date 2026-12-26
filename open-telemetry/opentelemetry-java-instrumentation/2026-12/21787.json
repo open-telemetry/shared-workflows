@@ -1,0 +1,73 @@
+{
+  "head": "d2f5ecd13800fd8f7ae847a930878ac0f933f946",
+  "merge": "c8e15016813dd244a84373756273ef8b2f3f93c9",
+  "merged": "2026-12-02T01:50:58Z",
+  "missing_roots": 0,
+  "number": 21787,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Refine the provenance rule for copied semantic-convention constants and apply it directly to this existing PR. In `.github/instructions/java-style.instructions.md`, make the contiguous-field rule explicit: put one `// copied from ...` credit immediately above the first field in each uninterrupted run of constants copied from the exact same semantic-convention class or nested value class. Do not repeat the credit between declarations in that run. A blank line or an intervening declaration from another source or with no shared provenance ends the run. Keep the existing method and class-level attribution guidance separate and do not change the Kafka or Byte Buddy hunks.\n\nKeep the two already-grouped credits in `R2dbcConnectionInfo.java`. In `instrumentation/jdbc/library/.../parser/DataDirectUrlParser.java`, reorder only the five independent `db.system.name` string constants into two adjacent-source groups, separated by a blank line: `MICROSOFT_SQL_SERVER`, `MYSQL`, `POSTGRESQL` under one `DbAttributes.DbSystemNameValues` credit; `ORACLE_DB`, `IBM_DB2` under one `DbIncubatingAttributes.DbSystemNameIncubatingValues` credit. Leave the subtype declarations, map, and values unchanged. In `MysqlUrlParser.java` in the same parser package, share the stable credit for `MYSQL` and `MARIADB` and keep the separate incubating credit for `OTHER_SQL`. In `instrumentation/aws-lambda/aws-lambda-core-1.0/library/.../internal/AwsLambdaFunctionAttributesExtractor.java`, share the Cloud credit for `CLOUD_ACCOUNT_ID` and `CLOUD_RESOURCE_ID` and keep the separate FaaS credit. No telemetry or behavior changes; do not broaden the cleanup. Verify the resulting groups and run the narrowest applicable Spotless formatting tasks for changed Java modules before any relevant validation.\n\nUpdate this PR directly on its existing head `open-telemetry/opentelemetry-java-instrumentation:otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-ad52b3d8aaff6369669602406e97406ff2ea19848237fba51948f24aa4fee863`. Do not create a replacement branch or a new PR as a workaround; keep any follow-up branch GitHub assigns automatically, without renaming it.",
+      "created": "2026-12-02T00:51:32Z",
+      "hunk": "@@ -69,9 +69,10 @@ The null-comparison rules also apply to Kotlin and Scala.\n - Put provenance for an entire top-level class or file after imports, with a blank line before any\n   class Javadoc, so substantive Javadoc, annotations, and the declaration stay together.\n - Make the copied or adapted scope clear.\n-- Put provenance above the nested class or method declaration it applies to. For a method\n-  fragment, name the fragment. If code from one source spans several members, put its\n-  provenance at class level and name the shared logic.\n+- Put provenance above the nested class or method declaration it applies to, or once above a\n+  contiguous group of fields from the same source. For a method fragment, name the fragment.",
+      "id": "PRRT_kwDODJKVX86-X3RR",
+      "opened": "2026-12-02T00:51:32Z",
+      "path": ".github/instructions/java-style.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-02T00:56:32Z",
+          "body": "Updated the provenance rule and requested constant groups without changing Kafka or Byte Buddy hunks. Spotless passed for both affected library modules. Commit: `9a484f34`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21787#discussion_r4763243890"
+        }
+      ],
+      "reviewed": "4bbb4e268afe857810c527183400bc4613d57999",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21787#discussion_r4763207026"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This duplicates the “Comment placement” rule at line 58. Please remove this added bullet to keep a single source for the requirement, following `.github/instructions/instruction-authoring.instructions.md:14` (“State each requirement once”).",
+      "created": "2026-12-02T01:03:03Z",
+      "hunk": "@@ -71,8 +71,14 @@ The null-comparison rules also apply to Kotlin and Scala.\n   class Javadoc, so substantive Javadoc, annotations, and the declaration stay together.\n - Make the copied or adapted scope clear.\n - Put provenance above the nested class or method declaration it applies to. For a method\n-  fragment, name the fragment. If code from one source spans several members, put its\n-  provenance at class level and name the shared logic.\n+  fragment, name the fragment.\n+- For constants copied from semantic-convention classes, put one `// copied from ...` credit\n+  immediately above the first field in each uninterrupted run copied from the exact same class or\n+  nested value class. Do not repeat the credit between declarations in that run. A blank line or an\n+  intervening declaration from another source or with no shared provenance ends the run.\n+- If one copied or adapted implementation spans several members, put its provenance at class\n+  level and name the affected members or logic.\n+- Keep behavioral comments beside the code they explain.",
+      "id": "PRRT_kwDODJKVX86-YD_b",
+      "opened": "2026-12-02T01:03:04Z",
+      "path": ".github/instructions/java-style.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-02T01:15:26Z",
+          "body": "Removed the duplicate in `d2f5ecd1`. The existing “Comment placement” rule remains, and the semconv attribution guidance is unchanged.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21787#discussion_r4763386621"
+        }
+      ],
+      "reviewed": "19221604b43bdad36585b8f5b654ba24f7899640",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21787#discussion_r4763292269"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Remove only the duplicate `Keep behavioral comments beside the code they explain.` bullet added by this PR next to the provenance guidance in `.github/instructions/java-style.instructions.md`. Keep the existing `Comment placement` bullet inherited from main, the new rule for contiguous semantic-convention constants, and every other hunk unchanged. This addresses the verified review finding on head `19221604`: both bullets state the same requirement. Verify the final diff removes the duplicate and keeps the requested attribution groups; run any applicable narrow documentation validation. Update this PR directly on its existing head `open-telemetry/opentelemetry-java-instrumentation:otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-ad52b3d8aaff6369669602406e97406ff2ea19848237fba51948f24aa4fee863`. Do not create a replacement branch or a new PR as a workaround; keep any follow-up branch GitHub assigns automatically without renaming it.",
+      "created": "2026-12-02T01:09:40Z",
+      "hunk": "@@ -71,8 +71,14 @@ The null-comparison rules also apply to Kotlin and Scala.\n   class Javadoc, so substantive Javadoc, annotations, and the declaration stay together.\n - Make the copied or adapted scope clear.\n - Put provenance above the nested class or method declaration it applies to. For a method\n-  fragment, name the fragment. If code from one source spans several members, put its\n-  provenance at class level and name the shared logic.\n+  fragment, name the fragment.\n+- For constants copied from semantic-convention classes, put one `// copied from ...` credit\n+  immediately above the first field in each uninterrupted run copied from the exact same class or\n+  nested value class. Do not repeat the credit between declarations in that run. A blank line or an\n+  intervening declaration from another source or with no shared provenance ends the run.\n+- If one copied or adapted implementation spans several members, put its provenance at class\n+  level and name the affected members or logic.\n+- Keep behavioral comments beside the code they explain.",
+      "id": "PRRT_kwDODJKVX86-YLf3",
+      "opened": "2026-12-02T01:09:39Z",
+      "path": ".github/instructions/java-style.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-02T01:12:25Z",
+          "body": "Removed only the duplicate bullet; the existing Comment placement rule, provenance rule, and attribution groups are preserved. Commit: `d2f5ecd1`. `git diff --check` passes; Markdown lint was unavailable because `mise` is not installed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21787#discussion_r4763363839"
+        }
+      ],
+      "reviewed": "19221604b43bdad36585b8f5b654ba24f7899640",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21787#discussion_r4763343384"
+    }
+  ]
+}

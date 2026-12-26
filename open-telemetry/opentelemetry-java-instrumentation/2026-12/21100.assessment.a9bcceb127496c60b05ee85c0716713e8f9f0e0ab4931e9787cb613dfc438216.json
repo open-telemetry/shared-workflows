@@ -1,0 +1,366 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ef887e05b6d892e195cbc04d4718a7f99006589df5d52730b8cb8b312fcdc417",
+  "input_digest": "a9bcceb127496c60b05ee85c0716713e8f9f0e0ab4931e9787cb613dfc438216",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/224dc2cab58a11a2193c6627b90a0bd44bada4bb/instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7fee06e3a637b67d47467a6044a86a0e4d24fbf3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @Override\n    protected void configure(HttpClientTestOptions.Builder optionsBuilder) {\n      super.configure(optionsBuilder);\n      optionsBuilder.setTestProxy(true).setExpectProxyNetworkPeerAttributes(true);\n    }\n\n    @Override\n    public int sendRequestWithProxy(\n        HttpUriRequest request,\n        String method,\n        URI uri,\n        Map<String, String> headers,\n        InetSocketAddress proxyAddress)\n        throws Exception {\n      String host = uri.getHost();\n\n      // Use an explicit destination IP to catch it being incorrectly reported as the network peer.\n      HttpHost target =\n          new HttpHost(InetAddress.getByName(host), host, uri.getPort(), uri.getScheme());",
+          "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                  span ->\n                      assertClientSpan(span, expectedUri, \"GET\", 200, null)\n                          .hasParent(trace.getSpan(0))\n                          .hasAttributesSatisfyingExactly(\n                              equalTo(HTTP_REQUEST_METHOD, \"GET\"),\n                              equalTo(HTTP_RESPONSE_STATUS_CODE, 200),\n                              equalTo(NETWORK_PROTOCOL_VERSION, \"1.1\"),\n                              equalTo(SERVER_ADDRESS, hostname),\n                              equalTo(SERVER_PORT, (long) (explicitPort ? explicitTargetPort : 80)),\n                              equalTo(URL_FULL, expectedUri.toString()),\n                              equalTo(maybeStablePeerService(), \"test-peer-service\")),",
+          "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/224dc2cab58a11a2193c6627b90a0bd44bada4bb/instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86yRZ7a",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6f43c937d7310af0f44af4448b3ede99b59ac8b/instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/517d4687756a8580f89cc8cdff322277349e1a4f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @Override\n    protected void configure(HttpClientTestOptions.Builder optionsBuilder) {\n      super.configure(optionsBuilder);\n      optionsBuilder.setTestProxy(true).setExpectProxyNetworkPeerAttributes(true);\n    }\n\n    @Override\n    public int sendRequestWithProxy(\n        HttpUriRequest request,\n        String method,\n        URI uri,\n        Map<String, String> headers,\n        InetSocketAddress proxyAddress)\n        throws Exception {\n      String host = uri.getHost();\n\n      // Use an explicit destination IP to catch it being incorrectly reported as the network peer.\n      HttpHost target =\n          new HttpHost(InetAddress.getByName(host), host, uri.getPort(), uri.getScheme());",
+          "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "      InetAddress address = InetAddress.getByAddress(hostname, addressBytes);\n      int explicitTargetPort = rewrittenRoute ? 8080 : serverPort;\n      HttpHost target = new HttpHost(address, explicitPort ? explicitTargetPort : -1, \"http\");\n      URI expectedUri = URI.create(target.toURI() + \"/success\");\n\n      HttpRoutePlanner routePlanner =\n          rewrittenRoute\n              ? (host, request, context) ->\n                  new HttpRoute(new HttpHost(\"127.0.0.1\", serverPort, \"http\"))\n              : new DefaultRoutePlanner(host -> serverPort);",
+          "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6f43c937d7310af0f44af4448b3ede99b59ac8b/instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86yupVO",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86zbBmn",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3d18c93dcfe1a01e9e8e2a6d33eceb4b2fb9cd06/instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientConnectionInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3d18c93dcfe1a01e9e8e2a6d33eceb4b2fb9cd06/instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientConnectionInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/197f2c3543f444fb37094a9e5fe1aa24966b9d03"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public void transform(TypeTransformer transformer) {\n    transformer.applyAdviceToMethod(\n        named(\"generateRequest\").and(takesArguments(0)),\n        getClass().getName() + \"$GenerateRequestAdvice\");\n  }",
+          "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientConnectionInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientConnectionInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public void transform(TypeTransformer transformer) {\n    transformer.applyAdviceToMethod(\n        named(\"generateRequest\")\n            .and(takesArguments(0))\n            .and(\n                isDeclaredBy(\n                    namedOneOf(\n                        \"org.apache.http.impl.nio.client.DefaultClientExchangeHandlerImpl\",\n                        \"org.apache.http.impl.nio.client.MinimalClientExchangeHandlerImpl\"))),\n        getClass().getName() + \"$GenerateRequestAdvice\");\n    transformer.applyAdviceToMethod(\n        named(\"connectionRequestCompleted\")\n            .and(takesArguments(named(\"org.apache.http.nio.conn.ManagedClientAsyncConnection\")))\n            .and(\n                isDeclaredBy(named(\"org.apache.http.impl.nio.client.DefaultAsyncRequestDirector\"))),\n        getClass().getName() + \"$LegacyConnectionCompletedAdvice\");\n  }",
+          "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientConnectionInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3d18c93dcfe1a01e9e8e2a6d33eceb4b2fb9cd06/instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientConnectionInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX862LA9a",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3d18c93dcfe1a01e9e8e2a6d33eceb4b2fb9cd06/instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/HttpClientTestOptions.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ec750f61b2f031524cd526780dae5f63693c6e2f",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/197f2c3543f444fb37094a9e5fe1aa24966b9d03"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @Override\n    protected void configure(HttpClientTestOptions.Builder optionsBuilder) {\n      super.configure(optionsBuilder);\n      optionsBuilder\n          .spanEndsAfterBody()\n          .setExpectNetworkPeerAttributes(true)\n          .setExpectResponseCodeOnRedirectConnectionError(true);\n    }",
+          "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    @Override\n    protected void configure(HttpClientTestOptions.Builder optionsBuilder) {\n      super.configure(optionsBuilder);\n      optionsBuilder.spanEndsAfterBody();\n    }",
+          "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3d18c93dcfe1a01e9e8e2a6d33eceb4b2fb9cd06/instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX862LA-Q",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3d18c93dcfe1a01e9e8e2a6d33eceb4b2fb9cd06/instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpPipeliningClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpPipeliningClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/197f2c3543f444fb37094a9e5fe1aa24966b9d03"
+      ],
+      "id": "PRRT_kwDODJKVX862LA_L",
+      "kind": "test coverage gap",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8e33e09ba092af0d282146d09dc363dcf9bf3da8/instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ec750f61b2f031524cd526780dae5f63693c6e2f",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7039a8a8a85310a10475fc3f2c4a9f852a3d59f0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @Override\n    protected void configure(HttpClientTestOptions.Builder optionsBuilder) {\n      super.configure(optionsBuilder);\n      optionsBuilder\n          .spanEndsAfterBody()\n          .setExpectNetworkPeerAttributes(true)\n          .setExpectResponseCodeOnRedirectConnectionError(true);\n    }",
+          "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    @Override\n    protected void configure(HttpClientTestOptions.Builder optionsBuilder) {\n      super.configure(optionsBuilder);\n      optionsBuilder.spanEndsAfterBody();\n    }",
+          "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8e33e09ba092af0d282146d09dc363dcf9bf3da8/instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX864OifW",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8e33e09ba092af0d282146d09dc363dcf9bf3da8/instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assumeTrue(options.getExpectNetworkPeerAttributes());\n    assumeTrue(options.getTestRedirects());\n    assumeTrue(options.getTestConnectionFailure());\n    assumeTrue(options.getHasSendRequest());\n    assumeTrue(!options.isLowLevelInstrumentation());\n\n    URI target = URI.create(\"http://127.0.0.1:\" + PortUtils.UNUSABLE_PORT + \"/success\");\n    URI uri = startRedirectServer(target);\n\n    Throwable thrown = catchThrowable(() -> doRequest(\"GET\", uri));\n    assertThat(thrown).isNotNull();\n\n    Throwable exception = thrown instanceof ExecutionException ? thrown.getCause() : thrown;\n    Throwable clientError = options.getClientSpanErrorMapper().apply(uri, exception);",
+          "path": "testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpClientTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "      int redirectPort = redirectServer.getAddress().getPort();\n      URI uri = URI.create(\"http://127.0.0.1:\" + redirectPort + \"/redirect\");\n\n      Throwable failure =\n          catchThrowable(() -> client.execute(new HttpGet(uri), null).get(10, SECONDS));\n      assertThat(failure)\n          .isInstanceOf(ExecutionException.class)\n          .hasCauseInstanceOf(ConnectException.class);\n      Throwable cause = failure.getCause();",
+          "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8e33e09ba092af0d282146d09dc363dcf9bf3da8/instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX864OigC",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8e33e09ba092af0d282146d09dc363dcf9bf3da8/instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8e33e09ba092af0d282146d09dc363dcf9bf3da8/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpClientTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private void assertNetworkPeerAttributes(Attributes attributes, URI expectedPeerUri) {\n    boolean requirePeer = options.getExpectNetworkPeerAttributes();\n\n    if (expectedPeerUri == null) {\n      if (requirePeer) {\n        assertThat(attributes)\n            .doesNotContainKey(NETWORK_PEER_ADDRESS)\n            .doesNotContainKey(NETWORK_PEER_PORT);\n      }\n      return;\n    }",
+          "path": "testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpClientTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "              if (uri.getPort() != PortUtils.UNUSABLE_PORT && !uri.getHost().equals(\"192.0.2.1\")) {\n                // TODO: Move to test knob rather than always treating as optional\n                if (attrs.get(NETWORK_PEER_ADDRESS) != null) {\n                  assertThat(attrs)\n                      .hasEntrySatisfying(\n                          NETWORK_PEER_ADDRESS,\n                          addr -> assertThat(addr).isIn(\"127.0.0.1\", \"0:0:0:0:0:0:0:1\"));\n                }",
+          "path": "testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpClientTest.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8e33e09ba092af0d282146d09dc363dcf9bf3da8/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX864Oigq",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7039a8a8a85310a10475fc3f2c4a9f852a3d59f0/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/HttpClientTestOptions.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/HttpClientTestOptions.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3f13ad65b517b1bfbbfb93f17a0e113c3697750a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    Builder setExpectResponseCodeOnRedirectConnectionError(boolean value);",
+          "path": "testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/HttpClientTestOptions.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/HttpClientTestOptions.java"
+        },
+        "reviewed": {
+          "excerpt": "    Builder setResponseCodeOnRedirectConnectionError(Integer value);",
+          "path": "testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/HttpClientTestOptions.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7039a8a8a85310a10475fc3f2c4a9f852a3d59f0/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/HttpClientTestOptions.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX865rHQ9",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX8651-_T",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX8652FkM",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26ba8493b0c0b4053adf4e846e3b8220afd17fce/instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpClientRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpClientRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26ba8493b0c0b4053adf4e846e3b8220afd17fce/instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientHttpAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientHttpAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26ba8493b0c0b4053adf4e846e3b8220afd17fce/instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpPipeliningClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpPipeliningClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9031122c1933b28bab4e467236281d2df650c47d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  static InetSocketAddress captureNetworkPeer(HttpContext context) {\n    try {\n      Object value = context.getAttribute(HttpCoreContext.HTTP_CONNECTION);\n      if (!(value instanceof HttpInetConnection)) {\n        return null;\n      }\n      HttpInetConnection connection = (HttpInetConnection) value;\n      InetAddress address = connection.getRemoteAddress();\n      int port = connection.getRemotePort();\n      return address == null || port < 0 ? null : new InetSocketAddress(address, port);\n    } catch (Throwable t) {\n      logger.log(FINE, \"Unable to capture network peer\", t);\n      return null;\n    }\n  }",
+          "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpClientRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpClientRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  static NetworkPeer captureNetworkPeer(HttpContext context) {\n    try {\n      Object value = context.getAttribute(HttpCoreContext.HTTP_CONNECTION);\n      if (!(value instanceof HttpInetConnection)) {\n        return null;\n      }\n      HttpInetConnection connection = (HttpInetConnection) value;\n      InetAddress address = connection.getRemoteAddress();\n      return address == null\n          ? null\n          : new NetworkPeer(address.getHostAddress(), connection.getRemotePort());\n    } catch (Throwable t) {\n      logger.log(FINE, \"Unable to capture network peer\", t);\n      return null;\n    }\n  }",
+          "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpClientRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26ba8493b0c0b4053adf4e846e3b8220afd17fce/instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpClientRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX867ADjG",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26ba8493b0c0b4053adf4e846e3b8220afd17fce/instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9031122c1933b28bab4e467236281d2df650c47d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      String host = uri.getHost();\n\n      // Use an explicit destination IP to catch it being incorrectly reported as the network peer.\n      HttpHost target =\n          new HttpHost(InetAddress.getByName(host), host, uri.getPort(), uri.getScheme());",
+          "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "      String host = uri.getHost();\n      byte[] addressBytes = InetAddress.getByName(host).getAddress();\n\n      // Store the host to avoid reverse DNS when HttpCore 4.4 calls InetAddress.getHostName().\n      InetAddress targetAddress = InetAddress.getByAddress(host, addressBytes);\n\n      // Use an explicit destination IP to catch it being incorrectly reported as the network peer.\n      HttpHost target = new HttpHost(targetAddress, uri.getPort(), uri.getScheme());",
+          "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/26ba8493b0c0b4053adf4e846e3b8220afd17fce/instrumentation/apache-httpasyncclient-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX867ADjN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6afcb7f18818bc6da1301e83dbc34af791a0a88/instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpClientRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpClientRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/375f541cc870b8bc35dac0639ecd230695e174cb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      InetAddress address = connection.getRemoteAddress();\n      int port = connection.getRemotePort();\n      return address == null || port < 0 ? null : new InetSocketAddress(address, port);",
+          "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpClientRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpClientRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "      InetAddress address = connection.getRemoteAddress();\n      return address == null\n          ? null\n          : new InetSocketAddress(address, Math.max(connection.getRemotePort(), 0));",
+          "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpClientRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6afcb7f18818bc6da1301e83dbc34af791a0a88/instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpClientRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86_ydFx",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6afcb7f18818bc6da1301e83dbc34af791a0a88/instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpClientRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpClientRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6afcb7f18818bc6da1301e83dbc34af791a0a88/instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientConnectionInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientConnectionInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6afcb7f18818bc6da1301e83dbc34af791a0a88/instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientHttpAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientHttpAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6afcb7f18818bc6da1301e83dbc34af791a0a88/instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/375f541cc870b8bc35dac0639ecd230695e174cb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  void freezeNetworkPeer() {\n    // The default address and port getters each call getNetworkPeerSocketAddress().\n    // Snapshot the peer before ending the span, since cancellation can run concurrently\n    // with peer capture on the I/O thread.\n    networkPeer = latestNetworkPeer;\n  }",
+          "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpClientRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ec750f61b2f031524cd526780dae5f63693c6e2f/instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpClientRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "  void freezeNetworkPeer() {\n    // Both attribute getters must observe the same peer if cancellation races with capture.\n    networkPeer = latestNetworkPeer;\n  }",
+          "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpClientRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6afcb7f18818bc6da1301e83dbc34af791a0a88/instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpClientRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86_yooD",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

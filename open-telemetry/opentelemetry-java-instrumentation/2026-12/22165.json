@@ -1,0 +1,73 @@
+{
+  "head": "ee9115d0290f1d1520868f800f81eef15d204149",
+  "merge": "e8eacb874ed02c702e6f8733192dac5b0f689b4a",
+  "merged": "2026-12-21T09:36:45Z",
+  "missing_roots": 0,
+  "number": 22165,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "These partial attribute assertions silently accept unexpected telemetry. Use `hasAttributesSatisfyingExactly(...)` with the complete expected attributes, as required by `.github/instructions/java-tests.instructions.md:296–298`; apply the same change at `ChatModelTest.java:581` and `:784`.",
+      "created": "2026-12-18T19:53:20Z",
+      "hunk": "@@ -472,6 +472,28 @@ void streamPreservesFinishReasonAcrossChunks(String finishReason) {\n     assertMessageEvents(spanContext);\n   }\n \n+  @Test\n+  void streamCompletionKeepsPositionsWhenFinalReasonIsMissing() {\n+    ChatResponse firstChunk =\n+        new ChatResponse(\n+            asList(\n+                generationWithChoiceIndex(\"finished\", \"content_filter\", 3),\n+                generationWithChoiceIndex(\"partial\", null, 1)));\n+    ChatResponse lastChunk =\n+        new ChatResponse(singletonList(generationWithChoiceIndex(\" output\", \"\", 1)));\n+    chatModel.setStreamPublisher(Flux.just(firstChunk, lastChunk));\n+\n+    chatModel.stream(prompt()).blockLast();\n+\n+    testing.waitAndAssertTraces(trace ->\n+        trace.hasSpansSatisfyingExactly(span ->\n+            span.hasName(\"chat \" + MODEL)\n+                .hasStatus(StatusData.unset())\n+                .hasAttributesSatisfying(",
+      "id": "PRRT_kwDODJKVX87GS19K",
+      "opened": "2026-12-18T19:53:21Z",
+      "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelTest.java",
+      "replies": [
+        {
+          "at": "2026-12-18T20:23:16Z",
+          "body": "Fixed in 1a7109fe. The synchronous, stream completion, and cancellation tests now share a `hasAttributesSatisfyingExactly(...)` assertion that checks the full expected span attribute set. All four Spring AI test variants passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22165#discussion_r4982846775"
+        }
+      ],
+      "reviewed": "670aa618f9ed2b293777b28d365eb1b24869a84d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22165#discussion_r4982562102"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** Successful streams that never expose a finish reason now get `gen_ai.response.finish_reasons=[\"error\"]` with an unset span status; previously the attribute was omitted. A concrete supported case is a text-only Bedrock Converse stream on Spring AI 1.0.0 (muzzle `[1.0.0,)`).\n\n**Why:** In Spring AI 1.0.0, Bedrock Converse text deltas read their finish reason before `MessageStopEvent` supplies it. That stop event produces a filtered-out `EMPTY_CHAT_RESPONSE`, and the subsequent metadata response has no generations (https://github.com/spring-projects/spring-ai/blob/v1.0.0/models/spring-ai-bedrock-converse/src/main/java/org/springframework/ai/bedrock/converse/api/ConverseApiUtils.java#L163-L215). Consequently, `GenerationState` never receives a nonempty reason, and normal completion passes a null error to the instrumenter. This fallback nevertheless records `\"error\"`. The adopted GenAI 1.37.0 convention describes this attribute as the reasons the model stopped generating tokens, not an indication that metadata was unavailable. The OpenAI precedent addresses interrupted streams, whereas this supported provider path completes successfully. Distinguish normal completion from error/cancellation before synthesizing an error reason; for a successful response whose reasons are unavailable, omit the attribute rather than inventing a model error.",
+      "created": "2026-12-18T21:26:27Z",
+      "hunk": "@@ -104,12 +104,15 @@ public List<String> getResponseFinishReasons(\n     }\n     return response.response().getResults().stream()\n         .map(Generation::getMetadata)\n-        .filter(metadata -> metadata != null)\n-        .map(ChatGenerationMetadata::getFinishReason)\n-        .filter(reason -> reason != null && !reason.isEmpty())\n+        .map(SpringAiAttributesGetter::finishReason)\n         .collect(toList());\n   }\n \n+  private static String finishReason(@Nullable ChatGenerationMetadata metadata) {\n+    String reason = metadata == null ? null : metadata.getFinishReason();\n+    return reason == null || reason.isEmpty() ? \"error\" : reason;",
+      "id": "PRRT_kwDODJKVX87GU-ob",
+      "opened": "2026-12-18T21:26:27Z",
+      "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiAttributesGetter.java",
+      "replies": [
+        {
+          "at": "2026-12-18T21:55:25Z",
+          "body": "Fixed in ee9115d029. Successful calls and streams now omit `gen_ai.response.finish_reasons` when no generation exposes a reason. Added coverage for a text chunk followed by a usage-only response. We still preserve positions in mixed responses and distinguish cancellation and failure from normal completion without changing span status.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22165#discussion_r4983760323"
+        }
+      ],
+      "reviewed": "1a7109fe89439f958a5b9ac40aa202c21b86c2d7",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22165#discussion_r4983488293"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** Remove this entry. Spring AI instrumentation has never been released, so this change breaks no released behavior and doesn't belong in the hand-written breaking-changes section.\n\n**Why:** `.github/instructions/changelog.instructions.md` limits hand-written `Unreleased` entries to deprecations and breaking changes. The `v2.32.0` release (https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/v2.32.0/settings.gradle.kts), which `version.gradle.kts` identifies as this checkout's release baseline, doesn't include `:instrumentation:spring:spring-ai-1.0`, and no earlier CHANGELOG release section mentions Spring AI. There is no released omission behavior requiring migration; leave this normal change to the generated changelog.\n\n```suggestion\n```",
+      "created": "2026-12-18T21:26:27Z",
+      "hunk": "@@ -561,6 +561,9 @@\n   the `spring-cloud-gateway.route.` attribute prefix with `spring.cloud.gateway.route.`.\n - GenAI error type getters now return the final value. Returning `null` omits `error.type`; overrides\n   should return `error == null ? null : error.getClass().getName()` for the exception-class fallback.\n+- Spring AI chat spans report one `gen_ai.response.finish_reasons` entry per observed generation.\n+  A missing reason appears as `\"error\"` rather than being skipped. Use span status, not this\n+  placeholder, to determine whether the chat operation failed.",
+      "id": "PRRT_kwDODJKVX87GU-og",
+      "opened": "2026-12-18T21:26:27Z",
+      "path": "CHANGELOG.md",
+      "replies": [
+        {
+          "at": "2026-12-18T21:55:25Z",
+          "body": "Removed the changelog entry in ee9115d029 and updated the PR description. Spring AI instrumentation wasn't included in releases through v2.34.0, so there's no released behavior to migrate.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22165#discussion_r4983760303"
+        }
+      ],
+      "reviewed": "1a7109fe89439f958a5b9ac40aa202c21b86c2d7",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22165#discussion_r4983488297"
+    }
+  ]
+}

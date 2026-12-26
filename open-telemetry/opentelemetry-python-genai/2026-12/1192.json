@@ -1,0 +1,190 @@
+{
+  "head": "1f9204a7c09ef3587411a2368b3a0b1733997ad3",
+  "merge": "2d4d4c4b45582ac374643e92eb4d76c70cea9e44",
+  "merged": "2026-12-15T19:00:58Z",
+  "missing_roots": 0,
+  "number": 1192,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This regression disables content capture and does not check message absence, so it misses both lost partial output and accidental content capture on the failure path. Cover both capture modes for sync and async: assert that the yielded `hello` text survives in the failed span's output when enabled, and that input/output message attributes are absent when disabled. See the [instrumentation testing rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-07T13:28:04Z",
+      "hunk": "@@ -669,6 +675,53 @@ async def test_async_completion_with_raw_response_stream_error_mid_read(\n     assert span.attributes[ErrorAttributes.ERROR_TYPE] == \"ConnectionError\"\n \n \n+@pytest.mark.asyncio()\n+@pytest.mark.parametrize(\"asynchronous\", [False, True], ids=[\"sync\", \"async\"])\n+async def test_chat_with_raw_response_stream_error_mid_read(\n+    span_exporter: InMemorySpanExporter,\n+    instrument_no_content: OpenAIInstrumentor,",
+      "id": "PRRT_kwDOSbspP87AphSS",
+      "opened": "2026-12-07T13:28:05Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_completions_unit.py",
+      "replies": [],
+      "reviewed": "fffa86e104095a19c38bfe28e6fe8140c4daa79f",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1192#discussion_r4825997792"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "An explicit close task created in a pending read's copied context inherits this marker, so it closes the stream without ending its span. If the read then returns a chunk, `_advance()` never retries finalization, leaving the span unfinished until another terminal operation or abandonment. Distinguish explicit closes from SDK cleanup and handle deferred closes after successful reads; add a regression that runs `read_context.run(asyncio.create_task, wrapper.close())` while the read is still pending.",
+      "created": "2026-12-07T13:28:05Z",
+      "hunk": "@@ -121,13 +129,39 @@ def _activation(\n     return nullcontext()\n \n \n+@dataclass(slots=True)\n+class _StreamRead:\n+    stream: object | None\n+\n+\n+_active_reads: ContextVar[tuple[_StreamRead, ...]] = ContextVar(\n+    \"genai_stream_reads\", default=()\n+)\n+\n+\n+@contextmanager\n+def _reading(stream: object) -> Iterator[None]:\n+    read = _StreamRead(stream)\n+    token = _active_reads.set((*_active_reads.get(), read))\n+    try:\n+        yield\n+    finally:\n+        # A task spawned by the SDK can outlive the read and retain its context.\n+        read.stream = None\n+        _active_reads.reset(token)\n+\n+\n class _StreamTelemetry(Generic[ChunkT], metaclass=ABCMeta):\n     \"\"\"Finalize-once bookkeeping and telemetry hooks shared by both wrappers.\"\"\"\n \n     _self_finalized: bool\n \n     def _finalize_success(self) -> None:\n-        if self._self_finalized:\n+        # SDK cleanup can close the response inside a read before raising a\n+        # stream error. Let that read determine the outcome.\n+        if self._self_finalized or any(\n+            read.stream is self for read in _active_reads.get()\n+        ):\n             return",
+      "id": "PRRT_kwDOSbspP87AphTI",
+      "opened": "2026-12-07T13:28:05Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+      "replies": [],
+      "reviewed": "fffa86e104095a19c38bfe28e6fe8140c4daa79f",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1192#discussion_r4825997869"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "When successive continuations copy the context during a read and start another read after it completes, this tuple retains every completed read record. The cleared records still accumulate, so memory use and `_defer_close()` scans grow with read history. Filter inactive records before adding the new read.",
+      "created": "2026-12-08T02:21:04Z",
+      "hunk": "@@ -121,17 +131,79 @@ def _activation(\n     return nullcontext()\n \n \n+@dataclass(slots=True)\n+class _StreamRead:\n+    stream: object | None\n+    token: Token[tuple[_StreamRead, ...]] | None = None\n+    close_requested: bool = False\n+\n+\n+_active_reads: ContextVar[tuple[_StreamRead, ...]] = ContextVar(\n+    \"genai_stream_reads\", default=()\n+)\n+\n+\n+@contextmanager\n+def _reading(stream: object) -> Iterator[_StreamRead]:\n+    read = _StreamRead(stream)\n+    read.token = _active_reads.set((*_active_reads.get(), read))",
+      "id": "PRRT_kwDOSbspP87A-TRR",
+      "opened": "2026-12-08T02:21:04Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+      "replies": [],
+      "reviewed": "43269c1b5b01c4c548eb283bc1acad6d9bed5a50",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1192#discussion_r4835047887"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Two tasks created with `asyncio.create_task(..., context=ctx)` can share the same context, so this reset also succeeds when a different task explicitly closes the stream. That close is incorrectly deferred, leaving the span open until the pending read finishes rather than ending it immediately. Track the read's owning task in addition to its context, and add a regression with two tasks sharing `context=ctx`.",
+      "created": "2026-12-08T10:02:09Z",
+      "hunk": "@@ -121,17 +131,83 @@ def _activation(\n     return nullcontext()\n \n \n+@dataclass(slots=True)\n+class _StreamRead:\n+    stream: object | None\n+    token: Token[tuple[_StreamRead, ...]] | None = None\n+    close_requested: bool = False\n+\n+\n+_active_reads: ContextVar[tuple[_StreamRead, ...]] = ContextVar(\n+    \"genai_stream_reads\", default=()\n+)\n+\n+\n+@contextmanager\n+def _reading(stream: object) -> Iterator[_StreamRead]:\n+    reads = _active_reads.get()\n+    if reads:\n+        # A continuation can inherit reads that ended before it started.\n+        reads = tuple(active for active in reads if active.stream is not None)\n+    read = _StreamRead(stream)\n+    read.token = _active_reads.set((*reads, read))\n+    try:\n+        yield read\n+    finally:\n+        # A task spawned by the SDK can outlive the read and retain its context.\n+        _active_reads.reset(read.token)\n+        read.token = None\n+        read.stream = None\n+\n+\n+def _defer_close(stream: object) -> bool:\n+    reads = _active_reads.get()\n+    for read in reversed(reads):\n+        token = read.token\n+        if read.stream is not stream or token is None:\n+            continue\n+        # A copied context inherits the read, but only its original context\n+        # can reset the token. Restore the full stack, including nested reads.\n+        try:\n+            _active_reads.reset(token)",
+      "id": "PRRT_kwDOSbspP87BHekV",
+      "opened": "2026-12-08T10:02:09Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+      "replies": [],
+      "reviewed": "ebeb6d9e9a57dca530399b3e20dc2edaa7e47a1b",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1192#discussion_r4839008518"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "When two tasks read separate streams using the same explicit `Context`, the first read to finish can reset away the other task's active entry. SDK cleanup in that remaining read then bypasses close deferral and records success before its read error propagates. Preserve other outstanding reads when unwinding, and add a regression with overlapping reads sharing one context.",
+      "created": "2026-12-11T04:10:39Z",
+      "hunk": "@@ -121,17 +132,98 @@ def _activation(\n     return nullcontext()\n \n \n+@dataclass(slots=True)\n+class _StreamRead:\n+    stream: object | None\n+    task: asyncio.Task[object] | None\n+    token: Token[tuple[_StreamRead, ...]] | None = None\n+    close_requested: bool = False\n+\n+\n+_active_reads: ContextVar[tuple[_StreamRead, ...]] = ContextVar(\n+    \"genai_stream_reads\", default=()\n+)\n+\n+\n+def _current_task() -> asyncio.Task[object] | None:\n+    try:\n+        return asyncio.current_task()\n+    except RuntimeError:\n+        # Other async runtimes can drive the stream without an asyncio loop.\n+        return None\n+\n+\n+@contextmanager\n+def _reading(\n+    stream: object, task: asyncio.Task[object] | None = None\n+) -> Iterator[_StreamRead]:\n+    reads = _active_reads.get()\n+    if reads:\n+        # A continuation can inherit reads that ended before it started.\n+        reads = tuple(active for active in reads if active.stream is not None)\n+    read = _StreamRead(stream, task)\n+    read.token = _active_reads.set((*reads, read))\n+    try:\n+        yield read\n+    finally:\n+        # A task spawned by the SDK can outlive the read and retain its context.\n+        _active_reads.reset(read.token)",
+      "id": "PRRT_kwDOSbspP87Cskrv",
+      "opened": "2026-12-11T04:10:39Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+      "replies": [],
+      "reviewed": "c152c2a81c5b62be959692e730f5e43b89de4857",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1192#discussion_r4882991255"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "The ContextVar stack (token reset probing, copied-context pruning, out-of-order unwinding) is a lot of machinery for \"is this close coming from inside my own read\". Tracking the reading task/thread on the wrapper seems to cover the same cases (SDK close inside a read, close from another task or thread, shared `Context`, nested wrappers, overlapping reads) in far less code:\n\n```python\ndef _reader() -> object:\n    try:\n        task = asyncio.current_task()\n    except RuntimeError:\n        task = None\n    return task if task is not None else threading.get_ident()\n\n# _StreamTelemetry\ndef _finalize_success(self) -> None:\n    if self._self_finalized:\n        return\n    if self._self_reader is not None and self._self_reader == _reader():\n        # SDK cleanup can close the response inside a read before raising.\n        self._self_close_requested = True\n        return\n    self._self_finalized = True\n    self._on_stream_end()\n\n# _advance (sync and async)\nself._self_reader = _reader()\ntry:\n    try:\n        chunk = read()\n    finally:\n        self._self_reader = None\nexcept StopIteration:\n    ...\n# after _process_chunk / _on_stream_chunk:\nif self._self_close_requested:\n    self._finalize_success()\n```\n\nA plain `_self_reading` bool isn't enough: an explicit close from another task or thread during a pending read would be deferred.\n",
+      "created": "2026-12-12T00:50:05Z",
+      "hunk": "@@ -121,17 +132,107 @@ def _activation(\n     return nullcontext()\n \n \n+@dataclass(slots=True)\n+class _StreamRead:\n+    stream: object | None\n+    task: asyncio.Task[object] | None\n+    token: Token[tuple[_StreamRead, ...]] | None = None\n+    close_requested: bool = False\n+\n+\n+_active_reads: ContextVar[tuple[_StreamRead, ...]] = ContextVar(\n+    \"genai_stream_reads\", default=()\n+)\n+\n+\n+def _current_task() -> asyncio.Task[object] | None:\n+    try:\n+        return asyncio.current_task()\n+    except RuntimeError:\n+        # Other async runtimes can drive the stream without an asyncio loop.\n+        return None\n+\n+\n+@contextmanager\n+def _reading(\n+    stream: object, task: asyncio.Task[object] | None = None\n+) -> Iterator[_StreamRead]:\n+    reads = _active_reads.get()\n+    if reads:\n+        # A continuation can inherit reads that ended before it started.\n+        reads = tuple(active for active in reads if active.stream is not None)\n+    read = _StreamRead(stream, task)\n+    stack = (*reads, read)\n+    read.token = _active_reads.set(stack)\n+    try:\n+        yield read\n+    finally:\n+        current = _active_reads.get()\n+        if current is stack:\n+            _active_reads.reset(read.token)\n+        else:\n+            # Tasks sharing a Context can finish out of order. Resetting the\n+            # token would discard newer reads or restore completed ones.\n+            _active_reads.set(\n+                tuple(active for active in current if active is not read)\n+            )\n+        # A task spawned by the SDK can outlive the read and retain its context.\n+        read.token = None\n+        read.stream = None\n+        read.task = None\n+\n+\n+def _defer_close(stream: object) -> bool:\n+    reads = _active_reads.get()\n+    for read in reversed(reads):\n+        token = read.token\n+        if read.stream is not stream or token is None:\n+            continue\n+        # Separate tasks can share the exact same Context.\n+        if read.task is not None and read.task is not _current_task():\n+            continue\n+        # A copied context inherits the read, but only its original context\n+        # can reset the token. Restore the full stack, including nested reads.\n+        try:\n+            _active_reads.reset(token)\n+        except (ValueError, RuntimeError):\n+            continue\n+        read.token = _active_reads.set(reads)\n+        read.close_requested = True\n+        return True\n+    return False",
+      "id": "PRRT_kwDOSbspP87DKHLq",
+      "opened": "2026-12-12T01:03:06Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+      "replies": [],
+      "reviewed": "93493b0cd2e83eb5647774e3b014cf6f38c6fda4",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1192#discussion_r4895805075"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Outside asyncio (for example, a Trio-backed HTTPX client), every task on a thread gets the same reader identity. If one task is awaiting a chunk and another explicitly closes the stream, the close is incorrectly deferred to the pending read instead of ending the span immediately; a subsequent read error can then mark that explicitly closed span as failed. Use backend-aware async task identities, retaining thread identities for synchronous reads, and cover cross-task close on a non-asyncio backend.",
+      "created": "2026-12-14T02:56:06Z",
+      "hunk": "@@ -121,17 +130,68 @@ def _activation(\n     return nullcontext()\n \n \n+def _reader() -> asyncio.Task[object] | int:\n+    try:\n+        task = asyncio.current_task()\n+    except RuntimeError:\n+        task = None\n+    return task if task is not None else threading.get_ident()",
+      "id": "PRRT_kwDOSbspP87DmnrY",
+      "opened": "2026-12-14T02:56:07Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+      "replies": [],
+      "reviewed": "e86c884f1dc56a5b9371f4fa6a36656a092b42b5",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1192#discussion_r4907847341"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: please rebase, the Anthropic test changes are already on main via #1196.\n",
+      "created": "2026-12-15T03:39:59Z",
+      "hunk": "@@ -15,10 +15,14 @@\n     import httpx2 as _http_lib\n except ImportError:\n     import httpx as _http_lib\n-from anthropic import Anthropic, AsyncAnthropic\n+from anthropic import Anthropic, APIConnectionError, AsyncAnthropic\n \n from opentelemetry import trace\n \n+# anthropic>=2.17 wraps stream read errors in APIConnectionError; >=2.18 does\n+# the same for raw response body iteration.\n+READ_ERRORS = (ConnectionError, APIConnectionError)",
+      "id": "PRRT_kwDOSbspP87EL5-5",
+      "opened": "2026-12-15T03:46:43Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/_sse_transport.py",
+      "replies": [],
+      "reviewed": "cbecdcda53f938ab4bfe8f221005d0984c94f3ca",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1192#discussion_r4923906144"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: the reader lookup never changes per instance, so it could be a class-level static method (`threading.get_ident` here, `_async_reader` on `AsyncStreamWrapper`) instead of a per-instance callable attribute.\n\n```python\n# _StreamTelemetry\n_reader: staticmethod[[], Hashable] = staticmethod(threading.get_ident)\n\n# AsyncStreamWrapper\n_reader = staticmethod(_async_reader)\n```",
+      "created": "2026-12-15T03:39:59Z",
+      "hunk": "@@ -199,6 +275,8 @@ def __init__(\n     ):\n         super().__init__(stream)\n         self._self_finalized = False\n+        self._self_get_reader = threading.get_ident",
+      "id": "PRRT_kwDOSbspP87EL5-r",
+      "opened": "2026-12-15T03:46:43Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+      "replies": [],
+      "reviewed": "cbecdcda53f938ab4bfe8f221005d0984c94f3ca",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1192#discussion_r4923906124"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: `invocation` is always `self._self_invocation`, so the parameter can go.\n\n```suggestion\n    def _finish_chunk(self, chunk: ChunkT, read: _StreamRead) -> ChunkT:\n        invocation = self._self_invocation\n```",
+      "created": "2026-12-15T03:39:59Z",
+      "hunk": "@@ -121,17 +137,77 @@ def _activation(\n     return nullcontext()\n \n \n+def _async_reader() -> Hashable:\n+    try:\n+        task = asyncio.current_task()\n+    except RuntimeError:\n+        task = None\n+    if task is not None:\n+        return task\n+\n+    # Trio is optional and may be imported after instrumentation starts.\n+    trio = sys.modules.get(\"trio.lowlevel\")\n+    if trio is not None:\n+        with suppress(RuntimeError):\n+            return trio.current_task()\n+    return threading.get_ident()\n+\n+\n+@dataclass(slots=True)\n+class _StreamRead:\n+    close_requested: bool = False\n+\n+\n class _StreamTelemetry(Generic[ChunkT], metaclass=ABCMeta):\n     \"\"\"Finalize-once bookkeeping and telemetry hooks shared by both wrappers.\"\"\"\n \n     _self_finalized: bool\n+    _self_get_reader: Callable[[], Hashable]\n+    _self_readers: dict[Hashable, _StreamRead]\n+\n+    @contextmanager\n+    def _reading(self) -> Iterator[_StreamRead]:\n+        reader = self._self_get_reader()\n+        active = self._self_readers.get(reader)\n+        if active is not None:\n+            yield active\n+            return\n+        read = _StreamRead()\n+        self._self_readers[reader] = read\n+        try:\n+            yield read\n+        finally:\n+            del self._self_readers[reader]\n \n     def _finalize_success(self) -> None:\n         if self._self_finalized:\n             return\n+        # SDK cleanup can close the response inside a read before raising.\n+        # A close from another task or thread still ends the stream immediately.\n+        read = self._self_readers.get(self._self_get_reader())\n+        if read is not None:\n+            read.close_requested = True\n+            return\n         self._self_finalized = True\n         self._on_stream_end()\n \n+    def _finish_chunk(\n+        self,\n+        chunk: ChunkT,\n+        read: _StreamRead,\n+        invocation: _StreamInvocation | None,\n+    ) -> ChunkT:",
+      "id": "PRRT_kwDOSbspP87EL5-y",
+      "opened": "2026-12-15T03:46:43Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+      "replies": [],
+      "reviewed": "cbecdcda53f938ab4bfe8f221005d0984c94f3ca",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1192#discussion_r4923906133"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Could we drop the Trio special case? Nothing here runs on Trio, and without it the worst case is that a cross-task close under Trio waits for the pending read. That doesn't seem worth backend-specific code in util, the `trio` test dependency, and `test_trio_close_during_failed_read`.\n\n```suggestion\ndef _async_reader() -> Hashable:\n    try:\n        task = asyncio.current_task()\n    except RuntimeError:\n        task = None\n    return task if task is not None else threading.get_ident()\n```",
+      "created": "2026-12-15T03:43:52Z",
+      "hunk": "@@ -121,17 +137,77 @@ def _activation(\n     return nullcontext()\n \n \n+def _async_reader() -> Hashable:\n+    try:\n+        task = asyncio.current_task()\n+    except RuntimeError:\n+        task = None\n+    if task is not None:\n+        return task\n+\n+    # Trio is optional and may be imported after instrumentation starts.\n+    trio = sys.modules.get(\"trio.lowlevel\")\n+    if trio is not None:\n+        with suppress(RuntimeError):\n+            return trio.current_task()\n+    return threading.get_ident()",
+      "id": "PRRT_kwDOSbspP87EL96f",
+      "opened": "2026-12-15T03:46:43Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+      "replies": [],
+      "reviewed": "cbecdcda53f938ab4bfe8f221005d0984c94f3ca",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1192#discussion_r4923932724"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Following up on my earlier suggestion: SDK streams can't be read concurrently (a second `anext` raises \"already running\"), and a wrapper can't re-enter its own read, so a readers dict, `_StreamRead` and the re-entrant branch shouldn't be needed. A single `_self_reader` + `_self_close_requested` should cover it. The tests left over from the ContextVar version (`context_mode`, `copied_context`, shared-context fifo/lifo, overlapping reads on one stream) could go with it.\n\n```python\n# _finalize_success\nif self._self_reader is not None and self._self_reader == self._reader():\n    self._self_close_requested = True\n    return\n\n# _advance\nself._self_reader = self._reader()\ntry:\n    chunk = read()\nfinally:\n    self._self_reader = None\n```",
+      "created": "2026-12-15T03:45:40Z",
+      "hunk": "@@ -121,17 +137,77 @@ def _activation(\n     return nullcontext()\n \n \n+def _async_reader() -> Hashable:\n+    try:\n+        task = asyncio.current_task()\n+    except RuntimeError:\n+        task = None\n+    if task is not None:\n+        return task\n+\n+    # Trio is optional and may be imported after instrumentation starts.\n+    trio = sys.modules.get(\"trio.lowlevel\")\n+    if trio is not None:\n+        with suppress(RuntimeError):\n+            return trio.current_task()\n+    return threading.get_ident()\n+\n+\n+@dataclass(slots=True)\n+class _StreamRead:\n+    close_requested: bool = False\n+\n+\n class _StreamTelemetry(Generic[ChunkT], metaclass=ABCMeta):\n     \"\"\"Finalize-once bookkeeping and telemetry hooks shared by both wrappers.\"\"\"\n \n     _self_finalized: bool\n+    _self_get_reader: Callable[[], Hashable]\n+    _self_readers: dict[Hashable, _StreamRead]\n+\n+    @contextmanager\n+    def _reading(self) -> Iterator[_StreamRead]:\n+        reader = self._self_get_reader()\n+        active = self._self_readers.get(reader)\n+        if active is not None:\n+            yield active\n+            return\n+        read = _StreamRead()\n+        self._self_readers[reader] = read\n+        try:\n+            yield read\n+        finally:\n+            del self._self_readers[reader]",
+      "id": "PRRT_kwDOSbspP87EL_va",
+      "opened": "2026-12-15T03:46:43Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+      "replies": [],
+      "reviewed": "cbecdcda53f938ab4bfe8f221005d0984c94f3ca",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1192#discussion_r4923944996"
+    }
+  ]
+}

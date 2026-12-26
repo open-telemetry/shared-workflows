@@ -1,0 +1,25 @@
+{
+  "head": "b0f5a62e4c06a6b1b3a901865b70fdae0276e6fe",
+  "merge": "8b11f26a61bd4785ae35e4c2eed5aee0ba759051",
+  "merged": "2026-12-04T04:00:17Z",
+  "missing_roots": 0,
+  "number": 778,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "🎉 ",
+      "created": "2026-12-04T01:39:49Z",
+      "hunk": "@@ -0,0 +1,62 @@\n+package after_resolution\n+\n+import rego.v1\n+\n+# Duration histogram bucket boundaries, in seconds, from\n+# https://github.com/open-telemetry/semantic-conventions/blob/d6912fe6ad3d3da166cc0acb142ccdf0caa6d42e/docs/general/metrics.md#duration-histogram-bucket-boundaries\n+duration_buckets := [\n+\t0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5,\n+\t1, 2.5, 5, 10, 30, 60, 120, 300, 600, 1800, 3600, 7200,\n+\t21600, 43200, 86400,\n+]",
+      "id": "PRRT_kwDOSUeMrM6_e8Fu",
+      "opened": "2026-12-04T01:42:29Z",
+      "path": "policies/check/histogram-buckets/histogram_buckets.rego",
+      "replies": [],
+      "reviewed": "765836f231ed89584aab84c624da5a49c26038cd",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/778#discussion_r4794058463"
+    }
+  ]
+}

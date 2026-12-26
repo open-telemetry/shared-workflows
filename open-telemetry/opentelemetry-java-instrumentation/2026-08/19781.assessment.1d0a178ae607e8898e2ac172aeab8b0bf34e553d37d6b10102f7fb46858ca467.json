@@ -1,0 +1,176 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "98fa99176d596954c67245b1f423a2282db17b0b61d89e9de96324e81cdde9d7",
+  "input_digest": "1d0a178ae607e8898e2ac172aeab8b0bf34e553d37d6b10102f7fb46858ca467",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "id": "PRRT_kwDODJKVX86bx8fz",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86bx80x",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfaf5150c2f7ba4a61dfbbf4ada8be44df72e64a/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/engine/MetricDef.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/57c630b802811aac03ba9a4207799167b14c10b5/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/engine/MetricDef.java"
+      ],
+      "id": "PRRT_kwDODJKVX86byXLx",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfaf5150c2f7ba4a61dfbbf4ada8be44df72e64a/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/57c630b802811aac03ba9a4207799167b14c10b5/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfaf5150c2f7ba4a61dfbbf4ada8be44df72e64a/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/engine/MetricDef.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/57c630b802811aac03ba9a4207799167b14c10b5/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/engine/MetricDef.java"
+      ],
+      "id": "PRRT_kwDODJKVX86byYhc",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86byagq",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfaf5150c2f7ba4a61dfbbf4ada8be44df72e64a/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/ExperimentalJmxMetricHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/57c630b802811aac03ba9a4207799167b14c10b5/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/ExperimentalJmxMetricHandler.java"
+      ],
+      "id": "PRRT_kwDODJKVX86byd2q",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfaf5150c2f7ba4a61dfbbf4ada8be44df72e64a/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/yaml/RuleParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/57c630b802811aac03ba9a4207799167b14c10b5/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/yaml/RuleParser.java"
+      ],
+      "id": "PRRT_kwDODJKVX86byes0",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4b8d887edcf633c603832992c9297dbbb1b7946d/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/yaml/RuleParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/57c630b802811aac03ba9a4207799167b14c10b5/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/yaml/RuleParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7dcf615359b88ebcbe77f1505633e2a6dc6c3c72"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  /**\n   * Parse the YAML rules from the specified input stream\n   *\n   * @param is the InputStream with the YAML rules\n   * @return parsed collection of MetricDef\n   * @throws IllegalArgumentException when unable to parse YAML\n   */\n  public List<MetricDef> parseMetricDefs(InputStream is) {",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/yaml/RuleParser.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/57c630b802811aac03ba9a4207799167b14c10b5/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/yaml/RuleParser.java"
+        },
+        "reviewed": {
+          "excerpt": "  /**\n   * Parse the YAML rules from the specified input stream and add them, after converting to the\n   * internal representation, to the provided metric configuration.\n   *\n   * @param is the InputStream with the YAML rules\n   * @return metric names that were added to the configuration\n   * @throws IllegalArgumentException when unable to parse YAML\n   */\n  public List<MetricDef> parseMetricDefs(InputStream is) {",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/yaml/RuleParser.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4b8d887edcf633c603832992c9297dbbb1b7946d/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/yaml/RuleParser.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86b-Ct0",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4b8d887edcf633c603832992c9297dbbb1b7946d/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/HandlerRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/57c630b802811aac03ba9a4207799167b14c10b5/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/HandlerRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7dcf615359b88ebcbe77f1505633e2a6dc6c3c72"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public void load(ComponentLoader componentLoader) {\n    for (ExperimentalJmxMetricHandler handler :\n        componentLoader.load(ExperimentalJmxMetricHandler.class)) {\n\n      String name = handler.getName();\n      if (handlers.putIfAbsent(name, handler) != null) {\n        logger.warning(\n            \"Multiple JmxMetricHandlers with the same name found: \"\n                + name\n                + \". Only one will be used.\");\n      }\n    }\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/HandlerRegistry.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/57c630b802811aac03ba9a4207799167b14c10b5/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/HandlerRegistry.java"
+        },
+        "reviewed": {
+          "excerpt": "  public Set<String> load(ComponentLoader componentLoader) {\n    Set<String> metricNames = new HashSet<>();\n    for (ExperimentalJmxMetricHandler handler :\n        componentLoader.load(ExperimentalJmxMetricHandler.class)) {\n\n      String name = handler.getName();\n      if (handlers.putIfAbsent(name, handler) != null) {\n        logger.warning(\n            \"Multiple JmxMetricHandlers with the same name found: \"\n                + name\n                + \". Only one will be used.\");\n      }\n      metricNames.addAll(handler.getMetricNames());\n    }\n    return metricNames;\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/HandlerRegistry.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4b8d887edcf633c603832992c9297dbbb1b7946d/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/HandlerRegistry.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86b-CtZ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7dcf615359b88ebcbe77f1505633e2a6dc6c3c72/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/HandlerRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7dcf615359b88ebcbe77f1505633e2a6dc6c3c72/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/57c630b802811aac03ba9a4207799167b14c10b5/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/HandlerRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/57c630b802811aac03ba9a4207799167b14c10b5/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/JmxTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2671038d345357c472708a2e991f594dce0ecd88"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public void load(ComponentLoader componentLoader) {\n    for (ExperimentalJmxMetricHandler handler :\n        componentLoader.load(ExperimentalJmxMetricHandler.class)) {\n\n      String name = handler.getName();\n      if (handlers.putIfAbsent(name, handler) != null) {\n        logger.warning(\n            \"Multiple JmxMetricHandlers with the same name found: \"\n                + name\n                + \". Only one will be used.\");\n      }\n    }\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/HandlerRegistry.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/57c630b802811aac03ba9a4207799167b14c10b5/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/HandlerRegistry.java"
+        },
+        "reviewed": {
+          "excerpt": "  public Set<String> load(ComponentLoader componentLoader) {\n    Set<String> metricNames = new HashSet<>();\n    for (ExperimentalJmxMetricHandler handler :\n        componentLoader.load(ExperimentalJmxMetricHandler.class)) {\n\n      String name = handler.getName();\n      if (handlers.putIfAbsent(name, handler) != null) {\n        logger.warning(\n            \"Multiple JmxMetricHandlers with the same name found: \"\n                + name\n                + \". Only one will be used.\");\n      } else {\n        metricNames.addAll(handler.getMetricNames());\n      }\n    }\n    return metricNames;\n  }",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/HandlerRegistry.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7dcf615359b88ebcbe77f1505633e2a6dc6c3c72/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/handler/HandlerRegistry.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cFMJ6",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2671038d345357c472708a2e991f594dce0ecd88/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/engine/MetricDef.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/57c630b802811aac03ba9a4207799167b14c10b5/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/engine/MetricDef.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/545b615f43e3ecf7827bc8dd32eee389bcb73260"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  /**\n   * Get metric names included in this MetricDef, does not include metrics from handlers.\n   *\n   * @return metric names.\n   */\n  public Set<String> getMetricNames() {",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/engine/MetricDef.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/57c630b802811aac03ba9a4207799167b14c10b5/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/engine/MetricDef.java"
+        },
+        "reviewed": {
+          "excerpt": "  /**\n   * Get list of metric names captured by this MetricDef.\n   *\n   * @return metric names.\n   */\n  public Set<String> getMetricNames() {",
+          "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/engine/MetricDef.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2671038d345357c472708a2e991f594dce0ecd88/instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/engine/MetricDef.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cG0Of",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

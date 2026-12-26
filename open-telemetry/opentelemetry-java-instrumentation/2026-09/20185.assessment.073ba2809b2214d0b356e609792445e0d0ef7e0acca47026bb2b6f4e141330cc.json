@@ -1,0 +1,72 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "db0a904e485f6aa3b3add6b5b8396fd6371f13ff1716f7338b5b98c52dc779a8",
+  "input_digest": "073ba2809b2214d0b356e609792445e0d0ef7e0acca47026bb2b6f4e141330cc",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5032c8fa2c402001f60c49e77b8182dd76da4feb/.github/workflows/codeql.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d761a054d6abfa0140771e62f85c2e4061cb1c7f/.github/workflows/codeql.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1ebfc79f5e0e8aa15a3f6e2579cae20e5e087fe5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        run: |\n          ./gradlew -p gradle-plugins compileKotlin --rerun --no-build-cache --no-daemon -Dorg.gradle.jvmargs=-Xmx8g -Pkotlin.compiler.execution.strategy=in-process\n          ./gradlew -p conventions compileKotlin --rerun --no-build-cache --no-daemon -Dorg.gradle.jvmargs=-Xmx8g -Pkotlin.compiler.execution.strategy=in-process\n          ./gradlew compileKotlin --rerun --no-build-cache --no-daemon -Pkotlin.compiler.execution.strategy=in-process",
+          "path": ".github/workflows/codeql.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d761a054d6abfa0140771e62f85c2e4061cb1c7f/.github/workflows/codeql.yml"
+        },
+        "reviewed": {
+          "excerpt": "        run: |\n          ./gradlew -p gradle-plugins compileKotlin --rerun --no-build-cache --no-daemon -Pkotlin.daemon.jvmargs=-Xmx4g\n          ./gradlew -p conventions compileKotlin --rerun --no-build-cache --no-daemon -Pkotlin.daemon.jvmargs=-Xmx4g\n          ./gradlew compileKotlin --rerun --no-build-cache --no-daemon -Pkotlin.daemon.jvmargs=-Xmx4g",
+          "path": ".github/workflows/codeql.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5032c8fa2c402001f60c49e77b8182dd76da4feb/.github/workflows/codeql.yml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86kB_w4",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/237a84bbfeac34e93cf0df03f622ffd50bf026ec/.github/workflows/codeql.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d761a054d6abfa0140771e62f85c2e4061cb1c7f/.github/workflows/codeql.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/518b6eb706ffdfc9804b3f176397b7f5a3689e56"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          ./gradlew -p gradle-plugins compileKotlin --rerun --no-build-cache --no-daemon -Dorg.gradle.jvmargs=-Xmx8g -Pkotlin.compiler.execution.strategy=in-process\n          ./gradlew -p conventions compileKotlin --rerun --no-build-cache --no-daemon -Dorg.gradle.jvmargs=-Xmx8g -Pkotlin.compiler.execution.strategy=in-process",
+          "path": ".github/workflows/codeql.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d761a054d6abfa0140771e62f85c2e4061cb1c7f/.github/workflows/codeql.yml"
+        },
+        "reviewed": {
+          "excerpt": "          ./gradlew -p gradle-plugins compileKotlin --rerun --no-build-cache --no-daemon -Pkotlin.compiler.execution.strategy=in-process\n          ./gradlew -p conventions compileKotlin --rerun --no-build-cache --no-daemon -Pkotlin.compiler.execution.strategy=in-process",
+          "path": ".github/workflows/codeql.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/237a84bbfeac34e93cf0df03f622ffd50bf026ec/.github/workflows/codeql.yml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86k5q29",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/237a84bbfeac34e93cf0df03f622ffd50bf026ec/.github/workflows/codeql.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d761a054d6abfa0140771e62f85c2e4061cb1c7f/.github/workflows/codeql.yml"
+      ],
+      "id": "PRRT_kwDODJKVX86k5q3u",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    }
+  ]
+}

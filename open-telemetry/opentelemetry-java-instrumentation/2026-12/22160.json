@@ -1,0 +1,25 @@
+{
+  "head": "2b7e2029cb97b70aa33cbafe3d71b41664c5c213",
+  "merge": "fab444d505a15c06675a6f4553b248c6dd325ebc",
+  "merged": "2026-12-21T19:30:55Z",
+  "missing_roots": 0,
+  "number": 22160,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n  `io.opentelemetry.instrumentation.declarativeconfig.bridge`.\n```",
+      "created": "2026-12-18T22:46:57Z",
+      "hunk": "@@ -497,6 +497,9 @@\n \n ### ⚠️ Breaking changes to non-stable APIs and experimental telemetry\n \n+- Move `DeclarativeConfigBridge` and `DeclarativeConfigDurationUtil` from\n+  `io.opentelemetry.instrumentation.config.bridge` to\n+  `io.opentelemetry.instrumentation.declarativeconfig.bridge`. Update imports and rebuild callers.",
+      "id": "PRRT_kwDODJKVX87GWqMR",
+      "opened": "2026-12-18T22:46:57Z",
+      "path": "CHANGELOG.md",
+      "replies": [],
+      "reviewed": "a7ed69fe4facf9d8b1ce762d96c6c2e21f6c7e74",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22160#discussion_r4984219295"
+    }
+  ]
+}

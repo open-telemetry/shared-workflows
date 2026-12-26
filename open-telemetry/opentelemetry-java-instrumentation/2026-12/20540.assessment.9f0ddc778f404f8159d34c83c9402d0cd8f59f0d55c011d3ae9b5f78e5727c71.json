@@ -1,0 +1,89 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b01f215629186bb116eeaa458b58c04b8c6b9ecf7f22d36b63a60ea90d687a82",
+  "input_digest": "9f0ddc778f404f8159d34c83c9402d0cd8f59f0d55c011d3ae9b5f78e5727c71",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67f42be260144a86703856f22f87eb8b0d49bd77/SECURITY.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67f42be260144a86703856f22f87eb8b0d49bd77/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/923568737a9db89d2f4ddd083088a7cbf9cb36c8/SECURITY.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/923568737a9db89d2f4ddd083088a7cbf9cb36c8/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/516fc9c08f0fd213bb5485f4a47dee4a5c236b8e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "This repository declares the\n[Standard security level](https://github.com/open-telemetry/sig-security/blob/main/docs/security-commitments-level.md#standard)\ndefined by the OpenTelemetry Security SIG.",
+          "path": "SECURITY.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/923568737a9db89d2f4ddd083088a7cbf9cb36c8/SECURITY.md"
+        },
+        "reviewed": {
+          "excerpt": "## Security commitment level\n\nThis repository provides the\n[Low security commitment level](https://github.com/open-telemetry/sig-security/blob/7b709b89616af7ac17964d427570d069f2e54b1e/docs/security-commitments-level.md#low)\nproposed in [open-telemetry/sig-security#324](https://github.com/open-telemetry/sig-security/pull/324).",
+          "path": "SECURITY.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67f42be260144a86703856f22f87eb8b0d49bd77/SECURITY.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86rikY3",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3a688977063690ecd9976f0be2ca192dc0ab93fc/SECURITY.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/923568737a9db89d2f4ddd083088a7cbf9cb36c8/SECURITY.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/075ba6e7a102f8bc47cabc17dfe37887990e7a6c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "## Scope\n\nThis policy covers the artifacts published from this repository:\n\n- Maven artifacts under these group IDs:\n  - `io.opentelemetry.instrumentation`\n  - `io.opentelemetry.javaagent`\n  - `io.opentelemetry.javaagent.instrumentation`\n- Gradle plugins with these IDs:\n  - `io.opentelemetry.instrumentation.muzzle-check`\n  - `io.opentelemetry.instrumentation.muzzle-generation`",
+          "path": "SECURITY.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/923568737a9db89d2f4ddd083088a7cbf9cb36c8/SECURITY.md"
+        },
+        "reviewed": {
+          "excerpt": "## Scope\n\nThis policy covers the source code and published artifacts produced by this repository, including:\n\n- The OpenTelemetry Java agent JAR and its bundled instrumentation.\n- Maven artifacts, including standalone instrumentation libraries, Spring Boot starters,\n  instrumentation and Java agent extension APIs, annotations, and BOMs.\n- The Gradle plugins published from this repository.",
+          "path": "SECURITY.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3a688977063690ecd9976f0be2ca192dc0ab93fc/SECURITY.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86riuHU",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b20628944208e25adf926c35ea17416fa90b1401/SECURITY.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/923568737a9db89d2f4ddd083088a7cbf9cb36c8/SECURITY.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/25733b303358dcdfe67dbbface5985c80deab3a6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "This repository declares the\n[Standard security level](https://github.com/open-telemetry/sig-security/blob/main/docs/security-commitments-level.md#standard)\ndefined by the OpenTelemetry Security SIG.",
+          "path": "SECURITY.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/923568737a9db89d2f4ddd083088a7cbf9cb36c8/SECURITY.md"
+        },
+        "reviewed": {
+          "excerpt": "This repository provides the\n[Standard security commitments](https://github.com/open-telemetry/sig-security/blob/main/docs/security-commitments-level.md#standard)\ndefined by the OpenTelemetry Security SIG.",
+          "path": "SECURITY.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b20628944208e25adf926c35ea17416fa90b1401/SECURITY.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86_mB9r",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

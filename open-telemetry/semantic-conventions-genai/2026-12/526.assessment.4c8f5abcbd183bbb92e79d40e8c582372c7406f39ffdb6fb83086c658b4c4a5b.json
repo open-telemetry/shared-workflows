@@ -1,0 +1,277 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c31d73790eb466293972a8d593cced1347aabb6d662e3cb4f0019609b10c3750",
+  "input_digest": "4c8f5abcbd183bbb92e79d40e8c582372c7406f39ffdb6fb83086c658b4c4a5b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f7f2f67070d6d5ea04388c1792c74120ed6e732b/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/model/gen-ai/registry.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        - id: oracle_cloud.generative_ai\n          stability: development\n          value: \"oracle_cloud.generative_ai\"\n          brief: '[OCI Generative AI](https://docs.oracle.com/en-us/iaas/Content/generative-ai/home.htm)'\n        - id: perplexity",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "        - id: oracle_cloud.generative_ai\n          stability: development\n          value: \"oracle_cloud.generative_ai\"\n          brief: '[OCI Generative AI](https://docs.oracle.com/en-us/iaas/Content/generative-ai/home.htm)'\n          note: >\n            Used when accessing an 'inference.generativeai.<region>.oci.oraclecloud.com' endpoint.\n        - id: perplexity",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f7f2f67070d6d5ea04388c1792c74120ed6e732b/model/gen-ai/registry.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6jyHI2",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f7f2f67070d6d5ea04388c1792c74120ed6e732b/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f7f2f67070d6d5ea04388c1792c74120ed6e732b/reference/scenarios/oci-generative-ai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/reference/scenarios/oci-generative-ai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f7f2f67070d6d5ea04388c1792c74120ed6e732b/reference/scenarios/litellm/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/reference/scenarios/litellm/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM6jyHId",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6508XZ",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM6jyHId",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a8368f71c4570d747da21cb69f3e3b391b9bb57e/reference/scenarios/oci-generative-ai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a8368f71c4570d747da21cb69f3e3b391b9bb57e/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/reference/scenarios/oci-generative-ai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/reference/scenarios/oci-generative-ai/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/reference/scenarios/oci-generative-ai/pyproject.toml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/2bd5e16e81bfcdc6a74d7c97e8b5554edebe9779"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "reference/scenarios/oci-generative-ai/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/reference/scenarios/oci-generative-ai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    with _reference_tracer.start_as_current_span(f\"chat {request_model}\", attributes=span_attributes) as span:\n        messages = [{\"role\": \"user\", \"content\": \"Say hello.\"}]\n        resp = client.chat.completions.create(\n            model=request_model,\n            messages=messages,\n        )",
+          "path": "reference/scenarios/oci-generative-ai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/a8368f71c4570d747da21cb69f3e3b391b9bb57e/reference/scenarios/oci-generative-ai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6508Xv",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a8368f71c4570d747da21cb69f3e3b391b9bb57e/reference/scenarios/oci-generative-ai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a8368f71c4570d747da21cb69f3e3b391b9bb57e/reference/scenarios/oci-generative-ai/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a8368f71c4570d747da21cb69f3e3b391b9bb57e/reference/scenarios/oci-generative-ai/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/reference/scenarios/oci-generative-ai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/reference/scenarios/oci-generative-ai/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/reference/scenarios/oci-generative-ai/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/compare/a8368f71c4570d747da21cb69f3e3b391b9bb57e...d59e0fb65c8d1eb4b491b18dd4153580c906c953",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/2bd5e16e81bfcdc6a74d7c97e8b5554edebe9779"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "reference/scenarios/oci-generative-ai/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/reference/scenarios/oci-generative-ai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        span.set_attribute(\"gen_ai.response.model\", resp.model)\n        span.set_attribute(\"gen_ai.response.id\", resp.id)\n        span.set_attribute(\"gen_ai.response.finish_reasons\", [c.finish_reason for c in resp.choices])\n        if resp.usage:\n            span.set_attribute(\"gen_ai.usage.input_tokens\", resp.usage.prompt_tokens)\n            span.set_attribute(\"gen_ai.usage.output_tokens\", resp.usage.completion_tokens)\n        print(f\"    -> {resp.choices[0].message.content[:60]}\")",
+          "path": "reference/scenarios/oci-generative-ai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/a8368f71c4570d747da21cb69f3e3b391b9bb57e/reference/scenarios/oci-generative-ai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6508YK",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2bd5e16e81bfcdc6a74d7c97e8b5554edebe9779/reference/scenarios/oci-generative-ai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/reference/scenarios/oci-generative-ai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/compare/2bd5e16e81bfcdc6a74d7c97e8b5554edebe9779...d59e0fb65c8d1eb4b491b18dd4153580c906c953",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/280f2f6508cc7c85d46c8ea12fefa0d2eab7176d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "reference/scenarios/oci-generative-ai/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/reference/scenarios/oci-generative-ai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        except Exception as e:\n            span.set_status(StatusCode.ERROR, str(e))\n            span.set_attribute(\"error.type\", type(e).__qualname__)\n            metric_attributes[\"error.type\"] = type(e).__qualname__\n            raise",
+          "path": "reference/scenarios/oci-generative-ai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2bd5e16e81bfcdc6a74d7c97e8b5554edebe9779/reference/scenarios/oci-generative-ai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM66EqIC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2bd5e16e81bfcdc6a74d7c97e8b5554edebe9779/reference/scenarios/oci-generative-ai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/reference/scenarios/oci-generative-ai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2bd5e16e81bfcdc6a74d7c97e8b5554edebe9779/reference/scenarios/oci-generative-ai/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/reference/scenarios/oci-generative-ai/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/280f2f6508cc7c85d46c8ea12fefa0d2eab7176d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "reference/scenarios/oci-generative-ai/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/reference/scenarios/oci-generative-ai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "def provider_attributes(client):\n    \"\"\"Provider and server attributes, read from the client's configured base_url.\"\"\"\n    base_url = client.base_url\n    attributes = {}\n    if base_url.host.endswith(OCI_HOST_SUFFIX):\n        attributes[\"gen_ai.provider.name\"] = OCI_PROVIDER_NAME\n    attributes[\"server.address\"] = base_url.host\n    attributes[\"server.port\"] = base_url.port or (443 if base_url.scheme == \"https\" else 80)\n    return attributes\n\n\ndef run_chat_reference(client):\n    \"\"\"Scenario: basic chat completion with reference implementation.\"\"\"\n    print(\"  [chat] basic chat completion (reference implementation)\")\n    request_model = \"meta.llama-3.3-70b-instruct\"\n    span_attributes = {\n        \"gen_ai.operation.name\": \"chat\",\n        \"gen_ai.request.model\": request_model,\n        **provider_attributes(client),\n    }",
+          "path": "reference/scenarios/oci-generative-ai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2bd5e16e81bfcdc6a74d7c97e8b5554edebe9779/reference/scenarios/oci-generative-ai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM66EqIl",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9d5f70db1486f5773130c3649d55e0f17901f71b/reference/scenarios/oci-generative-ai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9d5f70db1486f5773130c3649d55e0f17901f71b/model/gen-ai/events.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/reference/scenarios/oci-generative-ai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/reference/scenarios/oci-generative-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/2029cd50ddf2a90f6389b07c0f70d7ee0cfaef17"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "reference/scenarios/oci-generative-ai/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/reference/scenarios/oci-generative-ai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "            reference_event_logger().emit(\n                event_name=\"gen_ai.client.inference.operation.details\",\n                body=\"Inference operation details\",\n                attributes={\n                    **span_attributes,\n                    \"gen_ai.response.id\": resp.id,\n                    \"gen_ai.response.model\": resp.model,\n                    \"gen_ai.response.finish_reasons\": finish_reasons,\n                    \"gen_ai.input.messages\": input_messages,\n                    \"gen_ai.output.messages\": output_messages,\n                    **usage,\n                },\n            )",
+          "path": "reference/scenarios/oci-generative-ai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/9d5f70db1486f5773130c3649d55e0f17901f71b/reference/scenarios/oci-generative-ai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6_unec",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2029cd50ddf2a90f6389b07c0f70d7ee0cfaef17/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/model/gen-ai/registry.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        - id: oracle_cloud.generative_ai\n          stability: development\n          value: \"oracle_cloud.generative_ai\"\n          brief: '[OCI Generative AI](https://docs.oracle.com/en-us/iaas/Content/generative-ai/home.htm)'\n        - id: perplexity",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "        - id: oracle_cloud.generative_ai\n          stability: development\n          value: \"oracle_cloud.generative_ai\"\n          brief: '[OCI Generative AI](https://docs.oracle.com/en-us/iaas/Content/generative-ai/home.htm)'\n          note: >\n            Used when accessing an `inference.generativeai.<region>.oci.oraclecloud.com` endpoint.\n        - id: perplexity",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2029cd50ddf2a90f6389b07c0f70d7ee0cfaef17/model/gen-ai/registry.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7GkjoA",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2029cd50ddf2a90f6389b07c0f70d7ee0cfaef17/reference/scenarios/oci-generative-ai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/reference/scenarios/oci-generative-ai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2029cd50ddf2a90f6389b07c0f70d7ee0cfaef17/reference/scenarios/oci-generative-ai/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/reference/scenarios/oci-generative-ai/conformance.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "reference/scenarios/oci-generative-ai/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/reference/scenarios/oci-generative-ai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    client = openai.OpenAI(\n        base_url=OCI_BASE_URL,\n        api_key=\"mock-key\",\n        http_client=httpx2.Client(transport=_MockServerTransport(MOCK_BASE_URL)),\n    )",
+          "path": "reference/scenarios/oci-generative-ai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2029cd50ddf2a90f6389b07c0f70d7ee0cfaef17/reference/scenarios/oci-generative-ai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7GkjoC",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/2029cd50ddf2a90f6389b07c0f70d7ee0cfaef17/reference/scenarios/oci-generative-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/reference/scenarios/oci-generative-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/reference/scenarios/oci-generative-ai/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/reference/scenarios/oci-generative-ai/data.json"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "reference/scenarios/oci-generative-ai/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/984cd33869dc48a0121705af82e74f4a49915ac6/reference/scenarios/oci-generative-ai/README.md"
+        },
+        "reviewed": {
+          "excerpt": "directly and owns inference. There is no OCI-specific client class; the provider\nis recognised from the client's `base_url` host (suffix `.oci.oraclecloud.com`),\nthe same way `AzureOpenAI` is recognised from its client class. The mock server\nstands in for that host here.",
+          "path": "reference/scenarios/oci-generative-ai/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/2029cd50ddf2a90f6389b07c0f70d7ee0cfaef17/reference/scenarios/oci-generative-ai/README.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7GkpRZ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

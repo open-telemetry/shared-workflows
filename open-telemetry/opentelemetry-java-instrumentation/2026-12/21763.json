@@ -1,0 +1,41 @@
+{
+  "head": "151f7ec7fbc06c588e66a258987b305924a03f3f",
+  "merge": "a52da06023160d1f21b7652a6739bac3eaa15922",
+  "merged": "2026-12-04T16:55:53Z",
+  "missing_roots": 0,
+  "number": 21763,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Use `testing.runWithSpan(\"configured-target\", () -> client.getBucket(\"configured-target\").set(\"value\"))` without returning a value. Then wait on `TracesAssert.assertThat(testing.spans()).filteredOn(trace -> trace.get(0).getName().equals(\"configured-target\")).hasTracesSatisfyingExactly(trace -> trace.hasSpansSatisfyingExactly(...))`, and assert the client span with `.hasParent(trace.getSpan(0))`. This drops the `Span.current()` capture and the manual trace and span ID comparisons. It still ignores the startup `QUIT` traces.\n\n**Why:**\n\n- `TracesAssert.assertThat(List<SpanData>)` in SDK 1.68.0 groups spans by trace ID. It sorts each trace by start time and puts a parent before its child when start times tie ([source](https://github.com/open-telemetry/opentelemetry-java/blob/v1.68.0/sdk/testing/src/main/java/io/opentelemetry/sdk/testing/assertj/TracesAssert.java#L51-L62)). So `get(0)` is the `configured-target` root, and an ordered `hasSpansSatisfyingExactly` with `hasNoParent()` and then `hasParent(trace.getSpan(0))` checks the same two spans and parentage as the current code.\n- If the client span is exported before its parent, that trace's first span is the client span and the filter drops it. The assertion then fails and `await()` retries, as it does now.\n- The repo's `.github/instructions/java-tests.instructions.md` says not to capture `Span.current()` for comparison or compare span and trace IDs. It says to assert parentage with `hasParent(...)` or `hasNoParent()` instead.\n- Replace the `Span` and `SpanContext` imports with `io.opentelemetry.sdk.testing.assertj.TracesAssert`.",
+      "created": "2026-12-02T23:04:19Z",
+      "hunk": "@@ -773,22 +776,39 @@ private void assertConfiguredTarget(\n       String expectedSpanName,\n       String expectedServerAddress,\n       Long expectedServerPort) {\n-    testing.clearData();\n-    client.getBucket(\"configured-target\").set(\"value\");\n+    SpanContext parent =\n+        testing.runWithSpan(\n+            \"configured-target\",\n+            () -> {\n+              client.getBucket(\"configured-target\").set(\"value\");\n+              return Span.current().getSpanContext();\n+            });\n \n-    testing.waitAndAssertTraces(trace ->\n-        trace.hasSpansSatisfyingExactly(span ->\n-            span.hasName(expectedSpanName)\n-                .hasKind(CLIENT)\n-                .hasAttributesSatisfyingExactly(\n-                    equalTo(NETWORK_PEER_ADDRESS, ip),\n-                    equalTo(NETWORK_PEER_PORT, port),\n-                    equalTo(SERVER_ADDRESS, expectedServerAddress),\n-                    equalTo(SERVER_PORT, expectedServerPort),\n-                    equalTo(DB_SYSTEM_NAME, REDIS),\n-                    equalTo(DB_NAMESPACE, dbNamespace(\"0\")),\n-                    equalTo(DB_QUERY_TEXT, \"SET configured-target ?\"),\n-                    equalTo(DB_OPERATION_NAME, \"SET\"))));\n+    // Startup connection cleanup can export QUIT spans after the client has been created.\n+    await()\n+        .untilAsserted(() ->\n+            assertThat(testing.spans())\n+                .filteredOn(span -> span.getTraceId().equals(parent.getTraceId()))\n+                .satisfiesExactlyInAnyOrder(\n+                    span ->\n+                        assertThat(span)\n+                            .hasName(\"configured-target\")\n+                            .hasKind(INTERNAL)\n+                            .hasNoParent(),\n+                    span ->\n+                        assertThat(span)\n+                            .hasName(expectedSpanName)\n+                            .hasKind(CLIENT)\n+                            .hasParentSpanId(parent.getSpanId())\n+                            .hasAttributesSatisfyingExactly(\n+                                equalTo(NETWORK_PEER_ADDRESS, ip),\n+                                equalTo(NETWORK_PEER_PORT, port),\n+                                equalTo(SERVER_ADDRESS, expectedServerAddress),\n+                                equalTo(SERVER_PORT, expectedServerPort),\n+                                equalTo(DB_SYSTEM_NAME, REDIS),\n+                                equalTo(DB_NAMESPACE, dbNamespace(\"0\")),\n+                                equalTo(DB_QUERY_TEXT, \"SET configured-target ?\"),\n+                                equalTo(DB_OPERATION_NAME, \"SET\"))));",
+      "id": "PRRT_kwDODJKVX86-4kqd",
+      "opened": "2026-12-02T23:04:19Z",
+      "path": "instrumentation/redisson/redisson-common-3.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/AbstractRedissonClientTest.java",
+      "replies": [
+        {
+          "at": "2026-12-02T23:05:54Z",
+          "body": "@copilot do this",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21763#discussion_r4777394547"
+        },
+        {
+          "at": "2026-12-02T23:16:04Z",
+          "body": "@copilot do this",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21763#discussion_r4777496702"
+        },
+        {
+          "at": "2026-12-03T16:35:19Z",
+          "body": "Switched to `TracesAssert` and `hasParent()` in 151f7ec7fb. The assertion still filters out startup `QUIT` traces and checks the same Redis span attributes.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21763#discussion_r4787958408"
+        }
+      ],
+      "reviewed": "fedaba02004caa5cc43671d151c66aec05fe179d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21763#discussion_r4777379757"
+    }
+  ]
+}
