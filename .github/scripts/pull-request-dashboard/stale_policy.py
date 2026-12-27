@@ -11,6 +11,11 @@ from utils import parse_ts
 
 
 NEVER_STALE_LABELS = frozenset({"never stale", "never-stale"})
+LEGACY_STALE_SETTINGS = frozenset({
+    "author_reminder_after_business_days",
+    "close_stale_after_days",
+    "close_stale_exempt_labels",
+})
 
 
 def has_never_stale_label(pr: dict[str, Any]) -> bool:
@@ -59,6 +64,12 @@ def inactivity_policy(value: Any, name: str) -> dict[str, Any] | None:
 
 
 def stale_policy_environment(config: dict[str, Any]) -> dict[str, str]:
+    legacy = sorted(config.keys() & LEGACY_STALE_SETTINGS)
+    if legacy:
+        raise ValueError(
+            f"legacy stale settings are not supported: {legacy}; "
+            "use author_stale and built-in never-stale labels instead"
+        )
     author = policy_object(config.get("author_stale", {}), "author_stale")
     allowed = {"remind_after_business_days", "warn_after_days", "close_after_days"}
     if author.keys() - allowed:

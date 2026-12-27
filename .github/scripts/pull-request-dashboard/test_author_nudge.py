@@ -254,6 +254,41 @@ class AuthorNudgePolicyTest(unittest.TestCase):
             self.assertEqual(timedelta(days=5), author_nudge.author_reminder_after())
             self.assertEqual(timedelta(days=14), author_nudge.close_stale_after())
 
+    def test_new_author_timers_take_precedence_over_legacy_inputs(self) -> None:
+        with patch.dict(os.environ, {
+            "AUTHOR_STALE_REMIND_AFTER_BUSINESS_DAYS": "5",
+            "AUTHOR_REMINDER_AFTER_BUSINESS_DAYS": "9",
+            "AUTHOR_STALE_CLOSE_AFTER_REMINDER_DAYS": "14",
+            "CLOSE_STALE_AFTER_DAYS": "30",
+        }, clear=True):
+            self.assertEqual(timedelta(days=5), author_nudge.author_reminder_after())
+            self.assertEqual(timedelta(days=14), author_nudge.close_stale_after())
+
+        with patch.dict(os.environ, {
+            "AUTHOR_STALE_CLOSE_AFTER_REMINDER_DAYS": "",
+            "CLOSE_STALE_AFTER_DAYS": "30",
+        }, clear=True):
+            self.assertIsNone(author_nudge.close_stale_after())
+
+    def test_invalid_new_and_legacy_timer_errors_name_active_variable(self) -> None:
+        for env, message in (
+            ({"AUTHOR_STALE_REMIND_AFTER_BUSINESS_DAYS": "0"}, "AUTHOR_STALE_REMIND_AFTER_BUSINESS_DAYS"),
+            ({"AUTHOR_REMINDER_AFTER_BUSINESS_DAYS": "0"}, "AUTHOR_REMINDER_AFTER_BUSINESS_DAYS"),
+        ):
+            with self.subTest(env=env), patch.dict(os.environ, env, clear=True), self.assertRaisesRegex(
+                ValueError, message,
+            ):
+                author_nudge.author_reminder_after()
+
+        for env, message in (
+            ({"AUTHOR_STALE_CLOSE_AFTER_REMINDER_DAYS": "-1"}, "AUTHOR_STALE_CLOSE_AFTER_REMINDER_DAYS"),
+            ({"CLOSE_STALE_AFTER_DAYS": "-1"}, "CLOSE_STALE_AFTER_DAYS"),
+        ):
+            with self.subTest(env=env), patch.dict(os.environ, env, clear=True), self.assertRaisesRegex(
+                ValueError, message,
+            ):
+                author_nudge.close_stale_after()
+
     def test_invalid_reminder_interval_is_rejected(self) -> None:
         for value in ("0", "-1", "1.5", "invalid"):
             with self.subTest(value=value), patch.dict(

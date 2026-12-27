@@ -42,6 +42,9 @@ from stale_close import close_pull_request, close_receipt, recover_close
 from utils import format_ts, parse_ts
 
 
+AUTHOR_STALE_REMIND_AFTER_BUSINESS_DAYS_ENV = (
+    "AUTHOR_STALE_REMIND_AFTER_BUSINESS_DAYS"
+)
 AUTHOR_REMINDER_AFTER_BUSINESS_DAYS_ENV = "AUTHOR_REMINDER_AFTER_BUSINESS_DAYS"
 LEGACY_NUDGE_RECOVERY_WINDOW = timedelta(days=1)
 NUDGE_MARKER_PREFIX = "<!-- pull-request-dashboard-author-nudge:"
@@ -52,6 +55,9 @@ NUDGE_MARKER_RE = re.compile(
     r"<!-- pull-request-dashboard-author-nudge:([^ ]+) -->"
 )
 LEGACY_EPISODE_PREFIX = "legacy-nudge:"
+AUTHOR_STALE_CLOSE_AFTER_REMINDER_DAYS_ENV = (
+    "AUTHOR_STALE_CLOSE_AFTER_REMINDER_DAYS"
+)
 CLOSE_STALE_AFTER_DAYS_ENV = "CLOSE_STALE_AFTER_DAYS"
 COMMENT_MINIMIZATION_STATE_QUERY = """
 query($id: ID!) {
@@ -149,12 +155,18 @@ def waiting_on_author(
 
 
 def author_reminder_after() -> timedelta:
-    days = int(os.environ.get(
-        "AUTHOR_STALE_REMIND_AFTER_BUSINESS_DAYS",
-        os.environ.get(AUTHOR_REMINDER_AFTER_BUSINESS_DAYS_ENV, "2"),
-    ))
+    if AUTHOR_STALE_REMIND_AFTER_BUSINESS_DAYS_ENV in os.environ:
+        env_name = AUTHOR_STALE_REMIND_AFTER_BUSINESS_DAYS_ENV
+        raw = os.environ[env_name]
+    elif AUTHOR_REMINDER_AFTER_BUSINESS_DAYS_ENV in os.environ:
+        env_name = AUTHOR_REMINDER_AFTER_BUSINESS_DAYS_ENV
+        raw = os.environ[env_name]
+    else:
+        env_name = AUTHOR_STALE_REMIND_AFTER_BUSINESS_DAYS_ENV
+        raw = "2"
+    days = int(raw)
     if days <= 0:
-        raise ValueError(f"{AUTHOR_REMINDER_AFTER_BUSINESS_DAYS_ENV} must be positive")
+        raise ValueError(f"{env_name} must be positive")
     return timedelta(days=days)
 
 
@@ -375,15 +387,19 @@ def close_stale_after() -> timedelta | None:
     """Return how long after a reminder a silent PR is closed, if enabled."""
     if "author" in configured_inactivity_policies():
         return None
-    raw = os.environ.get(
-        "AUTHOR_STALE_CLOSE_AFTER_REMINDER_DAYS",
-        os.environ.get(CLOSE_STALE_AFTER_DAYS_ENV, ""),
-    ).strip()
+    if AUTHOR_STALE_CLOSE_AFTER_REMINDER_DAYS_ENV in os.environ:
+        env_name = AUTHOR_STALE_CLOSE_AFTER_REMINDER_DAYS_ENV
+        raw = os.environ[env_name].strip()
+    elif CLOSE_STALE_AFTER_DAYS_ENV in os.environ:
+        env_name = CLOSE_STALE_AFTER_DAYS_ENV
+        raw = os.environ[env_name].strip()
+    else:
+        return None
     if not raw or raw == "0":
         return None
     days = int(raw)
     if days < 0:
-        raise ValueError(f"{CLOSE_STALE_AFTER_DAYS_ENV} must not be negative")
+        raise ValueError(f"{env_name} must not be negative")
     return timedelta(days=days)
 
 
