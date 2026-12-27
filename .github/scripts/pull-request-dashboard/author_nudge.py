@@ -164,7 +164,10 @@ def author_reminder_after() -> timedelta:
     else:
         env_name = AUTHOR_STALE_REMIND_AFTER_BUSINESS_DAYS_ENV
         raw = "2"
-    days = int(raw)
+    try:
+        days = int(raw)
+    except ValueError as error:
+        raise ValueError(f"{env_name} must be a positive integer") from error
     if days <= 0:
         raise ValueError(f"{env_name} must be positive")
     return timedelta(days=days)
