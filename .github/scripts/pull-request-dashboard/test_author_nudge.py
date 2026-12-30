@@ -254,6 +254,105 @@ class AuthorNudgePolicyTest(unittest.TestCase):
             self.assertEqual(timedelta(days=5), author_nudge.author_reminder_after())
             self.assertEqual(timedelta(days=14), author_nudge.close_stale_after())
 
+    def test_legacy_author_timer_fallbacks_work_without_new_inputs(self) -> None:
+        with patch.dict(os.environ, {
+            "AUTHOR_REMINDER_AFTER_BUSINESS_DAYS": "5",
+            "CLOSE_STALE_AFTER_DAYS": "14",
+        }, clear=True):
+            self.assertEqual(timedelta(days=5), author_nudge.author_reminder_after())
+            self.assertEqual(timedelta(days=14), author_nudge.close_stale_after())
+
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(timedelta(days=2), author_nudge.author_reminder_after())
+            self.assertIsNone(author_nudge.close_stale_after())
+
+        for env in (
+            {"AUTHOR_STALE_CLOSE_AFTER_REMINDER_DAYS": "0"},
+            {"AUTHOR_STALE_CLOSE_AFTER_REMINDER_DAYS": "00"},
+            {"CLOSE_STALE_AFTER_DAYS": "0"},
+            {"CLOSE_STALE_AFTER_DAYS": "00"},
+            {"CLOSE_STALE_AFTER_DAYS": ""},
+        ):
+            with self.subTest(env=env), patch.dict(os.environ, env, clear=True):
+                self.assertIsNone(author_nudge.close_stale_after())
+
+    def test_new_author_timers_take_precedence_over_legacy_inputs(self) -> None:
+        with patch.dict(os.environ, {
+            "AUTHOR_STALE_REMIND_AFTER_BUSINESS_DAYS": "5",
+            "AUTHOR_REMINDER_AFTER_BUSINESS_DAYS": "9",
+            "AUTHOR_STALE_CLOSE_AFTER_REMINDER_DAYS": "14",
+            "CLOSE_STALE_AFTER_DAYS": "30",
+        }, clear=True):
+            self.assertEqual(timedelta(days=5), author_nudge.author_reminder_after())
+            self.assertEqual(timedelta(days=14), author_nudge.close_stale_after())
+
+        with patch.dict(os.environ, {
+            "AUTHOR_STALE_CLOSE_AFTER_REMINDER_DAYS": "",
+            "CLOSE_STALE_AFTER_DAYS": "30",
+        }, clear=True):
+            self.assertIsNone(author_nudge.close_stale_after())
+
+        with patch.dict(os.environ, {
+            "AUTHOR_STALE_REMIND_AFTER_BUSINESS_DAYS": "invalid",
+            "AUTHOR_REMINDER_AFTER_BUSINESS_DAYS": "5",
+        }, clear=True), self.assertRaisesRegex(
+            ValueError, r"^AUTHOR_STALE_REMIND_AFTER_BUSINESS_DAYS must be a positive integer$",
+        ):
+            author_nudge.author_reminder_after()
+
+        with patch.dict(os.environ, {
+            "AUTHOR_STALE_REMIND_AFTER_BUSINESS_DAYS": "",
+            "AUTHOR_REMINDER_AFTER_BUSINESS_DAYS": "5",
+        }, clear=True), self.assertRaisesRegex(
+            ValueError, r"^AUTHOR_STALE_REMIND_AFTER_BUSINESS_DAYS must be a positive integer$",
+        ):
+            author_nudge.author_reminder_after()
+
+        with patch.dict(os.environ, {
+            "AUTHOR_STALE_CLOSE_AFTER_REMINDER_DAYS": "invalid",
+            "CLOSE_STALE_AFTER_DAYS": "14",
+        }, clear=True), self.assertRaisesRegex(
+            ValueError, r"^AUTHOR_STALE_CLOSE_AFTER_REMINDER_DAYS must be a nonnegative integer$",
+        ):
+            author_nudge.close_stale_after()
+
+    def test_invalid_new_and_legacy_timer_errors_name_active_variable(self) -> None:
+        for env_name in (
+            "AUTHOR_STALE_REMIND_AFTER_BUSINESS_DAYS",
+            "AUTHOR_REMINDER_AFTER_BUSINESS_DAYS",
+        ):
+            for value, expected in (
+                ("0", f"{env_name} must be positive"),
+                ("-1", f"{env_name} must be positive"),
+                ("1.5", f"{env_name} must be a positive integer"),
+                ("abc", f"{env_name} must be a positive integer"),
+                ("invalid", f"{env_name} must be a positive integer"),
+                ("", f"{env_name} must be a positive integer"),
+            ):
+                with (
+                    self.subTest(env_name=env_name, value=value),
+                    patch.dict(os.environ, {env_name: value}, clear=True),
+                    self.assertRaisesRegex(ValueError, f"^{expected}$"),
+                ):
+                    author_nudge.author_reminder_after()
+
+        for env_name in (
+            "AUTHOR_STALE_CLOSE_AFTER_REMINDER_DAYS",
+            "CLOSE_STALE_AFTER_DAYS",
+        ):
+            for value, expected in (
+                ("-1", f"{env_name} must not be negative"),
+                ("1.5", f"{env_name} must be a nonnegative integer"),
+                ("abc", f"{env_name} must be a nonnegative integer"),
+                ("invalid", f"{env_name} must be a nonnegative integer"),
+            ):
+                with (
+                    self.subTest(env_name=env_name, value=value),
+                    patch.dict(os.environ, {env_name: value}, clear=True),
+                    self.assertRaisesRegex(ValueError, f"^{expected}$"),
+                ):
+                    author_nudge.close_stale_after()
+
     def test_invalid_reminder_interval_is_rejected(self) -> None:
         for value in ("0", "-1", "1.5", "invalid"):
             with self.subTest(value=value), patch.dict(

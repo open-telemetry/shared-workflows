@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 import unittest
 
-from stale_policy import stale_policy_environment
+from stale_policy import LEGACY_STALE_SETTINGS, stale_policy_environment
 
 
 class StalePolicyConfigTest(unittest.TestCase):
@@ -93,6 +94,29 @@ class StalePolicyConfigTest(unittest.TestCase):
         ):
             with self.subTest(config=config), self.assertRaises(ValueError):
                 stale_policy_environment(config)
+
+    def test_legacy_flat_stale_settings_are_rejected(self) -> None:
+        for config in (
+            {"author_reminder_after_business_days": 2},
+            {"close_stale_after_days": 14},
+            {"close_stale_exempt_labels": ["never-stale"]},
+            {
+                "author_stale": {"remind_after_business_days": 3},
+                "close_stale_after_days": 14,
+            },
+        ):
+            with self.subTest(config=config), self.assertRaisesRegex(
+                ValueError, "legacy stale settings are not supported",
+            ):
+                stale_policy_environment(config)
+
+    def test_repositories_config_uses_only_supported_stale_settings(self) -> None:
+        config_path = Path(__file__).with_name("repositories.json")
+        repositories = json.loads(config_path.read_text(encoding="utf-8"))
+        for entry in repositories:
+            with self.subTest(repo=entry.get("name")):
+                self.assertEqual(set(), entry.keys() & LEGACY_STALE_SETTINGS)
+                stale_policy_environment(entry)
 
 
 if __name__ == "__main__":
