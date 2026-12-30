@@ -398,11 +398,16 @@ def close_stale_after() -> timedelta | None:
         raw = os.environ[env_name].strip()
     else:
         return None
-    if not raw or raw == "0":
+    if not raw:
         return None
-    days = int(raw)
+    try:
+        days = int(raw)
+    except ValueError as error:
+        raise ValueError(f"{env_name} must be a nonnegative integer") from error
     if days < 0:
         raise ValueError(f"{env_name} must not be negative")
+    if days == 0:
+        return None
     return timedelta(days=days)
 
 
