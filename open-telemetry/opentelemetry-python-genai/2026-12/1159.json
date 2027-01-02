@@ -1,0 +1,241 @@
+{
+  "head": "f9c66a876bed59024aae0b0b072b8876b72baf85",
+  "merge": "299e1575453a6c55144d1685e3a99d6539458cad",
+  "merged": "2026-12-09T20:03:58Z",
+  "missing_roots": 0,
+  "number": 1159,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This procedure leaves an incompatible workspace dependency: `bump --major` produces util `2.0b0.dev`, but `util/opentelemetry-test-util-genai/pyproject.toml` still requires util `<2`. Since the workspace uses the local util, dependency resolution cannot succeed. Include updating that bound in these instructions, or automate it in the bump command.",
+      "created": "2026-12-02T00:19:02Z",
+      "hunk": "@@ -67,47 +64,24 @@ For releasing every package that has towncrier changelog fragments:\n    it manually against `main`).\n    - Publishes each ready package to PyPI.\n    - Creates a GitHub release tag (`<pkg>==<version>`) on `main` for each.\n-   - Opens a PR bumping released packages to the next minor `.dev` version.\n-     The bump also removes local installs from `tests/requirements.oldest.txt`\n-     for workspace dependencies whose declared floor is now released.\n+   - Opens a PR bumping all packages to the next minor `.dev` version and\n+     moving the instrumentations' `opentelemetry-util-genai` pin to that minor.\n 4. Review and merge the post-release version-bump PR.\n \n-Packages without changelog fragments are skipped during prepare and logged in\n-the workflow output.\n-\n-## Single-package release\n-\n-Use when only one package needs to ship, or the rest of the workspace is not\n-ready for a bulk release. The version type (patch vs minor vs major) depends\n-on what's currently in `version.py` on `main` — see [Version model](#version-model).\n-\n-1. Run\n-   [`Prepare release`](./.github/workflows/prepare-release.yml)\n-   against `main` and set the `package` input to the target package. The\n-   workflow opens a PR that drops the `.dev` suffix and runs\n-   `towncrier build` for just that package (still labelled `release`).\n-2. Review and merge the prepare PR.\n-3. Either wait for `Release all` to fire on the merged prepare PR, or run\n-   [`Release package`](./.github/workflows/release-package.yml)\n-   against `main` for that one package.\n-4. Review and merge the post-release version-bump PR opened by the release\n-   workflow.\n-\n-## Bumping to the next minor or major\n+## Bumping to the next major\n \n The minor advances automatically as the last step of every release (see\n-[Version model](#version-model)). Jumping the minor ahead of a release, or\n-moving to the next major line, is a maintainer decision:\n+[Version model](#version-model)). Moving to the next major line is a\n+maintainer decision and applies to all packages at once:\n \n-- [`Bump package minor version`](./.github/workflows/bump-package-minor.yml)\n-  opens a PR that edits `version.py` from `X.YbN(.dev)` to `X.(Y+1)b0.dev`.\n-- [`Bump package major version`](./.github/workflows/bump-package-major.yml)\n-  opens a PR that edits `version.py` from `X.YbN(.dev)` to `(X+1).0b0.dev`.\n+```sh\n+uv run --only-group packaging ./scripts/version_utils.py bump --major\n+```\n \n-Merge the bump PR first, then follow the normal\n-[bulk](#bulk-release-default) or\n-[single-package](#single-package-release) release flow. `Prepare release`\n-picks up the new dev version verbatim.\n+It moves every `version.py` and `eachdist.ini` to `(X+1).0b0.dev` and the\n+instrumentations' `opentelemetry-util-genai` pin to `>= (X+1).0b0.dev, <(X+1).1`.\n+Open a PR with the result, merge it, then follow the normal [release](#release)\n+flow.",
+      "id": "PRRT_kwDOSbspP86-XQs2",
+      "opened": "2026-12-02T00:19:03Z",
+      "path": "RELEASING.md",
+      "replies": [
+        {
+          "at": "2026-12-02T00:23:06Z",
+          "body": "Dropped the upper bound on test-util since it's not published.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159#discussion_r4762972868"
+        }
+      ],
+      "reviewed": "685d55cda9e59138d3c7ba4f9dc527d9cf0ac27a",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159#discussion_r4762940914"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Removing the local-install cleanup breaks util backport preparation: `bump --package opentelemetry-util-genai --patch` changes `1.4b0` to `1.4b1` but leaves instrumentation floors at `1.4b0.dev` and their editable util installs intact. The generated patch-prepare PR then fails `deps-check`, because `check_workspace_dependencies()` rejects local installs whose declared floor precedes the workspace version. Preserve the cleanup for patch bumps alongside the new pin updates for repository-wide bumps.",
+      "created": "2026-12-02T00:19:03Z",
+      "hunk": "@@ -309,13 +346,11 @@ def main(argv: list[str] | None = None, repo_root: Path | None = None) -> int:\n                     file=sys.stderr,\n                 )\n \n-    # Lazy import: check_deps imports this module.\n-    from check_deps import strip_released_local_installs\n-\n-    for path in strip_released_local_installs(repo_root):\n-        print(\n-            f\"Removed local installs of released workspace deps from {path.relative_to(repo_root)}\"\n-        )\n+        if args.dev or args.major:\n+            for path in pin_util_genai(repo_root, next_version):",
+      "id": "PRRT_kwDOSbspP86-XQtn",
+      "opened": "2026-12-02T00:19:03Z",
+      "path": "scripts/version_utils.py",
+      "replies": [
+        {
+          "at": "2026-12-02T00:23:09Z",
+          "body": "Restored the cleanup for all bumps and added a test for the util patch case.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159#discussion_r4762973172"
+        }
+      ],
+      "reviewed": "685d55cda9e59138d3c7ba4f9dc527d9cf0ac27a",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159#discussion_r4762940993"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "DylanRussell"
+      },
+      "body": "Running `version_utils.py bump --major` currently breaks `langchain-oldest` dependency resolution: `instrumentation/opentelemetry-instrumentation-genai-langchain/tests/requirements.oldest.txt` pins `opentelemetry-instrumentation-genai-openai[instruments]==1.2b0`, which declares `opentelemetry-util-genai >= 1.2b0, <2` and conflicts with `util-genai >= 2.0b0.dev, <2.1`.\n\n(Even on `1.5b0.dev`, testing PyPI `openai==1.2b0` against workspace `util-genai` will break if `util-genai` changes anything `openai==1.2b0` relies on.) Worth either switching that pin or noting it alongside the major-bump instructions.",
+      "created": "2026-12-02T15:30:52Z",
+      "hunk": "@@ -67,47 +64,24 @@ For releasing every package that has towncrier changelog fragments:\n    it manually against `main`).\n    - Publishes each ready package to PyPI.\n    - Creates a GitHub release tag (`<pkg>==<version>`) on `main` for each.\n-   - Opens a PR bumping released packages to the next minor `.dev` version.\n-     The bump also removes local installs from `tests/requirements.oldest.txt`\n-     for workspace dependencies whose declared floor is now released.\n+   - Opens a PR bumping all packages to the next minor `.dev` version and\n+     moving the instrumentations' `opentelemetry-util-genai` pin to that minor.\n 4. Review and merge the post-release version-bump PR.\n \n-Packages without changelog fragments are skipped during prepare and logged in\n-the workflow output.\n-\n-## Single-package release\n-\n-Use when only one package needs to ship, or the rest of the workspace is not\n-ready for a bulk release. The version type (patch vs minor vs major) depends\n-on what's currently in `version.py` on `main` — see [Version model](#version-model).\n-\n-1. Run\n-   [`Prepare release`](./.github/workflows/prepare-release.yml)\n-   against `main` and set the `package` input to the target package. The\n-   workflow opens a PR that drops the `.dev` suffix and runs\n-   `towncrier build` for just that package (still labelled `release`).\n-2. Review and merge the prepare PR.\n-3. Either wait for `Release all` to fire on the merged prepare PR, or run\n-   [`Release package`](./.github/workflows/release-package.yml)\n-   against `main` for that one package.\n-4. Review and merge the post-release version-bump PR opened by the release\n-   workflow.\n-\n-## Bumping to the next minor or major\n+## Bumping to the next major\n \n The minor advances automatically as the last step of every release (see\n-[Version model](#version-model)). Jumping the minor ahead of a release, or\n-moving to the next major line, is a maintainer decision:\n+[Version model](#version-model)). Moving to the next major line is a\n+maintainer decision and applies to all packages at once:\n \n-- [`Bump package minor version`](./.github/workflows/bump-package-minor.yml)\n-  opens a PR that edits `version.py` from `X.YbN(.dev)` to `X.(Y+1)b0.dev`.\n-- [`Bump package major version`](./.github/workflows/bump-package-major.yml)\n-  opens a PR that edits `version.py` from `X.YbN(.dev)` to `(X+1).0b0.dev`.\n+```sh\n+uv run --only-group packaging ./scripts/version_utils.py bump --major\n+```\n \n-Merge the bump PR first, then follow the normal\n-[bulk](#bulk-release-default) or\n-[single-package](#single-package-release) release flow. `Prepare release`\n-picks up the new dev version verbatim.\n+It moves every `version.py` and `eachdist.ini` to `(X+1).0b0.dev` and the\n+instrumentations' `opentelemetry-util-genai` pin to `>= (X+1).0b0.dev, <(X+1).1`.\n+Open a PR with the result, merge it, then follow the normal [release](#release)\n+flow.",
+      "id": "PRRT_kwDOSbspP86-sNV5",
+      "opened": "2026-12-02T15:30:52Z",
+      "path": "RELEASING.md",
+      "replies": [
+        {
+          "at": "2026-12-04T23:25:12Z",
+          "body": "addressed in https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159/commits/f00bf440374344be1bc22227a1b268c538e9d788",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159#discussion_r4807214063"
+        }
+      ],
+      "reviewed": "1c52fdf211e502e9560c2ea4d77af740bc76b6f8",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159#discussion_r4771992522"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "DylanRussell"
+      },
+      "body": "`pin_util_genai` only runs on `--dev` / `--major`, so `--release` (including `prepare_package_for_release.sh`'s `bump --package <pkg> --release`) leaves `>= 1.4b0.dev, <1.5` in `pyproject.toml` and publishes `.dev` in `Requires-Dist` on PyPI.\n\nThis also contradicts the `.changelog/1159.changed` entries (`e.g. >= 1.4b0, <1.5`), and `>= 1.4b0.dev` accepts `1.4b0.dev0` wheels under lowest-version resolution. Since `opentelemetry-util-genai`'s `version.py` drops `.dev` in the same prepare PR, we should strip `.dev` from the pin during `--release` as well.",
+      "created": "2026-12-02T15:30:52Z",
+      "hunk": "@@ -309,6 +346,12 @@ def main(argv: list[str] | None = None, repo_root: Path | None = None) -> int:\n                     file=sys.stderr,\n                 )\n \n+        if args.dev or args.major:\n+            for path in pin_util_genai(repo_root, next_version):\n+                print(\n+                    f\"Pinned {UTIL_GENAI} to {util_genai_specifier(next_version)} in {path.relative_to(repo_root)}\"\n+                )",
+      "id": "PRRT_kwDOSbspP86-sNVQ",
+      "opened": "2026-12-02T15:30:52Z",
+      "path": "scripts/version_utils.py",
+      "replies": [
+        {
+          "at": "2026-12-04T23:25:08Z",
+          "body": "addressed in https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159/commits/f00bf440374344be1bc22227a1b268c538e9d788",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159#discussion_r4807213434"
+        }
+      ],
+      "reviewed": "1c52fdf211e502e9560c2ea4d77af740bc76b6f8",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159#discussion_r4771992461"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "DylanRussell"
+      },
+      "body": "`_UTIL_GENAI_REQ` runs against the entire raw text of `pyproject.toml` and allows `\"` in the lookahead `(?=[\\s<>=~!;\"])`, which means:\n- Any bare `\"opentelemetry-util-genai\"` or `\"opentelemetry-util-genai ...\"` string outside `dependencies` (e.g. in a `[tool.*]` table or description) gets rewritten into `\"opentelemetry-util-genai >= X.Yb0.dev, <X.(Y+1)\"`.\n- Single-quoted TOML strings (`'opentelemetry-util-genai ...'`) or underscore names (`opentelemetry_util_genai`) are silently skipped, even though `check_util_genai_pin` accepts them via `tomllib` + `canonicalize_name`.\n\nScoping replacement to dependency entries (or validating against the parsed `dependencies` strings from `tomllib`) would avoid both.",
+      "created": "2026-12-02T15:30:52Z",
+      "hunk": "@@ -86,6 +86,43 @@ def parse_major_minor(version: str) -> tuple[int, int]:\n     return int(match.group(1)), int(match.group(2))\n \n \n+UTIL_GENAI = \"opentelemetry-util-genai\"\n+\n+_UTIL_GENAI_REQ = re.compile(\n+    rf'\"{UTIL_GENAI}(?P<extras>\\[[^\\]]*\\])?(?=[\\s<>=~!;\"])[^\";]*(?P<marker>;[^\"]*)?\"'\n+)",
+      "id": "PRRT_kwDOSbspP86-sNVh",
+      "opened": "2026-12-02T15:30:52Z",
+      "path": "scripts/version_utils.py",
+      "replies": [
+        {
+          "at": "2026-12-04T23:49:36Z",
+          "body": "addressed in https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159/commits/0d55ca970f5af6de57aed97e05d4f038397f3be7",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159#discussion_r4807417496"
+        }
+      ],
+      "reviewed": "1c52fdf211e502e9560c2ea4d77af740bc76b6f8",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159#discussion_r4771992486"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "DylanRussell"
+      },
+      "body": "`parse_major_minor(floor)` raises `ValueError` on a major-only floor like `>= 1, <1.5`, which will crash `check_deps.py` instead of recording a check error. Could we use `Version(floor)` (checking `(v.major, v.minor) != (major, minor)`) or catch `ValueError` here?\n\n*(Nit: the module docstring on line 35 jumps from `3.` to `5.`.)*",
+      "created": "2026-12-02T15:30:52Z",
+      "hunk": "@@ -322,6 +333,42 @@ def strip_released_local_installs(repo_root: Path) -> list[Path]:\n     return modified\n \n \n+def check_util_genai_pin(\n+    pkg_dir: Path,\n+    pyproject: dict,\n+    workspace_packages: dict[str, tuple[Path, str]],\n+) -> list[str]:\n+    \"\"\"Verify an instrumentation pins util-genai to the current util minor.\"\"\"\n+    if pkg_dir.parent.name != \"instrumentation\" or (\n+        UTIL_GENAI not in workspace_packages\n+    ):\n+        return []\n+\n+    util_version = workspace_packages[UTIL_GENAI][1]\n+    major, minor = parse_major_minor(util_version)\n+    expected = util_genai_specifier(util_version)\n+\n+    errors: list[str] = []\n+    for req in get_declared_requirements(pyproject):\n+        if canonicalize_name(req.name) != UTIL_GENAI:\n+            continue\n+        specs = {s.operator: s.version for s in req.specifier}\n+        floor = specs.get(\">=\")\n+        upper = specs.get(\"<\")\n+        if (\n+            len(req.specifier) != 2\n+            or floor is None\n+            or upper is None\n+            or parse_major_minor(floor) != (major, minor)",
+      "id": "PRRT_kwDOSbspP86-sNVu",
+      "opened": "2026-12-02T15:30:52Z",
+      "path": "scripts/check_deps.py",
+      "replies": [
+        {
+          "at": "2026-12-04T23:25:10Z",
+          "body": "addressed in https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159/commits/f00bf440374344be1bc22227a1b268c538e9d788",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159#discussion_r4807213750"
+        }
+      ],
+      "reviewed": "1c52fdf211e502e9560c2ea4d77af740bc76b6f8",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159#discussion_r4771992506"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "DylanRussell"
+      },
+      "body": "Now that the `Bump package version on main after release` step is removed, the `Install uv` step just above (lines 109–111) is unused — neither `merge_changelog_to_main.sh` nor `generate_instrumentation_readme.py` uses `uv`. Safe to delete.",
+      "created": "2026-12-02T15:30:53Z",
+      "hunk": "@@ -126,10 +116,6 @@ jobs:\n           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n         run: ./scripts/merge_changelog_to_main.sh\n \n-      - name: Bump package version on main after release\n-        if: inputs.sync_main && inputs.bump_after_release && steps.target.outputs.on_main == 'true'\n-        run: uv run --only-group packaging ./scripts/version_utils.py bump --dev\n-\n       - name: Regenerate instrumentations README",
+      "id": "PRRT_kwDOSbspP86-sNWD",
+      "opened": "2026-12-02T15:30:52Z",
+      "path": ".github/workflows/_release-finalize.yml",
+      "replies": [
+        {
+          "at": "2026-12-04T23:25:15Z",
+          "body": "addressed in https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159/commits/f00bf440374344be1bc22227a1b268c538e9d788",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159#discussion_r4807214394"
+        }
+      ],
+      "reviewed": "1c52fdf211e502e9560c2ea4d77af740bc76b6f8",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159#discussion_r4771992535"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "DylanRussell"
+      },
+      "body": "Minor nit: now that the loop below (lines 45–50) always runs across all 16 release packages, `prepare_package_for_release.sh` invokes `generate_instrumentation_readme.py` 16 times in a row (~270 sequential PyPI requests). Moving `generate_instrumentation_readme.py` out of `prepare_package_for_release.sh` and running it once after the loop would speed up `Prepare release` and reduce PyPI flakiness.",
+      "created": "2026-12-02T15:30:53Z",
+      "hunk": "@@ -53,38 +27,15 @@ jobs:\n             exit 1\n           fi\n \n-      - name: Select packages with changelog fragments\n+      - name: Select packages\n         id: packages\n         run: |\n-          set -e\n-          mapfile -t candidates < <(./scripts/eachdist.py packages-with-changelog-fragments)\n-          if [[ ${#candidates[@]} -eq 0 ]]; then\n-            echo \"No packages with changelog fragments found\"\n-            exit 1\n-          fi\n-\n-          selected=()\n-          filter='${{ inputs.package }}'\n-          if [[ -n \"$filter\" ]]; then\n-            for package in \"${candidates[@]}\"; do\n-              if [[ \"$package\" == \"$filter\" ]]; then\n-                selected+=(\"$package\")\n-              fi\n-            done\n-            if [[ ${#selected[@]} -eq 0 ]]; then\n-              echo \"Package '$filter' has no changelog fragments to release\"\n-              exit 1\n-            fi\n-          else\n-            selected=(\"${candidates[@]}\")\n-          fi\n-\n-          printf 'Preparing: %s\\n' \"${selected[@]}\"\n+          # Instrumentations pin opentelemetry-util-genai to one minor, so every\n+          # published package ships on every release, with or without changes.\n           {\n             echo \"packages<<EOF\"\n-            printf '%s\\n' \"${selected[@]}\"\n+            ./scripts/eachdist.py list-release-packages\n             echo \"EOF\"\n-            echo \"count=${#selected[@]}\"\n           } >> \"$GITHUB_OUTPUT\"",
+      "id": "PRRT_kwDOSbspP86-sNWR",
+      "opened": "2026-12-02T15:30:52Z",
+      "path": ".github/workflows/prepare-release.yml",
+      "replies": [
+        {
+          "at": "2026-12-04T23:25:17Z",
+          "body": "addressed in https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159/commits/f00bf440374344be1bc22227a1b268c538e9d788",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159#discussion_r4807214723"
+        }
+      ],
+      "reviewed": "1c52fdf211e502e9560c2ea4d77af740bc76b6f8",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159#discussion_r4771992558"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "DylanRussell"
+      },
+      "body": "Small nit: when `bump --package opentelemetry-util-genai --patch` runs on a backport branch, `strip_released_local_installs` removes `-e util/opentelemetry-util-genai...` from all 16 `requirements.oldest.txt` files, leaving this `# util-genai floor is always the unreleased current minor, so it installs from the workspace.` comment orphaned in all 16 files. Not a blocker, just FYI.",
+      "created": "2026-12-02T15:30:53Z",
+      "hunk": "@@ -25,5 +25,5 @@ fastapi >= 0.100.0\n google-genai >= 1.52.0\n openai >= 1.68.0\n \n-# Drop this once opentelemetry-util-genai 1.4b0 is published.\n+# util-genai floor is always the unreleased current minor, so it installs from the workspace.\n -e util/opentelemetry-util-genai[wrapt]",
+      "id": "PRRT_kwDOSbspP86-sNWd",
+      "opened": "2026-12-02T15:30:52Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-agno/tests/requirements.oldest.txt",
+      "replies": [
+        {
+          "at": "2026-12-04T23:25:20Z",
+          "body": "addressed in https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159/commits/f00bf440374344be1bc22227a1b268c538e9d788",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159#discussion_r4807215079"
+        }
+      ],
+      "reviewed": "1c52fdf211e502e9560c2ea4d77af740bc76b6f8",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159#discussion_r4771992576"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "A valid TOML dependency with an escaped double-quoted marker, such as `python_version >= \\\"3.10\\\"`, cannot be found because `tomllib` decodes the escapes before this lookup. A release/dev bump then raises `ValueError` after updating version files. Use escape-aware TOML editing and add a regression test for this marker representation.",
+      "created": "2026-12-04T23:56:14Z",
+      "hunk": "@@ -86,6 +89,63 @@ def parse_major_minor(version: str) -> tuple[int, int]:\n     return int(match.group(1)), int(match.group(2))\n \n \n+UTIL_GENAI = \"opentelemetry-util-genai\"\n+\n+\n+def util_genai_specifier(util_version: str) -> str:\n+    \"\"\"Specifier that pins instrumentations to the util-genai minor they're developed against.\"\"\"\n+    major, minor = parse_major_minor(util_version)\n+    return f\">= {util_version}, <{major}.{minor + 1}\"\n+\n+\n+def _util_genai_deps(pyproject: dict) -> list[str]:\n+    project = pyproject.get(\"project\", {})\n+    deps = list(project.get(\"dependencies\", []))\n+    for extra_deps in project.get(\"optional-dependencies\", {}).values():\n+        deps.extend(extra_deps)\n+    return [\n+        dep\n+        for dep in deps\n+        if canonicalize_name(Requirement(dep).name) == UTIL_GENAI\n+    ]\n+\n+\n+def _pin_requirement(dep: str, spec: str) -> str:\n+    extras = sorted(Requirement(dep).extras)\n+    extras_str = f\"[{','.join(extras)}]\" if extras else \"\"\n+    # Keep the marker text as written: packaging re-renders it with double quotes.\n+    marker = dep.partition(\";\")[2]\n+    marker_str = f\";{marker}\" if marker else \"\"\n+    return f\"{UTIL_GENAI}{extras_str} {spec}{marker_str}\"\n+\n+\n+def pin_util_genai(repo_root: Path, util_version: str) -> list[Path]:\n+    \"\"\"Rewrite the util-genai requirement in every instrumentation pyproject.toml.\n+\n+    Returns the modified files.\n+    \"\"\"\n+    spec = util_genai_specifier(util_version)\n+    modified: list[Path] = []\n+    for pyproject_path in sorted(\n+        repo_root.glob(\"instrumentation/*/pyproject.toml\")\n+    ):\n+        content = pyproject_path.read_text(encoding=\"utf-8\")\n+        new_content = content\n+        for dep in dict.fromkeys(_util_genai_deps(tomllib.loads(content))):\n+            pinned = _pin_requirement(dep, spec)\n+            quoted = [(f\"{q}{dep}{q}\", f\"{q}{pinned}{q}\") for q in \"\\\"'\"]",
+      "id": "PRRT_kwDOSbspP86_9zzo",
+      "opened": "2026-12-04T23:56:14Z",
+      "path": "scripts/version_utils.py",
+      "replies": [
+        {
+          "at": "2026-12-05T00:00:18Z",
+          "body": "addressed in https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159/commits/edc4b64cd129c519884facf3c65fa4a3c8e2ee22",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159#discussion_r4807513013"
+        }
+      ],
+      "reviewed": "26d3dfa0c3abf561743ec9414d60bd4078652f50",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159#discussion_r4807477403"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "If an instrumentation is at `1.4b0` but util is still at `1.4b0.dev`, the release selector skips util and this check still lets the instrumentation publish. Can we allow that skip only if a compatible util version is already on PyPI? Otherwise, users won’t be able to install the new instrumentation from PyPI.",
+      "created": "2026-12-07T17:47:54Z",
+      "hunk": "@@ -89,13 +93,37 @@ jobs:\n       ref: ${{ needs.enumerate.outputs.ref }}\n       on_main: true\n \n-  publish:\n+  # Instrumentations pin the new util-genai minor, so they'd be uninstallable if it isn't on PyPI.\n+  publish_util:\n     needs: [enumerate, build]\n+    if: needs.enumerate.outputs.util == 'true'\n+    runs-on: ubuntu-latest\n+    environment: pypi\n+    permissions:\n+      id-token: write\n+    steps:\n+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2\n+        with:\n+          name: dist-opentelemetry-util-genai\n+          path: dist/\n+\n+      - name: Publish to PyPI\n+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1\n+        with:\n+          packages-dir: dist/\n+          skip-existing: true\n+\n+  publish:\n+    needs: [enumerate, build, publish_util]\n+    if: |\n+      !cancelled() && needs.build.result == 'success' &&\n+      contains(fromJSON('[\"success\", \"skipped\"]'), needs.publish_util.result) &&",
+      "id": "PRRT_kwDOSbspP87Ax2ZK",
+      "opened": "2026-12-07T17:47:54Z",
+      "path": ".github/workflows/release-all.yml",
+      "replies": [
+        {
+          "at": "2026-12-09T19:03:11Z",
+          "body": "Great catch! This shouldn't normally happen since `prepare-release.yml` bumps all packages together, but it's good to have extra insurance. Fixed in https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159/commits/2a26b128e2c5c9c17749f39ec6a90ccb24797457",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159#discussion_r4862045116"
+        }
+      ],
+      "reviewed": "edc4b64cd129c519884facf3c65fa4a3c8e2ee22",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159#discussion_r4829577582"
+    }
+  ]
+}

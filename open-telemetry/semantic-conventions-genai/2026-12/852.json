@@ -1,0 +1,31 @@
+{
+  "head": "98287a363f108328b989e02518ed4bdea522cf8a",
+  "merge": "1f1ab75dcf4a3cc356734d94738dbf1af28db835",
+  "merged": "2026-12-18T04:32:08Z",
+  "missing_roots": 0,
+  "number": 852,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: it'd be nice to name the source field for cache reads too, same as for cache writes.\n\n```suggestion\n          Corresponds to `usage.cache_read_input_tokens` in the model response.\n          This value MUST be added to the Anthropic `input_tokens` to compute `gen_ai.usage.input_tokens`.\n```",
+      "created": "2026-12-16T19:11:58Z",
+      "hunk": "@@ -1185,6 +1185,7 @@ span_refinements:\n           This value MUST be added to the Anthropic `input_tokens` to compute `gen_ai.usage.input_tokens`.",
+      "id": "PRRT_kwDOSUeMrM7FL0hY",
+      "opened": "2026-12-16T19:13:52Z",
+      "path": "model/gen-ai/spans.yaml",
+      "replies": [
+        {
+          "at": "2026-12-16T20:17:07Z",
+          "body": "Thanks! Done. I put the \"Corresponds to\" line first to match the cache-write note, and merged main so the change now lands in the new per-operation docs layout.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/852#discussion_r4952572125"
+        }
+      ],
+      "reviewed": "58e57d116f8dcea6d3df8fdafba4aee432cb0e29",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/852#discussion_r4951665998"
+    }
+  ]
+}

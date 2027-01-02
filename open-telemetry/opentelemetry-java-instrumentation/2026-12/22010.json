@@ -1,0 +1,31 @@
+{
+  "head": "1e552f918e2372ad78bea9be86c2777bdd3189bf",
+  "merge": "635b93f0afeb77969cb16bbc768df77214dba749",
+  "merged": "2026-12-17T18:01:18Z",
+  "missing_roots": 0,
+  "number": 22010,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please include the license-acceptance step before `docker login`. Login only authenticates the account; an account that has not accepted the WebLogic repository's license still cannot pull these images. Tell contributors to sign into Oracle Container Registry in a browser and accept the `middleware/weblogic` license before running the commands.",
+      "created": "2026-12-15T13:46:21Z",
+      "hunk": "@@ -6,6 +6,20 @@ WebLogic Server must have `PlatformMBeanServerUsed` enabled so that `com.bea:*`\n \n If you also pass `-Dcom.sun.management.jmxremote` to the JVM, add `-Djavax.management.builder.initial=weblogic.management.jmx.mbeanserver.WLSMBeanServerBuilder` so WebLogic initializes the platform `MBeanServer` with its security hooks intact.\n \n+## Running the container tests locally\n+\n+`WeblogicTest` uses the official Oracle WebLogic images, which require an Oracle account and license acceptance. The",
+      "id": "PRRT_kwDODJKVX87Ea-h8",
+      "opened": "2026-12-15T13:46:21Z",
+      "path": "instrumentation/jmx-metrics/library/weblogic.md",
+      "replies": [
+        {
+          "at": "2026-12-16T08:53:02Z",
+          "body": "This should be fine as-is, Java people are aware Oracle require them to agree on licences before doing anything useful.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22010#discussion_r4943053592"
+        }
+      ],
+      "reviewed": "1e552f918e2372ad78bea9be86c2777bdd3189bf",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22010#discussion_r4930390894"
+    }
+  ]
+}

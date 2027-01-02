@@ -1,0 +1,25 @@
+{
+  "head": "a5fa87ab4cfd06ad9aa7f4c5357d59bf2e8943ab",
+  "merge": "8e5f35b3f36f665b7d058167e2e27b264e9d7260",
+  "merged": "2026-12-22T18:34:33Z",
+  "missing_roots": 0,
+  "number": 508,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This baselines a complete loss of telemetry: all eight workloads still launch with `opentelemetry-instrument`, but the previously recorded spans, events, and metrics are now absent. Future runs can therefore pass snapshot checks without measuring the Google GenAI instrumentation at all. Please keep a supported SDK/instrumentation pairing (retain the previous SDK pin or upgrade the instrumentation alongside it) and regenerate the snapshot with telemetry present.",
+      "created": "2026-12-05T04:30:33Z",
+      "hunk": "@@ -1,171 +1,7 @@\n {\n-  \"spans\": {\n-    \"gen_ai.client.embeddings\": [\n-      \"gen_ai.embeddings.dimension.count\",\n-      \"gen_ai.operation.name\",\n-      \"gen_ai.provider.name\",\n-      \"gen_ai.request.model\",\n-      \"gen_ai.usage.input_tokens\",\n-      \"server.address\"\n-    ],\n-    \"gen_ai.client.inference\": [\n-      \"gen_ai.input.messages\",\n-      \"gen_ai.operation.name\",\n-      \"gen_ai.output.messages\",\n-      \"gen_ai.output.type\",\n-      \"gen_ai.provider.name\",\n-      \"gen_ai.request.frequency_penalty\",\n-      \"gen_ai.request.max_tokens\",\n-      \"gen_ai.request.model\",\n-      \"gen_ai.request.presence_penalty\",\n-      \"gen_ai.request.seed\",\n-      \"gen_ai.request.stop_sequences\",\n-      \"gen_ai.request.stream\",\n-      \"gen_ai.request.temperature\",\n-      \"gen_ai.request.top_p\",\n-      \"gen_ai.response.finish_reasons\",\n-      \"gen_ai.response.id\",\n-      \"gen_ai.response.model\",\n-      \"gen_ai.response.time_to_first_chunk\",\n-      \"gen_ai.system_instructions\",\n-      \"gen_ai.tool.definitions\",\n-      \"gen_ai.usage.cache_read.input_tokens\",\n-      \"gen_ai.usage.image.cache_read.input_tokens\",\n-      \"gen_ai.usage.image.input_tokens\",\n-      \"gen_ai.usage.image.output_tokens\",\n-      \"gen_ai.usage.input_tokens\",\n-      \"gen_ai.usage.output_tokens\",\n-      \"gen_ai.usage.reasoning.output_tokens\",\n-      \"gen_ai.usage.text.cache_read.input_tokens\",\n-      \"gen_ai.usage.text.input_tokens\",\n-      \"gen_ai.usage.text.output_tokens\",\n-      \"server.address\"\n-    ],\n-    \"gen_ai.execute_tool\": [\n-      \"gen_ai.operation.name\",\n-      \"gen_ai.tool.call.arguments\",\n-      \"gen_ai.tool.call.result\",\n-      \"gen_ai.tool.description\",\n-      \"gen_ai.tool.name\"\n-    ]\n-  },\n-  \"events\": {\n-    \"gen_ai.client.inference.operation.details\": [\n-      \"gen_ai.input.messages\",\n-      \"gen_ai.operation.name\",\n-      \"gen_ai.output.messages\",\n-      \"gen_ai.output.type\",\n-      \"gen_ai.provider.name\",\n-      \"gen_ai.request.frequency_penalty\",\n-      \"gen_ai.request.max_tokens\",\n-      \"gen_ai.request.model\",\n-      \"gen_ai.request.presence_penalty\",\n-      \"gen_ai.request.seed\",\n-      \"gen_ai.request.stop_sequences\",\n-      \"gen_ai.request.stream\",\n-      \"gen_ai.request.temperature\",\n-      \"gen_ai.request.top_p\",\n-      \"gen_ai.response.finish_reasons\",\n-      \"gen_ai.response.id\",\n-      \"gen_ai.response.model\",\n-      \"gen_ai.response.time_to_first_chunk\",\n-      \"gen_ai.system_instructions\",\n-      \"gen_ai.tool.definitions\",\n-      \"gen_ai.usage.cache_read.input_tokens\",\n-      \"gen_ai.usage.image.cache_read.input_tokens\",\n-      \"gen_ai.usage.image.input_tokens\",\n-      \"gen_ai.usage.image.output_tokens\",\n-      \"gen_ai.usage.input_tokens\",\n-      \"gen_ai.usage.output_tokens\",\n-      \"gen_ai.usage.reasoning.output_tokens\",\n-      \"gen_ai.usage.text.cache_read.input_tokens\",\n-      \"gen_ai.usage.text.input_tokens\",\n-      \"gen_ai.usage.text.output_tokens\",\n-      \"server.address\"\n-    ]\n-  },\n-  \"metrics\": {\n-    \"gen_ai.client.operation.duration\": [\n-      \"gen_ai.operation.name\",\n-      \"gen_ai.provider.name\",\n-      \"gen_ai.request.model\",\n-      \"gen_ai.response.model\",\n-      \"server.address\"\n-    ],\n-    \"gen_ai.execute_tool.duration\": [\n-      \"gen_ai.tool.name\"\n-    ]\n-  },\n+  \"spans\": {},\n+  \"events\": {},\n+  \"metrics\": {},",
+      "id": "PRRT_kwDOTuzK5c7ABbnE",
+      "opened": "2026-12-05T04:30:33Z",
+      "path": "scenarios/gen-ai/python/google-genai/opentelemetry-google-genai/data.json",
+      "replies": [],
+      "reviewed": "0107ea3253749a06b40b6a0d2b9c0816f8f7d257",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/508#discussion_r4809050755"
+    }
+  ]
+}

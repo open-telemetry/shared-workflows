@@ -1,0 +1,222 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "90ecb3f9203909277dc41ffe1bc29f55c4dc56b6b9a342670d6ba77fceb64f14",
+  "input_digest": "da512f5704f5309c577220cf2d74f41890696b298cbf68ea7561b6d54ca5fffd",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b493216d37becb6821f95036b3e73e0dab1f4ee8/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79ce6b6601b3e8d4831418ef1f1a9f6a4a1556ed/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79ce6b6601b3e8d4831418ef1f1a9f6a4a1556ed/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79ce6b6601b3e8d4831418ef1f1a9f6a4a1556ed/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses_stream_context.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/993a9d95200a5a354e0456de4166d9fa392cbe04"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @property\n    def response(self):\n        response = _get_stream_response(self.stream)\n        if response is None:\n            return None\n        # A close through the HTTP response is stream cleanup too: run it and\n        # the finalizer in the same context as the wrapper's own close.\n        return finalize_on_close(\n            response,\n            lambda: self._stop(None),\n            execution_context=self._execution_context,\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79ce6b6601b3e8d4831418ef1f1a9f6a4a1556ed/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py"
+        },
+        "reviewed": {
+          "excerpt": "    @property\n    def response(self):\n        response = _get_stream_response(self.stream)\n        if response is None:\n            return None\n        return finalize_on_close(response, lambda: self._stop(None))",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b493216d37becb6821f95036b3e73e0dab1f4ee8/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86nk5tJ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b493216d37becb6821f95036b3e73e0dab1f4ee8/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79ce6b6601b3e8d4831418ef1f1a9f6a4a1556ed/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/9d277c98aa5713e4c7075b496afa823c3a861167"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        stream_wrapper = self._self_stream_wrapper\n        self._self_stream_wrapper = None\n        # The SDK manager closes its stream on exit, so that runs in the\n        # stream wrapper's execution context like every other cleanup.\n        with (\n            nullcontext()\n            if stream_wrapper is None\n            else stream_wrapper._execution_context()\n        ):\n            try:\n                suppressed = self.__wrapped__.__exit__(\n                    exc_type, exc_val, exc_tb\n                )\n            except BaseException as error:\n                if stream_wrapper is not None:\n                    stream_wrapper.__exit__(\n                        type(error), error, error.__traceback__\n                    )",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79ce6b6601b3e8d4831418ef1f1a9f6a4a1556ed/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        },
+        "reviewed": {
+          "excerpt": "        stream_wrapper = self._self_stream_wrapper\n        self._self_stream_wrapper = None\n        try:\n            suppressed = self.__wrapped__.__exit__(exc_type, exc_val, exc_tb)\n        except BaseException as error:\n            if stream_wrapper is not None:\n                stream_wrapper.__exit__(\n                    type(error), error, error.__traceback__\n                )",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b493216d37becb6821f95036b3e73e0dab1f4ee8/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86nk5uj",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a2769b99a7ef263f09f1c1a3ebe50f107499f5fd/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79ce6b6601b3e8d4831418ef1f1a9f6a4a1556ed/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79ce6b6601b3e8d4831418ef1f1a9f6a4a1556ed/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/bbcdef58ed1096d059fb1196b9bd1cf7f536ef64"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _execution_context(self) -> AbstractContextManager[None]:\n        \"\"\"Scope stream reads and cleanup, restoring context before returning a chunk.\n\n        By default a suspended invocation is made current again for each read:\n        an instrumentation that hands the stream back to the caller calls\n        ``invocation.suspend()`` and gets the span restored around tool or\n        provider code without overriding this hook. Invocations that are still\n        attached, or that never attached, leave the context alone.\n        \"\"\"\n        invocation = getattr(self, \"_self_invocation\", None)\n        if invocation is None or not getattr(invocation, \"_suspended\", False):\n            return nullcontext()\n        return invocation.activate()",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79ce6b6601b3e8d4831418ef1f1a9f6a4a1556ed/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _execution_context(self) -> AbstractContextManager[None]:\n        \"\"\"Scope stream reads and cleanup, restoring context before returning a chunk.\"\"\"\n        return nullcontext()",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a2769b99a7ef263f09f1c1a3ebe50f107499f5fd/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86prnSb",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9581198832ff779c11df28228da7fe6e8bca1ed1/util/opentelemetry-util-genai/AGENTS.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79ce6b6601b3e8d4831418ef1f1a9f6a4a1556ed/util/opentelemetry-util-genai/AGENTS.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/82c4177ef3ae87bf605247913b0d7bc09c897cfd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class MyStreamWrapper(SyncStreamWrapper[Chunk]):\n    def __init__(self, stream, invocation, capture_content):\n        super().__init__(stream, invocation)\n        invocation.suspend()\n        ...\n\n    def _process_chunk(self, chunk): ...  # accumulate state",
+          "path": "util/opentelemetry-util-genai/AGENTS.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79ce6b6601b3e8d4831418ef1f1a9f6a4a1556ed/util/opentelemetry-util-genai/AGENTS.md"
+        },
+        "reviewed": {
+          "excerpt": "class MyStreamWrapper(SyncStreamWrapper[Chunk]):\n    def __init__(self, stream, invocation, capture_content):\n        super().__init__(stream)\n        self._self_invocation = invocation\n        invocation.suspend()\n        ...\n\n    def _execution_context(self):\n        return self._self_invocation.activate()\n\n    def _process_chunk(self, chunk): ...  # accumulate state",
+          "path": "util/opentelemetry-util-genai/AGENTS.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9581198832ff779c11df28228da7fe6e8bca1ed1/util/opentelemetry-util-genai/AGENTS.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86qksw_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9581198832ff779c11df28228da7fe6e8bca1ed1/.github/instructions/instrumentation.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79ce6b6601b3e8d4831418ef1f1a9f6a4a1556ed/.github/instructions/instrumentation.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/82c4177ef3ae87bf605247913b0d7bc09c897cfd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Streaming responses must be instrumented by subclassing the util's `SyncStreamWrapper` /\n  `AsyncStreamWrapper` (`opentelemetry.util.genai.stream`). Flag hand-rolled stream wrappers, and\n  invocation-backed wrappers that do not pass the invocation to `super().__init__(stream, invocation)`\n  or do not `invocation.suspend()` before the stream is returned. Flag an `_execution_context()`\n  override on an invocation-backed wrapper: the base wrapper already activates a suspended\n  invocation during reads, and an override bypasses that guard.",
+          "path": ".github/instructions/instrumentation.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79ce6b6601b3e8d4831418ef1f1a9f6a4a1556ed/.github/instructions/instrumentation.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- Streaming responses must be instrumented by subclassing the util's `SyncStreamWrapper` /\n  `AsyncStreamWrapper` (`opentelemetry.util.genai.stream`). Flag hand-rolled stream wrappers, and\n  invocation-backed wrappers that do not `invocation.suspend()` before the stream is returned and\n  return `invocation.activate()` from `_execution_context()`.",
+          "path": ".github/instructions/instrumentation.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9581198832ff779c11df28228da7fe6e8bca1ed1/.github/instructions/instrumentation.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86qktO4",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9581198832ff779c11df28228da7fe6e8bca1ed1/util/opentelemetry-util-genai/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79ce6b6601b3e8d4831418ef1f1a9f6a4a1556ed/util/opentelemetry-util-genai/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/82c4177ef3ae87bf605247913b0d7bc09c897cfd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "For invocation-backed streams, pass the invocation to the base constructor\n(``super().__init__(stream, invocation)``) and call ``invocation.suspend()``\nbefore returning the stream. The base wrapper then makes the suspended invocation\ncurrent during reads, cleanup and finalization of an abandoned stream, so no\n``_execution_context()`` override is needed.\nKeep finalization in the existing ``_on_stream_end`` and ``_on_stream_error`` hooks.",
+          "path": "util/opentelemetry-util-genai/README.rst",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79ce6b6601b3e8d4831418ef1f1a9f6a4a1556ed/util/opentelemetry-util-genai/README.rst"
+        },
+        "reviewed": {
+          "excerpt": "For invocation-backed streams, call ``invocation.suspend()`` before returning the\nstream and return ``invocation.activate()`` from ``_execution_context()``.\nKeep finalization in the existing ``_on_stream_end`` and ``_on_stream_error`` hooks.",
+          "path": "util/opentelemetry-util-genai/README.rst",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9581198832ff779c11df28228da7fe6e8bca1ed1/util/opentelemetry-util-genai/README.rst"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86qkto-",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/835c6db73c715eda5d549bc8474dd5ef9d4e1fe4/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/835c6db73c715eda5d549bc8474dd5ef9d4e1fe4/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79ce6b6601b3e8d4831418ef1f1a9f6a4a1556ed/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79ce6b6601b3e8d4831418ef1f1a9f6a4a1556ed/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_raw_response_stream_suspend.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/76a7383d0e79d81f040ca85c270d22e2563caf69"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        # The stream wrapper is built only on ``parse()``, possibly in another\n        # context; suspend now so the span isn't current before then and the\n        # context it detaches is the one ``create()`` ran in.\n        invocation.suspend()\n        return RawResponseStreamProxy(\n            result,\n            lambda stream: wrapper_cls(stream, invocation, capture_content),\n            finalize=functools.partial(_stop_inside, invocation),\n        )\n    return wrapper_cls(result, invocation, capture_content)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79ce6b6601b3e8d4831418ef1f1a9f6a4a1556ed/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py"
+        },
+        "reviewed": {
+          "excerpt": "        return RawResponseStreamProxy(\n            result,\n            lambda stream: wrapper_cls(stream, invocation, capture_content),\n            finalize=invocation.stop,\n        )\n    return wrapper_cls(result, invocation, capture_content)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/835c6db73c715eda5d549bc8474dd5ef9d4e1fe4/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86qnyEH",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/835c6db73c715eda5d549bc8474dd5ef9d4e1fe4/util/opentelemetry-util-genai/.changelog/817.added",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79ce6b6601b3e8d4831418ef1f1a9f6a4a1556ed/util/opentelemetry-util-genai/.changelog/817.added",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/76a7383d0e79d81f040ca85c270d22e2563caf69"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Stream wrappers make a suspended invocation current only while a chunk is read or the stream is cleaned up.",
+          "path": "util/opentelemetry-util-genai/.changelog/817.added",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/79ce6b6601b3e8d4831418ef1f1a9f6a4a1556ed/util/opentelemetry-util-genai/.changelog/817.added"
+        },
+        "reviewed": {
+          "excerpt": "Add the `_execution_context()` hook on `SyncStreamWrapper`/`AsyncStreamWrapper` to scope each stream read and cleanup, including generator `send`/`throw` and `asend`/`athrow`. `finalize_on_close`/`finalize_on_aclose` accept an optional `execution_context` so a close through the HTTP response runs inside the same scope, and the stream manager wrappers run the wrapped manager's exit inside it. The hook defaults to making a suspended invocation current again for each read and for finalizing an abandoned stream, so an instrumentation opts in by passing the invocation to `super().__init__(stream, invocation)` and calling `invocation.suspend()` when it hands the stream back.",
+          "path": "util/opentelemetry-util-genai/.changelog/817.added",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/835c6db73c715eda5d549bc8474dd5ef9d4e1fe4/util/opentelemetry-util-genai/.changelog/817.added"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86qnyER",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

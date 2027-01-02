@@ -1,0 +1,73 @@
+{
+  "head": "6597809912e015b195349b0858cccde233a6ec4b",
+  "merge": "2bc14dc27e10fb3961dc0e4a5e88bba4dda2e7d5",
+  "merged": "2026-12-13T12:05:07Z",
+  "missing_roots": 0,
+  "number": 622,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Remove the forwarding class `JettyJavaagentServerScenario`. In `scenarios/http/java/jetty/opentelemetry-javaagent/server/conformance.yaml`, keep the `jetty:opentelemetry-javaagent` project and launch the already existing `io.opentelemetry.conformance.http.jetty.JettyServerScenario.main()` from the `scenarios` project. No new main method or move of workload code is needed.\n\nKeep Jetty 12.1.16, native routes, the server scope and span-count expectations, and the measured snapshot. Leave the existing Jetty HTTP client packages untouched. Verify the server conformance package still runs with the agent and produces the same data. Keep this a wrapper-only change; do not modify Gradle or shared tooling, update pins or snapshots, add wrappers, or change other packages. Report a concrete blocker if the normal runner cannot run.\n\nUpdate this PR directly in `open-telemetry/semantic-conventions-conformance` on `copilot/add-jetty-coverage-http-server`. Keep the cloud-assigned branch and any platform-assigned follow-up branch; do not rename a branch, create a replacement branch, or open a separate PR as a workaround.",
+      "created": "2026-12-12T02:11:55Z",
+      "hunk": "@@ -0,0 +1,13 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+import io.opentelemetry.conformance.http.jetty.JettyServerScenario;\n+\n+public final class JettyJavaagentServerScenario {\n+  private JettyJavaagentServerScenario() {}\n+\n+  public static void main(String[] args) throws Exception {\n+    JettyServerScenario.run();",
+      "id": "PRRT_kwDOTuzK5c7DLEo5",
+      "opened": "2026-12-12T02:11:55Z",
+      "path": "scenarios/http/java/jetty/opentelemetry-javaagent/src/main/java/JettyJavaagentServerScenario.java",
+      "replies": [
+        {
+          "at": "2026-12-12T02:19:28Z",
+          "body": "Updated in 7bbe894. The server conformance run passed with the agent, and the measured snapshot is unchanged. CodeQL timed out.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/622#discussion_r4896261236"
+        }
+      ],
+      "reviewed": "589e25776277fad6e5dce8789b75b5a891f027ae",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/622#discussion_r4896228164"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Inline `JettyServerScenario.run()` into the existing `main(String[] args)` in `scenarios/http/java/jetty/scenarios/src/main/java/io/opentelemetry/conformance/http/jetty/JettyServerScenario.java`, then remove the no-argument method. There are no other callers. Preserve the Java-agent launch command, native routes, startup/shutdown behavior, checks, Jetty pin, Gradle wiring, and separate Jetty HTTP client packages. Run the Jetty Java-agent server case and compare its output with the committed snapshot. Do not refresh unrelated data; report any concrete validation blocker.\n\nUpdate this existing draft directly in `open-telemetry/semantic-conventions-conformance` on `copilot/add-jetty-coverage-http-server`. Keep the cloud-assigned branch and any platform-assigned follow-up branch; do not rename branches, create a replacement branch, or open a separate PR as a workaround.",
+      "created": "2026-12-12T02:38:36Z",
+      "hunk": "@@ -0,0 +1,72 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+package io.opentelemetry.conformance.http.jetty;\n+\n+import io.opentelemetry.conformance.http.HttpContract;\n+import io.opentelemetry.conformance.http.HttpContract.Response;\n+import io.opentelemetry.conformance.http.HttpServerWorkload;\n+import io.opentelemetry.conformance.scenario.ScenarioLifecycle;\n+import java.nio.charset.StandardCharsets;\n+import org.eclipse.jetty.http.HttpHeader;\n+import org.eclipse.jetty.http.pathmap.UriTemplatePathSpec;\n+import org.eclipse.jetty.io.Content;\n+import org.eclipse.jetty.server.Handler;\n+import org.eclipse.jetty.server.Request;\n+import org.eclipse.jetty.server.Server;\n+import org.eclipse.jetty.server.ServerConnector;\n+import org.eclipse.jetty.server.handler.PathMappingsHandler;\n+import org.eclipse.jetty.util.Callback;\n+\n+/** Hosts the shared HTTP exchanges on Jetty's native path mappings until the driver says stop. */\n+public final class JettyServerScenario {\n+  private JettyServerScenario() {}\n+\n+  public static void main(String[] args) throws Exception {\n+    run();\n+  }\n+\n+  public static void run() throws Exception {",
+      "id": "PRRT_kwDOTuzK5c7DLXgK",
+      "opened": "2026-12-12T02:38:36Z",
+      "path": "scenarios/http/java/jetty/scenarios/src/main/java/io/opentelemetry/conformance/http/jetty/JettyServerScenario.java",
+      "replies": [
+        {
+          "at": "2026-12-12T02:43:30Z",
+          "body": "Updated in 12725fe. The Java-agent server case passed and its output matched the committed snapshot; the targeted Spotless check also passed.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/622#discussion_r4896385702"
+        }
+      ],
+      "reviewed": "8f2920a4d7720724be246e8713aa8e61fc1c0b7d",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/622#discussion_r4896352639"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Make this scenario measure what the Java agent emits for a Jetty server with default instrumentation enablement, regardless of which agent module emits the telemetry. In `scenarios/http/java/jetty/opentelemetry-javaagent/server/conformance.yaml`, keep the usual JVM runtime-telemetry metric exclusion and the existing `otel-http-drive --serve` command. Use the same `scenarios.server.run` shape as existing Java-agent server packages. Remove the custom span count, scope, metric, and empty-events assertions. Do not opt out of Netty or any other HTTP module.\n\nRerun the agent package and regenerate only its `data.json` if the fresh measured result differs. Preserve the Jetty 12.1.16 catalog pin, agent pin, native server workload in `main()`, separate Jetty HTTP client packages, and Gradle wiring. Report any validation blocker rather than inventing a snapshot.\n\nUpdate this existing PR directly in `open-telemetry/semantic-conventions-conformance` on `copilot/add-jetty-coverage-http-server`. Preserve its draft/ready state and keep the cloud-assigned branch and any platform-assigned follow-up branch. Do not rename branches, create a replacement branch, or open a separate PR as a workaround.",
+      "created": "2026-12-12T16:52:00Z",
+      "hunk": "@@ -0,0 +1,30 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+runner: http-conformance\n+instrumented_library: jetty\n+instrumentation_library: io.opentelemetry.javaagent:opentelemetry-javaagent\n+\n+env:\n+  # Keep Java runtime metrics out of this HTTP-only conformance report.\n+  OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED: \"false\"\n+\n+weaver:\n+  config: ../../../../../../tools/java/weaver.toml\n+\n+setup: otel-conformance-java prepare jetty:opentelemetry-javaagent\n+\n+scenarios:\n+  server:\n+    run: otel-http-drive --serve otel-conformance-java run jetty:opentelemetry-javaagent io.opentelemetry.conformance.http.jetty.JettyServerScenario\n+    spans:\n+      - match:\n+          kind: SERVER\n+        expect:\n+          # Five exchanges plus the readiness request.\n+          count: 6\n+          instrumentation_scope:\n+            name: io.opentelemetry.jetty-12.0",
+      "id": "PRRT_kwDOTuzK5c7DS8hj",
+      "opened": "2026-12-12T16:52:00Z",
+      "path": "scenarios/http/java/jetty/opentelemetry-javaagent/server/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-12T16:57:08Z",
+          "body": "Updated in 6597809. The server config now measures default agent instrumentation with only the runtime metric exclusion and existing `otel-http-drive --serve` command. The package run passed, and its measured data matched the committed snapshot.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/622#discussion_r4899551650"
+        }
+      ],
+      "reviewed": "12725fe35b4d9f05ecd7681847f7354ed3157c9e",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/622#discussion_r4899526704"
+    }
+  ]
+}

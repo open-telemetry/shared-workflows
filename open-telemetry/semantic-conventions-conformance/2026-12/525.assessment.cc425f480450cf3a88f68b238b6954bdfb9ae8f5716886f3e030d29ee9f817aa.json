@@ -1,0 +1,104 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "366812e6b88f7c8a133e45b1132efc3a66f44a4a1efd88f6bca91f04b5a37c51",
+  "input_digest": "cc425f480450cf3a88f68b238b6954bdfb9ae8f5716886f3e030d29ee9f817aa",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8496ebf391161e6e1a0e38cd568b503b8800b312/tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026f42abfb50802ee1d71992b24e08f1a4b0550d/tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8496ebf391161e6e1a0e38cd568b503b8800b312/tools/gen-ai/mock-server/tests/test_mock_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026f42abfb50802ee1d71992b24e08f1a4b0550d/tools/gen-ai/mock-server/tests/test_mock_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/0de06f088c7a618cc828c9b8da447bad79a6c51c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                \"usageMetadata\": {\n                    \"promptTokenCount\": 25,\n                    \"candidatesTokenCount\": candidate_tokens,\n                    \"thoughtsTokenCount\": 3,\n                    \"totalTokenCount\": 25 + candidate_tokens + 3,\n                },",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026f42abfb50802ee1d71992b24e08f1a4b0550d/tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py"
+        },
+        "reviewed": {
+          "excerpt": "                \"usageMetadata\": {\n                    \"promptTokenCount\": 25,\n                    \"toolUsePromptTokenCount\": 8,\n                    \"candidatesTokenCount\": 2,\n                    \"thoughtsTokenCount\": 3,\n                    \"totalTokenCount\": 38,\n                }",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8496ebf391161e6e1a0e38cd568b503b8800b312/tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6_7Ixm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8496ebf391161e6e1a0e38cd568b503b8800b312/tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026f42abfb50802ee1d71992b24e08f1a4b0550d/tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8496ebf391161e6e1a0e38cd568b503b8800b312/tools/gen-ai/mock-server/tests/test_mock_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026f42abfb50802ee1d71992b24e08f1a4b0550d/tools/gen-ai/mock-server/tests/test_mock_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/026f42abfb50802ee1d71992b24e08f1a4b0550d",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/0de06f088c7a618cc828c9b8da447bad79a6c51c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        expected_usage = {\n            \"promptTokenCount\": 25,\n            \"candidatesTokenCount\": count,\n            \"thoughtsTokenCount\": 3,\n            \"totalTokenCount\": 28 + count,\n        }\n        if traffic_type is not None and chunk is chunks[-1]:\n            expected_usage[\"trafficType\"] = traffic_type\n        assert chunk[\"usageMetadata\"] == expected_usage",
+          "path": "tools/gen-ai/mock-server/tests/test_mock_server.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026f42abfb50802ee1d71992b24e08f1a4b0550d/tools/gen-ai/mock-server/tests/test_mock_server.py"
+        },
+        "reviewed": {
+          "excerpt": "    assert usage_chunks[-1] == {\n        \"promptTokenCount\": 25,\n        \"toolUsePromptTokenCount\": 8,\n        \"candidatesTokenCount\": 12,\n        \"thoughtsTokenCount\": 3,\n        \"totalTokenCount\": 48,\n    }",
+          "path": "tools/gen-ai/mock-server/tests/test_mock_server.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8496ebf391161e6e1a0e38cd568b503b8800b312/tools/gen-ai/mock-server/tests/test_mock_server.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6_7IyD",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8496ebf391161e6e1a0e38cd568b503b8800b312/tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026f42abfb50802ee1d71992b24e08f1a4b0550d/tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/0de06f088c7a618cc828c9b8da447bad79a6c51c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    chunks = []\n    words = [\"This \", \"is \", \"a \", \"mock \", \"streamed \", \"response.\"]\n    for index, word in enumerate(words, start=1):\n        candidate_tokens = 2 * index\n        chunks.append(\n            {\n                \"candidates\": [\n                    {\n                        \"content\": {\"role\": \"model\", \"parts\": [{\"text\": word}]},\n                        \"index\": 0,\n                    }\n                ],\n                \"usageMetadata\": {\n                    \"promptTokenCount\": 25,\n                    \"candidatesTokenCount\": candidate_tokens,\n                    \"thoughtsTokenCount\": 3,\n                    \"totalTokenCount\": 25 + candidate_tokens + 3,\n                },\n            }",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026f42abfb50802ee1d71992b24e08f1a4b0550d/tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py"
+        },
+        "reviewed": {
+          "excerpt": "    chunks = []\n    for index, word in enumerate(\n        [\"This \", \"is \", \"a \", \"mock \", \"streamed \", \"response.\"]\n    ):\n        usage = {}\n        if index == 0:\n            usage = {\n                \"usageMetadata\": {\n                    \"promptTokenCount\": 25,\n                    \"toolUsePromptTokenCount\": 8,\n                    \"candidatesTokenCount\": 2,\n                    \"thoughtsTokenCount\": 3,\n                    \"totalTokenCount\": 38,\n                }\n            }\n        chunks.append(\n            {\n                \"candidates\": [\n                    {\n                        \"content\": {\"role\": \"model\", \"parts\": [{\"text\": word}]},\n                        \"index\": 0,\n                    }\n                ],\n                **usage,\n            }",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8496ebf391161e6e1a0e38cd568b503b8800b312/tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6_7IyT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1745518cf84739f76ba0c3e2d061d446fc87588e/tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/026f42abfb50802ee1d71992b24e08f1a4b0550d/tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/026f42abfb50802ee1d71992b24e08f1a4b0550d"
+      ],
+      "id": "PRRT_kwDOTuzK5c7GHcED",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

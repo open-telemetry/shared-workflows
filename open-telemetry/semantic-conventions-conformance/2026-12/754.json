@@ -1,0 +1,73 @@
+{
+  "head": "cd992d30fe53f64c62df12aba6e71933b04453f6",
+  "merge": "4665c46d600f9ba2e269e5ab2891fb806fca468d",
+  "merged": "2026-12-29T02:12:28Z",
+  "missing_roots": 0,
+  "number": 754,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Add a regression test that sets `OTEL_CONFORMANCE_WEAVER_STOP_TIMEOUT=0.5` and asserts that `weaver.end()` receives `timeout=1`. The updated configuration test raises in the constructor, before reaching this call, and existing `end()` stubs discard the arguments, so reverting this conversion to `int()` would leave the stop-timeout regression undetected.",
+      "created": "2026-12-24T16:04:36Z",
+      "hunk": "@@ -252,7 +254,7 @@ def start_weaver(policies: list[str]) -> WeaverLiveCheck:\n             else:\n                 completed = self._execute(scenario, weaver.otlp_endpoint)\n             report = weaver.end(\n-                timeout=int(timeout_seconds(*_WEAVER_STOP_TIMEOUT))\n+                timeout=math.ceil(timeout_seconds(*_WEAVER_STOP_TIMEOUT))",
+      "id": "PRRT_kwDOTuzK5c7Ip0vC",
+      "opened": "2026-12-24T16:04:37Z",
+      "path": "tools/runner/src/opentelemetry/conformance/_session.py",
+      "replies": [
+        {
+          "at": "2026-12-24T17:02:17Z",
+          "body": "I added a session test that sets `OTEL_CONFORMANCE_WEAVER_STOP_TIMEOUT=0.5` and checks that `weaver.end()` is called once with `timeout=1`.\n\nReverting just the stop-timeout conversion to `int()` made the new test fail with `timeout=0` while the other 34 session tests still passed. With the fix in place, all 484 runner tests passed locally.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/754#discussion_r5048510897"
+        }
+      ],
+      "reviewed": "2e802c9ffa6740758f84f8f7a5d7802f7b21914e",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/754#discussion_r5048052108"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Sub-second timeouts don't make sense here (and Weaver's inactivity timeout is whole seconds anyway), so instead of rounding up pls make the env var parser accept ints only: https://github.com/open-telemetry/semantic-conventions-conformance/blob/7d9ac8b4dde483b15af00e66a94b7f7f0ec367c5/tools/runner/src/opentelemetry/conformance/_env.py#L29-L52",
+      "created": "2026-12-24T19:37:46Z",
+      "hunk": "@@ -213,7 +214,8 @@ def run(self, name: str) -> ScenarioReport:\n \n         def start_weaver(policies: list[str]) -> WeaverLiveCheck:\n             return WeaverLiveCheck(\n-                inactivity_timeout=int(\n+                # Whole seconds, rounded up: 0 would turn the timeout off.\n+                inactivity_timeout=math.ceil(",
+      "id": "PRRT_kwDOTuzK5c7ItewG",
+      "opened": "2026-12-24T19:39:38Z",
+      "path": "tools/runner/src/opentelemetry/conformance/_session.py",
+      "replies": [
+        {
+          "at": "2026-12-24T22:58:51Z",
+          "body": "I moved validation into the environment parser and removed the rounding. Weaver inactivity and stop now accept positive integer seconds. A value like 0.5 logs a warning and falls back to 300 seconds for inactivity or 120 for stop.\n\nI scoped this to the two whole-second settings because startup, scenario execution and database startup already have tests for fractional overrides. I checked both Weaver calls and kept the 2.5-second startup case passing.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/754#discussion_r5050813950"
+        }
+      ],
+      "reviewed": "7d9ac8b4dde483b15af00e66a94b7f7f0ec367c5",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/754#discussion_r5049652053"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: a flag that still returns a float means callers keep wrapping it in `int()`; a separate int parser with int defaults would read cleaner.\n\n```python\ndef timeout_whole_seconds(variable: str, default: int) -> int:\n```",
+      "created": "2026-12-25T00:10:25Z",
+      "hunk": "@@ -26,30 +26,34 @@\n METRIC_EXPORT_INTERVAL_MILLIS = 2**31 - 1\n \n \n-def timeout_seconds(variable: str, default: float) -> float:\n+def timeout_seconds(\n+    variable: str, default: float, *, whole_seconds: bool = False\n+) -> float:",
+      "id": "PRRT_kwDOTuzK5c7Iw8mg",
+      "opened": "2026-12-25T00:12:51Z",
+      "path": "tools/runner/src/opentelemetry/conformance/_env.py",
+      "replies": [
+        {
+          "at": "2026-12-28T15:34:23Z",
+          "body": "I split out `timeout_whole_seconds(variable: str, default: int) -> int`. Inactivity and stop now use integer defaults of 300 and 120 seconds, so both callers can drop the casts. The parser test checks that `0.5` triggers a warning. The session tests verify both integer defaults reach Weaver and startup still accepts `2.5`.\n",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/754#discussion_r5075664779"
+        }
+      ],
+      "reviewed": "95a71d8b9b12f3331033307a0207a16c2b7b60b5",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/754#discussion_r5051183919"
+    }
+  ]
+}

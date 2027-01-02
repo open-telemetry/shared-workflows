@@ -1,0 +1,93 @@
+{
+  "head": "03a2dd4d3045754cdc52efc3dd18e02f48c02cd2",
+  "merge": "77dbfc6a4edb2f08b744444083785aa4dab88d7c",
+  "merged": "2026-12-15T08:07:54Z",
+  "missing_roots": 0,
+  "number": 22006,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`JedisServerError.errorType()` rejects every `JedisDataException` subclass, so confirmed errors such as `MOVED` lose `db.response.status_code` even though [Jedis 4.0 preserves the prefix](https://github.com/redis/jedis/blob/v4.0.0/src/main/java/redis/clients/jedis/Protocol.java) in the exception message. Extract confirmed response prefixes independently of error classification, preserve the existing exception-class fallback in `getErrorType()`, and extend the dedicated-error tests to check spans and metrics. The same issue affects `jedis-3.0/.../JedisDbAttributesGetter.java:60` and `jedis-2.0/.../JedisDbAttributesGetter.java:66`; retain the latter's wrapper handling.",
+      "created": "2026-12-14T23:25:03Z",
+      "hunk": "@@ -45,15 +45,20 @@ public Long getDbOperationBatchSize(JedisRequest request) {\n   @Nullable\n   public String getErrorType(\n       JedisRequest request, @Nullable Void unused, @Nullable Throwable error) {\n-    if (request.isServerError(error)) {\n-      String serverErrorType = JedisServerError.errorType(error);\n-      if (serverErrorType != null) {\n-        return serverErrorType;\n-      }\n+    String statusCode = getDbResponseStatusCode(request, null, error);\n+    if (statusCode != null) {\n+      return statusCode;\n     }\n     return error != null ? error.getClass().getName() : null;\n   }\n \n+  @Override\n+  @Nullable\n+  public String getDbResponseStatusCode(\n+      JedisRequest request, @Nullable Void unused, @Nullable Throwable error) {\n+    return request.isServerError(error) ? JedisServerError.errorType(error) : null;",
+      "id": "PRRT_kwDODJKVX87EHGzs",
+      "opened": "2026-12-14T23:25:04Z",
+      "path": "instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisDbAttributesGetter.java",
+      "replies": [
+        {
+          "at": "2026-12-14T23:38:57Z",
+          "body": "Fixed in d33b0f31; dedicated response codes are extracted independently of error classification, with focused unit and Redis integration coverage.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22006#discussion_r4921945573"
+        },
+        {
+          "at": "2026-12-14T23:42:18Z",
+          "body": "Verified in d33b0f31: Jedis 2.0, 3.0, and 4.0 now record usable codes from confirmed dedicated replies without changing `error.type`. The Jedis 2.3 wrapper still falls back to the original exception class, and the Jedis 4 `NOSCRIPT` test checks both the span and histogram point.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22006#discussion_r4921977502"
+        }
+      ],
+      "reviewed": "625aaa1f6660bca69fbc10085c6a0e28ac513f78",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22006#discussion_r4921817682"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Please update draft PR #22006 directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/e0d194b43f2d5ec1888b7db8e3f941e7b285a9a9`. Keep the branch assigned by GitHub Copilot cloud agent. Do not rename it or create a replacement branch or a new PR as a workaround. Keep any platform-assigned follow-up branch if GitHub creates one.\n\nFix the confirmed dedicated-exception response-code omission from the Copilot review at https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22006#discussion_r4921817682. Protocol decoders in Jedis 2.3/2.7, 3.0 and 4.0 pass the original `MOVED` reply text to `JedisMovedDataException`; Jedis 3.0/4.0 also preserve `NOSCRIPT` in `JedisNoScriptException`. The existing exact-class condition in `JedisServerError.errorType()` is correct for preserving the exception class in `error.type`, but the newly added `getDbResponseStatusCode()` uses the same condition and loses the prefix even for a decoder-confirmed `JedisDataException` subclass.\n\nIn the Jedis 2.0, 3.0 and 4.0 javaagent variants, separate the response-code lookup from classification. For `db.response.status_code` only, accept a usable prefix from a `JedisDataException` including subclasses when the current request confirms the exact exception as a server reply. Reuse existing ASCII prefix extraction; do not broaden parsing to non-data exceptions or unconfirmed/client/nested errors, synthesize new codes, or change request ownership. Keep `getErrorType()` behavior unchanged for generic, dedicated, unconfirmed and nested failures. In Jedis 2.3 retain the existing wrapper lookup for both getters, and keep the original outer exception class as the `error.type` fallback. Share the confirmed-error lookup where appropriate instead of duplicating the wrapper rule.\n\nExtend the existing extractor tests in all three variants to cover a confirmed dedicated reply with its code (direct and wrapped where applicable), still asserting the dedicated/original class in `error.type`. Do not require a Jedis class unavailable to the module's minimum version. Keep omission coverage for unusable prefixes and unconfirmed errors. Where practical add coverage using a real dedicated reply for Jedis 4 spans and metrics, such as `NOSCRIPT`, without changing the existing nested `WRONGTYPE`/`PING` isolation check. Run the focused Jedis tests when feasible. Keep the patch limited to this finding and do not touch the other clients or the source audit PR.",
+      "created": "2026-12-14T23:31:07Z",
+      "hunk": "@@ -45,15 +45,20 @@ public Long getDbOperationBatchSize(JedisRequest request) {\n   @Nullable\n   public String getErrorType(\n       JedisRequest request, @Nullable Void unused, @Nullable Throwable error) {\n-    if (request.isServerError(error)) {\n-      String serverErrorType = JedisServerError.errorType(error);\n-      if (serverErrorType != null) {\n-        return serverErrorType;\n-      }\n+    String statusCode = getDbResponseStatusCode(request, null, error);\n+    if (statusCode != null) {\n+      return statusCode;\n     }\n     return error != null ? error.getClass().getName() : null;\n   }\n \n+  @Override\n+  @Nullable\n+  public String getDbResponseStatusCode(\n+      JedisRequest request, @Nullable Void unused, @Nullable Throwable error) {\n+    return request.isServerError(error) ? JedisServerError.errorType(error) : null;",
+      "id": "PRRT_kwDODJKVX87EHO5v",
+      "opened": "2026-12-14T23:31:07Z",
+      "path": "instrumentation/jedis/jedis-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/JedisDbAttributesGetter.java",
+      "replies": [
+        {
+          "at": "2026-12-14T23:38:56Z",
+          "body": "Fixed in d33b0f31. Focused Jedis unit tests, formatting checks, and Redis integration tests passed. CodeQL analysis was skipped because its database was too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22006#discussion_r4921945493"
+        }
+      ],
+      "reviewed": "625aaa1f6660bca69fbc10085c6a0e28ac513f78",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22006#discussion_r4921872590"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This new span assertion silently accepts unexpected attributes. `.github/instructions/java-tests.instructions.md:296-298` calls for `hasAttributesSatisfyingExactly(...)` for that reason. Please include the complete expected EVALSHA attributes and use the exact assertion so telemetry regressions are detected.",
+      "created": "2026-12-14T23:46:10Z",
+      "hunk": "@@ -171,6 +173,31 @@ void wrongTypeErrorType() {\n     assertErrorType(\"WRONGTYPE\");\n   }\n \n+  @Test\n+  void noScriptErrorResponseStatusCode() {\n+    assertThatThrownBy(() -> jedis.evalsha(\"0000000000000000000000000000000000000000\"))\n+        .isInstanceOf(JedisNoScriptException.class)\n+        .hasMessageStartingWith(\"NOSCRIPT\");\n+\n+    testing.waitAndAssertTraces(trace ->\n+        trace.hasSpansSatisfyingExactly(span ->\n+            span.hasAttributesSatisfying(\n+                equalTo(DB_RESPONSE_STATUS_CODE, \"NOSCRIPT\"),\n+                equalTo(ERROR_TYPE, JedisNoScriptException.class.getName()))));",
+      "id": "PRRT_kwDODJKVX87EHjdw",
+      "opened": "2026-12-14T23:46:10Z",
+      "path": "instrumentation/jedis/jedis-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/Jedis40ClientTest.java",
+      "replies": [
+        {
+          "at": "2026-12-15T00:04:17Z",
+          "body": "Fixed in 03a2dd4d: the EVALSHA span test now checks the full expected attribute set, including `NOSCRIPT` and the exception class. The histogram assertion and production telemetry are unchanged.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22006#discussion_r4922202286"
+        }
+      ],
+      "reviewed": "d33b0f31e2d2134c9bd68a19edcde7521eb2ab9e",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22006#discussion_r4922013434"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Please update draft PR #22006 directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/e0d194b43f2d5ec1888b7db8e3f941e7b285a9a9`. Keep the branch assigned by GitHub Copilot cloud agent. Do not rename it or create a replacement branch or a new PR as a workaround. Keep any platform-assigned follow-up branch if GitHub creates one.\n\nAddress https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22006#discussion_r4922013434. In `Jedis40ClientTest.noScriptErrorResponseStatusCode()`, replace the new span's typed subset assertion with `hasAttributesSatisfyingExactly(...)`, asserting the complete set of attributes actually expected on this EVALSHA span. Use the same typed attribute keys, expected peer/namespace values, and formatting as nearby exact single-command span assertions; verify the expected query text against the working mode(s) rather than assuming it. Retain the `NOSCRIPT` status code and `JedisNoScriptException` error type expectations, and keep the metric subset assertion, operation, and production telemetry unchanged. Limit the change to this test's span assertion and run the focused integration test and formatter if feasible.",
+      "created": "2026-12-14T23:48:04Z",
+      "hunk": "@@ -171,6 +173,31 @@ void wrongTypeErrorType() {\n     assertErrorType(\"WRONGTYPE\");\n   }\n \n+  @Test\n+  void noScriptErrorResponseStatusCode() {\n+    assertThatThrownBy(() -> jedis.evalsha(\"0000000000000000000000000000000000000000\"))\n+        .isInstanceOf(JedisNoScriptException.class)\n+        .hasMessageStartingWith(\"NOSCRIPT\");\n+\n+    testing.waitAndAssertTraces(trace ->\n+        trace.hasSpansSatisfyingExactly(span ->\n+            span.hasAttributesSatisfying(\n+                equalTo(DB_RESPONSE_STATUS_CODE, \"NOSCRIPT\"),\n+                equalTo(ERROR_TYPE, JedisNoScriptException.class.getName()))));",
+      "id": "PRRT_kwDODJKVX87EHl7E",
+      "opened": "2026-12-14T23:48:04Z",
+      "path": "instrumentation/jedis/jedis-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jedis/v4_0/Jedis40ClientTest.java",
+      "replies": [],
+      "reviewed": "d33b0f31e2d2134c9bd68a19edcde7521eb2ab9e",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22006#discussion_r4922030213"
+    }
+  ]
+}

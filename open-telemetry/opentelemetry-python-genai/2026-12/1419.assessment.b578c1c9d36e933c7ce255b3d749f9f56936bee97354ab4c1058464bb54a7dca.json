@@ -1,0 +1,75 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "5f1cd2aeed12c52c90fc6ad976ec41ee560ab1aadaea15c46c040d9639d67bd1",
+  "input_digest": "b578c1c9d36e933c7ce255b3d749f9f56936bee97354ab4c1058464bb54a7dca",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6f2448f8ae938500f2037e024e3639a5ca2ae12c/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_agent_call_counts.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/305523ed820a369f3e9ae1449ab80d54ff966a2f/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_agent_call_counts.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/1a5b77bfe11b3811196992c12ddef26409abf784"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def run_workflow_pre_hook(*args: Any, **kwargs: Any) -> None:\n        wf.run(\"Direct sync workflow\")\n\n    outer_wf_model = _ScriptedModel(\n        id=\"outer-wf-model\",\n        turns=[\n            ModelResponse(tool_calls=[_tool_call(\"wf1\", \"_double\", {\"x\": 3})]),\n            ModelResponse(content=\"Outer done\"),\n        ],\n    )\n    Agent(\n        name=\"outer-wf-agent\",\n        model=outer_wf_model,\n        tools=[_double],\n        pre_hooks=[run_workflow_pre_hook],\n    ).run(\"Run sync workflow in pre-hook\")\n\n    async def arun_workflow_pre_hook(*args: Any, **kwargs: Any) -> None:\n        await wf.arun(\"Direct async workflow\")\n\n    outer_async_wf_model = _ScriptedModel(\n        id=\"outer-async-wf-model\",\n        turns=[\n            ModelResponse(\n                tool_calls=[_tool_call(\"wf2\", \"_async_double\", {\"x\": 4})]\n            ),\n            ModelResponse(content=\"Outer async done\"),\n        ],\n    )\n    await Agent(\n        name=\"outer-wf-async-agent\",\n        model=outer_async_wf_model,\n        tools=[_async_double],\n        pre_hooks=[arun_workflow_pre_hook],\n    ).arun(\"Run async workflow in pre-hook\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_agent_call_counts.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/305523ed820a369f3e9ae1449ab80d54ff966a2f/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_agent_call_counts.py"
+        },
+        "reviewed": {
+          "excerpt": "    # Running a workflow inside an agent also stays isolated from the outer agent.\n    def run_workflow_tool() -> str:\n        \"\"\"Execute a workflow from inside an agent tool.\"\"\"\n        wf.run(\"Nested workflow\")\n        return \"wf-done\"\n\n    outer_wf_model = _ScriptedModel(\n        id=\"outer-wf-model\",\n        turns=[\n            ModelResponse(\n                tool_calls=[_tool_call(\"wf1\", \"run_workflow_tool\", {})]\n            ),\n            ModelResponse(content=\"Outer done\"),\n        ],\n    )\n    Agent(\n        name=\"outer-wf-agent\",\n        model=outer_wf_model,\n        tools=[run_workflow_tool],\n    ).run(\"Run nested workflow\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_agent_call_counts.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6f2448f8ae938500f2037e024e3639a5ca2ae12c/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_agent_call_counts.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87J0TO2",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6f2448f8ae938500f2037e024e3639a5ca2ae12c/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_agent_call_counts.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/305523ed820a369f3e9ae1449ab80d54ff966a2f/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_agent_call_counts.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/305523ed820a369f3e9ae1449ab80d54ff966a2f/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_agent_call_counts.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/1a5b77bfe11b3811196992c12ddef26409abf784"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    inferences, tools = _agent_call_counts(metric_reader)\n    assert inferences[\"err-agent\"] == [1]\n    assert tools[\"err-agent\"] == [0]\n    assert inferences[\"tool-err-agent\"] == [2]\n    assert tools[\"tool-err-agent\"] == [1]\n    assert inferences[\"sync-early-close-agent\"] == [1]\n    assert tools[\"sync-early-close-agent\"] == [0]\n    assert inferences[\"async-early-close-agent\"] == [1]\n    assert tools[\"async-early-close-agent\"] == [0]\n    assert inferences[\"mid-stream-error-agent\"] == [1]\n    assert tools[\"mid-stream-error-agent\"] == [0]\n    assert inferences[\"cancelled-stream-agent\"] == [1]\n    assert tools[\"cancelled-stream-agent\"] == [0]\n    assert inferences[\"abandoned-stream-agent\"] == [1]\n    assert tools[\"abandoned-stream-agent\"] == [0]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_agent_call_counts.py",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/305523ed820a369f3e9ae1449ab80d54ff966a2f/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_agent_call_counts.py"
+        },
+        "reviewed": {
+          "excerpt": "    inferences, tools = _agent_call_counts(metric_reader)\n    assert inferences[\"err-agent\"] == [1]\n    assert tools[\"err-agent\"] == [0]\n    assert inferences[\"tool-err-agent\"] == [2]\n    assert tools[\"tool-err-agent\"] == [1]\n    assert len(inferences[\"early-close-agent\"]) == 1\n    assert inferences[\"early-close-agent\"][0] >= 1",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_agent_call_counts.py",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6f2448f8ae938500f2037e024e3639a5ca2ae12c/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_agent_call_counts.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87J0TPP",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1a5b77bfe11b3811196992c12ddef26409abf784/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_agent_call_counts.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/a9d0f17bf97d5b0c7078706e644722a8e984528b",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/305523ed820a369f3e9ae1449ab80d54ff966a2f/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_agent_call_counts.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/305523ed820a369f3e9ae1449ab80d54ff966a2f/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_agent_call_counts.py"
+      ],
+      "id": "PRRT_kwDOSbspP87J0u2Q",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "head": "474cb1624c8624d6b1cf7d9ee14b17fdd1edf16a",
+  "merge": "6ce184815721a304768462fae620d3d99962d0ce",
+  "merged": "2026-12-21T22:03:59Z",
+  "missing_roots": 0,
+  "number": 22186,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The file stream needs its own try-with-resources entry. `JarOutputStream(OutputStream, Manifest)` writes during construction, so an `IOException` there leaves the underlying file handle open because the wrapper was never registered for cleanup. Register the file stream before constructing the wrapper, as required by `.github/instructions/java-tests.instructions.md:158–161`.",
+      "created": "2026-12-19T00:25:50Z",
+      "hunk": "@@ -19,28 +19,58 @@\n import io.opentelemetry.api.logs.Logger;\n import io.opentelemetry.api.trace.Tracer;\n import io.opentelemetry.sdk.testing.assertj.AttributesAssert;\n-import java.io.File;\n import java.io.IOException;\n-import java.net.MalformedURLException;\n import java.net.URL;\n import java.nio.file.Files;\n import java.nio.file.Path;\n import java.security.MessageDigest;\n import java.security.NoSuchAlgorithmException;\n import java.util.function.Consumer;\n+import java.util.jar.Attributes.Name;\n import java.util.jar.JarEntry;\n import java.util.jar.JarOutputStream;\n+import java.util.jar.Manifest;\n import java.util.stream.Stream;\n import org.junit.jupiter.api.Test;\n import org.junit.jupiter.api.io.TempDir;\n import org.junit.jupiter.params.ParameterizedTest;\n import org.junit.jupiter.params.provider.Arguments;\n+import org.junit.jupiter.params.provider.CsvSource;\n import org.junit.jupiter.params.provider.MethodSource;\n import org.mockito.ArgumentCaptor;\n import org.springframework.http.HttpRequest;\n \n class JarAnalyzerTest {\n \n+  @ParameterizedTest\n+  @CsvSource({\n+    \"opentelemetry-javaagent-runtime-telemetry-1.0.jar, jar, javaagent\",\n+    \"app.war, war, Dummy App\"\n+  })\n+  void processUrl_EmitsManifestMetadata(\n+      String filename, String type, String title, @TempDir Path tempDir)\n+      throws IOException, NoSuchAlgorithmException {\n+    Path archive = tempDir.resolve(filename);\n+    Manifest manifest = new Manifest();\n+    manifest.getMainAttributes().put(Name.MANIFEST_VERSION, \"1.0\");\n+    manifest.getMainAttributes().put(Name.IMPLEMENTATION_TITLE, title);\n+    manifest.getMainAttributes().put(Name.IMPLEMENTATION_VENDOR, \"OpenTelemetry\");\n+    try (JarOutputStream out = new JarOutputStream(Files.newOutputStream(archive), manifest)) {",
+      "id": "PRRT_kwDODJKVX87GYsD4",
+      "opened": "2026-12-19T00:25:50Z",
+      "path": "instrumentation/runtime-telemetry/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarAnalyzerTest.java",
+      "replies": [],
+      "reviewed": "f984ad5e9f7b64f129123ca0b69a7065dce4af0e",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22186#discussion_r4985093627"
+    }
+  ]
+}

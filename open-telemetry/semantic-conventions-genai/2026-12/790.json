@@ -1,0 +1,52 @@
+{
+  "head": "43b90da918136098139f1fdeef8bd3e79a46d218",
+  "merge": "a4bedcda6f51f9a61746286c61761545401beb8c",
+  "merged": "2026-12-18T04:45:55Z",
+  "missing_roots": 0,
+  "number": 790,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "steverao"
+      },
+      "body": "Could the Gemini Live mock check the two penalty values in the WebSocket setup before acknowledging it? The scenario sets them through the deprecated `LiveConnectConfig.generation_config` path and reads them back from the local config for the span. Today the mock acknowledges any setup, so the reference would still pass if the SDK dropped either field on the wire. An assertion on the received setup would show that these span attributes describe options the client actually sent.\n",
+      "created": "2026-12-08T01:53:45Z",
+      "hunk": "@@ -454,8 +473,15 @@ async def run_gemini_live_reference():\n         response_modalities=[\"AUDIO\"],\n         input_audio_transcription=types.AudioTranscriptionConfig(),\n         output_audio_transcription=types.AudioTranscriptionConfig(),\n+        temperature=0.7,\n+        top_p=0.9,\n+        top_k=40,\n+        seed=42,\n+        generation_config=types.GenerationConfig(\n+            frequency_penalty=0.2,",
+      "id": "PRRT_kwDOSUeMrM7A9xKR",
+      "opened": "2026-12-08T01:53:49Z",
+      "path": "reference/scenarios/gemini-live/scenario.py",
+      "replies": [
+        {
+          "at": "2026-12-10T17:30:19Z",
+          "body": "Ack updated the mock to check it",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/790#discussion_r4876389249"
+        }
+      ],
+      "reviewed": "4aade906e5486196c37257e4300d425f2c4ad83f",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/790#discussion_r4834816174"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "I got confused by the word sampling in the PR title and here\n\n```suggestion\nAdd request attributes for model generation parameters (`gen_ai.request.temperature`, `gen_ai.request.top_p`, `gen_ai.request.top_k`, `gen_ai.request.seed`, `gen_ai.request.frequency_penalty`, `gen_ai.request.presence_penalty`) to `gen_ai.realtime_inference.client`.\n```",
+      "created": "2026-12-15T19:39:46Z",
+      "hunk": "@@ -0,0 +1 @@\n+Add sampling request attributes (`gen_ai.request.temperature`, `gen_ai.request.top_p`, `gen_ai.request.top_k`, `gen_ai.request.seed`, `gen_ai.request.frequency_penalty`, `gen_ai.request.presence_penalty`) to `gen_ai.realtime_inference.client`.",
+      "id": "PRRT_kwDOSUeMrM7EnBVf",
+      "opened": "2026-12-15T19:39:50Z",
+      "path": "changelog.d/790.enhancement.md",
+      "replies": [
+        {
+          "at": "2026-12-16T19:58:38Z",
+          "body": "Updated both the changelog fragment (768dc0f2) and the PR title to use \"request attributes for model generation parameters\".",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/790#discussion_r4952317024"
+        }
+      ],
+      "reviewed": "d1e05a06b5f21110844afce7a306632a10b4529a",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/790#discussion_r4935627295"
+    }
+  ]
+}

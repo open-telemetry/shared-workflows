@@ -1,0 +1,70 @@
+{
+  "head": "149cd99bb4fc8385e8e33e3e4635c5b8cda77b20",
+  "merge": "351ad489b690659e029e5f31bceef6c384ce8182",
+  "merged": "2026-12-29T22:47:27Z",
+  "missing_roots": 0,
+  "number": 759,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "With `--rootdir=/repo`, collecting both `/repo/tmp/other` and `/tmp/other` maps their output to the same `DIR/tmp/other` folder. Same-named reports and `data.json` then overwrite each other. Use disjoint namespaces for root-relative and external paths, preserving the external filesystem anchor, and add a regression test collecting both directories.",
+      "created": "2026-12-25T02:13:21Z",
+      "hunk": "@@ -124,6 +136,31 @@ def _session_for(config: pytest.Config, directory: Path) -> ConformanceSession:\n         spec = load_spec(directory)\n         specs[directory] = spec\n     factory: SessionFactory = resolve_runner(directory, spec=spec)\n-    session = config.stash[_STACK].enter_context(factory(directory, spec=spec))\n+    report_dir, data_file = _output_paths(config, directory)\n+    session = config.stash[_STACK].enter_context(\n+        factory(\n+            directory, report_dir=report_dir, data_file=data_file, spec=spec\n+        )\n+    )\n     sessions[directory] = session\n     return session\n+\n+\n+def _output_paths(\n+    config: pytest.Config, directory: Path\n+) -> tuple[Path | None, Path | None]:\n+    \"\"\"Where ``directory`` writes its reports and data file.\n+\n+    ``None`` leaves both to the session's defaults. Under\n+    ``--conformance-output-dir`` each directory keeps its path from the\n+    rootdir, because sibling implementations run the same scenario names.\n+    \"\"\"\n+    output_dir: Path | None = config.getoption(\"--conformance-output-dir\")\n+    if output_dir is None:\n+        return None, None\n+    try:\n+        name = directory.relative_to(config.rootpath)\n+    except ValueError:\n+        name = directory.relative_to(directory.anchor)",
+      "id": "PRRT_kwDOTuzK5c7IyYma",
+      "opened": "2026-12-25T02:13:21Z",
+      "path": "tools/runner/src/opentelemetry/conformance/pytest_plugin.py",
+      "replies": [],
+      "reviewed": "69368ad74f469f5634176557de6aab45a5969768",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/759#discussion_r5051828544"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The encoded absolute path can collide with an unescaped relative path. With rootdir `/repo`, `/external/conformance` and `/repo/%2Fexternal%2Fconformance` both write to `DIR/%2Fexternal%2Fconformance`, overwriting each other's scenario reports and `data.json`. Use separate output namespaces for inside-root and outside-root directories, and update the path assertions accordingly.",
+      "created": "2026-12-25T03:42:18Z",
+      "hunk": "@@ -124,6 +137,33 @@ def _session_for(config: pytest.Config, directory: Path) -> ConformanceSession:\n         spec = load_spec(directory)\n         specs[directory] = spec\n     factory: SessionFactory = resolve_runner(directory, spec=spec)\n-    session = config.stash[_STACK].enter_context(factory(directory, spec=spec))\n+    report_dir, data_file = _output_paths(config, directory)\n+    session = config.stash[_STACK].enter_context(\n+        factory(\n+            directory, report_dir=report_dir, data_file=data_file, spec=spec\n+        )\n+    )\n     sessions[directory] = session\n     return session\n+\n+\n+def _output_paths(\n+    config: pytest.Config, directory: Path\n+) -> tuple[Path | None, Path | None]:\n+    \"\"\"Where ``directory`` writes its reports and data file.\n+\n+    ``None`` leaves both to the session's defaults. Under\n+    ``--conformance-output-dir`` each directory keeps its path from the\n+    rootdir, because sibling implementations run the same scenario names.\n+    \"\"\"\n+    output_dir: Path | None = config.getoption(\"--conformance-output-dir\")\n+    if output_dir is None:\n+        return None, None\n+    try:\n+        name = directory.relative_to(config.rootpath)\n+    except ValueError:\n+        # Outside the rootdir. One folder named after the whole path can't\n+        # be where a directory inside the rootdir writes.\n+        name = Path(quote(str(directory), safe=\"\"))",
+      "id": "PRRT_kwDOTuzK5c7Izcf5",
+      "opened": "2026-12-25T03:42:19Z",
+      "path": "tools/runner/src/opentelemetry/conformance/pytest_plugin.py",
+      "replies": [],
+      "reviewed": "a99248bed92a738a6e47ed1c190d18667ee49943",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/759#discussion_r5052293452"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Encoding an entire absolute path into one folder name breaks valid directories outside `rootdir`: `/external/` followed by four 65-character components produces a 283-byte name, exceeding the common 255-byte component limit. The session then fails when creating its report directory. Use a bounded identifier, such as a stable path hash, and add a long-external-path regression test.",
+      "created": "2026-12-25T03:42:18Z",
+      "hunk": "@@ -124,6 +137,33 @@ def _session_for(config: pytest.Config, directory: Path) -> ConformanceSession:\n         spec = load_spec(directory)\n         specs[directory] = spec\n     factory: SessionFactory = resolve_runner(directory, spec=spec)\n-    session = config.stash[_STACK].enter_context(factory(directory, spec=spec))\n+    report_dir, data_file = _output_paths(config, directory)\n+    session = config.stash[_STACK].enter_context(\n+        factory(\n+            directory, report_dir=report_dir, data_file=data_file, spec=spec\n+        )\n+    )\n     sessions[directory] = session\n     return session\n+\n+\n+def _output_paths(\n+    config: pytest.Config, directory: Path\n+) -> tuple[Path | None, Path | None]:\n+    \"\"\"Where ``directory`` writes its reports and data file.\n+\n+    ``None`` leaves both to the session's defaults. Under\n+    ``--conformance-output-dir`` each directory keeps its path from the\n+    rootdir, because sibling implementations run the same scenario names.\n+    \"\"\"\n+    output_dir: Path | None = config.getoption(\"--conformance-output-dir\")\n+    if output_dir is None:\n+        return None, None\n+    try:\n+        name = directory.relative_to(config.rootpath)\n+    except ValueError:\n+        # Outside the rootdir. One folder named after the whole path can't\n+        # be where a directory inside the rootdir writes.\n+        name = Path(quote(str(directory), safe=\"\"))",
+      "id": "PRRT_kwDOTuzK5c7Izcfm",
+      "opened": "2026-12-25T03:42:19Z",
+      "path": "tools/runner/src/opentelemetry/conformance/pytest_plugin.py",
+      "replies": [],
+      "reviewed": "a99248bed92a738a6e47ed1c190d18667ee49943",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/759#discussion_r5052293421"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Naming the folder from the rootdir drops the package from the path, so runs of different packages with their own rootdirs write to the same place, and the second run overwrites the first one's data. For example, both of these write `.conformance/tests/conformance/data.json`:\n\n```sh\npytest --rootdir=package-a --conformance-output-dir=.conformance package-a/tests/conformance\npytest --rootdir=package-b --conformance-output-dir=.conformance package-b/tests/conformance\n```\n\nNaming it relative to where pytest runs, the same base as the output dir, keeps them apart:\n\n```suggestion\n        name = directory.relative_to(config.invocation_params.dir)\n```\n",
+      "created": "2026-12-29T01:49:52Z",
+      "hunk": "@@ -124,6 +138,34 @@ def _session_for(config: pytest.Config, directory: Path) -> ConformanceSession:\n         spec = load_spec(directory)\n         specs[directory] = spec\n     factory: SessionFactory = resolve_runner(directory, spec=spec)\n-    session = config.stash[_STACK].enter_context(factory(directory, spec=spec))\n+    report_dir, data_file = _output_paths(config, directory)\n+    session = config.stash[_STACK].enter_context(\n+        factory(\n+            directory, report_dir=report_dir, data_file=data_file, spec=spec\n+        )\n+    )\n     sessions[directory] = session\n     return session\n+\n+\n+def _output_paths(\n+    config: pytest.Config, directory: Path\n+) -> tuple[Path | None, Path | None]:\n+    \"\"\"Where ``directory`` writes its reports and data file.\n+\n+    ``None`` leaves both to the session's defaults. Under\n+    ``--conformance-output-dir`` each directory keeps its path from the\n+    rootdir, because sibling implementations run the same scenario names.\n+    \"\"\"\n+    output_dir: Path | None = config.getoption(\"--conformance-output-dir\")\n+    if output_dir is None:\n+        return None, None\n+    try:\n+        name = directory.relative_to(config.rootpath)",
+      "id": "PRRT_kwDOTuzK5c7J1Xnr",
+      "opened": "2026-12-29T03:28:14Z",
+      "path": "tools/runner/src/opentelemetry/conformance/pytest_plugin.py",
+      "replies": [],
+      "reviewed": "84a63df8fec5c2e2b87d018aa450b8c9f0110566",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/759#discussion_r5080912770"
+    }
+  ]
+}

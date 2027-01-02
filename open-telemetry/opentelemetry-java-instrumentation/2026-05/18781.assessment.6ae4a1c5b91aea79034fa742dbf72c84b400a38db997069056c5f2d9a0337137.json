@@ -1,0 +1,231 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d502e3ef9547ba2f8e5c7fdd35e916512170aa5c8edd8bea1c862fdda54d14f6",
+  "input_digest": "6ae4a1c5b91aea79034fa742dbf72c84b400a38db997069056c5f2d9a0337137",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/990ffb4b635bca2993c5a006d47e07ec9ff06f63/instrumentation/ktor/ktor-3.0/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3f1fd397af2d3f3d760602ffd6c2f8013b16f37f/instrumentation/ktor/ktor-3.0/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4c8bc7ae9a583432f11bb1b294d9d185b03f895c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "val ktorVersion = \"3.0.0\"\n\ndependencies {\n  library(\"io.ktor:ktor-client-core:$ktorVersion\")\n  library(\"io.ktor:ktor-server-core:$ktorVersion\")",
+          "path": "instrumentation/ktor/ktor-3.0/library/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3f1fd397af2d3f3d760602ffd6c2f8013b16f37f/instrumentation/ktor/ktor-3.0/library/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "val ktorVersion = \"3.5.0\"\n\ndependencies {\n  library(\"io.ktor:ktor-client-core:$ktorVersion\")\n  library(\"io.ktor:ktor-server-core:$ktorVersion\")",
+          "path": "instrumentation/ktor/ktor-3.0/library/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/990ffb4b635bca2993c5a006d47e07ec9ff06f63/instrumentation/ktor/ktor-3.0/library/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86C2OQZ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/990ffb4b635bca2993c5a006d47e07ec9ff06f63/instrumentation/ktor/ktor-3.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3f1fd397af2d3f3d760602ffd6c2f8013b16f37f/instrumentation/ktor/ktor-3.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4c8bc7ae9a583432f11bb1b294d9d185b03f895c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "muzzle {\n  pass {\n    group.set(\"io.ktor\")\n    module.set(\"ktor-client-core\")\n    versions.set(\"[3.0.0,)\")\n    assertInverse.set(true)\n    excludeInstrumentationName(\"ktor-server\")\n  }\n  pass {\n    group.set(\"io.ktor\")\n    module.set(\"ktor-server-core\")\n    versions.set(\"[3.0.0,)\")\n    assertInverse.set(true)\n    excludeInstrumentationName(\"ktor-client\")\n  }\n}\n\nval ktorVersion = \"3.0.0\"\n\ndependencies {\n  library(\"io.ktor:ktor-client-core:$ktorVersion\")\n  library(\"io.ktor:ktor-server-core:$ktorVersion\")",
+          "path": "instrumentation/ktor/ktor-3.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3f1fd397af2d3f3d760602ffd6c2f8013b16f37f/instrumentation/ktor/ktor-3.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "muzzle {\n  pass {\n    group.set(\"io.ktor\")\n    module.set(\"ktor-client-core\")\n    versions.set(\"[3.0.0,)\")\n    assertInverse.set(true)\n    excludeInstrumentationName(\"ktor-server\")\n  }\n  pass {\n    group.set(\"io.ktor\")\n    module.set(\"ktor-server-core\")\n    versions.set(\"[3.0.0,)\")\n    assertInverse.set(true)\n    excludeInstrumentationName(\"ktor-client\")\n  }\n}\n\nval ktorVersion = \"3.5.0\"\n\ndependencies {\n  library(\"io.ktor:ktor-client-core:$ktorVersion\")\n  library(\"io.ktor:ktor-server-core:$ktorVersion\")",
+          "path": "instrumentation/ktor/ktor-3.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/990ffb4b635bca2993c5a006d47e07ec9ff06f63/instrumentation/ktor/ktor-3.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86C2ORd",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/990ffb4b635bca2993c5a006d47e07ec9ff06f63/instrumentation/ktor/ktor-3.0/testing/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3f1fd397af2d3f3d760602ffd6c2f8013b16f37f/instrumentation/ktor/ktor-3.0/testing/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4c8bc7ae9a583432f11bb1b294d9d185b03f895c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "val ktorVersion = \"3.0.0\"\n\ndependencies {\n  api(\"io.opentelemetry.javaagent:opentelemetry-testing-common\")\n\n  implementation(\"io.ktor:ktor-client-core:$ktorVersion\")\n  implementation(\"io.ktor:ktor-server-core:$ktorVersion\")",
+          "path": "instrumentation/ktor/ktor-3.0/testing/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3f1fd397af2d3f3d760602ffd6c2f8013b16f37f/instrumentation/ktor/ktor-3.0/testing/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "val ktorVersion = \"3.5.0\"\n\ndependencies {\n  api(\"io.opentelemetry.javaagent:opentelemetry-testing-common\")\n\n  implementation(\"io.ktor:ktor-client-core:$ktorVersion\")\n  implementation(\"io.ktor:ktor-server-core:$ktorVersion\")",
+          "path": "instrumentation/ktor/ktor-3.0/testing/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/990ffb4b635bca2993c5a006d47e07ec9ff06f63/instrumentation/ktor/ktor-3.0/testing/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86C2OSS",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/990ffb4b635bca2993c5a006d47e07ec9ff06f63/instrumentation/ktor/ktor-3.0/library/src/test/kotlin/io/opentelemetry/instrumentation/ktor/v3_0/KtorHttpClientStreamingTest.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3f1fd397af2d3f3d760602ffd6c2f8013b16f37f/instrumentation/ktor/ktor-3.0/library/src/test/kotlin/io/opentelemetry/instrumentation/ktor/v3_0/KtorHttpClientStreamingTest.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3f1fd397af2d3f3d760602ffd6c2f8013b16f37f/instrumentation/ktor/ktor-3.0/testing/src/main/kotlin/io/opentelemetry/instrumentation/ktor/v3_0/AbstractKtorHttpClientTest.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4c8bc7ae9a583432f11bb1b294d9d185b03f895c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @AfterAll\n  fun tearDown() {\n    client.close()\n    singleConnectionClient.close()\n  }",
+          "path": "instrumentation/ktor/ktor-3.0/testing/src/main/kotlin/io/opentelemetry/instrumentation/ktor/v3_0/AbstractKtorHttpClientTest.kt",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3f1fd397af2d3f3d760602ffd6c2f8013b16f37f/instrumentation/ktor/ktor-3.0/testing/src/main/kotlin/io/opentelemetry/instrumentation/ktor/v3_0/AbstractKtorHttpClientTest.kt"
+        },
+        "reviewed": {
+          "excerpt": "    runBlocking {\n      withTimeout(5.seconds) {\n        repeat(3) {\n          client.prepareGet(\"http://localhost:$serverPort/success\").execute { response ->\n            response.bodyAsText()\n          }\n        }\n      }\n    }\n\n    client.close()",
+          "path": "instrumentation/ktor/ktor-3.0/library/src/test/kotlin/io/opentelemetry/instrumentation/ktor/v3_0/KtorHttpClientStreamingTest.kt",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/990ffb4b635bca2993c5a006d47e07ec9ff06f63/instrumentation/ktor/ktor-3.0/library/src/test/kotlin/io/opentelemetry/instrumentation/ktor/v3_0/KtorHttpClientStreamingTest.kt"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86C2OTA",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/09264728efd08ba23516724bb9f031738873b1ea/instrumentation/ktor/ktor-3.0/library/src/test/kotlin/io/opentelemetry/instrumentation/ktor/v3_0/KtorHttpClientStreamingTest.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3f1fd397af2d3f3d760602ffd6c2f8013b16f37f/instrumentation/ktor/ktor-3.0/library/src/test/kotlin/io/opentelemetry/instrumentation/ktor/v3_0/KtorHttpClientStreamingTest.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3f1fd397af2d3f3d760602ffd6c2f8013b16f37f/instrumentation/ktor/ktor-3.0/testing/src/main/kotlin/io/opentelemetry/instrumentation/ktor/v3_0/AbstractKtorHttpClientTest.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2e95e418f9faec14ac8a527405995a673592d398"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  fun sendStreamingRequest(request: HttpRequestBuilder) = runBlocking {\n    // withTimeout ensures requests complete before the HttpTimeout fires. The bug this guards\n    // against caused the instrumentation to prevent timely completion of streaming requests.\n    withTimeout(5.seconds) {\n      client.prepareRequest(request).execute { response ->\n        response.bodyAsText()\n        response.status.value\n      }\n    }\n  }\n\n  @Test\n  fun streamingRequestCompletesPromptly() {\n    val uri = resolveAddress(\"/success\")\n    val request = buildRequest(\"GET\", uri, mutableMapOf())\n\n    sendStreamingRequest(request)\n\n    testing.waitAndAssertTraces(\n      { trace ->\n        trace.hasSpansSatisfyingExactly(\n          { span -> span.hasName(\"GET\").hasKind(SpanKind.CLIENT).hasNoParent() },\n          { span -> assertServerSpan(span).hasParent(trace.getSpan(0)) },\n        )\n      }\n    )\n  }",
+          "path": "instrumentation/ktor/ktor-3.0/testing/src/main/kotlin/io/opentelemetry/instrumentation/ktor/v3_0/AbstractKtorHttpClientTest.kt",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3f1fd397af2d3f3d760602ffd6c2f8013b16f37f/instrumentation/ktor/ktor-3.0/testing/src/main/kotlin/io/opentelemetry/instrumentation/ktor/v3_0/AbstractKtorHttpClientTest.kt"
+        },
+        "reviewed": {
+          "excerpt": "    val maxSpanDuration = 5.seconds\n    val traces = testing.waitForTraces(3)\n    traces.forEach { trace ->\n      trace.forEach { span ->\n        val spanDuration = (span.endEpochNanos - span.startEpochNanos).nanoseconds\n        assert(spanDuration < maxSpanDuration) {\n          \"Span duration $spanDuration exceeded $maxSpanDuration — likely waiting for request timeout\"\n        }\n      }\n    }",
+          "path": "instrumentation/ktor/ktor-3.0/library/src/test/kotlin/io/opentelemetry/instrumentation/ktor/v3_0/KtorHttpClientStreamingTest.kt",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/09264728efd08ba23516724bb9f031738873b1ea/instrumentation/ktor/ktor-3.0/library/src/test/kotlin/io/opentelemetry/instrumentation/ktor/v3_0/KtorHttpClientStreamingTest.kt"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86C26-y",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/09264728efd08ba23516724bb9f031738873b1ea/instrumentation/ktor/ktor-3.0/library/src/test/kotlin/io/opentelemetry/instrumentation/ktor/v3_0/KtorHttpClientStreamingTest.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3f1fd397af2d3f3d760602ffd6c2f8013b16f37f/instrumentation/ktor/ktor-3.0/library/src/test/kotlin/io/opentelemetry/instrumentation/ktor/v3_0/KtorHttpClientStreamingTest.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3f1fd397af2d3f3d760602ffd6c2f8013b16f37f/instrumentation/ktor/ktor-3.0/testing/src/main/kotlin/io/opentelemetry/instrumentation/ktor/v3_0/AbstractKtorHttpClientTest.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d19e5cbf514099543466abecb98735bbeb43ca35"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  fun streamingRequestCompletesPromptly() {\n    val uri = resolveAddress(\"/success\")\n    val request = buildRequest(\"GET\", uri, mutableMapOf())\n\n    sendStreamingRequest(request)",
+          "path": "instrumentation/ktor/ktor-3.0/testing/src/main/kotlin/io/opentelemetry/instrumentation/ktor/v3_0/AbstractKtorHttpClientTest.kt",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3f1fd397af2d3f3d760602ffd6c2f8013b16f37f/instrumentation/ktor/ktor-3.0/testing/src/main/kotlin/io/opentelemetry/instrumentation/ktor/v3_0/AbstractKtorHttpClientTest.kt"
+        },
+        "reviewed": {
+          "excerpt": "    private val serverPort = ServerSocket(0).use { it.localPort }\n\n    @JvmStatic\n    @BeforeAll\n    fun setupServer() {\n      server = embeddedServer(Netty, port = serverPort) {\n        routing {\n          get(\"/success\") {\n            call.respondText(\"ok\")\n          }\n        }\n      }.start()\n    }",
+          "path": "instrumentation/ktor/ktor-3.0/library/src/test/kotlin/io/opentelemetry/instrumentation/ktor/v3_0/KtorHttpClientStreamingTest.kt",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/09264728efd08ba23516724bb9f031738873b1ea/instrumentation/ktor/ktor-3.0/library/src/test/kotlin/io/opentelemetry/instrumentation/ktor/v3_0/KtorHttpClientStreamingTest.kt"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86C27Ag",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2e95e418f9faec14ac8a527405995a673592d398/instrumentation/ktor/ktor-3.0/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3f1fd397af2d3f3d760602ffd6c2f8013b16f37f/instrumentation/ktor/ktor-3.0/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/12f402ee9f73906d01c96dd361a372e16ad74309"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  testLibrary(\"io.ktor:ktor-server-netty:$ktorVersion\")\n  testLibrary(\"io.ktor:ktor-client-cio:$ktorVersion\")\n}",
+          "path": "instrumentation/ktor/ktor-3.0/library/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3f1fd397af2d3f3d760602ffd6c2f8013b16f37f/instrumentation/ktor/ktor-3.0/library/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  testLibrary(\"io.ktor:ktor-server-netty:$ktorVersion\")\n  testLibrary(\"io.ktor:ktor-client-cio:$ktorVersion\")\n\n  latestDepTestLibrary(\"io.ktor:ktor-client-core:+\")\n  latestDepTestLibrary(\"io.ktor:ktor-server-core:+\")\n  latestDepTestLibrary(\"io.ktor:ktor-server-netty:+\")\n  latestDepTestLibrary(\"io.ktor:ktor-client-cio:+\")\n}",
+          "path": "instrumentation/ktor/ktor-3.0/library/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2e95e418f9faec14ac8a527405995a673592d398/instrumentation/ktor/ktor-3.0/library/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86DKV81",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/12f402ee9f73906d01c96dd361a372e16ad74309/instrumentation/ktor/ktor-3.0/library/src/test/kotlin/io/opentelemetry/instrumentation/ktor/v3_0/KtorHttpClientStreamingTest.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3f1fd397af2d3f3d760602ffd6c2f8013b16f37f/instrumentation/ktor/ktor-3.0/library/src/test/kotlin/io/opentelemetry/instrumentation/ktor/v3_0/KtorHttpClientStreamingTest.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3f1fd397af2d3f3d760602ffd6c2f8013b16f37f/instrumentation/ktor/ktor-3.0/testing/src/main/kotlin/io/opentelemetry/instrumentation/ktor/v3_0/AbstractKtorHttpClientTest.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a77b8193a5e37fc02401c4f168b8ee0cd5fa8c04"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    testing.waitAndAssertTraces(\n      { trace ->\n        trace.hasSpansSatisfyingExactly(\n          { span -> span.hasName(\"GET\").hasKind(SpanKind.CLIENT).hasNoParent() },\n          { span -> assertServerSpan(span).hasParent(trace.getSpan(0)) },\n        )\n      }\n    )",
+          "path": "instrumentation/ktor/ktor-3.0/testing/src/main/kotlin/io/opentelemetry/instrumentation/ktor/v3_0/AbstractKtorHttpClientTest.kt",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3f1fd397af2d3f3d760602ffd6c2f8013b16f37f/instrumentation/ktor/ktor-3.0/testing/src/main/kotlin/io/opentelemetry/instrumentation/ktor/v3_0/AbstractKtorHttpClientTest.kt"
+        },
+        "reviewed": {
+          "excerpt": "    val maxSpanDuration = 5.seconds\n    val traces = testing.waitForTraces(3)\n    traces.forEach { trace ->\n      trace.forEach { span ->\n        val spanDuration = (span.endEpochNanos - span.startEpochNanos).nanoseconds\n        assertTrue(spanDuration < maxSpanDuration) {\n          \"Span duration $spanDuration exceeded $maxSpanDuration, span end may have waited for request timeout\"\n        }\n      }\n    }",
+          "path": "instrumentation/ktor/ktor-3.0/library/src/test/kotlin/io/opentelemetry/instrumentation/ktor/v3_0/KtorHttpClientStreamingTest.kt",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/12f402ee9f73906d01c96dd361a372e16ad74309/instrumentation/ktor/ktor-3.0/library/src/test/kotlin/io/opentelemetry/instrumentation/ktor/v3_0/KtorHttpClientStreamingTest.kt"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86DdbLP",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86Dddlv",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86Ddp8_",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

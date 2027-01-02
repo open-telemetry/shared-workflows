@@ -1,0 +1,51 @@
+{
+  "head": "15a8ce3e3159a5da9a5baf2af16492c2e2fe8b8a",
+  "merge": "2851d957a13573954132327f0934489c494084e7",
+  "merged": "2026-11-28T18:12:26Z",
+  "missing_roots": 0,
+  "number": 21535,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This key is shared by the gRPC and Remoting Protocol instrumentations, but the replacement comment describes only gRPC behavior. Remoting clients still use it to enable tag, broker-address, send-result, and queue attributes, as documented in `instrumentation/rocketmq/rocketmq-client-4.8/metadata.yaml:21-26`. Preserve protocol-qualified descriptions for both implementations in the metadata or generator, then regenerate the example so deduplication by declarative name does not discard one description.",
+      "created": "2026-11-27T02:11:11Z",
+      "hunk": "@@ -530,9 +549,8 @@ instrumentation/development:\n         # Enables the creation of Connect and DNS spans.\n         enabled: false\n     rocketmq_client:\n-      # Enables capturing experimental span attributes `rocketmq.message.tag`,\n-      # `rocketmq.broker_address`, `rocketmq.send_result`, `rocketmq.queue_id`, and\n-      # `rocketmq.queue_offset`.\n+      # Enables capturing experimental attributes `rocketmq.message.lite_topic` and\n+      # `rocketmq.message.priority` on messaging spans and receive-span links.",
+      "id": "PRRT_kwDODJKVX868nq16",
+      "opened": "2026-11-27T02:11:11Z",
+      "path": "docs/declarative-configuration-example.yaml",
+      "replies": [
+        {
+          "at": "2026-11-27T07:47:28Z",
+          "body": "cc @jaydeluca ",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21535#discussion_r4716842933"
+        },
+        {
+          "at": "2026-11-27T12:23:05Z",
+          "body": "#21556 ",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21535#discussion_r4719334169"
+        }
+      ],
+      "reviewed": "f367d2c07c631929a40632151efa668cbeb3e052",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21535#discussion_r4714992906"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This removes Restlet 1.1's schema URL and telemetry inventory even though its HTTP server builder still emits spans and duration metrics; the same issue affects Restlet 2.0 at line 16372. Collection is temporarily disabled because the dependency repository is unavailable (`.github/scripts/instrumentations.sh:251-253`), not because these signals were removed. Preserve the last-known inventory for these skipped modules in the generation inputs, or restore collection, then regenerate the catalog.",
+      "created": "2026-11-28T17:01:06Z",
+      "hunk": "@@ -16267,43 +16348,6 @@ libraries:\n   - http.server.capture-request-headers\n   - http.server.capture-response-headers\n   - http.server.emit-experimental-telemetry",
+      "id": "PRRT_kwDODJKVX869GL86",
+      "opened": "2026-11-28T17:01:06Z",
+      "path": "docs/instrumentation-list.yaml",
+      "replies": [],
+      "reviewed": "15a8ce3e3159a5da9a5baf2af16492c2e2fe8b8a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21535#discussion_r4728017750"
+    }
+  ]
+}

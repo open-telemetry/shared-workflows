@@ -1,0 +1,121 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "335ade4d0c4b44312f53ff39420cf0f5e316f75c8cb5faf27af4142748b01ffa",
+  "input_digest": "a5d3c0ad4b31ec68e8d57c9e8652fae04ebf8f9f7eb1e9ed8d2929c2586af603",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6f8ad2e6c389c4af4915c18bb0a68ac0db852611/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/cassettes/inference_conformance.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/23b54dc4c0c64bf667c4b88ca2ba38299f8205b7/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/cassettes/inference_conformance.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6f8ad2e6c389c4af4915c18bb0a68ac0db852611/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/cassettes/inference_streaming_conformance.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/23b54dc4c0c64bf667c4b88ca2ba38299f8205b7/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/cassettes/inference_streaming_conformance.yaml"
+      ],
+      "id": "PRRT_kwDOSbspP87Eq5EI",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6f8ad2e6c389c4af4915c18bb0a68ac0db852611/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_service_tier.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/23b54dc4c0c64bf667c4b88ca2ba38299f8205b7/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_service_tier.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/23b54dc4c0c64bf667c4b88ca2ba38299f8205b7/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/_http_fake.py"
+      ],
+      "id": "PRRT_kwDOSbspP87Eq5FW",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2826db044b365a2707e058a65fb5a7bb7a8cf2b9/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_service_tier.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/23b54dc4c0c64bf667c4b88ca2ba38299f8205b7/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_service_tier.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/23b54dc4c0c64bf667c4b88ca2ba38299f8205b7/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/_http_fake.py"
+      ],
+      "id": "PRRT_kwDOSbspP87FTns9",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "id": "PRRT_kwDOSbspP87FTntX",
+      "kind": null,
+      "original": "PRRT_kwDOSbspP87Eq5EI",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDOSbspP87FTntv",
+      "kind": null,
+      "original": "PRRT_kwDOSbspP87Eq5FW",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2826db044b365a2707e058a65fb5a7bb7a8cf2b9/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_service_tier.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2826db044b365a2707e058a65fb5a7bb7a8cf2b9/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_token_usage.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/23b54dc4c0c64bf667c4b88ca2ba38299f8205b7/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_service_tier.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/23b54dc4c0c64bf667c4b88ca2ba38299f8205b7/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_token_usage.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/23b54dc4c0c64bf667c4b88ca2ba38299f8205b7/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/_http_fake.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if not json.loads(request.content).get(\"stream\"):\n            body: dict[str, object] = {\n                **base,\n                \"object\": \"chat.completion\",\n                \"choices\": [\n                    {\n                        \"index\": 0,\n                        \"message\": {\"role\": \"assistant\", \"content\": \"reply\"},\n                        \"finish_reason\": \"stop\",\n                    }\n                ],\n                \"usage\": _USAGE,\n            }\n            if tiers[0] is not None:\n                body[\"service_tier\"] = tiers[0]\n            return json_response(request, body, headers=headers)\n\n        chunks: list[dict[str, object]] = []\n        for index, tier in enumerate(tiers):\n            last = index == len(tiers) - 1\n            chunk: dict[str, object] = {\n                **base,\n                \"object\": \"chat.completion.chunk\",\n                \"choices\": [\n                    {\n                        \"index\": 0,\n                        \"delta\": {\"content\": \"r\"},\n                        \"finish_reason\": \"stop\" if last else None,\n                    }\n                ],\n                \"usage\": _USAGE if last else None,\n            }\n            if tier is not None:\n                chunk[\"service_tier\"] = tier\n            chunks.append(chunk)\n        return sse_response(request, chunks, headers=headers)\n\n    patch_transport(monkeypatch, respond)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_service_tier.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/23b54dc4c0c64bf667c4b88ca2ba38299f8205b7/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_service_tier.py"
+        },
+        "reviewed": {
+          "excerpt": "        if not json.loads(request.content).get(\"stream\"):\n            return httpx.Response(200, json=_envelope(body), request=request)\n\n        chunks = [\n            {\n                **body,\n                \"object\": \"chat.completion.chunk\",\n                \"choices\": [\n                    {\n                        \"index\": 0,\n                        \"delta\": {\"content\": text},\n                        \"finish_reason\": finish_reason,\n                    }\n                ],\n                \"usage\": None,\n            }\n            for text, finish_reason in ((\"re\", None), (\"ply\", \"stop\"))\n        ]\n        return httpx.Response(\n            200,\n            headers={\"content-type\": \"text/event-stream\"},\n            stream=_ResponseStream(\n                [\n                    (\"data: \" + json.dumps(_envelope(c)) + \"\\n\\n\").encode()\n                    for c in chunks\n                ]\n            ),\n            request=request,\n        )\n\n    def handle_request(\n        _transport: httpx.HTTPTransport, request: httpx.Request\n    ) -> httpx.Response:\n        return response(request)\n\n    async def handle_async_request(\n        _transport: httpx.AsyncHTTPTransport, request: httpx.Request\n    ) -> httpx.Response:\n        return response(request)\n\n    monkeypatch.setattr(httpx.HTTPTransport, \"handle_request\", handle_request)\n    monkeypatch.setattr(\n        httpx.AsyncHTTPTransport, \"handle_async_request\", handle_async_request\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_service_tier.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2826db044b365a2707e058a65fb5a7bb7a8cf2b9/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_service_tier.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87FTnuB",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP87FU-J_",
+      "kind": null,
+      "original": "PRRT_kwDOSbspP87FTns9",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDOSbspP87FV4oM",
+      "kind": null,
+      "original": "PRRT_kwDOSbspP87Eq5FW",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0597e112896a319b69ba7ece23ca5c0f5074f3f7/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/23b54dc4c0c64bf667c4b88ca2ba38299f8205b7/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/23b54dc4c0c64bf667c4b88ca2ba38299f8205b7"
+      ],
+      "id": "PRRT_kwDOSbspP87FWYQF",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0597e112896a319b69ba7ece23ca5c0f5074f3f7/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/23b54dc4c0c64bf667c4b88ca2ba38299f8205b7/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/wrappers.py"
+      ],
+      "id": "PRRT_kwDOSbspP87FWYQj",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

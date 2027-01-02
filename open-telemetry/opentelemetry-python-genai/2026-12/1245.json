@@ -1,0 +1,151 @@
+{
+  "head": "c7a7170d22cf32f40838edae09dc74ba3bd802d4",
+  "merge": "b7798cea5b551e796c29717eeea41aca77e3dc5c",
+  "merged": "2026-12-28T19:19:36Z",
+  "missing_roots": 0,
+  "number": 1245,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The async continuation tests do not check this input exclusion with both content capture enabled and a nonempty `input`, leaving the async routing behavior unprotected. Update `test_workflow_acontinue_run_spans` to use `instrument_agno_content_capture` and assert that `GEN_AI_INPUT_MESSAGES` is absent, matching the sync regression and the [test guidelines](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-13T20:58:10Z",
+      "hunk": "@@ -925,9 +930,7 @@ def _set_continue_invocation_input(\n             )\n \n     input_val = (\n-        get_argument(\"input\", wrapped, args, kwargs)\n-        if isinstance(invocation, LocalAgentInvocation)\n-        else None\n+        get_argument(\"input\", wrapped, args, kwargs) if is_agent else None",
+      "id": "PRRT_kwDOSbspP87DitKE",
+      "opened": "2026-12-13T20:58:11Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+      "replies": [],
+      "reviewed": "37e90150479a91ef61cc5f975cf8c780b4cfab7d",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1245#discussion_r4906195452"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This regression uses mock invocations in the private manager, so it does not cover callback routing or exported call-count metrics across a nested workflow. Add a regression through LangChain's instrumented public API that asserts exact inference/tool counts on the outer agent and no counts attributed to the workflow, as required by the [instrumentation test guidelines](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-13T20:58:10Z",
+      "hunk": "@@ -155,6 +155,36 @@ def test_record_agent_call_leaves_untracked_counts_unset(\n     assert outer.tool_calls == 0\n \n \n+@pytest.mark.parametrize(\"tool_call\", [False, True])\n+def test_record_agent_call_skips_workflows(\n+    invocation_manager: _InvocationManager,\n+    tool_call: bool,\n+) -> None:\n+    agent_id, workflow_id, child_id = (uuid.uuid4() for _ in range(3))\n+    agent = mock.Mock(\n+        spec=LocalAgentInvocation,\n+        operation_name=\"invoke_agent\",\n+        inference_calls=0,\n+        tool_calls=0,\n+    )\n+    workflow = mock.Mock(\n+        spec=LocalAgentInvocation,\n+        operation_name=\"invoke_workflow\",\n+        inference_calls=0,\n+        tool_calls=0,\n+    )\n+    invocation_manager.add_invocation_state(agent_id, None, agent)\n+    invocation_manager.add_invocation_state(workflow_id, agent_id, workflow)\n+    invocation_manager.add_invocation_state(child_id, workflow_id, None)\n+\n+    invocation_manager.record_agent_call(child_id, tool_call=tool_call)",
+      "id": "PRRT_kwDOSbspP87DitKf",
+      "opened": "2026-12-13T20:58:11Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_invocation_manager.py",
+      "replies": [],
+      "reviewed": "37e90150479a91ef61cc5f975cf8c780b4cfab7d",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1245#discussion_r4906195488"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This test verifies operation names but would also pass if workflows and agents remained separate classes. Please assert the public alias identity (`WorkflowInvocation is LocalAgentInvocation`) so the central API change has a regression check, as required by the [util testing rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/util/opentelemetry-util-genai/AGENTS.md#7-tests).",
+      "created": "2026-12-13T20:58:11Z",
+      "hunk": "@@ -54,6 +54,20 @@ def test_workflow_creates_span(self) -> None:\n         self.assertIsNot(invocation.span, INVALID_SPAN)\n         invocation.stop()\n \n+    def test_operation_name_tells_workflows_from_agents(self) -> None:\n+        workflow = self.handler.workflow(name=\"wf\")\n+        agent = self.handler.invoke_local_agent(agent_name=\"agent\")",
+      "id": "PRRT_kwDOSbspP87DitKt",
+      "opened": "2026-12-13T20:58:11Z",
+      "path": "util/opentelemetry-util-genai/tests/test_handler_workflow.py",
+      "replies": [],
+      "reviewed": "37e90150479a91ef61cc5f975cf8c780b4cfab7d",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1245#discussion_r4906195508"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This assertion still passes if `record_agent_call` is reverted to its original `isinstance` check: the workflow has untracked (`None`) counters and no ancestor agent, while the member agent owns its calls directly. Only the mocked `_InvocationManager` test exercises traversal past a workflow. Please add that regression through public `invoke`/`ainvoke` calls and assert the owning agent's counts, following the [instrumentation test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-21T23:08:21Z",
+      "hunk": "@@ -253,6 +254,51 @@ async def adelegate() -> str:\n     )\n \n \n+@pytest.mark.asyncio\n+@pytest.mark.parametrize(\"asynchronous\", [False, True], ids=[\"sync\", \"async\"])\n+async def test_workflow_does_not_own_agent_call_counts(\n+    asynchronous: bool,\n+    span_exporter: InMemorySpanExporter,\n+    metric_reader: InMemoryMetricReader,\n+    instrument_langchain: None,\n+) -> None:\n+    @tool\n+    def calculate() -> str:\n+        \"\"\"Return the calculation result.\"\"\"\n+        return \"42\"\n+\n+    summarizer = FakeChatModel(\n+        responses=[AIMessage(content=\"summary\")], model_name=\"summary-model\"\n+    )\n+\n+    def summarize(state: MessagesState) -> dict[str, Any]:\n+        return {\"messages\": [summarizer.invoke(state[\"messages\"])]}\n+\n+    async def asummarize(state: MessagesState) -> dict[str, Any]:\n+        return {\"messages\": [await summarizer.ainvoke(state[\"messages\"])]}\n+\n+    graph = StateGraph(MessagesState)\n+    graph.add_node(\"agent\", _agent_with_tool(calculate, \"member-agent\"))\n+    graph.add_node(\"summarize\", RunnableLambda(summarize, afunc=asummarize))\n+    graph.add_edge(START, \"agent\")\n+    graph.add_edge(\"agent\", \"summarize\")\n+    graph.add_edge(\"summarize\", END)\n+    workflow = graph.compile(name=\"outer-workflow\")\n+\n+    await _invoke(workflow, {\"messages\": [(\"user\", \"hi\")]}, asynchronous)\n+\n+    workflow_span = finished_span(\n+        span_exporter, \"invoke_workflow outer-workflow\"\n+    )\n+    agent_span = finished_span(span_exporter, \"invoke_agent member-agent\")\n+    assert agent_span.parent == workflow_span.context\n+    assert (\n+        finished_span(span_exporter, \"chat summary-model\").parent\n+        == workflow_span.context\n+    )\n+    _assert_agent_counts(metric_reader, {\"member-agent\": (2, 1)})",
+      "id": "PRRT_kwDOSbspP87HRQVi",
+      "opened": "2026-12-21T23:08:21Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_agent.py",
+      "replies": [],
+      "reviewed": "224a5f621e526d37b488c992dbfa45ebfd6fbf73",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1245#discussion_r5009235442"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Instrumentations pin util to the current minor since 1.4b0, so I don't think we need the compat note here.\n\n```suggestion\nMake `WorkflowInvocation` an alias of `LocalAgentInvocation` and add a read-only `operation_name` property to invocations; tell workflows from agents by `operation_name` (`invoke_workflow` or `invoke_agent`).\n```\n",
+      "created": "2026-12-21T23:21:48Z",
+      "hunk": "@@ -0,0 +1 @@\n+Make `WorkflowInvocation` an alias of `LocalAgentInvocation` and add a read-only `operation_name` property to invocations; tell workflows from agents by `operation_name` (`invoke_workflow` or `invoke_agent`). Upgrade instrumentations released at 1.3b0 or earlier together with this version.",
+      "id": "PRRT_kwDOSbspP87HRiUL",
+      "opened": "2026-12-21T23:31:12Z",
+      "path": "util/opentelemetry-util-genai/.changelog/1245.changed",
+      "replies": [
+        {
+          "at": "2026-12-23T11:48:50Z",
+          "body": "Thanks for the clarification @lmolkova. I tagged this to Approve Public API check, I hope that's good with you.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1245#discussion_r5032029694"
+        }
+      ],
+      "reviewed": "224a5f621e526d37b488c992dbfa45ebfd6fbf73",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1245#discussion_r5009360569"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: `workflow_name` now shows up on agent invocations too and returns the agent name. Since we don't need compat with older instrumentations anymore (we started pinning util version), what about dropping it (with a `.removed` fragment)?\n\nwe're still in beta, the plan is to do the cleanup before 1.0 stable and not break after, but we can do it now. \n",
+      "created": "2026-12-21T23:21:48Z",
+      "hunk": "@@ -524,40 +533,6 @@ def _record_metrics(self) -> None:\n             call_attributes[GenAI.GEN_AI_AGENT_NAME] = self._agent_name\n         self._record_call_metrics(call_attributes)\n \n-\n-class LocalAgentInvocation(_InternalAgentInvocation):\n-    \"\"\"Represents an in-process agent invocation (INTERNAL span kind).\n-\n-    Sets ``gen_ai.agent.invocation.root`` on the outermost in-process agent\n-    or workflow invocation.\n-\n-    Use handler.invoke_local_agent() rather than constructing this directly.\n-\n-    Reference:\n-        https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-agent-spans.md#invoke-agent-internal-span\n-    \"\"\"\n-\n-\n-# A sibling of LocalAgentInvocation, not an alias: released instrumentations\n-# tell workflows from agents with isinstance checks between the two classes.\n-class WorkflowInvocation(_InternalAgentInvocation):\n-    \"\"\"Represents a workflow invocation: a predetermined sequence of\n-    operations (e.g. agent, LLM, tool, and retrieval invocations) that\n-    accepts input(s) and produces final output(s).\n-\n-    Recorded as an ``invoke_agent`` INTERNAL span with\n-    ``gen_ai.operation.name`` set to ``invoke_workflow`` and the workflow name\n-    as ``gen_ai.agent.name``.\n-\n-    Sets ``gen_ai.agent.invocation.root`` on the outermost in-process agent\n-    or workflow invocation.\n-\n-    Use handler.workflow(name) rather than constructing this directly.\n-\n-    Reference:\n-        https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-agent-spans.md#invoke-agent-internal-span\n-    \"\"\"\n-\n     @property\n     def workflow_name(self) -> str | None:",
+      "id": "PRRT_kwDOSbspP87HRiUU",
+      "opened": "2026-12-21T23:31:12Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py",
+      "replies": [],
+      "reviewed": "224a5f621e526d37b488c992dbfa45ebfd6fbf73",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1245#discussion_r5009360584"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please include the coordinated-upgrade warning described in the PR notes. Released llama-index, agno and langchain 1.3b0 instrumentations accept util versions below 2 but dispatch using `isinstance`, so upgrading only util silently misclassifies workflows. The current entry gives no warning that those instrumentations must also be upgraded.",
+      "created": "2026-12-23T11:44:49Z",
+      "hunk": "@@ -0,0 +1 @@\n+Make `WorkflowInvocation` an alias of `LocalAgentInvocation` and add a read-only `operation_name` property to invocations; tell workflows from agents by `operation_name` (`invoke_workflow` or `invoke_agent`).",
+      "id": "PRRT_kwDOSbspP87IFMZr",
+      "opened": "2026-12-23T11:44:49Z",
+      "path": "util/opentelemetry-util-genai/.changelog/1245.changed",
+      "replies": [],
+      "reviewed": "91bc42c116da301ebf2a7d00a67fb735605c023f",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1245#discussion_r5031985394"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please include the coordinated-upgrade warning here. As the PR notes acknowledge, released 1.3b0 llama-index, agno and langchain instrumentations accept this util through their `<2` dependency range but misclassify invocations with it. Neither changelog fragment tells users those instrumentations must also be upgraded; the PR description will not accompany the published release notes.",
+      "created": "2026-12-23T11:56:09Z",
+      "hunk": "@@ -0,0 +1 @@\n+Make `WorkflowInvocation` an alias of `LocalAgentInvocation` and add a read-only `operation_name` property to invocations; tell workflows from agents by `operation_name` (`invoke_workflow` or `invoke_agent`).",
+      "id": "PRRT_kwDOSbspP87IFeZm",
+      "opened": "2026-12-23T11:56:09Z",
+      "path": "util/opentelemetry-util-genai/.changelog/1245.changed",
+      "replies": [],
+      "reviewed": "31c25989be8146fb8ff4e1092d19ba07d64c0d97",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1245#discussion_r5032108253"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: instrumentations already pin util to the current minor, so users won't see any change here - I'd drop this fragment and the matching langchain and llama-index ones (Skip Changelog covers them).",
+      "created": "2026-12-24T02:18:28Z",
+      "hunk": "@@ -0,0 +1 @@\n+Tell workflows from agents by `operation_name` instead of class, as required by `opentelemetry-util-genai` where `WorkflowInvocation` is an alias of `LocalAgentInvocation`.",
+      "id": "PRRT_kwDOSbspP87IZvKg",
+      "opened": "2026-12-24T02:22:41Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-agno/.changelog/1245.changed",
+      "replies": [],
+      "reviewed": "31c25989be8146fb8ff4e1092d19ba07d64c0d97",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1245#discussion_r5041084257"
+    }
+  ]
+}

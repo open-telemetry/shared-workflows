@@ -1,0 +1,229 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "71081b22777fc66b5a75ec566ae7f42f654c0a731db2960e46e48de91864a6da",
+  "input_digest": "0296c0164315100bb09ae0621d37ef956fd026791dbf71897f3d4bebee34b65e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/26750e66935e7c8d4772521717e909b1c9b92c37/model/mcp/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/26750e66935e7c8d4772521717e909b1c9b92c37/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8b489aed73a391f54500b6d4b2547290630a4027/model/mcp/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8b489aed73a391f54500b6d4b2547290630a4027/model/mcp/common.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM6Zkw2Y",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/26750e66935e7c8d4772521717e909b1c9b92c37/docs/gen-ai/mcp.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8b489aed73a391f54500b6d4b2547290630a4027/docs/gen-ai/mcp.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/547e96c883d1fc58b1abbfd8ce7713be3acd4d8e",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/d8929b048089e8246fa747cab12e2555b899d5b0"
+      ],
+      "example": null,
+      "id": "PRRT_kwDOSUeMrM6Zkw2g",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/26750e66935e7c8d4772521717e909b1c9b92c37/changelog.d/%2B.bugfix.1.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/26750e66935e7c8d4772521717e909b1c9b92c37/model/mcp/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8b489aed73a391f54500b6d4b2547290630a4027/changelog.d/%2B.bugfix.1.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8b489aed73a391f54500b6d4b2547290630a4027/model/mcp/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/547e96c883d1fc58b1abbfd8ce7713be3acd4d8e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Remove per-operation transport details from MCP session-duration metrics.",
+          "path": "changelog.d/+.bugfix.1.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8b489aed73a391f54500b6d4b2547290630a4027/changelog.d/%2B.bugfix.1.md"
+        },
+        "reviewed": {
+          "excerpt": "Remove transport attributes from MCP session-duration metrics.",
+          "path": "changelog.d/+.bugfix.1.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/26750e66935e7c8d4772521717e909b1c9b92c37/changelog.d/%2B.bugfix.1.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6Zkw2n",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/547e96c883d1fc58b1abbfd8ce7713be3acd4d8e/model/mcp/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8b489aed73a391f54500b6d4b2547290630a4027/model/mcp/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/d8929b048089e8246fa747cab12e2555b899d5b0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - id: mcp.session.metrics.attributes\n    visibility: internal\n    attributes:\n      - ref: mcp.protocol.version\n      - ref: network.protocol.name\n        requirement_level:\n          recommended: When applicable.\n        examples:\n          - \"http\"\n          - \"websocket\"\n      - ref: jsonrpc.protocol.version\n        requirement_level:\n          recommended: When it's not `2.0`.\n      - ref: error.type\n        requirement_level:\n          conditionally_required: If and only if session ends with an error.",
+          "path": "model/mcp/metrics.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8b489aed73a391f54500b6d4b2547290630a4027/model/mcp/metrics.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - id: mcp.session.metrics.attributes\n    visibility: internal\n    attributes:\n      - ref: mcp.protocol.version\n      - ref: error.type\n        requirement_level:\n          conditionally_required: If and only if session ends with an error.",
+          "path": "model/mcp/metrics.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/547e96c883d1fc58b1abbfd8ce7713be3acd4d8e/model/mcp/metrics.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6ZqE3g",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6ZqE3i",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM6Zkw2Y",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/547e96c883d1fc58b1abbfd8ce7713be3acd4d8e/docs/gen-ai/mcp.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8b489aed73a391f54500b6d4b2547290630a4027/docs/gen-ai/mcp.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/d8929b048089e8246fa747cab12e2555b899d5b0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "### Metric: `mcp.client.session.duration`\n\nThis metric SHOULD be specified with\n[`ExplicitBucketBoundaries`](https://github.com/open-telemetry/opentelemetry-specification/blob/v1.55.0/specification/metrics/api.md#instrument-advisory-parameters)\nof `[ 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 30, 60, 120, 300 ]`.\n\n<!-- weaver .registry.metrics[] | select(.name == \"mcp.client.session.duration\") -->",
+          "path": "docs/gen-ai/mcp.md",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8b489aed73a391f54500b6d4b2547290630a4027/docs/gen-ai/mcp.md"
+        },
+        "reviewed": {
+          "excerpt": "### Metric: `mcp.client.session.duration`\n\nThis metric SHOULD be specified with\n[`ExplicitBucketBoundaries`](https://github.com/open-telemetry/opentelemetry-specification/blob/v1.55.0/specification/metrics/api.md#instrument-advisory-parameters)\nof `[ 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 30, 60, 120, 300 ]`.\nMeasurements above 300 seconds are captured in the implicit overflow bucket.\n\n<!-- weaver .registry.metrics[] | select(.name == \"mcp.client.session.duration\") -->",
+          "path": "docs/gen-ai/mcp.md",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/547e96c883d1fc58b1abbfd8ce7713be3acd4d8e/docs/gen-ai/mcp.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6ZqE3k",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d8929b048089e8246fa747cab12e2555b899d5b0/changelog.d/%2B.bugfix.1.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8b489aed73a391f54500b6d4b2547290630a4027/changelog.d/%2B.bugfix.1.md"
+      ],
+      "id": "PRRT_kwDOSUeMrM6a9r55",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d8929b048089e8246fa747cab12e2555b899d5b0/model/mcp/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8b489aed73a391f54500b6d4b2547290630a4027/model/mcp/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/85a5f786a235853ac084f69072dea92d643ee805"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - id: mcp.session.metrics.attributes\n    visibility: internal\n    attributes:\n      - ref: mcp.protocol.version\n      - ref: network.protocol.name\n        requirement_level:\n          recommended: When applicable.\n        examples:\n          - \"http\"\n          - \"websocket\"\n      - ref: jsonrpc.protocol.version",
+          "path": "model/mcp/metrics.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8b489aed73a391f54500b6d4b2547290630a4027/model/mcp/metrics.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - id: mcp.session.metrics.attributes\n    visibility: internal\n    attributes:\n      - ref: mcp.protocol.version\n      - ref: network.protocol.name\n        requirement_level:\n          recommended: When applicable.\n      - ref: jsonrpc.protocol.version",
+          "path": "model/mcp/metrics.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/d8929b048089e8246fa747cab12e2555b899d5b0/model/mcp/metrics.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6a9r5y",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/85a5f786a235853ac084f69072dea92d643ee805/model/mcp/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/85a5f786a235853ac084f69072dea92d643ee805/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8b489aed73a391f54500b6d4b2547290630a4027/model/mcp/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8b489aed73a391f54500b6d4b2547290630a4027/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/b55ea0ca2b3467b8045b9353ac60ce3e59918bda"
+      ],
+      "id": "PRRT_kwDOSUeMrM6csURf",
+      "kind": "improvement",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/85a5f786a235853ac084f69072dea92d643ee805/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8b489aed73a391f54500b6d4b2547290630a4027/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/85a5f786a235853ac084f69072dea92d643ee805/docs/gen-ai/mcp.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8b489aed73a391f54500b6d4b2547290630a4027/docs/gen-ai/mcp.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/b55ea0ca2b3467b8045b9353ac60ce3e59918bda"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: network.transport\n        brief: The transport protocol used for the observed MCP operation.",
+          "path": "model/mcp/common.yaml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8b489aed73a391f54500b6d4b2547290630a4027/model/mcp/common.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: network.transport\n        brief: The transport protocol used for the MCP session.",
+          "path": "model/mcp/common.yaml",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/85a5f786a235853ac084f69072dea92d643ee805/model/mcp/common.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6csURh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b55ea0ca2b3467b8045b9353ac60ce3e59918bda/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8b489aed73a391f54500b6d4b2547290630a4027/model/mcp/common.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b55ea0ca2b3467b8045b9353ac60ce3e59918bda/model/mcp/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8b489aed73a391f54500b6d4b2547290630a4027/model/mcp/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/9272e960eb346ce9deb66d0aed84819a65ad7bac"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - id: mcp.network.protocol.attributes\n    visibility: internal\n    attributes:\n      - ref: network.transport\n        brief: The transport protocol used for the observed MCP operation.\n        note: |\n          This attribute SHOULD be set to `tcp` or `quic` if the transport protocol\n          is HTTP. It SHOULD be set to `pipe` if the transport is stdio.\n        examples: [\"tcp\", \"quic\", \"pipe\"]\n      - ref: network.protocol.name\n        requirement_level:\n          recommended: When applicable.\n        examples:\n          - \"http\"\n          - \"websocket\"\n      - ref: jsonrpc.protocol.version\n        requirement_level:\n          recommended: When it's not `2.0`.\n      - ref: network.protocol.version\n        note: \"\"  # overriding the default note\n        requirement_level:\n          recommended: When applicable.",
+          "path": "model/mcp/common.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8b489aed73a391f54500b6d4b2547290630a4027/model/mcp/common.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - id: mcp.network.protocol.attributes\n    visibility: internal\n    attributes:\n      - ref: network.transport\n        brief: The transport protocol used for the observed MCP operation.\n        note: |\n          This attribute SHOULD be set to `tcp` or `quic` if the transport protocol\n          is HTTP. It SHOULD be set to `pipe` if the transport is stdio.\n        examples: [\"tcp\", \"quic\", \"pipe\"]\n      - ref_group: mcp.network.protocol.session.attributes\n      - ref: network.protocol.version\n        note: \"\"  # overriding the default note\n        requirement_level:\n          recommended: When applicable.",
+          "path": "model/mcp/common.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/b55ea0ca2b3467b8045b9353ac60ce3e59918bda/model/mcp/common.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6d7Alx",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

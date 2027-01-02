@@ -1,0 +1,342 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "87eb927338452caf4baf87fe4e8dcbb33cf4e43b854bb69382f2bf187650de2a",
+  "input_digest": "0a88b96af6e3b42f01c239d4339364f7ad29495f91553c3fb3b6288873643c0e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a3fcb6bef3592b0ff0dbd5231c54585f9a9863f/benchmark-overhead/src/test/java/io/opentelemetry/config/LoadScenario.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/src/test/java/io/opentelemetry/config/LoadScenario.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/src/test/java/io/opentelemetry/config/LoadBenchmarkRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/src/test/java/io/opentelemetry/FixedRateLoad.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final List<LoadBenchmark> WORKLOADS =\n      List.of(new PetclinicLoadBenchmark(), new WebFluxLoadBenchmark());\n\n  public static LoadBenchmark get(String id) {\n    validateId(id);\n    return WORKLOADS.stream()\n        .filter(workload -> workload.id().equals(id))\n        .findFirst()\n        .orElseThrow(() -> new IllegalArgumentException(\"Unknown load benchmark workload: \" + id));\n  }",
+          "path": "benchmark-overhead/src/test/java/io/opentelemetry/config/LoadBenchmarkRegistry.java",
+          "source": "merged-lookup-1-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/src/test/java/io/opentelemetry/config/LoadBenchmarkRegistry.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static LoadScenario read(Path root, String id, String agentDirectory) throws IOException {\n    Path directory = root.resolve(\"scenarios\").resolve(identifier(\"scenario\", id));\n    Properties properties = readProperties(directory.resolve(\"scenario.properties\"));\n    requireFile(directory.resolve(\"load.js\"));\n    String name = required(properties, \"name\");\n    App app = readApp(root, required(properties, \"app\"));",
+          "path": "benchmark-overhead/src/test/java/io/opentelemetry/config/LoadScenario.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a3fcb6bef3592b0ff0dbd5231c54585f9a9863f/benchmark-overhead/src/test/java/io/opentelemetry/config/LoadScenario.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86_coo0",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7f59cc2fc8c7c6f92d86728db44d2651ae17d40/benchmark-overhead/src/test/java/io/opentelemetry/config/LoadBenchmark.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/src/test/java/io/opentelemetry/config/LoadBenchmark.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/src/test/java/io/opentelemetry/config/LoadBenchmarkRegistry.java"
+      ],
+      "id": "PRRT_kwDODJKVX86_dCH4",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7f59cc2fc8c7c6f92d86728db44d2651ae17d40/benchmark-overhead/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7f59cc2fc8c7c6f92d86728db44d2651ae17d40/.github/workflows/overhead-benchmark-daily.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/.github/workflows/overhead-benchmark-daily.yml"
+      ],
+      "id": "PRRT_kwDODJKVX86_eJFf",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/09a9cf3ccc3c8794eed8576d7ed88fa14d90d80f/benchmark-overhead/src/test/java/io/opentelemetry/config/LoadBenchmark.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/09a9cf3ccc3c8794eed8576d7ed88fa14d90d80f/benchmark-overhead/load-benchmarks/petclinic/load.js",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/src/test/java/io/opentelemetry/config/LoadBenchmark.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/src/test/java/io/opentelemetry/config/LoadBenchmarkRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/src/test/java/io/opentelemetry/config/PetclinicLoadBenchmark.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/k6/load.js",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/src/test/java/io/opentelemetry/FixedRateLoad.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static GenericContainer<?> phase(\n      Network network, LoadBenchmark workload, String prefix, int seconds) {\n    return k6(network, workload)\n        .withEnv(\"BENCHMARK_RATE\", Integer.toString(RATE))\n        .withEnv(\"BENCHMARK_SECONDS\", Integer.toString(seconds))\n        .withEnv(\"BENCHMARK_SUMMARY\", \"/results/\" + prefix + \"-k6-summary.json\")\n        .withCommand(\"run\", \"--out\", \"json=/results/\" + prefix + \"-k6.json.gz\", \"/app/k6/load.js\");\n  }",
+          "path": "benchmark-overhead/src/test/java/io/opentelemetry/FixedRateLoad.java",
+          "source": "merged-lookup-1-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/src/test/java/io/opentelemetry/FixedRateLoad.java"
+        },
+        "reviewed": {
+          "excerpt": "  public Path loadScript(Path root) {\n    return root.resolve(\"load-benchmarks\").resolve(id).resolve(\"load.js\");\n  }",
+          "path": "benchmark-overhead/src/test/java/io/opentelemetry/config/LoadBenchmark.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/09a9cf3ccc3c8794eed8576d7ed88fa14d90d80f/benchmark-overhead/src/test/java/io/opentelemetry/config/LoadBenchmark.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86_eh2R",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5711ed6b1f6312372aa33594b079b228505466f3/benchmark-overhead/k6/load.js",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/k6/load.js"
+      ],
+      "id": "PRRT_kwDODJKVX86_hD2B",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5aed619a2297e9440ef9b3aef450d0129cd6a584/benchmark-overhead/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/settings.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/README.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "tasks.named<JavaCompile>(startupHelper.compileJavaTaskName) {\n  options.release.set(17)\n}\n\ntasks {\n  test {\n    useJUnitPlatform()\n    exclude(\"**/AotStartupBenchmark.class\")\n    exclude(\"**/AgentStartupBenchmark.class\")\n    val scenario = providers.gradleProperty(\"loadBenchmarkScenario\")\n    if (scenario.isPresent) {",
+          "path": "benchmark-overhead/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "tasks.register<JavaExec>(\"validateLoadBenchmark\") {\n  description = \"Validates a manual load benchmark workload ID against the registry.\"\n  classpath = sourceSets.test.get().runtimeClasspath\n  mainClass.set(\"io.opentelemetry.config.LoadBenchmarkRegistry\")\n  doFirst {\n    args(providers.gradleProperty(\"loadBenchmarkSelection\").get())\n  }\n}\n\ntasks {\n  test {\n    useJUnitPlatform()\n    exclude(\"**/AotStartupBenchmark.class\")\n    exclude(\"**/AgentStartupBenchmark.class\")\n    val agentDir = providers.gradleProperty(\"loadBenchmarkAgentDir\")\n    if (agentDir.isPresent) {\n      val scenario = providers.gradleProperty(\"loadBenchmarkScenario\")\n        .get()",
+          "path": "benchmark-overhead/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5aed619a2297e9440ef9b3aef450d0129cd6a584/benchmark-overhead/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86_htxk",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5aed619a2297e9440ef9b3aef450d0129cd6a584/benchmark-overhead/src/test/java/io/opentelemetry/FixedRateLoad.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/src/test/java/io/opentelemetry/FixedRateLoad.java"
+      ],
+      "id": "PRRT_kwDODJKVX86_htx_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5aed619a2297e9440ef9b3aef450d0129cd6a584/benchmark-overhead/src/test/java/io/opentelemetry/config/PetclinicLoadBenchmark.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5aed619a2297e9440ef9b3aef450d0129cd6a584/benchmark-overhead/src/test/java/io/opentelemetry/config/WebFluxLoadBenchmark.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/src/test/java/io/opentelemetry/config/PetclinicLoadBenchmark.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/src/test/java/io/opentelemetry/config/WebFluxLoadBenchmark.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public App app() {\n    return App.builder(\"spring-petclinic-rest.jar\")\n        .port(9966)\n        .readyPath(\"/petclinic/actuator/health\")\n        .dependency(PostgresContainer.Connection.JDBC)\n        .env(\"SPRING_PROFILES_ACTIVE\", \"postgres,spring-data-jpa\")\n        .env(\"SPRING_SQL_INIT_MODE\", \"never\")\n        .env(\"SPRING_JPA_HIBERNATE_DDLAUTO\", \"none\")\n        .build();\n  }",
+          "path": "benchmark-overhead/src/test/java/io/opentelemetry/config/PetclinicLoadBenchmark.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/src/test/java/io/opentelemetry/config/PetclinicLoadBenchmark.java"
+        },
+        "reviewed": {
+          "excerpt": "  public App app() {\n    return new App(\n        \"spring-petclinic-rest.jar\",\n        9966,\n        \"/petclinic/actuator/health\",\n        true,\n        Map.of(\n            \"spring_profiles_active\", \"postgres,spring-data-jpa\",\n            \"spring_sql_init_mode\", \"never\",\n            \"spring_datasource_url\", \"jdbc:postgresql://postgres:5432/petclinic\",\n            \"spring_datasource_username\", \"petclinic\",\n            \"spring_datasource_password\", \"petclinic\",\n            \"spring_jpa_hibernate_ddl-auto\", \"none\"));\n  }",
+          "path": "benchmark-overhead/src/test/java/io/opentelemetry/config/PetclinicLoadBenchmark.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5aed619a2297e9440ef9b3aef450d0129cd6a584/benchmark-overhead/src/test/java/io/opentelemetry/config/PetclinicLoadBenchmark.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86_htyS",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5aed619a2297e9440ef9b3aef450d0129cd6a584/benchmark-overhead/src/test/java/io/opentelemetry/containers/BenchmarkAppContainer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/src/test/java/io/opentelemetry/containers/BenchmarkAppContainer.java"
+      ],
+      "id": "PRRT_kwDODJKVX86_htyz",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/63933203e4002bfabeb833f9d8a8d34f4672c59d/benchmark-overhead/src/test/java/io/opentelemetry/config/PetclinicLoadBenchmark.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/63933203e4002bfabeb833f9d8a8d34f4672c59d/benchmark-overhead/src/test/java/io/opentelemetry/config/LoadBenchmark.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/src/test/java/io/opentelemetry/config/PetclinicLoadBenchmark.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/src/test/java/io/opentelemetry/config/LoadBenchmark.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4f416da486e163804772c1f130d1c7efb07c296f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public App app() {\n    return App.builder(\"spring-petclinic-rest.jar\")\n        .port(9966)\n        .readyPath(\"/petclinic/actuator/health\")\n        .dependency(PostgresContainer.Connection.JDBC)\n        .env(\"SPRING_PROFILES_ACTIVE\", \"postgres,spring-data-jpa\")\n        .env(\"SPRING_SQL_INIT_MODE\", \"never\")\n        .env(\"SPRING_JPA_HIBERNATE_DDLAUTO\", \"none\")\n        .build();\n  }",
+          "path": "benchmark-overhead/src/test/java/io/opentelemetry/config/PetclinicLoadBenchmark.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/src/test/java/io/opentelemetry/config/PetclinicLoadBenchmark.java"
+        },
+        "reviewed": {
+          "excerpt": "  public App app() {\n    return new App(\n        \"spring-petclinic-rest.jar\",\n        9966,\n        \"/petclinic/actuator/health\",\n        List.of(PostgresContainer.Connection.JDBC),\n        Map.of(\n            \"spring_profiles_active\", \"postgres,spring-data-jpa\",\n            \"spring_sql_init_mode\", \"never\",\n            \"spring_jpa_hibernate_ddl-auto\", \"none\"));\n  }",
+          "path": "benchmark-overhead/src/test/java/io/opentelemetry/config/PetclinicLoadBenchmark.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/63933203e4002bfabeb833f9d8a8d34f4672c59d/benchmark-overhead/src/test/java/io/opentelemetry/config/PetclinicLoadBenchmark.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86_zQTj",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4f416da486e163804772c1f130d1c7efb07c296f/benchmark-overhead/src/test/java/io/opentelemetry/config/PetclinicLoadBenchmark.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/src/test/java/io/opentelemetry/config/PetclinicLoadBenchmark.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4f416da486e163804772c1f130d1c7efb07c296f/benchmark-overhead/src/test/java/io/opentelemetry/config/LoadBenchmarkTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/src/test/java/io/opentelemetry/config/LoadBenchmarkTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/88af2b24042a9b9496abe42cd25c889872ec3544"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        .env(\"SPRING_PROFILES_ACTIVE\", \"postgres,spring-data-jpa\")\n        .env(\"SPRING_SQL_INIT_MODE\", \"never\")\n        .env(\"SPRING_JPA_HIBERNATE_DDLAUTO\", \"none\")",
+          "path": "benchmark-overhead/src/test/java/io/opentelemetry/config/PetclinicLoadBenchmark.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/src/test/java/io/opentelemetry/config/PetclinicLoadBenchmark.java"
+        },
+        "reviewed": {
+          "excerpt": "        .env(\"spring_profiles_active\", \"postgres,spring-data-jpa\")\n        .env(\"spring_sql_init_mode\", \"never\")\n        .env(\"spring_jpa_hibernate_ddl-auto\", \"none\")",
+          "path": "benchmark-overhead/src/test/java/io/opentelemetry/config/PetclinicLoadBenchmark.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4f416da486e163804772c1f130d1c7efb07c296f/benchmark-overhead/src/test/java/io/opentelemetry/config/PetclinicLoadBenchmark.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86_z0_K",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1f22744e4d449ea07bb712eba6e8d16848950ff6/benchmark-overhead/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1f22744e4d449ea07bb712eba6e8d16848950ff6/benchmark-overhead/k6/load.js",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/k6/load.js",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c59759f957664b905048df4ef9b640bf3393f37a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "tasks {\n  test {\n    useJUnitPlatform()\n    exclude(\"**/AotStartupBenchmark.class\")\n    exclude(\"**/AgentStartupBenchmark.class\")\n    val scenario = providers.gradleProperty(\"loadBenchmarkScenario\")\n    if (scenario.isPresent) {\n      include(\"**/OverheadTests.class\")",
+          "path": "benchmark-overhead/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "tasks.register<JavaExec>(\"validateLoadBenchmark\") {\n  description = \"Validates a manual load benchmark workload ID against the registry.\"\n  classpath = sourceSets.test.get().runtimeClasspath\n  mainClass.set(\"io.opentelemetry.config.LoadBenchmarkRegistry\")\n  doFirst {\n    args(providers.gradleProperty(\"loadBenchmarkSelection\").get())\n  }\n}\n\ntasks {\n  test {\n    useJUnitPlatform()\n    exclude(\"**/AotStartupBenchmark.class\")\n    exclude(\"**/AgentStartupBenchmark.class\")\n    val agentDir = providers.gradleProperty(\"loadBenchmarkAgentDir\")",
+          "path": "benchmark-overhead/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1f22744e4d449ea07bb712eba6e8d16848950ff6/benchmark-overhead/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86_1O_k",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c59759f957664b905048df4ef9b640bf3393f37a/benchmark-overhead/src/test/java/io/opentelemetry/FixedRateLoadTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/src/test/java/io/opentelemetry/FixedRateLoadTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c59759f957664b905048df4ef9b640bf3393f37a/benchmark-overhead/src/test/java/io/opentelemetry/FixedRateLoad.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/src/test/java/io/opentelemetry/FixedRateLoad.java"
+      ],
+      "id": "PRRT_kwDODJKVX86_1_qE",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c59759f957664b905048df4ef9b640bf3393f37a/benchmark-overhead/src/test/java/io/opentelemetry/FixedRateLoad.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/src/test/java/io/opentelemetry/FixedRateLoad.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/39d41a68f6aac76fd5538ab3f43618d7365c6aed"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                .withStartupCheckStrategy(\n                    new OneShotStartupCheckStrategy() {\n                      @Override\n                      public boolean waitUntilStartupSuccessful(GenericContainer<?> container) {\n                        boolean successful = super.waitUntilStartupSuccessful(container);\n                        try {\n                          // Testcontainers removes failed one-shot containers after this check.\n                          logs.append(container.getLogs());\n                        } catch (Exception e) {\n                          logger.warn(\"Could not capture preflight container logs\", e);\n                        }\n                        return successful;\n                      }\n                    }.withTimeout(Duration.ofMinutes(5)))) {",
+          "path": "benchmark-overhead/src/test/java/io/opentelemetry/FixedRateLoad.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/src/test/java/io/opentelemetry/FixedRateLoad.java"
+        },
+        "reviewed": {
+          "excerpt": "      try {\n        probe.start();\n      } finally {\n        Files.writeString(OUTPUT.resolve(prefix + \"-preflight.log\"), probe.getLogs());\n      }",
+          "path": "benchmark-overhead/src/test/java/io/opentelemetry/FixedRateLoad.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c59759f957664b905048df4ef9b640bf3393f37a/benchmark-overhead/src/test/java/io/opentelemetry/FixedRateLoad.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86_3OxP",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c59759f957664b905048df4ef9b640bf3393f37a/benchmark-overhead/src/test/java/io/opentelemetry/containers/BenchmarkAppContainer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/src/test/java/io/opentelemetry/containers/BenchmarkAppContainer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c59759f957664b905048df4ef9b640bf3393f37a/benchmark-overhead/src/test/java/io/opentelemetry/config/LoadBenchmark.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/src/test/java/io/opentelemetry/config/LoadBenchmark.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c59759f957664b905048df4ef9b640bf3393f37a/benchmark-overhead/src/test/java/io/opentelemetry/config/LoadBenchmarkRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/src/test/java/io/opentelemetry/config/LoadBenchmarkRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/39d41a68f6aac76fd5538ab3f43618d7365c6aed"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    Path appDirectory = Path.of(\"apps\").resolve(workload.id());\n    if (Files.isRegularFile(appDirectory.resolve(\"settings.gradle.kts\"))) {\n      container.withCopyFileToContainer(\n          MountableFile.forHostPath(appDirectory.resolve(\"build/libs\").resolve(app.jar())),\n          \"/app/\" + app.jar());\n    }",
+          "path": "benchmark-overhead/src/test/java/io/opentelemetry/containers/BenchmarkAppContainer.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/422c27098fdf790093b55571f6890535c5705a65/benchmark-overhead/src/test/java/io/opentelemetry/containers/BenchmarkAppContainer.java"
+        },
+        "reviewed": {
+          "excerpt": "    Path appDirectory = Path.of(\"apps\").resolve(workload.id());\n    if (Files.isRegularFile(appDirectory.resolve(\"settings.gradle.kts\"))) {\n      container.withCopyFileToContainer(\n          MountableFile.forHostPath(workload.appJar(Path.of(\".\"))), \"/app/\" + app.jar());\n    }",
+          "path": "benchmark-overhead/src/test/java/io/opentelemetry/containers/BenchmarkAppContainer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c59759f957664b905048df4ef9b640bf3393f37a/benchmark-overhead/src/test/java/io/opentelemetry/containers/BenchmarkAppContainer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86_3OxV",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86_618M",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86_3OxP",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDODJKVX87ADyPU",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

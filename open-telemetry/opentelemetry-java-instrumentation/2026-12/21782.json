@@ -1,0 +1,67 @@
+{
+  "head": "471c0ba6c70d68417f0bd6747e34ea0be57b1d01",
+  "merge": "69814e38e89b1a9ffeb9202a31c8772a1a3bd3e3",
+  "merged": "2026-12-02T03:19:31Z",
+  "missing_roots": 0,
+  "number": 21782,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this PR to remove the Jedis portion that duplicates PR #21761. Remove all Jedis-specific changes from this PR's diff, including changes to JedisConnectionInstrumentation.java and JedisRequest.java, the version27Test suite registration, and Jedis27CommandTest.java. Do not copy #21761's implementation into this PR or alter #21761. Preserve the independent Servlet 5.0 async fix, its AsyncStartTest regression coverage, the Jakarta Servlet library dependency declaration, and the advice-binding instruction clarification. The final diff should contain only the Servlet-related changes and the relevant instruction clarification, with no Jedis changes relative to this PR's base. Run the narrowest relevant formatting and tests for the retained changes. Update this existing PR directly, targeting its verified head repository open-telemetry/opentelemetry-java-instrumentation and head branch otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-5c5aa8805d4560e52187c2abd9c25778966427b5c2cff630e8675e510cde8294. Keep the branch assigned by GitHub Copilot cloud agent; do not rename it or create a replacement branch. Keep any platform-assigned follow-up branch if GitHub creates one. Do not create another independent PR or change unrelated behavior.",
+      "created": "2026-12-02T01:50:09Z",
+      "hunk": "@@ -57,6 +57,12 @@ testing.suites {\n       implementation(\"org.testcontainers:testcontainers\")\n     }\n   }\n+\n+  register<JvmTestSuite>(\"version27Test\") {",
+      "id": "PRRT_kwDODJKVX86-Y3wF",
+      "opened": "2026-12-02T01:50:08Z",
+      "path": "instrumentation/jedis/jedis-2.0/javaagent/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-02T01:57:04Z",
+          "body": "Done in a670e468. Servlet Spotless and both AsyncStartTest cases passed. CodeQL skipped Java analysis because the database exceeded its size limit.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21782#discussion_r4763697843"
+        }
+      ],
+      "reviewed": "31be14ecd9dedff57db14ad24664cf31eae2222a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21782#discussion_r4763646365"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Apply the user's requested revert to this existing PR. Remove instrumentation/servlet/servlet-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/servlet/v5_0/async/AsyncStartTest.java, which was introduced by this PR, and revert library(\"jakarta.servlet:jakarta.servlet-api:5.0.0\") to the original compileOnly(\"jakarta.servlet:jakarta.servlet-api:5.0.0\") in instrumentation/servlet/servlet-5.0/javaagent/build.gradle.kts. This supersedes the earlier request to retain that new test and dependency change. Keep all pre-existing src/unitTests tests and their explicit Servlet API dependency unchanged. Preserve the production AsyncStartAdvice fix and the .github/instructions/javaagent.instructions.md clarification. Do not add replacement tests, move the removed tests to another suite, or reintroduce the already-removed Jedis changes. The final PR diff should contain only the retained AsyncStartAdvice fix and instruction clarification, with no changes to the Servlet build file or the removed test relative to this PR's base. Run the narrowest relevant formatting and existing tests. Update this PR directly on its verified head repository open-telemetry/opentelemetry-java-instrumentation and head branch otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-5c5aa8805d4560e52187c2abd9c25778966427b5c2cff630e8675e510cde8294. Keep the branch assigned by GitHub Copilot cloud agent; do not rename it or create a replacement branch. Keep any platform-assigned follow-up branch if GitHub creates one. Do not create another independent PR or change unrelated behavior.",
+      "created": "2026-12-02T02:47:56Z",
+      "hunk": "@@ -18,7 +18,7 @@ dependencies {\n   api(project(\":instrumentation:servlet:servlet-5.0:library\"))\n   bootstrap(project(\":instrumentation:servlet:servlet-common:bootstrap\"))\n \n-  compileOnly(\"jakarta.servlet:jakarta.servlet-api:5.0.0\")\n+  library(\"jakarta.servlet:jakarta.servlet-api:5.0.0\")",
+      "id": "PRRT_kwDODJKVX86-ZzVf",
+      "opened": "2026-12-02T02:47:56Z",
+      "path": "instrumentation/servlet/servlet-5.0/javaagent/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-02T02:54:14Z",
+          "body": "Done in 471c0ba6. Servlet Spotless and existing unit tests passed. CodeQL skipped Java analysis because the database exceeded its size limit.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21782#discussion_r4764095566"
+        }
+      ],
+      "reviewed": "a670e468a7b9b9d4f94da75de5ea6b3a4582a4b6",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21782#discussion_r4764051334"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The existing async integration tests only exercise HTTP requests, and this diff does not include the installed-agent regressions mentioned in the description. Please add coverage that calls `startAsync()` on a non-HTTP `ServletRequest` (both returning normally and throwing), then starts an HTTP async request on the same thread and verifies its span completes. This specifically exercises the binding-time cast and leaked call depth; directly invoking the advice would miss the original failure.",
+      "created": "2026-12-02T02:57:45Z",
+      "hunk": "@@ -29,16 +29,16 @@ public static CallDepth startAsyncEnter() {\n   @Advice.OnMethodExit(onThrowable = Throwable.class, suppress = Throwable.class, inline = false)\n   public static void startAsyncExit(\n       @Advice.Thrown @Nullable Throwable throwable,\n-      @Advice.This(typing = Assigner.Typing.DYNAMIC) HttpServletRequest request,\n+      @Advice.This ServletRequest request,",
+      "id": "PRRT_kwDODJKVX86-Z9lb",
+      "opened": "2026-12-02T02:57:46Z",
+      "path": "instrumentation/servlet/servlet-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/servlet/v5_0/async/AsyncStartAdvice.java",
+      "replies": [],
+      "reviewed": "471c0ba6c70d68417f0bd6747e34ea0be57b1d01",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21782#discussion_r4764120324"
+    }
+  ]
+}

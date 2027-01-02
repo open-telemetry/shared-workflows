@@ -1,0 +1,177 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "01be1bd4e93b0131e82ded2c779d6cd177e16d5c7660ee0b8197be87bbc6d0bb",
+  "input_digest": "0eeab531d5526fb6f684a4a54b3ce106aae35a8f85e25493794572f78040893c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6d413605cb978087e7fcfeb83faf9c2be9569749/instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/MetricRegistryInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6d413605cb978087e7fcfeb83faf9c2be9569749/instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/CounterInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6d413605cb978087e7fcfeb83faf9c2be9569749/instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsAdapter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/66cd1d895c07b4cc414283ff3e01c87121508390/instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/MetricRegistryInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/66cd1d895c07b4cc414283ff3e01c87121508390/instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/CounterInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/66cd1d895c07b4cc414283ff3e01c87121508390/instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsAdapter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/66cd1d895c07b4cc414283ff3e01c87121508390/instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsRecorder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/544c2e9d348e16c31de8b61b91971bb560300da4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static void counterAdd(Counter dropwizardCounter, long increment) {\n    LongUpDownCounter otelCounter = OTEL_LONG_UP_DOWN_COUNTER.get(dropwizardCounter);\n    if (otelCounter != null) {\n      otelCounter.add(increment);\n    }\n  }",
+          "path": "instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsRecorder.java",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/66cd1d895c07b4cc414283ff3e01c87121508390/instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsRecorder.java"
+        },
+        "reviewed": {
+          "excerpt": "  public void counterAdd(Counter dropwizardCounter, long increment) {\n    LongUpDownCounter otelCounter = OTEL_LONG_UP_DOWN_COUNTER.get(dropwizardCounter);\n    if (otelCounter != null) {\n      otelCounter.add(increment);\n    }\n  }",
+          "path": "instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsAdapter.java",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6d413605cb978087e7fcfeb83faf9c2be9569749/instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsAdapter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX8651EvV",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/544c2e9d348e16c31de8b61b91971bb560300da4/instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/MetricRegistryInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/66cd1d895c07b4cc414283ff3e01c87121508390/instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/MetricRegistryInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/544c2e9d348e16c31de8b61b91971bb560300da4/instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsAdapter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/66cd1d895c07b4cc414283ff3e01c87121508390/instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsAdapter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/091e0769f6b54ce2ce7dd4f805b35ff59fb64ee1"
+      ],
+      "id": "PRRT_kwDODJKVX8651pVB",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4df958252d1ac8c079a888235fc15e62597055b9/instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsAdapter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/66cd1d895c07b4cc414283ff3e01c87121508390/instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsAdapter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/66cd1d895c07b4cc414283ff3e01c87121508390/instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/743830f27566594aaf8065dd151d662d7eb0c5a7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    Consumer<ObservableDoubleMeasurement> callback =\n        measurement -> {\n          Object val = gauge.getValue();\n          if (val instanceof Number) {\n            measurement.record(((Number) val).doubleValue());\n          }\n        };\n    WeakRefConsumer<ObservableDoubleMeasurement> weakCallback =\n        new WeakRefConsumer<>(new WeakReference<>(callback));\n    ObservableDoubleGauge otelGauge =\n        otelMeter.gaugeBuilder(sanitizedName).buildWithCallback(weakCallback);\n    weakCallback.closeWhenCollected(otelGauge);\n    GaugeRegistration previous =\n        gaugeRegistrations.put(name, new GaugeRegistration(callback, otelGauge));",
+          "path": "instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsAdapter.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/66cd1d895c07b4cc414283ff3e01c87121508390/instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsAdapter.java"
+        },
+        "reviewed": {
+          "excerpt": "    ObservableDoubleGauge otelGauge =\n        otelMeter\n            .gaugeBuilder(sanitizedName)\n            .buildWithCallback(\n                measurement -> {\n                  Object val = gauge.getValue();\n                  if (val instanceof Number) {\n                    measurement.record(((Number) val).doubleValue());\n                  }\n                });\n    otelGauges.put(name, otelGauge);",
+          "path": "instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsAdapter.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4df958252d1ac8c079a888235fc15e62597055b9/instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsAdapter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX8653jvS",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/743830f27566594aaf8065dd151d662d7eb0c5a7/instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsAdapter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/66cd1d895c07b4cc414283ff3e01c87121508390/instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsAdapter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/59e9220204092de1360f00e43e027af8c71ebf3f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    weakCallback.closeWhenCollected(otelGauge);\n    GaugeRegistration previous =\n        gaugeRegistrations.put(name, new GaugeRegistration(callback, otelGauge));\n    if (previous != null) {\n      previous.gauge.close();\n    }\n  }\n\n  @Override\n  public void onGaugeRemoved(String name) {\n    GaugeRegistration registration = gaugeRegistrations.remove(name);\n    if (registration != null) {\n      registration.gauge.close();\n    }\n  }",
+          "path": "instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsAdapter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/66cd1d895c07b4cc414283ff3e01c87121508390/instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsAdapter.java"
+        },
+        "reviewed": {
+          "excerpt": "    weakCallback.closeWhenCollected(otelGauge);\n    otelGauges.put(name, otelGauge);\n    gaugeCallbacks.put(name, callback);\n  }\n\n  @Override\n  public void onGaugeRemoved(String name) {\n    gaugeCallbacks.remove(name);\n    ObservableDoubleGauge otelGauge = otelGauges.remove(name);\n    if (otelGauge != null) {\n      otelGauge.close();\n    }\n  }",
+          "path": "instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsAdapter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/743830f27566594aaf8065dd151d662d7eb0c5a7/instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsAdapter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX8654EHq",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX8654Nx0",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX8654EHq",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/59e9220204092de1360f00e43e027af8c71ebf3f/instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/66cd1d895c07b4cc414283ff3e01c87121508390/instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c97679541845f34669b5b1e2c9417f7752b3993e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      testing.waitAndAssertMetrics(\n          INSTRUMENTATION_NAME,\n          metric ->\n              metric\n                  .hasName(\"test.gc.disposable.gauge\")\n                  .hasDoubleGaugeSatisfying(\n                      result -> result.hasPointsSatisfying(point -> point.hasValue(42))));\n      // Keep the registry and its listener alive through the gauge assertion.\n      assertThat(metricRegistry.getGauges()).containsEntry(\"test.gc.disposable.gauge\", gauge);\n      return new WeakReference<>(appClassLoader);",
+          "path": "instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/66cd1d895c07b4cc414283ff3e01c87121508390/instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsTest.java"
+        },
+        "reviewed": {
+          "excerpt": "      testing.waitAndAssertMetrics(\n          INSTRUMENTATION_NAME,\n          metric ->\n              metric\n                  .hasName(\"test.gc.disposable.gauge\")\n                  .hasDoubleGaugeSatisfying(\n                      result -> result.hasPointsSatisfying(point -> point.hasValue(42))));\n      return new WeakReference<>(appClassLoader);",
+          "path": "instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/59e9220204092de1360f00e43e027af8c71ebf3f/instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX8654vRq",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2bd4fc208928611aef708d63ac5ed2f83555a771/instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/66cd1d895c07b4cc414283ff3e01c87121508390/instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/269e1fb5ec267130af3ec031cc1374d21051420f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @ParameterizedTest\n  @ValueSource(booleans = {true, false})\n  void sameGaugeNameInSeparateRegistriesKeepsOtherRegistrationWhenRemoved(boolean removeFirst) {\n    MetricRegistry firstRegistry = new MetricRegistry();\n    MetricRegistry secondRegistry = new MetricRegistry();",
+          "path": "instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/66cd1d895c07b4cc414283ff3e01c87121508390/instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void sameGaugeNameInSeparateRegistriesKeepsOtherRegistrationWhenFirstIsRemoved() {\n    verifySeparateRegistryGaugeRemoval(true);\n  }\n\n  @Test\n  void sameGaugeNameInSeparateRegistriesKeepsOtherRegistrationWhenSecondIsRemoved() {\n    verifySeparateRegistryGaugeRemoval(false);\n  }\n\n  private static void verifySeparateRegistryGaugeRemoval(boolean removeFirst) {\n    MetricRegistry firstRegistry = new MetricRegistry();\n    MetricRegistry secondRegistry = new MetricRegistry();",
+          "path": "instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2bd4fc208928611aef708d63ac5ed2f83555a771/instrumentation/dropwizard/dropwizard-metrics-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/dropwizardmetrics/v4_0/DropwizardMetricsTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX866qNFw",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX866qdQY",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX866qNFw",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDODJKVX866qoQy",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX866qNFw",
+      "status": "duplicate"
+    }
+  ]
+}

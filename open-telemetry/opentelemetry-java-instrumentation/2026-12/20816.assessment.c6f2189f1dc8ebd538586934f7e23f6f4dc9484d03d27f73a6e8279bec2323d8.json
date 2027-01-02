@@ -1,0 +1,186 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "945fbaaea1f77344b3a4e1d44defefab449ac820078298c9bb1e1639a50d56b6",
+  "input_digest": "c6f2189f1dc8ebd538586934f7e23f6f4dc9484d03d27f73a6e8279bec2323d8",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e7d586649dc82256256083a77b18e32e73de4601/instrumentation/resources/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddcb00fd65d232e04c0c61b551ca8e9e42c39c2d/CHANGELOG.md"
+      ],
+      "id": "PRRT_kwDODJKVX86u8nVO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e7d586649dc82256256083a77b18e32e73de4601/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResourceProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e7d586649dc82256256083a77b18e32e73de4601/sdk-autoconfigure-support/src/main/java/io/opentelemetry/instrumentation/resources/internal/ResourceProviderPropertiesCustomizer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddcb00fd65d232e04c0c61b551ca8e9e42c39c2d/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResourceProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddcb00fd65d232e04c0c61b551ca8e9e42c39c2d/sdk-autoconfigure-support/src/main/java/io/opentelemetry/instrumentation/resources/internal/ResourceProviderPropertiesCustomizer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddcb00fd65d232e04c0c61b551ca8e9e42c39c2d/CHANGELOG.md"
+      ],
+      "id": "PRRT_kwDODJKVX86u8nV-",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e7d586649dc82256256083a77b18e32e73de4601/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResourceProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddcb00fd65d232e04c0c61b551ca8e9e42c39c2d/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResourceProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddcb00fd65d232e04c0c61b551ca8e9e42c39c2d/instrumentation/resources/library/src/test/java/io/opentelemetry/instrumentation/resources/HostResourceProviderTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1ee0d37fc4ee1e1e5f17587ce78cec62b298dfa7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public Resource createResource(ConfigProperties config) {\n    return HostResource.create(!config.getMap(\"otel.resource.attributes\").containsKey(\"host.id\"));\n  }\n\n  @Override\n  public int order() {\n    // Run before the Java agent's bundled cloud providers so their host attributes take precedence.\n    return -1;\n  }",
+          "path": "instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResourceProvider.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddcb00fd65d232e04c0c61b551ca8e9e42c39c2d/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResourceProvider.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public Resource createResource(ConfigProperties config) {\n    return HostResource.create(\n        config.getBoolean(\"otel.resource.providers.host-id.enabled\", false)\n            && !config.getMap(\"otel.resource.attributes\").containsKey(HOST_ID.getKey())\n            && !hasHostId);\n  }\n\n  @Override\n  public int order() {\n    // Run after cloud resource providers so their host ID takes precedence.\n    return Integer.MAX_VALUE - 1;\n  }",
+          "path": "instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResourceProvider.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e7d586649dc82256256083a77b18e32e73de4601/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResourceProvider.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86u8nWg",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e7d586649dc82256256083a77b18e32e73de4601/instrumentation/resources/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e7d586649dc82256256083a77b18e32e73de4601/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResourceProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddcb00fd65d232e04c0c61b551ca8e9e42c39c2d/instrumentation/resources/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddcb00fd65d232e04c0c61b551ca8e9e42c39c2d/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResourceProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ddcb00fd65d232e04c0c61b551ca8e9e42c39c2d",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1ee0d37fc4ee1e1e5f17587ce78cec62b298dfa7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Host ID detection is enabled by default. With property-based configuration, local ID detection\nis skipped when `otel.resource.attributes` supplies `host.id`. A host ID supplied by a cloud\nprovider bundled with the Java agent takes precedence over the locally detected ID.\n\nFor programmatic use, `HostResource.create(true)` includes host ID detection, while `HostResource.get()` omits it.",
+          "path": "instrumentation/resources/library/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddcb00fd65d232e04c0c61b551ca8e9e42c39c2d/instrumentation/resources/library/README.md"
+        },
+        "reviewed": {
+          "excerpt": "Host ID detection is disabled by default in property-based configuration. Enable it with `otel.resource.providers.host-id.enabled=true`. This now also applies to standalone SDK autoconfiguration, which previously detected IDs by default. Host name and architecture collection are unaffected by this setting. The declarative `host` detector continues to include ID detection.\n\nReplace `HostIdResource.get()` with `HostResource.create(true)`; `HostResource.get()` still omits ID detection. Replace `HostIdResourceProvider` with `HostResourceProvider` in resource-provider allowlists or denylists. Disabling the consolidated provider also disables host name and architecture collection.",
+          "path": "instrumentation/resources/library/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e7d586649dc82256256083a77b18e32e73de4601/instrumentation/resources/library/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86u8nXP",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86vv86l",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e853f32f82adca5843f558b6f1e7fe60bb59e4a/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResource.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddcb00fd65d232e04c0c61b551ca8e9e42c39c2d/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResource.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/53535bf1e0549c26a1dbd7753551c936089bc9f6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  Resource createResource(boolean collectHostId) {\n    if (!collectHostId) {\n      return get();\n    }\n    String hostId;\n    try {\n      hostId = detectHostId();\n    } catch (SecurityException e) {\n      logger.log(FINE, \"Skipping host ID detection: {0}\", e.toString());\n      return get();\n    }\n    return Resource.create(\n        INSTANCE.getAttributes().toBuilder().put(HOST_ID, hostId).build(), SchemaUrls.V1_40_0);\n  }",
+          "path": "instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResource.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddcb00fd65d232e04c0c61b551ca8e9e42c39c2d/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResource.java"
+        },
+        "reviewed": {
+          "excerpt": "  Resource createResource(boolean collectHostId) {\n    return collectHostId\n        ? Resource.create(\n            INSTANCE.getAttributes().toBuilder().put(HOST_ID, detectHostId()).build(),\n            SchemaUrls.V1_24_0)\n        : get();\n  }",
+          "path": "instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResource.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5e853f32f82adca5843f558b6f1e7fe60bb59e4a/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResource.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86xsY7o",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8e34d2fadef591bfd0ed1f8b5cd1aec2317ed558/docs/instrumentation-list.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddcb00fd65d232e04c0c61b551ca8e9e42c39c2d/docs/instrumentation-list.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddcb00fd65d232e04c0c61b551ca8e9e42c39c2d/docs/instrumentation-list.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ca809eb7a940cb108f3db397787bc5dc5b2b37ad"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  source_path: instrumentation/resources\n  scope:\n    name: io.opentelemetry.resources\n  has_standalone_library: true\n  configuration_refs:\n  - otel.instrumentation.resources.experimental.process-command-attributes.enabled\n  - otel.resource.providers.host-id.enabled",
+          "path": "docs/instrumentation-list.yaml",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddcb00fd65d232e04c0c61b551ca8e9e42c39c2d/docs/instrumentation-list.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  source_path: instrumentation/resources\n  scope:\n    name: io.opentelemetry.resources\n  has_standalone_library: true\n  configuration_refs:\n  - otel.instrumentation.resources.experimental.process-command-attributes.enabled",
+          "path": "docs/instrumentation-list.yaml",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8e34d2fadef591bfd0ed1f8b5cd1aec2317ed558/docs/instrumentation-list.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86yB20A",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8e34d2fadef591bfd0ed1f8b5cd1aec2317ed558/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResourceProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddcb00fd65d232e04c0c61b551ca8e9e42c39c2d/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResourceProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5d580fc3cb787af554bdd01f1c680e6bd0416caf"
+      ],
+      "id": "PRRT_kwDODJKVX86yB207",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8f84e2b747033feb3ae6109e18689582db3c47d7/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResourceProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddcb00fd65d232e04c0c61b551ca8e9e42c39c2d/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResourceProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e93f5b9f3c5d2f4eadaf91ddc28684e540ce7147"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "public final class HostResourceProvider implements ResourceProvider {\n\n  @Override\n  public Resource createResource(ConfigProperties config) {\n    return HostResource.create(!config.getMap(\"otel.resource.attributes\").containsKey(\"host.id\"));\n  }",
+          "path": "instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResourceProvider.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddcb00fd65d232e04c0c61b551ca8e9e42c39c2d/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResourceProvider.java"
+        },
+        "reviewed": {
+          "excerpt": "  private Attributes existingAttributes = Attributes.empty();\n\n  @Override\n  public boolean shouldApply(ConfigProperties config, Resource existing) {\n    existingAttributes = existing.getAttributes();\n    return true;\n  }\n\n  @Override\n  public Resource createResource(ConfigProperties config) {\n    Resource detected =\n        HostResource.create(\n            !config.getMap(\"otel.resource.attributes\").containsKey(HOST_ID.getKey())\n                && existingAttributes.get(HOST_ID) == null);\n    return Resource.create(\n        detected.getAttributes().toBuilder()\n            .removeIf(key -> existingAttributes.get(key) != null)\n            .build(),\n        detected.getSchemaUrl());\n  }",
+          "path": "instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResourceProvider.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8f84e2b747033feb3ae6109e18689582db3c47d7/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResourceProvider.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86z7aUx",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

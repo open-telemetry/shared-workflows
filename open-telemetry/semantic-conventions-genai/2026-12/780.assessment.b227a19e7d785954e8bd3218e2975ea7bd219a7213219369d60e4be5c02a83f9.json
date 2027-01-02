@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "fb4520a881e8a40d231ecfbbecaa5a7757f38780bb2fd5a5521dd7fcbabdadea",
+  "input_digest": "b227a19e7d785954e8bd3218e2975ea7bd219a7213219369d60e4be5c02a83f9",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ad197992c7002fe2e8c8c868a5fdf4411ac8093c/docs/gen-ai/openai.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d0343625ba02de62ecc1c3f56c08a5bc9fae4663/docs/openai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/bb539c958a4cb56dcdabeddfac649f0f215fc9e0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "## Spans\n\nEmbeddings follow the [common embeddings span definition](/docs/gen-ai/registry/spans/gen_ai.client.embeddings.md) with `gen_ai.provider.name` set to `openai`.",
+          "path": "docs/openai/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/d0343625ba02de62ecc1c3f56c08a5bc9fae4663/docs/openai/README.md"
+        },
+        "reviewed": {
+          "excerpt": "### Embeddings\n\nSee [common embeddings span definition](./client-embeddings.md#span-gen_aiclientembeddings).",
+          "path": "docs/gen-ai/openai.md",
+          "source": "reviewed-lookup-1-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ad197992c7002fe2e8c8c868a5fdf4411ac8093c/docs/gen-ai/openai.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7Cjt5l",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

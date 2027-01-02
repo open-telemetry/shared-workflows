@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "40bf7d8c070674bd4e9f465f4478a0661ffc6b71f76c8a121dc464bc8ae9f846",
+  "input_digest": "0fee8f2615d06ca3b5bebfcb9fcb0d68308e761c2d49cc519fe9b430b7b50dd4",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/70fdfb9e6b6ff0c97f658220ecc47bcb34e0c1a3/instrumentation/lettuce/lettuce-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceClusterClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/602b6f01a04c86c642ce3a0ca6e216a132f6303d/instrumentation/lettuce/lettuce-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceClusterClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/602b6f01a04c86c642ce3a0ca6e216a132f6303d/instrumentation/lettuce/lettuce-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceAbstractRedisClientInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    transformer.applyAdviceToMethod(\n        named(\"connectAsyncImpl\")\n            .and(takesArgument(1, named(\"com.lambdaworks.redis.RedisChannelHandler\"))),\n        getClass().getName() + \"$AttachClusterConnectionAdvice\");\n  }\n\n  @SuppressWarnings(\"unused\")\n  public static class AttachClusterConnectionAdvice {\n\n    @Advice.OnMethodEnter(suppress = Throwable.class, inline = false)\n    public static void onEnter(\n        @Advice.This AbstractRedisClient client,\n        @Advice.Argument(1) RedisChannelHandler<?, ?> connection) {\n      if (client instanceof RedisClusterClient) {\n        LettuceServerTargets.copy((RedisClusterClient) client, connection);\n      }\n    }\n  }",
+          "path": "instrumentation/lettuce/lettuce-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceAbstractRedisClientInstrumentation.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/602b6f01a04c86c642ce3a0ca6e216a132f6303d/instrumentation/lettuce/lettuce-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceAbstractRedisClientInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static class AttachConnectionAdvice {\n\n    @Advice.OnMethodExit(suppress = Throwable.class, inline = false)\n    public static void onExit(\n        @Advice.This RedisClusterClient client, @Advice.Return @Nullable Object connection) {\n      if (connection instanceof RedisChannelHandler) {\n        LettuceServerTargets.copy(client, (RedisChannelHandler<?, ?>) connection);\n      }\n    }\n  }",
+          "path": "instrumentation/lettuce/lettuce-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceClusterClientInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/70fdfb9e6b6ff0c97f658220ecc47bcb34e0c1a3/instrumentation/lettuce/lettuce-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v4_0/LettuceClusterClientInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86hUNv7",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

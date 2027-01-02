@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e34116e18af4c23c100daa5d2721d15a25ea5a18f9646453baa92f24cfe3a06a",
+  "input_digest": "9f7b9896cd5b3ed97bf57f4872267c3a8e6130ca4d9f40e1e6206abe94c003f1",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c6be219fd5dd660cdf1150060a51b6f93960c2e5/scenarios/rpc/java/rmi/scenarios/src/main/java/io/opentelemetry/conformance/rpc/rmi/RmiScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b073a44b01a28cdde5b489083ede417382d66d30/scenarios/rpc/java/rmi/scenarios/src/main/java/io/opentelemetry/conformance/rpc/rmi/RmiScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/fcc0e82d7cb9825ec8b4f5d2be3b19a05f1aa762"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static void awaitPeer(Process peer) throws InterruptedException {\n    if (!peer.waitFor(30, TimeUnit.SECONDS)) {\n      var descendants = peer.descendants().toList();\n      descendants.forEach(ProcessHandle::destroyForcibly);\n      // Give a launcher time to reap its child JVM.\n      if (descendants.isEmpty() || !peer.waitFor(1, TimeUnit.SECONDS)) {\n        peer.destroyForcibly();\n      }\n      throw new IllegalStateException(\"RMI peer timed out\");\n    }",
+          "path": "scenarios/rpc/java/rmi/scenarios/src/main/java/io/opentelemetry/conformance/rpc/rmi/RmiScenario.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b073a44b01a28cdde5b489083ede417382d66d30/scenarios/rpc/java/rmi/scenarios/src/main/java/io/opentelemetry/conformance/rpc/rmi/RmiScenario.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static void awaitPeer(Process peer) throws InterruptedException {\n    if (!peer.waitFor(30, TimeUnit.SECONDS)) {\n      peer.destroyForcibly();\n      throw new IllegalStateException(\"RMI peer timed out\");\n    }",
+          "path": "scenarios/rpc/java/rmi/scenarios/src/main/java/io/opentelemetry/conformance/rpc/rmi/RmiScenario.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c6be219fd5dd660cdf1150060a51b6f93960c2e5/scenarios/rpc/java/rmi/scenarios/src/main/java/io/opentelemetry/conformance/rpc/rmi/RmiScenario.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Fz4Ge",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c6be219fd5dd660cdf1150060a51b6f93960c2e5/scenarios/rpc/java/rmi/contracts/client.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b073a44b01a28cdde5b489083ede417382d66d30/scenarios/rpc/java/rmi/contracts/client.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c6be219fd5dd660cdf1150060a51b6f93960c2e5/scenarios/rpc/java/rmi/contracts/server.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b073a44b01a28cdde5b489083ede417382d66d30/scenarios/rpc/java/rmi/contracts/server.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c6be219fd5dd660cdf1150060a51b6f93960c2e5/scenarios/rpc/java/rmi/opentelemetry-javaagent/client/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b073a44b01a28cdde5b489083ede417382d66d30/scenarios/rpc/java/rmi/opentelemetry-javaagent/client/conformance.yaml"
+      ],
+      "id": "PRRT_kwDOTuzK5c7Fz4wj",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/28c2412c5b16567403feb75ce3cb0f9fb8f566dd/scenarios/rpc/java/rmi/opentelemetry-javaagent/src/main/java/io/opentelemetry/conformance/rpc/rmi/RmiAgentServerScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b073a44b01a28cdde5b489083ede417382d66d30/scenarios/rpc/java/rmi/opentelemetry-javaagent/src/main/java/io/opentelemetry/conformance/rpc/rmi/RmiAgentServerScenario.java"
+      ],
+      "id": "PRRT_kwDOTuzK5c7F1tLY",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

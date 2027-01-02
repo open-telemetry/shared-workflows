@@ -1,0 +1,64 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "55ae4578db5a5bc83dae7336eb9b2cf0ad1af4c51ca3a31e8e334d5930e39d6a",
+  "input_digest": "2024472ec28f385d77a86bbea82787ca0b5f4138368c89838bbd3b2edebc9e14",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "id": "PRRT_kwDOSbspP86Tx6ez",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/771b2dea48a49a29d88bee1edd4379e2208c1f20/tox.ini",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3b86f51593cf1a58169d6d76d08865c7082f2f44/tox.ini",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/61af79856cc3e1c250b9dc44e53882f93caa191e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  test-instrumentation-genai-llama_index-{oldest,latest}: pytest --ignore={toxinidir}/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_conformance.py {toxinidir}/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests --vcr-record=none {posargs}",
+          "path": "tox.ini",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3b86f51593cf1a58169d6d76d08865c7082f2f44/tox.ini"
+        },
+        "reviewed": {
+          "excerpt": "  test-instrumentation-genai-llama_index-{oldest,latest}: pytest {toxinidir}/instrumentation/opentelemetry-instrumentation-genai-llama-index/tests {posargs}",
+          "path": "tox.ini",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/771b2dea48a49a29d88bee1edd4379e2208c1f20/tox.ini"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86Tx7ap",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/771b2dea48a49a29d88bee1edd4379e2208c1f20/instrumentation/opentelemetry-instrumentation-genai-llama-index/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3b86f51593cf1a58169d6d76d08865c7082f2f44/instrumentation/opentelemetry-instrumentation-genai-llama-index/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/771b2dea48a49a29d88bee1edd4379e2208c1f20/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3b86f51593cf1a58169d6d76d08865c7082f2f44/pyproject.toml"
+      ],
+      "id": "PRRT_kwDOSbspP86Tx7a5",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/771b2dea48a49a29d88bee1edd4379e2208c1f20/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/__init__.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3b86f51593cf1a58169d6d76d08865c7082f2f44/instrumentation/opentelemetry-instrumentation-genai-llama-index/src/opentelemetry/instrumentation/genai/llama_index/__init__.py"
+      ],
+      "id": "PRRT_kwDOSbspP86Tx7bJ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

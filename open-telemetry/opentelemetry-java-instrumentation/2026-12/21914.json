@@ -1,0 +1,31 @@
+{
+  "head": "e3f219d263de5a4cf1007809f8e4404d30f82c36",
+  "merge": "4393eda01a1e346a2d3b0b85b5a831a1dba92260",
+  "merged": "2026-12-08T21:18:47Z",
+  "missing_roots": 0,
+  "number": 21914,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this PR directly on the verified head `open-telemetry/opentelemetry-java-instrumentation:copilot/fix-renovate-config-warning`. Keep the branch assigned by GitHub Copilot; do not rename it or create a replacement branch. If GitHub assigns a follow-up branch, keep that branch.\n\nIn `.github/scripts/test_release_config.py`, rename `test_ci_and_renovate_maintenance_branches` to `test_ci_maintenance_branches`. Delete the read of `.github/renovate.json5` and the two assertions about `maintenance/v2.x` and `maintenance/v3.x`. Keep all existing CI workflow assertions for the `maintenance/v*.x` glob and against the old `2.x` branch name. Do not add a replacement Renovate text assertion, change the branch-local Renovate config, or touch unrelated files. Main already selects `maintenance/v2.x` and merges the branch-local config, so the removed selector should stay removed.\n\nRun `python3 -m unittest discover -s .github/scripts -p test_release_config.py` and report its result.",
+      "created": "2026-12-08T18:34:50Z",
+      "hunk": "@@ -3,9 +3,6 @@\n   // Renovate merges these rules over the shared config on main.\n   packageRules: [\n     {\n-      matchBaseBranches: [\n-        'maintenance/v2.x',",
+      "id": "PRRT_kwDODJKVX87BW_CV",
+      "opened": "2026-12-08T18:34:49Z",
+      "path": ".github/renovate.json5",
+      "replies": [
+        {
+          "at": "2026-12-08T18:38:05Z",
+          "body": "Updated in e3f219d2. The requested unittest command passed all 27 tests.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21914#discussion_r4845780852"
+        }
+      ],
+      "reviewed": "1dd578920998053c547302232698025f6baa0950",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21914#discussion_r4845737999"
+    }
+  ]
+}

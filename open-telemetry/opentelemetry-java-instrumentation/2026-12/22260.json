@@ -1,0 +1,31 @@
+{
+  "head": "543dfdf555d9fb95fd2bdef77ffe6bb379c525bf",
+  "merge": "be00aaa627def048f7fe43667db7744db51e1c83",
+  "merged": "2026-12-23T08:09:59Z",
+  "missing_roots": 0,
+  "number": 22260,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Drop the second ordinary-code PolarDB case. Both rows use vendor code 1428 and differ only in SQLSTATE, exercising the same pairing behavior. Keep the 2201E case to verify that the new placeholder filtering preserves ordinary PolarDB vendor codes.\n\n**Why:** For both rows, the new POLARDB && errorCode == 99999 condition is false, and SqlResponseStatusCodeUtil combines SQLSTATE with the vendor code identically. One row protects the normal-code side of the new filter; the second adds no distinct behavior coverage. Removing only the 2201F row preserves that regression check and both new PolarDB placeholder cases.\n\n```suggestion\n            \"2201E/1428\"));\n```",
+      "created": "2026-12-22T20:22:37Z",
+      "hunk": "@@ -254,7 +263,19 @@ private static Stream<Arguments> driverCodes() {\n             \"jdbc:oceanbase://localhost/db\",\n             \"HY000\",\n             4012,\n-            \"4012\"));\n+            \"4012\"),\n+        argumentSet(\n+            \"PolarDB preserves the pair for SQLSTATE 2201E\",\n+            \"jdbc:polardb://localhost/db\",\n+            \"2201E\",\n+            1428,\n+            \"2201E/1428\"),\n+        argumentSet(\n+            \"PolarDB preserves the pair for SQLSTATE 2201F\",\n+            \"jdbc:polardb://localhost/db\",\n+            \"2201F\",\n+            1428,\n+            \"2201F/1428\"));",
+      "id": "PRRT_kwDODJKVX87HxsN9",
+      "opened": "2026-12-22T20:22:37Z",
+      "path": "instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetterTest.java",
+      "replies": [
+        {
+          "at": "2026-12-23T00:48:19Z",
+          "body": "Removed the redundant `2201F/1428` case in 543dfdf555d9fb95fd2bdef77ffe6bb379c525bf. The `2201E/1428` case still checks that PolarDB keeps both codes when the vendor code is valid.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22260#discussion_r5026068741"
+        }
+      ],
+      "reviewed": "4801b273de3c6bf6533309ef1ea8d34c5303482c",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22260#discussion_r5023406565"
+    }
+  ]
+}

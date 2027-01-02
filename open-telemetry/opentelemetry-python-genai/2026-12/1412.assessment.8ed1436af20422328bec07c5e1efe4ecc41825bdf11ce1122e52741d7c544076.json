@@ -1,0 +1,72 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "cbd4b4e5870cd8d8d2d830b8680030c9f42ea2ed6df29ef6087ce0c4ed3d6fa6",
+  "input_digest": "8ed1436af20422328bec07c5e1efe4ecc41825bdf11ce1122e52741d7c544076",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8013b5ed6710e536921c7759d96c9c47a506ed39/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/conformance.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8435370fbbecba2b19882ab17d1f6df2954a4543/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/conformance.yaml"
+      ],
+      "id": "PRRT_kwDOSbspP87JcdqL",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8013b5ed6710e536921c7759d96c9c47a506ed39/util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/cassette_server.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8435370fbbecba2b19882ab17d1f6df2954a4543/util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/cassette_server.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _cassette(self, names: str) -> Cassette:\n        cassette = self._cassettes.get(names)\n        if cassette is None or cassette.all_played:\n            self._cassettes[names] = Cassette.load(\n                path=str(self._directory / names),\n                serializer=yamlserializer,\n                persister=_ConcatenatingPersister,\n                record_mode=\"none\",\n                match_on=(matchers.method, matchers.path, matchers.query),\n            )\n        return self._cassettes[names]\n\n    def replay(\n        self, names: str, method: str, target: str, body: bytes\n    ) -> dict[str, Any]:\n        request = Request(method, f\"http://replay{target}\", body or None, {})\n        with self._lock:\n            return self._cassette(names).play_response(request)",
+          "path": "util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/cassette_server.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8435370fbbecba2b19882ab17d1f6df2954a4543/util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/cassette_server.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _cassette(self, names: str) -> Cassette:\n        with self._lock:\n            cassette = self._cassettes.get(names)\n            if cassette is None or cassette.all_played:\n                self._cassettes[names] = Cassette.load(\n                    path=str(self._directory / names),\n                    serializer=yamlserializer,\n                    persister=_ConcatenatingPersister,\n                    record_mode=\"none\",\n                    match_on=(matchers.method, matchers.path, matchers.query),\n                )\n            return self._cassettes[names]\n\n    def replay(\n        self, names: str, method: str, target: str, body: bytes\n    ) -> dict[str, Any]:\n        request = Request(method, f\"http://replay{target}\", body or None, {})\n        return self._cassette(names).play_response(request)",
+          "path": "util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/cassette_server.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8013b5ed6710e536921c7759d96c9c47a506ed39/util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/cassette_server.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Jcdqf",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8013b5ed6710e536921c7759d96c9c47a506ed39/tox.ini",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8013b5ed6710e536921c7759d96c9c47a506ed39/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/conformance.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8435370fbbecba2b19882ab17d1f6df2954a4543/tox.ini",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8435370fbbecba2b19882ab17d1f6df2954a4543/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/conformance.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "passenv =\n  AWS_*\n  ANTHROPIC_*\n  OPENAI_*\n  GOOGLE_*\n  OTEL_*\n; Keep shell settings from overriding scenario endpoints and content capture.\ndisallow_pass_env =\n  langchain-conformance: OPENAI_*\n  langchain-conformance: ANTHROPIC_*\n  langchain-conformance: OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT\ntest_deps =",
+          "path": "tox.ini",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8435370fbbecba2b19882ab17d1f6df2954a4543/tox.ini"
+        },
+        "reviewed": {
+          "excerpt": "passenv =\n  AWS_*\n  ANTHROPIC_*\n  OPENAI_*\n  GOOGLE_*\n  OTEL_*\n; Provider settings in the shell would override the local replay server.\ndisallow_pass_env =\n  langchain-conformance: OPENAI_*\n  langchain-conformance: ANTHROPIC_*\ntest_deps =",
+          "path": "tox.ini",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8013b5ed6710e536921c7759d96c9c47a506ed39/tox.ini"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Jv4fs",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

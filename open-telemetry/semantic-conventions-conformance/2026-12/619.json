@@ -1,0 +1,129 @@
+{
+  "head": "2109efcaf5101668e44ccbed53d09665215bae70",
+  "merge": "48e70a6c028966949ae7a666e58799f5c13ed990",
+  "merged": "2026-12-15T18:31:07Z",
+  "missing_roots": 0,
+  "number": 619,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this PR directly to remove the unrelated generated Gradle wrappers while keeping Apache HttpClient 5.6.6 async conformance coverage.\n\nThe diff adds `gradlew`, `gradle/wrapper/gradle-wrapper.jar`, and `gradle/wrapper/gradle-wrapper.properties` under both `tools/java/scenario-sdk` and `tools/java/scenario-support`. Remove those six additions. The committed wrapper for these scenarios is under `scenarios/http/java`; do not change it, shared tooling, or CI, and do not commit extra wrappers made for local validation.\n\nKeep the shared 5.6.6 pin, async workload, independently measured async agent package with its generated `data.json`, and the classic agent and standalone results. Verify the async and affected classic scenarios with the repository's existing launcher and committed HTTP Java wrapper, or report the concrete execution blocker. Update this PR on `open-telemetry/semantic-conventions-conformance` branch `copilot/add-async-httpclient-coverage`. Keep the cloud-assigned branch and any platform-assigned follow-up branch; do not rename a branch, create a replacement branch, or open a separate PR as a workaround.",
+      "created": "2026-12-12T01:15:25Z",
+      "hunk": "@@ -0,0 +1,9 @@\n+distributionBase=GRADLE_USER_HOME\n+distributionPath=wrapper/dists\n+distributionUrl=https\\://services.gradle.org/distributions/gradle-9.9.3-bin.zip",
+      "id": "PRRT_kwDOTuzK5c7DKbhg",
+      "opened": "2026-12-12T01:15:25Z",
+      "path": "tools/java/scenario-sdk/gradle/wrapper/gradle-wrapper.properties",
+      "replies": [
+        {
+          "at": "2026-12-12T01:20:25Z",
+          "body": "Addressed in 8246ab3. All five contract cases passed for the async agent, classic agent, and classic standalone packages; each generated result matches its committed `data.json`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/619#discussion_r4895970513"
+        }
+      ],
+      "reviewed": "08dda12c74d1c0e7419199cc7c39b1cbe0ae1bca",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/619#discussion_r4895943002"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new `async-client` directory breaks aggregate report generation: `tools/report/src/conformance_report/_discover.py:79-90` only recognizes HTTP directories ending in `client` or `server`, so this five-segment path raises `ValueError`. Because `data.json` is committed beside this spec, discovery includes it and the nightly Report workflow fails for the entire repository. Extend report discovery and its tests to recognize this independently measured async target as client-side, or use a supported layout.",
+      "created": "2026-12-12T01:29:30Z",
+      "hunk": "@@ -0,0 +1,21 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+runner: http-conformance",
+      "id": "PRRT_kwDOTuzK5c7DKmc5",
+      "opened": "2026-12-12T01:29:31Z",
+      "path": "scenarios/http/java/apache-httpclient/opentelemetry-javaagent-async/client/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-12T01:36:50Z",
+          "body": "Fixed in 4f580a2. Discovery now finds both async and classic targets separately as clients.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/619#discussion_r4896057842"
+        },
+        {
+          "at": "2026-12-12T01:39:29Z",
+          "body": "Verified the fix in `4f580a2`. The async package now lives under `opentelemetry-javaagent-async/client`, so report discovery finds async and classic as separate client targets without changes to the report code.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/619#discussion_r4896070897"
+        }
+      ],
+      "reviewed": "8246ab34d365abfa219a4a456a7d53dbb036cc8e",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/619#discussion_r4896019105"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Fix the report-discovery issue on this PR. The new measured `scenarios/http/java/apache-httpclient/opentelemetry-javaagent/async-client/` path raises `ValueError` in `tools/report/src/conformance_report/_discover.py` because the HTTP side segment must be `client` or `server`. See the review finding at https://github.com/open-telemetry/semantic-conventions-conformance/pull/619#discussion_r4896019105.\n\nMove the async `conformance.yaml` and measured `data.json` to `scenarios/http/java/apache-httpclient/opentelemetry-javaagent-async/client/`. The `opentelemetry-javaagent-async` path segment is the report label that distinguishes it from the classic agent target. The spec should still declare `instrumented_library: apache-httpclient` and the real Java-agent instrumentation. Keep the existing shared Gradle launcher, 5.6.6 pin, async API workload, and classic package paths and snapshots. Do not change shared report discovery, workflows, or the generated site report, and do not add wrappers.\n\nVerify the moved package with the normal conformance runner. Run the existing report discovery on the final tree and confirm it finds the async and classic packages separately, both with `side: client`. Report the concrete blocker if either check cannot run. Keep the review thread open for the coordinating agent to verify and resolve. Update this PR directly on `open-telemetry/semantic-conventions-conformance` branch `copilot/add-async-httpclient-coverage`. Keep the cloud-assigned branch and any platform-assigned follow-up branch; do not rename a branch, create a replacement branch, or open a separate PR as a workaround.",
+      "created": "2026-12-12T01:33:17Z",
+      "hunk": "@@ -0,0 +1,21 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+runner: http-conformance\n+instrumented_library: apache-httpclient",
+      "id": "PRRT_kwDOTuzK5c7DKpLm",
+      "opened": "2026-12-12T01:33:17Z",
+      "path": "scenarios/http/java/apache-httpclient/opentelemetry-javaagent-async/client/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-12T01:36:50Z",
+          "body": "Fixed in 4f580a2. All five async cases pass and match the snapshot; discovery finds async and classic separately as clients. Leaving the thread open for verification.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/619#discussion_r4896057832"
+        }
+      ],
+      "reviewed": "8246ab34d365abfa219a4a456a7d53dbb036cc8e",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/619#discussion_r4896038345"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Remove the forwarding class `ApacheHttpClientJavaagentAsyncClientScenario`. Make the existing `ApacheHttpClientAsyncClientScenario` workload's `run()` body its `public static void main(String[] args)` directly in the `scenarios` project. In `scenarios/http/java/apache-httpclient/opentelemetry-javaagent-async/client/conformance.yaml`, keep the `apache-httpclient:opentelemetry-javaagent` project and set the main class to `io.opentelemetry.conformance.http.apachehttpclient.ApacheHttpClientAsyncClientScenario`.\n\nKeep the async/native request behavior, the supported async report path and distinct report target, the shared HttpClient 5.6.6 pin, all instrumentation settings, and the measured snapshot. Leave the classic agent and standalone packages and their existing launchers untouched. Verify the async conformance package still runs with the agent and produces the same data. Keep this a wrapper-only change; do not modify Gradle or shared tooling, update pins or snapshots, add wrappers, or change other packages. Report a concrete blocker if the normal runner cannot run.\n\nUpdate this PR directly in `open-telemetry/semantic-conventions-conformance` on `copilot/add-async-httpclient-coverage`. Keep the cloud-assigned branch and any platform-assigned follow-up branch; do not rename a branch, create a replacement branch, or open a separate PR as a workaround.",
+      "created": "2026-12-12T02:11:55Z",
+      "hunk": "@@ -0,0 +1,13 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+import io.opentelemetry.conformance.http.apachehttpclient.ApacheHttpClientAsyncClientScenario;\n+\n+public final class ApacheHttpClientJavaagentAsyncClientScenario {\n+  private ApacheHttpClientJavaagentAsyncClientScenario() {}\n+\n+  public static void main(String[] args) throws Exception {\n+    ApacheHttpClientAsyncClientScenario.run();",
+      "id": "PRRT_kwDOTuzK5c7DLEo0",
+      "opened": "2026-12-12T02:11:54Z",
+      "path": "scenarios/http/java/apache-httpclient/opentelemetry-javaagent/src/main/java/ApacheHttpClientJavaagentAsyncClientScenario.java",
+      "replies": [
+        {
+          "at": "2026-12-12T02:17:27Z",
+          "body": "Updated in 3e11b38. All five async agent cases pass, and the generated snapshot is unchanged.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/619#discussion_r4896252484"
+        }
+      ],
+      "reviewed": "4f580a2cfaa18353e669c39e58307d9aee34d61a",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/619#discussion_r4896228151"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\nhttpclient5 = \"5.6.5\"\n```",
+      "created": "2026-12-12T02:21:49Z",
+      "hunk": "@@ -11,7 +11,7 @@ async-http-client = \"3.0.15\"\n grizzly = \"5.0.3\"\n helidon = \"27.0.2\"\n httpasyncclient = \"4.1.5\"\n-httpclient5 = \"5.6.5\"\n+httpclient5 = \"5.6.6\"",
+      "id": "PRRT_kwDOTuzK5c7DLLBG",
+      "opened": "2026-12-12T02:21:49Z",
+      "path": "scenarios/http/java/gradle/libs.versions.toml",
+      "replies": [],
+      "reviewed": "3e11b3825ca823047213f7a8b7a4019a8f1647d4",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/619#discussion_r4896272008"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The HTTP runner classifies CLIENT spans as `http.client.request` (`tools/http/runner/src/http_conformance/_coverage.py`), never `http.client`. A successful run will therefore rewrite this key, causing the committed-coverage freshness check in CI to fail. Replace it with `http.client.request` to match the generated snapshot.",
+      "created": "2026-12-15T17:45:38Z",
+      "hunk": "@@ -0,0 +1,65 @@\n+{\n+  \"spans\": {\n+    \"http.client\": [",
+      "id": "PRRT_kwDOTuzK5c7EjW-x",
+      "opened": "2026-12-15T17:45:39Z",
+      "path": "scenarios/http/java/apache-httpclient/opentelemetry-javaagent-async/client/data.json",
+      "replies": [],
+      "reviewed": "421b2c172e3797acc371a10677cf74dd0919bbe6",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/619#discussion_r4934028927"
+    }
+  ]
+}

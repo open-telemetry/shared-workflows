@@ -1,0 +1,52 @@
+{
+  "head": "5e8ef132719f8329a3156b2b5b36d1db4fdd2f73",
+  "merge": "c59b9773f300399a5f71ad04fba276cdc79bbe31",
+  "merged": "2026-12-29T02:25:22Z",
+  "missing_roots": 0,
+  "number": 735,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Thanks! Heads up that #739 (undeclared spans become findings instead of failures) and #743 (drop the url.full hard check) would let this package point at the shared contract with no per-scenario overrides; Weaver already reports the missing url.full and error.type. Let's keep this open for a few days while those land - if they do, pls drop the `scenarios:` block and the extra `expected_violations`, and keep the Ruby helper change. If either gets pushback, we'll merge this as is.",
+      "created": "2026-12-24T01:35:32Z",
+      "hunk": "@@ -5,25 +5,119 @@ runner: http-conformance\n instrumented_library: net/http\n instrumentation_library: opentelemetry-instrumentation-net_http\n otlp_protocol: http/protobuf\n+scenario_contract: ../../../../../../tools/http/test-client/contract.yaml\n \n setup: otel-conformance-ruby install\n \n server:\n   run: http-mock-server --port ${PORT}\n \n+scenario_run: otel-conformance-ruby run client.rb\n+\n+# The shared contract expects one client span with url.full and nothing else.\n+# This instrumentation also traces the connection it opens, so allow that span,\n+# and reports no url.full, so record that as a finding instead of a failed run.\n scenarios:",
+      "id": "PRRT_kwDOTuzK5c7IZFnL",
+      "opened": "2026-12-24T01:35:31Z",
+      "path": "scenarios/http/ruby/net_http/opentelemetry-instrumentation-net_http/client/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-24T22:58:43Z",
+          "body": "Thanks for pointing me to #739 and #743. With both merged, I removed the five scenario overrides and the seven extra expected violations. The Ruby helper still sends just the selected request.\n\nI ran all five requests twice with Weaver 0.30.0. Both report-only runs completed with warnings and produced identical data.json files. The shared contract now reports the extra connect span and the missing error.type on the 404 and 500 responses. A successful no-op client failed all five scenarios for missing the required client span.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/735#discussion_r5050813219"
+        }
+      ],
+      "reviewed": "d30ea20ea544ad1625e7da18050649971a06e01d",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/735#discussion_r5040796947"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "In the reviewed tree, the shared contract still hard-checks `url.full`, and `_check_spans` still treats undeclared `connect` spans as failures. The recorded telemetry hits both checks, so all five scenarios fail even with `--report-only`; `expected_violations` cannot suppress these failures. Please incorporate the prerequisite changes from #739 and #743 before switching to this contract and regenerating `data.json`.",
+      "created": "2026-12-24T23:02:54Z",
+      "hunk": "@@ -5,25 +5,25 @@ runner: http-conformance\n instrumented_library: net/http\n instrumentation_library: opentelemetry-instrumentation-net_http\n otlp_protocol: http/protobuf\n+scenario_contract: ../../../../../../tools/http/test-client/contract.yaml",
+      "id": "PRRT_kwDOTuzK5c7IwKKT",
+      "opened": "2026-12-24T23:02:54Z",
+      "path": "scenarios/http/ruby/net_http/opentelemetry-instrumentation-net_http/client/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-28T15:33:42Z",
+          "body": "I reproduced the missing `url.full` and undeclared `connect` failures in all five scenarios on `5e8ef13` alone. Main now includes #743, which removed the hard `url.full` check, and #739, which records undeclared spans as findings.\n\nI merged `5e8ef13` into `ae3ef22` locally. All five scenarios completed with warnings under `--report-only`, and `data.json` matched the committed file byte for byte. The `connect` spans are still visible in the report. A client that emitted no spans still failed all five scenarios. I’d keep the shared contract without adding overrides.\n",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/735#discussion_r5075657933"
+        }
+      ],
+      "reviewed": "5e8ef132719f8329a3156b2b5b36d1db4fdd2f73",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/735#discussion_r5050838740"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "9f1dfc36eb1b8445eb23ac1d1f20826c26f3376e01bfbfe4545fcb7fd8f2e5a1",
+  "input_digest": "0ae99af90b82926ec362f6dd8f5af54080aed16db7fc1216e1c40ff37cb85e18",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b1901fd114fb54ae4489c7e28b911c0bd5dc8b8f/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e34e73bcffd08348a35eb0e33040f3a545b47781/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    uri: str\n    type: Literal[\"uri\"] = \"uri\"\n\n\n# Deprecated names for the message part classes, kept for backwards compatibility.\n# Delete this block once the deprecation period ends.\n\nToolCallRequest = ToolCallRequestPart\n\"\"\"\n.. deprecated:: 1.2b0\n    Alias of :class:`ToolCallRequestPart`, kept for backwards compatibility.\n\"\"\"\n\nToolCallResponse = ToolCallResponsePart\n\"\"\"\n.. deprecated:: 1.2b0\n    Alias of :class:`ToolCallResponsePart`, kept for backwards compatibility.\n\"\"\"\n\nServerToolCall = ServerToolCallPart\n\"\"\"\n.. deprecated:: 1.2b0\n    Alias of :class:`ServerToolCallPart`, kept for backwards compatibility.\n\"\"\"\n\nServerToolCallResponse = ServerToolCallResponsePart\n\"\"\"\n.. deprecated:: 1.2b0\n    Alias of :class:`ServerToolCallResponsePart`, kept for backwards compatibility.\n\"\"\"\n\nText = TextPart",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e34e73bcffd08348a35eb0e33040f3a545b47781/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py"
+        },
+        "reviewed": {
+          "excerpt": "    uri: str\n    type: Literal[\"uri\"] = \"uri\"\n\n\n@dataclass()\nclass FunctionToolDefinition:",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b1901fd114fb54ae4489c7e28b911c0bd5dc8b8f/util/opentelemetry-util-genai/src/opentelemetry/util/genai/types.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86XVI8R",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/853395f1b00c184b1b2e4a7a22f9a8ed3084caca/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/365.changed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e34e73bcffd08348a35eb0e33040f3a545b47781/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/365.changed"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Bump the minimum `opentelemetry-util-genai` version to 1.2b0.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/365.changed",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e34e73bcffd08348a35eb0e33040f3a545b47781/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/365.changed"
+        },
+        "reviewed": {
+          "excerpt": "Align message-part class names with semconv (*Part suffix). Rename Text/Blob/File/Uri/Reasoning/ToolCallRequest/ToolCallResponse/ServerToolCall/ServerToolCallResponse to their *Part forms matching the naming for non-normative models in semantic conventions.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/365.changed",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/853395f1b00c184b1b2e4a7a22f9a8ed3084caca/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/365.changed"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86cnr1x",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "45e3e0de76c764925544a292436ce1f2ca1ff749981ff8e7b7d61fb43a68ca55",
+  "input_digest": "1ea5491a443deed072bf0d2d0630c800edfe562a45024ddda3f55e0a6875d7ca",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a27eb3ba5a408d36c89f9f80aa95f8daa2a977d4/instrumentation/aws-lambda/aws-lambda-events-common-2.2/library/src/test/java/io/opentelemetry/instrumentation/awslambdaevents/common/v2_2/internal/AwsLambdaSqsInstrumenterFactoryTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11d24d2c0c801a9d348660e669dc19046ee82644/instrumentation/aws-lambda/aws-lambda-events-common-2.2/library/src/test/java/io/opentelemetry/instrumentation/awslambdaevents/common/v2_2/internal/AwsLambdaSqsInstrumenterFactoryTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a27eb3ba5a408d36c89f9f80aa95f8daa2a977d4/instrumentation/aws-lambda/aws-lambda-events-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awslambdaevents/v2_2/AwsLambdaSqsMetricsAssertions.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11d24d2c0c801a9d348660e669dc19046ee82644/instrumentation/aws-lambda/aws-lambda-events-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awslambdaevents/v2_2/AwsLambdaSqsMetricsAssertions.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a27eb3ba5a408d36c89f9f80aa95f8daa2a977d4/instrumentation/thrift-0.13/library/src/test/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ThriftInstrumenterFactoryTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11d24d2c0c801a9d348660e669dc19046ee82644/instrumentation/thrift-0.13/library/src/test/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ThriftInstrumenterFactoryTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86ufW9D",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5fe07a3536602edd4a661505d1f61ff7c3256ccd/instrumentation/thrift-0.13/library/src/test/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ThriftInstrumenterFactoryTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11d24d2c0c801a9d348660e669dc19046ee82644/instrumentation/thrift-0.13/library/src/test/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ThriftInstrumenterFactoryTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5fe07a3536602edd4a661505d1f61ff7c3256ccd/instrumentation/thrift-0.13/testing/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/AbstractThriftTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11d24d2c0c801a9d348660e669dc19046ee82644/instrumentation/thrift-0.13/testing/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/AbstractThriftTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/thrift-0.13/library/src/test/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ThriftInstrumenterFactoryTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11d24d2c0c801a9d348660e669dc19046ee82644/instrumentation/thrift-0.13/library/src/test/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ThriftInstrumenterFactoryTest.java"
+        },
+        "reviewed": {
+          "excerpt": "class ThriftInstrumenterFactoryTest {\n\n  @ParameterizedTest\n  @ValueSource(booleans = {true, false})\n  void schemaSelectionUsesThePassedOpenTelemetryInstance(boolean client) {",
+          "path": "instrumentation/thrift-0.13/library/src/test/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ThriftInstrumenterFactoryTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5fe07a3536602edd4a661505d1f61ff7c3256ccd/instrumentation/thrift-0.13/library/src/test/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ThriftInstrumenterFactoryTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ugub9",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6d8ab1392d8feb894cefe363c21293ea53420174/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/datasource/JdbcTelemetryTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11d24d2c0c801a9d348660e669dc19046ee82644/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/datasource/JdbcTelemetryTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                span ->\n                    span.hasName(\"SELECT\")\n                        .hasAttribute(equalTo(DB_QUERY_TEXT, \"SELECT ?;\"))\n                        .satisfies(hasScopeSchemaUrl(SchemaUrls.V1_44_0))));",
+          "path": "instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/datasource/JdbcTelemetryTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11d24d2c0c801a9d348660e669dc19046ee82644/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/datasource/JdbcTelemetryTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                span ->\n                    span.hasName(\"SELECT\")\n                        .hasAttribute(equalTo(DB_QUERY_TEXT, \"SELECT ?;\"))\n                        .satisfies(\n                            spanData ->\n                                assertThat(spanData.getInstrumentationScopeInfo().getSchemaUrl())\n                                    .isEqualTo(\"https://opentelemetry.io/schemas/1.44.0\"))));",
+          "path": "instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/datasource/JdbcTelemetryTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6d8ab1392d8feb894cefe363c21293ea53420174/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/datasource/JdbcTelemetryTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86uhZVT",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

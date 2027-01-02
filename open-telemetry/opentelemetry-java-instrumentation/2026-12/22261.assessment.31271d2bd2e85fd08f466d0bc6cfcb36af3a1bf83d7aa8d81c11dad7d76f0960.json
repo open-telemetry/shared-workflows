@@ -1,0 +1,178 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "71776fa657713903bba5dbd4feee4f36fdea287251b596e83fbe59b0483adcce",
+  "input_digest": "31271d2bd2e85fd08f466d0bc6cfcb36af3a1bf83d7aa8d81c11dad7d76f0960",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d2b804f5eabd124de279da59ff9756493daabfea/instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsBatchFailureTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d2b804f5eabd124de279da59ff9756493daabfea/instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsBatchFailureTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5150b316f43051b18972b4182f35b41f7014f010/instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsBatchFailureTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5150b316f43051b18972b4182f35b41f7014f010/instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsBatchFailureTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/af83a82a15d225c341638a69b675b31f37b86847"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    testing.waitAndAssertTraces(trace ->\n        trace.hasSpansSatisfyingExactly(span ->\n            span.hasName(operation + \" batch\")\n                .hasStatus(StatusData.error())\n                .hasAttributesSatisfyingExactly(\n                    equalTo(AWS_SQS_QUEUE_URL, queueUrl()),\n                    equalTo(RPC_SYSTEM, \"aws-api\"),\n                    equalTo(RPC_SERVICE, \"AmazonSQS\"),\n                    equalTo(RPC_METHOD, rpcMethod),\n                    equalTo(HTTP_REQUEST_METHOD, \"POST\"),\n                    equalTo(HTTP_RESPONSE_STATUS_CODE, 200),\n                    equalTo(URL_FULL, endpoint.getScheme() + \"://\" + endpoint.getAuthority()),\n                    equalTo(SERVER_ADDRESS, endpoint.getHost()),\n                    equalTo(SERVER_PORT, endpoint.getPort()),\n                    equalTo(NETWORK_PROTOCOL_VERSION, \"1.1\"),\n                    equalTo(stringKey(\"messaging.system.name\"), \"aws.sqs\"),\n                    equalTo(MESSAGING_DESTINATION_NAME, \"batch\"),\n                    equalTo(MESSAGING_OPERATION_NAME, operation),\n                    equalTo(MESSAGING_OPERATION_TYPE, operationType),\n                    equalTo(MESSAGING_BATCH_MESSAGE_COUNT, batchSize),\n                    equalTo(ERROR_TYPE, errorType))));",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsBatchFailureTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5150b316f43051b18972b4182f35b41f7014f010/instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsBatchFailureTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    testing.waitAndAssertTraces(trace ->\n        trace.hasSpansSatisfyingExactly(span ->\n            span.hasName(send ? \"send batch\" : \"delete batch\")\n                .hasStatus(errorType == null ? StatusData.unset() : StatusData.error())\n                .hasAttributesSatisfying(\n                    equalTo(HTTP_RESPONSE_STATUS_CODE, 200), equalTo(ERROR_TYPE, errorType))));",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsBatchFailureTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d2b804f5eabd124de279da59ff9756493daabfea/instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsBatchFailureTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87HxdHK",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d2b804f5eabd124de279da59ff9756493daabfea/instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsBatchFailureTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5150b316f43051b18972b4182f35b41f7014f010/instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsBatchFailureTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d2b804f5eabd124de279da59ff9756493daabfea/instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsBatchFailureTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5150b316f43051b18972b4182f35b41f7014f010/instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsBatchFailureTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d2b804f5eabd124de279da59ff9756493daabfea/instrumentation/aws-sdk/aws-sdk-1.11/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5150b316f43051b18972b4182f35b41f7014f010/instrumentation/aws-sdk/aws-sdk-1.11/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/af83a82a15d225c341638a69b675b31f37b86847"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    execution(\"ExperimentalAttributes\") {\n      systemProperty(\"test.captureExperimentalSpanAttributes\", \"true\")\n      systemProperty(\n        \"metadataConfig\",\n        \"AwsSdkTelemetryBuilder.setCaptureExperimentalSpanAttributes(true)\",\n      )\n      filter {\n        excludeTestsMatching(\"SqsBatchFailureTest\")\n        excludeTestsMatching(\"SqsSuppressReceiveSpansTest\")\n        excludeTestsMatching(\"SqsTracingTest.testProcessingOwnershipDisablesRawProcessSpansForResponse\")\n        excludeTestsMatching(\"SqsTracingTest.testDisableSqsMessageCreateSpans*\")\n        excludeTestsMatching(\"SqsTracingTest.testNoopTelemetryDoesNotInjectInvalidCreationContext\")\n        excludeTestsMatching(\"SqsTracingTest.testDisableSqsMessageCreateSpansPreservesCustomContext\")\n        excludeTestsMatching(\"SqsTracingTest.testBatchLinksSurviveLaterRequestClone\")\n      }\n    }",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/build.gradle.kts",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5150b316f43051b18972b4182f35b41f7014f010/instrumentation/aws-sdk/aws-sdk-1.11/library/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "    execution(\"ExperimentalAttributes\") {\n      systemProperty(\"test.captureExperimentalSpanAttributes\", \"true\")\n      systemProperty(\n        \"metadataConfig\",\n        \"AwsSdkTelemetryBuilder.setCaptureExperimentalSpanAttributes(true)\",\n      )\n      filter {\n        excludeTestsMatching(\"SqsSuppressReceiveSpansTest\")\n        excludeTestsMatching(\"SqsTracingTest.testProcessingOwnershipDisablesRawProcessSpansForResponse\")\n        excludeTestsMatching(\"SqsTracingTest.testDisableSqsMessageCreateSpans*\")\n        excludeTestsMatching(\"SqsTracingTest.testNoopTelemetryDoesNotInjectInvalidCreationContext\")\n        excludeTestsMatching(\"SqsTracingTest.testDisableSqsMessageCreateSpansPreservesCustomContext\")\n        excludeTestsMatching(\"SqsTracingTest.testBatchLinksSurviveLaterRequestClone\")\n      }\n    }",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/build.gradle.kts",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d2b804f5eabd124de279da59ff9756493daabfea/instrumentation/aws-sdk/aws-sdk-1.11/library/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87HxdIP",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX87H3t-Q",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2b9d2b1cc90db11e8244ddd211e610508c461bbb/instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsBatchFailureTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2b9d2b1cc90db11e8244ddd211e610508c461bbb/instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsBatchFailureTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5150b316f43051b18972b4182f35b41f7014f010/instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsBatchFailureTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5150b316f43051b18972b4182f35b41f7014f010/instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsBatchFailureTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/fa438b9074d57bec2ee48f181adae83406f5c7ea"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @SuppressWarnings(\"deprecation\")\n  private static void assertBatchError(\n      String rpcMethod, String operation, String operationType, int batchSize, String errorType) {\n    URI endpoint = server.httpUri();\n    testing.waitAndAssertTraces(trace ->\n        trace.hasSpansSatisfyingExactly(span ->\n            span.hasName(operation + \" batch\")\n                .hasStatus(StatusData.error())\n                .hasAttributesSatisfyingExactly(\n                    equalTo(AWS_SQS_QUEUE_URL, queueUrl()),\n                    equalTo(RPC_SYSTEM, \"aws-api\"),\n                    equalTo(RPC_SERVICE, \"AmazonSQS\"),\n                    equalTo(RPC_METHOD, rpcMethod),",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsBatchFailureTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5150b316f43051b18972b4182f35b41f7014f010/instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsBatchFailureTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static void assertBatchError(\n      String rpcMethod, String operation, String operationType, int batchSize, String errorType) {\n    URI endpoint = server.httpUri();\n    testing.waitAndAssertTraces(trace ->\n        trace.hasSpansSatisfyingExactly(span ->\n            span.hasName(operation + \" batch\")\n                .hasStatus(StatusData.error())\n                .hasAttributesSatisfyingExactly(\n                    equalTo(AWS_SQS_QUEUE_URL, queueUrl()),\n                    equalTo(stringKey(\"rpc.system\"), \"aws-api\"),\n                    equalTo(stringKey(\"rpc.service\"), \"AmazonSQS\"),\n                    equalTo(RPC_METHOD, rpcMethod),",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsBatchFailureTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2b9d2b1cc90db11e8244ddd211e610508c461bbb/instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsBatchFailureTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87H342Y",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2b9d2b1cc90db11e8244ddd211e610508c461bbb/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5150b316f43051b18972b4182f35b41f7014f010/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/fa438b9074d57bec2ee48f181adae83406f5c7ea"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (failures.isEmpty()) {\n      return null;\n    }\n    String code = failures.get(0).code();\n    return code == null || code.trim().isEmpty() ? \"_OTHER\" : code;",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsImpl.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5150b316f43051b18972b4182f35b41f7014f010/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsImpl.java"
+        },
+        "reviewed": {
+          "excerpt": "    for (BatchResultErrorEntry failure : failures) {\n      String code = failure.code();\n      if (code != null && !code.trim().isEmpty()) {\n        return code;\n      }\n    }\n    return failures.isEmpty() ? null : \"_OTHER\";",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsImpl.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2b9d2b1cc90db11e8244ddd211e610508c461bbb/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsImpl.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87H343C",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fa438b9074d57bec2ee48f181adae83406f5c7ea/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5150b316f43051b18972b4182f35b41f7014f010/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/466b62f9e8906a31b0c0974373fdc51c612ce075"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (failures.isEmpty()) {\n      return null;\n    }\n    String code = failures.get(0).getCode();\n    return code == null || code.trim().isEmpty() ? \"_OTHER\" : code;",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsImpl.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5150b316f43051b18972b4182f35b41f7014f010/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsImpl.java"
+        },
+        "reviewed": {
+          "excerpt": "    for (BatchResultErrorEntry failure : failures) {\n      String code = failure.getCode();\n      if (code != null && !code.trim().isEmpty()) {\n        return code;\n      }\n    }\n    return failures.isEmpty() ? null : \"_OTHER\";",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsImpl.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fa438b9074d57bec2ee48f181adae83406f5c7ea/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsImpl.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87H5CTn",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fa438b9074d57bec2ee48f181adae83406f5c7ea/instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsBatchFailureTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5150b316f43051b18972b4182f35b41f7014f010/instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsBatchFailureTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/466b62f9e8906a31b0c0974373fdc51c612ce075"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  }\n\n  private static AmazonSQS createClient() {\n    return AmazonSQSClientBuilder.standard()",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsBatchFailureTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5150b316f43051b18972b4182f35b41f7014f010/instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsBatchFailureTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  }\n\n  @Test\n  void terminalExceptionTakesPrecedenceOverFailedEntry() {\n    SendMessageBatchRequest request = new SendMessageBatchRequest();\n    Response<SendMessageBatchResult> response =\n        new Response<>(\n            new SendMessageBatchResult()\n                .withFailed(new BatchResultErrorEntry().withCode(\"InternalError\")),\n            null);\n    assertThat(\n            new SqsAttributesGetter()\n                .getErrorType(\n                    new DefaultRequest<>(request, \"AmazonSQS\"),\n                    response,\n                    new IllegalStateException()))\n        .isEqualTo(IllegalStateException.class.getName());\n  }\n\n  private static AmazonSQS createClient() {\n    return AmazonSQSClientBuilder.standard()",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsBatchFailureTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fa438b9074d57bec2ee48f181adae83406f5c7ea/instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsBatchFailureTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87H5CUB",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

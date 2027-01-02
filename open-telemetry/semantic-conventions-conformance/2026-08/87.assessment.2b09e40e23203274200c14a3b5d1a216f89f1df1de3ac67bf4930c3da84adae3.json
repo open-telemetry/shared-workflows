@@ -1,0 +1,112 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "4f7bc2362e5ad80c4e1067e2cf02a45373bb775ed6f29d69b39f1bc1e7c9aa9c",
+  "input_digest": "2b09e40e23203274200c14a3b5d1a216f89f1df1de3ac67bf4930c3da84adae3",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1e1a52df2bf374287ebcc1331e4197992f159775/scenarios/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/69648d4993b8ce29cc84a0e5469528378388f939/scenarios/gen-ai/README.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Each row is one library and the classes it covers. Implementations that call\nthe same client package run the same programs; one that reaches the library\nthrough a different package runs its own, making the same exchanges. Either\nway the `data.json` files compare. Where an implementation covers fewer\nclasses than the row, the row says so.",
+          "path": "scenarios/gen-ai/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/69648d4993b8ce29cc84a0e5469528378388f939/scenarios/gen-ai/README.md"
+        },
+        "reviewed": {
+          "excerpt": "Each row is one library and the classes its programs exercise; the\nimplementations beside them all run those same programs, which is what makes\ntheir `data.json` files comparable.",
+          "path": "scenarios/gen-ai/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1e1a52df2bf374287ebcc1331e4197992f159775/scenarios/gen-ai/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6b6KM0",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1e1a52df2bf374287ebcc1331e4197992f159775/scenarios/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/69648d4993b8ce29cc84a0e5469528378388f939/scenarios/gen-ai/README.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| `anthropic` | inference, streaming, tool_calling, automatic_tool_calling, multimodal | `opentelemetry-anthropic`, `opentelemetry-langchain-anthropic`<br>no automatic_tool_calling in `opentelemetry-langchain-anthropic`: langchain binds tools but does not run them outside an agent |",
+          "path": "scenarios/gen-ai/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/69648d4993b8ce29cc84a0e5469528378388f939/scenarios/gen-ai/README.md"
+        },
+        "reviewed": {
+          "excerpt": "| `anthropic` | inference, streaming, tool_calling, automatic_tool_calling, multimodal | `opentelemetry-anthropic`, `opentelemetry-langchain-anthropic` |",
+          "path": "scenarios/gen-ai/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1e1a52df2bf374287ebcc1331e4197992f159775/scenarios/gen-ai/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6b6KM8",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1e1a52df2bf374287ebcc1331e4197992f159775/scenarios/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1e1a52df2bf374287ebcc1331e4197992f159775/scenarios/gen-ai/AGENTS.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/69648d4993b8ce29cc84a0e5469528378388f939/scenarios/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/69648d4993b8ce29cc84a0e5469528378388f939/scenarios/gen-ai/AGENTS.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/69648d4993b8ce29cc84a0e5469528378388f939/scenarios/gen-ai/python/openai/openinference/conformance.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "## Third-party and native instrumentations\n\nAn implementation directory is named after whatever produced the telemetry:\n\n- `opentelemetry-…` for an OpenTelemetry instrumentation, after its package\n  with the `instrumentation` and `genai` parts dropped, plus the provider when\n  it is reached through another package: `opentelemetry-langchain-openai`.\n- `openinference` or `openllmetry` for a third-party suite, after the project\n  rather than its package.\n- `native` for the library itself.\n\n## Content capture",
+          "path": "scenarios/gen-ai/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/69648d4993b8ce29cc84a0e5469528378388f939/scenarios/gen-ai/README.md"
+        },
+        "reviewed": {
+          "excerpt": "## Third-party and native instrumentations\n\nAn implementation directory is named after whatever produced the telemetry:\n\n- `opentelemetry-…` for an OpenTelemetry instrumentation, after its package\n  with the `instrumentation` and `genai` parts dropped.\n- `openinference` or `openllmetry` for a third-party suite, after the project\n  rather than its package.\n- `native` for the library itself.\n\nWhere an implementation has to be turned on from the program rather than from\nthe environment, that program cannot be shared with one that instruments the\nsame library from the outside, so it lives in the implementation's own\n`scenarios/` rather than in the library's.\n\n## Content capture",
+          "path": "scenarios/gen-ai/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1e1a52df2bf374287ebcc1331e4197992f159775/scenarios/gen-ai/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6b6KNB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/cdbd1cf4dbc29cac14bf61750bbd8d38f2db725c/scenarios/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/69648d4993b8ce29cc84a0e5469528378388f939/scenarios/gen-ai/README.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- `opentelemetry-…` for an OpenTelemetry instrumentation, after its package\n  with the `instrumentation` and `genai` parts dropped, plus the provider when\n  it is reached through another package: `opentelemetry-langchain-openai`.",
+          "path": "scenarios/gen-ai/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/69648d4993b8ce29cc84a0e5469528378388f939/scenarios/gen-ai/README.md"
+        },
+        "reviewed": {
+          "excerpt": "- `opentelemetry-…` for an OpenTelemetry instrumentation, after its package\n  with the `instrumentation` and `genai` parts dropped.",
+          "path": "scenarios/gen-ai/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/cdbd1cf4dbc29cac14bf61750bbd8d38f2db725c/scenarios/gen-ai/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6b7DgR",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

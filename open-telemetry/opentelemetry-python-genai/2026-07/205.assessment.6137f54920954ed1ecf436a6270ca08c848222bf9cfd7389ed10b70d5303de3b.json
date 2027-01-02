@@ -1,0 +1,59 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ccb731b20d67d68168d76f20b20f629ba058aaa4d39e529c4c162419d600e2e9",
+  "input_digest": "6137f54920954ed1ecf436a6270ca08c848222bf9cfd7389ed10b70d5303de3b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/68b675d5edb631aa0eb8265f115350e0bc07d9dc/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f20817d07ebc6045a89896ccc2ec1f360298c52c/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _apply_response_attributes(\n    response: GenerateContentResponse,\n    finish_reasons: list[str],\n    invocation: InferenceInvocation,\n):\n    if response.response_id:\n        invocation.response_id = response.response_id\n    if response.model_version:\n        invocation.response_model_name = response.model_version\n    for candidate in response.candidates or []:",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f20817d07ebc6045a89896ccc2ec1f360298c52c/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py"
+        },
+        "reviewed": {
+          "excerpt": "def _apply_response_attributes(\n    response: GenerateContentResponse,\n    finish_reasons: list[str],\n    invocation: InferenceInvocation,\n):\n    invocation.response_model_name = response.model_version\n    for candidate in response.candidates or []:",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/68b675d5edb631aa0eb8265f115350e0bc07d9dc/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86PW53q",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/68b675d5edb631aa0eb8265f115350e0bc07d9dc/instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/nonstreaming_base.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f20817d07ebc6045a89896ccc2ec1f360298c52c/instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/nonstreaming_base.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def test_generated_span_records_response_model(self):\n        self.configure_valid_response(model_version=\"gemini-2.0-flash-001\")\n        self.generate_content(model=\"gemini-2.0-flash\", contents=\"Some input\")\n        span = self.otel.get_span_named(\"generate_content gemini-2.0-flash\")\n        self.assertEqual(\n            span.attributes[\"gen_ai.response.model\"], \"gemini-2.0-flash-001\"\n        )\n        self.otel.assert_has_event_named(\n            \"gen_ai.client.inference.operation.details\"\n        )\n        event = self.otel.get_event_named(\n            \"gen_ai.client.inference.operation.details\"\n        )\n        self.assertEqual(\n            event.attributes[\"gen_ai.response.model\"], \"gemini-2.0-flash-001\"\n        )\n\n    @patch.dict(",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/nonstreaming_base.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f20817d07ebc6045a89896ccc2ec1f360298c52c/instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/nonstreaming_base.py"
+        },
+        "reviewed": {
+          "excerpt": "    def test_generated_span_records_response_model(self):\n        self.configure_valid_response(model_version=\"gemini-2.0-flash-001\")\n        self.generate_content(model=\"gemini-2.0-flash\", contents=\"Some input\")\n        span = self.otel.get_span_named(\"generate_content gemini-2.0-flash\")\n        self.assertEqual(\n            span.attributes[\"gen_ai.response.model\"], \"gemini-2.0-flash-001\"\n        )\n\n    @patch.dict(",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/nonstreaming_base.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/68b675d5edb631aa0eb8265f115350e0bc07d9dc/instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/nonstreaming_base.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86PW54G",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

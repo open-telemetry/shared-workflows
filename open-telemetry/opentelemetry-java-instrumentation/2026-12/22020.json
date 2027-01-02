@@ -1,0 +1,31 @@
+{
+  "head": "5833dc4361e4ef97cbace1d50530b6cfebf6c760",
+  "merge": "89600b3e63c5f09c59e64088e55416f82ba7adfe",
+  "merged": "2026-12-17T21:57:26Z",
+  "missing_roots": 0,
+  "number": 22020,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new `ROUTE_ID` constant is used only in assertions, but `.github/instructions/java-tests.instructions.md:312–314` requires assertion-only keys without a matching semantic-convention constant to be created inline. Please inline `stringKey(\"spring-cloud-gateway.route.id\")` at its assertion sites, including the WebMVC overrides, and remove this field.",
+      "created": "2026-12-15T20:00:28Z",
+      "hunk": "@@ -7,26 +7,33 @@\n \n import static io.opentelemetry.api.common.AttributeKey.longKey;\n import static io.opentelemetry.api.common.AttributeKey.stringKey;\n-import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.equalTo;\n+import static java.util.Arrays.asList;\n import static org.assertj.core.api.Assertions.assertThat;\n \n+import io.opentelemetry.api.common.AttributeKey;\n import io.opentelemetry.api.trace.SpanKind;\n import io.opentelemetry.instrumentation.testing.junit.AgentInstrumentationExtension;\n import io.opentelemetry.instrumentation.testing.junit.InstrumentationExtension;\n+import io.opentelemetry.instrumentation.testing.util.ExperimentalAttributeAssertions;\n import io.opentelemetry.sdk.testing.assertj.AttributeAssertion;\n import io.opentelemetry.testing.internal.armeria.client.WebClient;\n import io.opentelemetry.testing.internal.armeria.common.AggregatedHttpResponse;\n-import java.util.ArrayList;\n import java.util.List;\n import org.junit.jupiter.api.BeforeEach;\n import org.junit.jupiter.api.Test;\n import org.junit.jupiter.api.extension.RegisterExtension;\n import org.springframework.beans.factory.annotation.Value;\n \n public abstract class AbstractRouteMappingTest {\n+  protected static final AttributeKey<String> ROUTE_ID = stringKey(\"spring-cloud-gateway.route.id\");",
+      "id": "PRRT_kwDODJKVX87Enq00",
+      "opened": "2026-12-15T20:00:28Z",
+      "path": "instrumentation/spring/spring-cloud-gateway/spring-cloud-gateway-common/testing/src/main/java/io/opentelemetry/instrumentation/spring/cloud/gateway/common/AbstractRouteMappingTest.java",
+      "replies": [
+        {
+          "at": "2026-12-17T21:31:27Z",
+          "body": "Inlined `stringKey(\"spring.cloud.gateway.route.id\")` at all four assertion sites and removed `ROUTE_ID` in 5833dc4361. The dotted name matches #22027, and the assertions still cover both default and opt-in telemetry.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22020#discussion_r4969472890"
+        }
+      ],
+      "reviewed": "1713274887f25f80c311da9da3f46af6c75757af",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22020#discussion_r4935910502"
+    }
+  ]
+}

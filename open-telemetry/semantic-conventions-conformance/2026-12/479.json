@@ -1,0 +1,115 @@
+{
+  "head": "9ca23d3be860d0da037509c4385428b1c9be732a",
+  "merge": "7261ad6146f6fe1657a9ac33ad9a3390233a2dba",
+  "merged": "2026-12-12T18:01:40Z",
+  "missing_roots": 0,
+  "number": 479,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The affected server `data.json` files have not been regenerated: for example, `scenarios/http/python/wsgi/opentelemetry-wsgi/server/data.json` still records the route finding only for `GET /users/123`, while the distinct query request now produces a separate `GET /users/456` finding. This makes the committed-coverage freshness check in `.github/workflows/runner.yml:770–778` fail when those scenarios rerun. Run the affected server scenarios and commit their regenerated coverage alongside the contract and policy changes.",
+      "created": "2026-11-08T17:51:47Z",
+      "hunk": "@@ -38,14 +38,15 @@ scenarios:\n                 present: true\n       events: []\n \n+  # The distinct user path identifies this request even when url.query is missing.\n   - description: Sends a request with a query string.\n     action:\n       request:\n         method: GET\n-        path: /users/123?fields=name&verbose=true\n+        path: /users/456?fields=name&verbose=true",
+      "id": "PRRT_kwDOTuzK5c61C8T7",
+      "opened": "2026-11-08T17:51:47Z",
+      "path": "tools/http/test-client/contract.yaml",
+      "replies": [
+        {
+          "at": "2026-12-05T22:49:54Z",
+          "body": "Regenerated the affected HTTP server coverage in 0abf8a0c. The WSGI snapshot now records the route finding for `GET /users/456` separately from `GET /users/123`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/479#discussion_r4813817231"
+        }
+      ],
+      "reviewed": "2bb09fbdd5dc5b3f0f8f38c04755615ee8191ddc",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/479#discussion_r4507185775"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** The exact `/users/456` check never matches the CodeIgniter server's query request, because that instrumentation reports `url.path` as `/index.php/users/456`. The CodeIgniter scenario also omits `url.query`, so it still gets no missing-`url.query` finding, and its `data.json` is unchanged in this PR.\n\n**Why:**\n\n- [`prepare.php`](https://github.com/open-telemetry/semantic-conventions-conformance/blob/ec98b5fc75090932541c29e29f42e8df8afad917/scenarios/http/php/codeigniter/opentelemetry-codeigniter/prepare.php#L28-L33) copies the framework's default `app/` tree. The scenario's own `Config/` only adds `Routes.php`, so the default [`indexPage = 'index.php'`](https://github.com/codeigniter4/framework/blob/v4.7.6/app/Config/App.php#L43) still applies.\n- The pinned instrumentation (0.3.1) sets [`url.path` from `$request->getUri()->getPath()`](https://github.com/opentelemetry-php/contrib-auto-codeigniter/blob/0.3.1/src/CodeIgniterInstrumentation.php#L89-L90) and never sets `url.query`.\n- [`SiteURI::setRoutePath`](https://github.com/codeigniter4/framework/blob/v4.7.6/system/HTTP/SiteURI.php#L290-L296) builds the path as the base path plus `index.php/` plus the route, which gives `/index.php/users/456`.\n- `split(path, \"?\")[0] == \"/users/456\"` is therefore false for this span. [CodeIgniter's `data.json`](https://github.com/open-telemetry/semantic-conventions-conformance/blob/ec98b5fc75090932541c29e29f42e8df8afad917/scenarios/http/php/codeigniter/opentelemetry-codeigniter/server/data.json) records no `url.query` and has no new finding.",
+      "created": "2026-12-05T23:27:46Z",
+      "hunk": "@@ -69,6 +69,41 @@ deny contains _http_span_finding(\n \tnot _http_has_attr(input.sample.span, attr_name)\n }\n \n+# The contract gives its query request a distinct path so this policy can\n+# identify that request after an instrumentation omits `url.query`.\n+deny contains _http_span_finding(\n+\t\"required_attribute_not_present\",\n+\t\"violation\",\n+\tinput.sample.span,\n+\t{\"attribute_key\": \"url.query\", \"kind\": \"server\"},\n+\tsprintf(\n+\t\t\"Span '%v' is missing required attribute 'url.query' for contract request '/users/456?fields=name&verbose=true'\",\n+\t\t[input.sample.span.name],\n+\t),\n+) if {\n+\t_http_span_kind(input.sample.span) == \"server\"\n+\tpath := _http_attr_value(input.sample.span, \"url.path\")\n+\tis_string(path)\n+\tsplit(path, \"?\")[0] == \"/users/456\"",
+      "id": "PRRT_kwDOTuzK5c7ANClj",
+      "opened": "2026-12-05T23:27:46Z",
+      "path": "tools/http/runner/src/http_conformance/policies/http_span_validation.rego",
+      "replies": [
+        {
+          "at": "2026-12-05T23:53:40Z",
+          "body": "The CodeIgniter fixture now sets `app.indexPage = ''` in `a18825f6`. It reports `/users/456` as `url.path`, so the shared rule records the missing `url.query` without flagging `/users/123`. The updated snapshot includes the finding.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/479#discussion_r4814048234"
+        }
+      ],
+      "reviewed": "ec98b5fc75090932541c29e29f42e8df8afad917",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/479#discussion_r4813959653"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Reuse `otel_http_test_client.REQUESTS`, which already holds the parsed contract exchanges, instead of loading and walking `contract.yaml` again. This removes the hard-coded relative path to the contract and the nested dict and walrus traversal.\n\n**Why:** This also needs `from otel_http_test_client import REQUESTS`, and you can then delete `import yaml` and `_CONTRACT`. [`REQUESTS`](https://github.com/open-telemetry/semantic-conventions-conformance/blob/ec98b5fc75090932541c29e29f42e8df8afad917/tools/http/test-client/python/src/otel_http_test_client/__init__.py#L148-L150) is built from the same `scenarios` entries and exposes `.method` and `.path`. Both CI jobs that run `tools/http/runner/tests` already install `tools/http/test-client/python`, and `http-conformance` depends on it through `otel-http-mock-server`. The single-query-request assertion and the protection against contract drift stay the same.\n\n```suggestion\n    targets = [\n        request.path\n        for request in REQUESTS\n        if request.method == \"GET\" and \"?\" in request.path\n    ]\n```",
+      "created": "2026-12-05T23:27:46Z",
+      "hunk": "@@ -11,27 +11,64 @@\n from typing import Any\n \n import pytest\n+import yaml\n \n from http_conformance import DOMAIN\n from opentelemetry.conformance import WeaverNotInstalledError, check_weaver\n \n _POLICIES = Path(__file__).parents[1] / \"src/http_conformance/policies\"\n-_HTTP_POLICY_IDS = {\"http_route_not_present\", \"http_span_name_format\"}\n+_CONTRACT = Path(__file__).parents[2] / \"test-client/contract.yaml\"\n+_HTTP_POLICY_IDS = {\n+    \"http_route_not_present\",\n+    \"http_span_name_format\",\n+    \"http_url_path_format\",\n+    \"required_attribute_not_present\",\n+}\n+\n+\n+def _contract_query_request() -> tuple[str, str]:\n+    \"\"\"The contract's one query request, split into its path and its query.\n+\n+    Read from the contract rather than repeated here: the policy recognises\n+    that request by its path, so a path the two sides spell differently would\n+    leave the `url.query` check firing on nothing and reporting nothing.\n+    \"\"\"\n+    scenarios = yaml.safe_load(_CONTRACT.read_text(encoding=\"utf-8\"))[\n+        \"scenarios\"\n+    ]\n+    targets = [\n+        request[\"path\"]\n+        for scenario in scenarios\n+        if (request := scenario[\"action\"][\"request\"])\n+        if request[\"method\"] == \"GET\" and \"?\" in request[\"path\"]\n+    ]",
+      "id": "PRRT_kwDOTuzK5c7ANCll",
+      "opened": "2026-12-05T23:27:46Z",
+      "path": "tools/http/runner/tests/test_http_policy.py",
+      "replies": [
+        {
+          "at": "2026-12-05T23:39:38Z",
+          "body": "Switched the policy test to `otel_http_test_client.REQUESTS` in `6669dc53`. It still asserts that the contract has exactly one GET request with a query string.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/479#discussion_r4813998387"
+        }
+      ],
+      "reviewed": "ec98b5fc75090932541c29e29f42e8df8afad917",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/479#discussion_r4813959656"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "The exact match misses any server that reports a prefixed path (base path, mount point, `/index.php/...`), so each one needs a fixture tweak like the [CodeIgniter `.env`](https://github.com/open-telemetry/semantic-conventions-conformance/blob/08b17d0d5542ad6fb5e50a0fea23b77a60d33542/scenarios/http/php/codeigniter/opentelemetry-codeigniter/.env#L2). Matching the suffix would catch those without changing fixtures:\n\n```suggestion\n\tendswith(split(path, \"?\")[0], \"/users/456\")\n```\n",
+      "created": "2026-12-12T00:08:02Z",
+      "hunk": "@@ -69,6 +69,41 @@ deny contains _http_span_finding(\n \tnot _http_has_attr(input.sample.span, attr_name)\n }\n \n+# The contract gives its query request a distinct path so this policy can\n+# identify that request after an instrumentation omits `url.query`.\n+deny contains _http_span_finding(\n+\t\"required_attribute_not_present\",\n+\t\"violation\",\n+\tinput.sample.span,\n+\t{\"attribute_key\": \"url.query\", \"kind\": \"server\"},\n+\tsprintf(\n+\t\t\"Span '%v' is missing required attribute 'url.query' for contract request '/users/456?fields=name&verbose=true'\",\n+\t\t[input.sample.span.name],\n+\t),\n+) if {\n+\t_http_span_kind(input.sample.span) == \"server\"\n+\tpath := _http_attr_value(input.sample.span, \"url.path\")\n+\tis_string(path)\n+\tsplit(path, \"?\")[0] == \"/users/456\"",
+      "id": "PRRT_kwDOTuzK5c7DJh3T",
+      "opened": "2026-12-12T00:17:16Z",
+      "path": "tools/http/runner/src/http_conformance/policies/http_span_validation.rego",
+      "replies": [
+        {
+          "at": "2026-12-12T00:51:59Z",
+          "body": "2ef5c821b92a29c3675672e7962469f9e8228922",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/479#discussion_r4895815712"
+        }
+      ],
+      "reviewed": "08b17d0d5542ad6fb5e50a0fea23b77a60d33542",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/479#discussion_r4895551271"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: `url.query` is conditionally required, which is what the runner README says too.\n\n```suggestion\n\t\t\"Span '%v' is missing conditionally required attribute 'url.query' for contract request '/users/456?fields=name&verbose=true'\",\n```",
+      "created": "2026-12-12T00:08:02Z",
+      "hunk": "@@ -69,6 +69,41 @@ deny contains _http_span_finding(\n \tnot _http_has_attr(input.sample.span, attr_name)\n }\n \n+# The contract gives its query request a distinct path so this policy can\n+# identify that request after an instrumentation omits `url.query`.\n+deny contains _http_span_finding(\n+\t\"required_attribute_not_present\",\n+\t\"violation\",\n+\tinput.sample.span,\n+\t{\"attribute_key\": \"url.query\", \"kind\": \"server\"},\n+\tsprintf(\n+\t\t\"Span '%v' is missing required attribute 'url.query' for contract request '/users/456?fields=name&verbose=true'\",",
+      "id": "PRRT_kwDOTuzK5c7DJh3d",
+      "opened": "2026-12-12T00:17:16Z",
+      "path": "tools/http/runner/src/http_conformance/policies/http_span_validation.rego",
+      "replies": [
+        {
+          "at": "2026-12-12T00:51:59Z",
+          "body": "8c8b3669ea81e27e9ece467ba564c697adb0afcd",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/479#discussion_r4895815721"
+        }
+      ],
+      "reviewed": "08b17d0d5542ad6fb5e50a0fea23b77a60d33542",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/479#discussion_r4895551287"
+    }
+  ]
+}

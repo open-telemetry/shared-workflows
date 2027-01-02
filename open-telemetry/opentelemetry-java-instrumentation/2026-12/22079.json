@@ -1,0 +1,25 @@
+{
+  "head": "543d61db99f6e92e92d05454adbd7d8c07d78e47",
+  "merge": "41b84f245e093636a3c375eb07164e1e2869dacc",
+  "merged": "2026-12-17T18:43:37Z",
+  "missing_roots": 0,
+  "number": 22079,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Use `ignored` for this unused catch parameter, as required by the catch-parameter convention in `.github/instructions/java-style.instructions.md`. Reserve `e` for exceptions used in the catch body.",
+      "created": "2026-12-17T08:51:37Z",
+      "hunk": "@@ -37,6 +42,24 @@ class XxlJobTest extends AbstractXxlJobTest {\n       new ScriptJobHandler(\n           2, DEFAULT_GLUE_UPDATE_TIME, GLUE_JOB_SHELL_SCRIPT, GlueTypeEnum.GLUE_SHELL);\n \n+  private static final IJobHandler methodJobHandler = getMethodJobHandler();\n+\n+  private static IJobHandler getMethodJobHandler() {\n+    try {\n+      Class.forName(\"com.xxl.job.core.handler.impl.MethodJobHandler\");\n+    } catch (ClassNotFoundException e) {",
+      "id": "PRRT_kwDODJKVX87Fd0sE",
+      "opened": "2026-12-17T08:51:38Z",
+      "path": "instrumentation/xxl-job/xxl-job-1.9/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/xxljob/v1_9/XxlJobTest.java",
+      "replies": [],
+      "reviewed": "7d85852bda7f31b130b48c7f4148f9c766d2a4eb",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22079#discussion_r4959525803"
+    }
+  ]
+}

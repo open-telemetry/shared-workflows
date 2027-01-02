@@ -1,0 +1,162 @@
+{
+  "assessment_version": "b125ab435e1a3ad3546cdfb38f9d035a482f782453edb36fea88c1f02c5bb226",
+  "evidence_digest": "4ec319f915618d33540f1e8749451b71d9e1705d4b30959a242f7d0b2ffc4854",
+  "input_digest": "6ed048411b25aa610c14c420fb844b35a61af14b8fd1520a3acc66fea566e50f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/753cccd995366ca3acbb3723a698f2657c32a12b/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryTimeGauge.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11d7122ac0d11087a8feed3e9aed6d12a25c6708/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryTimeGauge.java"
+      ],
+      "id": "PRRT_kwDODJKVX868_yoG",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX868_1hF",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX868_yoG",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c6b1166b950f3735f8a99c015942937c6ce1471d/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/NestedMeterRegistryCloserInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11d7122ac0d11087a8feed3e9aed6d12a25c6708/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/NestedMeterRegistryCloserInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c6b1166b950f3735f8a99c015942937c6ce1471d/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11d7122ac0d11087a8feed3e9aed6d12a25c6708/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/build.gradle.kts"
+      ],
+      "id": "PRRT_kwDODJKVX869AGtO",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/699b4d64dc356e37fddffcc4a2ce2b674478c5a2/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11d7122ac0d11087a8feed3e9aed6d12a25c6708/instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/build.gradle.kts"
+      ],
+      "id": "PRRT_kwDODJKVX869AT6K",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX869AWV4",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX869AT6K",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9ddc7d8c7d5c0f93d4118d8b9573fcf4b58d20ab/instrumentation/micrometer/micrometer-1.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/CompositeTimeGaugeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11d7122ac0d11087a8feed3e9aed6d12a25c6708/instrumentation/micrometer/micrometer-1.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/CompositeTimeGaugeTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86-bb83",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d7fb9f132f2aa62a968171672dba1c8714c44633/instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11d7122ac0d11087a8feed3e9aed6d12a25c6708/instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerSingletons.java"
+      ],
+      "id": "PRRT_kwDODJKVX86-2Sog",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/14d00d33cc42fc46b2e84a56f033a69d4aa859d9/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryFunctionCounter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11d7122ac0d11087a8feed3e9aed6d12a25c6708/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryFunctionCounter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/14d00d33cc42fc46b2e84a56f033a69d4aa859d9/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryFunctionTimer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11d7122ac0d11087a8feed3e9aed6d12a25c6708/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryFunctionTimer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/14d00d33cc42fc46b2e84a56f033a69d4aa859d9/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryGauge.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11d7122ac0d11087a8feed3e9aed6d12a25c6708/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryGauge.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/14d00d33cc42fc46b2e84a56f033a69d4aa859d9/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryLongTaskTimer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11d7122ac0d11087a8feed3e9aed6d12a25c6708/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryLongTaskTimer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/14d00d33cc42fc46b2e84a56f033a69d4aa859d9/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryMeter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11d7122ac0d11087a8feed3e9aed6d12a25c6708/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryMeter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/14d00d33cc42fc46b2e84a56f033a69d4aa859d9/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryMeter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11d7122ac0d11087a8feed3e9aed6d12a25c6708/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryMeter.java"
+      ],
+      "id": "PRRT_kwDODJKVX86-2kOY",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/43e63897b8c6119f2e1d532e1d52db5283d2f9d9/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryMeter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/43e63897b8c6119f2e1d532e1d52db5283d2f9d9/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryMeterRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11d7122ac0d11087a8feed3e9aed6d12a25c6708/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryMeter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11d7122ac0d11087a8feed3e9aed6d12a25c6708/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryMeterRegistry.java"
+      ],
+      "id": "PRRT_kwDODJKVX86-33zi",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6c08a452ff47208a4c3838bd0247a0045e6e3d8e/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryMeterRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11d7122ac0d11087a8feed3e9aed6d12a25c6708/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryMeterRegistry.java"
+      ],
+      "id": "PRRT_kwDODJKVX86-5C9h",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2adc8a7252af7584e39dab3ae04f4cbb7c846f7b/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryMeter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11d7122ac0d11087a8feed3e9aed6d12a25c6708/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryMeter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2adc8a7252af7584e39dab3ae04f4cbb7c846f7b/instrumentation/micrometer/micrometer-1.5/library/src/test/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryMeterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11d7122ac0d11087a8feed3e9aed6d12a25c6708/instrumentation/micrometer/micrometer-1.5/library/src/test/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryMeterTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86-5q6-",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f0bc693e846001296eef3696143719dbc22fbb5/instrumentation/micrometer/micrometer-1.5/library/src/test/java/io/opentelemetry/instrumentation/micrometer/v1_5/ObservableCallbackLifecycleTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f0bc693e846001296eef3696143719dbc22fbb5/instrumentation/micrometer/micrometer-1.5/library/src/test/java/io/opentelemetry/instrumentation/micrometer/v1_5/GaugeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11d7122ac0d11087a8feed3e9aed6d12a25c6708/instrumentation/micrometer/micrometer-1.5/library/src/test/java/io/opentelemetry/instrumentation/micrometer/v1_5/ObservableCallbackLifecycleTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11d7122ac0d11087a8feed3e9aed6d12a25c6708/instrumentation/micrometer/micrometer-1.5/library/src/test/java/io/opentelemetry/instrumentation/micrometer/v1_5/GaugeTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86-_Na3",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/aff7977a8b6c02abc69fa5f92a9026b462ca4baf/instrumentation/micrometer/micrometer-1.5/library/src/test/java/io/opentelemetry/instrumentation/micrometer/v1_5/GaugeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/aff7977a8b6c02abc69fa5f92a9026b462ca4baf/instrumentation/micrometer/micrometer-1.5/testing/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/AbstractGaugeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11d7122ac0d11087a8feed3e9aed6d12a25c6708/instrumentation/micrometer/micrometer-1.5/library/src/test/java/io/opentelemetry/instrumentation/micrometer/v1_5/GaugeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/11d7122ac0d11087a8feed3e9aed6d12a25c6708/instrumentation/micrometer/micrometer-1.5/testing/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/AbstractGaugeTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86-_h4U",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

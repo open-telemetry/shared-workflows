@@ -1,0 +1,40 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "8a1affd7f918c19e9bdd815f7a10a03dbbfd6d6cbf354f4e5db6987507e65b83",
+  "input_digest": "8ea878e71e7f80f352a5fc87e0db7d271c5ced4e829b194f57aeac1a9c5765e7",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8bb1b23d3ea78561569c99cc58e751ee79481a19/instrumentation/cassandra/cassandra-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/cassandra/v3_0/CassandraBuilderInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8bb1b23d3ea78561569c99cc58e751ee79481a19/instrumentation/cassandra/cassandra-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/cassandra/v3_0/CassandraClusterInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8bb1b23d3ea78561569c99cc58e751ee79481a19/instrumentation/cassandra/cassandra-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/cassandra/v3_0/CassandraInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/becdeada85060980c2338a924ec8229dc5b4a234/instrumentation/cassandra/cassandra-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/cassandra/v3_0/CassandraBuilderInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/becdeada85060980c2338a924ec8229dc5b4a234/instrumentation/cassandra/cassandra-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/cassandra/v3_0/CassandraClusterInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/becdeada85060980c2338a924ec8229dc5b4a234/instrumentation/cassandra/cassandra-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/cassandra/v3_0/CassandraInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/becdeada85060980c2338a924ec8229dc5b4a234/instrumentation/cassandra/cassandra-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v3_0/CassandraClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/043e865e00d5cb4e9abec30dc626d6104b2e489d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @SuppressWarnings(\"unused\")\n  public static class BuildFromAdvice {\n\n    @Advice.OnMethodExit(suppress = Throwable.class)\n    public static void onExit(\n        @Advice.Argument(0) Cluster.Initializer initializer, @Advice.Return Cluster cluster) {\n      if (emitStableDatabaseSemconv() && initializer instanceof Cluster.Builder) {\n        CassandraServerTarget.store(\n            (Cluster.Builder) initializer,\n            cluster,\n            cluster.getConfiguration().getProtocolOptions().getPort());\n      }\n    }\n  }",
+          "path": "instrumentation/cassandra/cassandra-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/cassandra/v3_0/CassandraClusterInstrumentation.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/becdeada85060980c2338a924ec8229dc5b4a234/instrumentation/cassandra/cassandra-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/cassandra/v3_0/CassandraClusterInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "  @SuppressWarnings(\"unused\")\n  public static class BuildAdvice {\n\n    @Advice.OnMethodExit(suppress = Throwable.class)\n    public static void onExit(\n        @Advice.This Cluster.Builder builder,\n        @Advice.FieldValue(\"port\") int port,\n        @Advice.Return Cluster cluster) {\n      if (emitStableDatabaseSemconv()) {\n        CassandraServerTarget.store(builder, cluster, port);\n      }\n    }\n  }",
+          "path": "instrumentation/cassandra/cassandra-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/cassandra/v3_0/CassandraBuilderInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8bb1b23d3ea78561569c99cc58e751ee79481a19/instrumentation/cassandra/cassandra-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/cassandra/v3_0/CassandraBuilderInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gDZDq",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

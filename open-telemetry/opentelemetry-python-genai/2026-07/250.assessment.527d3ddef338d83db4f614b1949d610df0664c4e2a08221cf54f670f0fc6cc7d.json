@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b5d624fb28b8b80735e1b986ad85dd163fbc2bc8c938a6c249401b0d2567b54b",
+  "input_digest": "527d3ddef338d83db4f614b1949d610df0664c4e2a08221cf54f670f0fc6cc7d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/36ad8326570d65ee510540420148cfe26798e25c/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/version.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8bbcd989da857f4a25936188a50f58ee2205e515/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/version.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/199ec750014c89f3b8b411e2c5cf3dddfde9e66e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# Copyright The OpenTelemetry Authors\n# SPDX-License-Identifier: Apache-2.0\n\n__version__ = \"1.1b0.dev\"",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/version.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8bbcd989da857f4a25936188a50f58ee2205e515/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/version.py"
+        },
+        "reviewed": {
+          "excerpt": "# Copyright The OpenTelemetry Authors\n# SPDX-License-Identifier: Apache-2.0\n\n# **IMPORTANT**:\n#\n#   This version should stay below \"1.0\" until the fundamentals\n#   in \"TODOS.md\" have been addressed. Please revisit the TODOs\n#   listed there before bumping to a stable version.\n__version__ = \"1.1b0.dev\"",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/version.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/36ad8326570d65ee510540420148cfe26798e25c/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/version.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86P_XzE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "head": "3b6c902b540782b52e97e8a14f015a2459974650",
+  "merge": "191f397dc8066b57c414ea9339fe575ba425dece",
+  "merged": "2026-12-15T20:44:53Z",
+  "missing_roots": 0,
+  "number": 1265,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Current semconv doesn't define token usage for client `invoke_agent`, so how about recording only the duration here? The `_get_metric_token_counts` and `_get_duration_histogram` overrides (and the `Histogram` import) can then go too.\n\n```suggestion\n    def _record_metrics(self) -> None:\n        self._instruments.client_invoke_agent_duration.record(\n            max(timeit.default_timer() - self._monotonic_start_s, 0.0),\n            attributes=self._get_metric_attributes(),\n            context=self._span_context,\n        )\n```\n",
+      "created": "2026-12-15T18:39:23Z",
+      "hunk": "@@ -774,4 +782,31 @@ def _get_metric_token_counts(self) -> dict[str, int]:\n         return counts\n \n     def _record_metrics(self) -> None:\n-        self._record_client_metrics()\n+        attributes = self._get_metric_attributes()\n+        duration_seconds = max(\n+            timeit.default_timer() - self._monotonic_start_s,\n+            0.0,\n+        )\n+        self._get_duration_histogram().record(\n+            duration_seconds,\n+            attributes=attributes,\n+            context=self._span_context,\n+        )\n+\n+        token_counts = self._get_metric_token_counts()\n+        if token_counts:\n+            # gen_ai.client.token.usage does not include gen_ai.agent.name;\n+            # keep token metric attributes compatible until token metrics are\n+            # removed from remote agent invocations.\n+            token_attributes = {\n+                k: v\n+                for k, v in attributes.items()\n+                if k != GenAI.GEN_AI_AGENT_NAME or k in self.metric_attributes\n+            }\n+            for token_type, token_count in token_counts.items():\n+                self._instruments.token_usage.record(\n+                    token_count,\n+                    attributes=token_attributes\n+                    | {GenAI.GEN_AI_TOKEN_TYPE: token_type},\n+                    context=self._span_context,\n+                )",
+      "id": "PRRT_kwDOSbspP87ElGeN",
+      "opened": "2026-12-15T18:45:47Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py",
+      "replies": [],
+      "reviewed": "a92dd560f0c3cd45d5afc13e71893f55e6a8f25c",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1265#discussion_r4934787696"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: Bedrock users see the metric rename too, but only util's changelog mentions it. Maybe add a `changed` fragment to the bedrock package as well?",
+      "created": "2026-12-15T18:39:23Z",
+      "hunk": "@@ -0,0 +1 @@\n+Emit `gen_ai.client.invoke_agent.duration` (with agent duration buckets up to 24h and `gen_ai.agent.name`) instead of `gen_ai.client.operation.duration` for `RemoteAgentInvocation`.",
+      "id": "PRRT_kwDOSbspP87ElGej",
+      "opened": "2026-12-15T18:45:47Z",
+      "path": "util/opentelemetry-util-genai/.changelog/1265.changed",
+      "replies": [],
+      "reviewed": "a92dd560f0c3cd45d5afc13e71893f55e6a8f25c",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1265#discussion_r4934787726"
+    }
+  ]
+}

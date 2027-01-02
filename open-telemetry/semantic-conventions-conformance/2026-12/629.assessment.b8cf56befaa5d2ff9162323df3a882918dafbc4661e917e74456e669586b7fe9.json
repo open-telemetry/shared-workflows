@@ -1,0 +1,41 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "16adbcdec85eba05c115c5960e1111af8803e0c8843cb0bae6802f321d574801",
+  "input_digest": "b8cf56befaa5d2ff9162323df3a882918dafbc4661e917e74456e669586b7fe9",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8e873779a1261a21aa0ade25b7d8785fa8e73fe7/tools/gen-ai/mock-server/tests/test_mock_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/cdf34cde27b1bf63b063414f8ae3a28ca5effd3d/tools/gen-ai/mock-server/tests/test_mock_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/30403321d1af63afbecff7f67924d4b058f6c825"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@pytest.mark.parametrize(\n    (\"request_input\", \"expected_status\"),\n    [\n        (\"hi\", \"completed\"),\n        (\"[MOCK_INCOMPLETE] Tell me a long story\", \"incomplete\"),\n    ],\n    ids=[\"completed\", \"incomplete\"],\n)\ndef test_responses_reports_cache_writes_per_ttl(client, request_input, expected_status):\n    response = client.post(\n        \"/v1/responses\",\n        json={\"model\": \"gpt-4o-mini\", \"input\": request_input},\n    )\n\n    assert response.json[\"status\"] == expected_status\n    details = response.json[\"usage\"][\"input_tokens_details\"]\n    per_ttl = details[\"cache_write_tokens_details\"]\n    assert per_ttl[\"ttl_30m_tokens\"] > 0\n    assert per_ttl[\"ttl_12h_tokens\"] > 0\n    assert (\n        per_ttl[\"ttl_30m_tokens\"] + per_ttl[\"ttl_12h_tokens\"]\n        == details[\"cache_write_tokens\"]\n    )",
+          "path": "tools/gen-ai/mock-server/tests/test_mock_server.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/cdf34cde27b1bf63b063414f8ae3a28ca5effd3d/tools/gen-ai/mock-server/tests/test_mock_server.py"
+        },
+        "reviewed": {
+          "excerpt": "def test_responses_reports_cache_writes_per_ttl(client):\n    response = client.post(\n        \"/v1/responses\", json={\"model\": \"gpt-4o-mini\", \"input\": \"hi\"}\n    )\n\n    details = response.json[\"usage\"][\"input_tokens_details\"]\n    per_ttl = details[\"cache_write_tokens_details\"]\n    assert per_ttl[\"ttl_30m_tokens\"] > 0\n    assert per_ttl[\"ttl_12h_tokens\"] > 0\n    assert (\n        per_ttl[\"ttl_30m_tokens\"] + per_ttl[\"ttl_12h_tokens\"]\n        == details[\"cache_write_tokens\"]\n    )",
+          "path": "tools/gen-ai/mock-server/tests/test_mock_server.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8e873779a1261a21aa0ade25b7d8785fa8e73fe7/tools/gen-ai/mock-server/tests/test_mock_server.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DNaDh",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c7DNh9f",
+      "kind": null,
+      "original": "PRRT_kwDOTuzK5c7DNaDh",
+      "status": "duplicate"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "head": "c6dbd7b9c03a6be28dce7b76da40487ef433538d",
+  "merge": "8a364c756ceec3ece5a4382742f2fd435a22e861",
+  "merged": "2026-12-14T20:11:31Z",
+  "missing_roots": 0,
+  "number": 837,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "steverao"
+      },
+      "body": "Could we turn the round-trip check from the PR description into a test? I checked this fixture with Pydantic 2.14.4. Schema validation passes on both base and head, while `InputMessages.model_validate(...).model_dump()` drops `detail` on base and keeps it on head. An assertion that the parsed blob still has `detail == \"high\"` would catch a regression if `extra=\"allow\"` were removed later.",
+      "created": "2026-12-12T09:27:59Z",
+      "hunk": "@@ -0,0 +1,15 @@\n+# yaml-language-server: $schema=../case.schema.json\n+description: >\n+  A blob part with a field the schema does not define. Like every other part,\n+  it allows additional properties.\n+schema: gen-ai-input-messages.json\n+document: [\n+  {\n+    \"role\": \"user\",\n+    \"parts\": [\n+      { \"type\": \"blob\", \"modality\": \"image\", \"mime_type\": \"image/png\", \"content\": !!binary \"iVBORw0KGgo=\", \"detail\": \"high\" }\n+    ]\n+  }\n+]\n+# Regenerate with `uv run pytest --update-snapshots`, do not edit by hand.\n+errors: []",
+      "id": "PRRT_kwDOSUeMrM7DPI1k",
+      "opened": "2026-12-12T09:56:32Z",
+      "path": "docs/gen-ai/non-normative/tests/cases/input-messages-blob-part-extra-field.yaml",
+      "replies": [
+        {
+          "at": "2026-12-12T10:07:46Z",
+          "body": "Thanks for the review! Added `tests/test_models.py`: it parses a blob part with `\"detail\": \"high\"` through `InputMessages` and asserts that `detail` survives both on the parsed part and in the dump. It fails if `extra=\"allow\"` is removed from `BlobPart`. To let the tests import `models.py`, the pytest config now sets `pythonpath = [\".\"]`, so `make test-json-schemas` runs it in CI.\n",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/837#discussion_r4898047682"
+        }
+      ],
+      "reviewed": "d4dc0c6bb80248767d69f6e05d629d731e02b888",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/837#discussion_r4897922566"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ce8344c66a747828235cbcffd851822330310d12488f5492bab1650fe1820272",
+  "input_digest": "a2c91e824361f9e4fa1a3ec3070f961a1447761990147b29a28bd59d79d4c87f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4fe6a4bd3d0eeb86de5ee7e7a2a016a74da790a5/smoke-tests/src/test/java/io/opentelemetry/smoketest/ExtensionsSmokeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/85fa75fde994229d764f756acaefc3a1a5d4a784/smoke-tests/src/test/java/io/opentelemetry/smoketest/ExtensionsSmokeTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX85kOmRl",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX85kOmtb",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fb749572c9778f22343d78078d9e1b64d391636c/smoke-tests/extensions/extension/src/main/java/io/opentelemetry/smoketest/extensions/inlined/SmokeInlinedInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/85fa75fde994229d764f756acaefc3a1a5d4a784/smoke-tests/extensions/extension/src/main/java/io/opentelemetry/smoketest/extensions/inlined/SmokeInlinedInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/361b745b44449fd6a7649d04e3c1a7bd5ca3953d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "import static java.util.Collections.singletonList;\n\nimport com.google.auto.service.AutoService;\nimport io.opentelemetry.javaagent.extension.instrumentation.InstrumentationModule;\nimport io.opentelemetry.javaagent.extension.instrumentation.TypeInstrumentation;\nimport java.util.List;\n\n@AutoService(InstrumentationModule.class)\npublic class SmokeInlinedInstrumentationModule extends InstrumentationModule {\n\n  public SmokeInlinedInstrumentationModule() {\n    super(\"smoke-test-extension-inlined\");\n  }\n\n  @Override\n  public List<TypeInstrumentation> typeInstrumentations() {\n    return singletonList(new SmokeInlinedInstrumentation());\n  }\n}",
+          "path": "smoke-tests/extensions/extension/src/main/java/io/opentelemetry/smoketest/extensions/inlined/SmokeInlinedInstrumentationModule.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/85fa75fde994229d764f756acaefc3a1a5d4a784/smoke-tests/extensions/extension/src/main/java/io/opentelemetry/smoketest/extensions/inlined/SmokeInlinedInstrumentationModule.java"
+        },
+        "reviewed": {
+          "excerpt": "import com.google.auto.service.AutoService;\nimport io.opentelemetry.javaagent.extension.instrumentation.InstrumentationModule;\nimport io.opentelemetry.javaagent.extension.instrumentation.TypeInstrumentation;\nimport java.util.Collections;\nimport java.util.List;\n\n@AutoService(InstrumentationModule.class)\npublic class SmokeInlinedInstrumentationModule extends InstrumentationModule {\n\n  public SmokeInlinedInstrumentationModule() {\n    super(\"smoke-test-extension-inlined\");\n  }\n\n  @Override\n  public List<TypeInstrumentation> typeInstrumentations() {\n    return Collections.singletonList(new SmokeInlinedInstrumentation());\n  }\n}",
+          "path": "smoke-tests/extensions/extension/src/main/java/io/opentelemetry/smoketest/extensions/inlined/SmokeInlinedInstrumentationModule.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fb749572c9778f22343d78078d9e1b64d391636c/smoke-tests/extensions/extension/src/main/java/io/opentelemetry/smoketest/extensions/inlined/SmokeInlinedInstrumentationModule.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85oC7pU",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fb749572c9778f22343d78078d9e1b64d391636c/smoke-tests/extensions/testapp/src/main/java/io/opentelemetry/smoketest/extensions/app/AppMain.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/85fa75fde994229d764f756acaefc3a1a5d4a784/smoke-tests/extensions/testapp/src/main/java/io/opentelemetry/smoketest/extensions/app/AppMain.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/361b745b44449fd6a7649d04e3c1a7bd5ca3953d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @SuppressWarnings(\"SystemOut\") // prevent checkstyle complaining about using System.out\n  private static void msg(String msg) {\n    System.out.println(msg);\n  }",
+          "path": "smoke-tests/extensions/testapp/src/main/java/io/opentelemetry/smoketest/extensions/app/AppMain.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/85fa75fde994229d764f756acaefc3a1a5d4a784/smoke-tests/extensions/testapp/src/main/java/io/opentelemetry/smoketest/extensions/app/AppMain.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static void msg(String msg) {\n    // avoid checkstyle to complain\n    PrintStream out = System.out;\n    out.println(msg);\n  }",
+          "path": "smoke-tests/extensions/testapp/src/main/java/io/opentelemetry/smoketest/extensions/app/AppMain.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fb749572c9778f22343d78078d9e1b64d391636c/smoke-tests/extensions/testapp/src/main/java/io/opentelemetry/smoketest/extensions/app/AppMain.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85oC9jY",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

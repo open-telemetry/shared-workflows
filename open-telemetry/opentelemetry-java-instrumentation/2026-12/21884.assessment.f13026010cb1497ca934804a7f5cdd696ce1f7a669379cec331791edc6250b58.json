@@ -1,0 +1,270 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7d4261f9ddf29f0bd96fb90e532779107d50bcc7f90690c3899c646958dc347c",
+  "input_digest": "f13026010cb1497ca934804a7f5cdd696ce1f7a669379cec331791edc6250b58",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a711c868bfcddec19983fb3a3a7abcd7a4073346/instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/NettyResponseFutureInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/NettyResponseFutureInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/CompletableFutureWrapper.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public void transform(TypeTransformer transformer) {\n    transformer.applyAdviceToMethod(\n        named(\"toCompletableFuture\").and(takesNoArguments()).and(returns(CompletableFuture.class)),\n        getClass().getName() + \"$WrapFutureAdvice\");\n  }\n\n  @SuppressWarnings(\"unused\")\n  public static class WrapFutureAdvice {\n\n    @AssignReturned.ToReturned\n    @Advice.OnMethodExit(suppress = Throwable.class, inline = false)\n    public static CompletableFuture<?> onExit(@Advice.Return CompletableFuture<?> result) {\n      return CompletableFutureWrapper.wrap(result, Context.current());\n    }\n  }\n}",
+          "path": "instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/NettyResponseFutureInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/NettyResponseFutureInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public void transform(TypeTransformer transformer) {\n    transformer.applyAdviceToMethod(\n        named(\"toCompletableFuture\").and(takesNoArguments()).and(returns(CompletableFuture.class)),\n        getClass().getName() + \"$WrapFutureAdvice\");\n    transformer.applyAdviceToMethod(\n        named(\"loadContent\").and(takesNoArguments()), getClass().getName() + \"$LoadContentAdvice\");\n  }\n\n  @SuppressWarnings(\"unused\")\n  public static class WrapFutureAdvice {\n\n    @AssignReturned.ToReturned\n    @Advice.OnMethodExit(suppress = Throwable.class, inline = false)\n    public static CompletableFuture<?> onExit(@Advice.Return CompletableFuture<?> result) {\n      return CompletableFutureBridge.wrap(result, Context.current());\n    }\n  }\n\n  @SuppressWarnings(\"unused\")\n  public static class LoadContentAdvice {\n\n    @Advice.OnMethodExit(onThrowable = Throwable.class, suppress = Throwable.class, inline = false)\n    public static void onExit(\n        @Advice.This NettyResponseFuture<?> future, @Advice.Thrown @Nullable Throwable throwable) {\n      // AHC's shared completion future can throw before invoking its terminal handler.\n      if (!(throwable instanceof CancellationException)) {\n        return;\n      }\n      RequestContext requestContext = ASYNC_HANDLER_REQUEST_CONTEXT.get(future.getAsyncHandler());\n      if (requestContext != null) {\n        ASYNC_HANDLER_REQUEST_CONTEXT.set(future.getAsyncHandler(), null);\n        requestContext.end(null, throwable);\n      }\n    }\n  }\n}",
+          "path": "instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/NettyResponseFutureInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a711c868bfcddec19983fb3a3a7abcd7a4073346/instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/NettyResponseFutureInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87ACYlH",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a711c868bfcddec19983fb3a3a7abcd7a4073346/instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/AsyncCancellationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/AsyncCancellationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/AsyncCancellationTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX87ACYlU",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a711c868bfcddec19983fb3a3a7abcd7a4073346/instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/NettyResponseFutureInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/NettyResponseFutureInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public void transform(TypeTransformer transformer) {\n    transformer.applyAdviceToMethod(\n        named(\"toCompletableFuture\").and(takesNoArguments()).and(returns(CompletableFuture.class)),\n        getClass().getName() + \"$WrapFutureAdvice\");\n  }\n\n  @SuppressWarnings(\"unused\")\n  public static class WrapFutureAdvice {\n\n    @AssignReturned.ToReturned\n    @Advice.OnMethodExit(suppress = Throwable.class, inline = false)\n    public static CompletableFuture<?> onExit(@Advice.Return CompletableFuture<?> result) {\n      return CompletableFutureWrapper.wrap(result, Context.current());\n    }\n  }\n}",
+          "path": "instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/NettyResponseFutureInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/NettyResponseFutureInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public void transform(TypeTransformer transformer) {\n    transformer.applyAdviceToMethod(\n        named(\"toCompletableFuture\").and(takesNoArguments()).and(returns(CompletableFuture.class)),\n        getClass().getName() + \"$WrapFutureAdvice\");\n    transformer.applyAdviceToMethod(\n        named(\"loadContent\").and(takesNoArguments()), getClass().getName() + \"$LoadContentAdvice\");\n  }\n\n  @SuppressWarnings(\"unused\")\n  public static class WrapFutureAdvice {\n\n    @AssignReturned.ToReturned\n    @Advice.OnMethodExit(suppress = Throwable.class, inline = false)\n    public static CompletableFuture<?> onExit(@Advice.Return CompletableFuture<?> result) {\n      return CompletableFutureBridge.wrap(result, Context.current());\n    }\n  }\n\n  @SuppressWarnings(\"unused\")\n  public static class LoadContentAdvice {\n\n    @Advice.OnMethodExit(onThrowable = Throwable.class, suppress = Throwable.class, inline = false)\n    public static void onExit(\n        @Advice.This NettyResponseFuture<?> future, @Advice.Thrown @Nullable Throwable throwable) {\n      // AHC's shared completion future can throw before invoking its terminal handler.\n      if (!(throwable instanceof CancellationException)) {\n        return;\n      }\n      RequestContext requestContext = ASYNC_HANDLER_REQUEST_CONTEXT.get(future.getAsyncHandler());\n      if (requestContext != null) {\n        ASYNC_HANDLER_REQUEST_CONTEXT.set(future.getAsyncHandler(), null);\n        requestContext.end(null, throwable);\n      }\n    }\n  }\n}",
+          "path": "instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/NettyResponseFutureInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a711c868bfcddec19983fb3a3a7abcd7a4073346/instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/NettyResponseFutureInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87AJDCB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e6d29d3aed63f0efc7f83291ae5e4bc7e0b2caf5/instrumentation-annotations-support/src/test/java/io/opentelemetry/instrumentation/api/annotation/support/async/AsyncOperationEndSupportTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation-annotations-support/src/test/java/io/opentelemetry/instrumentation/api/annotation/support/async/AsyncOperationEndSupportTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void shouldReturnOriginalAsyncWrapper() {\n    // given\n    AsyncOperationEndSupport<String, String> underTest =\n        AsyncOperationEndSupport.create(instrumenter, String.class, CompletionStage.class);\n\n    Context context = Context.root();\n    CompletableFuture<String> future = new CompletableFuture<>();\n\n    // when\n    CompletableFuture<String> result = underTest.asyncEnd(context, \"request\", future, null);\n\n    // then\n    assertThat(result).isSameAs(future);\n    verifyNoInteractions(instrumenter);\n\n    // when\n    future.complete(\"done!\");\n\n    // then\n    assertThat(result.join()).isEqualTo(\"done!\");\n    verify(instrumenter).end(context, \"request\", \"done!\", null);\n  }",
+          "path": "instrumentation-annotations-support/src/test/java/io/opentelemetry/instrumentation/api/annotation/support/async/AsyncOperationEndSupportTest.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation-annotations-support/src/test/java/io/opentelemetry/instrumentation/api/annotation/support/async/AsyncOperationEndSupportTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void shouldReturnedDecoratedAsyncWrapper() {\n    // given\n    AsyncOperationEndSupport<String, String> underTest =\n        AsyncOperationEndSupport.create(instrumenter, String.class, CompletionStage.class);\n\n    Context context = Context.root();\n    CompletableFuture<String> future = new CompletableFuture<>();\n\n    // when\n    CompletableFuture<String> result = underTest.asyncEnd(context, \"request\", future, null);\n\n    // then\n    assertThat(result).isNotSameAs(future);\n    verifyNoInteractions(instrumenter);\n\n    // when\n    future.complete(\"done!\");\n\n    // then\n    assertThat(result.join()).isEqualTo(\"done!\");\n    verify(instrumenter).end(context, \"request\", \"done!\", null);\n  }",
+          "path": "instrumentation-annotations-support/src/test/java/io/opentelemetry/instrumentation/api/annotation/support/async/AsyncOperationEndSupportTest.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e6d29d3aed63f0efc7f83291ae5e4bc7e0b2caf5/instrumentation-annotations-support/src/test/java/io/opentelemetry/instrumentation/api/annotation/support/async/AsyncOperationEndSupportTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87AMXVu",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3b57dbec60c9dbe01b452996addc4623b225d069/instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/NettyResponseFutureInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3b57dbec60c9dbe01b452996addc4623b225d069/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/NettyResponseFutureInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java"
+      ],
+      "id": "PRRT_kwDODJKVX87AP2I-",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8dbc4c65ba91a4be062577a86dd117cceffb1d8a/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridgeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridgeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8dbc4c65ba91a4be062577a86dd117cceffb1d8a/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java"
+      ],
+      "id": "PRRT_kwDODJKVX87AQA6c",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4ab48da5d36a1e04b3ad9278d8258e0d6142efeb/instrumentation-annotations-support/src/main/java/io/opentelemetry/instrumentation/api/annotation/support/async/Jdk8AsyncOperationEndStrategy.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation-annotations-support/src/main/java/io/opentelemetry/instrumentation/api/annotation/support/async/Jdk8AsyncOperationEndStrategy.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4ab48da5d36a1e04b3ad9278d8258e0d6142efeb/instrumentation-annotations-support/src/test/java/io/opentelemetry/instrumentation/api/annotation/support/async/Jdk8AsyncOperationEndStrategyTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation-annotations-support/src/test/java/io/opentelemetry/instrumentation/api/annotation/support/async/Jdk8AsyncOperationEndStrategyTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4ab48da5d36a1e04b3ad9278d8258e0d6142efeb/instrumentation-annotations-support/src/test/java/io/opentelemetry/instrumentation/api/annotation/support/async/AsyncOperationEndSupportTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation-annotations-support/src/test/java/io/opentelemetry/instrumentation/api/annotation/support/async/AsyncOperationEndSupportTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX87AQKeB",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4ab48da5d36a1e04b3ad9278d8258e0d6142efeb/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4ab48da5d36a1e04b3ad9278d8258e0d6142efeb/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridgeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridgeTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static <T> CompletableFuture<T> wrap(\n      CompletableFuture<T> source,\n      Context callerContext,\n      BiConsumer<? super T, ? super Throwable> completionHook) {\n    CompletableFuture<T> result = new CancellationForwardingFuture<>(source, callerContext);\n    source.whenComplete((value, error) -> {\n      Throwable failure = error;\n      try {\n        completionHook.accept(value, error);\n      } catch (Throwable t) {\n        if (failure == null) {\n          failure = t instanceof CompletionException ? t : new CompletionException(t);\n        }\n      }\n      try (Scope ignored = callerContext.makeCurrent()) {\n        if (failure == null) {\n          result.complete(value);\n        } else {\n          result.completeExceptionally(failure);\n        }\n      }\n    });\n    return result;\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static <T> CompletableFuture<T> wrap(\n      CompletableFuture<T> source,\n      Context callerContext,\n      BiConsumer<? super T, ? super Throwable> completionHook) {\n    return wrapWithContext(\n        source,\n        callerContext,\n        (value, error) -> {\n          completionHook.accept(value, error);\n          return callerContext;\n        });\n  }\n\n  /**\n   * Like {@link #wrap(CompletableFuture, Context, BiConsumer)}, but the hook selects the context\n   * for this completion. A null context leaves the completing thread's context unchanged. The\n   * cancellation context is used if caller cancellation publishes before source observation.\n   */\n  public static <T> CompletableFuture<T> wrapWithContext(\n      CompletableFuture<T> source,\n      @Nullable Context cancellationContext,\n      CompletionContext<? super T> completionHook) {\n    CompletableFuture<T> result = new CancellationForwardingFuture<>(source, cancellationContext);\n    source.whenComplete((value, error) -> {\n      Throwable failure = error;\n      Context context = cancellationContext;\n      try {\n        context = completionHook.apply(value, error);\n      } catch (Throwable t) {\n        if (failure == null) {\n          failure = t instanceof CompletionException ? t : new CompletionException(t);\n        }\n      }\n      try (Scope ignored = context == null ? null : context.makeCurrent()) {\n        if (failure == null) {\n          result.complete(value);\n        } else {\n          result.completeExceptionally(failure);\n        }\n      }\n    });\n    return result;\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4ab48da5d36a1e04b3ad9278d8258e0d6142efeb/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87AQKej",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX87AQNNV",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX87AQKej",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9caa73e62a7c53c78ea62f72fdc1cdb5d1774826/instrumentation/pulsar/pulsar-2.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/telemetry/PulsarSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation/pulsar/pulsar-2.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/telemetry/PulsarSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9caa73e62a7c53c78ea62f72fdc1cdb5d1774826/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9caa73e62a7c53c78ea62f72fdc1cdb5d1774826/instrumentation/nats/nats-2.17/library/src/main/java/io/opentelemetry/instrumentation/nats/v2_17/OpenTelemetryConnection.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation/nats/nats-2.17/library/src/main/java/io/opentelemetry/instrumentation/nats/v2_17/OpenTelemetryConnection.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    Context parent = Context.current();\n    return CompletableFutureBridge.wrap(\n        future,\n        parent,\n        (messages, throwable) ->\n            startAndEndConsumerReceive(parent, messages, timer, consumer, throwable));",
+          "path": "instrumentation/pulsar/pulsar-2.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/telemetry/PulsarSingletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation/pulsar/pulsar-2.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/telemetry/PulsarSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "    Context parent = Context.current();\n    return CompletableFutureBridge.wrapWithContext(\n        future,\n        null,\n        (messages, throwable) ->\n            startAndEndConsumerReceive(parent, messages, timer, consumer, throwable));",
+          "path": "instrumentation/pulsar/pulsar-2.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/telemetry/PulsarSingletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9caa73e62a7c53c78ea62f72fdc1cdb5d1774826/instrumentation/pulsar/pulsar-2.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/telemetry/PulsarSingletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87AcqJG",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ad1be164e1901814cf4246efed5053c6689bffc9/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/InstrumentedResponseServiceAsync.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/InstrumentedResponseServiceAsync.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    CompletableFuture<Response> future =\n        create(ResponseServiceOverloads.rawParams(structuredParams), requestOptions);\n    // No need to use CompletableFutureBridge.wrap() on the conversion stage. create() handles\n    // cancellation forwarding for the raw response future. As in the SDK, cancelling the\n    // conversion does not cancel the raw request.\n    // https://github.com/openai/openai-java/blob/v4.39.1/openai-java-core/src/main/kotlin/com/openai/services/async/ResponseServiceAsync.kt#L93\n    return future.thenApply(response -> {",
+          "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/InstrumentedResponseServiceAsync.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/InstrumentedResponseServiceAsync.java"
+        },
+        "reviewed": {
+          "excerpt": "    CompletableFuture<Response> future =\n        create(ResponseServiceOverloads.rawParams(structuredParams), requestOptions);\n    // Preserve the SDK's dependent-stage cancellation: cancelling structured output does not\n    // cancel the raw response future.\n    // https://github.com/openai/openai-java/blob/v4.39.1/openai-java-core/src/main/kotlin/com/openai/services/async/ResponseServiceAsync.kt\n    return future.thenApply(response -> {",
+          "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/InstrumentedResponseServiceAsync.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ad1be164e1901814cf4246efed5053c6689bffc9/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/InstrumentedResponseServiceAsync.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87AdHOh",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6e35c50cea4d690d07d8667f8dff59926553aa2/instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/RequestContext.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/RequestContext.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/AsyncCompletionHandlerInstrumentation.java"
+      ],
+      "id": "PRRT_kwDODJKVX87AdJ5Z",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/83fd7037464a07e131f3b9d70c2838f29e34e671/instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/NettyResponseFutureInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/NettyResponseFutureInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/83fd7037464a07e131f3b9d70c2838f29e34e671/instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/AsyncCompletionHandlerInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/AsyncCompletionHandlerInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/83fd7037464a07e131f3b9d70c2838f29e34e671/instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/CompletableFutureWrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/CompletableFutureWrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/83fd7037464a07e131f3b9d70c2838f29e34e671/instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/RequestContext.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/RequestContext.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/83fd7037464a07e131f3b9d70c2838f29e34e671/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public void transform(TypeTransformer transformer) {\n    transformer.applyAdviceToMethod(\n        named(\"toCompletableFuture\").and(takesNoArguments()).and(returns(CompletableFuture.class)),\n        getClass().getName() + \"$WrapFutureAdvice\");\n  }\n\n  @SuppressWarnings(\"unused\")\n  public static class WrapFutureAdvice {\n\n    @AssignReturned.ToReturned\n    @Advice.OnMethodExit(suppress = Throwable.class, inline = false)\n    public static CompletableFuture<?> onExit(@Advice.Return CompletableFuture<?> result) {\n      return CompletableFutureWrapper.wrap(result, Context.current());\n    }\n  }",
+          "path": "instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/NettyResponseFutureInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10628625cf7d6d5e76d7223aa0480d6ed8208105/instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/NettyResponseFutureInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public void transform(TypeTransformer transformer) {\n    transformer.applyAdviceToMethod(\n        named(\"toCompletableFuture\").and(takesNoArguments()).and(returns(CompletableFuture.class)),\n        getClass().getName() + \"$WrapFutureAdvice\");\n    transformer.applyAdviceToMethod(\n        named(\"loadContent\").and(takesNoArguments()), getClass().getName() + \"$LoadContentAdvice\");\n  }\n\n  @SuppressWarnings(\"unused\")\n  public static class WrapFutureAdvice {\n\n    @AssignReturned.ToReturned\n    @Advice.OnMethodExit(suppress = Throwable.class, inline = false)\n    public static CompletableFuture<?> onExit(@Advice.Return CompletableFuture<?> result) {\n      return CompletableFutureBridge.wrap(result, Context.current());\n    }\n  }",
+          "path": "instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/NettyResponseFutureInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/83fd7037464a07e131f3b9d70c2838f29e34e671/instrumentation/async-http-client/async-http-client-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/asynchttpclient/v2_0/NettyResponseFutureInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87AdSe9",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

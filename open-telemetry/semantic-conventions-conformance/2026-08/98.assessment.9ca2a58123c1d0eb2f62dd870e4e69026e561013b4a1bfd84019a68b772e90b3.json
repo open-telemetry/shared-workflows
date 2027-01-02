@@ -1,0 +1,47 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "9559df830e60cd7ffaef0b420ca88c558eb868a4624ee03b48cee821e25e4368",
+  "input_digest": "9ca2a58123c1d0eb2f62dd870e4e69026e561013b4a1bfd84019a68b772e90b3",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5afdbc258644895e824c89df74a607336ddec3cc/scenarios/gen-ai/python/agent-framework/openinference/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/427e7af7e1dc021ff6f445d5494dda85a561e844/scenarios/gen-ai/python/agent-framework/openinference/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/427e7af7e1dc021ff6f445d5494dda85a561e844/scenarios/gen-ai/python/agent-framework/openinference/conformance.yaml"
+      ],
+      "id": "PRRT_kwDOTuzK5c6dFNAB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5afdbc258644895e824c89df74a607336ddec3cc/scenarios/gen-ai/python/agent-framework/openinference/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/427e7af7e1dc021ff6f445d5494dda85a561e844/scenarios/gen-ai/python/agent-framework/openinference/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/427e7af7e1dc021ff6f445d5494dda85a561e844/scenarios/gen-ai/python/agent-framework/native/pyproject.toml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "scenarios/gen-ai/python/agent-framework/openinference/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/427e7af7e1dc021ff6f445d5494dda85a561e844/scenarios/gen-ai/python/agent-framework/openinference/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "env:\n  OPENAI_BASE_URL: ${MOCK_SERVER_URL}/v1\n  OPENAI_API_KEY: test_openai_api_key\n  # Agent Framework's own switch: instrumentation is on by default, message\n  # content is not.\n  ENABLE_SENSITIVE_DATA: \"true\"\n  # OpenInference records its own `llm.*` attributes by default;\n  # this is the switch that adds the GenAI conventions beside them.\n  OPENINFERENCE_ENABLE_GENAI_SEMCONV: \"true\"\n\nscenarios:\n  invoke_agent:\n    run: uv run --frozen --project . otel-conformance-python\n      --span-processor openinference.instrumentation.agent_framework:AgentFrameworkToOpenInferenceProcessor\n      ../scenarios/invoke_agent.py",
+          "path": "scenarios/gen-ai/python/agent-framework/openinference/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5afdbc258644895e824c89df74a607336ddec3cc/scenarios/gen-ai/python/agent-framework/openinference/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dFa2o",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

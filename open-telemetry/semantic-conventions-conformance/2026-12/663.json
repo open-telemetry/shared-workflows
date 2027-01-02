@@ -1,0 +1,31 @@
+{
+  "head": "5435d1fa1aab341317f99bf9ad5c689283bcb659",
+  "merge": "a64562435e5f3878796905d27f475cf2a78162e7",
+  "merged": "2026-12-15T16:15:55Z",
+  "missing_roots": 0,
+  "number": 663,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR directly on open-telemetry/semantic-conventions-conformance:copilot/userhelidon-http-server-conformance-scenario. Remove the three newly added files tools/java/scenario-sdk/gradlew, tools/java/scenario-sdk/gradle/wrapper/gradle-wrapper.properties, and tools/java/scenario-sdk/gradle/wrapper/gradle-wrapper.jar from this PR. Use the existing HTTP Java build wrapper to validate the native Helidon scenario and preserve the native telemetry, shared workload and snapshot. Do not add a replacement wrapper or change other build roots. Use only the requested first-party instrumentation, with no Micrometer Tracing and no Java agent in the native scenario. Keep any platform-assigned follow-up branch if GitHub creates one; do not rename, create, or request a replacement branch or a new PR.",
+      "created": "2026-12-14T21:33:15Z",
+      "hunk": "@@ -0,0 +1,9 @@\n+distributionBase=GRADLE_USER_HOME",
+      "id": "PRRT_kwDOTuzK5c7EENvN",
+      "opened": "2026-12-14T21:33:15Z",
+      "path": "tools/java/scenario-sdk/gradle/wrapper/gradle-wrapper.properties",
+      "replies": [
+        {
+          "at": "2026-12-14T21:36:39Z",
+          "body": "Removed the three wrapper files in `5435d1f`. The Helidon native scenario and snapshot are unchanged; the existing HTTP Java wrapper configures `:helidon:native`, but `prepareRuntime` could not complete because JDK 27 provisioning is unavailable in this environment.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/663#discussion_r4920598038"
+        }
+      ],
+      "reviewed": "05d4c2ed39ec63b3255a9ddb25809e5dd7ff9102",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/663#discussion_r4920555326"
+    }
+  ]
+}

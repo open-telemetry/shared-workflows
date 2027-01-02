@@ -1,0 +1,34 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "4fb78a6fe5142574174945875fa53d2f8c06939e32f4db38b10bf81ce5803aca",
+  "input_digest": "67554a529ebd89952e735f81885b42fd887f49f995df50490e481ee859d9441e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cdbe83e5d4bda248f646ca8b2c9463eef1f119a9/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/DynamoDbAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c20de9d51c0bc84a0121b174eed0fa79e030be2/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/DynamoDbAttributesExtractor.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    String tableName = RequestAccess.getTableName(request.getOriginalRequest());\n    if (tableName != null) {\n      attributes.put(AWS_DYNAMODB_TABLE_NAMES, singletonList(tableName));\n    }\n    if (emitStableDatabaseSemconv()) {\n      attributes.put(\n          DB_COLLECTION_NAME, getCollectionName(request.getOriginalRequest(), tableName));\n    }\n  }\n\n  @Nullable\n  private static String getCollectionName(Object request, @Nullable String tableName) {\n    if (tableName != null) {\n      return tableName;\n    }",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/DynamoDbAttributesExtractor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c20de9d51c0bc84a0121b174eed0fa79e030be2/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/DynamoDbAttributesExtractor.java"
+        },
+        "reviewed": {
+          "excerpt": "    String tableName = RequestAccess.getTableName(request.getOriginalRequest());\n    if (tableName != null) {\n      attributes.put(AWS_DYNAMODB_TABLE_NAMES, singletonList(tableName));\n    }\n    if (emitStableDatabaseSemconv()) {\n      attributes.put(DB_COLLECTION_NAME, getCollectionName(request.getOriginalRequest()));\n    }\n  }\n\n  @Nullable\n  private static String getCollectionName(Object request) {\n    String tableName = RequestAccess.getTableName(request);\n    if (tableName != null) {\n      return tableName;\n    }",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/DynamoDbAttributesExtractor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cdbe83e5d4bda248f646ca8b2c9463eef1f119a9/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/DynamoDbAttributesExtractor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JAMlj",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

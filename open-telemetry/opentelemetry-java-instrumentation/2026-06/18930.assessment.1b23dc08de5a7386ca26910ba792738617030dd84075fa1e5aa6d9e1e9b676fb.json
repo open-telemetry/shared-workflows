@@ -1,0 +1,102 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b84570617815d38fbbbb3448b0c75e3426fc8b149cdb6e819a8929e21ebe6d97",
+  "input_digest": "1b23dc08de5a7386ca26910ba792738617030dd84075fa1e5aa6d9e1e9b676fb",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b2f8e489e3c52da3dc49019a5f6549e7fba11638/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ad5dcc320e783d068999c98e07a888efa74ae7a7/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  /** Appends an operation name (SELECT, INSERT, etc.) to the query summary. */\n  private void appendOperationToSummary() {\n    if (querySummaryBuilder.length() > 0) {\n      querySummaryBuilder.append(' ');\n    }\n    // yytext() allocates a String; append directly from JFlex's buffer.\n    querySummaryBuilder.append(zzBuffer, zzStartRead, zzMarkedPos - zzStartRead);\n  }",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ad5dcc320e783d068999c98e07a888efa74ae7a7/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex"
+        },
+        "reviewed": {
+          "excerpt": "  /** Appends an operation name (SELECT, INSERT, etc.) to the query summary. */\n  private void appendOperationToSummary() {\n    appendOperationToSummary(yytext());\n  }",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b2f8e489e3c52da3dc49019a5f6549e7fba11638/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86HtnjN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5dc9919d37344b85cb49e39c6932564328448c94/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ad5dcc320e783d068999c98e07a888efa74ae7a7/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86Htrwv",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d857c00a8173c34d94c6c4db3e4cf908ca9971d1/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ad5dcc320e783d068999c98e07a888efa74ae7a7/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3634baf6ea36310bb9542e8bb6f3eb69ab79d066"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @ParameterizedTest\n  @MethodSource(\"operationCaseArgs\")\n  void querySummaryPreservesOperationCase(String original, String expectedQuerySummary) {\n    assumeTrue(emitStableDatabaseSemconv());\n    SqlQuery result = analyze(original, DOUBLE_QUOTES_ARE_STRING_LITERALS);\n    assertThat(result.getQuerySummary()).isEqualTo(expectedQuerySummary);\n  }",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ad5dcc320e783d068999c98e07a888efa74ae7a7/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @ParameterizedTest\n  @MethodSource(\"operationCaseArgs\")\n  void querySummaryPreservesOperationCase(String original, String expectedQuerySummary) {\n    SqlQuery result = ANALYZER.analyzeWithSummary(original, DOUBLE_QUOTES_ARE_STRING_LITERALS);\n\n    assertThat(result.getQuerySummary()).isEqualTo(expectedQuerySummary);\n  }",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d857c00a8173c34d94c6c4db3e4cf908ca9971d1/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86HtvBN",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86H-8sU",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b795c64144db6dda0073772c7ba7a3bd2110d818/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ad5dcc320e783d068999c98e07a888efa74ae7a7/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4a6446b214d943864bf9001b686816a091223956"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"FROM\" {\n          if (!insideComment) {\n            if (operation == none) {\n              // hql/jpql queries may skip SELECT and start with FROM clause\n              // treat such queries as SELECT queries\n              setOperation(new Select());\n              // Derive the synthetic SELECT case from the matched FROM token.\n              appendOperationToSummary(\n                  Character.isUpperCase(zzBuffer[zzStartRead]) ? \"SELECT\" : \"select\");\n            }\n            operation.handleFrom();\n          }",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ad5dcc320e783d068999c98e07a888efa74ae7a7/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex"
+        },
+        "reviewed": {
+          "excerpt": "  \"FROM\" {\n          if (!insideComment) {\n            if (operation == none) {\n              // hql/jpql queries may skip SELECT and start with FROM clause\n              // treat such queries as SELECT queries\n              setOperation(new Select());\n              appendOperationToSummary(\"select\");\n            }\n            operation.handleFrom();\n          }",
+          "path": "instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b795c64144db6dda0073772c7ba7a3bd2110d818/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86H__2w",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

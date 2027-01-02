@@ -1,0 +1,137 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "288422c5902d6766535e47df94e9b7b655505b81c35488f9ce7ef82dab4451df",
+  "input_digest": "f52a8c38272d69a05e1a60b4d3b1de7ddf3f286b4552f4af6a73ee9e72386cb7",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c4533806063c3b6254ee1c018745c8e52ad9c1aa/model/gen-ai/token-metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/6a1163cb00a7497b71e6e0266a2b489e92f86291/model/gen-ai/token-metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/55be1a47a6a6dfa5b4b552728beb78f054bd4b57"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - name: gen_ai.client.inference.usage.cache_read.input_tokens\n    requirement_level: recommended\n    instrument: counter\n    unit: \"{token}\"\n    brief: 'The number of input tokens served from a provider-managed cache.'\n    note: >\n      This value is a subset of `gen_ai.client.inference.usage.input_tokens`.\n\n      Instrumentations SHOULD record this metric for each inference operation,\n      including failed ones. The recorded value SHOULD match the token count\n      returned by the provider, or `0` if the response was not received or\n      did not contain token usage.\n    stability: development",
+          "path": "model/gen-ai/token-metrics.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/6a1163cb00a7497b71e6e0266a2b489e92f86291/model/gen-ai/token-metrics.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - name: gen_ai.client.inference.usage.cache_read.input_tokens\n    requirement_level: recommended\n    instrument: counter\n    unit: \"{token}\"\n    brief: 'The number of input tokens served from a provider-managed cache.'\n    note: >\n      This value is a subset of `gen_ai.client.inference.usage.input_tokens`.\n    stability: development",
+          "path": "model/gen-ai/token-metrics.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/c4533806063c3b6254ee1c018745c8e52ad9c1aa/model/gen-ai/token-metrics.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6lBjaO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c4533806063c3b6254ee1c018745c8e52ad9c1aa/docs/gen-ai/non-normative/token-metrics-design.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/6a1163cb00a7497b71e6e0266a2b489e92f86291/docs/gen-ai/non-normative/token-metrics-design.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/6a1163cb00a7497b71e6e0266a2b489e92f86291/docs/gen-ai/gen-ai-token-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/1769fd1cc7c8e10cfb0216301ce128ce410b77c3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- `gen_ai.client.inference.operation.*` histograms describe individual inference\n  operations. The `operation` namespace indicates that each measurement represents\n  a single operation's token count, producing per-operation distributions and\n  percentiles rather than totals.",
+          "path": "docs/gen-ai/non-normative/token-metrics-design.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/6a1163cb00a7497b71e6e0266a2b489e92f86291/docs/gen-ai/non-normative/token-metrics-design.md"
+        },
+        "reviewed": {
+          "excerpt": "- `gen_ai.client.inference.operation.*` histograms describe individual inference\n  operations. The `operation` namespace indicates that each measurement represents\n  a single operation's token count, producing per-operation distributions and\n  percentiles rather than totals.\n\nThis split also explains why failed operations are handled differently across\nthe two families. Histograms carry no `error.type` dimension, so a failed\noperation's token count would sit in the same distribution as successful ones\nand skew percentiles; instrumentation should skip recording it there. Counters\nexist to track spend, and tokens consumed before a failure were still billed,\nso instrumentation should keep recording them on the counters even when the\noperation ends in an error.",
+          "path": "docs/gen-ai/non-normative/token-metrics-design.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/c4533806063c3b6254ee1c018745c8e52ad9c1aa/docs/gen-ai/non-normative/token-metrics-design.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6lBja3",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c4533806063c3b6254ee1c018745c8e52ad9c1aa/model/gen-ai/token-metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/6a1163cb00a7497b71e6e0266a2b489e92f86291/model/gen-ai/token-metrics.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM6lBjal",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6lDPdw",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM6lBjaO",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/1769fd1cc7c8e10cfb0216301ce128ce410b77c3/model/gen-ai/token-metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/6a1163cb00a7497b71e6e0266a2b489e92f86291/model/gen-ai/token-metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/55be1a47a6a6dfa5b4b552728beb78f054bd4b57"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      Instrumentations SHOULD record this metric for each inference operation,\n      including failed ones. The recorded value SHOULD match the token count\n      returned by the provider, or `0` if the response was not received or\n      did not contain token usage.",
+          "path": "model/gen-ai/token-metrics.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/6a1163cb00a7497b71e6e0266a2b489e92f86291/model/gen-ai/token-metrics.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      Instrumentation that reports this metric SHOULD also record it for failed\n      operations, with `error.type` set. Whether or not the operation succeeded,\n      it SHOULD record the provider's count for this metric. When a failed\n      operation has no such count, it SHOULD record the count it knows for this\n      metric, or `0` if it has none.",
+          "path": "model/gen-ai/token-metrics.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/1769fd1cc7c8e10cfb0216301ce128ce410b77c3/model/gen-ai/token-metrics.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6pJWMG",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/1769fd1cc7c8e10cfb0216301ce128ce410b77c3/docs/gen-ai/non-normative/token-metrics-design.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/6a1163cb00a7497b71e6e0266a2b489e92f86291/docs/gen-ai/non-normative/token-metrics-design.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/55be1a47a6a6dfa5b4b552728beb78f054bd4b57"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- `gen_ai.client.inference.operation.*` histograms describe individual inference\n  operations. The `operation` namespace indicates that each measurement represents\n  a single operation's token count, producing per-operation distributions and\n  percentiles rather than totals.",
+          "path": "docs/gen-ai/non-normative/token-metrics-design.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/6a1163cb00a7497b71e6e0266a2b489e92f86291/docs/gen-ai/non-normative/token-metrics-design.md"
+        },
+        "reviewed": {
+          "excerpt": "- `gen_ai.client.inference.operation.*` histograms describe individual inference\n  operations. The `operation` namespace indicates that each measurement represents\n  a single operation's token count, producing per-operation distributions and\n  percentiles rather than totals.\n\nHistograms also record failed operations, with `error.type`, so failures can\nbe filtered out or compared. For each histogram, a failed operation records the\nprovider's count if there is one, otherwise the count instrumentation knows, or\n`0` if it has none.",
+          "path": "docs/gen-ai/non-normative/token-metrics-design.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/1769fd1cc7c8e10cfb0216301ce128ce410b77c3/docs/gen-ai/non-normative/token-metrics-design.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6pJXl3",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6qDjzj",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM6pJWMG",
+      "status": "duplicate"
+    }
+  ]
+}

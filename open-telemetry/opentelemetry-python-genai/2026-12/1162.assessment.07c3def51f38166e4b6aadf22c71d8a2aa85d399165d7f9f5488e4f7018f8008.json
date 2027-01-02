@@ -1,0 +1,396 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "6a7ca0c2f2b293e1a1dc5175a911a990a45a8f2ff3ccd7d5e255555425ef6a50",
+  "input_digest": "07c3def51f38166e4b6aadf22c71d8a2aa85d399165d7f9f5488e4f7018f8008",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/be88845d4179556d35da84a5e58e034c4645464c/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/e90b50e0f4c31353a600e28047e6245b764ed28b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _populate_execute_task(\n    invocation: LocalAgentInvocation, agent: Agent, bound: dict[str, Any]\n) -> None:\n    if not invocation.should_capture_content:\n        return\n    tools = bound.get(\"tools\")\n    invocation.tool_definitions = tool_definitions(\n        tools if tools is not None else agent.tools or []\n    )\n    task = bound.get(\"task\")\n    context = bound.get(\"context\")\n    if isinstance(task, Task):\n        invocation.input_messages = task_to_input_messages(\n            task, context if isinstance(context, str) else None\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "def _start_execute_task(\n    handler: TelemetryHandler, agent: Agent, bound: dict[str, Any]\n) -> LocalAgentInvocation:\n    invocation = _start_agent(handler, agent)\n    tools = bound.get(\"tools\")\n    invocation.tool_definitions = tool_definitions(\n        tools if tools is not None else agent.tools or []\n    )\n    task = bound.get(\"task\")\n    context = bound.get(\"context\")\n    if invocation.should_capture_content and isinstance(task, Task):\n        invocation.input_messages = task_to_input_messages(\n            task, context if isinstance(context, str) else None\n        )\n    return invocation",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/be88845d4179556d35da84a5e58e034c4645464c/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86_dAVm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/be88845d4179556d35da84a5e58e034c4645464c/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/a0a35c389e3a206ed464ab1008f85b5d5a0fb798"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _start_run(\n    handler: TelemetryHandler,\n    tool: BaseTool,\n    tool_call_id: str | None,\n    implementation: Callable[..., Any],\n    args: tuple[Any, ...],\n    kwargs: dict[str, Any],\n) -> ToolInvocation:\n    invocation = _start_tool(handler, tool, tool_call_id)\n    if invocation.should_capture_content:\n        if isinstance(tool, Tool):\n            implementation = tool.func\n        invocation.arguments = object_to_any_value(\n            bind_arguments(implementation, args, kwargs) if args else kwargs\n        )\n    return invocation",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "def _start_run(\n    handler: TelemetryHandler,\n    tool: BaseTool,\n    tool_call_id: str | None,\n    args: tuple[Any, ...],\n    kwargs: dict[str, Any],\n) -> ToolInvocation:\n    invocation = _start_tool(handler, tool, tool_call_id)\n    if invocation.should_capture_content:\n        invocation.arguments = object_to_any_value(\n            bind_arguments(tool._run, args, kwargs) if args else kwargs\n        )\n    return invocation",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/be88845d4179556d35da84a5e58e034c4645464c/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86_dAWN",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/be88845d4179556d35da84a5e58e034c4645464c/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/be88845d4179556d35da84a5e58e034c4645464c/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/__init__.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/__init__.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/c4567bf773734ddff11a51b44cb4d62c63b30265"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            (\n                CrewStructuredTool,\n                \"invoke\",\n                patch.structured_tool_invoke(handler),\n            ),\n            (\n                CrewStructuredTool,\n                \"ainvoke\",\n                patch.structured_tool_ainvoke(handler),\n            ),\n            (_tool_usage_class(), \"_use\", patch.tool_usage_use),\n            (_tool_usage_class(), \"_ause\", patch.tool_usage_ause),\n            (\n                _agent_executor_class(),\n                \"_execute_single_native_tool_call\",\n                patch.native_tool_call,\n            ),",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/__init__.py",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "            (\n                CrewStructuredTool,\n                \"invoke\",\n                patch.structured_tool_invoke(handler),\n            ),\n            (\n                CrewStructuredTool,\n                \"ainvoke\",\n                patch.structured_tool_ainvoke(handler),\n            ),\n            (\n                _agent_executor_class(),\n                \"_execute_single_native_tool_call\",\n                patch.native_tool_call,\n            ),",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/__init__.py",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/be88845d4179556d35da84a5e58e034c4645464c/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86_dAWy",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/be88845d4179556d35da84a5e58e034c4645464c/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP86_dAXd",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/be88845d4179556d35da84a5e58e034c4645464c/instrumentation/opentelemetry-instrumentation-genai-crewai/tests/test_agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/tests/test_agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/1fbfea2feb5c977442038b2613f10d5350106df8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "ASYNC_ENTRY_POINTS = [\n    pytest.param(_aexecute_task, TASK_ANSWER, id=\"aexecute_task\"),\n    pytest.param(_kickoff_async, \"5\", id=\"kickoff_async\"),\n    pytest.param(_akickoff, \"5\", id=\"akickoff\"),\n]\n\n\n@pytest.mark.usefixtures(\"instrument_crewai\")\n@pytest.mark.parametrize((\"run\", \"response\"), ASYNC_ENTRY_POINTS)\ndef test_async_span(\n    span_exporter: InMemorySpanExporter, run: Run, response: str\n) -> None:\n    agent = _agent(ScriptedLLM(responses=[response]), tools=[AddTool()])\n\n    assert run(agent) == \"5\"\n\n    span = _only(span_exporter, \"invoke_agent\")\n    assert span.name == \"invoke_agent Calculator\"\n    assert span.status.status_code is StatusCode.UNSET\n    attributes = dict(span.attributes or {})\n    assert GenAI.GEN_AI_INPUT_MESSAGES not in attributes\n    assert GenAI.GEN_AI_OUTPUT_MESSAGES not in attributes\n    assert GenAI.GEN_AI_TOOL_DEFINITIONS not in attributes\n\n\n@pytest.mark.usefixtures(\"instrument_crewai_with_content\")\n@pytest.mark.parametrize((\"run\", \"response\"), ASYNC_ENTRY_POINTS)\ndef test_async_content(\n    span_exporter: InMemorySpanExporter, run: Run, response: str\n) -> None:\n    agent = _agent(ScriptedLLM(responses=[response]), tools=[AddTool()])\n\n    run(agent)\n\n    span = _only(span_exporter, \"invoke_agent\")\n    texts = [PROMPT, \"The sum.\"] if run is _aexecute_task else [PROMPT]\n    assert _json(span, GenAI.GEN_AI_INPUT_MESSAGES) == [\n        {\n            \"role\": \"user\",\n            \"parts\": [{\"type\": \"text\", \"content\": text} for text in texts],\n        }\n    ]\n    assert _json(span, GenAI.GEN_AI_OUTPUT_MESSAGES) == [\n        {\"role\": \"assistant\", \"parts\": [{\"type\": \"text\", \"content\": \"5\"}]}\n    ]\n    definitions = cast(\n        \"list[dict[str, Any]]\", _json(span, GenAI.GEN_AI_TOOL_DEFINITIONS)\n    )\n    assert [d[\"name\"] for d in definitions] == [\"add\"]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-crewai/tests/test_agent.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/tests/test_agent.py"
+        },
+        "reviewed": {
+          "excerpt": "@pytest.mark.usefixtures(\"instrument_crewai\")\n@pytest.mark.parametrize(\n    (\"run\", \"response\"),\n    [\n        pytest.param(_aexecute_task, TASK_ANSWER, id=\"aexecute_task\"),\n        pytest.param(_kickoff_async, \"5\", id=\"kickoff_async\"),\n        pytest.param(_akickoff, \"5\", id=\"akickoff\"),\n    ],\n)\ndef test_async_span(\n    span_exporter: InMemorySpanExporter, run: Run, response: str\n) -> None:\n    agent = _agent(ScriptedLLM(responses=[response]))\n\n    assert run(agent) == \"5\"\n\n    span = _only(span_exporter, \"invoke_agent\")\n    assert span.name == \"invoke_agent Calculator\"\n    assert span.status.status_code is StatusCode.UNSET",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-crewai/tests/test_agent.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/be88845d4179556d35da84a5e58e034c4645464c/instrumentation/opentelemetry-instrumentation-genai-crewai/tests/test_agent.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86_dAYM",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/be88845d4179556d35da84a5e58e034c4645464c/instrumentation/opentelemetry-instrumentation-genai-crewai/tests/test_conformance.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/be88845d4179556d35da84a5e58e034c4645464c/instrumentation/opentelemetry-instrumentation-genai-crewai/tests/conformance/agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/be88845d4179556d35da84a5e58e034c4645464c/instrumentation/opentelemetry-instrumentation-genai-crewai/tests/conformance/messages.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/tests/test_conformance.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/tests/conformance/messages.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/12d882764ac020ad4acd3f0b55e07e684ad0adc5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def validate(self, report: LiveCheckReport) -> None:\n        super().validate(report)\n        samples = cast(\"list[dict[str, Any]]\", report[\"samples\"])\n        messages = [\n            message\n            for entry in samples\n            if \"span\" in entry\n            for message in cast(\n                \"list[dict[str, Any]]\",\n                _attr(entry[\"span\"], \"gen_ai.input.messages\") or [],\n            )\n        ]\n        parts = {\n            (str(part[\"type\"]), part.get(\"modality\"))\n            for message in messages\n            for part in cast(\"list[dict[str, Any]]\", message[\"parts\"])\n        }\n        missing = EXPECTED_PARTS - parts\n        assert not missing, f\"input parts {missing} were dropped; saw {parts}\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-crewai/tests/conformance/messages.py",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/tests/conformance/messages.py"
+        },
+        "reviewed": {
+          "excerpt": null,
+          "path": "instrumentation/opentelemetry-instrumentation-genai-crewai/tests/conformance/messages.py",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/be88845d4179556d35da84a5e58e034c4645464c/instrumentation/opentelemetry-instrumentation-genai-crewai/tests/conformance/messages.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86_dAYy",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/be88845d4179556d35da84a5e58e034c4645464c/instrumentation/opentelemetry-instrumentation-genai-crewai/tests/test_tools.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/tests/test_tools.py"
+      ],
+      "id": "PRRT_kwDOSbspP86_dAZV",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP87CSm7v",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4dfed75059908cb6c75135e2605ff5520213bee/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/74f700df9530f6b09b0eea56b17488d867dc56e3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _record_tool_result(invocation: ToolInvocation, result: object) -> None:\n    if invocation.should_capture_content:\n        invocation.tool_result = object_to_any_value(result)\n    if isinstance(result, ToolFailure):\n        invocation.fail(Error(type=result.reason.value, message=None))",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "def _record_tool_result(invocation: ToolInvocation, result: object) -> None:\n    if invocation.should_capture_content:\n        invocation.tool_result = object_to_any_value(result)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4dfed75059908cb6c75135e2605ff5520213bee/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Dmua7",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4dfed75059908cb6c75135e2605ff5520213bee/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4dfed75059908cb6c75135e2605ff5520213bee/instrumentation/opentelemetry-instrumentation-genai-crewai/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/pyproject.toml"
+      ],
+      "id": "PRRT_kwDOSbspP87EKLZ_",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4dfed75059908cb6c75135e2605ff5520213bee/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4dfed75059908cb6c75135e2605ff5520213bee/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/_messages.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/_messages.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/66a030fda9fe08962d3742d74b4ce7563c5f36da"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    parts = _content_parts(content)\n    tool_calls = _sequence(mapping.get(\"tool_calls\"))\n    if tool_calls is not None:\n        for tool_call in tool_calls:\n            tool_call_mapping = _mapping(tool_call)\n            if tool_call_mapping is not None:\n                part = _tool_call_part(tool_call_mapping)\n                if part is not None:\n                    parts.append(part)\n    return InputMessage(role=role, parts=parts, name=_str(mapping.get(\"name\")))",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/_messages.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/_messages.py"
+        },
+        "reviewed": {
+          "excerpt": "    parts = _content_parts(content)\n    if \"tool_calls\" in message:\n        for tool_call in message[\"tool_calls\"]:\n            part = _tool_call_part(tool_call)\n            if part is not None:\n                parts.append(part)\n    name: str | None = None\n    if \"name\" in message:\n        name = message[\"name\"]\n    return InputMessage(role=role, parts=parts, name=name)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/_messages.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4dfed75059908cb6c75135e2605ff5520213bee/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/_messages.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87EKbI8",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4dfed75059908cb6c75135e2605ff5520213bee/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/66a030fda9fe08962d3742d74b4ce7563c5f36da"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if call.invocation is None:\n        call.invocation = _start_invoke(handler, tool, wrapped, args, kwargs)\n    token = attach(call.invocation.context)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    if call.invocation is None:\n        call.invocation = _start_tool(handler, tool, None)\n        if call.invocation.should_capture_content:\n            call.invocation.arguments = tool_arguments_to_any_value(\n                call.arguments\n            )\n    token = attach(call.invocation.context)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4dfed75059908cb6c75135e2605ff5520213bee/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87EKdXz",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4dfed75059908cb6c75135e2605ff5520213bee/instrumentation/opentelemetry-instrumentation-genai-crewai/tests/test_agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/tests/test_agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/66a030fda9fe08962d3742d74b4ce7563c5f36da"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    Crew(agents=[manager, adder], tasks=[_task(manager)]).kickoff()\n\n    agents = {\n        (s.attributes or {})[GenAI.GEN_AI_AGENT_NAME]: s\n        for s in _spans(span_exporter, \"invoke_agent\")\n    }\n    tools = {\n        (s.attributes or {})[GenAI.GEN_AI_TOOL_NAME]: s\n        for s in _spans(span_exporter, \"execute_tool\")\n    }\n    assert agents.keys() == {\"Manager\", \"Adder\"}\n    delegate_tool = tools[\"delegate_work_to_coworker\"]\n    _assert_child_of(delegate_tool, agents[\"Manager\"])\n    _assert_child_of(agents[\"Adder\"], delegate_tool)\n    _assert_child_of(tools[\"add\"], agents[\"Adder\"])\n    assert (tools[\"add\"].attributes or {})[GenAI.GEN_AI_AGENT_NAME] == \"Adder\"\n\n\ndef _react_tool_span(\n    span_exporter: InMemorySpanExporter, tool: FlakyAddTool, *, run_async: bool\n) -> ReadableSpan:",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-crewai/tests/test_agent.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/tests/test_agent.py"
+        },
+        "reviewed": {
+          "excerpt": "    Crew(agents=[agent], tasks=[_task(agent)]).kickoff()\n\n    agent_span = _only(span_exporter, \"invoke_agent\")\n    tool_span = _only(span_exporter, \"execute_tool\")\n    _assert_child_of(tool_span, agent_span)\n    assert (tool_span.attributes or {})[GenAI.GEN_AI_AGENT_NAME] == (\n        \"Calculator\"\n    )\n\n\ndef _react_tool_span(\n    span_exporter: InMemorySpanExporter, tool: FlakyAddTool, *, run_async: bool\n) -> ReadableSpan:",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-crewai/tests/test_agent.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4dfed75059908cb6c75135e2605ff5520213bee/instrumentation/opentelemetry-instrumentation-genai-crewai/tests/test_agent.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Eg5Uh",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4dfed75059908cb6c75135e2605ff5520213bee/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/35f9583fb74ed9a15b8ce68e77450e64ec4c56cc"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _is_react_retry(usage: ToolUsage) -> bool:\n    call = _REACT_CALL.get()\n    return call is not None and call.usage is usage\n\n\n@contextmanager\ndef _react_call(\n    usage: ToolUsage, bound: dict[str, Any]\n) -> Iterator[_ReactCall]:\n    tool = bound.get(\"tool\")\n    call = _ReactCall(\n        usage,\n        tool if isinstance(tool, CrewStructuredTool) else None,\n    )\n    token = _REACT_CALL.set(call)\n    try:\n        yield call\n    finally:\n        _REACT_CALL.reset(token)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "def _calling_arguments(calling: object) -> dict[str, Any] | None:\n    arguments = getattr(calling, \"arguments\", None)\n    if isinstance(arguments, dict):\n        return dict(cast(\"dict[str, Any]\", arguments))\n    return None\n\n\n@contextmanager\ndef _react_call(usage: object, bound: dict[str, Any]) -> Iterator[_ReactCall]:\n    call = _ReactCall(\n        usage, bound.get(\"tool\"), _calling_arguments(bound.get(\"calling\"))\n    )\n    token = _REACT_CALL.set(call)\n    try:\n        yield call\n    finally:\n        _REACT_CALL.reset(token)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4dfed75059908cb6c75135e2605ff5520213bee/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Eg5Uz",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4dfed75059908cb6c75135e2605ff5520213bee/instrumentation/opentelemetry-instrumentation-genai-crewai/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4dfed75059908cb6c75135e2605ff5520213bee/instrumentation/opentelemetry-instrumentation-genai-crewai/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4dfed75059908cb6c75135e2605ff5520213bee/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/package.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/package.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/d157a3292cb725333967866d05d1fab77ae48b5d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "[project.optional-dependencies]\ninstruments = [\n  # Older releases set CrewAI's own global TracerProvider when none is set,\n  # exporting our spans (and captured content) to telemetry.crewai.com.\n  \"crewai >= 1.15.15, < 2\",\n]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-crewai/pyproject.toml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/pyproject.toml"
+        },
+        "reviewed": {
+          "excerpt": "[project.optional-dependencies]\ninstruments = [\n  # Floor rationale in src/opentelemetry/instrumentation/genai/crewai/package.py\n  \"crewai >= 1.11.0, < 2\",\n]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-crewai/pyproject.toml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f4dfed75059908cb6c75135e2605ff5520213bee/instrumentation/opentelemetry-instrumentation-genai-crewai/pyproject.toml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87EipKr",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/66a030fda9fe08962d3742d74b4ce7563c5f36da/eachdist.ini",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/eachdist.ini"
+      ],
+      "id": "PRRT_kwDOSbspP87FuWbF",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/66a030fda9fe08962d3742d74b4ce7563c5f36da/instrumentation/opentelemetry-instrumentation-genai-crewai/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/3c580fb26fa3a6d0d1f53058f16d4091227666e2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "[project.optional-dependencies]\ninstruments = [\n  # Older releases set CrewAI's own global TracerProvider when none is set,\n  # exporting our spans (and captured content) to telemetry.crewai.com.\n  \"crewai >= 1.15.15, < 2\",\n]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-crewai/pyproject.toml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/pyproject.toml"
+        },
+        "reviewed": {
+          "excerpt": "[project.optional-dependencies]\ninstruments = [\n  \"crewai >= 1.15.15, < 2\",\n]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-crewai/pyproject.toml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/66a030fda9fe08962d3742d74b4ce7563c5f36da/instrumentation/opentelemetry-instrumentation-genai-crewai/pyproject.toml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87FuWcM",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/66a030fda9fe08962d3742d74b4ce7563c5f36da/instrumentation/opentelemetry-instrumentation-genai-crewai/tests/conformance/agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/tests/conformance/agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/66a030fda9fe08962d3742d74b4ce7563c5f36da/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/__init__.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c11426de9192a08ce52500fb01e7782cc75948f2/instrumentation/opentelemetry-instrumentation-genai-crewai/src/opentelemetry/instrumentation/genai/crewai/__init__.py"
+      ],
+      "id": "PRRT_kwDOSbspP87FuWcw",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

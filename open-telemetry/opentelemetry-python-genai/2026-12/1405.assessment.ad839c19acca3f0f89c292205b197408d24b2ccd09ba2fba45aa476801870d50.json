@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7690c16bdfbd9ea6338ee21af37df6df871940e09abadcb3ca9ed9a5108c377c",
+  "input_digest": "ad839c19acca3f0f89c292205b197408d24b2ccd09ba2fba45aa476801870d50",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/96435d85518a9540157e245e64634ae12c9aecfe/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c4ad97fbe8b344a5f31bf019803234faf51bf7be/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/6cd513226804225a497a7e3348be3b5a902ccb10"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@pytest.mark.parametrize(\"asynchronous\", [False, True], ids=[\"sync\", \"async\"])\n@pytest.mark.parametrize(\"stream\", [False, True], ids=[\"invoke\", \"stream\"])\n@pytest.mark.parametrize(\"stop\", [\"END\", [\"END\"]], ids=[\"string\", \"list\"])\nasync def test_chat_request_stop_sequences(\n    stop: str | list[str],\n    stream: bool,\n    asynchronous: bool,\n    span_exporter: InMemorySpanExporter,\n    instrument_langchain: None,\n) -> None:\n    def respond(request: httpx.Request) -> httpx.Response:\n        assert json.loads(request.content)[\"stop\"] == stop\n        message = {\"role\": \"assistant\", \"content\": \"hello\"}\n        payload = {\n            \"model\": \"test-model\",\n            \"choices\": [\n                {\n                    \"index\": 0,\n                    \"finish_reason\": \"stop\",\n                    \"delta\" if stream else \"message\": message,\n                }\n            ],\n        }\n        if not stream:\n            return httpx.Response(200, json=payload)\n        return httpx.Response(\n            200,\n            headers={\"content-type\": \"text/event-stream\"},\n            text=f\"data: {json.dumps(payload)}\\n\\ndata: [DONE]\\n\\n\",\n        )\n\n    transport = httpx.MockTransport(respond)\n    with httpx.Client(transport=transport) as client:\n        async with httpx.AsyncClient(transport=transport) as async_client:\n            model = ChatOpenAI(\n                model=\"test-model\",\n                api_key=\"test\",\n                http_client=client,\n                http_async_client=async_client,\n                stop=stop,\n            )\n            if stream and asynchronous:\n                assert [chunk async for chunk in model.astream(\"Hello\")]\n            elif stream:\n                assert list(model.stream(\"Hello\"))\n            else:\n                await invoke(model, \"Hello\", asynchronous)\n    attrs = finished_chat(span_exporter).attributes\n    assert attrs[GenAI.GEN_AI_REQUEST_STOP_SEQUENCES] == (\"END\",)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c4ad97fbe8b344a5f31bf019803234faf51bf7be/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py"
+        },
+        "reviewed": {
+          "excerpt": "@pytest.mark.parametrize(\"stop\", [\"END\", [\"END\"]], ids=[\"string\", \"list\"])\ndef test_chat_request_stop_sequences(\n    stop: str | list[str],\n    span_exporter: InMemorySpanExporter,\n    instrument_langchain: None,\n) -> None:\n    def respond(request: httpx.Request) -> httpx.Response:\n        assert json.loads(request.content)[\"stop\"] == stop\n        return httpx.Response(\n            200,\n            json={\n                \"model\": \"test-model\",\n                \"choices\": [\n                    {\n                        \"index\": 0,\n                        \"finish_reason\": \"stop\",\n                        \"message\": {\"role\": \"assistant\", \"content\": \"hello\"},\n                    }\n                ],\n            },\n        )\n\n    with httpx.Client(transport=httpx.MockTransport(respond)) as client:\n        ChatOpenAI(\n            model=\"test-model\", api_key=\"test\", http_client=client, stop=stop\n        ).invoke(\"Hello\")\n    attrs = finished_chat(span_exporter).attributes\n    assert attrs[GenAI.GEN_AI_REQUEST_STOP_SEQUENCES] == (\"END\",)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/96435d85518a9540157e245e64634ae12c9aecfe/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87JRIB8",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

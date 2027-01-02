@@ -1,0 +1,139 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "63befb5a0d8ad64a93354dfcdefb31b124e44f954485e8b4206fccba353d8ea5",
+  "input_digest": "bbf7c223e5da4954c535af5f6f8f7c6a150547231c995fe7c22f0b0a62a54011",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ad1687a1aa4783f7a2f6c62b74cc15082edf8fa3/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6a9d13b74be385db314544a484262fa5acc8610d/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/3124d4af382a5e30ebd3076d1e3b25091d4dd987"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    uses: $/.github/workflows/runner-scenarios.yml",
+          "path": ".github/workflows/runner.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6a9d13b74be385db314544a484262fa5acc8610d/.github/workflows/runner.yml"
+        },
+        "reviewed": {
+          "excerpt": "    uses: ./.github/workflows/runner-scenarios.yml",
+          "path": ".github/workflows/runner.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ad1687a1aa4783f7a2f6c62b74cc15082edf8fa3/.github/workflows/runner.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DAet4",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ad1687a1aa4783f7a2f6c62b74cc15082edf8fa3/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6a9d13b74be385db314544a484262fa5acc8610d/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/3124d4af382a5e30ebd3076d1e3b25091d4dd987"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "jobs:\n  checks:\n    uses: $/.github/workflows/runner-checks.yml",
+          "path": ".github/workflows/runner.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6a9d13b74be385db314544a484262fa5acc8610d/.github/workflows/runner.yml"
+        },
+        "reviewed": {
+          "excerpt": "jobs:\n  checks:\n    uses: ./.github/workflows/runner-checks.yml",
+          "path": ".github/workflows/runner.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ad1687a1aa4783f7a2f6c62b74cc15082edf8fa3/.github/workflows/runner.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DAetR",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ad1687a1aa4783f7a2f6c62b74cc15082edf8fa3/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6a9d13b74be385db314544a484262fa5acc8610d/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/3124d4af382a5e30ebd3076d1e3b25091d4dd987"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  relock:\n    needs: discover-scenarios\n    if: needs.discover-scenarios.outputs.relock_matrix != ''\n    uses: $/.github/workflows/runner-relock.yml",
+          "path": ".github/workflows/runner.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6a9d13b74be385db314544a484262fa5acc8610d/.github/workflows/runner.yml"
+        },
+        "reviewed": {
+          "excerpt": "  relock:\n    needs: discover-scenarios\n    if: needs.discover-scenarios.outputs.relock_matrix != ''\n    uses: ./.github/workflows/runner-relock.yml",
+          "path": ".github/workflows/runner.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ad1687a1aa4783f7a2f6c62b74cc15082edf8fa3/.github/workflows/runner.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DAetr",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ad1687a1aa4783f7a2f6c62b74cc15082edf8fa3/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6a9d13b74be385db314544a484262fa5acc8610d/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/3124d4af382a5e30ebd3076d1e3b25091d4dd987"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "jobs:\n  checks:\n    uses: $/.github/workflows/runner-checks.yml",
+          "path": ".github/workflows/runner.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6a9d13b74be385db314544a484262fa5acc8610d/.github/workflows/runner.yml"
+        },
+        "reviewed": {
+          "excerpt": "jobs:\n  checks:\n    uses: ./.github/workflows/runner-checks.yml",
+          "path": ".github/workflows/runner.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ad1687a1aa4783f7a2f6c62b74cc15082edf8fa3/.github/workflows/runner.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DAmpf",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3124d4af382a5e30ebd3076d1e3b25091d4dd987/.github/workflows/runner-checks.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6a9d13b74be385db314544a484262fa5acc8610d/.github/workflows/runner-checks.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/12fd8e4dd67a733d9efa550e8e4eb0317ca39548"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: Install weaver on Linux\n        if: runner.os == 'Linux'\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          . tools/runner/src/opentelemetry/conformance/versions.env\n          url=\"https://github.com/open-telemetry/weaver/releases/download\"\n          archive=\"$RUNNER_TEMP/weaver.tar.xz\"\n          curl -fsSL \\\n            \"$url/$WEAVER_VERSION/weaver-x86_64-unknown-linux-gnu.tar.xz\" \\\n            -o \"$archive\"\n          gh attestation verify \"$archive\" --repo open-telemetry/weaver\n          sudo tar -xJf \"$archive\" -C /usr/local/bin --strip-components=1 \\\n            --wildcards '*/weaver'\n          weaver --version",
+          "path": ".github/workflows/runner-checks.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6a9d13b74be385db314544a484262fa5acc8610d/.github/workflows/runner-checks.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Install weaver on Linux\n        if: runner.os == 'Linux'\n        run: |\n          . tools/runner/src/opentelemetry/conformance/versions.env\n          url=\"https://github.com/open-telemetry/weaver/releases/download\"\n          curl -fsSL \\\n            \"$url/$WEAVER_VERSION/weaver-x86_64-unknown-linux-gnu.tar.xz\" \\\n            | sudo tar -xJ -C /usr/local/bin --strip-components=1 \\\n              --wildcards '*/weaver'\n          weaver --version",
+          "path": ".github/workflows/runner-checks.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3124d4af382a5e30ebd3076d1e3b25091d4dd987/.github/workflows/runner-checks.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DDG_A",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

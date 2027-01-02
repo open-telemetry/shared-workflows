@@ -1,0 +1,25 @@
+{
+  "head": "e774bb1e870ef62989b08b351561bdad2ff125b1",
+  "merge": "660a3d58a59d1b57730002b21f6c3ca787cbd455",
+  "merged": "2026-12-17T05:47:34Z",
+  "missing_roots": 0,
+  "number": 22051,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "null check wasn't needed already",
+      "created": "2026-12-16T21:45:58Z",
+      "hunk": "@@ -106,7 +106,7 @@ public void pre(\n         UrlSanitizer.sanitizeUrl(getHttpUrl(exchange, endpoint), sensitiveQueryParameters));\n \n     String method = getHttpMethod(exchange, endpoint);\n-    if (method == null || knownMethods.contains(method)) {\n+    if (_OTHER.equals(method) || knownMethods.contains(method)) {",
+      "id": "PRRT_kwDODJKVX87FQezx",
+      "opened": "2026-12-16T21:45:58Z",
+      "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/HttpSpanDecorator.java",
+      "replies": [],
+      "reviewed": "f576b13e4b3cd5a76670f120299891d121e11114",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22051#discussion_r4953718409"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a40af74d72a382aeec6077d249186899894b7d9877f3bed9b8f03172192dcc61",
+  "input_digest": "52e998bd95220d3f56cc4401880c015b3f49d43af5cd2040a51481e8c7d3bfce",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ac9ab419f44faa8795969b442d90d850e11efb27/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/LibertySmokeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/881f6425914a7df004a29890f42a3139f0c46998/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/LibertySmokeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/29cac577579e01d73be1d00a6f3e68d4fc65809b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @AppServer(version = \"20.0.0.12\", jdk = \"11-openj9\")\n  static class Liberty20Jdk11Openj9 extends LibertySmokeTest {}\n\n  @AppServer(version = \"21.0.0.12\", jdk = \"8\")\n  static class Liberty21Jdk8 extends LibertySmokeTest {}",
+          "path": "smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/LibertySmokeTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/881f6425914a7df004a29890f42a3139f0c46998/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/LibertySmokeTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @AppServer(version = \"20.0.0.12\", jdk = \"11-openj9\")\n  static class Liberty20Jdk11Openj9 extends LibertySmokeTest {}\n\n  /*\n   * OpenLiberty 21.0.0.12\n   */\n\n  @AppServer(version = \"21.0.0.12\", jdk = \"8\")\n  static class Liberty21Jdk8 extends LibertySmokeTest {}",
+          "path": "smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/LibertySmokeTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ac9ab419f44faa8795969b442d90d850e11efb27/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/LibertySmokeTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85-kRWX",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bb45273f9ae162db111d527b4cbc65bf17e5b5ac/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/LibertySmokeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/881f6425914a7df004a29890f42a3139f0c46998/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/LibertySmokeTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  }\n\n  @AppServer(version = \"20.0.0.12\", jdk = \"8\")\n  static class Liberty20Jdk8 extends LibertySmokeTest {}",
+          "path": "smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/LibertySmokeTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/881f6425914a7df004a29890f42a3139f0c46998/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/LibertySmokeTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  }\n\n  /*\n   * OpenLiberty 20.0.0.12\n   */\n  @AppServer(version = \"20.0.0.12\", jdk = \"8\")\n  static class Liberty20Jdk8 extends LibertySmokeTest {}",
+          "path": "smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/LibertySmokeTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bb45273f9ae162db111d527b4cbc65bf17e5b5ac/smoke-tests/src/test/java/io/opentelemetry/smoketest/appserver/LibertySmokeTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85-174r",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

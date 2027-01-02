@@ -1,0 +1,269 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "000e582820b2d8c1265f91292e2bae3512a099f2571a4eebf22c1169c50f945e",
+  "input_digest": "6ef7710299e42834f3b13948780da46b2b6e75bf6fade312503e11dbcacb72c9",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4c74d2e792be16f579783e88d758725c0587c7af/scenarios/http/rust/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e9237913cd3283b8e63fb10eb898851471a6ebb3/scenarios/http/rust/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4c74d2e792be16f579783e88d758725c0587c7af/scenarios/http/rust/Cargo.toml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e9237913cd3283b8e63fb10eb898851471a6ebb3/scenarios/http/rust/Cargo.toml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "tower/opentelemetry-instrumentation-tower/server/ traced and measured server binary",
+          "path": "scenarios/http/rust/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e9237913cd3283b8e63fb10eb898851471a6ebb3/scenarios/http/rust/README.md"
+        },
+        "reviewed": {
+          "excerpt": "tower/opentelemetry-instrumentation-tower/     traced and measured server binary",
+          "path": "scenarios/http/rust/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4c74d2e792be16f579783e88d758725c0587c7af/scenarios/http/rust/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dc8t_",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/456cfe1bc22cb69c57c2b6bdc1c72d528a463a90/scenarios/http/rust/tower/opentelemetry-instrumentation-tower/server/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e9237913cd3283b8e63fb10eb898851471a6ebb3/scenarios/http/rust/tower/opentelemetry-instrumentation-tower/server/data.json"
+      ],
+      "id": "PRRT_kwDOTuzK5c6dd6HM",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/26cd6e87dc62ed6d2353a84dc8f28e4b1f917909/tools/http/test-client/contract.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/26cd6e87dc62ed6d2353a84dc8f28e4b1f917909/scenarios/http/python/asgi/opentelemetry-asgi/server/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/26cd6e87dc62ed6d2353a84dc8f28e4b1f917909/scenarios/http/python/wsgi/opentelemetry-wsgi/server/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e9237913cd3283b8e63fb10eb898851471a6ebb3/tools/http/test-client/contract.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e9237913cd3283b8e63fb10eb898851471a6ebb3/scenarios/http/python/asgi/opentelemetry-asgi/server/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e9237913cd3283b8e63fb10eb898851471a6ebb3/scenarios/http/python/wsgi/opentelemetry-wsgi/server/data.json"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        method: GET\n        path: /users/123?fields=name&verbose=true",
+          "path": "tools/http/test-client/contract.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e9237913cd3283b8e63fb10eb898851471a6ebb3/tools/http/test-client/contract.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      \"method\": \"GET\",\n      \"path\": \"/users/456?fields=name&verbose=true\",",
+          "path": "tools/http/test-client/contract.json",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/26cd6e87dc62ed6d2353a84dc8f28e4b1f917909/tools/http/test-client/contract.json"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6deAN5",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/165255fcbb1f12eb7c31b92bac55a989185e4268/tools/http/runner/src/http_conformance/policies/http_span_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e9237913cd3283b8e63fb10eb898851471a6ebb3/tools/http/runner/src/http_conformance/policies/http_span_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e9237913cd3283b8e63fb10eb898851471a6ebb3/tools/http/test-client/README.md"
+      ],
+      "id": "PRRT_kwDOTuzK5c6dijDS",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/165255fcbb1f12eb7c31b92bac55a989185e4268/scenarios/http/rust/tower/opentelemetry-instrumentation-tower/server/src/main.rs",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e9237913cd3283b8e63fb10eb898851471a6ebb3/scenarios/http/rust/tower/opentelemetry-instrumentation-tower/server/src/main.rs"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    let stopped_early = shutdown_sender.send(()).is_err();\n    server.await??;\n    wait?;\n    if stopped_early {\n        return Err(io::Error::new(\n            io::ErrorKind::BrokenPipe,\n            \"Tower server stopped before the shutdown signal\",\n        )\n        .into());\n    }\n    Ok(())",
+          "path": "scenarios/http/rust/tower/opentelemetry-instrumentation-tower/server/src/main.rs",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e9237913cd3283b8e63fb10eb898851471a6ebb3/scenarios/http/rust/tower/opentelemetry-instrumentation-tower/server/src/main.rs"
+        },
+        "reviewed": {
+          "excerpt": "    shutdown_sender.send(()).map_err(|()| {\n        io::Error::new(\n            io::ErrorKind::BrokenPipe,\n            \"Tower server stopped before the shutdown signal\",\n        )\n    })?;\n    let server_result = server.await?;\n    wait?;\n    server_result?;\n    Ok(())",
+          "path": "scenarios/http/rust/tower/opentelemetry-instrumentation-tower/server/src/main.rs",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/165255fcbb1f12eb7c31b92bac55a989185e4268/scenarios/http/rust/tower/opentelemetry-instrumentation-tower/server/src/main.rs"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dijDU",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/94e18b8b0dea71f5a9d3afff753cc416639610dc/tools/http/test-client/contract.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e9237913cd3283b8e63fb10eb898851471a6ebb3/tools/http/test-client/contract.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - description: Sends a request with a query string.\n    action:\n      request:\n        method: GET\n        path: /users/123?fields=name&verbose=true\n      response:\n        status: 200\n        body: '{\"id\": 123, \"name\": \"Alice\"}'",
+          "path": "tools/http/test-client/contract.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e9237913cd3283b8e63fb10eb898851471a6ebb3/tools/http/test-client/contract.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  # The distinct user path identifies this request even when url.query is missing.\n  - description: Sends a request with a query string.\n    action:\n      request:\n        method: GET\n        path: /users/456?fields=name&verbose=true\n      response:\n        status: 200\n        body: '{\"id\": 456, \"name\": \"Alice\"}'",
+          "path": "tools/http/test-client/contract.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/94e18b8b0dea71f5a9d3afff753cc416639610dc/tools/http/test-client/contract.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c61CkQR",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/94e18b8b0dea71f5a9d3afff753cc416639610dc/tools/http/runner/src/http_conformance/policies/http_span_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e9237913cd3283b8e63fb10eb898851471a6ebb3/tools/http/runner/src/http_conformance/policies/http_span_validation.rego"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "\tnot _http_has_attr(input.sample.span, attr_name)\n}\n\ndeny contains _http_span_finding(\n\t\"recommended_attribute_not_present\",",
+          "path": "tools/http/runner/src/http_conformance/policies/http_span_validation.rego",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e9237913cd3283b8e63fb10eb898851471a6ebb3/tools/http/runner/src/http_conformance/policies/http_span_validation.rego"
+        },
+        "reviewed": {
+          "excerpt": "\tnot _http_has_attr(input.sample.span, attr_name)\n}\n\n# The contract gives its query request a distinct path so this policy can\n# identify that request after an instrumentation omits `url.query`.\ndeny contains _http_span_finding(\n\t\"required_attribute_not_present\",\n\t\"violation\",\n\tinput.sample.span,\n\t{\"attribute_key\": \"url.query\", \"kind\": \"server\"},\n\tsprintf(\n\t\t\"Span '%v' is missing required attribute 'url.query' for contract request '/users/456?fields=name&verbose=true'\",\n\t\t[input.sample.span.name],\n\t),\n) if {\n\t_http_span_kind(input.sample.span) == \"server\"\n\tpath := _http_attr_value(input.sample.span, \"url.path\")\n\tis_string(path)\n\tsplit(path, \"?\")[0] == \"/users/456\"\n\tnot _http_has_attr(input.sample.span, \"url.query\")\n}\n\ndeny contains _http_span_finding(\n\t\"http_url_path_format\",\n\t\"violation\",\n\tinput.sample.span,\n\t{\"attribute_key\": \"url.path\", \"kind\": \"server\"},\n\tsprintf(\n\t\t\"Server span '%v' includes a query string in 'url.path'; query strings belong in 'url.query'.\",\n\t\t[input.sample.span.name],\n\t),\n) if {\n\t_http_span_kind(input.sample.span) == \"server\"\n\tpath := _http_attr_value(input.sample.span, \"url.path\")\n\tis_string(path)\n\tcontains(path, \"?\")\n}\n\ndeny contains _http_span_finding(\n\t\"recommended_attribute_not_present\",",
+          "path": "tools/http/runner/src/http_conformance/policies/http_span_validation.rego",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/94e18b8b0dea71f5a9d3afff753cc416639610dc/tools/http/runner/src/http_conformance/policies/http_span_validation.rego"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c61CkQV",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/94e18b8b0dea71f5a9d3afff753cc416639610dc/tools/http/runner/src/http_conformance/policies/http_span_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e9237913cd3283b8e63fb10eb898851471a6ebb3/tools/http/runner/src/http_conformance/policies/http_span_validation.rego"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "\tkind := _http_span_kind(input.sample.span)\n\tsome attr_name in _http_required[kind]\n\tnot _http_has_attr(input.sample.span, attr_name)\n}\n\ndeny contains _http_span_finding(\n\t\"recommended_attribute_not_present\",",
+          "path": "tools/http/runner/src/http_conformance/policies/http_span_validation.rego",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e9237913cd3283b8e63fb10eb898851471a6ebb3/tools/http/runner/src/http_conformance/policies/http_span_validation.rego"
+        },
+        "reviewed": {
+          "excerpt": "\tkind := _http_span_kind(input.sample.span)\n\tsome attr_name in _http_required[kind]\n\tnot _http_has_attr(input.sample.span, attr_name)\n}\n\n# The contract gives its query request a distinct path so this policy can\n# identify that request after an instrumentation omits `url.query`.\ndeny contains _http_span_finding(\n\t\"required_attribute_not_present\",\n\t\"violation\",\n\tinput.sample.span,\n\t{\"attribute_key\": \"url.query\", \"kind\": \"server\"},\n\tsprintf(\n\t\t\"Span '%v' is missing required attribute 'url.query' for contract request '/users/456?fields=name&verbose=true'\",\n\t\t[input.sample.span.name],\n\t),\n) if {\n\t_http_span_kind(input.sample.span) == \"server\"\n\tpath := _http_attr_value(input.sample.span, \"url.path\")\n\tis_string(path)\n\tsplit(path, \"?\")[0] == \"/users/456\"\n\tnot _http_has_attr(input.sample.span, \"url.query\")\n}\n\ndeny contains _http_span_finding(\n\t\"http_url_path_format\",\n\t\"violation\",\n\tinput.sample.span,\n\t{\"attribute_key\": \"url.path\", \"kind\": \"server\"},\n\tsprintf(\n\t\t\"Server span '%v' includes a query string in 'url.path'; query strings belong in 'url.query'.\",\n\t\t[input.sample.span.name],\n\t),\n) if {\n\t_http_span_kind(input.sample.span) == \"server\"\n\tpath := _http_attr_value(input.sample.span, \"url.path\")\n\tis_string(path)\n\tcontains(path, \"?\")\n}\n\ndeny contains _http_span_finding(\n\t\"recommended_attribute_not_present\",",
+          "path": "tools/http/runner/src/http_conformance/policies/http_span_validation.rego",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/94e18b8b0dea71f5a9d3afff753cc416639610dc/tools/http/runner/src/http_conformance/policies/http_span_validation.rego"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c61CkQY",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/94e18b8b0dea71f5a9d3afff753cc416639610dc/tools/http/test-client/dotnet/OpenTelemetry.Conformance.Http.Tests/HttpContractTests.cs",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e9237913cd3283b8e63fb10eb898851471a6ebb3/tools/http/test-client/dotnet/OpenTelemetry.Conformance.Http.Tests/HttpContractTests.cs",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e9237913cd3283b8e63fb10eb898851471a6ebb3/tools/http/test-client/rust/src/lib.rs"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    [Fact]\n    public void AQueryStringDoesNotChangeWhichExchangeAnswers()\n    {\n        var plain = Assert.IsType<HttpContract.Exchange>(HttpContract.Find(\"GET\", \"/users/123\"));\n        var withQuery = Assert.IsType<HttpContract.Exchange>(\n            HttpContract.Find(\"GET\", \"/users/123?fields=name&verbose=true\"));\n\n        Assert.Equal(plain.Status, withQuery.Status);\n        Assert.Equal(plain.ResponseBody, withQuery.ResponseBody);\n    }",
+          "path": "tools/http/test-client/dotnet/OpenTelemetry.Conformance.Http.Tests/HttpContractTests.cs",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e9237913cd3283b8e63fb10eb898851471a6ebb3/tools/http/test-client/dotnet/OpenTelemetry.Conformance.Http.Tests/HttpContractTests.cs"
+        },
+        "reviewed": {
+          "excerpt": "    [Fact]\n    public void AQueryStringDoesNotChangeWhichExchangeAnswers()\n    {\n        var plain = Assert.IsType<HttpContract.Exchange>(HttpContract.Find(\"GET\", \"/users/456\"));\n        var withQuery = Assert.IsType<HttpContract.Exchange>(\n            HttpContract.Find(\"GET\", \"/users/456?fields=name&verbose=true\"));\n\n        Assert.Equal(plain.Status, withQuery.Status);\n        Assert.Equal(plain.ResponseBody, withQuery.ResponseBody);\n    }",
+          "path": "tools/http/test-client/dotnet/OpenTelemetry.Conformance.Http.Tests/HttpContractTests.cs",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/94e18b8b0dea71f5a9d3afff753cc416639610dc/tools/http/test-client/dotnet/OpenTelemetry.Conformance.Http.Tests/HttpContractTests.cs"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c61CkQa",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c61CkQd",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/94e18b8b0dea71f5a9d3afff753cc416639610dc/scenarios/http/rust/tower/opentelemetry-instrumentation-tower/server/src/main.rs",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e9237913cd3283b8e63fb10eb898851471a6ebb3/scenarios/http/rust/tower/opentelemetry-instrumentation-tower/server/src/main.rs"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "#[tokio::main]\nasync fn main() -> Result<(), BoxError> {\n    let sdk = ScenarioSdk::initialize()?;\n    let result = run().await;\n    let shutdown = tokio::task::spawn_blocking(move || sdk.shutdown()).await;\n    result?;\n    shutdown??;\n    Ok(())\n}",
+          "path": "scenarios/http/rust/tower/opentelemetry-instrumentation-tower/server/src/main.rs",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e9237913cd3283b8e63fb10eb898851471a6ebb3/scenarios/http/rust/tower/opentelemetry-instrumentation-tower/server/src/main.rs"
+        },
+        "reviewed": {
+          "excerpt": "#[tokio::main]\nasync fn main() -> Result<(), BoxError> {\n    let sdk = ScenarioSdk::initialize()?;\n    let result = run().await;\n    let shutdown = tokio::task::spawn_blocking(move || sdk.shutdown()).await?;\n    result?;\n    shutdown?;\n    Ok(())\n}",
+          "path": "scenarios/http/rust/tower/opentelemetry-instrumentation-tower/server/src/main.rs",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/94e18b8b0dea71f5a9d3afff753cc416639610dc/scenarios/http/rust/tower/opentelemetry-instrumentation-tower/server/src/main.rs"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c61CkQg",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/94e18b8b0dea71f5a9d3afff753cc416639610dc/scenarios/http/rust/tower/opentelemetry-instrumentation-tower/server/src/main.rs",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e9237913cd3283b8e63fb10eb898851471a6ebb3/scenarios/http/rust/tower/opentelemetry-instrumentation-tower/server/src/main.rs"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    let stopped_early = shutdown_sender.send(()).is_err();\n    server.await??;\n    wait?;\n    if stopped_early {\n        return Err(io::Error::new(\n            io::ErrorKind::BrokenPipe,\n            \"Tower server stopped before the shutdown signal\",\n        )\n        .into());\n    }\n    Ok(())",
+          "path": "scenarios/http/rust/tower/opentelemetry-instrumentation-tower/server/src/main.rs",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e9237913cd3283b8e63fb10eb898851471a6ebb3/scenarios/http/rust/tower/opentelemetry-instrumentation-tower/server/src/main.rs"
+        },
+        "reviewed": {
+          "excerpt": "    if shutdown_sender.send(()).is_err() {\n        server.await??;\n        return Err(io::Error::new(\n            io::ErrorKind::BrokenPipe,\n            \"Tower server stopped before the shutdown signal\",\n        )\n        .into());\n    }\n    let server_result = server.await?;\n    wait?;\n    server_result?;\n    Ok(())",
+          "path": "scenarios/http/rust/tower/opentelemetry-instrumentation-tower/server/src/main.rs",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/94e18b8b0dea71f5a9d3afff753cc416639610dc/scenarios/http/rust/tower/opentelemetry-instrumentation-tower/server/src/main.rs"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c61CkQj",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

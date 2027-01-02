@@ -1,0 +1,161 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "179674f6a753fdef8a340d1ee2f8d5eb6c893f92d77d033c8744bcbe1df3e960",
+  "input_digest": "975da89ada4aa4814302afc2af2e6e1d25d1bd5f2af1c859bf3dd348081b4e3f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4433f816bb62ba4c4c9fc2c1760a4c95f9fe0a36/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6cdc435a5f934d659cf23181828c6113b530e839/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _react_finish_reason(result: Prediction) -> str:\n    trajectory: Mapping[str, object] | None = getattr(\n        result, \"trajectory\", None\n    )\n    if isinstance(trajectory, Mapping):\n        tool_names = [\n            value\n            for key, value in trajectory.items()\n            if key.startswith(\"tool_name_\")\n        ]\n        if tool_names and tool_names[-1] == \"finish\":\n            return \"stop\"\n    return \"error\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6cdc435a5f934d659cf23181828c6113b530e839/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "class _ReActRun(_AgentRun):\n    def finish_reason(self, result: object) -> str | None:\n        trajectory: object = getattr(result, \"trajectory\", None)\n        if not isinstance(trajectory, Mapping):\n            return None\n        steps = cast(Mapping[object, object], trajectory)\n        tool_names = [\n            value\n            for key, value in steps.items()\n            if isinstance(key, str) and key.startswith(\"tool_name_\")\n        ]\n        if tool_names and tool_names[-1] == \"finish\":\n            return \"stop\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4433f816bb62ba4c4c9fc2c1760a4c95f9fe0a36/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86r4NCu",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4433f816bb62ba4c4c9fc2c1760a4c95f9fe0a36/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6cdc435a5f934d659cf23181828c6113b530e839/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _react_v2_finish_reason(result: Prediction) -> str | None:\n    termination_reason: object = getattr(result, \"termination_reason\", None)\n    if termination_reason == \"submit\":\n        return \"stop\"\n    if termination_reason in (\"forced_submit\", \"parse_error\"):\n        return \"error\"\n    return termination_reason if isinstance(termination_reason, str) else None",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6cdc435a5f934d659cf23181828c6113b530e839/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "def _count_history_messages(history: object) -> int | None:\n    messages: object = (\n        cast(Mapping[str, object], history).get(\"messages\")\n        if isinstance(history, Mapping)\n        else getattr(history, \"messages\", None)\n    )\n    if isinstance(messages, Sequence) and not isinstance(\n        messages, (str, bytes)\n    ):\n        return len(cast(Sequence[object], messages))\n    return None",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4433f816bb62ba4c4c9fc2c1760a4c95f9fe0a36/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86r4VNw",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6a21a000e5dc9c416eb925798f73986490b996a2/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6cdc435a5f934d659cf23181828c6113b530e839/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/6cdc435a5f934d659cf23181828c6113b530e839"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if finish_reason is not None:\n        invocation.finish_reasons = [finish_reason]\n    if not handler.should_capture_content():\n        return\n    signature: Any = getattr(instance, \"signature\", None)\n    output_str = extract_output_content(result, signature)\n    invocation.output_messages = [\n        OutputMessage(\n            role=\"assistant\",\n            parts=[TextPart(content=output_str)],\n        )\n    ]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6cdc435a5f934d659cf23181828c6113b530e839/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    if finish_reason is not None:\n        invocation.finish_reasons = [finish_reason]\n    if not handler.should_capture_content():\n        return\n    signature: Any = getattr(instance, \"signature\", None)\n    output_str = extract_output_content(result, signature)\n    invocation.output_messages = [\n        OutputMessage(\n            role=\"assistant\",\n            parts=[TextPart(content=output_str)],\n            finish_reason=finish_reason,\n        )\n    ]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6a21a000e5dc9c416eb925798f73986490b996a2/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86tC039",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6a21a000e5dc9c416eb925798f73986490b996a2/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6cdc435a5f934d659cf23181828c6113b530e839/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if isinstance(trajectory, Mapping):\n        tool_names = [\n            value\n            for key, value in trajectory.items()\n            if key.startswith(\"tool_name_\")\n        ]\n        if tool_names and tool_names[-1] == \"finish\":\n            return \"stop\"\n    return \"error\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6cdc435a5f934d659cf23181828c6113b530e839/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    if not isinstance(trajectory, Mapping):\n        return None\n    tool_names = [\n        value\n        for key, value in trajectory.items()\n        if key.startswith(\"tool_name_\")\n    ]\n    if tool_names and tool_names[-1] == \"finish\":\n        return \"stop\"\n    if max_iters is None:\n        return None\n    # Truncation drops the oldest trajectory steps but keeps the newest.\n    if max_iters <= 0 or f\"tool_name_{max_iters - 1}\" in trajectory:\n        return \"max_iters\"\n    return \"error\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6a21a000e5dc9c416eb925798f73986490b996a2/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86tC3UU",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6a21a000e5dc9c416eb925798f73986490b996a2/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6cdc435a5f934d659cf23181828c6113b530e839/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if termination_reason == \"submit\":\n        return \"stop\"\n    if termination_reason in (\"forced_submit\", \"parse_error\"):\n        return \"error\"\n    return termination_reason if isinstance(termination_reason, str) else None",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6cdc435a5f934d659cf23181828c6113b530e839/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    if termination_reason == \"submit\":\n        return \"stop\"\n    if termination_reason == \"forced_submit\":\n        history_length = _count_history_messages(\n            getattr(result, \"history\", None)\n        )\n        if max_iters is None or history_length is None:\n            return None\n        # Each completed turn and the forced submit add one history event.\n        turns = history_length - input_history_length - 1\n        return \"max_iters\" if turns >= max_iters else \"error\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6a21a000e5dc9c416eb925798f73986490b996a2/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86tDAOr",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/856a86d9bd84053c4f79894e2d867cbb5a6f260d/instrumentation/opentelemetry-instrumentation-genai-dspy/.changelog/885.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6cdc435a5f934d659cf23181828c6113b530e839/instrumentation/opentelemetry-instrumentation-genai-dspy/.changelog/885.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/2ab117ae2696786b5235c04f47a5d351062ff41e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Record `gen_ai.response.finish_reasons` on `dspy.ReAct` and `dspy.ReActV2` agent spans regardless of content capture.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/.changelog/885.fixed",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6cdc435a5f934d659cf23181828c6113b530e839/instrumentation/opentelemetry-instrumentation-genai-dspy/.changelog/885.fixed"
+        },
+        "reviewed": {
+          "excerpt": "Record `gen_ai.response.finish_reasons` on `dspy.ReAct` and `dspy.ReActV2` agent spans regardless of content capture: `stop` when the agent calls `finish` or `submit`, `error` when ReAct ends without `finish` or ReActV2 reports a forced submit or parse error, and other ReActV2 termination reasons as reported. The output message no longer sets the deprecated `finish_reason`.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/.changelog/885.fixed",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/856a86d9bd84053c4f79894e2d867cbb5a6f260d/instrumentation/opentelemetry-instrumentation-genai-dspy/.changelog/885.fixed"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86uLnC2",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

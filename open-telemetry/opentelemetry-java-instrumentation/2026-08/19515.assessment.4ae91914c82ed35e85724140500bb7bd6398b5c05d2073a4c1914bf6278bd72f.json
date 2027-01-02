@@ -1,0 +1,127 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d784f04c02c00fe7d10b50430f051c89419284456e28ef49fdbf404169da15da",
+  "input_digest": "4ae91914c82ed35e85724140500bb7bd6398b5c05d2073a4c1914bf6278bd72f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ffa95f6973783960a1f5a12394c088437faa4956/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/CompositeMeterRegistryPostProcessor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ffa95f6973783960a1f5a12394c088437faa4956/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/MicrometerBridgeAutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ffa95f6973783960a1f5a12394c088437faa4956/instrumentation/spring/spring-boot-autoconfigure/src/main/javaSpring4/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/MicrometerBridgeSpringBoot4AutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/676500eb6b9678dec71a6d59ad969d20430bf453/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/CompositeMeterRegistryPostProcessor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/676500eb6b9678dec71a6d59ad969d20430bf453/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/MicrometerBridgeAutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/676500eb6b9678dec71a6d59ad969d20430bf453/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/OtelMeterRegistryFactory.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/676500eb6b9678dec71a6d59ad969d20430bf453/instrumentation/spring/spring-boot-autoconfigure/src/main/javaSpring4/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/MicrometerBridgeSpringBoot4AutoConfiguration.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/CompositeMeterRegistryPostProcessor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/676500eb6b9678dec71a6d59ad969d20430bf453/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/CompositeMeterRegistryPostProcessor.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public Object postProcessAfterInitialization(Object bean, String beanName) {\n    if (!(bean instanceof CompositeMeterRegistry)) {\n      return bean;\n    }\n    CompositeMeterRegistry original = (CompositeMeterRegistry) bean;\n    List<MeterRegistry> list = new ArrayList<>(original.getRegistries());\n    // sort otel registry last since it doesn't support reading metric values\n    // and the actuator endpoint reads metrics from the first registry\n    list.sort(\n        Comparator.comparingInt(value -> value instanceof OpenTelemetryMeterRegistry ? 1 : 0));\n    Set<MeterRegistry> registries = new LinkedHashSet<>(list);\n    return new CompositeMeterRegistry(original.config().clock(), singletonList(original)) {\n      @Override\n      public Set<MeterRegistry> getRegistries() {\n        return registries;\n      }\n    };\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/CompositeMeterRegistryPostProcessor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ffa95f6973783960a1f5a12394c088437faa4956/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/CompositeMeterRegistryPostProcessor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YVCET",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ffa95f6973783960a1f5a12394c088437faa4956/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/CompositeMeterRegistryPostProcessor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ffa95f6973783960a1f5a12394c088437faa4956/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/MicrometerBridgeAutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ffa95f6973783960a1f5a12394c088437faa4956/instrumentation/spring/spring-boot-autoconfigure/src/main/javaSpring4/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/MicrometerBridgeSpringBoot4AutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/676500eb6b9678dec71a6d59ad969d20430bf453/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/CompositeMeterRegistryPostProcessor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/676500eb6b9678dec71a6d59ad969d20430bf453/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/MicrometerBridgeAutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/676500eb6b9678dec71a6d59ad969d20430bf453/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/OtelMeterRegistryFactory.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/676500eb6b9678dec71a6d59ad969d20430bf453/instrumentation/spring/spring-boot-autoconfigure/src/main/javaSpring4/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/MicrometerBridgeSpringBoot4AutoConfiguration.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/CompositeMeterRegistryPostProcessor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/676500eb6b9678dec71a6d59ad969d20430bf453/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/CompositeMeterRegistryPostProcessor.java"
+        },
+        "reviewed": {
+          "excerpt": "    CompositeMeterRegistry original = (CompositeMeterRegistry) bean;\n    List<MeterRegistry> list = new ArrayList<>(original.getRegistries());\n    // sort otel registry last since it doesn't support reading metric values\n    // and the actuator endpoint reads metrics from the first registry\n    list.sort(\n        Comparator.comparingInt(value -> value instanceof OpenTelemetryMeterRegistry ? 1 : 0));\n    Set<MeterRegistry> registries = new LinkedHashSet<>(list);\n    return new CompositeMeterRegistry(original.config().clock(), singletonList(original)) {\n      @Override\n      public Set<MeterRegistry> getRegistries() {\n        return registries;\n      }\n    };\n  }\n}",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/CompositeMeterRegistryPostProcessor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ffa95f6973783960a1f5a12394c088437faa4956/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/CompositeMeterRegistryPostProcessor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YVCEl",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a8f99e3f0be83fa3c03dcf58997e01e36770898/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/CompositeMeterRegistryPostProcessor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/676500eb6b9678dec71a6d59ad969d20430bf453/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/CompositeMeterRegistryPostProcessor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/676500eb6b9678dec71a6d59ad969d20430bf453/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/MicrometerBridgeAutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/676500eb6b9678dec71a6d59ad969d20430bf453/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/OtelMeterRegistryFactory.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/676500eb6b9678dec71a6d59ad969d20430bf453/instrumentation/spring/spring-boot-autoconfigure/src/main/javaSpring4/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/MicrometerBridgeSpringBoot4AutoConfiguration.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/CompositeMeterRegistryPostProcessor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/676500eb6b9678dec71a6d59ad969d20430bf453/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/CompositeMeterRegistryPostProcessor.java"
+        },
+        "reviewed": {
+          "excerpt": "    private OrderedCompositeMeterRegistry(CompositeMeterRegistry original) {\n      super(original.config().clock());\n      this.original = original;\n      super.add(original);\n    }\n\n    @Override\n    public CompositeMeterRegistry add(MeterRegistry registry) {\n      original.add(registry);\n      return this;\n    }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/CompositeMeterRegistryPostProcessor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a8f99e3f0be83fa3c03dcf58997e01e36770898/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/CompositeMeterRegistryPostProcessor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YYNkp",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b2d5004166ce70c6bbe6dd41caee8e3c0fbf3cc9/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/CompositeMeterRegistryPostProcessor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b2d5004166ce70c6bbe6dd41caee8e3c0fbf3cc9/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/MicrometerBridgeAutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b2d5004166ce70c6bbe6dd41caee8e3c0fbf3cc9/instrumentation/spring/spring-boot-autoconfigure/src/main/javaSpring4/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/MicrometerBridgeSpringBoot4AutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/676500eb6b9678dec71a6d59ad969d20430bf453/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/CompositeMeterRegistryPostProcessor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/676500eb6b9678dec71a6d59ad969d20430bf453/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/MicrometerBridgeAutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/676500eb6b9678dec71a6d59ad969d20430bf453/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/OtelMeterRegistryFactory.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/676500eb6b9678dec71a6d59ad969d20430bf453/instrumentation/spring/spring-boot-autoconfigure/src/main/javaSpring4/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/MicrometerBridgeSpringBoot4AutoConfiguration.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "public class MicrometerBridgeAutoConfiguration {\n\n  @Bean\n  MeterRegistry otelMeterRegistry(\n      OpenTelemetry openTelemetry, Clock micrometerClock, ListableBeanFactory beanFactory) {\n    return OtelMeterRegistryFactory.create(openTelemetry, micrometerClock, beanFactory);\n  }\n}",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/MicrometerBridgeAutoConfiguration.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/676500eb6b9678dec71a6d59ad969d20430bf453/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/MicrometerBridgeAutoConfiguration.java"
+        },
+        "reviewed": {
+          "excerpt": "public class MicrometerBridgeAutoConfiguration {\n\n  @Bean\n  MeterRegistry otelMeterRegistry(OpenTelemetry openTelemetry, Clock micrometerClock) {\n    return OpenTelemetryMeterRegistry.builder(openTelemetry).setClock(micrometerClock).build();\n  }\n\n  @Bean\n  // static to avoid \"is not eligible for getting processed by all BeanPostProcessors\" warning\n  static BeanPostProcessor otelPostProcessCompositeMeterRegistry() {\n    return new CompositeMeterRegistryPostProcessor();\n  }\n}",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/MicrometerBridgeAutoConfiguration.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b2d5004166ce70c6bbe6dd41caee8e3c0fbf3cc9/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/micrometer/MicrometerBridgeAutoConfiguration.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YYeV4",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

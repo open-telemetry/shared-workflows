@@ -1,0 +1,267 @@
+{
+  "head": "7829d785fc7ff66e3e6b0257ee7ba4efd3cfdac7",
+  "merge": "be1d30ea3fc7284a40da384353b89aed0eb802b4",
+  "merged": "2026-12-29T21:48:36Z",
+  "missing_roots": 0,
+  "number": 1016,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "non-blocking: Could we add the Nova case to the existing async tests and include a content-disabled variant? This test covers the synchronous wrapper with capture enabled. It would be useful to protect the async path too, and check that disabling capture still records the finish reason and token counts without recording the response text or tool arguments.",
+      "created": "2026-11-05T18:07:24Z",
+      "hunk": "@@ -197,6 +197,98 @@ def test_stream_wrapper_titan_with_metrics(\n     assert output_msgs[0][\"parts\"][0][\"content\"] == \"Here is the response.\"\n \n \n+def test_stream_wrapper_nova_text_and_tool_call(",
+      "id": "PRRT_kwDOSbspP860M4Fq",
+      "opened": "2026-11-05T18:07:24Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_invoke_model_stream.py",
+      "replies": [
+        {
+          "at": "2026-11-06T06:32:52Z",
+          "body": "Added in 82c3c5e: `test_async_invoke_model_stream_nova_text_and_tool_call` and `test_async_invoke_model_stream_nova_no_content` (the no-content one checks finish reason and token counts are still recorded, and that no response text or tool arguments show up in span attributes or logs). Both fail with the fix reverted. Thanks @rads-1996.\nSigning the CLA now.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1016#discussion_r4489704166"
+        }
+      ],
+      "reviewed": "d1ef0a2b02b9ffe2960b19815a7aacf4d6a39062",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1016#discussion_r4484156566"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "DylanRussell"
+      },
+      "body": "maybe we could break this function up a bit, if I'm understanding the code right it could maybe look at what keys are present in the chunk, and then decide whether to call _process_converse_event, _process_anthropic_event or _process_legacy_stream_chunk .. something like that",
+      "created": "2026-11-11T17:15:46Z",
+      "hunk": "@@ -408,7 +415,11 @@ def _process_chunk(self, chunk: dict[str, Any]) -> None:\n             if _is_dict(usage) and \"output_tokens\" in usage:\n                 self._self_output_tokens = _safe_int(usage[\"output_tokens\"])\n \n-        # 3. Legacy Claude / Titan / Llama / Mistral / Cohere stream chunks\n+        # 3. Amazon Nova format, which streams the Converse event shapes",
+      "id": "PRRT_kwDOSbspP862R5hA",
+      "opened": "2026-11-11T17:15:46Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py",
+      "replies": [
+        {
+          "at": "2026-11-13T05:11:47Z",
+          "body": "Split it up in a5dd134: `_process_chunk` reads the invocation metrics, then dispatches on the chunk shape to `_process_anthropic_event` (has `type`), `_process_converse_event` (Converse event keys, which Nova uses) or `_process_legacy_stream_chunk`.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1016#discussion_r4559893368"
+        }
+      ],
+      "reviewed": "82c3c5ee3a6278ba6003c9b9eb70d5d4c64d5f9a",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1016#discussion_r4540989717"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The conformance runner covers invoke-model streaming only with Llama; its Nova streaming and tool-call scenarios use Converse, so this new path is not validated against the semantic conventions. Add and register a Nova `invoke_model_with_response_stream` scenario covering text and tool-call output, following [the conformance requirements](../../instrumentation/AGENTS.md#conformance-tests).",
+      "created": "2026-11-28T04:49:05Z",
+      "hunk": "@@ -317,8 +335,18 @@ def _process_chunk(self, chunk: dict[str, Any]) -> None:\n                     metrics[\"outputTokenCount\"]\n                 )\n \n-        # 2. Anthropic Messages format\n         msg_type = chunk_data.get(\"type\")\n+        if msg_type is not None:\n+            self._process_anthropic_event(msg_type, chunk_data)\n+        elif _CONVERSE_EVENT_KEYS.intersection(chunk_data):\n+            # Amazon Nova streams the Converse event shapes\n+            _process_converse_event(self, chunk_data)",
+      "id": "PRRT_kwDOSbspP869AUAw",
+      "opened": "2026-11-28T04:49:05Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py",
+      "replies": [
+        {
+          "at": "2026-12-18T06:38:22Z",
+          "body": "Not adding a Nova scenario here. The only Nova recording is the text one already covered by `test_invoke_model_stream_nova_with_content`, and there's no tool-call recording to build one from.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1016#discussion_r4973829656"
+        }
+      ],
+      "reviewed": "7deac0969a90e3842a4bb3e552de37a67bfda743",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1016#discussion_r4725558102"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new Nova tool-call tests bypass SDK event decoding, so they cannot detect mismatches between the hand-built events and real responses. Exercise `invoke_model_with_response_stream` through the instrumented client using recorded event-stream frames, retaining the exact output and content-disabled assertions, as required by [the public-API testing rule](../../instrumentation/AGENTS.md#tests). Same issue in `tests/test_async.py:1099`, which supplies `_MockAsyncEventStream` instead of the SDK stream.",
+      "created": "2026-11-28T04:49:05Z",
+      "hunk": "@@ -193,6 +247,95 @@ def test_stream_wrapper_titan_with_metrics(\n     assert output_msgs[0][\"parts\"][0][\"content\"] == \"Here is the response.\"\n \n \n+def test_stream_wrapper_nova_text_and_tool_call(\n+    tracer_provider,\n+    span_exporter,\n+    monkeypatch,\n+) -> None:\n+    monkeypatch.setenv(\n+        \"OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT\", \"SPAN_AND_EVENT\"\n+    )\n+    handler = TelemetryHandler(tracer_provider=tracer_provider)\n+    invocation = handler.inference(\n+        provider=\"aws.bedrock\",\n+        request_model=\"amazon.nova-lite-v1:0\",\n+    )\n+    chunks = [\n+        {\"messageStart\": {\"role\": \"assistant\"}},\n+        {\n+            \"contentBlockDelta\": {\n+                \"delta\": {\"text\": \"Checking \"},\n+                \"contentBlockIndex\": 0,\n+            }\n+        },\n+        {\n+            \"contentBlockDelta\": {\n+                \"delta\": {\"text\": \"the weather.\"},\n+                \"contentBlockIndex\": 0,\n+            }\n+        },\n+        {\"contentBlockStop\": {\"contentBlockIndex\": 0}},\n+        {\n+            \"contentBlockStart\": {\n+                \"start\": {\n+                    \"toolUse\": {\"toolUseId\": \"tool-1\", \"name\": \"get_weather\"}\n+                },\n+                \"contentBlockIndex\": 1,\n+            }\n+        },\n+        {\n+            \"contentBlockDelta\": {\n+                \"delta\": {\"toolUse\": {\"input\": '{\"city\": \"Seoul\"}'}},\n+                \"contentBlockIndex\": 1,\n+            }\n+        },\n+        {\"contentBlockStop\": {\"contentBlockIndex\": 1}},\n+        {\"messageStop\": {\"stopReason\": \"tool_use\"}},\n+        {\n+            \"metadata\": {\"usage\": {\"inputTokens\": 7, \"outputTokens\": 9}},\n+            \"amazon-bedrock-invocationMetrics\": {\n+                \"inputTokenCount\": 7,\n+                \"outputTokenCount\": 9,\n+            },\n+        },\n+    ]\n+    events = [\n+        {\"chunk\": {\"bytes\": json.dumps(chunk).encode(\"utf-8\")}}\n+        for chunk in chunks\n+    ]\n+    wrapper = BedrockInvokeModelStreamWrapper(\n+        stream=events,  # type: ignore[arg-type]",
+      "id": "PRRT_kwDOSbspP869AUBA",
+      "opened": "2026-11-28T04:49:05Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_invoke_model_stream.py",
+      "replies": [
+        {
+          "at": "2026-12-18T06:38:23Z",
+          "body": "Text output goes through recorded SDK frames in `test_invoke_model_stream_nova_with_content` (7deac096). The tool-call cases stay on hand-built events until there's a tool-call recording.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1016#discussion_r4973829830"
+        }
+      ],
+      "reviewed": "7deac0969a90e3842a4bb3e552de37a67bfda743",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1016#discussion_r4725558124"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "DylanRussell"
+      },
+      "body": "Notice how this real recording produced two separate `text` parts (`\"Hello\"` and `\" world!\"`) instead of one. Unlike `converse_stream` (which keeps `contentBlockIndex: 0` across all text deltas), Nova's `invoke_model_with_response_stream` emits a `contentBlockStop` and increments `contentBlockIndex` for every text chunk — e.g. in `opentelemetry-python-contrib`'s real Nova cassettes, a 10-token reply produces indices `0..9`, and the tool-call response produces `0..21` before the `toolUse` blocks at `22` and `24` (which is why contrib's `_process_amazon_nova_chunk` kept merging text across `contentBlockStop` and only split for `toolUse`).\n\nReusing the Converse index-keyed accumulation as-is causes two issues on longer real Nova streams:\n1. `gen_ai.output.messages` gets one `TextPart` per streamed token/chunk instead of a single coalesced `TextPart` matching `invoke_model` and `converse_stream`.\n2. `if idx not in stream._self_all_block_indices:` (`stream.py:110, 124`) scans a `list` that grows on every chunk (`O(N)` per chunk / `O(N^2)` total).\n\nCould we coalesce consecutive text chunks for Nova `invoke_model_with_response_stream` and avoid the linear scan on `_self_all_block_indices` (e.g. a `set` or list buffer)? Note this existing cassette already covers it (no re-recording needed), and it'd also be good to reflect incrementing `contentBlockIndex` values in the mocked Nova fixtures so they match the wire format.",
+      "created": "2026-12-11T15:35:29Z",
+      "hunk": "@@ -26,10 +26,64 @@\n from opentelemetry.semconv.attributes import (\n     server_attributes as ServerAttributes,\n )\n-from opentelemetry.trace import StatusCode\n+from opentelemetry.trace import SpanKind, StatusCode\n from opentelemetry.util.genai.handler import TelemetryHandler\n \n \n+@pytest.mark.vcr\n+def test_invoke_model_stream_nova_with_content(\n+    bedrock_client,\n+    instrument_with_content,\n+    span_exporter,\n+) -> None:\n+    model_id = \"amazon.nova-micro-v1:0\"\n+    response = bedrock_client.invoke_model_with_response_stream(\n+        modelId=model_id,\n+        contentType=\"application/json\",\n+        accept=\"application/json\",\n+        body=json.dumps(\n+            {\n+                \"schemaVersion\": \"messages-v1\",\n+                \"messages\": [\n+                    {\n+                        \"role\": \"user\",\n+                        \"content\": [\n+                            {\"text\": \"Reply with exactly: Hello world!\"}\n+                        ],\n+                    }\n+                ],\n+                \"inferenceConfig\": {\"maxTokens\": 24, \"temperature\": 0},\n+            }\n+        ),\n+    )\n+\n+    assert list(response[\"body\"])\n+\n+    (span,) = span_exporter.get_finished_spans()\n+    assert span.name == f\"chat {model_id}\"\n+    assert span.kind == SpanKind.CLIENT\n+    assert span.status.status_code == StatusCode.UNSET\n+    assert span.attributes[GenAIAttributes.GEN_AI_OPERATION_NAME] == \"chat\"\n+    assert (\n+        span.attributes[GenAIAttributes.GEN_AI_PROVIDER_NAME] == \"aws.bedrock\"\n+    )\n+    assert span.attributes[GenAIAttributes.GEN_AI_REQUEST_MODEL] == model_id\n+    assert span.attributes[GenAIAttributes.GEN_AI_REQUEST_STREAM] is True\n+    assert span.attributes[GenAIAttributes.GEN_AI_RESPONSE_FINISH_REASONS] == (\n+        \"stop\",\n+    )\n+    (output_message,) = span.attributes[GenAIAttributes.GEN_AI_OUTPUT_MESSAGES]\n+    assert output_message[\"role\"] == \"assistant\"\n+    assert output_message[\"parts\"] == (\n+        {\"type\": \"text\", \"content\": \"Hello\"},\n+        {\"type\": \"text\", \"content\": \" world!\"},\n+    )",
+      "id": "PRRT_kwDOSbspP87C8uMW",
+      "opened": "2026-12-11T15:35:29Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_invoke_model_stream.py",
+      "replies": [
+        {
+          "at": "2026-12-12T17:12:52Z",
+          "body": "Right, I'd read that cassette as two real blocks. In 0e89bcc2 consecutive Nova text blocks get merged into one TextPart until a tool or reasoning block starts, and the block indices are a set now. The cassette test now expects \"Hello world!\", the mocked Nova fixtures use 0/1 for text and 2 for the tool, and test_stream_wrapper_nova_coalesces_text_blocks_around_tool_call runs 200 single-token blocks plus a tool call and a trailing text (text / tool_call / text).",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1016#discussion_r4899612198"
+        }
+      ],
+      "reviewed": "e6a9ca761caf18e769defcc9868e170b30f951fa",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1016#discussion_r4889935921"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "DylanRussell"
+      },
+      "body": "Since `_process_converse_event` is now called on raw JSON from `_parse_body` rather than typed `converse_stream` events, and `SyncStreamWrapper._advance` / `AsyncStreamWrapper._advance` invoke `_process_chunk` outside a `try`/`except`, could we guard the nested accesses here with `_is_dict` / `isinstance(..., str)` to match `_process_anthropic_event` and `_process_legacy_stream_chunk`? Right now a `null` or non-dict value in `messageStart`, `contentBlockStart`/`start`/`toolUse`, `contentBlockDelta`/`delta`/`toolUse`, `messageStop`, or `metadata`/`usage` (or a non-`str` `delta[\"text\"]` / `tool_delta[\"input\"]`) would raise into the caller's stream iteration.",
+      "created": "2026-12-11T15:35:29Z",
+      "hunk": "@@ -85,6 +85,89 @@ def _build_stream_parts(\n     return parts\n \n \n+_CONVERSE_EVENT_KEYS = frozenset(\n+    (\n+        \"messageStart\",\n+        \"contentBlockStart\",\n+        \"contentBlockDelta\",\n+        \"contentBlockStop\",\n+        \"messageStop\",\n+        \"metadata\",\n+    )\n+)\n+\n+\n+def _process_converse_event(\n+    stream: _BedrockConverseStreamMixin | _BedrockInvokeModelStreamMixin,\n+    chunk: dict[str, Any],\n+) -> None:\n+    if \"messageStart\" in chunk and \"role\" in chunk[\"messageStart\"]:",
+      "id": "PRRT_kwDOSbspP87C8uMc",
+      "opened": "2026-12-11T15:35:29Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py",
+      "replies": [
+        {
+          "at": "2026-12-12T17:12:53Z",
+          "body": "Done in 0e89bcc2. Each nested access is checked with _is_dict / isinstance(str), and contentBlockIndex has to be an int too, since a list there broke the sort at stream end. test_stream_wrapper_nova_malformed_event_is_ignored has 15 cases, each a bad event in front of a valid stream; all 15 raised before the change and now end with the \"Hello\" part and stop.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1016#discussion_r4899612277"
+        }
+      ],
+      "reviewed": "e6a9ca761caf18e769defcc9868e170b30f951fa",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1016#discussion_r4889935935"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Legacy Claude text-completion chunks include `\"type\": \"completion\"` alongside `\"completion\"`, so dispatching on `msg_type is not None` routes them into `_process_anthropic_event` and drops them instead of falling through to `_process_legacy_stream_chunk`. Matching only the Anthropic Messages event types (`message_start`, `content_block_start`, `content_block_delta`, `message_delta`) and keeping the `msg_type is None` guard on the Cohere `\"text\"` branch preserves the previous behavior.",
+      "created": "2026-12-17T17:59:15Z",
+      "hunk": "@@ -317,8 +368,18 @@ def _process_chunk(self, chunk: dict[str, Any]) -> None:\n                     metrics[\"outputTokenCount\"]\n                 )\n \n-        # 2. Anthropic Messages format\n         msg_type = chunk_data.get(\"type\")\n+        if msg_type is not None:\n+            self._process_anthropic_event(msg_type, chunk_data)\n+        elif _CONVERSE_EVENT_KEYS.intersection(chunk_data):\n+            # Amazon Nova streams the Converse event shapes\n+            _process_converse_event(self, chunk_data)\n+        else:\n+            self._process_legacy_stream_chunk(chunk_data)",
+      "id": "PRRT_kwDOSbspP87FuWR9",
+      "opened": "2026-12-17T18:09:23Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py",
+      "replies": [
+        {
+          "at": "2026-12-18T00:06:54Z",
+          "body": "@lmolkova I reproduced this locally at 0e89bcc2 with synthetic chunks. My approval missed it.\n\nThe finish reason is lost as well, while main records it.\n\nYour dispatch change restores both in my local run. The bedrock unit tests pass with and without it.\n\n@jaeminbird could you add a stream test with `type: completion` chunks? I will re-test the next head before approving again.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1016#discussion_r4971032714"
+        },
+        {
+          "at": "2026-12-18T06:38:19Z",
+          "body": "Dispatch now only takes the four Messages event types, and the Cohere text branch has its type guard back, in 2f637177. `test_stream_wrapper_legacy_claude_completion_chunks` streams two `type: completion` chunks and checks the text, the tokens and stop_sequence -> stop. It fails at 0e89bcc2 with no finish_reasons on the span, same as the repro.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1016#discussion_r4973829388"
+        }
+      ],
+      "reviewed": "0e89bcc2e99d4a8059bad0f320e2990b4d2ed164",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1016#discussion_r4966712146"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "With content capture enabled, coalescing Nova text blocks into one string copies all preceding text on every delta, making accumulation quadratic in response length. This also runs synchronously during async iteration, delaying the event loop for long responses. Accumulate fragments per text run and join once during finalization, following the [streaming performance rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#performance).",
+      "created": "2026-12-18T06:45:24Z",
+      "hunk": "@@ -85,6 +85,123 @@ def _build_stream_parts(\n     return parts\n \n \n+_CONVERSE_EVENT_KEYS = frozenset(\n+    (\n+        \"messageStart\",\n+        \"contentBlockStart\",\n+        \"contentBlockDelta\",\n+        \"contentBlockStop\",\n+        \"messageStop\",\n+        \"metadata\",\n+    )\n+)\n+\n+_ANTHROPIC_EVENT_TYPES = frozenset(\n+    (\n+        \"message_start\",\n+        \"content_block_start\",\n+        \"content_block_delta\",\n+        \"message_delta\",\n+    )\n+)\n+\n+\n+def _process_converse_event(\n+    stream: _BedrockConverseStreamMixin | _BedrockInvokeModelStreamMixin,\n+    chunk: dict[str, Any],\n+) -> None:\n+    msg_start = chunk.get(\"messageStart\")\n+    if _is_dict(msg_start) and isinstance(msg_start.get(\"role\"), str):\n+        stream._self_role = msg_start[\"role\"]\n+\n+    cb_start = chunk.get(\"contentBlockStart\")\n+    if stream._self_capture_content and _is_dict(cb_start):\n+        idx = cb_start.get(\"contentBlockIndex\", 0)\n+        start = cb_start.get(\"start\", {})\n+        if isinstance(idx, int) and _is_dict(start):\n+            stream._self_all_block_indices.add(idx)\n+            tool_use = start.get(\"toolUse\")\n+            if _is_dict(tool_use):\n+                stream._self_text_run_index = None\n+                stream._self_tool_blocks[idx] = {\n+                    \"toolUseId\": tool_use.get(\"toolUseId\"),\n+                    \"name\": tool_use.get(\"name\", \"\"),\n+                    \"input_chunks\": [],\n+                }\n+\n+    cb_delta = chunk.get(\"contentBlockDelta\")\n+    if stream._self_capture_content and _is_dict(cb_delta):\n+        idx = cb_delta.get(\"contentBlockIndex\", 0)\n+        delta = cb_delta.get(\"delta\")\n+        if isinstance(idx, int) and _is_dict(delta):\n+            _process_converse_delta(stream, idx, delta)\n+\n+    msg_stop = chunk.get(\"messageStop\")\n+    if _is_dict(msg_stop) and isinstance(msg_stop.get(\"stopReason\"), str):\n+        stream._self_stop_reason = msg_stop[\"stopReason\"]\n+\n+    metadata = chunk.get(\"metadata\")\n+    usage = metadata.get(\"usage\") if _is_dict(metadata) else None\n+    if _is_dict(usage):\n+        if \"inputTokens\" in usage:\n+            stream._self_input_tokens = _safe_int(usage[\"inputTokens\"])\n+        if \"outputTokens\" in usage:\n+            stream._self_output_tokens = _safe_int(usage[\"outputTokens\"])\n+        # Converse streams name these ...InputTokens; Nova invoke streams\n+        # name them ...InputTokenCount.\n+        for key in (\"cacheReadInputTokens\", \"cacheReadInputTokenCount\"):\n+            if key in usage:\n+                stream._self_cache_read_input_tokens = _safe_int(usage[key])\n+        for key in (\"cacheWriteInputTokens\", \"cacheWriteInputTokenCount\"):\n+            if key in usage:\n+                stream._self_cache_write_input_tokens = _safe_int(usage[key])\n+\n+\n+def _process_converse_delta(\n+    stream: _BedrockConverseStreamMixin | _BedrockInvokeModelStreamMixin,\n+    idx: int,\n+    delta: dict[str, Any],\n+) -> None:\n+    if \"text\" in delta:\n+        text = delta[\"text\"]\n+        if not isinstance(text, str):\n+            return\n+        if stream._self_coalesce_text:\n+            # Nova invoke_model streams put each text chunk in its own\n+            # content block, so consecutive text blocks form one part.\n+            if stream._self_text_run_index is None:\n+                stream._self_text_run_index = idx\n+            idx = stream._self_text_run_index\n+        stream._self_all_block_indices.add(idx)\n+        stream._self_text_blocks[idx] = (\n+            stream._self_text_blocks.get(idx, \"\") + text\n+        )",
+      "id": "PRRT_kwDOSbspP87F-1FS",
+      "opened": "2026-12-18T06:45:25Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py",
+      "replies": [
+        {
+          "at": "2026-12-25T02:32:19Z",
+          "body": "9a4d5530: text fragments are now kept in a list per block and joined once in `_build_stream_parts`, which also covers the Anthropic delta paths. Covered by `test_stream_wrapper_nova_coalesces_text_blocks_around_tool_call` (200 fragments).",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1016#discussion_r5051918927"
+        }
+      ],
+      "reviewed": "2f637177e0058d9454f880050bf0c1a9127a4741",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1016#discussion_r4973893835"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: could we also check that the cache counts are added to the total input tokens?\n\n```suggestion\n    assert span.attributes[\"gen_ai.usage.cache_write.input_tokens\"] == 3\n    assert span.attributes[GenAIAttributes.GEN_AI_USAGE_INPUT_TOKENS] == 15\n```",
+      "created": "2026-12-19T21:34:57Z",
+      "hunk": "@@ -193,6 +247,382 @@ def test_stream_wrapper_titan_with_metrics(\n     assert output_msgs[0][\"parts\"][0][\"content\"] == \"Here is the response.\"\n \n \n+def test_stream_wrapper_nova_text_and_tool_call(\n+    tracer_provider,\n+    span_exporter,\n+    monkeypatch,\n+) -> None:\n+    monkeypatch.setenv(\n+        \"OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT\", \"SPAN_AND_EVENT\"\n+    )\n+    handler = TelemetryHandler(tracer_provider=tracer_provider)\n+    invocation = handler.inference(\n+        provider=\"aws.bedrock\",\n+        request_model=\"amazon.nova-lite-v1:0\",\n+    )\n+    chunks = [\n+        {\"messageStart\": {\"role\": \"assistant\"}},\n+        {\n+            \"contentBlockDelta\": {\n+                \"delta\": {\"text\": \"Checking \"},\n+                \"contentBlockIndex\": 0,\n+            }\n+        },\n+        {\"contentBlockStop\": {\"contentBlockIndex\": 0}},\n+        {\n+            \"contentBlockDelta\": {\n+                \"delta\": {\"text\": \"the weather.\"},\n+                \"contentBlockIndex\": 1,\n+            }\n+        },\n+        {\"contentBlockStop\": {\"contentBlockIndex\": 1}},\n+        {\n+            \"contentBlockStart\": {\n+                \"start\": {\n+                    \"toolUse\": {\"toolUseId\": \"tool-1\", \"name\": \"get_weather\"}\n+                },\n+                \"contentBlockIndex\": 2,\n+            }\n+        },\n+        {\n+            \"contentBlockDelta\": {\n+                \"delta\": {\"toolUse\": {\"input\": '{\"city\": \"Seoul\"}'}},\n+                \"contentBlockIndex\": 2,\n+            }\n+        },\n+        {\"contentBlockStop\": {\"contentBlockIndex\": 2}},\n+        {\"messageStop\": {\"stopReason\": \"tool_use\"}},\n+        {\n+            \"metadata\": {\"usage\": {\"inputTokens\": 7, \"outputTokens\": 9}},\n+            \"amazon-bedrock-invocationMetrics\": {\n+                \"inputTokenCount\": 7,\n+                \"outputTokenCount\": 9,\n+            },\n+        },\n+    ]\n+    events = [\n+        {\"chunk\": {\"bytes\": json.dumps(chunk).encode(\"utf-8\")}}\n+        for chunk in chunks\n+    ]\n+    wrapper = BedrockInvokeModelStreamWrapper(\n+        stream=events,  # type: ignore[arg-type]\n+        invocation=invocation,\n+        capture_content=True,\n+    )\n+    list(wrapper)\n+\n+    spans = span_exporter.get_finished_spans()\n+    assert len(spans) == 1\n+    span = spans[0]\n+    assert span.attributes[GenAIAttributes.GEN_AI_USAGE_INPUT_TOKENS] == 7\n+    assert span.attributes[GenAIAttributes.GEN_AI_USAGE_OUTPUT_TOKENS] == 9\n+    assert span.attributes[GenAIAttributes.GEN_AI_RESPONSE_FINISH_REASONS] == (\n+        \"tool_call\",\n+    )\n+    output_msgs = span.attributes[GenAIAttributes.GEN_AI_OUTPUT_MESSAGES]\n+    assert output_msgs == (\n+        {\n+            \"role\": \"assistant\",\n+            \"parts\": (\n+                {\"type\": \"text\", \"content\": \"Checking the weather.\"},\n+                {\n+                    \"type\": \"tool_call\",\n+                    \"id\": \"tool-1\",\n+                    \"name\": \"get_weather\",\n+                    \"arguments\": {\"city\": \"Seoul\"},\n+                },\n+            ),\n+            \"finish_reason\": \"tool_call\",\n+        },\n+    )\n+\n+\n+def test_stream_wrapper_nova_cache_token_counts(\n+    tracer_provider,\n+    span_exporter,\n+) -> None:\n+    handler = TelemetryHandler(tracer_provider=tracer_provider)\n+    invocation = handler.inference(\n+        provider=\"aws.bedrock\",\n+        request_model=\"amazon.nova-lite-v1:0\",\n+    )\n+    chunks = [\n+        {\"messageStop\": {\"stopReason\": \"end_turn\"}},\n+        {\n+            \"metadata\": {\n+                \"usage\": {\n+                    \"inputTokens\": 7,\n+                    \"outputTokens\": 4,\n+                    \"cacheReadInputTokenCount\": 5,\n+                    \"cacheWriteInputTokenCount\": 3,\n+                }\n+            },\n+        },\n+    ]\n+    events = [\n+        {\"chunk\": {\"bytes\": json.dumps(chunk).encode(\"utf-8\")}}\n+        for chunk in chunks\n+    ]\n+    wrapper = BedrockInvokeModelStreamWrapper(\n+        stream=events,  # type: ignore[arg-type]\n+        invocation=invocation,\n+        capture_content=False,\n+    )\n+    list(wrapper)\n+\n+    (span,) = span_exporter.get_finished_spans()\n+    assert (\n+        span.attributes[GenAIAttributes.GEN_AI_USAGE_CACHE_READ_INPUT_TOKENS]\n+        == 5\n+    )\n+    assert span.attributes[\"gen_ai.usage.cache_write.input_tokens\"] == 3",
+      "id": "PRRT_kwDOSbspP87GkZf3",
+      "opened": "2026-12-19T21:37:21Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_invoke_model_stream.py",
+      "replies": [
+        {
+          "at": "2026-12-25T02:32:18Z",
+          "body": "Added in 1d9b0c0f, `test_stream_wrapper_nova_cache_token_counts` now checks input_tokens == 15 (7 + 5 read + 3 write). It already passed without any code change, since the invoke stream end goes through `_total_input_tokens` like converse does.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1016#discussion_r5051918819"
+        }
+      ],
+      "reviewed": "2f637177e0058d9454f880050bf0c1a9127a4741",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1016#discussion_r4990047045"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "shans-dev"
+      },
+      "body": "Quick question, should we join the reasoning parts, like it's done for text? I tried an actual `invoke_model_with_response_stream` call for Nova 2 Lite(reasoning effort low), and I observed that when the reasoning text comes in different content blocks, the `gen_ai.output.messages` records it in separate parts. Attaching the actual decoded chunks and the recorded span.\nNote : `invoke_model` and `converse_stream` recorded one reasoning part for the same question. \nDecoded chunks:\n```json\n{\"messageStart\": {\"role\": \"assistant\"}}\n{\"contentBlockDelta\": {\"delta\": {\"reasoningContent\": {\"text\": \"[REDACTED]\"}}, \"contentBlockIndex\": 0}}\n{\"contentBlockStop\": {\"contentBlockIndex\": 0}}\n{\"contentBlockDelta\": {\"delta\": {\"reasoningContent\": {\"text\": \".\"}}, \"contentBlockIndex\": 1}}\n{\"contentBlockStop\": {\"contentBlockIndex\": 1}}\n{\"contentBlockDelta\": {\"delta\": {\"text\": \"The ball costs $\"}, \"contentBlockIndex\": 2}}\n{\"contentBlockStop\": {\"contentBlockIndex\": 2}}\n{\"contentBlockDelta\": {\"delta\": {\"text\": \"0.05.\"}, \"contentBlockIndex\": 3}}\n{\"contentBlockStop\": {\"contentBlockIndex\": 3}}\n{\"messageStop\": {\"stopReason\": \"end_turn\"}}\n{\"metadata\": {\"usage\": {\"inputTokens\": 127, \"outputTokens\": 270, \"cacheReadInputTokenCount\": 0, \"cacheWriteInputTokenCount\": 0}, \"metrics\": {}, \"trace\": {}}, \"amazon-bedrock-invocationMetrics\": {\"inputTokenCount\": 0, \"outputTokenCount\": 0, \"invocationLatency\": 1058, \"firstByteLatency\": 239}}\n```\n\nSpan (gen_ai.output.messages):\n```json\n[\n  {\n    \"role\": \"assistant\",\n    \"parts\": [\n      {\"content\": \"[REDACTED]\", \"type\": \"reasoning\"},\n      {\"content\": \".\", \"type\": \"reasoning\"},\n      {\"content\": \"The ball costs $0.05.\", \"type\": \"text\"}\n    ],\n    \"finish_reason\": \"stop\"\n  }\n]\n```",
+      "created": "2026-12-27T19:25:41Z",
+      "hunk": "@@ -85,6 +85,123 @@ def _build_stream_parts(\n     return parts\n \n \n+_CONVERSE_EVENT_KEYS = frozenset(\n+    (\n+        \"messageStart\",\n+        \"contentBlockStart\",\n+        \"contentBlockDelta\",\n+        \"contentBlockStop\",\n+        \"messageStop\",\n+        \"metadata\",\n+    )\n+)\n+\n+_ANTHROPIC_EVENT_TYPES = frozenset(\n+    (\n+        \"message_start\",\n+        \"content_block_start\",\n+        \"content_block_delta\",\n+        \"message_delta\",\n+    )\n+)\n+\n+\n+def _process_converse_event(\n+    stream: _BedrockConverseStreamMixin | _BedrockInvokeModelStreamMixin,\n+    chunk: dict[str, Any],\n+) -> None:\n+    msg_start = chunk.get(\"messageStart\")\n+    if _is_dict(msg_start) and isinstance(msg_start.get(\"role\"), str):\n+        stream._self_role = msg_start[\"role\"]\n+\n+    cb_start = chunk.get(\"contentBlockStart\")\n+    if stream._self_capture_content and _is_dict(cb_start):\n+        idx = cb_start.get(\"contentBlockIndex\", 0)\n+        start = cb_start.get(\"start\", {})\n+        if isinstance(idx, int) and _is_dict(start):\n+            stream._self_all_block_indices.add(idx)\n+            tool_use = start.get(\"toolUse\")\n+            if _is_dict(tool_use):\n+                stream._self_text_run_index = None\n+                stream._self_tool_blocks[idx] = {\n+                    \"toolUseId\": tool_use.get(\"toolUseId\"),\n+                    \"name\": tool_use.get(\"name\", \"\"),\n+                    \"input_chunks\": [],\n+                }\n+\n+    cb_delta = chunk.get(\"contentBlockDelta\")\n+    if stream._self_capture_content and _is_dict(cb_delta):\n+        idx = cb_delta.get(\"contentBlockIndex\", 0)\n+        delta = cb_delta.get(\"delta\")\n+        if isinstance(idx, int) and _is_dict(delta):\n+            _process_converse_delta(stream, idx, delta)\n+\n+    msg_stop = chunk.get(\"messageStop\")\n+    if _is_dict(msg_stop) and isinstance(msg_stop.get(\"stopReason\"), str):\n+        stream._self_stop_reason = msg_stop[\"stopReason\"]\n+\n+    metadata = chunk.get(\"metadata\")\n+    usage = metadata.get(\"usage\") if _is_dict(metadata) else None\n+    if _is_dict(usage):\n+        if \"inputTokens\" in usage:\n+            stream._self_input_tokens = _safe_int(usage[\"inputTokens\"])\n+        if \"outputTokens\" in usage:\n+            stream._self_output_tokens = _safe_int(usage[\"outputTokens\"])\n+        # Converse streams name these ...InputTokens; Nova invoke streams\n+        # name them ...InputTokenCount.\n+        for key in (\"cacheReadInputTokens\", \"cacheReadInputTokenCount\"):\n+            if key in usage:\n+                stream._self_cache_read_input_tokens = _safe_int(usage[key])\n+        for key in (\"cacheWriteInputTokens\", \"cacheWriteInputTokenCount\"):\n+            if key in usage:\n+                stream._self_cache_write_input_tokens = _safe_int(usage[key])\n+\n+\n+def _process_converse_delta(\n+    stream: _BedrockConverseStreamMixin | _BedrockInvokeModelStreamMixin,\n+    idx: int,\n+    delta: dict[str, Any],\n+) -> None:\n+    if \"text\" in delta:\n+        text = delta[\"text\"]\n+        if not isinstance(text, str):\n+            return\n+        if stream._self_coalesce_text:\n+            # Nova invoke_model streams put each text chunk in its own\n+            # content block, so consecutive text blocks form one part.\n+            if stream._self_text_run_index is None:\n+                stream._self_text_run_index = idx\n+            idx = stream._self_text_run_index\n+        stream._self_all_block_indices.add(idx)\n+        # Keep fragments in a list and join once at finalization, so a\n+        # long coalesced run is not re-copied on every delta.\n+        stream._self_text_blocks.setdefault(idx, []).append(text)\n+    elif \"reasoningContent\" in delta:\n+        rc_delta = delta[\"reasoningContent\"]\n+        if _is_dict(rc_delta) and isinstance(rc_delta.get(\"text\"), str):\n+            stream._self_text_run_index = None\n+            stream._self_all_block_indices.add(idx)\n+            stream._self_reasoning_blocks[idx] = (",
+      "id": "PRRT_kwDOSbspP87JXqxx",
+      "opened": "2026-12-27T19:29:52Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/stream.py",
+      "replies": [
+        {
+          "at": "2026-12-28T07:25:04Z",
+          "body": "Yes, good catch. 462e55a7 joins consecutive reasoning blocks the same way as text, and a switch between the two starts a new part. `test_stream_wrapper_nova_coalesces_reasoning_blocks` starts with your chunks and gave the same split parts before the change.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1016#discussion_r5071362209"
+        }
+      ],
+      "reviewed": "9a4d5530bf4ebfb63306bf2cbff509b14dada5c7",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1016#discussion_r5068062626"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "shans-dev"
+      },
+      "body": "Should we also mention token counts here, since this PR fixes them as well?",
+      "created": "2026-12-27T19:29:46Z",
+      "hunk": "@@ -0,0 +1 @@\n+Capture Amazon Nova output messages and finish reason from invoke_model_with_response_stream.",
+      "id": "PRRT_kwDOSbspP87JXtPf",
+      "opened": "2026-12-27T19:29:52Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/.changelog/1016.fixed",
+      "replies": [
+        {
+          "at": "2026-12-28T07:25:05Z",
+          "body": "Added token counts to the line in 462e55a7.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1016#discussion_r5071362363"
+        }
+      ],
+      "reviewed": "9a4d5530bf4ebfb63306bf2cbff509b14dada5c7",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1016#discussion_r5068079246"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This test never checks that the non-string stop reason was ignored: emitting `gen_ai.response.finish_reasons = ('1',)` would still satisfy every assertion. Assert that the finish-reasons attribute is absent so malformed-stop-reason rejection is covered, as required by [the behavior-change assertion rule](../../instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-28T07:30:31Z",
+      "hunk": "@@ -196,6 +250,421 @@ def test_stream_wrapper_titan_with_metrics(\n     assert output_msgs[0][\"parts\"][0][\"content\"] == \"Here is the response.\"\n \n \n+def test_stream_wrapper_nova_text_and_tool_call(\n+    tracer_provider,\n+    span_exporter,\n+    monkeypatch,\n+) -> None:\n+    monkeypatch.setenv(\n+        \"OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT\", \"SPAN_AND_EVENT\"\n+    )\n+    handler = TelemetryHandler(tracer_provider=tracer_provider)\n+    invocation = handler.inference(\n+        provider=\"aws.bedrock\",\n+        request_model=\"amazon.nova-lite-v1:0\",\n+    )\n+    chunks = [\n+        {\"messageStart\": {\"role\": \"assistant\"}},\n+        {\n+            \"contentBlockDelta\": {\n+                \"delta\": {\"text\": \"Checking \"},\n+                \"contentBlockIndex\": 0,\n+            }\n+        },\n+        {\"contentBlockStop\": {\"contentBlockIndex\": 0}},\n+        {\n+            \"contentBlockDelta\": {\n+                \"delta\": {\"text\": \"the weather.\"},\n+                \"contentBlockIndex\": 1,\n+            }\n+        },\n+        {\"contentBlockStop\": {\"contentBlockIndex\": 1}},\n+        {\n+            \"contentBlockStart\": {\n+                \"start\": {\n+                    \"toolUse\": {\"toolUseId\": \"tool-1\", \"name\": \"get_weather\"}\n+                },\n+                \"contentBlockIndex\": 2,\n+            }\n+        },\n+        {\n+            \"contentBlockDelta\": {\n+                \"delta\": {\"toolUse\": {\"input\": '{\"city\": \"Seoul\"}'}},\n+                \"contentBlockIndex\": 2,\n+            }\n+        },\n+        {\"contentBlockStop\": {\"contentBlockIndex\": 2}},\n+        {\"messageStop\": {\"stopReason\": \"tool_use\"}},\n+        {\n+            \"metadata\": {\"usage\": {\"inputTokens\": 7, \"outputTokens\": 9}},\n+            \"amazon-bedrock-invocationMetrics\": {\n+                \"inputTokenCount\": 7,\n+                \"outputTokenCount\": 9,\n+            },\n+        },\n+    ]\n+    events = [\n+        {\"chunk\": {\"bytes\": json.dumps(chunk).encode(\"utf-8\")}}\n+        for chunk in chunks\n+    ]\n+    wrapper = BedrockInvokeModelStreamWrapper(\n+        stream=events,  # type: ignore[arg-type]\n+        invocation=invocation,\n+        capture_content=True,\n+    )\n+    list(wrapper)\n+\n+    spans = span_exporter.get_finished_spans()\n+    assert len(spans) == 1\n+    span = spans[0]\n+    assert span.attributes[GenAIAttributes.GEN_AI_USAGE_INPUT_TOKENS] == 7\n+    assert span.attributes[GenAIAttributes.GEN_AI_USAGE_OUTPUT_TOKENS] == 9\n+    assert span.attributes[GenAIAttributes.GEN_AI_RESPONSE_FINISH_REASONS] == (\n+        \"tool_call\",\n+    )\n+    output_msgs = span.attributes[GenAIAttributes.GEN_AI_OUTPUT_MESSAGES]\n+    assert output_msgs == (\n+        {\n+            \"role\": \"assistant\",\n+            \"parts\": (\n+                {\"type\": \"text\", \"content\": \"Checking the weather.\"},\n+                {\n+                    \"type\": \"tool_call\",\n+                    \"id\": \"tool-1\",\n+                    \"name\": \"get_weather\",\n+                    \"arguments\": {\"city\": \"Seoul\"},\n+                },\n+            ),\n+            \"finish_reason\": \"tool_call\",\n+        },\n+    )\n+\n+\n+def test_stream_wrapper_nova_cache_token_counts(\n+    tracer_provider,\n+    span_exporter,\n+) -> None:\n+    handler = TelemetryHandler(tracer_provider=tracer_provider)\n+    invocation = handler.inference(\n+        provider=\"aws.bedrock\",\n+        request_model=\"amazon.nova-lite-v1:0\",\n+    )\n+    chunks = [\n+        {\"messageStop\": {\"stopReason\": \"end_turn\"}},\n+        {\n+            \"metadata\": {\n+                \"usage\": {\n+                    \"inputTokens\": 7,\n+                    \"outputTokens\": 4,\n+                    \"cacheReadInputTokenCount\": 5,\n+                    \"cacheWriteInputTokenCount\": 3,\n+                }\n+            },\n+        },\n+    ]\n+    events = [\n+        {\"chunk\": {\"bytes\": json.dumps(chunk).encode(\"utf-8\")}}\n+        for chunk in chunks\n+    ]\n+    wrapper = BedrockInvokeModelStreamWrapper(\n+        stream=events,  # type: ignore[arg-type]\n+        invocation=invocation,\n+        capture_content=False,\n+    )\n+    list(wrapper)\n+\n+    (span,) = span_exporter.get_finished_spans()\n+    assert (\n+        span.attributes[GenAIAttributes.GEN_AI_USAGE_CACHE_READ_INPUT_TOKENS]\n+        == 5\n+    )\n+    assert span.attributes[\"gen_ai.usage.cache_write.input_tokens\"] == 3\n+    assert span.attributes[GenAIAttributes.GEN_AI_USAGE_INPUT_TOKENS] == 15\n+\n+\n+def _run_nova_invoke_stream(\n+    tracer_provider, chunks: list[dict[str, object]]\n+) -> list[object]:\n+    handler = TelemetryHandler(tracer_provider=tracer_provider)\n+    invocation = handler.inference(\n+        provider=\"aws.bedrock\",\n+        request_model=\"amazon.nova-micro-v1:0\",\n+    )\n+    events = [\n+        {\"chunk\": {\"bytes\": json.dumps(chunk).encode(\"utf-8\")}}\n+        for chunk in chunks\n+    ]\n+    wrapper = BedrockInvokeModelStreamWrapper(\n+        stream=events,  # type: ignore[arg-type]\n+        invocation=invocation,\n+        capture_content=True,\n+    )\n+    return list(wrapper)\n+\n+\n+def test_stream_wrapper_nova_coalesces_text_blocks_around_tool_call(\n+    tracer_provider,\n+    span_exporter,\n+    monkeypatch,\n+) -> None:\n+    monkeypatch.setenv(\n+        \"OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT\", \"SPAN_AND_EVENT\"\n+    )\n+    words = [f\"w{i} \" for i in range(200)]\n+    chunks: list[dict[str, object]] = [{\"messageStart\": {\"role\": \"assistant\"}}]\n+    for idx, word in enumerate(words):\n+        chunks.append(\n+            {\n+                \"contentBlockDelta\": {\n+                    \"delta\": {\"text\": word},\n+                    \"contentBlockIndex\": idx,\n+                }\n+            }\n+        )\n+        chunks.append({\"contentBlockStop\": {\"contentBlockIndex\": idx}})\n+    tool_idx = len(words)\n+    chunks += [\n+        {\n+            \"contentBlockStart\": {\n+                \"start\": {\n+                    \"toolUse\": {\"toolUseId\": \"tool-1\", \"name\": \"get_weather\"}\n+                },\n+                \"contentBlockIndex\": tool_idx,\n+            }\n+        },\n+        {\n+            \"contentBlockDelta\": {\n+                \"delta\": {\"toolUse\": {\"input\": '{\"city\": \"Seoul\"}'}},\n+                \"contentBlockIndex\": tool_idx,\n+            }\n+        },\n+        {\"contentBlockStop\": {\"contentBlockIndex\": tool_idx}},\n+        {\n+            \"contentBlockDelta\": {\n+                \"delta\": {\"text\": \"Done\"},\n+                \"contentBlockIndex\": tool_idx + 1,\n+            }\n+        },\n+        {\"contentBlockStop\": {\"contentBlockIndex\": tool_idx + 1}},\n+        {\n+            \"contentBlockDelta\": {\n+                \"delta\": {\"text\": \".\"},\n+                \"contentBlockIndex\": tool_idx + 2,\n+            }\n+        },\n+        {\"contentBlockStop\": {\"contentBlockIndex\": tool_idx + 2}},\n+        {\"messageStop\": {\"stopReason\": \"tool_use\"}},\n+    ]\n+    _run_nova_invoke_stream(tracer_provider, chunks)\n+\n+    (span,) = span_exporter.get_finished_spans()\n+    (output_message,) = span.attributes[GenAIAttributes.GEN_AI_OUTPUT_MESSAGES]\n+    assert output_message[\"parts\"] == (\n+        {\"type\": \"text\", \"content\": \"\".join(words)},\n+        {\n+            \"type\": \"tool_call\",\n+            \"id\": \"tool-1\",\n+            \"name\": \"get_weather\",\n+            \"arguments\": {\"city\": \"Seoul\"},\n+        },\n+        {\"type\": \"text\", \"content\": \"Done.\"},\n+    )\n+\n+\n+def test_stream_wrapper_nova_coalesces_reasoning_blocks(\n+    tracer_provider,\n+    span_exporter,\n+    monkeypatch,\n+) -> None:\n+    monkeypatch.setenv(\n+        \"OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT\", \"SPAN_AND_EVENT\"\n+    )\n+    # Shape of a Nova 2 Lite stream with reasoning enabled: reasoning and text\n+    # chunks each come in their own content block.\n+    deltas: list[dict[str, object]] = [\n+        {\"reasoningContent\": {\"text\": \"[REDACTED]\"}},\n+        {\"reasoningContent\": {\"text\": \".\"}},\n+        {\"text\": \"The ball costs $\"},\n+        {\"text\": \"0.05.\"},\n+        {\"reasoningContent\": {\"text\": \"Check\"}},\n+        {\"reasoningContent\": {\"text\": \" it.\"}},\n+        {\"text\": \"Done.\"},\n+    ]\n+    chunks: list[dict[str, object]] = [{\"messageStart\": {\"role\": \"assistant\"}}]\n+    for idx, delta in enumerate(deltas):\n+        chunks.append(\n+            {\"contentBlockDelta\": {\"delta\": delta, \"contentBlockIndex\": idx}}\n+        )\n+        chunks.append({\"contentBlockStop\": {\"contentBlockIndex\": idx}})\n+    chunks.append({\"messageStop\": {\"stopReason\": \"end_turn\"}})\n+    _run_nova_invoke_stream(tracer_provider, chunks)\n+\n+    (span,) = span_exporter.get_finished_spans()\n+    (output_message,) = span.attributes[GenAIAttributes.GEN_AI_OUTPUT_MESSAGES]\n+    assert output_message[\"parts\"] == (\n+        {\"type\": \"reasoning\", \"content\": \"[REDACTED].\"},\n+        {\"type\": \"text\", \"content\": \"The ball costs $0.05.\"},\n+        {\"type\": \"reasoning\", \"content\": \"Check it.\"},\n+        {\"type\": \"text\", \"content\": \"Done.\"},\n+    )\n+\n+\n+@pytest.mark.parametrize(\n+    \"malformed\",\n+    [\n+        {\"messageStart\": None},\n+        {\"messageStart\": {\"role\": None}},\n+        {\"contentBlockStart\": None},\n+        {\"contentBlockStart\": {\"contentBlockIndex\": 0, \"start\": None}},\n+        {\n+            \"contentBlockStart\": {\n+                \"contentBlockIndex\": 0,\n+                \"start\": {\"toolUse\": None},\n+            }\n+        },\n+        {\"contentBlockStart\": {\"contentBlockIndex\": [0], \"start\": {}}},\n+        {\"contentBlockDelta\": None},\n+        {\"contentBlockDelta\": {\"contentBlockIndex\": 0, \"delta\": None}},\n+        {\"contentBlockDelta\": {\"contentBlockIndex\": 0, \"delta\": {\"text\": 1}}},\n+        {\n+            \"contentBlockDelta\": {\n+                \"contentBlockIndex\": 0,\n+                \"delta\": {\"toolUse\": None},\n+            }\n+        },\n+        {\n+            \"contentBlockDelta\": {\n+                \"contentBlockIndex\": 1,\n+                \"delta\": {\"toolUse\": {\"input\": None}},\n+            }\n+        },\n+        {\n+            \"contentBlockDelta\": {\n+                \"contentBlockIndex\": None,\n+                \"delta\": {\"text\": \"x\"},\n+            }\n+        },\n+        {\"messageStop\": None},\n+        {\"metadata\": None},\n+        {\"metadata\": {\"usage\": None}},\n+    ],\n+)\n+def test_stream_wrapper_nova_malformed_event_is_ignored(\n+    tracer_provider,\n+    span_exporter,\n+    monkeypatch,\n+    malformed,\n+) -> None:\n+    monkeypatch.setenv(\n+        \"OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT\", \"SPAN_AND_EVENT\"\n+    )\n+    chunks = [\n+        malformed,\n+        {\n+            \"contentBlockDelta\": {\n+                \"delta\": {\"text\": \"Hello\"},\n+                \"contentBlockIndex\": 0,\n+            }\n+        },\n+        {\"contentBlockStop\": {\"contentBlockIndex\": 0}},\n+        {\"messageStop\": {\"stopReason\": \"end_turn\"}},\n+        {\"metadata\": {\"usage\": {\"inputTokens\": 7, \"outputTokens\": 4}}},\n+    ]\n+    assert len(_run_nova_invoke_stream(tracer_provider, chunks)) == len(chunks)\n+\n+    (span,) = span_exporter.get_finished_spans()\n+    assert span.status.status_code == StatusCode.UNSET\n+    assert span.attributes[GenAIAttributes.GEN_AI_RESPONSE_FINISH_REASONS] == (\n+        \"stop\",\n+    )\n+    assert span.attributes[GenAIAttributes.GEN_AI_USAGE_OUTPUT_TOKENS] == 4\n+    (output_message,) = span.attributes[GenAIAttributes.GEN_AI_OUTPUT_MESSAGES]\n+    assert output_message[\"role\"] == \"assistant\"\n+    assert output_message[\"parts\"] == ({\"type\": \"text\", \"content\": \"Hello\"},)\n+\n+\n+def test_stream_wrapper_nova_non_string_stop_reason_is_ignored(\n+    tracer_provider,\n+    span_exporter,\n+    monkeypatch,\n+) -> None:\n+    monkeypatch.setenv(\n+        \"OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT\", \"SPAN_AND_EVENT\"\n+    )\n+    chunks = [\n+        {\n+            \"contentBlockDelta\": {\n+                \"delta\": {\"text\": \"Hello\"},\n+                \"contentBlockIndex\": 0,\n+            }\n+        },\n+        {\"contentBlockStop\": {\"contentBlockIndex\": 0}},\n+        {\"messageStop\": {\"stopReason\": 1}},\n+        {\"metadata\": {\"usage\": {\"inputTokens\": 7, \"outputTokens\": 4}}},\n+    ]\n+    assert len(_run_nova_invoke_stream(tracer_provider, chunks)) == len(chunks)\n+\n+    (span,) = span_exporter.get_finished_spans()\n+    assert span.status.status_code == StatusCode.UNSET\n+    assert span.attributes[GenAIAttributes.GEN_AI_USAGE_OUTPUT_TOKENS] == 4",
+      "id": "PRRT_kwDOSbspP87Jfa30",
+      "opened": "2026-12-28T07:30:31Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_invoke_model_stream.py",
+      "replies": [
+        {
+          "at": "2026-12-29T06:53:24Z",
+          "body": "Added in 7829d785, but it checks for `(\"error\",)` rather than absence: with no valid stop reason the span already falls back to `error`. Without the string check the test gets `(\"1\",)` and fails.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1016#discussion_r5082838283"
+        }
+      ],
+      "reviewed": "f84a4dd48015a6f94cbc115bc6bd7dddbaeef9bb",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1016#discussion_r5071397906"
+    }
+  ]
+}

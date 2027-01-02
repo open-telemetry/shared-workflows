@@ -1,0 +1,349 @@
+{
+  "head": "39d41a68f6aac76fd5538ab3f43618d7365c6aed",
+  "merge": "422c27098fdf790093b55571f6890535c5705a65",
+  "merged": "2026-12-05T08:32:59Z",
+  "missing_roots": 0,
+  "number": 21858,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Simplify the shared manual fixed-rate benchmark runner in this existing draft PR. Update this PR directly on `open-telemetry/opentelemetry-java-instrumentation:trask-shared-benchmark-runner`, based on `trask-webflux-load-benchmark` (#21573). Do not open a new PR as a workaround, rename or replace its branch, or rename a platform-assigned follow-up branch if GitHub creates one. Keep this PR draft and preserve its base. Do not edit other PRs or stack membership.\n\nThe goal is to make adding an experiment easy without building a configuration language. Replace the `app.properties` / `scenario.properties` model and the `LoadScenario` parser with small typed Java workload definitions and one explicit registry entry per workload. Keep app launch parameters and optional use of the existing seeded Postgres fixture in ordinary Java; avoid reflection, plugin discovery, a new parser, a generic dependency framework, and workload-specific branches scattered through the runner. Keep a plain typed variant model that separates agent selection from the variant name and carries JVM properties and k6 inputs so the dependent Reactor experiment can construct its four revision-agent variants in Java. Keep app environment where needed for the real fixtures, without adding speculative customization switches. Keep a single optional workload-local `preflight.js` (no per-variant filename override), with mismatches still failing before recording. Keep the shared k6 timing and results code, CPU sampling, JFR and artifacts; this is a simplification, not a change to measurement semantics.\n\nUse a directory convention keyed by the workload ID for k6 scripts and for an optional local app Gradle build, so Gradle does not read a descriptor and the generic workflow and Gradle do not need an edit for every workload. Preserve workflow input `benchmark=Load benchmark` plus `scenario=<id>` and the current Petclinic and WebFlux entry points, including `loadBenchmarkWorkload` compatibility; keep the trusted upstream workflow boundary and validate IDs before path use. Existing baseline Petclinic and WebFlux must preserve no-agent/latest/revision comparisons, including seeded owner checks; leave nightly Petclinic/CSV and startup behavior alone. Keep setup local to each workload as far as practical. A new workload with its own app should normally add its app, Java definition and scripts, and edit just one shared registry line. Do not carry two descriptor/registration systems to avoid updating a dependent PR.\n\nOnly migrate the two baseline workloads here. The dependent existing #21856 will migrate separately after this runner is delivered; do not copy any Reactor-specific app, matrix, probe, or checks into this PR. Keep docs and regression coverage focused on the smaller authoring contract. Run targeted local validation where feasible, do not dispatch a hosted bare-metal benchmark, and report the extension contract and the change in net diff size versus #21573. The complete PR should be materially smaller than the current +465 net lines; remove redundant code and obsolete parser tests rather than merely moving them. Preserve license/style conventions and do not add unrelated fixes.",
+      "created": "2026-12-03T23:28:40Z",
+      "hunk": "@@ -0,0 +1,191 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.config;\n+\n+import io.opentelemetry.agents.Agent;\n+import java.io.IOException;\n+import java.nio.file.Files;\n+import java.nio.file.Path;\n+import java.util.ArrayList;\n+import java.util.HashSet;\n+import java.util.List;\n+import java.util.Map;\n+import java.util.Properties;\n+import java.util.Set;\n+import java.util.TreeMap;\n+\n+public record LoadScenario(String id, String name, App app, List<Variant> variants) {",
+      "id": "PRRT_kwDODJKVX86_coo0",
+      "opened": "2026-12-03T23:28:40Z",
+      "path": "benchmark-overhead/src/test/java/io/opentelemetry/config/LoadScenario.java",
+      "replies": [
+        {
+          "at": "2026-12-03T23:42:44Z",
+          "body": "Implemented in `f7f59cc2`. A new workload adds ID-keyed `load.js` (and optional `preflight.js`), a typed Java app/variant definition, and one `WORKLOADS` registry entry; an optional app build goes under `apps/<id>`. No per-workload workflow or Gradle edits are needed. The complete diff against #21573 is now +287 net lines (522 additions, 235 deletions), down from +465 net lines.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4793169167"
+        }
+      ],
+      "reviewed": "0a3fcb6bef3592b0ff0dbd5231c54585f9a9863f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4793044608"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Adding scenario and app directories passes workflow and Gradle validation, but this lookup still rejects the scenario unless it is registered in `LoadBenchmark.java`. Please clarify the PR description that app settings and variant matrices require a Java registry entry, as the README already explains, or load those definitions from the scenario directories if directory-only discovery is intended.",
+      "created": "2026-12-03T23:48:28Z",
+      "hunk": "@@ -0,0 +1,123 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.config;\n+\n+import io.opentelemetry.agents.Agent;\n+import java.nio.file.Files;\n+import java.nio.file.Path;\n+import java.util.List;\n+import java.util.Locale;\n+import java.util.Map;\n+\n+public record LoadBenchmark(String id, String name, App app, List<Variant> variants) {\n+\n+  private static final Map<String, LoadBenchmark> WORKLOADS =\n+      Map.of(\n+          \"petclinic\",\n+          new LoadBenchmark(\n+              \"petclinic\",\n+              \"Petclinic\",\n+              new App(\n+                  \"spring-petclinic-rest.jar\",\n+                  9966,\n+                  \"/petclinic/actuator/health\",\n+                  true,\n+                  Map.of(\n+                      \"spring_profiles_active\", \"postgres,spring-data-jpa\",\n+                      \"spring_sql_init_mode\", \"never\",\n+                      \"spring_datasource_url\", \"jdbc:postgresql://postgres:5432/petclinic\",\n+                      \"spring_datasource_username\", \"petclinic\",\n+                      \"spring_datasource_password\", \"petclinic\",\n+                      \"spring_jpa_hibernate_ddl-auto\", \"none\")),\n+              baselineVariants()),\n+          \"webflux\",\n+          new LoadBenchmark(\n+              \"webflux\",\n+              \"WebFlux\",\n+              new App(\n+                  \"webflux-benchmark.jar\",\n+                  8080,\n+                  \"/owners/1\",\n+                  true,\n+                  Map.of(\n+                      \"SPRING_R2DBC_URL\", \"r2dbc:postgresql://postgres:5432/petclinic\",\n+                      \"SPRING_R2DBC_USERNAME\", \"petclinic\",\n+                      \"SPRING_R2DBC_PASSWORD\", \"petclinic\")),\n+              baselineVariants()));\n+\n+  public LoadBenchmark {\n+    if (id == null || !id.matches(\"[a-z][a-z0-9-]*\")) {\n+      throw new IllegalArgumentException(\"Invalid load benchmark workload: \" + id);\n+    }\n+  }\n+\n+  public static LoadBenchmark get(String id) {\n+    if (id == null || !id.matches(\"[a-z][a-z0-9-]*\")) {\n+      throw new IllegalArgumentException(\"Invalid load benchmark workload: \" + id);\n+    }\n+    LoadBenchmark workload = WORKLOADS.get(id);\n+    if (workload == null) {\n+      throw new IllegalArgumentException(\"Unknown load benchmark workload: \" + id);",
+      "id": "PRRT_kwDODJKVX86_dCH4",
+      "opened": "2026-12-03T23:48:29Z",
+      "path": "benchmark-overhead/src/test/java/io/opentelemetry/config/LoadBenchmark.java",
+      "replies": [
+        {
+          "at": "2026-12-03T23:51:01Z",
+          "body": "The PR description now opens by saying that each workload needs one Java registry entry. The app and script directories are a naming convention, not a discovery mechanism for the Java workload definition.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4793241916"
+        }
+      ],
+      "reviewed": "f7f59cc2fc8c7c6f92d86728db44d2651ae17d40",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4793221052"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Simplify manual load benchmark selection in this existing draft #21858. Update this PR directly on `open-telemetry/opentelemetry-java-instrumentation:trask-shared-benchmark-runner`, based on `trask-webflux-load-benchmark` (#21573). Preserve the draft state, base, and native stack. Do not edit any other PR, open a follow-up PR as a workaround, or rename or replace the head branch. If GitHub assigns a follow-up branch, keep its assigned name.\n\nWe do not need backward compatibility for the manual fixed-rate benchmark selector. Require an explicit workload ID for every manual load run. In `benchmark-overhead/settings.gradle.kts`, `benchmark-overhead/build.gradle.kts`, and `OverheadTests.java`, remove all implicit `petclinic` selection fallbacks and drop the `loadBenchmarkWorkload` alias. Use only `-PloadBenchmarkScenario=<id>` with `-PloadBenchmarkAgentDir=<dir>` locally, passing the selected ID through to the test JVM. Supplying the agent directory without a valid explicit scenario must fail with an actionable diagnostic, not select Petclinic or fall through into the nightly path. A scenario without the agent directory should still fail clearly. Keep invalid/unknown IDs from being used as file paths and keep optional app assembly keyed by the selected workload. Neither property is required for the existing non-manual paths. Do not add a compatibility layer for the removed name.\n\nIn `.github/workflows/overhead-benchmark-daily.yml`, remove the `Petclinic on bare metal` and `WebFlux on bare metal` choices and their mapping branches. Keep `benchmark=Load benchmark` plus `scenario=<id>` as the sole manual fixed-rate entry point. Keep `scenario` optional for non-load dispatch choices, but validate a nonempty existing scenario for `Load benchmark` before packaging or allocating the bare-metal runner. Keep the existing trusted upstream boundary and safely pass the input without interpolating it into shell source. Update the benchmark README and directly related tests or examples to remove stale selectors and document explicit invocation.\n\nPetclinic remains a real workload and intentionally remains the app used by the nightly Petclinic benchmark. Preserve Petclinic and WebFlux workload definitions, existing fixed-rate measurement, validation and artifacts, scheduled/nightly Petclinic and CSV behavior, and unrelated startup benchmarks. The dependent Reactor PR #21856 already supplies an explicit scenario and needs no work here. Keep this change small. Run focused formatting and validate explicit Petclinic/WebFlux selection, missing or invalid scenario handling, and unaffected non-load paths where feasible, without dispatching the hosted bare-metal benchmark.",
+      "created": "2026-12-04T00:49:28Z",
+      "hunk": "@@ -51,12 +51,13 @@ tasks {\n     exclude(\"**/AgentStartupBenchmark.class\")\n     val agentDir = providers.gradleProperty(\"loadBenchmarkAgentDir\")\n     if (agentDir.isPresent) {\n-      val workload = providers.gradleProperty(\"loadBenchmarkWorkload\").getOrElse(\"petclinic\")\n+      val scenario = providers.gradleProperty(\"loadBenchmarkScenario\")\n+        .orElse(providers.gradleProperty(\"loadBenchmarkWorkload\"))\n+        .getOrElse(\"petclinic\")",
+      "id": "PRRT_kwDODJKVX86_eJFf",
+      "opened": "2026-12-04T00:49:28Z",
+      "path": "benchmark-overhead/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-04T00:54:55Z",
+          "body": "Implemented in `09a9cf3c`. Focused tests, selector validation, and Petclinic/WebFlux and startup dry runs passed; no hosted benchmark was dispatched. CodeQL Actions found no alerts; Java analysis was skipped because the database was too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4793745333"
+        }
+      ],
+      "reviewed": "f7f59cc2fc8c7c6f92d86728db44d2651ae17d40",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4793707855"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Refactor the manual load benchmark runner in this existing draft #21858. Update this PR directly at `open-telemetry/opentelemetry-java-instrumentation:trask-shared-benchmark-runner`, based on `trask-webflux-load-benchmark` (#21573). Preserve the draft state, base and native stack. Do not edit #21856 or any other PR, create a follow-up PR as a workaround, or rename or replace the head branch. If GitHub creates a platform-assigned follow-up branch, keep its assigned name.\n\nMake `LoadBenchmark` a small Java interface in the benchmark harness, not a record containing both apps' definitions. Put Petclinic and WebFlux in separate driver classes implementing it. A driver supplies workload ID, display name, app launch details, and only the overrides its workload needs. Both baseline drivers inherit the no-agent/latest/revision variant list. Keep the existing typed app/variant data where useful, and keep one explicit registry entry per driver with no app configuration in the registry. Do not introduce reflection, plugins, descriptors, duplicate app registrations or app-specific conditionals in shared code. The running app does not depend on the harness. Shared code still owns container lifecycle, seeded database setup, timing, validation accounting, CPU/JFR and reporting. The dependent Reactor workload will migrate separately; keep the interface able to override its variants and use a local load and preflight script without additional shared edits beyond one registry entry.\n\nGive standard workloads one HTTP contract: GET `/petclinic/api/owners/1` returns the same seeded owner JSON fields. Keep Petclinic's existing endpoint and change only the WebFlux fixture mapping/readiness as necessary. Replace the two near-identical `load-benchmarks/{petclinic,webflux}/load.js` wrappers with one shared default k6 script. Default drivers should need no script or marker directory. Preserve the reusable seeded-owner validator (the dependent Reactor validator imports it) and shared fixed-rate logic. A driver can opt in to an app-local `load.js` override for custom requests and validation; if a driver explicitly calls for an override, a missing file should fail rather than silently run the default. Keep the existing single optional workload-local `preflight.js` and run it before recording, with a failing check aborting the run.\n\nThe current Java, Gradle and Actions checks assume every valid workload has a local `load.js`; replace that assumption without using a second list of workload IDs, placeholder files or per-workload workflow/Gradle edits. Validate scenario IDs before path use, retain a clear unknown-ID error at the registry, and make hosted selection fail before the bare-metal job via a lightweight check of the actual registry if needed. Keep optional app assembly keyed by the explicit workload ID, the trusted upstream workflow boundary and safe argument handling. Preserve `benchmark=Load benchmark` plus `scenario=<id>` and the explicit Gradle scenario and agent-dir pairing; don't bring back defaults or legacy aliases. Leave nightly Petclinic/CSV and startup benchmarks alone. Keep 600 req/s, warmup/measurement windows, and result semantics unchanged. Update authoring docs and run focused formatter, selection/assembly, and default/custom k6 path checks where feasible, including invalid selection and the same seeded owner response from both baseline apps. Do not dispatch a hosted bare-metal benchmark. Keep the change lean and report the resulting extension contract for the dependent PR.",
+      "created": "2026-12-04T01:14:45Z",
+      "hunk": "@@ -0,0 +1,123 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.config;\n+\n+import io.opentelemetry.agents.Agent;\n+import java.nio.file.Files;\n+import java.nio.file.Path;\n+import java.util.List;\n+import java.util.Locale;\n+import java.util.Map;\n+\n+public record LoadBenchmark(String id, String name, App app, List<Variant> variants) {",
+      "id": "PRRT_kwDODJKVX86_eh2R",
+      "opened": "2026-12-04T01:14:45Z",
+      "path": "benchmark-overhead/src/test/java/io/opentelemetry/config/LoadBenchmark.java",
+      "replies": [],
+      "reviewed": "09a9cf3ccc3c8794eed8576d7ed88fa14d90d80f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4793879268"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Simplify the shared manual HTTP benchmark on this existing draft #21858. Update it directly at `open-telemetry/opentelemetry-java-instrumentation:trask-shared-benchmark-runner`, based on `trask-webflux-load-benchmark` (#21573). Preserve the draft state, base and native stack. Do not edit #21856 or any other PR, create a follow-up PR as a workaround, or rename or replace the head branch. If GitHub creates a platform-assigned follow-up branch, keep its assigned name.\n\nEach `LoadBenchmark` driver supplies its HTTP GET request path. Use that path plus the app's base URL to pass one full request URL from the Java runner to k6. Keep application readiness separate. Restore WebFlux's owned fixture and readiness to `/owners/{id}` and `/owners/1` respectively, and have its driver use `/owners/1`. Petclinic uses `/petclinic/api/owners/1` for the request and keeps `/petclinic/actuator/health` for readiness. Do not change the pinned Petclinic app or the scheduled Petclinic/startup flows. Do not add a per-workload switch or a second registration mechanism.\n\nUse a single shared k6 entry point (`benchmark-overhead/k6/load.js`) with a common request/response contract for every manual load benchmark. In preflight mode, after app readiness and before recording for each variant, issue one GET to that same workload URL and require HTTP 200 and the expected seeded owner JSON. Abort on a failed or missing check before timing; preserve useful per-variant preflight results/logs. In timed modes use the same GET and seeded-owner validator with the existing fixed-rate and summary logic. Keep preflight separate from measurement accounting; keep the timed rate, phase lengths, metrics, and failure semantics unchanged. Remove the per-workload load/preflight script selection and related override plumbing rather than leaving unused configuration. Keep the implementation small: no descriptor, plugin, validation hooks, extra workload-specific probes, request IDs, or new application functionality tests. One driver and registry entry should be enough to add a workload that meets the owner response contract. The Reactor workload will migrate separately after this interface is delivered; do not make or copy any Reactor-specific changes on this PR.\n\nKeep explicit scenario selection, early hosted validation, app assembly, trusted dispatch and profiling unchanged. Update the runner README. Run focused build/formatter and existing runner tests as feasible, verifying one successful and one failing common preflight and both baseline paths. Use the existing runner checks or a short smoke check; do not add application functionality tests or dispatch a hosted bare-metal benchmark.",
+      "created": "2026-12-04T03:49:43Z",
+      "hunk": "@@ -0,0 +1,12 @@\n+import http from \"k6/http\";\n+import { runIteration } from \"./fixed-rate.js\";\n+import { isSeededOwner } from \"../load-benchmarks/seeded-owner.js\";\n+\n+export { options, handleSummary } from \"./fixed-rate.js\";\n+\n+export default function () {\n+    runIteration(\n+        () => http.get(`${__ENV.BENCHMARK_BASE_URL}/petclinic/api/owners/1`, { timeout: \"5s\" }),",
+      "id": "PRRT_kwDODJKVX86_hD2B",
+      "opened": "2026-12-04T03:49:43Z",
+      "path": "benchmark-overhead/k6/load.js",
+      "replies": [],
+      "reviewed": "5711ed6b1f6312372aa33594b079b228505466f3",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4794985722"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The task uses a separate property name (`loadBenchmarkSelection`) from the rest of the harness (`loadBenchmarkScenario`). This makes the public interface harder to reason about and easier to misconfigure. Consider reusing `loadBenchmarkScenario` for this task as well (or clearly documenting why a distinct property is required), so the workflow/CLI surface stays consistent.",
+      "created": "2026-12-04T04:26:09Z",
+      "hunk": "@@ -44,19 +44,28 @@ tasks.named<JavaCompile>(startupHelper.compileJavaTaskName) {\n   options.release.set(17)\n }\n \n+tasks.register<JavaExec>(\"validateLoadBenchmark\") {\n+  description = \"Validates a manual load benchmark workload ID against the registry.\"\n+  classpath = sourceSets.test.get().runtimeClasspath\n+  mainClass.set(\"io.opentelemetry.config.LoadBenchmarkRegistry\")\n+  doFirst {\n+    args(providers.gradleProperty(\"loadBenchmarkSelection\").get())",
+      "id": "PRRT_kwDODJKVX86_htxk",
+      "opened": "2026-12-04T04:26:11Z",
+      "path": "benchmark-overhead/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-04T04:30:19Z",
+          "body": "`loadBenchmarkSelection` is used only by the workflow's early registry check, before it downloads or builds any agents. `loadBenchmarkScenario` is for an actual run: Gradle settings require an agent directory alongside it and use it to include the app build. Users still supply just `scenario` to the workflow, which passes the same saved ID to both steps.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4795303155"
+        }
+      ],
+      "reviewed": "5aed619a2297e9440ef9b3aef450d0129cd6a584",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4795275834"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "When preflight fails, the exception message doesn’t include what k6 reported (e.g., passes/fails counts), which makes diagnosis harder even though logs/summary exist. Consider including the observed `checks` payload (or at least passes/fails values) in the thrown message so failures are actionable from the stack trace alone.",
+      "created": "2026-12-04T04:26:10Z",
+      "hunk": "@@ -28,17 +28,50 @@ final class FixedRateLoad {\n   static final int WARMUP_SECONDS = 60;\n   static final int MEASUREMENT_SECONDS = 120;\n \n-  static Measurement run(GenericContainer<?> app, Network network, String workload, Agent agent)\n+  static void preflight(Network network, LoadBenchmark workload, String prefix) throws IOException {\n+    String summary = prefix + \"-preflight-summary.json\";\n+    Path summaryPath = OUTPUT.resolve(summary);\n+    Files.deleteIfExists(summaryPath);\n+    try (var probe =\n+        k6(network, workload)\n+            .withEnv(\"BENCHMARK_PREFLIGHT\", \"true\")\n+            .withCommand(\"run\", \"--summary-export\", \"/results/\" + summary, \"/app/k6/load.js\")) {\n+      try {\n+        probe.start();\n+      } finally {\n+        Files.writeString(OUTPUT.resolve(prefix + \"-preflight.log\"), probe.getLogs());\n+      }\n+    }\n+    validatePreflight(Files.readString(summaryPath));\n+  }\n+\n+  static void validatePreflight(String summary) {\n+    Map<?, ?> metrics = JsonPath.parse(summary).read(\"$.metrics\", Map.class);\n+    if (metrics.get(\"checks\") instanceof Map<?, ?> checks\n+        && checks.get(\"passes\") instanceof Number passes\n+        && passes.longValue() > 0\n+        && checks.get(\"fails\") instanceof Number fails\n+        && fails.longValue() == 0) {\n+      return;\n+    }\n+    throw new IllegalStateException(\n+        \"Load benchmark preflight must pass at least one check and fail none\");",
+      "id": "PRRT_kwDODJKVX86_htx_",
+      "opened": "2026-12-04T04:26:11Z",
+      "path": "benchmark-overhead/src/test/java/io/opentelemetry/FixedRateLoad.java",
+      "replies": [
+        {
+          "at": "2026-12-04T04:30:19Z",
+          "body": "The script writes the check counts to the variant's preflight log and k6 exports the raw summary separately. The workflow uploads both even when the benchmark fails, so the counts are available without repeating the payload in the exception.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4795303154"
+        }
+      ],
+      "reviewed": "5aed619a2297e9440ef9b3aef450d0129cd6a584",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4795275864"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The Postgres database name/user/password are hard-coded here (and similarly in `WebFluxLoadBenchmark`). This duplicates the canonical values used by the harness’ Postgres container and risks configuration drift if those values change. Prefer referencing shared constants (e.g., from the Postgres container/config used by the harness) or centralizing these defaults in one place and reusing them across workload definitions.",
+      "created": "2026-12-04T04:26:10Z",
+      "hunk": "@@ -0,0 +1,41 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.config;\n+\n+import java.util.Map;\n+\n+final class PetclinicLoadBenchmark implements LoadBenchmark {\n+  @Override\n+  public String id() {\n+    return \"petclinic\";\n+  }\n+\n+  @Override\n+  public String name() {\n+    return \"Petclinic\";\n+  }\n+\n+  @Override\n+  public String requestPath() {\n+    return \"/petclinic/api/owners/1\";\n+  }\n+\n+  @Override\n+  public App app() {\n+    return new App(\n+        \"spring-petclinic-rest.jar\",\n+        9966,\n+        \"/petclinic/actuator/health\",\n+        true,\n+        Map.of(\n+            \"spring_profiles_active\", \"postgres,spring-data-jpa\",\n+            \"spring_sql_init_mode\", \"never\",\n+            \"spring_datasource_url\", \"jdbc:postgresql://postgres:5432/petclinic\",\n+            \"spring_datasource_username\", \"petclinic\",\n+            \"spring_datasource_password\", \"petclinic\",\n+            \"spring_jpa_hibernate_ddl-auto\", \"none\"));",
+      "id": "PRRT_kwDODJKVX86_htyS",
+      "opened": "2026-12-04T04:26:11Z",
+      "path": "benchmark-overhead/src/test/java/io/opentelemetry/config/PetclinicLoadBenchmark.java",
+      "replies": [
+        {
+          "at": "2026-12-04T04:30:20Z",
+          "body": "The drivers use fixed credentials for the disposable seeded database, and all three values match the PostgreSQL fixture. There is no operator setting or mismatch here. I'm leaving the fixture configuration as-is for this change.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4795303173"
+        }
+      ],
+      "reviewed": "5aed619a2297e9440ef9b3aef450d0129cd6a584",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4795275895"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`MountableFile.forHostPath(...)` will fail with a relatively opaque error if the expected JAR hasn’t been produced at `workload.appJar(...)`. Since this code path is conditional on the presence of `settings.gradle.kts` (not the JAR itself), it would be more robust to check the resolved JAR path with `Files.isRegularFile/Files.isReadable` and throw an `IllegalArgumentException` that clearly states which workload JAR is missing and which Gradle task should be run.",
+      "created": "2026-12-04T04:26:11Z",
+      "hunk": "@@ -30,79 +33,63 @@ public final class BenchmarkAppContainer {\n       \"ghcr.io/open-telemetry/opentelemetry-java-instrumentation/\"\n           + \"petclinic-rest-base@sha256:c33578f9be13bb3ba31cd5f46fb308b71363f9913622fc928998c407767bb2d7\";\n   private static final Logger logger = LoggerFactory.getLogger(BenchmarkAppContainer.class);\n-  private static final int PETCLINIC_PORT = 9966;\n   private final AgentResolver agentResolver = new AgentResolver();\n \n   private final Network network;\n   private final Startable collector;\n   private final Agent agent;\n   private final NamingConventions namingConventions;\n   private final String serviceName;\n+  private final String resultsDirectory;\n \n   public BenchmarkAppContainer(\n       Network network,\n       Startable collector,\n       Agent agent,\n       NamingConventions namingConventions,\n-      String serviceName) {\n+      String serviceName,\n+      String resultsDirectory) {\n     this.network = network;\n     this.collector = collector;\n     this.agent = agent;\n     this.namingConventions = namingConventions;\n     this.serviceName = serviceName;\n+    this.resultsDirectory = resultsDirectory;\n   }\n \n-  public GenericContainer<?> buildPetclinic() throws Exception {\n-    return build(\n-            \"petclinic\", PETCLINIC_PORT, \"/petclinic/actuator/health\", \"spring-petclinic-rest.jar\")\n-        .withEnv(\"spring_profiles_active\", \"postgres,spring-data-jpa\")\n-        .withEnv(\"spring_sql_init_mode\", \"never\")\n-        .withEnv(\n-            \"spring_datasource_url\",\n-            \"jdbc:postgresql://postgres:5432/\" + PostgresContainer.DATABASE_NAME)\n-        .withEnv(\"spring_datasource_username\", PostgresContainer.USERNAME)\n-        .withEnv(\"spring_datasource_password\", PostgresContainer.PASSWORD)\n-        .withEnv(\"spring_jpa_hibernate_ddl-auto\", \"none\");\n-  }\n-\n-  public GenericContainer<?> buildWebFlux(Path appJar) throws Exception {\n-    String jarName = \"webflux-benchmark.jar\";\n-    return build(\"webflux\", 8080, \"/owners/1\", jarName)\n-        .withCopyFileToContainer(MountableFile.forHostPath(appJar), \"/app/\" + jarName)\n-        .withEnv(\n-            \"SPRING_R2DBC_URL\",\n-            \"r2dbc:postgresql://postgres:5432/\" + PostgresContainer.DATABASE_NAME)\n-        .withEnv(\"SPRING_R2DBC_USERNAME\", PostgresContainer.USERNAME)\n-        .withEnv(\"SPRING_R2DBC_PASSWORD\", PostgresContainer.PASSWORD);\n-  }\n-\n-  private GenericContainer<?> build(String workload, int port, String readyPath, String jarName)\n+  public GenericContainer<?> build(LoadBenchmark workload, Map<String, String> jvmProperties)\n       throws Exception {\n     Optional<Path> agentJar = agentResolver.resolve(agent);\n+    LoadBenchmark.App app = workload.app();\n \n-    // Both apps use the same JVM and image entrypoint.\n     GenericContainer<?> container =\n         new GenericContainer<>(DockerImageName.parse(IMAGE))\n             .withNetwork(network)\n-            .withNetworkAliases(workload)\n+            .withNetworkAliases(workload.id())\n             .withLogConsumer(new Slf4jLogConsumer(logger))\n-            .withExposedPorts(port)\n-            .withFileSystemBind(\n-                namingConventions.localResults(), namingConventions.containerResults())\n+            .withExposedPorts(app.port())\n+            .withFileSystemBind(resultsDirectory, namingConventions.containerResults())\n             .withCopyFileToContainer(\n                 MountableFile.forClasspathResource(\"overhead.jfc\"), \"/app/overhead.jfc\")\n-            .waitingFor(Wait.forHttp(readyPath).forPort(port))\n+            .waitingFor(Wait.forHttp(app.readyPath()).forPort(app.port()))\n             .dependsOn(collector)\n-            .withCommand(buildCommandline(jarName, agentJar));\n+            .withEnv(app.env())\n+            .withCommand(buildCommandline(app.jar(), agentJar, jvmProperties));\n \n+    Path appDirectory = Path.of(\"apps\").resolve(workload.id());\n+    if (Files.isRegularFile(appDirectory.resolve(\"settings.gradle.kts\"))) {\n+      container.withCopyFileToContainer(\n+          MountableFile.forHostPath(workload.appJar(Path.of(\".\"))), \"/app/\" + app.jar());",
+      "id": "PRRT_kwDODJKVX86_htyz",
+      "opened": "2026-12-04T04:26:11Z",
+      "path": "benchmark-overhead/src/test/java/io/opentelemetry/containers/BenchmarkAppContainer.java",
+      "replies": [
+        {
+          "at": "2026-12-04T04:30:20Z",
+          "body": "The documented local command and the hosted workflow both run the Gradle test task, which depends on `:assemble` for the selected standalone app. If that assembly fails, Gradle stops before the container starts and reports the failing task. An extra JAR check would only add diagnostics for a broken fixture build or an invocation outside that path.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4795303191"
+        }
+      ],
+      "reviewed": "5aed619a2297e9440ef9b3aef450d0129cd6a584",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4795275939"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR #21858 directly on open-telemetry/opentelemetry-java-instrumentation branch `trask-shared-benchmark-runner`; do not open a follow-up PR as a workaround. Keep the GitHub-assigned branch if the platform creates a follow-up; do not rename it or create a replacement branch.\n\nAdd a small `LoadBenchmark.App` builder in `benchmark-overhead/src/test/java/io/opentelemetry/config/LoadBenchmark.java`. Keep `App` a record containing process launch settings. Keep `requestPath()` and `variants()` on `LoadBenchmark`; the readiness path belongs to the app. Preserve the existing `App` constructor and accessors so the separate stacked Reactor PR still builds unchanged. The builder requires a JAR name, an explicit port, and a readiness path, defaults only dependency list and environment to empty, and builds immutable collection values. Use the builder in `PetclinicLoadBenchmark` and `WebFluxLoadBenchmark` without changing their launch settings. Update focused `LoadBenchmarkTest` coverage for required fields and optional defaults, using a driver without dependencies in the existing test if useful. Run targeted benchmark Gradle tests and formatting. No workflow, database, k6, workload behavior, or stack changes.\n\nUse this Petclinic shape:\n\n```java\nreturn App.builder(\"spring-petclinic-rest.jar\")\n    .port(9966)\n    .readyPath(\"/petclinic/actuator/health\")\n    .dependency(PostgresContainer.Connection.JDBC)\n    .env(\"spring_profiles_active\", \"postgres,spring-data-jpa\")\n    .env(\"spring_sql_init_mode\", \"never\")\n    .env(\"spring_jpa_hibernate_ddl-auto\", \"none\")\n    .build();\n```",
+      "created": "2026-12-04T16:49:26Z",
+      "hunk": "@@ -0,0 +1,40 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.config;\n+\n+import io.opentelemetry.containers.PostgresContainer;\n+import java.util.List;\n+import java.util.Map;\n+\n+final class PetclinicLoadBenchmark implements LoadBenchmark {\n+  @Override\n+  public String id() {\n+    return \"petclinic\";\n+  }\n+\n+  @Override\n+  public String name() {\n+    return \"Petclinic\";\n+  }\n+\n+  @Override\n+  public String requestPath() {\n+    return \"/petclinic/api/owners/1\";\n+  }\n+\n+  @Override\n+  public App app() {\n+    return new App(",
+      "id": "PRRT_kwDODJKVX86_zQTj",
+      "opened": "2026-12-04T16:49:26Z",
+      "path": "benchmark-overhead/src/test/java/io/opentelemetry/config/PetclinicLoadBenchmark.java",
+      "replies": [
+        {
+          "at": "2026-12-04T16:53:44Z",
+          "body": "Implemented in `4f416da4`. Focused benchmark tests and Spotless passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4802915688"
+        }
+      ],
+      "reviewed": "63933203e4002bfabeb833f9d8a8d34f4672c59d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4802864658"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR #21858 directly on open-telemetry/opentelemetry-java-instrumentation branch `trask-shared-benchmark-runner`; do not open a follow-up PR as a workaround. Keep the GitHub-assigned branch if the platform creates a follow-up; do not rename it or create a replacement branch.\n\nUse Spring Boot's canonical environment-variable spellings for the three `PetclinicLoadBenchmark.app()` builder entries: `SPRING_PROFILES_ACTIVE=postgres,spring-data-jpa`, `SPRING_SQL_INIT_MODE=never`, and `SPRING_JPA_HIBERNATE_DDLAUTO=none`. Spring Boot drops dashes inside a property segment, so `DDLAUTO` has no underscore between `DDL` and `AUTO`. Update the corresponding expectations in `LoadBenchmarkTest`. Keep the values, connection settings, separate startup fixture, and benchmark behavior unchanged. Run the focused `LoadBenchmarkTest` and, if feasible, smoke-test the pinned Petclinic image with the new names; report what was verified.",
+      "created": "2026-12-04T17:10:23Z",
+      "hunk": "@@ -0,0 +1,37 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.config;\n+\n+import io.opentelemetry.containers.PostgresContainer;\n+\n+final class PetclinicLoadBenchmark implements LoadBenchmark {\n+  @Override\n+  public String id() {\n+    return \"petclinic\";\n+  }\n+\n+  @Override\n+  public String name() {\n+    return \"Petclinic\";\n+  }\n+\n+  @Override\n+  public String requestPath() {\n+    return \"/petclinic/api/owners/1\";\n+  }\n+\n+  @Override\n+  public App app() {\n+    return App.builder(\"spring-petclinic-rest.jar\")\n+        .port(9966)\n+        .readyPath(\"/petclinic/actuator/health\")\n+        .dependency(PostgresContainer.Connection.JDBC)\n+        .env(\"spring_profiles_active\", \"postgres,spring-data-jpa\")",
+      "id": "PRRT_kwDODJKVX86_z0_K",
+      "opened": "2026-12-04T17:10:23Z",
+      "path": "benchmark-overhead/src/test/java/io/opentelemetry/config/PetclinicLoadBenchmark.java",
+      "replies": [
+        {
+          "at": "2026-12-04T17:14:54Z",
+          "body": "Implemented in `88af2b24`. `LoadBenchmarkTest` and Spotless passed. The pinned Petclinic image became healthy with both profiles, returned seeded owner 1, and preserved the owner count. CodeQL skipped Java analysis because its database was too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4803167639"
+        }
+      ],
+      "reviewed": "4f416da486e163804772c1f130d1c7efb07c296f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4803114547"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Simplify the manual fixed-rate benchmark in this existing draft PR. Update #21858 directly on its verified head `open-telemetry/opentelemetry-java-instrumentation:trask-shared-benchmark-runner`, based on `main`. Preserve its base and draft state. Do not edit other PRs or create a follow-up PR as a workaround. Keep the existing branch and any platform-assigned follow-up branch; do not rename or replace either.\n\nUse the benchmark itself as the integration test. Remove the `validateLoadBenchmark` Gradle task, the registry's command-line entry point, `loadBenchmarkSelection`, and the separate hosted validation step. Keep the existing Gradle `test` task, automatically restricting it to `io.opentelemetry.OverheadTests` when the manual scenario is supplied so the workflow and local command do not need `--tests`. Keep `loadBenchmarkScenario` and `loadBenchmarkAgentDir` explicit and paired, the ID format guard before resolving `apps/<id>`, and the selected local app's assembly. Let the benchmark reject an unknown well-formed ID before starting containers; it is acceptable that this happens after the hosted agent build. Preserve the trusted upstream workflow boundary, quote dispatch inputs safely, and keep the selected scenario and build provenance with the result artifacts. Fold any remaining input packaging into the existing packaging step where practical; do not introduce a second workload list or validation task.\n\nDelete `OverheadSelectionTest` and `LoadBenchmarkTest`. Do not replace tests that assert driver literals, builder internals, or selection branches already exercised by the benchmark. Keep the existing focused checks for nontrivial measurement window and CPU math. For the one-request k6 preflight, use a built-in check threshold to make a non-200 response fail the k6 run and abort before JFR. Remove the Java preflight JSON export/parser and its unit tests; keep useful per-variant preflight diagnostics. Keep one shared k6 GET using the workload URL, no redirects and no body inspection. Do not change the rate, timing windows, full-run error/drop checks, reporting, or profiler artifacts. Preserve Petclinic and WebFlux workload and variant behavior, the existing driver/registry extension point, nightly Petclinic/CSV runs and both startup benchmarks.\n\nTrim the manual-load section of `benchmark-overhead/README.md` to a dispatch example, one local command with the expected agent JAR filenames, and a short pointer to the existing driver/registry definitions for adding a workload. Correct the stale claim about checking the seeded owner: the runner requires HTTP 200 without redirects or response-body assertions. Keep only the measurement interpretation details readers need. Use focused formatting/build validation and a short check of the actual k6 preflight if feasible; don't add a second test suite, run unrelated benchmarks, or dispatch a hosted bare-metal run.",
+      "created": "2026-12-04T17:59:33Z",
+      "hunk": "@@ -44,19 +44,28 @@ tasks.named<JavaCompile>(startupHelper.compileJavaTaskName) {\n   options.release.set(17)\n }\n \n+tasks.register<JavaExec>(\"validateLoadBenchmark\") {",
+      "id": "PRRT_kwDODJKVX86_1O_k",
+      "opened": "2026-12-04T17:59:33Z",
+      "path": "benchmark-overhead/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-04T18:16:24Z",
+          "body": "Implemented in c59759f9. Manual scenarios now run through the filtered `OverheadTests` task; the separate validation task and preflight JSON parser/tests are removed, and k6's `checks` threshold makes failed preflight abort before JFR. Focused Gradle/Spotless checks and successful/failing k6 preflight smoke checks passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4803950838"
+        }
+      ],
+      "reviewed": "1f22744e4d449ea07bb712eba6e8d16848950ff6",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4803728079"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please add integration coverage for this new preflight gate. `FixedRateLoadTest` tests parsing, reporting, and window filtering, but its k6 test never runs `load.js`, so status validation and redirect handling are untested. A small HTTP fixture should verify that HTTP 200 succeeds, a non-200 fails, and a redirect to a 200 endpoint fails without requesting the redirect target.",
+      "created": "2026-12-04T18:25:29Z",
+      "hunk": "@@ -28,17 +28,33 @@ final class FixedRateLoad {\n   static final int WARMUP_SECONDS = 60;\n   static final int MEASUREMENT_SECONDS = 120;\n \n-  static Measurement run(GenericContainer<?> app, Network network, String workload, Agent agent)\n+  static void preflight(Network network, LoadBenchmark workload, String prefix) throws IOException {\n+    try (var probe =\n+        k6(network, workload)\n+            .withEnv(\"BENCHMARK_PREFLIGHT\", \"true\")\n+            .withCommand(\"run\", \"/app/k6/load.js\")) {",
+      "id": "PRRT_kwDODJKVX86_1_qE",
+      "opened": "2026-12-04T18:25:30Z",
+      "path": "benchmark-overhead/src/test/java/io/opentelemetry/FixedRateLoad.java",
+      "replies": [
+        {
+          "at": "2026-12-04T18:26:24Z",
+          "body": "I’m keeping this out of the committed test suite. Each benchmark variant already runs `load.js` before JFR, and the coding run reported passing and failing preflight smoke checks. Redirect handling uses k6’s built-in `maxRedirects: 0`; a 3xx then fails the same HTTP 200 check. A separate HTTP fixture would duplicate the benchmark path to test that k6 option.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4804071459"
+        }
+      ],
+      "reviewed": "c59759f957664b905048df4ef9b640bf3393f37a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4804057905"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** When the HTTP-200 preflight check fails, `probe.getLogs()` in this `finally` block returns an empty string. The uploaded `*-preflight.log` is therefore empty exactly when it is needed for diagnosis.\n\n**Why:**\n\n- On a failed check, the k6 threshold `checks: [\"rate==1\"]` makes k6 exit with a nonzero code. `OneShotStartupCheckStrategy` then reports FAILED.\n- In Testcontainers 2.0.5, `GenericContainer.tryStart` catches the failure and calls `stop()` before it rethrows ([source](https://github.com/testcontainers/testcontainers-java/blob/2.0.5/core/src/main/java/org/testcontainers/containers/GenericContainer.java#L530-L551)).\n- `stop()` removes the container and sets `containerId = null` in its own `finally` ([source](https://github.com/testcontainers/testcontainers-java/blob/2.0.5/core/src/main/java/org/testcontainers/containers/GenericContainer.java#L637-L657)).\n- `getLogs()` then calls `LogUtils.getOutput` with a null ID, which returns `\"\"` ([source](https://github.com/testcontainers/testcontainers-java/blob/2.0.5/core/src/main/java/org/testcontainers/utility/LogUtils.java#L61-L64)).\n- The k6 output is only written to Testcontainers' own SLF4J error log, not to the report artifact.",
+      "created": "2026-12-04T19:07:40Z",
+      "hunk": "@@ -28,17 +28,33 @@ final class FixedRateLoad {\n   static final int WARMUP_SECONDS = 60;\n   static final int MEASUREMENT_SECONDS = 120;\n \n-  static Measurement run(GenericContainer<?> app, Network network, String workload, Agent agent)\n+  static void preflight(Network network, LoadBenchmark workload, String prefix) throws IOException {\n+    try (var probe =\n+        k6(network, workload)\n+            .withEnv(\"BENCHMARK_PREFLIGHT\", \"true\")\n+            .withCommand(\"run\", \"/app/k6/load.js\")) {\n+      try {\n+        probe.start();\n+      } finally {\n+        Files.writeString(OUTPUT.resolve(prefix + \"-preflight.log\"), probe.getLogs());",
+      "id": "PRRT_kwDODJKVX86_3OxP",
+      "opened": "2026-12-04T19:07:40Z",
+      "path": "benchmark-overhead/src/test/java/io/opentelemetry/FixedRateLoad.java",
+      "replies": [
+        {
+          "at": "2026-12-04T21:34:58Z",
+          "body": "Fixed in `39d41a68`; actual k6 success and failure runs retained their output, and a log-write failure did not mask the container failure.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4806244748"
+        }
+      ],
+      "reviewed": "c59759f957664b905048df4ef9b640bf3393f37a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4804601807"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Build the jar path from `appDirectory`, which is already computed here. `LoadBenchmark.appJar(Path)` can then be deleted (a separate edit). It has no other caller, and the jar path stays next to the directory check it depends on.\n\n**Why:** `appJar(Path.of(\".\"))` resolves to `./apps/<id>/build/libs/<jar>`, the same file as `appDirectory.resolve(\"build/libs\").resolve(app.jar())` ([LoadBenchmark.appJar](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c59759f957664b905048df4ef9b640bf3393f37a/benchmark-overhead/src/test/java/io/opentelemetry/config/LoadBenchmark.java#L35-L38)). Dropping its `validateId` call is safe: workloads come from `LoadBenchmarkRegistry.get`, which already validates the id ([source](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c59759f957664b905048df4ef9b640bf3393f37a/benchmark-overhead/src/test/java/io/opentelemetry/config/LoadBenchmarkRegistry.java#L14-L26)). The id has also already been used to build `appDirectory` here.\n\n```suggestion\n    Path appDirectory = Path.of(\"apps\").resolve(workload.id());\n    if (Files.isRegularFile(appDirectory.resolve(\"settings.gradle.kts\"))) {\n      Path appJar = appDirectory.resolve(\"build/libs\").resolve(app.jar());\n      container.withCopyFileToContainer(MountableFile.forHostPath(appJar), \"/app/\" + app.jar());\n    }\n```",
+      "created": "2026-12-04T19:07:40Z",
+      "hunk": "@@ -30,79 +33,65 @@ public final class BenchmarkAppContainer {\n       \"ghcr.io/open-telemetry/opentelemetry-java-instrumentation/\"\n           + \"petclinic-rest-base@sha256:c33578f9be13bb3ba31cd5f46fb308b71363f9913622fc928998c407767bb2d7\";\n   private static final Logger logger = LoggerFactory.getLogger(BenchmarkAppContainer.class);\n-  private static final int PETCLINIC_PORT = 9966;\n   private final AgentResolver agentResolver = new AgentResolver();\n \n   private final Network network;\n   private final Startable collector;\n   private final Agent agent;\n   private final NamingConventions namingConventions;\n   private final String serviceName;\n+  private final String resultsDirectory;\n \n   public BenchmarkAppContainer(\n       Network network,\n       Startable collector,\n       Agent agent,\n       NamingConventions namingConventions,\n-      String serviceName) {\n+      String serviceName,\n+      String resultsDirectory) {\n     this.network = network;\n     this.collector = collector;\n     this.agent = agent;\n     this.namingConventions = namingConventions;\n     this.serviceName = serviceName;\n+    this.resultsDirectory = resultsDirectory;\n   }\n \n-  public GenericContainer<?> buildPetclinic() throws Exception {\n-    return build(\n-            \"petclinic\", PETCLINIC_PORT, \"/petclinic/actuator/health\", \"spring-petclinic-rest.jar\")\n-        .withEnv(\"spring_profiles_active\", \"postgres,spring-data-jpa\")\n-        .withEnv(\"spring_sql_init_mode\", \"never\")\n-        .withEnv(\n-            \"spring_datasource_url\",\n-            \"jdbc:postgresql://postgres:5432/\" + PostgresContainer.DATABASE_NAME)\n-        .withEnv(\"spring_datasource_username\", PostgresContainer.USERNAME)\n-        .withEnv(\"spring_datasource_password\", PostgresContainer.PASSWORD)\n-        .withEnv(\"spring_jpa_hibernate_ddl-auto\", \"none\");\n-  }\n-\n-  public GenericContainer<?> buildWebFlux(Path appJar) throws Exception {\n-    String jarName = \"webflux-benchmark.jar\";\n-    return build(\"webflux\", 8080, \"/owners/1\", jarName)\n-        .withCopyFileToContainer(MountableFile.forHostPath(appJar), \"/app/\" + jarName)\n-        .withEnv(\n-            \"SPRING_R2DBC_URL\",\n-            \"r2dbc:postgresql://postgres:5432/\" + PostgresContainer.DATABASE_NAME)\n-        .withEnv(\"SPRING_R2DBC_USERNAME\", PostgresContainer.USERNAME)\n-        .withEnv(\"SPRING_R2DBC_PASSWORD\", PostgresContainer.PASSWORD);\n-  }\n-\n-  private GenericContainer<?> build(String workload, int port, String readyPath, String jarName)\n+  public GenericContainer<?> build(LoadBenchmark workload, Map<String, String> jvmProperties)\n       throws Exception {\n     Optional<Path> agentJar = agentResolver.resolve(agent);\n+    LoadBenchmark.App app = workload.app();\n \n-    // Both apps use the same JVM and image entrypoint.\n     GenericContainer<?> container =\n         new GenericContainer<>(DockerImageName.parse(IMAGE))\n             .withNetwork(network)\n-            .withNetworkAliases(workload)\n+            .withNetworkAliases(workload.id())\n             .withLogConsumer(new Slf4jLogConsumer(logger))\n-            .withExposedPorts(port)\n-            .withFileSystemBind(\n-                namingConventions.localResults(), namingConventions.containerResults())\n+            .withExposedPorts(app.port())\n+            .withFileSystemBind(resultsDirectory, namingConventions.containerResults())\n             .withCopyFileToContainer(\n                 MountableFile.forClasspathResource(\"overhead.jfc\"), \"/app/overhead.jfc\")\n-            .waitingFor(Wait.forHttp(readyPath).forPort(port))\n+            .waitingFor(Wait.forHttp(app.readyPath()).forPort(app.port()))\n             .dependsOn(collector)\n-            .withCommand(buildCommandline(jarName, agentJar));\n+            .withCommand(buildCommandline(app.jar(), agentJar, jvmProperties));\n+\n+    app.dependencies().forEach(dependency -> container.withEnv(dependency.environment()));\n+    container.withEnv(app.env());\n \n+    Path appDirectory = Path.of(\"apps\").resolve(workload.id());\n+    if (Files.isRegularFile(appDirectory.resolve(\"settings.gradle.kts\"))) {\n+      container.withCopyFileToContainer(\n+          MountableFile.forHostPath(workload.appJar(Path.of(\".\"))), \"/app/\" + app.jar());\n+    }",
+      "id": "PRRT_kwDODJKVX86_3OxV",
+      "opened": "2026-12-04T19:07:40Z",
+      "path": "benchmark-overhead/src/test/java/io/opentelemetry/containers/BenchmarkAppContainer.java",
+      "replies": [
+        {
+          "at": "2026-12-04T21:34:58Z",
+          "body": "Fixed in `39d41a68` by resolving the JAR from the checked app directory.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4806244669"
+        }
+      ],
+      "reviewed": "c59759f957664b905048df4ef9b640bf3393f37a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4804601820"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update existing PR #21858 directly on `open-telemetry/opentelemetry-java-instrumentation:trask-shared-benchmark-runner`. Keep it ready for review, based on `main`, and in its existing stack. Do not edit another PR, create a follow-up PR as a workaround, or rename or replace the head branch. If GitHub creates a platform-assigned follow-up branch, keep its assigned name.\n\nFix the empty diagnostic log in `benchmark-overhead/src/test/java/io/opentelemetry/FixedRateLoad.java` ([finding](https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4804601807)). On non-200, the k6 preflight threshold exits nonzero; Testcontainers 2.0.5 removes the failed one-shot container and clears its ID before `start()` throws, so `getLogs()` in `finally` writes an empty artifact. Capture stdout and stderr before teardown and retain them in the existing per-variant `*-preflight.log` on success and on a failed check. Verify the failure log has the k6 output, not merely an empty file or the Java exception, and that capturing/writing diagnostics does not hide the original failure. Keep the one-shot behavior, exact HTTP 200 predicate, redirect policy, fail-before-recording behavior, report paths, and no separate preflight JSON summary. Do not change timed-load semantics or startup/nightly benchmarks.\n\nSimplify the local app JAR lookup in `BenchmarkAppContainer` ([finding](https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4804601820)). Resolve `build/libs` and the existing `app.jar()` from the `appDirectory` used for the `settings.gradle.kts` check, and remove `LoadBenchmark.appJar(Path)` and any resulting dead code. Keep workload ID validation in the registry and leave the prepackaged Petclinic path unchanged.\n\nRun the focused formatter and relevant benchmark tests. If feasible, smoke-test a successful HTTP 200 preflight and a non-200 preflight with the actual k6 container and verify the exit outcome and retained logs in both cases. Do not run a full or hosted benchmark.",
+      "created": "2026-12-04T21:28:28Z",
+      "hunk": "@@ -28,17 +28,33 @@ final class FixedRateLoad {\n   static final int WARMUP_SECONDS = 60;\n   static final int MEASUREMENT_SECONDS = 120;\n \n-  static Measurement run(GenericContainer<?> app, Network network, String workload, Agent agent)\n+  static void preflight(Network network, LoadBenchmark workload, String prefix) throws IOException {\n+    try (var probe =\n+        k6(network, workload)\n+            .withEnv(\"BENCHMARK_PREFLIGHT\", \"true\")\n+            .withCommand(\"run\", \"/app/k6/load.js\")) {\n+      try {\n+        probe.start();\n+      } finally {\n+        Files.writeString(OUTPUT.resolve(prefix + \"-preflight.log\"), probe.getLogs());",
+      "id": "PRRT_kwDODJKVX86_618M",
+      "opened": "2026-12-04T21:28:28Z",
+      "path": "benchmark-overhead/src/test/java/io/opentelemetry/FixedRateLoad.java",
+      "replies": [
+        {
+          "at": "2026-12-04T21:34:58Z",
+          "body": "Implemented in `39d41a68`. Focused tests and Spotless passed. Actual k6 preflights verified HTTP 200 success, HTTP 503 failure with retained k6 output, and preservation of the original failure when log writing fails. CodeQL skipped Java analysis because its database was too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4806244714"
+        }
+      ],
+      "reviewed": "c59759f957664b905048df4ef9b640bf3393f37a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4806181865"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "A couple of times I used this to test a custom agent. Commented out the default agents and just added a new agent that pointed to a locally built file. Adding custom jvm args required a bit more modification. Planned to create a PR for that but forgot to do it.",
+      "created": "2026-12-05T08:32:40Z",
+      "hunk": "@@ -26,33 +24,6 @@ public static Stream<TestConfig> all() {\n     return Arrays.stream(Configs.values()).map(x -> x.config);\n   }\n \n-  public static TestConfig loadComparison(String directory, String workload) {\n-    if (directory.isBlank()) {\n-      throw new IllegalArgumentException(\"The comparison agent directory must not be blank\");\n-    }\n-    Path agentDir = Path.of(directory);\n-    for (String file : new String[] {\"release-agent.jar\", \"revision-agent.jar\"}) {\n-      Path jar = agentDir.resolve(file);\n-      if (!Files.isRegularFile(jar) || !Files.isReadable(jar)) {\n-        throw new IllegalArgumentException(\"Missing or unreadable comparison agent JAR: \" + jar);\n-      }\n-    }\n-    return petclinic()\n-        .name(workload)\n-        .description(\"compares no agent, latest release, and dispatched revision\")\n-        .withAgents(",
+      "id": "PRRT_kwDODJKVX87ADyPU",
+      "opened": "2026-12-05T08:32:40Z",
+      "path": "benchmark-overhead/src/test/java/io/opentelemetry/config/Configs.java",
+      "replies": [],
+      "reviewed": "39d41a68f6aac76fd5538ab3f43618d7365c6aed",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21858#discussion_r4810037835"
+    }
+  ]
+}

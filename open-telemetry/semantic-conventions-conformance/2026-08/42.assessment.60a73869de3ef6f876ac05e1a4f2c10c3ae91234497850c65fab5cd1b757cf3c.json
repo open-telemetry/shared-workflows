@@ -1,0 +1,445 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "5dac05b652007e2771fed3593fae74f1b5461ee4d90b27b8528ba6da6a7200b3",
+  "input_digest": "60a73869de3ef6f876ac05e1a4f2c10c3ae91234497850c65fab5cd1b757cf3c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/eb61b1489314f6dfc9d24eaaaed0ce1ead4b601f/tools/dotnet/OpenTelemetry.Conformance.Scenario/ScenarioLifecycle.cs",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/tools/dotnet/OpenTelemetry.Conformance.Scenario/ScenarioLifecycle.cs"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            using var input = Console.OpenStandardInput();\n            var discarded = new byte[1];\n            while (input.Read(discarded, 0, 1) > 0)",
+          "path": "tools/dotnet/OpenTelemetry.Conformance.Scenario/ScenarioLifecycle.cs",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/tools/dotnet/OpenTelemetry.Conformance.Scenario/ScenarioLifecycle.cs"
+        },
+        "reviewed": {
+          "excerpt": "        var input = Console.OpenStandardInput();\n        var discarded = new byte[1];\n        while (input.Read(discarded, 0, 1) > 0)",
+          "path": "tools/dotnet/OpenTelemetry.Conformance.Scenario/ScenarioLifecycle.cs",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/eb61b1489314f6dfc9d24eaaaed0ce1ead4b601f/tools/dotnet/OpenTelemetry.Conformance.Scenario/ScenarioLifecycle.cs"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6Zk1hi",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/eb61b1489314f6dfc9d24eaaaed0ce1ead4b601f/scenarios/http/dotnet/httpclient/scenarios/HttpClientScenario.cs",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/scenarios/http/dotnet/httpclient/scenarios/HttpClientScenario.cs"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        var baseUrl = ScenarioEnvironment.Require(\"MOCK_SERVER_URL\");\n\n        // The requests below concatenate this with each path, so a malformed value would otherwise\n        // surface as \"an invalid request URI was provided\" from deep in HttpClient, naming neither\n        // the variable nor what it held.\n        if (!Uri.TryCreate(baseUrl, UriKind.Absolute, out var mockServerUri)\n            || mockServerUri.Scheme != Uri.UriSchemeHttp)\n        {\n            throw new ArgumentException($\"MOCK_SERVER_URL must be an http:// URL: {baseUrl}\");\n        }\n\n        // One client for the whole sequence, which is how HttpClient is meant to be used and what\n        // an instrumentation is written against.\n        using var client = new HttpClient();",
+          "path": "scenarios/http/dotnet/httpclient/scenarios/HttpClientScenario.cs",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/scenarios/http/dotnet/httpclient/scenarios/HttpClientScenario.cs"
+        },
+        "reviewed": {
+          "excerpt": "        var baseUrl = ScenarioEnvironment.Require(\"MOCK_SERVER_URL\");\n\n        // One client for the whole sequence, which is how HttpClient is meant to be used and what\n        // an instrumentation is written against.\n        using var client = new HttpClient();",
+          "path": "scenarios/http/dotnet/httpclient/scenarios/HttpClientScenario.cs",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/eb61b1489314f6dfc9d24eaaaed0ce1ead4b601f/scenarios/http/dotnet/httpclient/scenarios/HttpClientScenario.cs"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6Zk1ho",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/eb61b1489314f6dfc9d24eaaaed0ce1ead4b601f/tools/http/test-client/dotnet/OpenTelemetry.Conformance.Http/HttpServerWorkload.cs",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/tools/http/test-client/dotnet/OpenTelemetry.Conformance.Http/HttpServerWorkload.cs",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/tools/http/test-client/dotnet/OpenTelemetry.Conformance.Http.Tests/HttpServerWorkloadTests.cs"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    /// <remarks>\n    /// The whole answer contract in one method, so every .NET framework answers identically.\n    /// <para>\n    /// <paramref name=\"requestBody\"/> is null or empty for a request that carried none: a\n    /// framework that hands over a body stream reports the absent body as an empty string, while\n    /// one that models it as optional reports null. Both mean the same thing here, so the answer\n    /// does not depend on which a framework chose.\n    /// </para>\n    /// </remarks>",
+          "path": "tools/http/test-client/dotnet/OpenTelemetry.Conformance.Http/HttpServerWorkload.cs",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/tools/http/test-client/dotnet/OpenTelemetry.Conformance.Http/HttpServerWorkload.cs"
+        },
+        "reviewed": {
+          "excerpt": "    /// <remarks>\n    /// The whole answer contract in one method, so every .NET framework answers identically.\n    /// <paramref name=\"requestBody\"/> is null for a request that carried none.\n    /// </remarks>",
+          "path": "tools/http/test-client/dotnet/OpenTelemetry.Conformance.Http/HttpServerWorkload.cs",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/eb61b1489314f6dfc9d24eaaaed0ce1ead4b601f/tools/http/test-client/dotnet/OpenTelemetry.Conformance.Http/HttpServerWorkload.cs"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6Zk1hr",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6Zos6C",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/cf35f876131703af34566873577b28c3be53e199/scenarios/http/dotnet/aspnetcore/opentelemetry-aspnetcore/server/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/scenarios/http/dotnet/aspnetcore/opentelemetry-aspnetcore/server/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/cf35f876131703af34566873577b28c3be53e199/scenarios/http/dotnet/aspnetcore/opentelemetry-aspnetcore/Program.cs",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/scenarios/http/dotnet/aspnetcore/opentelemetry-aspnetcore/Program.cs"
+      ],
+      "id": "PRRT_kwDOTuzK5c6Zot3P",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/cf35f876131703af34566873577b28c3be53e199/scenarios/http/dotnet/httpclient/opentelemetry-http/client/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/scenarios/http/dotnet/httpclient/opentelemetry-http/client/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/scenarios/http/dotnet/httpclient/opentelemetry-http/client/data.json"
+      ],
+      "id": "PRRT_kwDOTuzK5c6Zouyp",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/23a213aa75382f0e503a4d74e40cb45a6c533451/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/ad85f95ea36533b373691b819576b2ca9a3c9b7c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: Set up .NET\n        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0",
+          "path": ".github/workflows/runner.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/.github/workflows/runner.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Set up .NET\n        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v6.0.0",
+          "path": ".github/workflows/runner.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/23a213aa75382f0e503a4d74e40cb45a6c533451/.github/workflows/runner.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6Zrki2",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/23a213aa75382f0e503a4d74e40cb45a6c533451/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/ad85f95ea36533b373691b819576b2ca9a3c9b7c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: Set up .NET\n        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0",
+          "path": ".github/workflows/runner.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/.github/workflows/runner.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Set up .NET\n        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v6.0.0",
+          "path": ".github/workflows/runner.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/23a213aa75382f0e503a4d74e40cb45a6c533451/.github/workflows/runner.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6Zrkin",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ca38c265713bc400892cbfbd466eb8e0022271ee/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ca38c265713bc400892cbfbd466eb8e0022271ee/scenarios/http/dotnet/global.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/scenarios/http/dotnet/global.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/a036babd2bb38da6b58175207da3eb3b3fead2b9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: Set up .NET\n        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0\n        with:\n          global-json-file: scenarios/http/dotnet/global.json",
+          "path": ".github/workflows/runner.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/.github/workflows/runner.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Set up .NET\n        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v6.0.0\n        with:\n          dotnet-version: \"10.0.x\"",
+          "path": ".github/workflows/runner.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ca38c265713bc400892cbfbd466eb8e0022271ee/.github/workflows/runner.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6aDM35",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ca38c265713bc400892cbfbd466eb8e0022271ee/.gitignore",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/.gitignore",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ca38c265713bc400892cbfbd466eb8e0022271ee/tools/dotnet/Directory.Build.props",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/tools/dotnet/Directory.Build.props",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ca38c265713bc400892cbfbd466eb8e0022271ee/scenarios/http/dotnet/Directory.Build.props",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/scenarios/http/dotnet/Directory.Build.props",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ca38c265713bc400892cbfbd466eb8e0022271ee/tools/dotnet/src/otel_conformance_dotnet/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/tools/dotnet/src/otel_conformance_dotnet/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/ad3c61a791e23dc13d65fc3e46e4f02b93c9415d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# .NET: what a build writes, which the artifacts output layout collects into\n# one directory per build root.\nartifacts/",
+          "path": ".gitignore",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/.gitignore"
+        },
+        "reviewed": {
+          "excerpt": "# .NET: what a build and a scenario's `setup` compile into, anywhere in the\n# tree, which is where the SDK puts them and not something a project chooses.\nbin/\nobj/",
+          "path": ".gitignore",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ca38c265713bc400892cbfbd466eb8e0022271ee/.gitignore"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6aDN3R",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ca38c265713bc400892cbfbd466eb8e0022271ee/scenarios/http/dotnet/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/scenarios/http/dotnet/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/6ea60a6ba7518662b3b07659fc2484ea293b7a70"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Two packages: an ASP.NET Core server and a `System.Net.Http.HttpClient` client,\neach measured with the OpenTelemetry instrumentation written for it.\n\nOn .NET 10 those instrumentations are mostly subscriptions rather than\nimplementations. `System.Net.Http` and ASP.NET Core emit the spans and metrics\nthemselves, and a package here turns that on and exports it. So a divergence a\nscenario records is usually the platform's to close rather than the package's,\nand its `conformance.yaml` says which.\n\n```text",
+          "path": "scenarios/http/dotnet/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/scenarios/http/dotnet/README.md"
+        },
+        "reviewed": {
+          "excerpt": "Two packages: an ASP.NET Core server and a `System.Net.Http.HttpClient` client,\neach measured with the OpenTelemetry instrumentation written for it.\n\n```text",
+          "path": "scenarios/http/dotnet/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ca38c265713bc400892cbfbd466eb8e0022271ee/scenarios/http/dotnet/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6aDR1O",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6aDVBl",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6aDVWm",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ca38c265713bc400892cbfbd466eb8e0022271ee/tools/dotnet/Directory.Build.props",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/tools/dotnet/Directory.Build.props",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ca38c265713bc400892cbfbd466eb8e0022271ee/tools/dotnet/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/tools/dotnet/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/5ec4e1c823160445e5d084fe224790f81eda3f31"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  The build conventions every .NET conformance project shares. MSBuild finds\n  this file by walking up from a project, so it reaches the projects here on\n  its own, and a domain's build root imports it.",
+          "path": "tools/dotnet/Directory.Build.props",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/tools/dotnet/Directory.Build.props"
+        },
+        "reviewed": {
+          "excerpt": "  The build conventions every .NET conformance project shares. MSBuild finds\n  this file by walking up from a project, so it reaches the projects here on\n  its own, and a domain's build root imports it — the same split as\n  `tools/java/gradle-plugins`, which a domain's Gradle build includes rather\n  than restating.",
+          "path": "tools/dotnet/Directory.Build.props",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ca38c265713bc400892cbfbd466eb8e0022271ee/tools/dotnet/Directory.Build.props"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6aDemI",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6aEXy2",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ca38c265713bc400892cbfbd466eb8e0022271ee/tools/http/test-client/dotnet/Directory.Packages.props",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/tools/http/test-client/dotnet/Directory.Packages.props"
+      ],
+      "id": "PRRT_kwDOTuzK5c6aEZvc",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ca38c265713bc400892cbfbd466eb8e0022271ee/tools/http/test-client/dotnet/OpenTelemetry.Conformance.Http/HttpClientWorkload.cs",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/tools/http/test-client/dotnet/OpenTelemetry.Conformance.Http/HttpClientWorkload.cs",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/edc0556fc0bb3b2db35d5d4d9571780238595869"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    private static string Abbreviate(string value)\n    {\n        var singleLine = value.ReplaceLineEndings(\" \");\n        return singleLine.Length <= 60 ? singleLine : singleLine[..60];\n    }",
+          "path": "tools/http/test-client/dotnet/OpenTelemetry.Conformance.Http/HttpClientWorkload.cs",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/tools/http/test-client/dotnet/OpenTelemetry.Conformance.Http/HttpClientWorkload.cs"
+        },
+        "reviewed": {
+          "excerpt": "    private static string Abbreviate(string value)\n    {\n        var singleLine = value.Replace('\\r', ' ').Replace('\\n', ' ');\n        return singleLine.Length <= 60 ? singleLine : singleLine[..60];\n    }",
+          "path": "tools/http/test-client/dotnet/OpenTelemetry.Conformance.Http/HttpClientWorkload.cs",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ca38c265713bc400892cbfbd466eb8e0022271ee/tools/http/test-client/dotnet/OpenTelemetry.Conformance.Http/HttpClientWorkload.cs"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6aEb1Y",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d1131e6aab16425fbf8d0dd1001e1a3e738cfa81/tools/dotnet/OpenTelemetry.Conformance.Scenario.Sdk/ScenarioSdk.cs",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/tools/dotnet/OpenTelemetry.Conformance.Scenario.Sdk/ScenarioSdk.cs",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d1131e6aab16425fbf8d0dd1001e1a3e738cfa81/tools/http/test-client/python/src/otel_http_test_client/__main__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/tools/http/test-client/python/src/otel_http_test_client/__main__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/4bea9603404ec75cf996caa623d9bc710ff75191"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        try\n        {\n            tracingFlushed =\n                this.tracerProvider.ForceFlush(RemainingFlushTimeoutMilliseconds(elapsed));\n            metricsFlushed =\n                this.meterProvider.ForceFlush(RemainingFlushTimeoutMilliseconds(elapsed));\n        }\n        finally\n        {\n            try\n            {\n                this.tracerProvider.Dispose();\n            }\n            finally\n            {\n                this.meterProvider.Dispose();\n            }\n        }\n\n        if (!tracingFlushed || !metricsFlushed)\n        {\n            throw new InvalidOperationException(\n                \"the OpenTelemetry SDK did not flush completely within its shutdown budget \"\n                + $\"(tracing: {tracingFlushed}, metrics: {metricsFlushed})\");\n        }",
+          "path": "tools/dotnet/OpenTelemetry.Conformance.Scenario.Sdk/ScenarioSdk.cs",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/tools/dotnet/OpenTelemetry.Conformance.Scenario.Sdk/ScenarioSdk.cs"
+        },
+        "reviewed": {
+          "excerpt": "    public void Dispose()\n    {\n        this.tracerProvider.ForceFlush(FlushTimeoutMilliseconds);\n        this.meterProvider.ForceFlush(FlushTimeoutMilliseconds);\n        this.tracerProvider.Dispose();\n        this.meterProvider.Dispose();\n    }",
+          "path": "tools/dotnet/OpenTelemetry.Conformance.Scenario.Sdk/ScenarioSdk.cs",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d1131e6aab16425fbf8d0dd1001e1a3e738cfa81/tools/dotnet/OpenTelemetry.Conformance.Scenario.Sdk/ScenarioSdk.cs"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6aWCDp",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2f160285387bebc4474dda4c7d826725db2fa831/scenarios/http/dotnet/global.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/scenarios/http/dotnet/global.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/81a7deca5887d14ed0d1a4fdcd3c9a61bc55d4fb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    \"version\": \"10.0.400\"",
+          "path": "scenarios/http/dotnet/global.json",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/scenarios/http/dotnet/global.json"
+        },
+        "reviewed": {
+          "excerpt": "    \"version\": \"10.0.303\"",
+          "path": "scenarios/http/dotnet/global.json",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2f160285387bebc4474dda4c7d826725db2fa831/scenarios/http/dotnet/global.json"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6aYjqG",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f156f6959ec283a59e54ad588b0b481e1498e6d6/tools/dotnet/OpenTelemetry.Conformance.Scenario/ScenarioLifecycle.cs",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/tools/dotnet/OpenTelemetry.Conformance.Scenario/ScenarioLifecycle.cs",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/239e44cc43e48dafe68f3506ecb065a14bb60dcf"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    public static Task WaitForEofAsync() => Task.Factory.StartNew(\n        static () =>\n        {\n            using var input = Console.OpenStandardInput();\n            var discarded = new byte[1];\n            while (input.Read(discarded, 0, 1) > 0)\n            {\n                // Nothing arrives on standard input; only its close is the signal.\n            }\n        },\n        CancellationToken.None,\n        TaskCreationOptions.LongRunning,\n        TaskScheduler.Default);",
+          "path": "tools/dotnet/OpenTelemetry.Conformance.Scenario/ScenarioLifecycle.cs",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/tools/dotnet/OpenTelemetry.Conformance.Scenario/ScenarioLifecycle.cs"
+        },
+        "reviewed": {
+          "excerpt": "    public static Task WaitForEofAsync() => Task.Run(() =>\n    {\n        using var input = Console.OpenStandardInput();\n        var discarded = new byte[1];\n        while (input.Read(discarded, 0, 1) > 0)\n        {\n            // Nothing arrives on standard input; only its close is the signal.\n        }\n    });",
+          "path": "tools/dotnet/OpenTelemetry.Conformance.Scenario/ScenarioLifecycle.cs",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f156f6959ec283a59e54ad588b0b481e1498e6d6/tools/dotnet/OpenTelemetry.Conformance.Scenario/ScenarioLifecycle.cs"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6bziFA",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0d08f1074b44d3a867b85361ec94d5ecdbc97ce6/scenarios/http/dotnet/httpclient/scenarios/HttpClientScenario.cs",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/scenarios/http/dotnet/httpclient/scenarios/HttpClientScenario.cs",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/2e336200155d93f56db9e8a0ab1d210b7059ad3f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                    request.Content = new StringContent(\n                        body, Encoding.UTF8, HttpContract.ContentType);",
+          "path": "scenarios/http/dotnet/httpclient/scenarios/HttpClientScenario.cs",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dfd20d85e458e2ee37522c0658c3e686802a9053/scenarios/http/dotnet/httpclient/scenarios/HttpClientScenario.cs"
+        },
+        "reviewed": {
+          "excerpt": "                    request.Content = new StringContent(\n                        body, Encoding.UTF8, new MediaTypeHeaderValue(HttpContract.ContentType));",
+          "path": "scenarios/http/dotnet/httpclient/scenarios/HttpClientScenario.cs",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0d08f1074b44d3a867b85361ec94d5ecdbc97ce6/scenarios/http/dotnet/httpclient/scenarios/HttpClientScenario.cs"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6bz-nh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6b0ajj",
+      "kind": null,
+      "original": "PRRT_kwDOTuzK5c6bz-nh",
+      "status": "duplicate"
+    }
+  ]
+}

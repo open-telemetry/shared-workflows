@@ -1,0 +1,44 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "add7940748a09f3dbf8683c825fc61af260d4be25f3198daee96d751788b779b",
+  "input_digest": "6bb24f5c1b9664870dee1bd530e7c91a2f460bd2b6407475682acc5f654f576c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d639b9948914e3bf647dfe83c42e5ba8d0a5e5fc/docs/gen-ai/non-normative/models.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3cfb9e6e2344a337f9378e2bfdfd8ed9e1f20ca2/docs/gen-ai/non-normative/models.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    score: float | None = Field(\n        default=None, description=\"The relevance score of the document.\"\n    )",
+          "path": "docs/gen-ai/non-normative/models.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/3cfb9e6e2344a337f9378e2bfdfd8ed9e1f20ca2/docs/gen-ai/non-normative/models.py"
+        },
+        "reviewed": {
+          "excerpt": "    score: float | SkipJsonSchema[None] = Field(\n        default_factory=lambda: None,\n        description=\"The relevance score of the document.\",\n    )",
+          "path": "docs/gen-ai/non-normative/models.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/d639b9948914e3bf647dfe83c42e5ba8d0a5e5fc/docs/gen-ai/non-normative/models.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6TVzbC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6TV1Vo",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6TXek1",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e6a91ca20f57330617b4e8037c60992de6f65e496323fda5c77e3d57ce2a5602",
+  "input_digest": "caf7525017771203d46ab489f4939f800f39185a7de10b7af41cf3ce6f2cbc25",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ea91517d6bfba73b0e6905b2fcf6ff656ec76c42/instrumentation/mongo/mongo-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_1/ClusterInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/670ffac7dbf6571599fab0602d8db6ce194f813f/instrumentation/mongo/mongo-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_1/ClusterInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/670ffac7dbf6571599fab0602d8db6ce194f813f/instrumentation/mongo/mongo-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_1/ClusterSettingsBuilderInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/670ffac7dbf6571599fab0602d8db6ce194f813f/instrumentation/mongo/mongo-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_1/MongoClientUriInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @Advice.OnMethodEnter(suppress = Throwable.class, inline = false)\n    public static void captureConfiguredTarget(\n        @Advice.Argument(0) ClusterId clusterId, @Advice.Argument(1) ClusterSettings settings) {\n      MongoClusterTargets.register(clusterId, MongoClusterSettings.configuredTarget(settings));\n    }",
+          "path": "instrumentation/mongo/mongo-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_1/ClusterInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/670ffac7dbf6571599fab0602d8db6ce194f813f/instrumentation/mongo/mongo-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_1/ClusterInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "    @Advice.OnMethodEnter(suppress = Throwable.class, inline = false)\n    public static void captureConfiguredTarget(\n        @Advice.Argument(0) ClusterId clusterId, @Advice.Argument(1) ClusterSettings settings) {\n      // drivers covered by this module resolve SRV hosts before constructing the cluster\n      MongoClusterTargets.register(clusterId, MongoServerTarget.seeds(settings.getHosts()));\n    }",
+          "path": "instrumentation/mongo/mongo-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_1/ClusterInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ea91517d6bfba73b0e6905b2fcf6ff656ec76c42/instrumentation/mongo/mongo-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_1/ClusterInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86colBs",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/68e4fb95e8e59dc5b707e494188ed30ceb6e8885/instrumentation/mongo/mongo-3.1/library/src/main/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoServerTarget.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/670ffac7dbf6571599fab0602d8db6ce194f813f/instrumentation/mongo/mongo-3.1/library/src/main/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoServerTarget.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/670ffac7dbf6571599fab0602d8db6ce194f813f/instrumentation/mongo/mongo-3.1/library/src/test/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoServerTargetTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d9d09e3897a71ab3a388456dfb112e0cd1b2c398"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (unixSocketTarget != null) {\n      if (hosts.size() > 1) {\n        return null;\n      }\n      return from(unixSocketTarget);\n    }",
+          "path": "instrumentation/mongo/mongo-3.1/library/src/main/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoServerTarget.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/670ffac7dbf6571599fab0602d8db6ce194f813f/instrumentation/mongo/mongo-3.1/library/src/main/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoServerTarget.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (unixSocketTarget != null) {\n      if (seeds.size() > 1) {\n        return null;\n      }\n      return from(unixSocketTarget);\n    }",
+          "path": "instrumentation/mongo/mongo-3.1/library/src/main/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoServerTarget.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/68e4fb95e8e59dc5b707e494188ed30ceb6e8885/instrumentation/mongo/mongo-3.1/library/src/main/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoServerTarget.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gb4F6",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

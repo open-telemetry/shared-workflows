@@ -1,0 +1,115 @@
+{
+  "head": "a06fdf7fa625b7e71273de9e3ca8a7c8c08d7766",
+  "merge": "8d25a308461495ffb15cef7519bb6e2725641f68",
+  "merged": "2026-12-16T16:55:53Z",
+  "missing_roots": 0,
+  "number": 1271,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Responses streams set this field only at the terminal event, although the existing streaming cassette already supplies `service_tier=\"default\"` in `response.created`. Because `process_event()` copies only the model, the new first-chunk snapshot freezes the tier as absent and both streaming timing metrics omit it. Capture the tier from response-bearing events in `response_wrappers.py` before chunk timing is recorded, and add sync/async Responses streaming regression tests.",
+      "created": "2026-12-15T21:30:51Z",
+      "hunk": "@@ -993,10 +986,7 @@ def set_invocation_response_attributes(\n         invocation.response_model_name = response.model\n     invocation.response_id = response.id\n \n-    if response.service_tier is not None:\n-        invocation.attributes[\n-            OpenAIAttributes.OPENAI_RESPONSE_SERVICE_TIER\n-        ] = response.service_tier\n+    invocation.response_service_tier = response.service_tier",
+      "id": "PRRT_kwDOSbspP87EqZ0k",
+      "opened": "2026-12-15T21:30:52Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+      "replies": [
+        {
+          "at": "2026-12-15T22:09:04Z",
+          "body": "`response.created` isn't an output chunk - its `service_tier` echoes the request (`auto` in most cassettes; `default` only where `default` was requested). With #1204, timing metrics start at the first output chunk, and Responses output deltas don't carry the tier; the tier that processed the request only arrives in `response.completed`. Semconv sets it on timing metrics only when known by the first chunk, so it's intentionally omitted from Responses streaming timing metrics and recorded on duration and token usage.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1271#discussion_r4937594225"
+        }
+      ],
+      "reviewed": "c20a636b51f3571486870890938ce0a5807ebc68",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1271#discussion_r4937111833"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The only new `auto` regression test calls `create_chat_invocation()` directly with a `SimpleNamespace`, bypassing the instrumented client; the Responses `extract_params()` change has no `auto` regression test. Also, no conformance scenario passes `service_tier`, so the new request attribute is never exercised there. Please add cassette-backed public-client coverage for `auto` in Chat Completions and Responses (sync/async), and exercise it in conformance, as required by the [instrumentation test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-15T21:30:51Z",
+      "hunk": "@@ -1053,3 +1038,34 @@ def test_chat_invocation_records_max_tokens(\n     assert (\n         span.attributes[GenAIAttributes.GEN_AI_REQUEST_MAX_TOKENS] == expected\n     )\n+\n+\n+@pytest.mark.parametrize(\n+    \"request_kwargs\",\n+    [\n+        {\"service_tier\": \"auto\"},\n+        {\"extra_body\": {\"service_tier\": \"auto\"}},\n+    ],\n+)\n+def test_chat_invocation_records_auto_request_service_tier(\n+    tracer_provider,\n+    meter_provider,\n+    logger_provider,\n+    span_exporter,\n+    request_kwargs,\n+):\n+    handler = TelemetryHandler(\n+        tracer_provider=tracer_provider,\n+        meter_provider=meter_provider,\n+        logger_provider=logger_provider,\n+    )\n+    invocation = create_chat_invocation(\n+        handler,\n+        {\"model\": DEFAULT_MODEL, **request_kwargs},\n+        SimpleNamespace(),\n+        capture_content=False,",
+      "id": "PRRT_kwDOSbspP87EqZ1Y",
+      "opened": "2026-12-15T21:30:52Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_utils.py",
+      "replies": [
+        {
+          "at": "2026-12-15T22:18:22Z",
+          "body": "Addressed in https://github.com/open-telemetry/opentelemetry-python-genai/pull/1271/commits/6dba0898a7607d871ad416d3b49f671792d871f7",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1271#discussion_r4937704560"
+        }
+      ],
+      "reviewed": "c20a636b51f3571486870890938ce0a5807ebc68",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1271#discussion_r4937111925"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new service-tier tests only finalize with `stop()`; none verifies these attributes after `fail()`. Please add failure-path coverage asserting that a requested `auto` tier survives a provider error, an unavailable response tier remains absent, and a known response tier is retained on spans and inference metrics. This is required by the [util testing rules](../../util/opentelemetry-util-genai/AGENTS.md#7-tests).",
+      "created": "2026-12-15T22:15:48Z",
+      "hunk": "@@ -431,6 +468,8 @@ def _get_attributes(self) -> dict[str, AttributeValue]:\n                 self.data.request_stop_sequences,\n             ),\n             (GenAI.GEN_AI_REQUEST_SEED, self.data.request_seed),\n+            (_GEN_AI_REQUEST_SERVICE_TIER, self.data.request_service_tier),\n+            (_GEN_AI_RESPONSE_SERVICE_TIER, self.data.response_service_tier),",
+      "id": "PRRT_kwDOSbspP87Err-R",
+      "opened": "2026-12-15T22:15:49Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+      "replies": [
+        {
+          "at": "2026-12-15T22:22:20Z",
+          "body": "Addressed in https://github.com/open-telemetry/opentelemetry-python-genai/pull/1271/commits/20127b344cb2b90c0d5174632e3acb6c10159383",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1271#discussion_r4937749677"
+        }
+      ],
+      "reviewed": "6dba0898a7607d871ad416d3b49f671792d871f7",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1271#discussion_r4937673065"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "Can we cover `responses.create(..., extra_body={\"service_tier\": \"auto\"})` too? The SDK sends that tier, but the span drops it. Chat Completions already handles `extra_body`; can we share the lookup and follow the SDK’s precedence?",
+      "created": "2026-12-16T00:09:17Z",
+      "hunk": "@@ -237,11 +237,7 @@ def extract_params(\n         ),\n         conversation_id=_extract_conversation_id(conversation),\n         max_output_tokens=_get_int(max_output_tokens),\n-        service_tier=(\n-            service_tier\n-            if isinstance(service_tier, str) and service_tier != \"auto\"\n-            else None\n-        ),\n+        service_tier=service_tier if isinstance(service_tier, str) else None,",
+      "id": "PRRT_kwDOSbspP87EuTpU",
+      "opened": "2026-12-16T00:09:17Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+      "replies": [
+        {
+          "at": "2026-12-16T01:07:48Z",
+          "body": "Good catch, fixed in https://github.com/open-telemetry/opentelemetry-python-genai/pull/1271/commits/a06fdf7fa625b7e71273de9e3ca8a7c8c08d7766. Chat and Responses now share the lookup, with `extra_body` taking precedence since the SDK merges it over the body. Responses tests cover kwarg, `extra_body`, and both.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1271#discussion_r4939311471"
+        }
+      ],
+      "reviewed": "20127b344cb2b90c0d5174632e3acb6c10159383",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1271#discussion_r4938826358"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "Can we re-record the `auto` cassettes, including conformance? They reuse the original request IDs with `auto` added, so they verify our mapping but not what OpenAI returned for that request. ",
+      "created": "2026-12-16T00:10:26Z",
+      "hunk": "@@ -0,0 +1,134 @@\n+interactions:\n+- request:\n+    body: |-\n+      {\n+        \"messages\": [\n+          {\n+            \"role\": \"user\",\n+            \"content\": \"Say this is a test\"\n+          }\n+        ],\n+        \"model\": \"gpt-4o-mini\",\n+        \"service_tier\": \"auto\",",
+      "id": "PRRT_kwDOSbspP87EuVIo",
+      "opened": "2026-12-16T00:10:26Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/cassettes/test_async_chat_completion_auto_service_tier.yaml",
+      "replies": [
+        {
+          "at": "2026-12-16T01:07:50Z",
+          "body": "Re-recorded all `auto` cassettes, including conformance, in https://github.com/open-telemetry/opentelemetry-python-genai/pull/1271/commits/a06fdf7fa625b7e71273de9e3ca8a7c8c08d7766.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1271#discussion_r4939311653"
+        }
+      ],
+      "reviewed": "20127b344cb2b90c0d5174632e3acb6c10159383",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1271#discussion_r4938836538"
+    }
+  ]
+}

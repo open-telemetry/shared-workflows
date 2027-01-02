@@ -1,0 +1,657 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "0883c14493f3404959811c996213dc6cca85795083b7cf9a9194a619d6ddb605",
+  "input_digest": "f86073cc21ccad28d4ddf620fc7b523467145568f862d35a11ff11c659522b57",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d1b6d89ade1bc069b2df8a806276fdcac5d35237/tools/report/src/conformance_report/_aggregate.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/tools/report/src/conformance_report/_aggregate.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/5b626e0b16216a14e1d5e05babca5a13a6fe984e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            entry[\"missing\"] = sorted(set(attributes) - set(emitted))\n            entry[\"coverage\"] = _coverage(attributes, emitted)\n            # Metrics and events are identified by name alone.\n            if singular == \"span\":\n                entry[\"identity\"] = {\n                    \"attributes\": sorted(emitted),\n                    \"span_kind\": declared.get(\"kind\"),\n                }\n            built.append(entry)",
+          "path": "tools/report/src/conformance_report/_aggregate.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/tools/report/src/conformance_report/_aggregate.py"
+        },
+        "reviewed": {
+          "excerpt": "            entry[\"missing\"] = sorted(set(attributes) - set(emitted))\n            entry[\"coverage\"] = _coverage(attributes, emitted)\n            # The identity the ecosystem explorer keys telemetry on: spans by\n            # kind and attribute set, metrics and events by name alone.\n            identity: dict[str, Any] = {\"attributes\": sorted(emitted)}\n            if singular == \"span\":\n                identity[\"span_kind\"] = declared.get(\"kind\")\n            entry[\"identity\"] = identity\n            built.append(entry)",
+          "path": "tools/report/src/conformance_report/_aggregate.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d1b6d89ade1bc069b2df8a806276fdcac5d35237/tools/report/src/conformance_report/_aggregate.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6c21Nk",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d1b6d89ade1bc069b2df8a806276fdcac5d35237/tools/report/src/conformance_report/_markdown.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/tools/report/src/conformance_report/_markdown.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/5b626e0b16216a14e1d5e05babca5a13a6fe984e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    # Requirement changes can move coverage without changing emitted names.\n    was: Mapping[str, Mapping[str, int]] | None = old.get(\"coverage\")\n    now: Mapping[str, Mapping[str, int]] | None = new.get(\"coverage\")\n    if was is None and now is None:\n        return\n    if was is None or now is None:\n        state = \"now\" if was is None else \"no longer\"\n        yield f\"- `{target_id}` `{signal}` {state} declared by the registry\"\n        return\n    for level in sorted(set(was) | set(now)):\n        before = was.get(level, {\"emitted\": 0, \"declared\": 0})\n        after = now.get(level, {\"emitted\": 0, \"declared\": 0})\n        if before != after:\n            yield (\n                f\"- `{target_id}` `{signal}` `{level}` coverage \"\n                f\"{before['emitted']}/{before['declared']} → \"\n                f\"{after['emitted']}/{after['declared']}\"\n            )",
+          "path": "tools/report/src/conformance_report/_markdown.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/tools/report/src/conformance_report/_markdown.py"
+        },
+        "reviewed": {
+          "excerpt": "    old_attributes, new_attributes = _emitted(old), _emitted(new)\n    for signal in sorted(set(old_attributes) | set(new_attributes)):\n        gained = new_attributes.get(signal, set()) - old_attributes.get(\n            signal, set()\n        )\n        lost = old_attributes.get(signal, set()) - new_attributes.get(\n            signal, set()\n        )\n        for attribute in sorted(gained):\n            yield f\"- `{target_id}` `{signal}` **+** `{attribute}`\"\n        for attribute in sorted(lost):\n            yield f\"- `{target_id}` `{signal}` **−** `{attribute}`\"",
+          "path": "tools/report/src/conformance_report/_markdown.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d1b6d89ade1bc069b2df8a806276fdcac5d35237/tools/report/src/conformance_report/_markdown.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6c21O9",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d1b6d89ade1bc069b2df8a806276fdcac5d35237/tools/report/src/conformance_report/_aggregate.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/tools/report/src/conformance_report/_aggregate.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/5b626e0b16216a14e1d5e05babca5a13a6fe984e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _runner(target: Target) -> str:\n    \"\"\"Return the target's runner, or raise if no registry can be identified.\"\"\"\n    if target.runner is None:\n        raise RuntimeError(\n            f\"{target.path} declares no `runner:`, so the report cannot tell \"\n            \"what registry it was measured against\"\n        )\n    return target.runner\n\n\ndef _domains(targets: Iterable[Target]) -> dict[str, Domain]:\n    \"\"\"Resolve one domain per runner named by the targets.\"\"\"\n    resolved: dict[str, Domain] = {}\n    for target in targets:\n        name = _runner(target)\n        if name in resolved:\n            continue\n        found = load_domain(name)",
+          "path": "tools/report/src/conformance_report/_aggregate.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/tools/report/src/conformance_report/_aggregate.py"
+        },
+        "reviewed": {
+          "excerpt": "    resolved: dict[str, Domain] = {}\n    for target in targets:\n        name = target.runner\n        if name is None or name in resolved:\n            continue\n        found = load_domain(name)",
+          "path": "tools/report/src/conformance_report/_aggregate.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d1b6d89ade1bc069b2df8a806276fdcac5d35237/tools/report/src/conformance_report/_aggregate.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6c21Pq",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d1b6d89ade1bc069b2df8a806276fdcac5d35237/docs/assets/views/signals.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/views/signals.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/5b626e0b16216a14e1d5e05babca5a13a6fe984e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  for (const level of levels) {\n    const attributes = (grouped.get(level) ?? []).sort();\n    if (!attributes.length) continue;\n    groups.push(\n      el(\"tbody\", {}, [\n        el(\"tr\", { class: \"level-head\" }, [\n          el(\"th\", { colspan: columns.length + 2, scope: \"rowgroup\" }, [\n            // The heading spans every column, and a cell that wide cannot be\n            // held in place on its own, so the text inside it is what sticks.\n            el(\"span\", {}, [\n              el(\"i\", { style: `background:${levelColor(level)}` }),\n              `${LEVEL_LABEL[level] ?? level} · ${attributes.length}`,\n            ]),\n          ]),\n        ]),\n        ...attributes.map((attribute) => attributeRow(attribute, columns, pin)),\n      ]),\n    );",
+          "path": "docs/assets/views/signals.js",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/views/signals.js"
+        },
+        "reviewed": {
+          "excerpt": "  for (const level of levels) {\n    const attributes = (grouped.get(level) ?? []).sort();\n    if (!attributes.length) continue;\n    body.append(\n      el('tr', { class: 'level-head' }, [\n        el('th', { colspan: columns.length + 2, scope: 'colgroup' }, [\n          el('i', { style: `background:${levelColor(level)}` }),\n          `${LEVEL_LABEL[level] ?? level} · ${attributes.length}`,\n        ]),\n      ]),\n    );\n    for (const attribute of attributes) {",
+          "path": "docs/assets/views/signals.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d1b6d89ade1bc069b2df8a806276fdcac5d35237/docs/assets/views/signals.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6c21QY",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4b05043d6a4057f3bad1ef1efeb2fa9d0de8bbca/docs/assets/views/signals.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/views/signals.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/e9b04289bde70e458f1ce3d35c6befc994a1b3d6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "/**\n * @param {import('../data.js').Data} data the indexed report\n * @param {string|null} key a `${type}:${name}` signal key from the route\n * @returns {string} the document title for this route\n */\nexport function title(data, key) {\n  const { chosen } = choose(data, key);\n  return chosen ? `${chosen.name} · conformance` : \"signals · conformance\";\n}",
+          "path": "docs/assets/views/signals.js",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/views/signals.js"
+        },
+        "reviewed": {
+          "excerpt": "export function title(data, key) {\n  const { chosen } = choose(data, key);\n  return chosen ? `${chosen.name} · conformance` : 'signals · conformance';\n}",
+          "path": "docs/assets/views/signals.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4b05043d6a4057f3bad1ef1efeb2fa9d0de8bbca/docs/assets/views/signals.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6e6hzg",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4b05043d6a4057f3bad1ef1efeb2fa9d0de8bbca/docs/assets/data.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/data.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/e9b04289bde70e458f1ce3d35c6befc994a1b3d6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "// The report is written by `otel-conformance-report build`. Its output types\n// are defined in `tools/report/src/conformance_report/_types.py`.",
+          "path": "docs/assets/data.js",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/data.js"
+        },
+        "reviewed": {
+          "excerpt": "// The report, and the indices every view reads it through.\n//\n// Built in memory rather than precomputed into the file, so the report stays\n// one shape: it says what was observed, and derived answers cannot drift from\n// it.",
+          "path": "docs/assets/data.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4b05043d6a4057f3bad1ef1efeb2fa9d0de8bbca/docs/assets/data.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6e6lXt",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4b05043d6a4057f3bad1ef1efeb2fa9d0de8bbca/docs/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4b05043d6a4057f3bad1ef1efeb2fa9d0de8bbca/docs/tests/readme.test.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/tests/readme.test.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/f44d59f09bb477e327bda234575c46dbe5240d99"
+      ],
+      "id": "PRRT_kwDOTuzK5c6e6nHG",
+      "kind": "test coverage gap",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4b05043d6a4057f3bad1ef1efeb2fa9d0de8bbca/tools/report/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/tools/report/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/e9b04289bde70e458f1ce3d35c6befc994a1b3d6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "**There is no single conformance score.**\n\nThe registry declares each attribute at one of five requirement levels, and an\nabsent attribute means something different at each one — e.g. an `opt_in` attribute\nis not a gap, by definition. Below is a table that outlines how to interpret scores.",
+          "path": "tools/report/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/tools/report/README.md"
+        },
+        "reviewed": {
+          "excerpt": "**There is no single conformance score, on purpose.** A registry declares\nattributes at five requirement levels, and an absence is only a gap at two of\nthem. Blending all five into one percentage produces a number that gets quoted\nand is wrong.",
+          "path": "tools/report/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4b05043d6a4057f3bad1ef1efeb2fa9d0de8bbca/tools/report/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6e6tmd",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4b05043d6a4057f3bad1ef1efeb2fa9d0de8bbca/tools/report/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/tools/report/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/e9b04289bde70e458f1ce3d35c6befc994a1b3d6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Every number has two inputs: what the instrumentation emitted the last time its\nscenarios ran and its `data.json` was committed, and what the registry pin\ndeclares now. Either one changing will impact the results. Semconv adding attributes\ncan lower coverage for an instrumentation that did not change at all, which is expected.\nThis helps track when conventions grow and the instrumentation have not caught\nup. The report and the site footer name the pins each number was computed\nagainst.",
+          "path": "tools/report/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/tools/report/README.md"
+        },
+        "reviewed": {
+          "excerpt": "Coverage is measured against a pinned registry, so moving a pin changes the\ndenominator: a newly-required attribute lowers coverage with no instrumentation\nhaving changed. That is correct, and is why the report is regenerated when a pin\nmoves. Which registry each domain was read against is in `conformance.json`, and\non the site's footer.",
+          "path": "tools/report/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4b05043d6a4057f3bad1ef1efeb2fa9d0de8bbca/tools/report/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6e6xIE",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4b05043d6a4057f3bad1ef1efeb2fa9d0de8bbca/tools/report/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/tools/report/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/e9b04289bde70e458f1ce3d35c6befc994a1b3d6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "A finding is one thing weaver flagged: an `id`, a message, the signal it was\nreported on, and its context. Weaver's\n[finding reference](https://github.com/open-telemetry/weaver/blob/main/crates/weaver_live_check/docs/finding.md)\ndefines those fields, its three severity levels and every built-in `id`. The\nIDs it does not list come from the runner's and each domain's\n[advice policies](../runner/README.md#advice-policies).\n\nOnly `violation` findings — telemetry weaver reads as breaking the conventions\n— reach the data files (`_RECORDED_LEVEL` in\n[`_report.py`](../runner/src/opentelemetry/conformance/_report.py)).\n`improvement` and `information` are dropped today and may be included later.",
+          "path": "tools/report/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/tools/report/README.md"
+        },
+        "reviewed": {
+          "excerpt": "A finding is one piece of weaver advice at its `violation` level. There is no\nseverity to rank on — every finding recorded is a violation, and only the id\ndistinguishes them.",
+          "path": "tools/report/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4b05043d6a4057f3bad1ef1efeb2fa9d0de8bbca/tools/report/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6e61PY",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f822bb692f59e7c163a08bfc45f2e414ea05d438/docs/assets/views/signals.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/views/signals.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/f44d59f09bb477e327bda234575c46dbe5240d99"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  return el(\"tr\", { class: \"band\" }, [\n    el(\"th\", { class: \"attr\", scope: \"col\" }),\n    ...groups.map((group) => {\n      const colour = languageColor(group.language);\n      return el(\"th\", {\n        class: \"band-cell\",\n        scope: \"colgroup\",\n        colspan: group.span,\n        text: group.language,\n        style:\n          `color:${colour};` +\n          `background:color-mix(in srgb, ${colour} 10%, var(--surface-2));` +\n          `box-shadow: inset 0 2px 0 ${colour}`,\n      });\n    }),\n    el(\"th\", { class: \"tally\", scope: \"col\" }),\n  ]);",
+          "path": "docs/assets/views/signals.js",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/views/signals.js"
+        },
+        "reviewed": {
+          "excerpt": "  if (groups.length < 2) return null;\n  return el(\"tr\", { class: \"band\" }, [\n    el(\"th\", { class: \"attr\", scope: \"col\" }),\n    ...groups.map((group) => {\n      const colour = languageColor(group.language);\n      return el(\"th\", {\n        class: \"band-cell\",\n        scope: \"colgroup\",\n        colspan: group.span,\n        text: group.language,\n        style:\n          `color:${colour};` +\n          `background:color-mix(in srgb, ${colour} 10%, var(--surface-2));` +\n          `box-shadow: inset 0 2px 0 ${colour}`,\n      });\n    }),\n    el(\"th\", { class: \"tally\", scope: \"col\" }),\n  ]);",
+          "path": "docs/assets/views/signals.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f822bb692f59e7c163a08bfc45f2e414ea05d438/docs/assets/views/signals.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6h7unN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f822bb692f59e7c163a08bfc45f2e414ea05d438/docs/assets/views/signals.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/views/signals.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/data.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/f44d59f09bb477e327bda234575c46dbe5240d99"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "function attributeRow(attribute, columns, pin) {\n  const emitted = columns.map((row) => row.signal.emitted.includes(attribute));\n  const count = emitted.filter(Boolean).length;\n  const url = attributeUrl(attribute, pin);\n  return el(\"tr\", {}, [\n    el(\"th\", { class: \"attr\", scope: \"row\" }, [\n      url\n        ? el(\"a\", { href: url, rel: \"noreferrer\", text: attribute })\n        : attribute,\n    ]),",
+          "path": "docs/assets/views/signals.js",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/views/signals.js"
+        },
+        "reviewed": {
+          "excerpt": "function attributeRow(attribute, columns) {\n  const emitted = columns.map((row) => row.signal.emitted.includes(attribute));\n  const count = emitted.filter(Boolean).length;\n  return el(\"tr\", {}, [\n    el(\"th\", { class: \"attr\", scope: \"row\", text: attribute }),",
+          "path": "docs/assets/views/signals.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f822bb692f59e7c163a08bfc45f2e414ea05d438/docs/assets/views/signals.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6h7vq2",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f822bb692f59e7c163a08bfc45f2e414ea05d438/docs/assets/views/signals.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f822bb692f59e7c163a08bfc45f2e414ea05d438/docs/assets/data.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/views/signals.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/data.js"
+      ],
+      "id": "PRRT_kwDOTuzK5c6h7wZW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f822bb692f59e7c163a08bfc45f2e414ea05d438/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/f44d59f09bb477e327bda234575c46dbe5240d99"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| [`tools/report/`](tools/report) | the aggregator that joins every scenario's `data.json` into the one report the site reads |\n| [`scenarios/gen-ai/`](scenarios/gen-ai) | the GenAI scenarios and the coverage they produce |\n| [`scenarios/database/`](scenarios/database) | the database scenarios and the coverage they produce |\n| [`scenarios/http/`](scenarios/http) | the HTTP scenarios and the coverage they produce |\n| [`docs/`](docs) | the static site over that report, published to GitHub Pages |",
+          "path": "README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/README.md"
+        },
+        "reviewed": {
+          "excerpt": "| [`tools/report/`](tools/report) | the report every scenario's coverage is joined into, and the [site](docs) that reads it |\n| [`scenarios/gen-ai/`](scenarios/gen-ai) | the GenAI scenarios and the coverage they produce |\n| [`scenarios/database/`](scenarios/database) | the database scenarios and the coverage they produce |\n| [`scenarios/http/`](scenarios/http) | the HTTP scenarios and the coverage they produce |",
+          "path": "README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f822bb692f59e7c163a08bfc45f2e414ea05d438/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6h7zL2",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f822bb692f59e7c163a08bfc45f2e414ea05d438/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f822bb692f59e7c163a08bfc45f2e414ea05d438/.github/workflows/report.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/.github/workflows/report.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/f44d59f09bb477e327bda234575c46dbe5240d99"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| [`tools/report/`](tools/report) | the aggregator that joins every scenario's `data.json` into the one report the site reads |\n| [`scenarios/gen-ai/`](scenarios/gen-ai) | the GenAI scenarios and the coverage they produce |\n| [`scenarios/database/`](scenarios/database) | the database scenarios and the coverage they produce |\n| [`scenarios/http/`](scenarios/http) | the HTTP scenarios and the coverage they produce |\n| [`docs/`](docs) | the static site over that report, published to GitHub Pages |",
+          "path": "README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/README.md"
+        },
+        "reviewed": {
+          "excerpt": "| [`tools/report/`](tools/report) | the report every scenario's coverage is joined into, and the [site](docs) that reads it |\n| [`scenarios/gen-ai/`](scenarios/gen-ai) | the GenAI scenarios and the coverage they produce |\n| [`scenarios/database/`](scenarios/database) | the database scenarios and the coverage they produce |\n| [`scenarios/http/`](scenarios/http) | the HTTP scenarios and the coverage they produce |",
+          "path": "README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f822bb692f59e7c163a08bfc45f2e414ea05d438/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6h707-",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f822bb692f59e7c163a08bfc45f2e414ea05d438/.github/workflows/pages.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/.github/workflows/pages.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/f44d59f09bb477e327bda234575c46dbe5240d99"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "on:\n  push:\n    branches:\n      - main\n    # Nothing outside `docs/` reaches the published site.\n    paths:\n      - \"docs/**\"\n  # So the site can be republished without a commit that touches `docs/`.\n  workflow_dispatch:",
+          "path": ".github/workflows/pages.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/.github/workflows/pages.yml"
+        },
+        "reviewed": {
+          "excerpt": "on:\n  push:\n    branches:\n      - main\n  # So a site fix can be published without a commit that touches the report.\n  workflow_dispatch:",
+          "path": ".github/workflows/pages.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f822bb692f59e7c163a08bfc45f2e414ea05d438/.github/workflows/pages.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6h76QR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/501fd2390d6631198834cbc061dc83d30591dc82/docs/assets/views/signals.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/views/signals.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/30d3af402e5b76de6768b87e3e5b7ff9957ecfb9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if (\n          state.library &&\n          row.target.instrumented_library !== state.library\n        ) {\n          return false;\n        }\n        if (state.distribution && row.target.label !== state.distribution) {\n          return false;\n        }\n        if (state.q) {",
+          "path": "docs/assets/views/signals.js",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/views/signals.js"
+        },
+        "reviewed": {
+          "excerpt": "        if (\n          state.library &&\n          row.target.instrumented_library !== state.library\n        ) {\n          return false;\n        }\n        if (state.q) {",
+          "path": "docs/assets/views/signals.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/501fd2390d6631198834cbc061dc83d30591dc82/docs/assets/views/signals.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6jIEUV",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6j4uKZ",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c23cfb07340a9c0708638673f6bcd8c6df91bf12/docs/assets/ui.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/ui.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/830297410db0fa7061dc9d2539b24fbb9bfac679"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "/**\n * @typedef {object} PaletteItem one entry in a {@link palette}\n * @property {string} value what {@link palette}'s `onPick` is called with\n * @property {string} name the item's own label\n * @property {string} group the heading it sits under; items are shown in the\n *   order given, so equal groups have to be adjacent\n * @property {string} [badge] a short kind, shown before the name\n * @property {number} [count] shown right-aligned, as a size\n */",
+          "path": "docs/assets/ui.js",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/ui.js"
+        },
+        "reviewed": {
+          "excerpt": "/**\n * One item of a {@link palette}.\n *\n * @typedef {object} PaletteItem\n * @property {string} value what {@link palette}'s `onPick` is called with\n * @property {string} name the item's own label\n * @property {string} group the heading it sits under; items are shown in the\n *   order given, so equal groups have to be adjacent\n * @property {string} [badge] a short kind, shown before the name\n * @property {number} [count] shown right-aligned, as a size\n */",
+          "path": "docs/assets/ui.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c23cfb07340a9c0708638673f6bcd8c6df91bf12/docs/assets/ui.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6j5DH4",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c23cfb07340a9c0708638673f6bcd8c6df91bf12/docs/assets/ui.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/ui.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/830297410db0fa7061dc9d2539b24fbb9bfac679"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "/**\n * A searchable list of signals behind one button: the button shows the current\n * choice, a click or `⌘K` opens the panel, typing narrows it, and arrows and\n * Enter pick. Picking calls `onPick`, which is how the view routes to the\n * signal that was chosen.\n *\n * A native select would be the shorter way to do this, but it cannot be\n * searched, and there are more signals in the report than fit on screen.",
+          "path": "docs/assets/ui.js",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/ui.js"
+        },
+        "reviewed": {
+          "excerpt": "/**\n * A searchable list of routes behind one button.\n *\n * Navigation, unlike a filter, changes what the page is about, so it reads as\n * one prominent control rather than as another select — and a select cannot\n * be searched, which matters once there are more entries than fit on screen.",
+          "path": "docs/assets/ui.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c23cfb07340a9c0708638673f6bcd8c6df91bf12/docs/assets/ui.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6j5F9r",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c23cfb07340a9c0708638673f6bcd8c6df91bf12/docs/assets/views/signals.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/views/signals.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c23cfb07340a9c0708638673f6bcd8c6df91bf12/docs/assets/ui.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/ui.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/830297410db0fa7061dc9d2539b24fbb9bfac679"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      \"aria-expanded\": \"false\",\n      \"aria-label\": chosen\n        ? `${label}: ${[chosen.badge, chosen.name].filter(Boolean).join(\" \")}`\n        : `Choose a ${lower}`,\n      onclick: () => open(panel.hidden),\n    },\n    [\n      chosen?.badge && el(\"span\", { class: \"badge\", text: chosen.badge }),",
+          "path": "docs/assets/ui.js",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/ui.js"
+        },
+        "reviewed": {
+          "excerpt": "      \"aria-expanded\": \"false\",\n      onclick: () => open(panel.hidden),\n    },\n    [\n      el(\"span\", { class: \"picker-what\", text: label }),\n      chosen?.badge && el(\"span\", { class: \"badge\", text: chosen.badge }),",
+          "path": "docs/assets/ui.js",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c23cfb07340a9c0708638673f6bcd8c6df91bf12/docs/assets/ui.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6j5K4O",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c23cfb07340a9c0708638673f6bcd8c6df91bf12/docs/assets/views/signals.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/views/signals.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c23cfb07340a9c0708638673f6bcd8c6df91bf12/docs/assets/style.css",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/style.css",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/ui.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/830297410db0fa7061dc9d2539b24fbb9bfac679"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  return el(\"div\", {}, [\n    el(\"div\", { class: \"scroller\" }, [\n      el(\"table\", { class: \"heatmap\" }, [\n        el(\"thead\", {}, [languageBands(columns), header]),\n        ...groups,\n      ]),\n    ]),\n    levelLegend(levels),\n  ]);\n}",
+          "path": "docs/assets/views/signals.js",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/views/signals.js"
+        },
+        "reviewed": {
+          "excerpt": "  return el(\"div\", {}, [\n    el(\"div\", { class: \"scroller fit\" }, [\n      el(\"table\", { class: \"heatmap\" }, [\n        el(\"thead\", {}, [languageBands(columns), header]),\n        ...groups,\n      ]),\n    ]),\n    levelLegend(levels),\n  ]);\n}",
+          "path": "docs/assets/views/signals.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c23cfb07340a9c0708638673f6bcd8c6df91bf12/docs/assets/views/signals.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6j5Tra",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c23cfb07340a9c0708638673f6bcd8c6df91bf12/docs/assets/style.css",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/style.css",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/830297410db0fa7061dc9d2539b24fbb9bfac679"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": ".lede {\n  color: var(--ink-2);\n  margin: 0 0 1.2rem;\n  font-size: 0.9rem;\n}\n.lede summary {\n  cursor: pointer;\n}\n.lede p {\n  margin: 0.5rem 0 0;\n  max-width: 86ch;\n}",
+          "path": "docs/assets/style.css",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/style.css"
+        },
+        "reviewed": {
+          "excerpt": ".lede {\n  color: var(--ink-2);\n  margin: 0 0 1.2rem;\n  max-width: 76ch;\n  font-size: 0.9rem;\n}\n.lede summary {\n  cursor: pointer;\n}\n.lede p {\n  margin: 0.5rem 0 0;\n}",
+          "path": "docs/assets/style.css",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c23cfb07340a9c0708638673f6bcd8c6df91bf12/docs/assets/style.css"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6j5c-A",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c23cfb07340a9c0708638673f6bcd8c6df91bf12/docs/assets/data.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/data.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/830297410db0fa7061dc9d2539b24fbb9bfac679"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  const group = (target) =>\n    `${target.language}\\u0000${target.instrumented_library}`;\n  const byLibrary = new Map();\n  for (const target of targets) {\n    const key = group(target);\n    if (!byLibrary.has(key)) byLibrary.set(key, new Set());\n    byLibrary.get(key).add(target.label);\n  }\n  const sides = new Set(targets.map((target) => target.side ?? \"\"));\n\n  return new Map(\n    targets.map((target) => {\n      const parts = [];\n      if (target.backend) parts.push(target.backend);\n      if (byLibrary.get(group(target)).size > 1) {\n        parts.push(target.label);\n      }",
+          "path": "docs/assets/data.js",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/data.js"
+        },
+        "reviewed": {
+          "excerpt": "  const byLibrary = new Map();\n  for (const target of targets) {\n    const key = target.instrumented_library;\n    if (!byLibrary.has(key)) byLibrary.set(key, new Set());\n    byLibrary.get(key).add(target.label);\n  }\n  const sides = new Set(targets.map((target) => target.side ?? \"\"));\n\n  return new Map(\n    targets.map((target) => {\n      const parts = [];\n      if (target.backend) parts.push(target.backend);\n      if (byLibrary.get(target.instrumented_library).size > 1) {\n        parts.push(target.label);\n      }",
+          "path": "docs/assets/data.js",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c23cfb07340a9c0708638673f6bcd8c6df91bf12/docs/assets/data.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6j5mdV",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6k5g44",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1349b634fa9177f28f25da3fb5bfe4fa6292e23a/docs/assets/style.css",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/style.css",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/56becda6910369afda514d88359393c7f3b56f80"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": ".count {\n  color: var(--ink-3);\n  font-size: 0.8rem;\n  white-space: nowrap;\n  font-variant-numeric: tabular-nums;\n}",
+          "path": "docs/assets/style.css",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/style.css"
+        },
+        "reviewed": {
+          "excerpt": ".count {\n  color: var(--ink-3);\n  font-size: 0.8rem;\n  margin-left: auto;\n  white-space: nowrap;\n  font-variant-numeric: tabular-nums;\n}",
+          "path": "docs/assets/style.css",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1349b634fa9177f28f25da3fb5bfe4fa6292e23a/docs/assets/style.css"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6k6Qjt",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1349b634fa9177f28f25da3fb5bfe4fa6292e23a/docs/assets/style.css",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/style.css",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/56becda6910369afda514d88359393c7f3b56f80"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": ".search {\n  font: inherit;\n  font-size: 0.875rem;\n  flex: 1 1 18rem;\n  min-width: 9rem;\n  padding: 0.34rem 0.5rem;\n  border: 1px solid var(--line-strong);\n  border-radius: 4px;\n  background: var(--bg);\n  color: var(--ink);\n  max-width: 60ch;\n}",
+          "path": "docs/assets/style.css",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7af21e7380305158f9cd1870ddc90606160cbe3/docs/assets/style.css"
+        },
+        "reviewed": {
+          "excerpt": ".search {\n  font: inherit;\n  font-size: 0.875rem;\n  flex: 1 1 18rem;\n  min-width: 9rem;\n  padding: 0.34rem 0.5rem;\n  border: 1px solid var(--line-strong);\n  border-radius: 4px;\n  background: var(--bg);\n  color: var(--ink);\n}",
+          "path": "docs/assets/style.css",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1349b634fa9177f28f25da3fb5bfe4fa6292e23a/docs/assets/style.css"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6k6SIl",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6loTvu",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

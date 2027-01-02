@@ -1,0 +1,200 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "49a5eeedf0556193749157660f65fa044423cec4a03654b323eef6db5d616ddf",
+  "input_digest": "3a8f8d41148d3227f370940c95f4a8a27784908ede6e7929e6fbce77ab846224",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8523906948ee4b7d8c088fc15ed9a3683f7cec1e/instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/java/io/opentelemetry/instrumentation/graphql/common/v12_0/AbstractGraphqlTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8523906948ee4b7d8c088fc15ed9a3683f7cec1e/instrumentation/graphql-java/graphql-java-12.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f67b2e727211d83c0d8a828083c030e70859c64a/instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/java/io/opentelemetry/instrumentation/graphql/common/v12_0/AbstractGraphqlTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f67b2e727211d83c0d8a828083c030e70859c64a/instrumentation/graphql-java/graphql-java-12.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/bfbe583f91687a2c7e27b2c5e5d931d693a53e36"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    register(\"OperationNameInSpanName\") {\n      telemetryConfig(\"otel.instrumentation.graphql.operation-name-in-span-name.enabled\", \"true\")\n      filter {\n        includeTestsMatching(\"*.GraphqlTest.successfulMutation\")\n      }\n    }\n    register(\"CaptureDocument\") {\n      telemetryConfig(\"otel.instrumentation.graphql.capture-document\", \"true\")\n      filter {\n        includeTestsMatching(\"*.GraphqlTest.successfulQuery\")\n        includeTestsMatching(\"*.GraphqlTest.successfulQueryWithoutName\")\n        includeTestsMatching(\"*.GraphqlTest.successfulMutation\")\n        includeTestsMatching(\"*.GraphqlTest.dataFetcherError\")\n      }\n    }",
+          "path": "instrumentation/graphql-java/graphql-java-12.0/javaagent/build.gradle.kts",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f67b2e727211d83c0d8a828083c030e70859c64a/instrumentation/graphql-java/graphql-java-12.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "    configureEach {\n      jvmArgs(\"-Dotel.instrumentation.graphql.operation-name-in-span-name.enabled=true\")\n    }\n    register(\"CaptureDocument\") {\n      telemetryConfig(\"otel.instrumentation.graphql.operation-name-in-span-name.enabled\", \"true\")\n      telemetryConfig(\"otel.instrumentation.graphql.capture-document\", \"true\")\n      systemProperty(\"test.graphql.capture-document\", \"true\")\n      filter { includeTestsMatching(\"*.GraphqlTest.documentCapture\") }\n    }",
+          "path": "instrumentation/graphql-java/graphql-java-12.0/javaagent/build.gradle.kts",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8523906948ee4b7d8c088fc15ed9a3683f7cec1e/instrumentation/graphql-java/graphql-java-12.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX8690g9L",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bfbe583f91687a2c7e27b2c5e5d931d693a53e36/instrumentation/graphql-java/graphql-java-12.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f67b2e727211d83c0d8a828083c030e70859c64a/instrumentation/graphql-java/graphql-java-12.0/javaagent/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "testing.suites {\n  executions(\"test\") {\n    register(\"OperationNameInSpanName\") {\n      telemetryConfig(\"otel.instrumentation.graphql.operation-name-in-span-name.enabled\", \"true\")\n      filter {\n        includeTestsMatching(\"*.GraphqlTest.successfulMutation\")\n      }\n    }\n    register(\"CaptureDocument\") {",
+          "path": "instrumentation/graphql-java/graphql-java-12.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f67b2e727211d83c0d8a828083c030e70859c64a/instrumentation/graphql-java/graphql-java-12.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "testing.suites {\n  executions(\"test\") {\n    configureDefault {\n      telemetryConfig(\"otel.instrumentation.graphql.operation-name-in-span-name.enabled\", \"true\")\n    }\n    register(\"DocumentCaptureDefault\") {\n      systemProperty(\"test.graphql.default-span-name\", \"true\")\n      filter { includeTestsMatching(\"*.GraphqlTest.documentCapture\") }\n    }\n    register(\"CaptureDocument\") {",
+          "path": "instrumentation/graphql-java/graphql-java-12.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bfbe583f91687a2c7e27b2c5e5d931d693a53e36/instrumentation/graphql-java/graphql-java-12.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX8691vIN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_at_or_before_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/be4d9fea457e6c8579d24cf791542f177bf3815b/instrumentation/graphql-java/graphql-java-20.0/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f67b2e727211d83c0d8a828083c030e70859c64a/instrumentation/graphql-java/graphql-java-20.0/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/be4d9fea457e6c8579d24cf791542f177bf3815b/.github/scripts/instrumentations.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f67b2e727211d83c0d8a828083c030e70859c64a/.github/scripts/instrumentations.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1e1a6adae7c41d33d7ad38075b6dffa4b5f291f9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    register(\"ExceptionLogs\") {\n      jvmArgs(\n        \"-Dotel.semconv.exception.signal.preview=logs\",\n      )\n      systemProperty(\n        \"metadataConfig\",\n        \"otel.semconv.exception.signal.preview=logs\",\n      )",
+          "path": "instrumentation/graphql-java/graphql-java-20.0/library/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f67b2e727211d83c0d8a828083c030e70859c64a/instrumentation/graphql-java/graphql-java-20.0/library/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "    register(\"ExceptionLogs\") {\n      systemProperty(\"test.dataFetcherInstrumentationEnabled\", \"true\")\n      jvmArgs(\n        \"-Dotel.semconv.exception.signal.preview=logs\",\n      )\n      systemProperty(\n        \"metadataConfig\",\n        \"GraphQLTelemetryBuilder.setDataFetcherInstrumentationEnabled(true),otel.semconv.exception.signal.preview=logs\",\n      )",
+          "path": "instrumentation/graphql-java/graphql-java-20.0/library/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/be4d9fea457e6c8579d24cf791542f177bf3815b/instrumentation/graphql-java/graphql-java-20.0/library/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX8692rGn",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/aa2ff12d9be9c55fcce0a7ef922b50830ffb58ac/instrumentation/graphql-java/graphql-java-12.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f67b2e727211d83c0d8a828083c030e70859c64a/instrumentation/graphql-java/graphql-java-12.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/aa2ff12d9be9c55fcce0a7ef922b50830ffb58ac/.github/scripts/instrumentations.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f67b2e727211d83c0d8a828083c030e70859c64a/.github/scripts/instrumentations.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b33564c2de54863818cf21706618a44faada542d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    register(\"CaptureDocument\") {\n      telemetryConfig(\"otel.instrumentation.graphql.capture-document\", \"true\")\n      filter {\n        includeTestsMatching(\"*.GraphqlTest.successfulQuery\")\n        includeTestsMatching(\"*.GraphqlTest.successfulQueryWithoutName\")\n        includeTestsMatching(\"*.GraphqlTest.successfulMutation\")\n        includeTestsMatching(\"*.GraphqlTest.dataFetcherError\")\n      }\n    }\n    register(\"ExceptionLogs\") {",
+          "path": "instrumentation/graphql-java/graphql-java-12.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f67b2e727211d83c0d8a828083c030e70859c64a/instrumentation/graphql-java/graphql-java-12.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "    register(\"CaptureDocument\") {\n      telemetryConfig(\"otel.instrumentation.graphql.capture-document\", \"true\")\n      systemProperty(\"test.graphql.capture-document\", \"true\")\n      filter { includeTestsMatching(\"*.GraphqlTest.documentCapture\") }\n    }\n    register(\"CaptureDocumentUnsanitized\") {\n      telemetryConfig(\"otel.instrumentation.graphql.capture-document\", \"true\")\n      telemetryConfig(\"otel.instrumentation.graphql.query-sanitization.enabled\", \"false\")\n      systemProperty(\"test.graphql.capture-document\", \"true\")\n      systemProperty(\"test.graphql.disable-sanitization\", \"true\")\n      filter { includeTestsMatching(\"*.GraphqlTest.documentCapture\") }\n    }\n    register(\"ExceptionLogs\") {",
+          "path": "instrumentation/graphql-java/graphql-java-12.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/aa2ff12d9be9c55fcce0a7ef922b50830ffb58ac/instrumentation/graphql-java/graphql-java-12.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX8693CXG",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b33564c2de54863818cf21706618a44faada542d/instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/java/io/opentelemetry/instrumentation/graphql/common/v12_0/AbstractGraphqlTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f67b2e727211d83c0d8a828083c030e70859c64a/instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/java/io/opentelemetry/instrumentation/graphql/common/v12_0/AbstractGraphqlTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b33564c2de54863818cf21706618a44faada542d/instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/java/io/opentelemetry/instrumentation/graphql/common/v12_0/AbstractGraphqlTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f67b2e727211d83c0d8a828083c030e70859c64a/instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/java/io/opentelemetry/instrumentation/graphql/common/v12_0/AbstractGraphqlTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7676db95f3a4b7b1e2a59e6e269d8a31d22c3c8b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          assertions.add(span ->\n              span.hasName(\"query\")\n                  .hasKind(SpanKind.INTERNAL)\n                  .hasNoParent()\n                  .satisfies(hasScopeSchemaUrl(SchemaUrls.V1_45_0))\n                  .hasAttributesSatisfyingExactly(\n                      equalTo(GRAPHQL_OPERATION_NAME, \"findBookById\"),\n                      equalTo(GRAPHQL_OPERATION_TYPE, \"query\"),\n                      normalizedDocumentEqualsTo(\n                          captureDocumentEnabled()\n                              ? \"query findBookById { bookById(id: ?) { name } }\"\n                              : null)));",
+          "path": "instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/java/io/opentelemetry/instrumentation/graphql/common/v12_0/AbstractGraphqlTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f67b2e727211d83c0d8a828083c030e70859c64a/instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/java/io/opentelemetry/instrumentation/graphql/common/v12_0/AbstractGraphqlTest.java"
+        },
+        "reviewed": {
+          "excerpt": "          assertions.add(span ->\n              span.hasName(\"query\")\n                  .hasKind(SpanKind.INTERNAL)\n                  .hasNoParent()\n                  .satisfies(hasScopeSchemaUrl(SchemaUrls.V1_45_0))\n                  .hasAttributesSatisfyingExactly(\n                      equalTo(GRAPHQL_OPERATION_NAME, \"findBookById\"),\n                      equalTo(GRAPHQL_OPERATION_TYPE, \"query\")));",
+          "path": "instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/java/io/opentelemetry/instrumentation/graphql/common/v12_0/AbstractGraphqlTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b33564c2de54863818cf21706618a44faada542d/instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/java/io/opentelemetry/instrumentation/graphql/common/v12_0/AbstractGraphqlTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX8693Yut",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7676db95f3a4b7b1e2a59e6e269d8a31d22c3c8b/instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/java/io/opentelemetry/instrumentation/graphql/common/v12_0/AbstractGraphqlTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f67b2e727211d83c0d8a828083c030e70859c64a/instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/java/io/opentelemetry/instrumentation/graphql/common/v12_0/AbstractGraphqlTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7676db95f3a4b7b1e2a59e6e269d8a31d22c3c8b/instrumentation/graphql-java/graphql-java-12.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f67b2e727211d83c0d8a828083c030e70859c64a/instrumentation/graphql-java/graphql-java-12.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/74db1d879131f1b56251a770ecbe19a8c89c1eff"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                    .hasAttributesSatisfyingExactly(\n                        equalTo(GRAPHQL_OPERATION_NAME, \"addNewBook\"),\n                        equalTo(GRAPHQL_OPERATION_TYPE, \"mutation\"),\n                        normalizedDocumentEqualsTo(\n                            captureDocumentEnabled()\n                                ? \"mutation addNewBook { addBook(id: ?, name: ?, author: ?) { id } }\"\n                                : null))));",
+          "path": "instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/java/io/opentelemetry/instrumentation/graphql/common/v12_0/AbstractGraphqlTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f67b2e727211d83c0d8a828083c030e70859c64a/instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/java/io/opentelemetry/instrumentation/graphql/common/v12_0/AbstractGraphqlTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                    .hasAttributesSatisfyingExactly(\n                        equalTo(GRAPHQL_OPERATION_NAME, \"addNewBook\"),\n                        equalTo(GRAPHQL_OPERATION_TYPE, \"mutation\"))));",
+          "path": "instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/java/io/opentelemetry/instrumentation/graphql/common/v12_0/AbstractGraphqlTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7676db95f3a4b7b1e2a59e6e269d8a31d22c3c8b/instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/java/io/opentelemetry/instrumentation/graphql/common/v12_0/AbstractGraphqlTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX8693oRn",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/74db1d879131f1b56251a770ecbe19a8c89c1eff/instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/java/io/opentelemetry/instrumentation/graphql/common/v12_0/AbstractGraphqlTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f67b2e727211d83c0d8a828083c030e70859c64a/instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/java/io/opentelemetry/instrumentation/graphql/common/v12_0/AbstractGraphqlTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/cdc9e10543213102090d8d85f7be45e0ada31007"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                        normalizedDocumentEqualsTo(\n                            captureDocumentEnabled()\n                                ? \"mutation addNewBook { addBook(id: ?, name: ?, author: ?) { id } }\"\n                                : null))));\n  }\n\n  private static AttributeAssertion normalizedDocumentEqualsTo(@Nullable String value) {\n    if (value == null) {\n      return equalTo(GRAPHQL_DOCUMENT, null);\n    }\n    return satisfies(\n        GRAPHQL_DOCUMENT,\n        val ->\n            val.satisfies(v -> {\n              String normalized = normalizeQuery(v);\n              String valueNormalized = normalizeQuery(value);\n              assertThat(normalized).isEqualTo(valueNormalized);\n            }));\n  }",
+          "path": "instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/java/io/opentelemetry/instrumentation/graphql/common/v12_0/AbstractGraphqlTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f67b2e727211d83c0d8a828083c030e70859c64a/instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/java/io/opentelemetry/instrumentation/graphql/common/v12_0/AbstractGraphqlTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                        normalizedQueryEqualsTo(\n                            GRAPHQL_DOCUMENT,\n                            captureDocumentEnabled()\n                                ? \"mutation addNewBook { addBook(id: ?, name: ?, author: ?) { id } }\"\n                                : null))));\n  }\n\n  protected static AttributeAssertion normalizedQueryEqualsTo(\n      AttributeKey<String> key, @Nullable String value) {\n    if (value == null) {\n      return equalTo(key, null);\n    }\n    return satisfies(\n        key,\n        val ->\n            val.satisfies(v -> {\n              String normalized = normalizeQuery(v);\n              String valueNormalized = normalizeQuery(value);\n              assertThat(normalized).isEqualTo(valueNormalized);\n            }));\n  }",
+          "path": "instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/java/io/opentelemetry/instrumentation/graphql/common/v12_0/AbstractGraphqlTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/74db1d879131f1b56251a770ecbe19a8c89c1eff/instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/java/io/opentelemetry/instrumentation/graphql/common/v12_0/AbstractGraphqlTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX8694AYx",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

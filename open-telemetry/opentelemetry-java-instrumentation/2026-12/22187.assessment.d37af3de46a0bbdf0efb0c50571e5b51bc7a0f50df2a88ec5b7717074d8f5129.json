@@ -1,0 +1,63 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "9a14dbc08542b147ebb8c851def65c059b1ee37d49a7d6a7e52758e3d27d6844",
+  "input_digest": "d37af3de46a0bbdf0efb0c50571e5b51bc7a0f50df2a88ec5b7717074d8f5129",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a1ad088516b226a44fd01d7d0a5133cca689160/.github/scripts/backport/prompt.txt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a1ad088516b226a44fd01d7d0a5133cca689160/.github/scripts/backport/backport.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66a745e8ee2bc1c4aca6a309d164abcd6f46686/.github/scripts/backport/prompt.txt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66a745e8ee2bc1c4aca6a309d164abcd6f46686/.github/scripts/backport/backport.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ea4d3c54c73c08b31af0c4d81c65fa03a90ec961"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Resolve the conflicts and stage every intended change with `git add` or `git rm`,\nincluding regenerated files and additional adaptations. Leave no unstaged edits\nor untracked non-ignored files. Do not commit, abort or continue the cherry-pick.\nDo not publish, push, use GitHub credentials, or change workflow or Git\nconfiguration. Inspect the final diff and run relevant target-branch checks.\nFor documentation-only changes, verify the affected references and generated\noutput as applicable. Stop if checks fail, cannot run, or you are unsure the\nchange is safe.",
+          "path": ".github/scripts/backport/prompt.txt",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66a745e8ee2bc1c4aca6a309d164abcd6f46686/.github/scripts/backport/prompt.txt"
+        },
+        "reviewed": {
+          "excerpt": "Resolve and stage conflicts with git add or git rm. Do not commit, abort or\ncontinue the cherry-pick. Do not publish, push, use GitHub credentials, or\nchange workflow or Git configuration. Inspect the final diff and run relevant\ntarget-branch checks. For documentation-only changes, verify the affected\nreferences and generated output as applicable. Stop if checks fail, cannot run,\nor you are unsure the change is safe.",
+          "path": ".github/scripts/backport/prompt.txt",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a1ad088516b226a44fd01d7d0a5133cca689160/.github/scripts/backport/prompt.txt"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87HM1G1",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a1ad088516b226a44fd01d7d0a5133cca689160/.github/scripts/backport/backport.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66a745e8ee2bc1c4aca6a309d164abcd6f46686/.github/scripts/backport/backport.py",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ea4d3c54c73c08b31af0c4d81c65fa03a90ec961"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    git(\"-c\", \"core.whitespace=-trailing-space,-space-before-tab\", \"diff\", \"--cached\", \"--check\")",
+          "path": ".github/scripts/backport/backport.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66a745e8ee2bc1c4aca6a309d164abcd6f46686/.github/scripts/backport/backport.py"
+        },
+        "reviewed": {
+          "excerpt": "    git(\"diff\", \"--cached\", \"--check\")",
+          "path": ".github/scripts/backport/backport.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a1ad088516b226a44fd01d7d0a5133cca689160/.github/scripts/backport/backport.py"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87HM1Ga",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "head": "223304e4cc57721fb0439e3efc231666b1290eab",
+  "merge": "9ad40e68fba274245013e69707be10d611b8a476",
+  "merged": "2026-12-28T19:11:10Z",
+  "missing_roots": 0,
+  "number": 1402,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This regression test covers only `run_sync`, while the changed wrapper also handles `Runner.run` and `Runner.run_streamed`. Add the same instrumented-versus-uninstrumented exception comparison for the async and streaming entry points, awaiting or draining their results as appropriate. The existing valid-hook tests would not detect invalid hooks being wrapped on those paths; see [the instrumentation testing rule](../../instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-26T06:13:14Z",
+      "hunk": "@@ -1575,3 +1575,35 @@ def test_custom_trace_provider_without_inspection_falls_back_cleanly(\n     processor.on_span_end(after_span)\n     processor.on_trace_end(after_trace)\n     assert span_exporter.get_finished_spans() == ()\n+\n+\n+@pytest.mark.parametrize(\n+    \"hooks\",\n+    [agents.AgentHooks(), object()],\n+    ids=[\"agent_hooks\", \"arbitrary_object\"],\n+)\n+def test_invalid_run_hooks_fail_as_they_do_uninstrumented(\n+    hooks: Any,\n+    tracer_provider: TracerProvider,\n+    logger_provider: Any,\n+    meter_provider: Any,\n+) -> None:\n+    def run() -> Exception:\n+        agent = agents.Agent(\n+            name=\"test_agent\", model=_mock_model([_FINAL_MESSAGE])\n+        )\n+        with pytest.raises(Exception) as error:\n+            agents.Runner.run_sync(agent, \"hello\", hooks=hooks)\n+        return error.value",
+      "id": "PRRT_kwDOSbspP87JDMii",
+      "opened": "2026-12-26T06:13:14Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py",
+      "replies": [
+        {
+          "at": "2026-12-26T08:43:28Z",
+          "body": "Added `run` and `run_streamed` cases.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1402#discussion_r5059686259"
+        }
+      ],
+      "reviewed": "4776b946bcd4f587eef486c5e9730e432ecc78a0",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1402#discussion_r5059156347"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: changelog should describe what users see rather than the internal wrapping, maybe something like:\n\n```suggestion\nFix invalid ``hooks`` passed to ``Runner`` failing with an ``AttributeError`` instead of the SDK's ``TypeError`` when instrumented.\n```",
+      "created": "2026-12-26T23:42:31Z",
+      "hunk": "@@ -0,0 +1 @@\n+Fix invalid ``hooks`` passed to ``Runner`` being wrapped, which replaced the SDK's ``TypeError`` with a later ``AttributeError``.",
+      "id": "PRRT_kwDOSbspP87JNN5y",
+      "opened": "2026-12-26T23:46:20Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/.changelog/1402.fixed",
+      "replies": [],
+      "reviewed": "684e20e2381db529b2136b2644d75a83bd613275",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1402#discussion_r5063501312"
+    }
+  ]
+}

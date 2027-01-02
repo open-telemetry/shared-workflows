@@ -1,0 +1,41 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "8bfb52d78e6a4280f11e0cce054a8e8803aa3782128fa5e2fc023b7ce80e7621",
+  "input_digest": "5b074b15e5cd3c9a8bdd80559575575a4a74a124d1c12f1fbeb6cb5eb93cdd99",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/05d4c2ed39ec63b3255a9ddb25809e5dd7ff9102/tools/java/scenario-sdk/gradle/wrapper/gradle-wrapper.properties",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/05d4c2ed39ec63b3255a9ddb25809e5dd7ff9102/tools/java/scenario-sdk/gradle/wrapper/gradle-wrapper.jar",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/05d4c2ed39ec63b3255a9ddb25809e5dd7ff9102/tools/java/scenario-sdk/gradlew",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/05d4c2ed39ec63b3255a9ddb25809e5dd7ff9102/scenarios/http/java/helidon/native/server/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a64562435e5f3878796905d27f475cf2a78162e7/tools/java/scenario-sdk/gradle/wrapper/gradle-wrapper.properties",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a64562435e5f3878796905d27f475cf2a78162e7/tools/java/scenario-sdk/gradle/wrapper/gradle-wrapper.jar",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a64562435e5f3878796905d27f475cf2a78162e7/tools/java/scenario-sdk/gradlew",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a64562435e5f3878796905d27f475cf2a78162e7/scenarios/http/java/helidon/native/server/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/5435d1fa1aab341317f99bf9ad5c689283bcb659"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "tools/java/scenario-sdk/gradle/wrapper/gradle-wrapper.properties",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a64562435e5f3878796905d27f475cf2a78162e7/tools/java/scenario-sdk/gradle/wrapper/gradle-wrapper.properties"
+        },
+        "reviewed": {
+          "excerpt": "distributionBase=GRADLE_USER_HOME\ndistributionPath=wrapper/dists\ndistributionUrl=https\\://services.gradle.org/distributions/gradle-9.9.3-bin.zip",
+          "path": "tools/java/scenario-sdk/gradle/wrapper/gradle-wrapper.properties",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/05d4c2ed39ec63b3255a9ddb25809e5dd7ff9102/tools/java/scenario-sdk/gradle/wrapper/gradle-wrapper.properties"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7EENvN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

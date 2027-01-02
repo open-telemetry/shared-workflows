@@ -1,0 +1,264 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d70abcbb2978d25e137242eb9802860d8d8db732fdf23b1d6cd2a4921aa3e885",
+  "input_digest": "ccd335cdc4ff0af14216fbf3dc5b7b799104733fd4c0d29d12abb5c97b7ea470",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/79822e7383cf0f69050ced2c385cc31ca77f7af3/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/SqliteUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd4363096ada750fbe88134673a93b96c010b230/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/SqliteUrlParser.java"
+      ],
+      "id": "PRRT_kwDODJKVX86GlbB2",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/79822e7383cf0f69050ced2c385cc31ca77f7af3/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/SqliteUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd4363096ada750fbe88134673a93b96c010b230/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/SqliteUrlParser.java"
+      ],
+      "id": "PRRT_kwDODJKVX86GlbBb",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/79822e7383cf0f69050ced2c385cc31ca77f7af3/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/SqliteUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd4363096ada750fbe88134673a93b96c010b230/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/SqliteUrlParser.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    } else {\n      ctx.subtype(\"file\");\n      if (sqliteUrl.startsWith(\"file:\")) {\n        // Remove leading \"file:\" prefix for file-based URLs, e.g. \"sqlite:file:/path/to/db\"\n        sqliteUrl = sqliteUrl.substring(\"file:\".length());\n      }\n\n      // Use the last segment of the file path as the database name, if available\n      int dbNameStartLocation = sqliteUrl.lastIndexOf('/');\n      if (dbNameStartLocation != -1) {\n        ctx.databaseName(sqliteUrl.substring(dbNameStartLocation + 1));\n      } else {\n        ctx.databaseName(sqliteUrl);\n      }\n    }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/SqliteUrlParser.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd4363096ada750fbe88134673a93b96c010b230/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/SqliteUrlParser.java"
+        },
+        "reviewed": {
+          "excerpt": "    } else {\n      ctx.subtype(\"file\");\n      // Use the last segment of the file path as the database name, if available\n      int dbNameStartLocation = sqliteUrl.lastIndexOf('/');\n      if (dbNameStartLocation != -1) {\n        ctx.databaseName(sqliteUrl.substring(dbNameStartLocation + 1));\n      } else {\n        ctx.databaseName(sqliteUrl);\n      }\n    }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/SqliteUrlParser.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/79822e7383cf0f69050ced2c385cc31ca77f7af3/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/SqliteUrlParser.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86GlbBu",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/79822e7383cf0f69050ced2c385cc31ca77f7af3/instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd4363096ada750fbe88134673a93b96c010b230/instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      throws SQLException {\n    // SQLite does not support CallableStatement, so skip this test for SQLite.\n    Assumptions.assumeFalse(system.equalsIgnoreCase(\"sqlite\"));\n\n    Connection connection = wrap(conn);",
+          "path": "instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd4363096ada750fbe88134673a93b96c010b230/instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java"
+        },
+        "reviewed": {
+          "excerpt": "      throws SQLException {\n    if (\"sqlite\".equals(system)) {\n      // SQLite does not support Stored Procedures, so skip this test for SQLite.\n      return;\n    }\n    Connection connection = wrap(conn);",
+          "path": "instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/79822e7383cf0f69050ced2c385cc31ca77f7af3/instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86GlbCC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/79822e7383cf0f69050ced2c385cc31ca77f7af3/instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd4363096ada750fbe88134673a93b96c010b230/instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86GlbCR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80c39d4f165c6d1f443fd5cad429965a532ab77b/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/SqliteUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd4363096ada750fbe88134673a93b96c010b230/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/SqliteUrlParser.java"
+      ],
+      "id": "PRRT_kwDODJKVX86Glzlr",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80c39d4f165c6d1f443fd5cad429965a532ab77b/instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd4363096ada750fbe88134673a93b96c010b230/instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                          span ->\n                              span.hasName(\n                                      originalDatasourceClass.getSimpleName() + \".getConnection\")\n                                  .hasKind(SpanKind.INTERNAL)\n                                  .hasParent(trace.getSpan(0))\n                                  .hasAttributesSatisfyingExactly(attributesAssertions)));\n              // sqlite-jdbc executes extra statements during connection init\n              if (ds instanceof SQLiteDataSource\n                  && testing() instanceof AgentInstrumentationExtension) {\n                assertions.add(\n                    span ->\n                        span.hasName(\"jdbcunittest\")\n                            .hasKind(SpanKind.CLIENT)\n                            .hasParent(trace.getSpan(1)));",
+          "path": "instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd4363096ada750fbe88134673a93b96c010b230/instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                trace.anySatisfy(\n                    span ->\n                        assertThat(span)\n                            .hasName(originalDatasourceClass.getSimpleName() + \".getConnection\")\n                            .hasKind(SpanKind.INTERNAL)\n                            .hasAttributesSatisfyingExactly(attributesAssertions));\n                trace.anySatisfy(\n                    span -> assertThat(span).hasName(\"jdbcunittest\").hasKind(SpanKind.CLIENT));",
+          "path": "instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80c39d4f165c6d1f443fd5cad429965a532ab77b/instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86GlzmF",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86GlzmL",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86GlbB2",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/edd543f6d016c764785c69228a3b95b9cc671525/instrumentation/jdbc/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jdbc/PreparedStatementInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd4363096ada750fbe88134673a93b96c010b230/instrumentation/jdbc/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jdbc/PreparedStatementInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/780787e5ec32fe27bb5ac3d8d3adff1f90299ba2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class PreparedStatementInstrumentation implements TypeInstrumentation {\n\n  @Override\n  public ElementMatcher<ClassLoader> classLoaderOptimization() {\n    return hasClassesNamed(\"java.sql.PreparedStatement\");\n  }\n\n  @Override\n  public ElementMatcher<TypeDescription> typeMatcher() {\n    // SQLite declares many PreparedStatement methods on JDBC3PreparedStatement, but only its\n    // JDBC4PreparedStatement subclass implements java.sql.PreparedStatement.\n    return implementsInterface(named(\"java.sql.PreparedStatement\"))\n        .or(named(\"org.sqlite.jdbc3.JDBC3PreparedStatement\"));\n  }",
+          "path": "instrumentation/jdbc/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jdbc/PreparedStatementInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd4363096ada750fbe88134673a93b96c010b230/instrumentation/jdbc/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jdbc/PreparedStatementInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "class PreparedStatementInstrumentation implements TypeInstrumentation {\n\n  private static final String[] NAMED_CLASSES =\n      new String[] {\n        \"org.sqlite.jdbc3.JDBC3PreparedStatement\", \"org.sqlite.jdbc4.JDBC4PreparedStatement\"\n      };\n\n  @Override\n  public ElementMatcher<ClassLoader> classLoaderOptimization() {\n    return hasClassesNamed(\"java.sql.PreparedStatement\");\n  }\n\n  @Override\n  public ElementMatcher<TypeDescription> typeMatcher() {\n    return implementsInterface(named(\"java.sql.PreparedStatement\")).or(namedOneOf(NAMED_CLASSES));\n  }",
+          "path": "instrumentation/jdbc/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jdbc/PreparedStatementInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/edd543f6d016c764785c69228a3b95b9cc671525/instrumentation/jdbc/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jdbc/PreparedStatementInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86GuU5G",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/edd543f6d016c764785c69228a3b95b9cc671525/instrumentation/jdbc/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jdbc/PreparedStatementInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd4363096ada750fbe88134673a93b96c010b230/instrumentation/jdbc/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jdbc/PreparedStatementInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/780787e5ec32fe27bb5ac3d8d3adff1f90299ba2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      PreparedStatement statement = (PreparedStatement) object;\n      // skip prepared statements without attached sql, probably a wrapper around the actual\n      // prepared statement",
+          "path": "instrumentation/jdbc/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jdbc/PreparedStatementInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd4363096ada750fbe88134673a93b96c010b230/instrumentation/jdbc/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jdbc/PreparedStatementInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      PreparedStatement statement = (PreparedStatement) object;\n      // skip prepared statements without attached sql, probably a wrapper around the\n      // actual\n      // prepared statement",
+          "path": "instrumentation/jdbc/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jdbc/PreparedStatementInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/edd543f6d016c764785c69228a3b95b9cc671525/instrumentation/jdbc/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jdbc/PreparedStatementInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86GuVs4",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/edd543f6d016c764785c69228a3b95b9cc671525/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionUrlParserTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd4363096ada750fbe88134673a93b96c010b230/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionUrlParserTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/780787e5ec32fe27bb5ac3d8d3adff1f90299ba2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  void testParserExceptionReturnsBestEffortInfo() {\n    // Intentionally malformed Oracle URL: missing subtype/connect info, which triggers the\n    // Oracle parser's substring-based failure path after it has already applied defaults/props.",
+          "path": "instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionUrlParserTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd4363096ada750fbe88134673a93b96c010b230/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionUrlParserTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  void testParserExceptionReturnsBestEffortInfo() {\n    // Intentionally malformed Oracle URL: missing subtype/connect info, which\n    // triggers the\n    // Oracle parser's substring-based failure path after it has already applied\n    // defaults/props.",
+          "path": "instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionUrlParserTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/edd543f6d016c764785c69228a3b95b9cc671525/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionUrlParserTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86GuXiW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/edd543f6d016c764785c69228a3b95b9cc671525/instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd4363096ada750fbe88134673a93b96c010b230/instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/780787e5ec32fe27bb5ac3d8d3adff1f90299ba2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    // SQLite does not support CallableStatement, so skip this test for SQLite.\n    Assumptions.assumeFalse(system.equalsIgnoreCase(\"sqlite\"));",
+          "path": "instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd4363096ada750fbe88134673a93b96c010b230/instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    // SQLite does not support Stored Procedures, so skip this test for SQLite.\n    Assumptions.assumeFalse(system.equalsIgnoreCase(\"sqlite\"));",
+          "path": "instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/edd543f6d016c764785c69228a3b95b9cc671525/instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86GudNc",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/edd543f6d016c764785c69228a3b95b9cc671525/instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd4363096ada750fbe88134673a93b96c010b230/instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd4363096ada750fbe88134673a93b96c010b230/instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "              // sqlite-jdbc executes extra statements during connection init\n              if (ds instanceof SQLiteDataSource\n                  && testing() instanceof AgentInstrumentationExtension) {\n                assertions.add(\n                    span ->\n                        span.hasName(\"jdbcunittest\")\n                            .hasKind(SpanKind.CLIENT)\n                            .hasParent(trace.getSpan(1)));\n                assertions.add(\n                    span ->\n                        span.hasName(\"jdbcunittest\")\n                            .hasKind(SpanKind.CLIENT)\n                            .hasParent(trace.getSpan(1)));\n              }\n              trace.hasSpansSatisfyingExactly(assertions);\n            });",
+          "path": "instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd4363096ada750fbe88134673a93b96c010b230/instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java"
+        },
+        "reviewed": {
+          "excerpt": "              if (ds instanceof SQLiteDataSource) {\n                // sqlite-jdbc may emit extra PRAGMA spans during connection init\n                trace.anySatisfy(\n                    span ->\n                        assertThat(span)\n                            .hasName(\"parent\")\n                            .hasKind(SpanKind.INTERNAL)\n                            .hasNoParent());",
+          "path": "instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/edd543f6d016c764785c69228a3b95b9cc671525/instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86GvPef",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

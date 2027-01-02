@@ -1,0 +1,25 @@
+{
+  "head": "bb4d7a6cb073c99d5ee43743e2965f509ae90a46",
+  "merge": "b1275c7802dc7714a0ce37e04be08275dbd3661c",
+  "merged": "2026-12-08T06:02:55Z",
+  "missing_roots": 0,
+  "number": 563,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The copied `browser-runner` entries in `scenarios/http/js/package-lock.json` and `scenarios/browser/js/package-lock.json` still pin OpenTelemetry 0.301.0, sdk-trace 3.1.0, and Playwright 1.65.0. Updating the helper's standalone lock does not refresh those dependency trees, so frozen scenario installs do not receive these upgrades. Run `otel-conformance-js relock` and commit the regenerated workspace locks.",
+      "created": "2026-12-08T05:35:34Z",
+      "hunk": "@@ -22,10 +22,10 @@\n   },\n   \"dependencies\": {\n     \"@opentelemetry/api\": \"1.10.0\",\n-    \"@opentelemetry/exporter-trace-otlp-proto\": \"0.301.0\",\n-    \"@opentelemetry/instrumentation\": \"0.301.0\",\n-    \"@opentelemetry/sdk-trace\": \"3.1.0\",\n+    \"@opentelemetry/exporter-trace-otlp-proto\": \"0.302.0\",\n+    \"@opentelemetry/instrumentation\": \"0.302.0\",\n+    \"@opentelemetry/sdk-trace\": \"3.1.2\",\n     \"esbuild\": \"0.28.2\",\n-    \"playwright-core\": \"1.65.0\"\n+    \"playwright-core\": \"1.65.2\"",
+      "id": "PRRT_kwDOTuzK5c7BBcKM",
+      "opened": "2026-12-08T05:35:35Z",
+      "path": "tools/js/browser-runner/package.json",
+      "replies": [],
+      "reviewed": "850b5560cb9c3b1e4e4a410c0fb51866d9f4ebad",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/563#discussion_r4836417151"
+    }
+  ]
+}

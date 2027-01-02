@@ -1,0 +1,59 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c5f47e7b4142491cc4fcba16b647075875bad5cc9f48075351f97707a7690b5c",
+  "input_digest": "01e59ac40afde940ac444ae9a323d3d84d7329859f8b2ab6fc3b8e2102a9c368",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a92dd560f0c3cd45d5afc13e71893f55e6a8f25c/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/191f397dc8066b57c414ea9339fe575ba425dece/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _record_metrics(self) -> None:\n        duration_seconds = max(\n            timeit.default_timer() - self._monotonic_start_s,\n            0.0,\n        )\n        self._instruments.client_invoke_agent_duration.record(\n            duration_seconds,\n            attributes=self._get_metric_attributes(),\n            context=self._span_context,\n        )",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/191f397dc8066b57c414ea9339fe575ba425dece/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _record_metrics(self) -> None:\n        attributes = self._get_metric_attributes()\n        duration_seconds = max(\n            timeit.default_timer() - self._monotonic_start_s,\n            0.0,\n        )\n        self._get_duration_histogram().record(\n            duration_seconds,\n            attributes=attributes,\n            context=self._span_context,\n        )\n\n        token_counts = self._get_metric_token_counts()\n        if token_counts:\n            # gen_ai.client.token.usage does not include gen_ai.agent.name;\n            # keep token metric attributes compatible until token metrics are\n            # removed from remote agent invocations.\n            token_attributes = {\n                k: v\n                for k, v in attributes.items()\n                if k != GenAI.GEN_AI_AGENT_NAME or k in self.metric_attributes\n            }\n            for token_type, token_count in token_counts.items():\n                self._instruments.token_usage.record(\n                    token_count,\n                    attributes=token_attributes\n                    | {GenAI.GEN_AI_TOKEN_TYPE: token_type},\n                    context=self._span_context,\n                )",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a92dd560f0c3cd45d5afc13e71893f55e6a8f25c/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87ElGeN",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a92dd560f0c3cd45d5afc13e71893f55e6a8f25c/instrumentation/opentelemetry-instrumentation-genai-bedrock/.changelog/1265.changed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/191f397dc8066b57c414ea9339fe575ba425dece/instrumentation/opentelemetry-instrumentation-genai-bedrock/.changelog/1265.changed"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Emit `gen_ai.client.invoke_agent.duration` instead of `gen_ai.client.operation.duration` (and stop emitting `gen_ai.client.token.usage`) for remote `invoke_agent` and `invoke_inline_agent` calls.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/.changelog/1265.changed",
+          "source": "merged-lookup-0-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/191f397dc8066b57c414ea9339fe575ba425dece/instrumentation/opentelemetry-instrumentation-genai-bedrock/.changelog/1265.changed"
+        },
+        "reviewed": {
+          "excerpt": null,
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/.changelog/1265.changed",
+          "source": "reviewed-lookup-0-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a92dd560f0c3cd45d5afc13e71893f55e6a8f25c/instrumentation/opentelemetry-instrumentation-genai-bedrock/.changelog/1265.changed"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87ElGej",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

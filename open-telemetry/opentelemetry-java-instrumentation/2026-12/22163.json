@@ -1,0 +1,319 @@
+{
+  "head": "022ec7c56e552058ac5965d50713f4598a9b29c1",
+  "merge": "62c5951a6f2f56fc63b770bf10ee5f047cf4e947",
+  "merged": "2026-12-22T10:08:12Z",
+  "missing_roots": 0,
+  "number": 22163,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new event is defined in [GenAI v0.1.0](https://github.com/open-telemetry/semantic-conventions-genai/blob/v0.1.0/docs/gen-ai/client-inference.md#event-gen_aiclientinferenceexception), but `InstrumenterBuilder.buildLogger()` still gives it the callers’ `SchemaUrls.V1_37_0`, which does not define this event. Exporters therefore see a v0.1.0 event labeled as 1.37.0. Give the inference exception logger the [v0.1.0 registry schema URL](https://github.com/open-telemetry/semantic-conventions-genai/blob/v0.1.0/model/manifest.yaml) separately so the spans, metrics, and legacy embeddings logs keep their existing schema.",
+      "created": "2026-12-18T19:51:47Z",
+      "hunk": "@@ -22,10 +22,24 @@ public final class GenAiExceptionEventExtractors {\n    */\n   public static <REQUEST> void setGenAiClientExceptionEventExtractor(\n       InstrumenterBuilder<REQUEST, ?> builder) {\n+    setExceptionEventExtractor(builder, \"gen_ai.client.operation.exception\");\n+  }\n+\n+  /**\n+   * Configures the GenAI client inference exception event name and severity when exceptions are\n+   * emitted as logs.\n+   */\n+  public static <REQUEST> void setGenAiClientInferenceExceptionEventExtractor(\n+      InstrumenterBuilder<REQUEST, ?> builder) {\n+    setExceptionEventExtractor(builder, \"gen_ai.client.inference.exception\");",
+      "id": "PRRT_kwDODJKVX87GSzmf",
+      "opened": "2026-12-18T19:51:48Z",
+      "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/internal/GenAiExceptionEventExtractors.java",
+      "replies": [
+        {
+          "at": "2026-12-18T20:26:02Z",
+          "body": "Deferring the schema URL to #19857. `InstrumenterBuilder` shares one URL across the logger, tracer, and meter, so this PR leaves it unchanged while the instrumentation is mid-migration.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22163#discussion_r4982875929"
+        }
+      ],
+      "reviewed": "cb12b986d923ed192fc15c3f740d4944585ce48f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22163#discussion_r4982546212"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The Bedrock log-mode task is registered only after Gradle configures the unrelated `testRdsData` suite, so configuring Bedrock alone does not register the task used by metadata collection. Move `executions(\"testBedrockRuntime\")` out to the [suite collection level](.github/instructions/instrumentation-gradle.instructions.md#layout-and-configuration).",
+      "created": "2026-12-18T19:51:48Z",
+      "hunk": "@@ -159,6 +159,14 @@ testing.suites {\n         \"AwsSdkTelemetryBuilder.setCaptureExperimentalSpanAttributes(true)\",\n       )\n     }\n+\n+    executions(\"testBedrockRuntime\") {\n+      register(\"ExceptionSignalLogs\") {\n+        jvmArgs(\"-Dotel.semconv.exception.signal.preview=logs\")\n+        systemProperty(\"metadataConfig\", \"otel.semconv.exception.signal.preview=logs\")\n+        filter.includeTestsMatching(\"Aws2BedrockRuntimeTest.converseErrorEmitsConfiguredExceptionSignal\")\n+      }\n+    }\n   }",
+      "id": "PRRT_kwDODJKVX87GSznW",
+      "opened": "2026-12-18T19:51:48Z",
+      "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-18T20:26:01Z",
+          "body": "The Bedrock log-mode task is now registered directly on `testBedrockRuntime`, independently of `testRdsData`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22163#discussion_r4982875911"
+        }
+      ],
+      "reviewed": "cb12b986d923ed192fc15c3f740d4944585ce48f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22163#discussion_r4982546295"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "In log mode, a failed Bedrock `InvokeModel` call for [Titan Text Embeddings](https://docs.aws.amazon.com/bedrock/latest/userguide/bedrock-runtime_example_bedrock-runtime_InvokeModelWithResponseStream_TitanTextEmbeddings_section.html) now emits `gen_ai.client.inference.exception`, but GenAI v0.1.0 [defines a separate event for embeddings](https://github.com/open-telemetry/semantic-conventions-genai/blob/v0.1.0/docs/gen-ai/client-embeddings.md#event-gen_aiclientembeddingsexception). Distinguish embeddings before selecting the event name so they keep `gen_ai.client.operation.exception` until they migrate; the current `getOperationName()` classifies Titan embeddings as text completion.",
+      "created": "2026-12-18T19:51:48Z",
+      "hunk": "@@ -461,7 +461,7 @@ public Instrumenter<ExecutionAttributes, Response> bedrockRuntimeInstrumenter()\n               .addAttributesExtractor(new BedrockRuntimeAttributesExtractor())\n               .addOperationMetrics(GenAiClientMetrics.get())\n               .setSchemaUrl(GenAiSchemaUrls.SCHEMA_URL);\n-          setGenAiClientExceptionEventExtractor(builder);\n+          setGenAiClientInferenceExceptionEventExtractor(builder);",
+      "id": "PRRT_kwDODJKVX87GSzn_",
+      "opened": "2026-12-18T19:51:48Z",
+      "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/AwsSdkInstrumenterFactory.java",
+      "replies": [
+        {
+          "at": "2026-12-18T20:26:01Z",
+          "body": "Bedrock now classifies known InvokeModel embedding models, including Titan Text Embeddings v2, as `embeddings`. The exception extractor uses that classification to keep their legacy event. The tests cover failed embedding and inference calls in both signal modes.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22163#discussion_r4982875914"
+        }
+      ],
+      "reviewed": "cb12b986d923ed192fc15c3f740d4944585ce48f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22163#discussion_r4982546354"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The Bedrock logs-mode test installs the interceptor manually, so it doesn't verify that an installed javaagent emits the renamed event through its SDK-discovered interceptor. Put the failing Converse case in `AbstractAws2BedrockRuntimeTest` and run it in a filtered logs-mode variant of the agent's `testBedrockRuntime` suite. Assert the event name and span correlation there as well.",
+      "created": "2026-12-18T20:01:07Z",
+      "hunk": "@@ -461,7 +461,7 @@ public Instrumenter<ExecutionAttributes, Response> bedrockRuntimeInstrumenter()\n               .addAttributesExtractor(new BedrockRuntimeAttributesExtractor())\n               .addOperationMetrics(GenAiClientMetrics.get())\n               .setSchemaUrl(GenAiSchemaUrls.SCHEMA_URL);\n-          setGenAiClientExceptionEventExtractor(builder);\n+          setGenAiClientInferenceExceptionEventExtractor(builder);",
+      "id": "PRRT_kwDODJKVX87GTA1f",
+      "opened": "2026-12-18T20:01:07Z",
+      "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/AwsSdkInstrumenterFactory.java",
+      "replies": [
+        {
+          "at": "2026-12-18T20:26:02Z",
+          "body": "Keeping the focused library test. The agent-installed interceptor delegates `onExecutionFailure` directly to that same interceptor. This PR doesn't change discovery or delegation, and the library test checks both the event name and span correlation.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22163#discussion_r4982875939"
+        }
+      ],
+      "reviewed": "8162662c91f0bb0ff4ef75020a85f420ba3c7cff",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22163#discussion_r4982637238"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The Bedrock reclassification also changes span names and metric grouping, even when exception logs are disabled. For example, `text_completion amazon.titan-embed-text-v2:0` becomes `embeddings amazon.titan-embed-text-v2:0`, and metric filters for `gen_ai.operation.name=text_completion` no longer match that model. Call out both effects so users can update trace and metric filters as well as log filters.",
+      "created": "2026-12-18T20:32:10Z",
+      "hunk": "@@ -497,6 +497,11 @@\n \n ### ⚠️ Breaking changes to non-stable APIs and experimental telemetry\n \n+- OpenAI Chat Completions and Responses, Spring AI chat, and AWS Bedrock inference emit\n+  `gen_ai.client.inference.exception` instead of `gen_ai.client.operation.exception` in exception\n+  log mode. Match both names during a rolling upgrade. OpenAI embeddings and recognized Bedrock\n+  embedding models still use the old name. Bedrock now sets `gen_ai.operation.name=embeddings`\n+  for those models.",
+      "id": "PRRT_kwDODJKVX87GTtW4",
+      "opened": "2026-12-18T20:32:11Z",
+      "path": "CHANGELOG.md",
+      "replies": [
+        {
+          "at": "2026-12-18T21:02:41Z",
+          "body": "Added a separate changelog entry in 0ed39f6e and updated the PR description. Both now explain that span names and metric grouping change even when exception logging is off, and identify which `text_completion` and `chat` filters to update for `embeddings`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22163#discussion_r4983253992"
+        }
+      ],
+      "reviewed": "9e33ee50daa49a39ad2db761290ca5a535bb3d62",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22163#discussion_r4982940098"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The Titan embedding case in `failureEmitsConfiguredExceptionSignal` checks the span and exception signal, but not the metric grouping called out in the changelog. Add a `waitAndAssertMetrics` assertion for `gen_ai.client.operation.duration` with `gen_ai.operation.name=embeddings` and the Titan model ID, so the existing default run also verifies the metric change when exception logs are off.",
+      "created": "2026-12-18T21:14:37Z",
+      "hunk": "@@ -127,6 +136,73 @@ protected BedrockRuntimeAsyncClient configureBedrockRuntimeClient(\n     return telemetry.instrumentBedrockRuntimeClient(client);\n   }\n \n+  @ParameterizedTest\n+  @CsvSource({\n+    \"amazon.titan-embed-text-v1, embeddings\",\n+    \"amazon.titan-embed-image-v1, embeddings\",\n+    \"global.amazon.nova-2-multimodal-embeddings-v1:0, embeddings\",\n+    \"cohere.embed-multilingual-v3, embeddings\",\n+    \"twelvelabs.marengo-embed-3-0-v1:0, embeddings\",\n+    \"arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v2:0, embeddings\",\n+    \"arn:aws:bedrock:us-east-1:123456789012:inference-profile/us.cohere.embed-v4:0, embeddings\",\n+    \"amazon.titan-text-lite-v1, text_completion\",\n+    \"cohere.command-r-v1:0, chat\"\n+  })\n+  void classifiesInvokeModelOperation(String model, String operation) {\n+    ExecutionAttributes attributes =\n+        new ExecutionAttributes()\n+            .putAttribute(\n+                SDK_REQUEST_ATTRIBUTE, InvokeModelRequest.builder().modelId(model).build());\n+\n+    assertThat(new BedrockRuntimeAttributesGetter().getOperationName(attributes))\n+        .isEqualTo(operation);\n+  }\n+\n+  @ParameterizedTest\n+  @CsvSource({\n+    \"invalid-model, chat, gen_ai.client.inference.exception\",\n+    \"amazon.titan-embed-text-v2:0, embeddings, gen_ai.client.operation.exception\"\n+  })\n+  void failureEmitsConfiguredExceptionSignal(String model, String operation, String eventName) {\n+    BedrockRuntimeClientBuilder builder = BedrockRuntimeClient.builder();\n+    builder.overrideConfiguration(createOverrideConfigurationBuilder().build());\n+    configureClient(builder);\n+\n+    Throwable error;\n+    try (BedrockRuntimeClient client = builder.build()) {\n+      error =\n+          catchThrowable(() -> {\n+            if (operation.equals(\"embeddings\")) {\n+              client.invokeModel(request ->\n+                  request\n+                      .modelId(model)\n+                      .contentType(\"application/json\")\n+                      .body(SdkBytes.fromUtf8String(\"{}\")));\n+            } else {\n+              client.converse(request -> request.modelId(model));\n+            }\n+          });\n+    }\n+\n+    assertThat(error).isInstanceOf(ValidationException.class);\n+    testing.waitAndAssertTraces(trace ->\n+        trace.hasSpansSatisfyingExactly(span ->\n+            span.hasName(operation + \" \" + model)\n+                .hasAttribute(GEN_AI_OPERATION_NAME, operation)\n+                .hasStatus(StatusData.error())\n+                .hasException(emitExceptionAsSpanEvents() ? error : null)));\n+    if (emitExceptionAsLogs()) {\n+      SpanContext spanContext = testing.waitForTraces(1).get(0).get(0).getSpanContext();\n+      testing.waitAndAssertLogRecords(log ->\n+          log.hasEventName(eventName)\n+              .hasSeverity(Severity.WARN)\n+              .hasSpanContext(spanContext)\n+              .hasException(error));\n+    } else {\n+      testing.waitAndAssertLogRecords();",
+      "id": "PRRT_kwDODJKVX87GUtma",
+      "opened": "2026-12-18T21:14:37Z",
+      "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/testBedrockRuntime/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/Aws2BedrockRuntimeTest.java",
+      "replies": [
+        {
+          "at": "2026-12-18T21:44:54Z",
+          "body": "Added the duration metric assertion in 539c8fbd2a. The test now checks `gen_ai.operation.name=embeddings` and `gen_ai.request.model=amazon.titan-embed-text-v2:0` for Titan, plus the corresponding values for Converse. Both cases passed with exception logging off and on.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22163#discussion_r4983664685"
+        }
+      ],
+      "reviewed": "0ed39f6e7258be932ffe8c88301c190d78268a61",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22163#discussion_r4983373154"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The catalog will list `error.type` on Bedrock’s `gen_ai.client.operation.duration` only in the exception-log profile, even though failed requests record it with exception logs off too. Keep this task and collect the same filtered failure cases in a separate task with the default signal and no `metadataConfig` label.",
+      "created": "2026-12-18T21:51:59Z",
+      "hunk": "@@ -44,6 +44,7 @@ readonly INSTRUMENTATIONS=(\n   \"aws-sdk:aws-sdk-2.2:javaagent:testExperimentalAttributes\"\n   \"aws-sdk:aws-sdk-2.2:javaagent:testIndividualHttpErrors\"\n   \"aws-sdk:aws-sdk-2.2:javaagent:testReceiveTelemetry\"\n+  \"aws-sdk:aws-sdk-2.2:library:testBedrockRuntimeExceptionSignalLogs\"",
+      "id": "PRRT_kwDODJKVX87GVh54",
+      "opened": "2026-12-18T21:51:59Z",
+      "path": ".github/scripts/instrumentations.sh",
+      "replies": [
+        {
+          "at": "2026-12-18T22:17:58Z",
+          "body": "Moved both failure cases to `AbstractAws2BedrockRuntimeTest` in 27b5acb1f3. The existing default javaagent task and filtered library logs task now collect the same cases without adding another task. Verified that the generated metadata includes `error.type` on `gen_ai.client.operation.duration` in both profiles.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22163#discussion_r4983963658"
+        }
+      ],
+      "reviewed": "539c8fbd2a6f9a8fc37670f2228b6f88c5180b31",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22163#discussion_r4983727902"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Bedrock supports [Provisioned Throughput for Titan Text Embeddings V2](https://docs.aws.amazon.com/bedrock/latest/userguide/titan-embedding-models.html), and [`InvokeModel` takes a provisioned model ARN](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_InvokeModel.html) that does not identify the model. The operation getter falls back to `chat`, so failed embedding calls through that ARN emit `gen_ai.client.inference.exception`. Keep `gen_ai.client.operation.exception` for opaque `InvokeModel` targets without changing the existing span or metric classification.",
+      "created": "2026-12-18T22:25:28Z",
+      "hunk": "@@ -461,7 +462,8 @@ public Instrumenter<ExecutionAttributes, Response> bedrockRuntimeInstrumenter()\n               .addAttributesExtractor(new BedrockRuntimeAttributesExtractor())\n               .addOperationMetrics(GenAiClientMetrics.get())\n               .setSchemaUrl(GenAiSchemaUrls.SCHEMA_URL);\n-          setGenAiClientExceptionEventExtractor(builder);\n+          setGenAiClientInferenceExceptionEventExtractor(\n+              builder, request -> !EMBEDDINGS.equals(getter.getOperationName(request)));",
+      "id": "PRRT_kwDODJKVX87GWOez",
+      "opened": "2026-12-18T22:25:29Z",
+      "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/AwsSdkInstrumenterFactory.java",
+      "replies": [
+        {
+          "at": "2026-12-18T22:36:30Z",
+          "body": "Fixed in 4b03a36712. Opaque `InvokeModel` targets now keep `gen_ai.client.operation.exception`. The provisioned-model ARN regression case also checks that the span and duration metric still use `chat`. `Converse` continues to emit the inference event.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22163#discussion_r4984124886"
+        }
+      ],
+      "reviewed": "27b5acb1f32d24f6478a830508dd35348d3dd4fb",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22163#discussion_r4984032696"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The logs-mode filter only runs `ChatModel.call()`, so it doesn't verify the exception log for a stream that fails after subscription. Add a `ChatModel.stream()` case backed by `Flux.error(...)` to this variant and assert that it emits the renamed WARN log with the stream's client span context.",
+      "created": "2026-12-18T22:25:29Z",
+      "hunk": "@@ -61,6 +61,10 @@ testing.suites {\n     register(\"CaptureMessageContent\") {\n       telemetryConfig(\"otel.instrumentation.genai.capture-message-content\", \"true\")\n     }\n+    register(\"ExceptionSignalLogs\") {\n+      telemetryConfig(\"otel.semconv.exception.signal.preview\", \"logs\")\n+      filter.includeTestsMatching(\"ChatModelTest.callErrorEmitsConfiguredExceptionSignal\")",
+      "id": "PRRT_kwDODJKVX87GWOfa",
+      "opened": "2026-12-18T22:25:29Z",
+      "path": "instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-18T22:36:36Z",
+          "body": "Added the subscribed `Flux.error(...)` case in 36bae0177e. The Spring AI 1.x and 2.x logs variants now exercise both `call()` and `stream().blockLast()` and verify the WARN `gen_ai.client.inference.exception` log carries the original exception and the client span’s context.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22163#discussion_r4984125624"
+        }
+      ],
+      "reviewed": "27b5acb1f32d24f6478a830508dd35348d3dd4fb",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22163#discussion_r4984032759"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Failed `InvokeModelWithResponseStream` requests to [provisioned model ARNs](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_InvokeModelWithResponseStream.html) still emit `gen_ai.client.operation.exception` in log mode, but the migration notes only name `InvokeModel`. Name both APIs here and in the PR description so operators keep matching the legacy event for those targets.",
+      "created": "2026-12-18T22:44:28Z",
+      "hunk": "@@ -497,6 +497,14 @@\n \n ### ⚠️ Breaking changes to non-stable APIs and experimental telemetry\n \n+- OpenAI Chat Completions and Responses, Spring AI chat, and AWS Bedrock inference emit\n+  `gen_ai.client.inference.exception` instead of `gen_ai.client.operation.exception` in exception\n+  log mode. Match both names during a rolling upgrade. OpenAI embeddings, recognized Bedrock\n+  embedding models, and Bedrock `InvokeModel` targets that hide the model ID (such as provisioned\n+  model ARNs) still use the old name.",
+      "id": "PRRT_kwDODJKVX87GWnKi",
+      "opened": "2026-12-18T22:44:28Z",
+      "path": "CHANGELOG.md",
+      "replies": [
+        {
+          "at": "2026-12-18T22:56:06Z",
+          "body": "Updated the changelog in 8778597d24 and the PR description to clarify that both `InvokeModel` and `InvokeModelWithResponseStream` still use `gen_ai.client.operation.exception` when the target hides the model ID.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22163#discussion_r4984293969"
+        }
+      ],
+      "reviewed": "36bae0177e93edcf538727bcc33def98cecc24f7",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22163#discussion_r4984198313"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The Bedrock log-mode tests cover synchronous failures but don't verify what `InvokeModelWithResponseStream` emits on failure. Extend `failureEmitsConfiguredExceptionSignal` with streaming cases for a known text model and a provisioned-model ARN: assert the inference and legacy event names respectively, and check that each WARN log carries the client span context.",
+      "created": "2026-12-19T00:12:43Z",
+      "hunk": "@@ -240,13 +247,45 @@ private static String getOperationNameInvokeModel(@Nullable String modelId) {\n     if (modelId == null) {\n       return null;\n     }\n+    String foundationModelId = getFoundationModelId(modelId);\n+    if (foundationModelId != null && EMBEDDING_MODEL_ID.matcher(foundationModelId).matches()) {\n+      return GenAiOperationNameIncubatingValues.EMBEDDINGS;\n+    }\n     if (modelId.contains(\"amazon.titan\")) {\n       // titan using invoke model is a text completion request\n       return GenAiOperationNameIncubatingValues.TEXT_COMPLETION;\n     }\n     return GenAiOperationNameIncubatingValues.CHAT;\n   }\n \n+  static boolean isInference(ExecutionAttributes executionAttributes) {\n+    SdkRequest request = executionAttributes.getAttribute(SDK_REQUEST_ATTRIBUTE);\n+    if (request instanceof ConverseRequest || request instanceof ConverseStreamRequest) {\n+      return true;\n+    }\n+    // An opaque InvokeModel target can serve embeddings despite the chat fallback.\n+    String modelId = getFoundationModelId(getModelId(executionAttributes));\n+    return modelId != null && !EMBEDDING_MODEL_ID.matcher(modelId).matches();",
+      "id": "PRRT_kwDODJKVX87GYbF0",
+      "opened": "2026-12-19T00:12:44Z",
+      "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java",
+      "replies": [
+        {
+          "at": "2026-12-21T18:17:17Z",
+          "body": "Added both `InvokeModelWithResponseStream` cases in 1427b201. The Titan text model expects `gen_ai.client.inference.exception` and the provisioned-model ARN expects `gen_ai.client.operation.exception`. Both check WARN severity and the client span context. After 0bd116ae fixed the test server's handling of encoded slashes, all nine cases passed in each of the two previously failing latest-dependency tasks.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22163#discussion_r5005870911"
+        }
+      ],
+      "reviewed": "8c31b7ba5e40bc1088ad0a24eb606cb182330dfe",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22163#discussion_r4984976381"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "For [AgentCore Gateway requests](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-target-inference-invokemodel.html) such as `bedrock/amazon.titan-embed-text-v2:0`, the `bedrock/` prefix prevents the embedding pattern from matching. The span and metrics then use `text_completion`, and failures emit the inference exception event in log mode. Allow an optional `target/` prefix when matching known embedding IDs without changing the recorded request model.",
+      "created": "2026-12-19T00:12:43Z",
+      "hunk": "@@ -99,6 +101,11 @@ private GenAiOperationNameIncubatingValues() {}\n   private static final AttributeKey<String> GEN_AI_PROVIDER_NAME =\n       stringKey(\"gen_ai.provider.name\");\n \n+  private static final Pattern EMBEDDING_MODEL_ID =\n+      Pattern.compile(\n+          \"(?:[a-z][a-z-]*\\\\.)?(?:amazon\\\\.(?:titan-embed-|nova-2-multimodal-embeddings-)\"\n+              + \"|cohere\\\\.embed-|twelvelabs\\\\.marengo-embed-).+\");",
+      "id": "PRRT_kwDODJKVX87GYbFc",
+      "opened": "2026-12-19T00:12:44Z",
+      "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java",
+      "replies": [
+        {
+          "at": "2026-12-21T17:53:46Z",
+          "body": "Fixed in 1427b201. The embedding matcher now accepts an optional gateway target prefix and keeps the full request model ID in telemetry. Added cases for `bedrock/amazon.titan-embed-text-v2:0` and `my-target/us.cohere.embed-v4:0`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22163#discussion_r5005571001"
+        }
+      ],
+      "reviewed": "8c31b7ba5e40bc1088ad0a24eb606cb182330dfe",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22163#discussion_r4984976335"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "In log mode, a failed `InvokeModel` request for [Cohere Rerank 3.5](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-cohere-rerank-3-5.html) emits `gen_ai.client.inference.exception` even though the model ranks search results rather than generating a response. Keep `gen_ai.client.operation.exception` for that model and add a log-mode regression case: [GenAI v0.1.0](https://github.com/open-telemetry/semantic-conventions-genai/blob/v0.1.0/docs/gen-ai/client-inference.md#event-gen_aiclientinferenceexception) defines the inference event for generative inference failures.",
+      "created": "2026-12-21T21:59:38Z",
+      "hunk": "@@ -236,13 +243,45 @@ private static String getOperationNameInvokeModel(@Nullable String modelId) {\n     if (modelId == null) {\n       return null;\n     }\n+    String foundationModelId = getFoundationModelId(modelId);\n+    if (foundationModelId != null && EMBEDDING_MODEL_ID.matcher(foundationModelId).matches()) {\n+      return GenAiOperationNameIncubatingValues.EMBEDDINGS;\n+    }\n     if (modelId.contains(\"amazon.titan\")) {\n       // titan using invoke model is a text completion request\n       return GenAiOperationNameIncubatingValues.TEXT_COMPLETION;\n     }\n     return GenAiOperationNameIncubatingValues.CHAT;\n   }\n \n+  static boolean isInference(ExecutionAttributes executionAttributes) {\n+    SdkRequest request = executionAttributes.getAttribute(SDK_REQUEST_ATTRIBUTE);\n+    if (request instanceof ConverseRequest || request instanceof ConverseStreamRequest) {\n+      return true;\n+    }\n+    // An opaque InvokeModel target can serve embeddings despite the chat fallback.\n+    String modelId = getFoundationModelId(getModelId(executionAttributes));\n+    return modelId != null && !EMBEDDING_MODEL_ID.matcher(modelId).matches();",
+      "id": "PRRT_kwDODJKVX87HPsGM",
+      "opened": "2026-12-21T21:59:39Z",
+      "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java",
+      "replies": [
+        {
+          "at": "2026-12-21T22:44:15Z",
+          "body": "Fixed in 022ec7c. Failed `InvokeModel` calls for `cohere.rerank-v3-5:0` now keep `gen_ai.client.operation.exception`. The new regression case checks the log event and verifies that span and metric naming stay unchanged.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22163#discussion_r5009004772"
+        }
+      ],
+      "reviewed": "3e7ace7796ef13ec355790c91a453712398c55d5",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22163#discussion_r5008547570"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "An [AgentCore Gateway](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-target-inference-invokemodel.html) request can use a target-prefixed ARN such as `bedrock/arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v2:0`. That prefix skips ARN parsing, so the embedding request is labeled `text_completion` in spans and metrics and emits `gen_ai.client.inference.exception` on failure in log mode. Strip the gateway prefix before parsing the ARN for classification, but keep the original value in `gen_ai.request.model`.",
+      "created": "2026-12-21T21:59:38Z",
+      "hunk": "@@ -236,13 +243,45 @@ private static String getOperationNameInvokeModel(@Nullable String modelId) {\n     if (modelId == null) {\n       return null;\n     }\n+    String foundationModelId = getFoundationModelId(modelId);\n+    if (foundationModelId != null && EMBEDDING_MODEL_ID.matcher(foundationModelId).matches()) {\n+      return GenAiOperationNameIncubatingValues.EMBEDDINGS;\n+    }\n     if (modelId.contains(\"amazon.titan\")) {\n       // titan using invoke model is a text completion request\n       return GenAiOperationNameIncubatingValues.TEXT_COMPLETION;\n     }\n     return GenAiOperationNameIncubatingValues.CHAT;\n   }\n \n+  static boolean isInference(ExecutionAttributes executionAttributes) {\n+    SdkRequest request = executionAttributes.getAttribute(SDK_REQUEST_ATTRIBUTE);\n+    if (request instanceof ConverseRequest || request instanceof ConverseStreamRequest) {\n+      return true;\n+    }\n+    // An opaque InvokeModel target can serve embeddings despite the chat fallback.\n+    String modelId = getFoundationModelId(getModelId(executionAttributes));\n+    return modelId != null && !EMBEDDING_MODEL_ID.matcher(modelId).matches();\n+  }\n+\n+  @Nullable\n+  private static String getFoundationModelId(@Nullable String modelId) {\n+    if (modelId == null) {\n+      return null;\n+    }\n+    if (modelId.startsWith(\"arn:\")) {",
+      "id": "PRRT_kwDODJKVX87HPsGl",
+      "opened": "2026-12-21T21:59:39Z",
+      "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java",
+      "replies": [
+        {
+          "at": "2026-12-21T22:44:15Z",
+          "body": "Fixed in 022ec7c. We strip the gateway target prefix before parsing the ARN for classification and keep the full value in `gen_ai.request.model`. The regression case for your Titan ARN verifies `embeddings` on the span and metric and `gen_ai.client.operation.exception` in log mode.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22163#discussion_r5009004787"
+        }
+      ],
+      "reviewed": "3e7ace7796ef13ec355790c91a453712398c55d5",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22163#discussion_r5008547613"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "perhaps it would be better to search for just `-embed-` or `-embeddings-` to reduce the change of missing new embedding models",
+      "created": "2026-12-22T08:20:00Z",
+      "hunk": "@@ -100,6 +102,13 @@ private GenAiOperationNameIncubatingValues() {}\n   private static final AttributeKey<String> GEN_AI_PROVIDER_NAME =\n       stringKey(\"gen_ai.provider.name\");\n \n+  private static final Pattern GATEWAY_TARGET_PREFIX = Pattern.compile(\"^[a-zA-Z0-9._-]+/\");\n+\n+  private static final Pattern EMBEDDING_MODEL_ID =\n+      Pattern.compile(\n+          \"(?:[a-z][a-z-]*\\\\.)?(?:amazon\\\\.(?:titan-embed-|nova-2-multimodal-embeddings-)\"",
+      "id": "PRRT_kwDODJKVX87Hbzrx",
+      "opened": "2026-12-22T08:20:00Z",
+      "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/BedrockRuntimeImpl.java",
+      "replies": [],
+      "reviewed": "022ec7c56e552058ac5965d50713f4598a9b29c1",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22163#discussion_r5013822133"
+    }
+  ]
+}

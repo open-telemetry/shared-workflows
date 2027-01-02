@@ -1,0 +1,25 @@
+{
+  "head": "f6d9478c54a9336c3b9fc0d91b548bbd965bf4eb",
+  "merge": "8b614158fef96f42a2d8fe26174b7fe97b3d3b82",
+  "merged": "2026-12-15T20:44:53Z",
+  "missing_roots": 0,
+  "number": 1267,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "This changes the metric name for users of all 10 inference instrumentations, but only util gets a fragment. Maybe add `.changelog/1267.changed` to each affected instrumentation too, like #1265 does for bedrock and google-genai, so it shows up in their release notes?\n\n```\nRecord inference duration on `gen_ai.client.inference.duration` instead of `gen_ai.client.operation.duration`.\n```",
+      "created": "2026-12-15T19:28:30Z",
+      "hunk": "@@ -0,0 +1 @@\n+Emit `gen_ai.client.inference.duration` instead of `gen_ai.client.operation.duration` for `InferenceInvocation`, leaving `gen_ai.client.operation.duration` for operations without a dedicated duration metric (such as `FetchResponseInvocation`).",
+      "id": "PRRT_kwDOSbspP87EmqI5",
+      "opened": "2026-12-15T19:29:30Z",
+      "path": "util/opentelemetry-util-genai/.changelog/1267.changed",
+      "replies": [],
+      "reviewed": "396b6766e33c5b89d60dd9acb2ac0538f15d74d8",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1267#discussion_r4935465262"
+    }
+  ]
+}

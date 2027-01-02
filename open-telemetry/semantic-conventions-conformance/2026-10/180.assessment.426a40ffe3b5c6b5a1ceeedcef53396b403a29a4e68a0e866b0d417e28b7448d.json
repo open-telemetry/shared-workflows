@@ -1,0 +1,228 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "5515f2f2d7aa4af044d6ceadc05180a017a921467be33a5f1e29652a8a0340f4",
+  "input_digest": "426a40ffe3b5c6b5a1ceeedcef53396b403a29a4e68a0e866b0d417e28b7448d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/95c754aa55088ab99968b1f7ca7ddd556355e2bd/tools/runner/src/opentelemetry/conformance/_checks.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1860208da093aed477c27fe14f9f35fcb4852c4b/tools/runner/src/opentelemetry/conformance/_checks.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1860208da093aed477c27fe14f9f35fcb4852c4b/tools/runner/src/opentelemetry/conformance/_scope_policy.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1860208da093aed477c27fe14f9f35fcb4852c4b/tools/runner/src/opentelemetry/conformance/policies/instrumentation_scope_validation.rego.template",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1860208da093aed477c27fe14f9f35fcb4852c4b/tools/runner/src/opentelemetry/conformance/policies/instrumentation_scope_validation.rego.template"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "deny contains _otel_signal_scope_finding(field, expected, actual, scope) if {\n\t_otel_scope_signal(input.sample)\n\tscope := object.get(input, \"instrumentation_scope\", null)\n\tsome field, expected in _otel_scope_expectation.global\n\t_otel_scope_default_on_signal(scope, field)\n\tnot _otel_scope_span_overrides(field)\n\tactual := _otel_scope_field(scope, field)\n\tnot _otel_scope_matches(expected, actual)\n}",
+          "path": "tools/runner/src/opentelemetry/conformance/policies/instrumentation_scope_validation.rego.template",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1860208da093aed477c27fe14f9f35fcb4852c4b/tools/runner/src/opentelemetry/conformance/policies/instrumentation_scope_validation.rego.template"
+        },
+        "reviewed": {
+          "excerpt": "    current: ObservedInstrumentationScope | None = None\n    for value in report[\"samples\"]:\n        if not isinstance(value, Mapping):\n            continue\n        sample = cast(\"Mapping[str, object]\", value)\n        if \"resource\" in sample:\n            current = None\n        if \"instrumentation_scope\" in sample:\n            current = _observed_scope(sample[\"instrumentation_scope\"])\n            continue\n\n        signal = _contracted_signal(spec, sample)\n        if signal is None:\n            continue\n        kind, name = signal\n        mismatch = _scope_mismatch(expected, current)",
+          "path": "tools/runner/src/opentelemetry/conformance/_checks.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/95c754aa55088ab99968b1f7ca7ddd556355e2bd/tools/runner/src/opentelemetry/conformance/_checks.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6fp5Ei",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e8dfa722c5dbabf91ac47054b9566bc7646a90f4/tools/runner/src/opentelemetry/conformance/policies/instrumentation_scope_validation.rego.template",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1860208da093aed477c27fe14f9f35fcb4852c4b/tools/runner/src/opentelemetry/conformance/policies/instrumentation_scope_validation.rego.template"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "deny contains _otel_scope_finding(field, expected, actual, scope) if {\n\tscope := input.sample.instrumentation_scope\n\tsome field, expected in _otel_scope_expectation.global\n\tnot _otel_scope_field_overridden(field)\n\tactual := _otel_scope_field(scope, field)\n\tnot _otel_scope_matches(expected, actual)\n}\n\ndeny contains _otel_signal_scope_finding(field, expected, actual, scope) if {\n\t_otel_scope_signal(input.sample)\n\tscope := object.get(input, \"instrumentation_scope\", null)\n\tsome field, expected in _otel_scope_expectation.global\n\t_otel_scope_default_on_signal(scope, field)\n\tnot _otel_scope_span_overrides(field)\n\tactual := _otel_scope_field(scope, field)\n\tnot _otel_scope_matches(expected, actual)\n}",
+          "path": "tools/runner/src/opentelemetry/conformance/policies/instrumentation_scope_validation.rego.template",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1860208da093aed477c27fe14f9f35fcb4852c4b/tools/runner/src/opentelemetry/conformance/policies/instrumentation_scope_validation.rego.template"
+        },
+        "reviewed": {
+          "excerpt": "deny contains _otel_scope_finding(field, expected, actual, scope) if {\n\tscope := input.sample.instrumentation_scope\n\tsome field, expected in _otel_scope_expectation\n\tactual := object.get(scope, field, null)\n\tnot _otel_scope_matches(expected, actual)\n}",
+          "path": "tools/runner/src/opentelemetry/conformance/policies/instrumentation_scope_validation.rego.template",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e8dfa722c5dbabf91ac47054b9566bc7646a90f4/tools/runner/src/opentelemetry/conformance/policies/instrumentation_scope_validation.rego.template"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6fuDQn",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e8dfa722c5dbabf91ac47054b9566bc7646a90f4/tools/runner/src/opentelemetry/conformance/_session.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1860208da093aed477c27fe14f9f35fcb4852c4b/tools/runner/src/opentelemetry/conformance/_session.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            if declared:\n                source = Path(declared)\n                if source.is_dir():\n                    for policy in source.glob(\"*.rego\"):\n                        shutil.copy(policy, policies / policy.name)\n                else:\n                    shutil.copy(source, policies / source.name)\n            generated = policies / _SCOPE_POLICY_NAME\n            if generated.exists():\n                raise SpecError(\n                    f\"declared advice policy conflicts with generated policy: \"\n                    f\"{_SCOPE_POLICY_NAME}\"\n                )\n            generated.write_text(\n                render_scope_policy(scenario.spans),\n                encoding=\"utf-8\",\n            )\n            yield str(policies)",
+          "path": "tools/runner/src/opentelemetry/conformance/_session.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1860208da093aed477c27fe14f9f35fcb4852c4b/tools/runner/src/opentelemetry/conformance/_session.py"
+        },
+        "reviewed": {
+          "excerpt": "            if declared:\n                source = Path(declared)\n                if source.is_dir():\n                    for policy in source.glob(\"*.rego\"):\n                        shutil.copy(policy, policies / policy.name)\n                else:\n                    shutil.copy(source, policies / source.name)\n            (policies / \"instrumentation_scope_validation.rego\").write_text(\n                render_scope_policy(scenario.instrumentation_scope),\n                encoding=\"utf-8\",\n            )\n            yield str(policies)",
+          "path": "tools/runner/src/opentelemetry/conformance/_session.py",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e8dfa722c5dbabf91ac47054b9566bc7646a90f4/tools/runner/src/opentelemetry/conformance/_session.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6fuDQv",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e8dfa722c5dbabf91ac47054b9566bc7646a90f4/tools/runner/src/opentelemetry/conformance/_spec.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e8dfa722c5dbabf91ac47054b9566bc7646a90f4/tools/runner/src/opentelemetry/conformance/_scope_policy.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1860208da093aed477c27fe14f9f35fcb4852c4b/tools/runner/src/opentelemetry/conformance/_spec.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if not scope:\n        raise SpecError(f\"{where}: declare at least one field to check\")\n    expectation = InstrumentationScopeExpectation(\n        name=_parse_scope_field(scope[\"name\"], f\"{where}.name\")\n        if \"name\" in scope\n        else None,\n        version=_parse_scope_field(scope[\"version\"], f\"{where}.version\")\n        if \"version\" in scope\n        else None,",
+          "path": "tools/runner/src/opentelemetry/conformance/_spec.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1860208da093aed477c27fe14f9f35fcb4852c4b/tools/runner/src/opentelemetry/conformance/_spec.py"
+        },
+        "reviewed": {
+          "excerpt": "    if not scope:\n        raise SpecError(f\"{where}: declare at least one field to check\")\n    return InstrumentationScopeExpectation(\n        name=_optional_string(scope, \"name\", where),\n        version=_parse_scope_field(scope[\"version\"], f\"{where}.version\")\n        if \"version\" in scope\n        else None,",
+          "path": "tools/runner/src/opentelemetry/conformance/_spec.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e8dfa722c5dbabf91ac47054b9566bc7646a90f4/tools/runner/src/opentelemetry/conformance/_spec.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6fuDQz",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8d09f70cf782aeb014e20119edd0450136b7a727/tools/js/scenario-sdk/index.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1860208da093aed477c27fe14f9f35fcb4852c4b/tools/js/scenario-sdk/index.js"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  const results = await within(\n    Promise.allSettled(\n      traceAndLogProviders.map((provider) => provider.forceFlush()),\n    ),\n    remaining(deadline),\n    \"trace and log\",\n  );\n  const failure = results.find((result) => result.status === \"rejected\");\n  if (failure) {\n    throw failure.reason;\n  }",
+          "path": "tools/js/scenario-sdk/index.js",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1860208da093aed477c27fe14f9f35fcb4852c4b/tools/js/scenario-sdk/index.js"
+        },
+        "reviewed": {
+          "excerpt": "  await within(\n    Promise.all(traceAndLogProviders.map((provider) => provider.forceFlush())),\n    remaining(deadline),\n    \"trace and log\",\n  );",
+          "path": "tools/js/scenario-sdk/index.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8d09f70cf782aeb014e20119edd0450136b7a727/tools/js/scenario-sdk/index.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6fxtV1",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8d09f70cf782aeb014e20119edd0450136b7a727/tools/http/runner/tests/test_instrumentation_scope_policy.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8d09f70cf782aeb014e20119edd0450136b7a727/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1860208da093aed477c27fe14f9f35fcb4852c4b/tools/http/runner/tests/test_instrumentation_scope_policy.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1860208da093aed477c27fe14f9f35fcb4852c4b/.github/workflows/runner.yml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    import opentelemetry.exporter.otlp.proto.grpc.trace_exporter as trace_exporter  # noqa: PLC0415\n    import opentelemetry.sdk.trace as sdk_trace  # noqa: PLC0415\n    import opentelemetry.sdk.trace.export as sdk_trace_export  # noqa: PLC0415\n    import opentelemetry.test.weaver_live_check as weaver_live_check  # noqa: PLC0415\n    import opentelemetry.trace as trace  # noqa: PLC0415",
+          "path": "tools/http/runner/tests/test_instrumentation_scope_policy.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1860208da093aed477c27fe14f9f35fcb4852c4b/tools/http/runner/tests/test_instrumentation_scope_policy.py"
+        },
+        "reviewed": {
+          "excerpt": "    trace = pytest.importorskip(\"opentelemetry.trace\")\n    trace_exporter = pytest.importorskip(\n        \"opentelemetry.exporter.otlp.proto.grpc.trace_exporter\"\n    )\n    sdk_trace = pytest.importorskip(\"opentelemetry.sdk.trace\")\n    sdk_trace_export = pytest.importorskip(\"opentelemetry.sdk.trace.export\")\n    weaver_live_check = pytest.importorskip(\n        \"opentelemetry.test.weaver_live_check\"\n    )",
+          "path": "tools/http/runner/tests/test_instrumentation_scope_policy.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8d09f70cf782aeb014e20119edd0450136b7a727/tools/http/runner/tests/test_instrumentation_scope_policy.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6fxtVl",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/40edc280594b78b06731d354bc0127ee898d143f/scenarios/database/java/mariadb/jdbc/opentelemetry-javaagent/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1860208da093aed477c27fe14f9f35fcb4852c4b/scenarios/database/java/mariadb/jdbc/opentelemetry-javaagent/data.json"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"findings\": [\n    {\n      \"id\": \"instrumentation_scope_schema_url_missing\",\n      \"message\": \"Instrumentation scope 'io.opentelemetry.jdbc' does not have schema_url.\",\n      \"signal_type\": \"instrumentation_scope\",\n      \"signal_name\": \"io.opentelemetry.jdbc\",\n      \"context\": {\n        \"actual\": \"\",\n        \"expected\": {\n          \"present\": true\n        }\n      }\n    }\n  ]",
+          "path": "scenarios/database/java/mariadb/jdbc/opentelemetry-javaagent/data.json",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1860208da093aed477c27fe14f9f35fcb4852c4b/scenarios/database/java/mariadb/jdbc/opentelemetry-javaagent/data.json"
+        },
+        "reviewed": {
+          "excerpt": "  \"findings\": [\n    {\n      \"id\": \"instrumentation_scope_schema_url_missing\",\n      \"message\": \"Instrumentation scope 'io.opentelemetry.exporters.otlp-grpc' does not have schema_url.\",\n      \"signal_type\": \"instrumentation_scope\",\n      \"signal_name\": \"io.opentelemetry.exporters.otlp-grpc\",\n      \"context\": {\n        \"actual\": \"\",\n        \"expected\": {\n          \"present\": true\n        }\n      }\n    },",
+          "path": "scenarios/database/java/mariadb/jdbc/opentelemetry-javaagent/data.json",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/40edc280594b78b06731d354bc0127ee898d143f/scenarios/database/java/mariadb/jdbc/opentelemetry-javaagent/data.json"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6gXEWj",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b2ba2cd983c46076373a170d08f84188f36de276/tools/runner/src/opentelemetry/conformance/policies/instrumentation_scope_validation.rego.template",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1860208da093aed477c27fe14f9f35fcb4852c4b/tools/runner/src/opentelemetry/conformance/policies/instrumentation_scope_validation.rego.template",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1860208da093aed477c27fe14f9f35fcb4852c4b/tools/http/runner/tests/test_instrumentation_scope_policy.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/98571515705c67712c42fe601d6bb38c8b6fd6be"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "deny contains _otel_scope_finding(field, expected, actual, scope) if {\n\tscope := input.sample.instrumentation_scope\n\tsome field, expected in _otel_scope_expectation.global\n\tnot _otel_scope_field_overridden(field)\n\tactual := _otel_scope_field(scope, field)\n\tnot _otel_scope_matches(expected, actual)\n}\n\ndeny contains _otel_signal_scope_finding(field, expected, actual, scope) if {\n\t_otel_scope_signal(input.sample)\n\tscope := object.get(input, \"instrumentation_scope\", null)\n\tsome field, expected in _otel_scope_expectation.global\n\t_otel_scope_default_on_signal(scope, field)\n\tnot _otel_scope_span_overrides(field)\n\tactual := _otel_scope_field(scope, field)\n\tnot _otel_scope_matches(expected, actual)\n}",
+          "path": "tools/runner/src/opentelemetry/conformance/policies/instrumentation_scope_validation.rego.template",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1860208da093aed477c27fe14f9f35fcb4852c4b/tools/runner/src/opentelemetry/conformance/policies/instrumentation_scope_validation.rego.template"
+        },
+        "reviewed": {
+          "excerpt": "deny contains _otel_scope_finding(field, expected, actual, scope) if {\n\tscope := input.sample.instrumentation_scope\n\tsome field, expected in _otel_scope_expectation.global\n\tactual := _otel_scope_field(scope, field)\n\tnot _otel_scope_matches(expected, actual)\n}\n\ndeny contains _otel_signal_scope_finding(field, expected, null, null) if {\n\t_otel_scope_signal(input.sample)\n\tinput.instrumentation_scope == null\n\tsome field, expected in _otel_scope_expectation.global\n\tnot _otel_scope_matches(expected, null)\n}",
+          "path": "tools/runner/src/opentelemetry/conformance/policies/instrumentation_scope_validation.rego.template",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b2ba2cd983c46076373a170d08f84188f36de276/tools/runner/src/opentelemetry/conformance/policies/instrumentation_scope_validation.rego.template"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6nRPAj",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b2ba2cd983c46076373a170d08f84188f36de276/tools/runner/src/opentelemetry/conformance/policies/instrumentation_scope_validation.rego.template",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1860208da093aed477c27fe14f9f35fcb4852c4b/tools/runner/src/opentelemetry/conformance/policies/instrumentation_scope_validation.rego.template"
+      ],
+      "id": "PRRT_kwDOTuzK5c6nRPBH",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

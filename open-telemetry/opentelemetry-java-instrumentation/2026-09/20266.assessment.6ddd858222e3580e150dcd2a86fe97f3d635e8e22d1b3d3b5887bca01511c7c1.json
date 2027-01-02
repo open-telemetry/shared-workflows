@@ -1,0 +1,75 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c7e9d2e6c03ccc4120cceeed74b05a62f6f4bc74203b902456027401cdbb5953",
+  "input_digest": "6ddd858222e3580e150dcd2a86fe97f3d635e8e22d1b3d3b5887bca01511c7c1",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c48ec54d0d23891380ba7bee03f98810c6562009/instrumentation/ratpack/ratpack-1.4/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e5d674d66d2bf6ebdc4bebe6d9b0e9ac7eda7a97/instrumentation/ratpack/ratpack-1.4/metadata.yaml"
+      ],
+      "id": "PRRT_kwDODJKVX86mW4kN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/304bb130854b40e5ebe67bbb074464f522be90a5/instrumentation/ratpack/ratpack-1.4/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e5d674d66d2bf6ebdc4bebe6d9b0e9ac7eda7a97/instrumentation/ratpack/ratpack-1.4/javaagent/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  latestDepTestLibrary(\"io.ratpack:ratpack-core:1.6.+\") // see test suite below\n  latestDepTestLibrary(\"io.ratpack:ratpack-test:1.6.+\") // see test suite below",
+          "path": "instrumentation/ratpack/ratpack-1.4/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e5d674d66d2bf6ebdc4bebe6d9b0e9ac7eda7a97/instrumentation/ratpack/ratpack-1.4/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  latestDepTestLibrary(\"io.ratpack:ratpack-core:1.6.+\")\n  latestDepTestLibrary(\"io.ratpack:ratpack-test:1.6.+\")",
+          "path": "instrumentation/ratpack/ratpack-1.4/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/304bb130854b40e5ebe67bbb074464f522be90a5/instrumentation/ratpack/ratpack-1.4/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86nOXP9",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c49423ec07dca169cc0d004bd83cceac428595e9/instrumentation/ratpack/ratpack-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/ratpack/v1_4/httpclient/RatpackHttpClientInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e5d674d66d2bf6ebdc4bebe6d9b0e9ac7eda7a97/instrumentation/ratpack/ratpack-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/ratpack/v1_4/httpclient/RatpackHttpClientInstrumentationModule.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "/** HTTP client instrumentation for Ratpack 1.7 and later. */\n@AutoService(InstrumentationModule.class)\npublic class RatpackHttpClientInstrumentationModule extends InstrumentationModule {",
+          "path": "instrumentation/ratpack/ratpack-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/ratpack/v1_4/httpclient/RatpackHttpClientInstrumentationModule.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e5d674d66d2bf6ebdc4bebe6d9b0e9ac7eda7a97/instrumentation/ratpack/ratpack-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/ratpack/v1_4/httpclient/RatpackHttpClientInstrumentationModule.java"
+        },
+        "reviewed": {
+          "excerpt": "@AutoService(InstrumentationModule.class)\npublic class RatpackHttpClientInstrumentationModule extends InstrumentationModule {",
+          "path": "instrumentation/ratpack/ratpack-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/ratpack/v1_4/httpclient/RatpackHttpClientInstrumentationModule.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c49423ec07dca169cc0d004bd83cceac428595e9/instrumentation/ratpack/ratpack-1.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/ratpack/v1_4/httpclient/RatpackHttpClientInstrumentationModule.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ng4c-",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86ng5Sm",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

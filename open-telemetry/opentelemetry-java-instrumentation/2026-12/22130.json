@@ -1,0 +1,31 @@
+{
+  "head": "f0f879f6db66762c29de253d196a89f7c6c4be6d",
+  "merge": "6f10e3d2e42dc380160eb0f217bd2d9b08c8ab0a",
+  "merged": "2026-12-21T08:21:24Z",
+  "missing_roots": 0,
+  "number": 22130,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Now that the assertion helpers replace the ID-capturing lambdas, assign `seattleToolUseId` and `sanFranciscoToolUseId` directly in the discovery loop and delete the `*Id0` temporaries and post-loop copies. This preserves the assertions while leaving one variable per ID instead of the PR's two-stage handoff; the same cleanup applies to the other three refactored tests.\n\n**Why:** The [discovery loop and copies](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/237c20b26983628410b92f056f9d6948cba6f973/instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AbstractAws2BedrockRuntimeTest.java#L468-L487) retain the old effectively-final workaround. None of the remaining lambdas in these four methods references either ID.",
+      "created": "2026-12-18T05:08:40Z",
+      "hunk": "@@ -538,56 +541,23 @@ void testConverseToolCall() {\n \n     SpanContext spanCtx0 = getTesting().waitForTraces(1).get(0).get(0).getSpanContext();\n \n+    boolean captureMessageContent = isCaptureMessageContentEnabled();\n+    Value<?> toolCalls =\n+        Value.of(\n+            converseWeatherToolCall(\n+                seattleToolUseId, captureMessageContent ? \"{\\\"location\\\":\\\"Seattle\\\"}\" : null),",
+      "id": "PRRT_kwDODJKVX87F9I0S",
+      "opened": "2026-12-18T05:08:39Z",
+      "path": "instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AbstractAws2BedrockRuntimeTest.java",
+      "replies": [
+        {
+          "at": "2026-12-18T16:48:01Z",
+          "body": "Removed the `*Id0` temporaries and post-loop copies in f0f879f6db. All four Converse tests now assign the tool IDs directly in the discovery loop.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22130#discussion_r4980444357"
+        }
+      ],
+      "reviewed": "237c20b26983628410b92f056f9d6948cba6f973",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22130#discussion_r4973172115"
+    }
+  ]
+}

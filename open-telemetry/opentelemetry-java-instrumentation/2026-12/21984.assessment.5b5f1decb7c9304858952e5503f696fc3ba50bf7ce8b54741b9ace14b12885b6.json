@@ -1,0 +1,77 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "1ef73481ce82edcb7b376817e62f38e9033f58566d2f8cf0d3a6e991dd40267e",
+  "input_digest": "5b5f1decb7c9304858952e5503f696fc3ba50bf7ce8b54741b9ace14b12885b6",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b4975950e94f4916776fd366dfd518de231d448d/.github/instructions/emitted-telemetry.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4e06259b01536113d8f24c40d48618f6d78b3829/.github/instructions/emitted-telemetry.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ae1e06c3c4c914ddc0b2a9d08986b31c995d2d1f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- For new system-specific attributes and metrics defined by the instrumentation that semantic\n  conventions do not already define, start the name with the\n  [system name](https://opentelemetry.io/docs/specs/semconv/general/naming/#system-specific-naming).\n  For example, use `elasticjob.job.name`. If semantic conventions already use that system\n  namespace, propose the attribute or metric upstream instead of adding a new local definition in\n  that namespace.\n- This rule does not require changes to existing experimental telemetry or application-supplied\n  names, such as `@SpanAttribute` names and MDC keys.",
+          "path": ".github/instructions/emitted-telemetry.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4e06259b01536113d8f24c40d48618f6d78b3829/.github/instructions/emitted-telemetry.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- If semantic conventions don't define an attribute or metric, start its name with the\n  [system name](https://opentelemetry.io/docs/specs/semconv/general/naming/#system-specific-naming).\n  For example, use `elasticjob.job.name`. If semantic conventions already use that system\n  namespace, propose the attribute or metric upstream instead.",
+          "path": ".github/instructions/emitted-telemetry.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b4975950e94f4916776fd366dfd518de231d448d/.github/instructions/emitted-telemetry.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87Dkrue",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b4975950e94f4916776fd366dfd518de231d448d/.github/instructions/emitted-telemetry.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4e06259b01536113d8f24c40d48618f6d78b3829/.github/instructions/emitted-telemetry.instructions.md"
+      ],
+      "id": "PRRT_kwDODJKVX87Dkruq",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b4975950e94f4916776fd366dfd518de231d448d/.github/instructions/emitted-telemetry.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4e06259b01536113d8f24c40d48618f6d78b3829/.github/instructions/emitted-telemetry.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ae1e06c3c4c914ddc0b2a9d08986b31c995d2d1f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "## Attribute and metric naming\n\n- For new system-specific attributes and metrics defined by the instrumentation that semantic\n  conventions do not already define, start the name with the\n  [system name](https://opentelemetry.io/docs/specs/semconv/general/naming/#system-specific-naming).\n  For example, use `elasticjob.job.name`. If semantic conventions already use that system\n  namespace, propose the attribute or metric upstream instead of adding a new local definition in\n  that namespace.\n- This rule does not require changes to existing experimental telemetry or application-supplied\n  names, such as `@SpanAttribute` names and MDC keys.",
+          "path": ".github/instructions/emitted-telemetry.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4e06259b01536113d8f24c40d48618f6d78b3829/.github/instructions/emitted-telemetry.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "## Attribute and metric naming\n\n- If semantic conventions don't define an attribute or metric, start its name with the\n  [system name](https://opentelemetry.io/docs/specs/semconv/general/naming/#system-specific-naming).\n  For example, use `elasticjob.job.name`. If semantic conventions already use that system\n  namespace, propose the attribute or metric upstream instead.",
+          "path": ".github/instructions/emitted-telemetry.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b4975950e94f4916776fd366dfd518de231d448d/.github/instructions/emitted-telemetry.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87EJCeP",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX87ERSS0",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "head": "fd2b8ae4e50da0d9cfe7031c5da46b28d48e36e3",
+  "merge": "298354cc8c1fb6870faf075522c3191364753a10",
+  "merged": "2026-12-01T23:09:46Z",
+  "missing_roots": 0,
+  "number": 1153,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The regression test sends `temperature=0.8`, which is already a float, so it would still pass if this temperature conversion were removed. Add a public-client regression case with an integer temperature (for example, `0`) and assert both the exported value (`0.0`) and its `float` type, as required by the [instrumentation test rules](../../instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-01T15:37:44Z",
+      "hunk": "@@ -315,8 +315,8 @@ def extract_converse_request(\n     \"\"\"Populate request attributes from converse kwargs onto the invocation.\"\"\"\n     inf_config = kwargs.get(\"inferenceConfig\")\n     if _is_dict(inf_config):\n-        invocation.temperature = inf_config.get(\"temperature\")\n-        invocation.top_p = inf_config.get(\"topP\")\n+        invocation.temperature = _safe_float(inf_config.get(\"temperature\"))",
+      "id": "PRRT_kwDOSbspP86-Ix46",
+      "opened": "2026-12-01T15:37:45Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/src/opentelemetry/instrumentation/genai/bedrock/extractors.py",
+      "replies": [
+        {
+          "at": "2026-12-01T20:29:12Z",
+          "body": "done.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1153#discussion_r4760525937"
+        }
+      ],
+      "reviewed": "679d7032f8d43ae4fd08cf9dfd0fe979426380ca",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1153#discussion_r4756636048"
+    }
+  ]
+}

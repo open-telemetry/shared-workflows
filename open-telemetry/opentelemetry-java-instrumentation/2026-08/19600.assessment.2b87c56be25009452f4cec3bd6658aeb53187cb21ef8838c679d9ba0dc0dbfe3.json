@@ -1,0 +1,48 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ceee841fffd3b4cf8070b4d59b5d4e54846c841d09764266674336d1ebc51c3b",
+  "input_digest": "2b87c56be25009452f4cec3bd6658aeb53187cb21ef8838c679d9ba0dc0dbfe3",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d855fb60e750f08417d0bb3b8e4b07964e7cadf7/instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cffbc7f76351c6b02174c4f7508f482e0f6919/instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e3516713bc008d2ab516ef642e93542a5e230fd3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        String key = keyValuePair.key;\n        // a null key is not selectable, and captureAttribute would skip it anyway\n        if (key != null\n            && !OTEL_EVENT_NAME.getKey().equals(key)\n            && keyValuePairAttributes.test(key)) {\n          captureAttribute(builder, key, keyValuePair.value);\n        }\n      }",
+          "path": "instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cffbc7f76351c6b02174c4f7508f482e0f6919/instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java"
+        },
+        "reviewed": {
+          "excerpt": "      for (KeyValuePair keyValuePair : keyValuePairs) {\n        if (!OTEL_EVENT_NAME.getKey().equals(keyValuePair.key)\n            && keyValuePairAttributes.test(keyValuePair.key)) {\n          captureAttribute(builder, keyValuePair.key, keyValuePair.value);\n        }\n      }",
+          "path": "instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d855fb60e750f08417d0bb3b8e4b07964e7cadf7/instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ZcgMC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d855fb60e750f08417d0bb3b8e4b07964e7cadf7/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/logging/LogbackAppenderInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d855fb60e750f08417d0bb3b8e4b07964e7cadf7/instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/OpenTelemetryAppender.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cffbc7f76351c6b02174c4f7508f482e0f6919/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/logging/LogbackAppenderInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e3cffbc7f76351c6b02174c4f7508f482e0f6919/instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/OpenTelemetryAppender.java"
+      ],
+      "id": "PRRT_kwDODJKVX86ZcgMI",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

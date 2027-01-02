@@ -1,0 +1,76 @@
+{
+  "head": "8d2e634fac4cdcdfa3827db46544551a1c8160ea",
+  "merge": "0db73b0d6d9f8345d599b70190726aaedf0a5cc8",
+  "merged": "2026-12-01T20:23:13Z",
+  "missing_roots": 0,
+  "number": 21779,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot revert all of the tests added in this PR",
+      "created": "2026-12-01T19:41:07Z",
+      "hunk": "",
+      "id": "PRRT_kwDODJKVX86-QR8E",
+      "opened": "2026-12-01T19:41:07Z",
+      "path": "instrumentation/netty/netty-4.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/netty/v4_1/SingleThreadEventExecutorTest.java",
+      "replies": [
+        {
+          "at": "2026-12-01T19:44:55Z",
+          "body": "Reverted the test changes as requested in commit `8d2e634f`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21779#discussion_r4759935376"
+        }
+      ],
+      "reviewed": "4f78d6e1cd3c48d09c38caf70d5b7a9deaee6214",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21779#discussion_r4759883598"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The exceptional scope cleanup has no regression coverage; existing Netty tests use normal event-loop startup. Add an installed-agent test with a backing executor that rejects startup while a parent span is current, catch the failure inside that parent scope, and start another span on the same thread. Assert that the new span retains the original parent to detect a leaked root scope.",
+      "created": "2026-12-01T19:50:10Z",
+      "hunk": "@@ -43,7 +43,7 @@ public static Scope onEnter() {\n       return null;\n     }\n \n-    @Advice.OnMethodExit(suppress = Throwable.class, inline = false)\n+    @Advice.OnMethodExit(onThrowable = Throwable.class, suppress = Throwable.class, inline = false)",
+      "id": "PRRT_kwDODJKVX86-Qk8K",
+      "opened": "2026-12-01T19:50:11Z",
+      "path": "instrumentation/netty/netty-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/netty/v4_1/SingleThreadEventExecutorInstrumentation.java",
+      "replies": [],
+      "reviewed": "8d2e634fac4cdcdfa3827db46544551a1c8160ea",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21779#discussion_r4760009216"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Existing Reactor error tests fail during subscription, so they do not cover the synchronous exceptional exits enabled here and in the other `response*` advice methods. Add an installed-agent regression that causes synchronous response assembly to fail, then performs a valid request on the same thread. Assert that the original exception is preserved and the next request emits its client span, detecting call depth left elevated by the failed invocation.",
+      "created": "2026-12-01T19:50:10Z",
+      "hunk": "@@ -156,7 +156,7 @@ public static AdviceScope onEnter(@Advice.This HttpClient.ResponseReceiver<?> re\n     }\n \n     @AssignReturned.ToReturned\n-    @Advice.OnMethodExit(suppress = Throwable.class, inline = false)\n+    @Advice.OnMethodExit(onThrowable = Throwable.class, suppress = Throwable.class, inline = false)",
+      "id": "PRRT_kwDODJKVX86-Qk9O",
+      "opened": "2026-12-01T19:50:11Z",
+      "path": "instrumentation/reactor/reactor-netty/reactor-netty-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/reactornetty/v1_0/ResponseReceiverInstrumentation.java",
+      "replies": [],
+      "reviewed": "8d2e634fac4cdcdfa3827db46544551a1c8160ea",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21779#discussion_r4760009319"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The exceptional cleanup and listener guard have no regression coverage: existing Servlet exception fixtures throw only after `startAsync()` succeeds. Add an installed-agent test where `startAsync()` throws, then succeeds on the same thread; verify that failure does not query the async context or register a listener, and that the successful call still ends its server span at async completion.",
+      "created": "2026-12-01T19:50:11Z",
+      "hunk": "@@ -25,12 +26,14 @@ public static CallDepth startAsyncEnter() {\n     return callDepth;\n   }\n \n-  @Advice.OnMethodExit(suppress = Throwable.class, inline = false)\n+  @Advice.OnMethodExit(onThrowable = Throwable.class, suppress = Throwable.class, inline = false)\n   public static void startAsyncExit(\n-      @Advice.This ServletRequest servletRequest, @Advice.Enter CallDepth callDepth) {\n+      @Advice.This ServletRequest servletRequest,\n+      @Advice.Enter CallDepth callDepth,\n+      @Advice.Thrown @Nullable Throwable throwable) {\n \n-    if (callDepth.decrementAndGet() != 0) {\n-      // This is not the outermost invocation, ignore.\n+    if (callDepth.decrementAndGet() != 0 || throwable != null) {",
+      "id": "PRRT_kwDODJKVX86-Qk-S",
+      "opened": "2026-12-01T19:50:11Z",
+      "path": "instrumentation/servlet/servlet-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/servlet/v3_0/Servlet3AsyncStartAdvice.java",
+      "replies": [],
+      "reviewed": "8d2e634fac4cdcdfa3827db46544551a1c8160ea",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21779#discussion_r4760009423"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ae2c81cbd14aa17df6a14d1e148922088cf319c3b1efc274e2e951a4dbe19e08",
+  "input_digest": "5529c75eb3208044631c4dbbe775816056b345871668f0cb3aade85c30863653",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b3b04b0efca47258882f27add6ef9c3b88e33ed4/instrumentation/nats/nats-2.17/library/src/main/java/io/opentelemetry/instrumentation/nats/v2_17/OpenTelemetryConnection.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a9cf1f632ae3d1254f40782e5c7052a6a4f018cc/instrumentation/nats/nats-2.17/library/src/main/java/io/opentelemetry/instrumentation/nats/v2_17/OpenTelemetryConnection.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b3b04b0efca47258882f27add6ef9c3b88e33ed4/instrumentation/nats/nats-2.17/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/nats/v2_17/SpanFinisher.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a9cf1f632ae3d1254f40782e5c7052a6a4f018cc/instrumentation/nats/nats-2.17/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/nats/v2_17/SpanFinisher.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b3b04b0efca47258882f27add6ef9c3b88e33ed4/instrumentation/nats/nats-2.17/testing/src/main/java/io/opentelemetry/instrumentation/nats/v2_17/AbstractNatsRequestTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a9cf1f632ae3d1254f40782e5c7052a6a4f018cc/instrumentation/nats/nats-2.17/testing/src/main/java/io/opentelemetry/instrumentation/nats/v2_17/AbstractNatsRequestTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX87GQBKf",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX87GSJDU",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX87GQBKf",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8969de6e26319ea37bc40f70efb5566126171d78/instrumentation/nats/nats-2.17/testing/src/main/java/io/opentelemetry/instrumentation/nats/v2_17/AbstractNatsRequestTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a9cf1f632ae3d1254f40782e5c7052a6a4f018cc/instrumentation/nats/nats-2.17/testing/src/main/java/io/opentelemetry/instrumentation/nats/v2_17/AbstractNatsRequestTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0d6d97610c59b9b5579e5412c7e946ac54dff7a5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                span ->\n                    span.hasName(\"request sub\")\n                        .hasKind(SpanKind.PRODUCER)\n                        .hasParent(trace.getSpan(0))\n                        .hasAttributesSatisfyingExactly(\n                            messagingAttributes(\n                                \"request\", \"sub\", clientId, equalTo(ERROR_TYPE, errorType)))\n                        .hasException(exception)));",
+          "path": "instrumentation/nats/nats-2.17/testing/src/main/java/io/opentelemetry/instrumentation/nats/v2_17/AbstractNatsRequestTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a9cf1f632ae3d1254f40782e5c7052a6a4f018cc/instrumentation/nats/nats-2.17/testing/src/main/java/io/opentelemetry/instrumentation/nats/v2_17/AbstractNatsRequestTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                span -> {\n                  span.hasName(\"request sub\")\n                      .hasKind(SpanKind.PRODUCER)\n                      .hasParent(trace.getSpan(0))\n                      .hasAttributesSatisfyingExactly(\n                          messagingAttributes(\n                              \"request\", \"sub\", clientId, equalTo(ERROR_TYPE, errorType)));\n                  if (exception != null) {\n                    span.hasException(exception);\n                  }\n                }));",
+          "path": "instrumentation/nats/nats-2.17/testing/src/main/java/io/opentelemetry/instrumentation/nats/v2_17/AbstractNatsRequestTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8969de6e26319ea37bc40f70efb5566126171d78/instrumentation/nats/nats-2.17/testing/src/main/java/io/opentelemetry/instrumentation/nats/v2_17/AbstractNatsRequestTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87GSJDb",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

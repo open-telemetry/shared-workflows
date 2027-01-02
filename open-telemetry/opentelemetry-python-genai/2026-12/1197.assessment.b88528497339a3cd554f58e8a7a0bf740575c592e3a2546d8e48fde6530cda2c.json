@@ -1,0 +1,88 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "8d556e78a4ee6e50edebe717309877e6c9fc0253908fbc71360888010381ffd6",
+  "input_digest": "b88528497339a3cd554f58e8a7a0bf740575c592e3a2546d8e48fde6530cda2c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11a3c4f824b872ba73576d0efa57cefb979aeff7/instrumentation/opentelemetry-instrumentation-genai-langchain/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/603e61b0d50b311800aebd65661f87c036d51d0f/instrumentation/opentelemetry-instrumentation-genai-langchain/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/fae17399a00dbe132ac847610767d0b729307fb1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "* **Tool spans** for tool calls made during a run, recording\n  ``gen_ai.conversation.id`` from runnable metadata (``thread_id``,\n  ``session_id``, or ``conversation_id``) when provided and otherwise\n  inheriting it from the enclosing workflow or agent context.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/README.rst",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/603e61b0d50b311800aebd65661f87c036d51d0f/instrumentation/opentelemetry-instrumentation-genai-langchain/README.rst"
+        },
+        "reviewed": {
+          "excerpt": "* **Tool spans** for tool calls made during a run.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/README.rst",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11a3c4f824b872ba73576d0efa57cefb979aeff7/instrumentation/opentelemetry-instrumentation-genai-langchain/README.rst"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87A2z8T",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11a3c4f824b872ba73576d0efa57cefb979aeff7/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/603e61b0d50b311800aebd65661f87c036d51d0f/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/fae17399a00dbe132ac847610767d0b729307fb1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    error = ValueError(\"tool failed\")\n\n    @tool\n    def failing_tool(value: str) -> str:\n        \"\"\"Fail after receiving conversation metadata.\"\"\"\n        raise error\n\n    with pytest.raises(ValueError) as raised:\n        await _invoke(\n            failing_tool,\n            {\"value\": \"bad input\"},\n            asynchronous,\n            config={\"metadata\": {\"thread_id\": \"conv-tool-error\"}},\n        )\n    assert raised.value is error\n\n    span = _tool_span(span_exporter, \"failing_tool\")\n    assert span.status.status_code == StatusCode.ERROR\n    assert span.attributes is not None\n    assert span.attributes[error_attributes.ERROR_TYPE] == \"ValueError\"\n    assert (\n        span.attributes[gen_ai_attributes.GEN_AI_CONVERSATION_ID]\n        == \"conv-tool-error\"\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/603e61b0d50b311800aebd65661f87c036d51d0f/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py"
+        },
+        "reviewed": {
+          "excerpt": "@pytest.mark.asyncio\n@pytest.mark.parametrize(\"asynchronous\", [False, True], ids=[\"sync\", \"async\"])\n@pytest.mark.parametrize(\"error_type\", [ValueError, RuntimeError])\nasync def test_tool_error(\n    asynchronous: bool,\n    error_type: type[Exception],\n    span_exporter: InMemorySpanExporter,\n    instrument_langchain: None,\n) -> None:\n    error = error_type(\"something went wrong\")\n\n    @tool\n    def failing_tool(value: str) -> str:\n        \"\"\"Fail with the original exception.\"\"\"\n        raise error",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11a3c4f824b872ba73576d0efa57cefb979aeff7/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_tools.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87A2z9O",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11a3c4f824b872ba73576d0efa57cefb979aeff7/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_processor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/603e61b0d50b311800aebd65661f87c036d51d0f/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_processor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/603e61b0d50b311800aebd65661f87c036d51d0f/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/fae17399a00dbe132ac847610767d0b729307fb1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def test_function_span_inherits_trace_group_id_as_conversation_id(\n    tracer_provider: TracerProvider,\n    logger_provider: Any,\n    meter_provider: Any,\n    span_exporter: InMemorySpanExporter,\n) -> None:\n    with instrument(\n        OpenAIAgentsInstrumentor(),\n        tracer_provider=tracer_provider,\n        logger_provider=logger_provider,\n        meter_provider=meter_provider,\n    ):\n        with (\n            agents.trace(\"Agent workflow\", group_id=\"chat-thread-42\"),\n            agents.agent_span(name=\"weather_specialist\"),\n            agents.function_span(name=\"get_weather\"),\n        ):\n            pass\n\n    tool_span = next(\n        s\n        for s in span_exporter.get_finished_spans()\n        if s.name == \"execute_tool get_weather\"\n    )\n    assert tool_span.attributes is not None\n    assert (\n        tool_span.attributes[GenAI.GEN_AI_CONVERSATION_ID] == \"chat-thread-42\"\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/603e61b0d50b311800aebd65661f87c036d51d0f/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py"
+        },
+        "reviewed": {
+          "excerpt": "def test_function_span_inherits_trace_group_id_as_conversation_id(\n    tracer_provider: TracerProvider,\n    span_exporter: InMemorySpanExporter,\n) -> None:\n    handler = TelemetryHandler(tracer_provider=tracer_provider)\n    processor = GenAITracingProcessor(handler, provider=\"openai\")\n    trace = _Trace(\"trace-1\", \"Agent workflow\", group_id=\"chat-thread-42\")\n    agent_span = _Span(AgentSpanData(name=\"weather_specialist\"))\n    fn_span = _Span(\n        FunctionSpanData(name=\"get_weather\", input=None, output=None),\n        parent_id=agent_span.span_id,\n    )\n\n    processor.on_trace_start(trace)\n    processor.on_span_start(agent_span)\n    processor.on_span_start(fn_span)\n    processor.on_span_end(fn_span)\n    processor.on_span_end(agent_span)\n    processor.on_trace_end(trace)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_processor.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11a3c4f824b872ba73576d0efa57cefb979aeff7/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_processor.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87A2z-J",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

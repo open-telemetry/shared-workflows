@@ -1,0 +1,548 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d0b257d3b1b425052954ed5b01db60033aca558609569d34180deb89aa8c57a3",
+  "input_digest": "326b04de1e6c62a1c0fc89840ffabd85915d7513e4b84b24744e3ecef24f2b13",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/70b9481e9c9df4317994f6bb2df533ccd0eeed26/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsParentContext.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsParentContext.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e0207b5ceeee5a132a79ea8ad7cad3dd46bccb8c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (messagingPropagator != null) {\n      extractedContext =\n          ofMessageAttributes(extractedContext, message.messageAttributes(), messagingPropagator);\n    }\n\n    if (shouldUseXrayPropagator && !hasSpan(extractedContext)) {\n      extractedContext = ofSystemAttributes(extractedContext, message.attributesAsStrings());\n    }",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsParentContext.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsParentContext.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (messagingPropagator != null) {\n      extractedContext =\n          ofMessageAttributes(extractedContext, message.messageAttributes(), messagingPropagator);\n    }\n\n    if (shouldUseXrayMessageAttribute && !hasSpan(extractedContext)) {\n      extractedContext =\n          ofMessageAttributes(\n              extractedContext, message.messageAttributes(), AwsXrayPropagator.getInstance());\n    }\n\n    if (shouldUseXrayPropagator && !hasSpan(extractedContext)) {\n      extractedContext = ofSystemAttributes(extractedContext, message.attributesAsStrings());\n    }",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsParentContext.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/70b9481e9c9df4317994f6bb2df533ccd0eeed26/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsParentContext.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YEok7",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/70b9481e9c9df4317994f6bb2df533ccd0eeed26/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/AwsSdkInstrumenterFactory.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/70b9481e9c9df4317994f6bb2df533ccd0eeed26/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsParentContext.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/AwsSdkInstrumenterFactory.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsParentContext.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e0207b5ceeee5a132a79ea8ad7cad3dd46bccb8c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (messagingPropagator != null) {\n      extractedContext =\n          ofMessageAttributes(extractedContext, message.messageAttributes(), messagingPropagator);\n    }\n\n    if (shouldUseXrayPropagator && !hasSpan(extractedContext)) {\n      extractedContext = ofSystemAttributes(extractedContext, message.attributesAsStrings());\n    }",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsParentContext.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsParentContext.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (messagingPropagator != null) {\n      extractedContext =\n          ofMessageAttributes(extractedContext, message.messageAttributes(), messagingPropagator);\n    }\n\n    if (shouldUseXrayMessageAttribute && !hasSpan(extractedContext)) {\n      extractedContext =\n          ofMessageAttributes(\n              extractedContext, message.messageAttributes(), AwsXrayPropagator.getInstance());\n    }\n\n    if (shouldUseXrayPropagator && !hasSpan(extractedContext)) {\n      extractedContext = ofSystemAttributes(extractedContext, message.attributesAsStrings());\n    }",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsParentContext.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/70b9481e9c9df4317994f6bb2df533ccd0eeed26/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsParentContext.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YEolJ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/960defc766031de1e49ecc9461ceb1b58d288d48/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/TracingExecutionInterceptor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/TracingExecutionInterceptor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/960defc766031de1e49ecc9461ceb1b58d288d48/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/AwsSdkInstrumenterFactory.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/AwsSdkInstrumenterFactory.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/960defc766031de1e49ecc9461ceb1b58d288d48/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsAccess.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsAccess.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3ebf596771ed6d11005853cce0e8bed106527743"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (emitStableMessagingSemconv()) {\n      SdkRequest preparedRequest =\n          SqsAccess.prepareBatchRequest(\n              request,\n              executionAttributes,\n              parentOtelContext,\n              producerCreateInstrumenter,\n              useXrayPropagator,\n              messagingPropagator,\n              messageCreateSpansEnabled);\n      if (preparedRequest != null) {\n        request = preparedRequest;\n      }\n    }",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/TracingExecutionInterceptor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/TracingExecutionInterceptor.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (emitStableMessagingSemconv() && messageCreateSpansEnabled) {\n      SdkRequest preparedRequest =\n          SqsAccess.prepareBatchRequest(\n              request,\n              executionAttributes,\n              parentOtelContext,\n              producerCreateInstrumenter,\n              useXrayPropagator,\n              messagingPropagator);\n      if (preparedRequest != null) {\n        request = preparedRequest;\n      }\n    }",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/TracingExecutionInterceptor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/960defc766031de1e49ecc9461ceb1b58d288d48/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/TracingExecutionInterceptor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86b7A6j",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/960defc766031de1e49ecc9461ceb1b58d288d48/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AwsSdkTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AwsSdkTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/730221da7ef6948f60c93483e39e4b1f1dce33ef"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  /**\n   * Sets whether a producer \"Create\" span is emitted for each eligible entry in an SQS batch send.\n   * An entry is eligible when it does not already contain a creation context and the AWS SDK\n   * version supports the per-entry {@code AWSTraceHeader} system attribute.",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AwsSdkTelemetryBuilder.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AwsSdkTelemetryBuilder.java"
+        },
+        "reviewed": {
+          "excerpt": "  /**\n   * Sets whether a producer \"Create\" span is emitted for each eligible entry in an SQS batch send.\n   * An entry is eligible when it does not already contain a creation context and has enough\n   * message-attribute capacity to inject one.",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AwsSdkTelemetryBuilder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/960defc766031de1e49ecc9461ceb1b58d288d48/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AwsSdkTelemetryBuilder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86b7A63",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/960defc766031de1e49ecc9461ceb1b58d288d48/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/AwsSdkInstrumenterFactory.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/AwsSdkInstrumenterFactory.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/SqsTracingTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        request ->\n            emitStableMessagingSemconv()\n                    && SqsAccess.isBatchRequest(request)\n                    && !SqsAccess.getBatchMessageContexts(request).isEmpty()\n                ? SpanKind.CLIENT\n                : SpanKind.PRODUCER,\n        attributesExtractors(),\n        singletonList(messagingAttributeExtractor),\n        builder -> {\n          builder.addOperationMetrics(MessagingProducerMetrics.getForOperationType());\n          setMessagingSendExceptionEventExtractor(builder);\n          if (emitStableMessagingSemconv()) {\n            builder.addSpanLinksExtractor(",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/AwsSdkInstrumenterFactory.java",
+          "source": "merged-lookup-0-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/AwsSdkInstrumenterFactory.java"
+        },
+        "reviewed": {
+          "excerpt": "        request ->\n            emitStableMessagingSemconv()\n                    && messageCreateSpansEnabled\n                    && SqsAccess.isBatchRequest(request)\n                    && !SqsAccess.getBatchMessageContexts(request).isEmpty()\n                ? SpanKind.CLIENT\n                : SpanKind.PRODUCER,\n        attributesExtractors(),\n        singletonList(messagingAttributeExtractor),\n        builder -> {\n          builder.addOperationMetrics(MessagingProducerMetrics.getForOperationType());\n          setMessagingSendExceptionEventExtractor(builder);\n          if (emitStableMessagingSemconv() && messageCreateSpansEnabled) {\n            builder.addSpanLinksExtractor(",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/AwsSdkInstrumenterFactory.java",
+          "source": "reviewed-lookup-0-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/960defc766031de1e49ecc9461ceb1b58d288d48/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/AwsSdkInstrumenterFactory.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86b7A6u",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/960defc766031de1e49ecc9461ceb1b58d288d48/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AwsSdkTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AwsSdkTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/730221da7ef6948f60c93483e39e4b1f1dce33ef"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "   * Sets whether a producer \"Create\" span is emitted for each eligible entry in an SQS batch send.\n   * An entry is eligible when it does not already contain a creation context and an enabled\n   * propagation carrier can inject one. User message-attribute capacity applies only to the\n   * configured messaging propagator; the {@code AWSTraceHeader} system attribute does not use those\n   * slots.",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AwsSdkTelemetryBuilder.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AwsSdkTelemetryBuilder.java"
+        },
+        "reviewed": {
+          "excerpt": "   * Sets whether a producer \"Create\" span is emitted for each eligible entry in an SQS batch send.\n   * An entry is eligible when it does not already contain a creation context and has enough\n   * message-attribute capacity to inject one.",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AwsSdkTelemetryBuilder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/960defc766031de1e49ecc9461ceb1b58d288d48/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AwsSdkTelemetryBuilder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86b7A7I",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/960defc766031de1e49ecc9461ceb1b58d288d48/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsCreateRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsCreateRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3cef9b70ca1ff06c2d56abbf708414896d17f644"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "public class SqsCreateRequest {",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsCreateRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsCreateRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "public final class SqsCreateRequest {",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsCreateRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/960defc766031de1e49ecc9461ceb1b58d288d48/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsCreateRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86b7A7W",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/960defc766031de1e49ecc9461ceb1b58d288d48/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsCreateRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsCreateRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3cef9b70ca1ff06c2d56abbf708414896d17f644"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "public class SqsCreateRequest {",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsCreateRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsCreateRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "public final class SqsCreateRequest {",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsCreateRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/960defc766031de1e49ecc9461ceb1b58d288d48/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsCreateRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86b7A7h",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/960defc766031de1e49ecc9461ceb1b58d288d48/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsCreateRequestAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsCreateRequestAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3cef9b70ca1ff06c2d56abbf708414896d17f644"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class SqsCreateRequestAttributesGetter\n    implements MessagingAttributesGetter<SqsCreateRequest, Void> {",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsCreateRequestAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsCreateRequestAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "final class SqsCreateRequestAttributesGetter\n    implements MessagingAttributesGetter<SqsCreateRequest, Void> {",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsCreateRequestAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/960defc766031de1e49ecc9461ceb1b58d288d48/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsCreateRequestAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86b7A7s",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/960defc766031de1e49ecc9461ceb1b58d288d48/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsCreateRequestAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsCreateRequestAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3cef9b70ca1ff06c2d56abbf708414896d17f644"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class SqsCreateRequestAttributesGetter\n    implements MessagingAttributesGetter<SqsCreateRequest, Void> {",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsCreateRequestAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsCreateRequestAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "final class SqsCreateRequestAttributesGetter\n    implements MessagingAttributesGetter<SqsCreateRequest, Void> {",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsCreateRequestAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/960defc766031de1e49ecc9461ceb1b58d288d48/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsCreateRequestAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86b7A7y",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/960defc766031de1e49ecc9461ceb1b58d288d48/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsMessageSystemAttributeAccess.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsMessageSystemAttributeAccess.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3cef9b70ca1ff06c2d56abbf708414896d17f644"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class SqsMessageSystemAttributeAccess {\n  @Nullable private static final Accessors accessors;",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsMessageSystemAttributeAccess.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsMessageSystemAttributeAccess.java"
+        },
+        "reviewed": {
+          "excerpt": "final class SqsMessageSystemAttributeAccess {\n  @Nullable private static final Accessors accessors;",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsMessageSystemAttributeAccess.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/960defc766031de1e49ecc9461ceb1b58d288d48/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsMessageSystemAttributeAccess.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86b7A8B",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/960defc766031de1e49ecc9461ceb1b58d288d48/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsMessageSystemAttributeAccess.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsMessageSystemAttributeAccess.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3cef9b70ca1ff06c2d56abbf708414896d17f644"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class SqsMessageSystemAttributeAccess {\n  @Nullable private static final Accessors accessors;",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsMessageSystemAttributeAccess.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsMessageSystemAttributeAccess.java"
+        },
+        "reviewed": {
+          "excerpt": "final class SqsMessageSystemAttributeAccess {\n  @Nullable private static final Accessors accessors;",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsMessageSystemAttributeAccess.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/960defc766031de1e49ecc9461ceb1b58d288d48/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsMessageSystemAttributeAccess.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86b7A8G",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3cef9b70ca1ff06c2d56abbf708414896d17f644/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-2.2/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsImplTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d2cec32457a9df06895414ed6738b43c443000d9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      } else if (request instanceof SendMessageBatchRequest) {\n        if (emitStableMessagingSemconv()) {\n          return injectIntoSendMessageBatchRequest(\n              (SendMessageBatchRequest) request,\n              otelContext,\n              messagingPropagator,\n              true,\n              useXrayPropagator);\n        }\n        return injectIntoSendMessageBatchRequest(\n            (SendMessageBatchRequest) request,\n            otelContext,\n            messagingPropagator,\n            false,\n            useXrayPropagator);\n      }",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsImpl.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsImpl.java"
+        },
+        "reviewed": {
+          "excerpt": "      } else if (request instanceof SendMessageBatchRequest) {\n        if (emitStableMessagingSemconv()) {\n          return request;\n        }\n        return injectIntoSendMessageBatchRequest(\n            (SendMessageBatchRequest) request, otelContext, messagingPropagator);\n      }",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsImpl.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3cef9b70ca1ff06c2d56abbf708414896d17f644/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsImpl.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86b7Nc1",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21fb7876fa9bae378017a15987244f53443d605c/instrumentation/aws-sdk/aws-sdk-2.2/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-2.2/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4429f2cc00f36cf8dfc88695bdb5ab12d1a677a3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "For SQS `SendMessageBatch` operations under stable messaging semantic conventions, when X-Ray\npropagation is enabled, the instrumentation also writes each message creation context to that\nentry's `AWSTraceHeader` message system attribute. This per-message carrier is separate from the\nshared HTTP request header and does not consume one of the ten user message attributes. The X-Ray\npropagation setting controls both carriers. On SDK versions that do not support per-entry message\nsystem attributes, the configured messaging propagator can still inject each creation context into\nuser message attributes when the experimental option is enabled and attribute capacity permits.",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-2.2/library/README.md"
+        },
+        "reviewed": {
+          "excerpt": "For SQS batch sends under stable messaging semantic conventions, the instrumentation writes each\nmessage creation context to that entry's `AWSTraceHeader` message system attribute. This uses the\nAWS-defined per-message carrier and does not consume one of the ten user message attributes. The\ninstrumentation falls back to the shared request trace header when the SDK version does not support\nper-entry message system attributes.",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21fb7876fa9bae378017a15987244f53443d605c/instrumentation/aws-sdk/aws-sdk-2.2/library/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cptHQ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4429f2cc00f36cf8dfc88695bdb5ab12d1a677a3/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/43cc263546e187c0eef0082b3950c76644d128d3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "              producerCreateInstrumenter,\n              creationParentContext,\n              createRequest,\n              null,\n              null,\n              timestamp,\n              timestamp);\n      // A no-op tracer can pass shouldStart() but return a context with an invalid span.\n      if (!Span.fromContext(creationContext).getSpanContext().isValid()) {\n        continue;\n      }\n      SendMessageBatchRequestEntry updatedEntry =\n          injectCreationContext(entry, creationContext, useXrayPropagator, messagingPropagator);\n      if (updatedEntry != null) {\n        creationContexts.add(creationContext);\n        entries.set(i, updatedEntry);\n      }",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsImpl.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsImpl.java"
+        },
+        "reviewed": {
+          "excerpt": "      io.opentelemetry.context.Context creationContext =\n          producerCreateInstrumenter.start(creationParentContext, createRequest);\n      SendMessageBatchRequestEntry updatedEntry =\n          injectCreationContext(entry, creationContext, useXrayPropagator, messagingPropagator);\n      if (updatedEntry != null) {\n        creationContexts.add(creationContext);\n        entries.set(i, updatedEntry);\n      }\n      producerCreateInstrumenter.end(creationContext, createRequest, null, null);",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsImpl.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4429f2cc00f36cf8dfc88695bdb5ab12d1a677a3/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/SqsImpl.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cp4ZS",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4429f2cc00f36cf8dfc88695bdb5ab12d1a677a3/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/43cc263546e187c0eef0082b3950c76644d128d3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      Instant timestamp = Instant.now();\n      Context creationContext =\n          InstrumenterUtil.startAndEnd(\n              producerCreateInstrumenter,\n              parentContext,\n              createRequest,\n              null,\n              null,\n              timestamp,\n              timestamp);\n      // A no-op tracer can pass shouldStart() but return a context with an invalid span.\n      if (!Span.fromContext(creationContext).getSpanContext().isValid()) {\n        preparedEntries.add(entry.clone());\n        continue;\n      }\n      SendMessageBatchRequestEntry preparedEntry =\n          SqsMessageSystemAttributeAccess.withTraceHeader(\n              entry, SqsParentContext.toTraceHeader(creationContext));",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsImpl.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsImpl.java"
+        },
+        "reviewed": {
+          "excerpt": "      Context creationContext = producerCreateInstrumenter.start(parentContext, createRequest);\n      SendMessageBatchRequestEntry preparedEntry =\n          SqsMessageSystemAttributeAccess.withTraceHeader(\n              entry, SqsParentContext.toTraceHeader(creationContext));",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsImpl.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4429f2cc00f36cf8dfc88695bdb5ab12d1a677a3/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsImpl.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cp4Zo",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4117ad001059ba88e56fe570879e1e5c40e41f7f/instrumentation/aws-sdk/aws-sdk-1.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/awssdk/v1_11/TracingRequestHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-1.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/awssdk/v1_11/TracingRequestHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/780029fb406c5d0ac7adcb644c6528c8136d6133"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    return builder\n        .setBatchSendMessageCreationSpansEnabled(\n            MessagingConfig.isBatchSendMessageCreationSpansEnabled(\n                GlobalOpenTelemetry.get(), \"aws_sdk\"))\n        .build()\n        .createRequestHandler();",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/awssdk/v1_11/TracingRequestHandler.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-1.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/awssdk/v1_11/TracingRequestHandler.java"
+        },
+        "reviewed": {
+          "excerpt": "    boolean commonBatchSendMessageCreationSpansEnabled =\n        DeclarativeConfigUtil.getInstrumentationConfig(GlobalOpenTelemetry.get(), \"common\")\n            .get(\"messaging\")\n            .get(\"batch_send\")\n            .get(\"message_creation_spans\")\n            .getBoolean(\"enabled\", true);\n    return builder\n        .setBatchSendMessageCreationSpansEnabled(\n            DeclarativeConfigUtil.getInstrumentationConfig(GlobalOpenTelemetry.get(), \"aws_sdk\")\n                .get(\"batch_send\")\n                .get(\"message_creation_spans\")\n                .getBoolean(\"enabled\", commonBatchSendMessageCreationSpansEnabled))\n        .build()\n        .createRequestHandler();",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/awssdk/v1_11/TracingRequestHandler.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4117ad001059ba88e56fe570879e1e5c40e41f7f/instrumentation/aws-sdk/aws-sdk-1.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/awssdk/v1_11/TracingRequestHandler.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dNVbI",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86dywPG",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4117ad001059ba88e56fe570879e1e5c40e41f7f/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ff767ad17d3b26bcda9c801f753291a6cd2daa1a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    List<SendMessageBatchRequestEntry> preparedEntries = new ArrayList<>();\n    // Start each message creation span in a separate trace while preserving other context values.\n    Context parentContext = Context.current().with(Span.getInvalid());\n    for (SendMessageBatchRequestEntry entry : request.getEntries()) {",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsImpl.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsImpl.java"
+        },
+        "reviewed": {
+          "excerpt": "    List<SendMessageBatchRequestEntry> preparedEntries = new ArrayList<>();\n    Context parentContext = Context.current().with(Span.getInvalid());\n    for (SendMessageBatchRequestEntry entry : request.getEntries()) {",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsImpl.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4117ad001059ba88e56fe570879e1e5c40e41f7f/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsImpl.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dzAAX",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86dzp55",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4117ad001059ba88e56fe570879e1e5c40e41f7f/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsImpl.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9630192e5ed440544a5b18287bcc96b627e4c22a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      Context creationContext =\n          InstrumenterUtil.startAndEnd(\n              producerCreateInstrumenter,\n              parentContext,\n              createRequest,\n              null,\n              null,\n              timestamp,\n              timestamp);\n      // A no-op tracer can pass shouldStart() but return a context with an invalid span.\n      if (!Span.fromContext(creationContext).getSpanContext().isValid()) {\n        preparedEntries.add(entry.clone());\n        continue;\n      }\n      SendMessageBatchRequestEntry preparedEntry =\n          SqsMessageSystemAttributeAccess.withTraceHeader(\n              entry, SqsParentContext.toTraceHeader(creationContext));\n      if (preparedEntry == null) {\n        throw new IllegalStateException(\"Could not inject the SQS message creation context\");\n      }\n      preparedEntries.add(preparedEntry);",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsImpl.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsImpl.java"
+        },
+        "reviewed": {
+          "excerpt": "      Context creationContext = producerCreateInstrumenter.start(parentContext, createRequest);\n      if (!Span.fromContext(creationContext).getSpanContext().isValid()) {\n        producerCreateInstrumenter.end(creationContext, createRequest, null, null);\n        preparedEntries.add(entry.clone());\n        continue;\n      }\n      SendMessageBatchRequestEntry preparedEntry =\n          SqsMessageSystemAttributeAccess.withTraceHeader(\n              entry, SqsParentContext.toTraceHeader(creationContext));\n      if (preparedEntry == null) {\n        throw new IllegalStateException(\"Could not inject the SQS message creation context\");\n      }\n      producerCreateInstrumenter.end(creationContext, createRequest, null, null);\n      preparedEntries.add(preparedEntry);",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsImpl.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4117ad001059ba88e56fe570879e1e5c40e41f7f/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/internal/SqsImpl.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dzu9h",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4117ad001059ba88e56fe570879e1e5c40e41f7f/instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/SqsTracingTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/SqsTracingTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c7445feb0d4abd04115ae186d785b7ddbfc3fd86"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    AmazonSQSAsync client =\n        newClientBuilder()\n            .withRequestHandlers(\n                AwsSdkTelemetry.builder(OpenTelemetry.noop()).build().createRequestHandler())\n            .build();\n    cleanup.deferCleanup(client::shutdown);\n    String queueUrl = \"http://localhost:\" + sqsPort + \"/000000000000/testSdkSqs\";\n    client.createQueue(\"testSdkSqs\");\n\n    assertThat(\n            client\n                .sendMessageBatch(\n                    new SendMessageBatchRequest()\n                        .withQueueUrl(queueUrl)\n                        .withEntries(\n                            new SendMessageBatchRequestEntry(\"i1\", \"e1\"),\n                            new SendMessageBatchRequestEntry(\"i2\", \"e2\")))\n                .getSuccessful())\n        .hasSize(2);",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/SqsTracingTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4381f2a4af44fde6efcc0bd395420558c6eb7d35/instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/SqsTracingTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    AmazonSQSAsync client =\n        newClientBuilder()\n            .withRequestHandlers(\n                AwsSdkTelemetry.builder(OpenTelemetry.noop()).build().createRequestHandler())\n            .build();\n    try {\n      String queueUrl = \"http://localhost:\" + sqsPort + \"/000000000000/testSdkSqs\";\n      client.createQueue(\"testSdkSqs\");\n\n      assertThat(\n              client\n                  .sendMessageBatch(\n                      new SendMessageBatchRequest()\n                          .withQueueUrl(queueUrl)\n                          .withEntries(\n                              new SendMessageBatchRequestEntry(\"i1\", \"e1\"),\n                              new SendMessageBatchRequestEntry(\"i2\", \"e2\")))\n                  .getSuccessful())\n          .hasSize(2);\n    } finally {\n      client.shutdown();\n    }",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/SqsTracingTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4117ad001059ba88e56fe570879e1e5c40e41f7f/instrumentation/aws-sdk/aws-sdk-1.11/library/src/test/java/io/opentelemetry/instrumentation/awssdk/v1_11/SqsTracingTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86d0uIP",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

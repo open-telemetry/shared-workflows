@@ -1,0 +1,253 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "89e096dc53118dfcc3042a12fa8cfe54ae5039fced3062cd1ca1be8a8fd8c195",
+  "input_digest": "e13b12291e26ce1fecc4c9b3390c58629a670a7c126977a76a8c44fed8d09c3e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e2fa501a52b697f09c3ab62b14a6b9b15f90a288/.github/agents/knowledge/javaagent-virtual-fields.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df205d2f57ac4a9360a4a0388f8d79b9c8deb2cc/.github/agents/knowledge/javaagent-virtual-fields.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8d68936653be363be284e6b5a694ba024b980212"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Call `VirtualField.find(Carrier.class, Value.class)` with class literals in normal javaagent\n  instrumentation. Muzzle uses the literals to discover and register the mapping.\n- Inside inlined `@Advice` methods, call `VirtualField.find(...)` directly where the field is used.\n  The call is rewritten during transformation; do not extract it into a helper or field merely to\n  cache the lookup.\n- Non-inlined advice methods (`inline = false`) must not call `VirtualField.find(...)` because those\n  calls are not rewritten and `VirtualFieldChecker` rejects them. Put the result in a `static final`\n  `SCREAMING_SNAKE_CASE` field on a non-advice helper or singleton, then reference that handle from\n  the advice method.\n- Outside advice, including helper and singleton classes, also store the result in a `static final`\n  `SCREAMING_SNAKE_CASE` field so runtime lookup happens once.",
+          "path": ".github/agents/knowledge/javaagent-virtual-fields.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df205d2f57ac4a9360a4a0388f8d79b9c8deb2cc/.github/agents/knowledge/javaagent-virtual-fields.md"
+        },
+        "reviewed": {
+          "excerpt": "- Call `VirtualField.find(Carrier.class, Value.class)` with class literals in normal javaagent\n  instrumentation. Muzzle and the javaagent field machinery discover and rewrite these calls.\n- Inside `@Advice` methods, call `VirtualField.find(...)` directly where the field is used. The call\n  is rewritten during transformation; do not extract it into a helper or field merely to cache the\n  lookup.\n- Outside advice, including helper and singleton classes, store the result in a `static final`\n  `SCREAMING_SNAKE_CASE` field so runtime lookup happens once.",
+          "path": ".github/agents/knowledge/javaagent-virtual-fields.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e2fa501a52b697f09c3ab62b14a6b9b15f90a288/.github/agents/knowledge/javaagent-virtual-fields.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fCJva",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8d68936653be363be284e6b5a694ba024b980212/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df205d2f57ac4a9360a4a0388f8d79b9c8deb2cc/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0376580b5f2c4be0dbd71cba1923f73a55cd06c3"
+      ],
+      "example": null,
+      "id": "PRRT_kwDODJKVX86fClyz",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8d68936653be363be284e6b5a694ba024b980212/.github/agents/knowledge/javaagent-module-patterns.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df205d2f57ac4a9360a4a0388f8d79b9c8deb2cc/.github/agents/knowledge/javaagent-module-patterns.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e5009b8ec454e1ea21a5989d4958279cefa7c5fd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "## VirtualField (Per-Object State Attached to Library Objects)\n\nLoad [Virtual Fields](javaagent-virtual-fields.md) when code uses `VirtualField` or introduces weak\nor identity-keyed storage for state associated with third-party object instances. That article\ncovers storage selection, typed carrier boundaries, lookup placement, lifetime, fallback behavior,\nand concurrency.",
+          "path": ".github/agents/knowledge/javaagent-module-patterns.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df205d2f57ac4a9360a4a0388f8d79b9c8deb2cc/.github/agents/knowledge/javaagent-module-patterns.md"
+        },
+        "reviewed": {
+          "excerpt": "## VirtualField (Attaching Context to Library Objects)\n\nLoad [Virtual Fields](javaagent-virtual-fields.md) when code uses `VirtualField` or introduces weak\nor identity-keyed storage for state associated with third-party object instances. That article\ncovers storage selection, typed carrier boundaries, lookup placement, lifetime, fallback behavior,\nand concurrency.",
+          "path": ".github/agents/knowledge/javaagent-module-patterns.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8d68936653be363be284e6b5a694ba024b980212/.github/agents/knowledge/javaagent-module-patterns.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fClzS",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e5009b8ec454e1ea21a5989d4958279cefa7c5fd/.github/agents/knowledge/javaagent-virtual-fields.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df205d2f57ac4a9360a4a0388f8d79b9c8deb2cc/.github/agents/knowledge/javaagent-virtual-fields.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e5009b8ec454e1ea21a5989d4958279cefa7c5fd/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df205d2f57ac4a9360a4a0388f8d79b9c8deb2cc/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b153a59584fa0fc5bc96be9e92a9094febe86d84"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Inside inlined `@Advice` methods, call `VirtualField.find(...)` directly where the field is used.\n  The call is rewritten during transformation; do not extract it into a helper or field merely to\n  cache the lookup.\n- Non-inlined advice methods (`inline = false`) must not call `VirtualField.find(...)` because those\n  calls are not rewritten and `VirtualFieldChecker` rejects them. Put the result in a `static final`\n  `SCREAMING_SNAKE_CASE` field on a non-advice helper or singleton, then reference that handle from\n  the advice method.",
+          "path": ".github/agents/knowledge/javaagent-virtual-fields.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df205d2f57ac4a9360a4a0388f8d79b9c8deb2cc/.github/agents/knowledge/javaagent-virtual-fields.md"
+        },
+        "reviewed": {
+          "excerpt": "- Inside `@Advice` methods, call `VirtualField.find(...)` directly where the field is used. The call\n  is rewritten during transformation; do not extract it into a helper or field merely to cache the\n  lookup.",
+          "path": ".github/agents/knowledge/javaagent-virtual-fields.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e5009b8ec454e1ea21a5989d4958279cefa7c5fd/.github/agents/knowledge/javaagent-virtual-fields.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fDCh1",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e5009b8ec454e1ea21a5989d4958279cefa7c5fd/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df205d2f57ac4a9360a4a0388f8d79b9c8deb2cc/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e5009b8ec454e1ea21a5989d4958279cefa7c5fd/.github/agents/knowledge/javaagent-virtual-fields.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df205d2f57ac4a9360a4a0388f8d79b9c8deb2cc/.github/agents/knowledge/javaagent-virtual-fields.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b153a59584fa0fc5bc96be9e92a9094febe86d84"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "The first argument is the carrier type and the second is the attached value type. In normal\njavaagent instrumentation, both should be class literals so muzzle can discover and register the\nmapping. Bytecode transformation rewrites calls with class-literal arguments in inlined `@Advice`\nmethods. Lookups made outside advice execute at runtime and should be cached.\nA rare lookup that resolves carrier types at runtime must run outside advice in an `@NoMuzzle`\nmethod. The instrumentation module must implement `ExperimentalInstrumentationModule` and override\n`registerVirtualFields(...)` to register every possible carrier/value pair. The `(carrier class,\nvalue class)` pair identifies the virtual field across instrumentations, so use a dedicated holder\nclass when common value types such as `Object`, `Boolean`, `String`, or `Map` could give unrelated\nstate the same pair.",
+          "path": "docs/contributing/writing-instrumentation-module.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df205d2f57ac4a9360a4a0388f8d79b9c8deb2cc/docs/contributing/writing-instrumentation-module.md"
+        },
+        "reviewed": {
+          "excerpt": "The first argument is the carrier type and the second is the attached value type. In normal\njavaagent instrumentation, both should be class literals so muzzle can discover and register the\nmapping. A rare lookup that resolves carrier types at runtime must be in an `@NoMuzzle` method, and\nthe instrumentation module must register every possible carrier/value pair through\n`InstrumentationModule.registerVirtualFields(...)`. Calls inside `@Advice` can then be rewritten\nduring bytecode transformation, while calls outside advice may execute as runtime lookups and should\nbe cached. The `(carrier class, value class)` pair identifies the virtual field across\ninstrumentations, so use a dedicated holder class when common value types such as `Object`,\n`Boolean`, `String`, or `Map` could give unrelated state the same pair.",
+          "path": "docs/contributing/writing-instrumentation-module.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e5009b8ec454e1ea21a5989d4958279cefa7c5fd/docs/contributing/writing-instrumentation-module.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fDCif",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b153a59584fa0fc5bc96be9e92a9094febe86d84/.github/agents/knowledge/javaagent-virtual-fields.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df205d2f57ac4a9360a4a0388f8d79b9c8deb2cc/.github/agents/knowledge/javaagent-virtual-fields.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/bbe7171d2f59218cb374a235476e085619b72e30"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Non-inlined advice methods (`inline = false`) must not call `VirtualField.find(...)` because those\n  calls are not rewritten and `VirtualFieldChecker` rejects them. Put the result in a `static final`\n  `SCREAMING_SNAKE_CASE` field on a non-advice helper or singleton, then reference that handle from\n  the advice method.",
+          "path": ".github/agents/knowledge/javaagent-virtual-fields.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df205d2f57ac4a9360a4a0388f8d79b9c8deb2cc/.github/agents/knowledge/javaagent-virtual-fields.md"
+        },
+        "reviewed": {
+          "excerpt": "- Non-inlined advice methods (`inline = false`) must not call `VirtualField.find(...)` because those\n  calls are not rewritten and `VirtualFieldChecker` rejects them. Store the result in a\n  `static final` `SCREAMING_SNAKE_CASE` field on the advice class or a helper instead.",
+          "path": ".github/agents/knowledge/javaagent-virtual-fields.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b153a59584fa0fc5bc96be9e92a9094febe86d84/.github/agents/knowledge/javaagent-virtual-fields.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fDcEZ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b153a59584fa0fc5bc96be9e92a9094febe86d84/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df205d2f57ac4a9360a4a0388f8d79b9c8deb2cc/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/bbe7171d2f59218cb374a235476e085619b72e30"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "mapping. Bytecode transformation rewrites calls with class-literal arguments in inlined `@Advice`\nmethods. Lookups made outside advice execute at runtime and should be cached.\nA rare lookup that resolves carrier types at runtime must run outside advice in an `@NoMuzzle`\nmethod. The instrumentation module must implement `ExperimentalInstrumentationModule` and override",
+          "path": "docs/contributing/writing-instrumentation-module.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df205d2f57ac4a9360a4a0388f8d79b9c8deb2cc/docs/contributing/writing-instrumentation-module.md"
+        },
+        "reviewed": {
+          "excerpt": "mapping. Calls with class-literal arguments inside inlined `@Advice` can then be rewritten during\nbytecode transformation. Lookups made outside advice execute at runtime and should be cached. A rare\nlookup that resolves carrier types at runtime must run outside advice in an `@NoMuzzle` method. The\ninstrumentation module must implement `ExperimentalInstrumentationModule` and override",
+          "path": "docs/contributing/writing-instrumentation-module.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b153a59584fa0fc5bc96be9e92a9094febe86d84/docs/contributing/writing-instrumentation-module.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fDcF7",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b153a59584fa0fc5bc96be9e92a9094febe86d84/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df205d2f57ac4a9360a4a0388f8d79b9c8deb2cc/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b153a59584fa0fc5bc96be9e92a9094febe86d84/.github/agents/knowledge/javaagent-virtual-fields.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df205d2f57ac4a9360a4a0388f8d79b9c8deb2cc/.github/agents/knowledge/javaagent-virtual-fields.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/bbe7171d2f59218cb374a235476e085619b72e30"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Inside an inlined `@Advice` method, call `VirtualField.find(...)` directly where the virtual field\nis used. The call is rewritten during bytecode transformation and does not need to be cached. A\nnon-inlined advice method (`inline = false`) must not call `VirtualField.find(...)` because the call\nis not rewritten. For non-inlined advice, put the handle in a `static final` field on a non-advice\nhelper or singleton and reference that handle from the advice method. Use the same caching pattern\nfor other lookups outside advice.",
+          "path": "docs/contributing/writing-instrumentation-module.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df205d2f57ac4a9360a4a0388f8d79b9c8deb2cc/docs/contributing/writing-instrumentation-module.md"
+        },
+        "reviewed": {
+          "excerpt": "Inside an inlined `@Advice` method, call `VirtualField.find(...)` directly where the virtual field\nis used. The call is rewritten during bytecode transformation and does not need to be cached. A\nnon-inlined advice method (`inline = false`) must not call `VirtualField.find(...)` because the call\nis not rewritten. In non-inlined advice classes and other helper or singleton classes, store the\nhandle in a `static final` field to avoid repeated runtime lookup.",
+          "path": "docs/contributing/writing-instrumentation-module.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b153a59584fa0fc5bc96be9e92a9094febe86d84/docs/contributing/writing-instrumentation-module.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fDcFU",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bbe7171d2f59218cb374a235476e085619b72e30/.github/agents/knowledge/javaagent-virtual-fields.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df205d2f57ac4a9360a4a0388f8d79b9c8deb2cc/.github/agents/knowledge/javaagent-virtual-fields.md"
+      ],
+      "id": "PRRT_kwDODJKVX86fD1sB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bbe7171d2f59218cb374a235476e085619b72e30/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df205d2f57ac4a9360a4a0388f8d79b9c8deb2cc/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6926d39ca95d46dc4053946848d70c4a2557c797"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "The first argument is the carrier type and the second is the attached value type. In normal\njavaagent instrumentation, both should be class literals so muzzle can discover and register the\nmapping. Bytecode transformation rewrites calls with class-literal arguments in inlined `@Advice`\nmethods. Lookups made outside advice execute at runtime and should be cached.",
+          "path": "docs/contributing/writing-instrumentation-module.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df205d2f57ac4a9360a4a0388f8d79b9c8deb2cc/docs/contributing/writing-instrumentation-module.md"
+        },
+        "reviewed": {
+          "excerpt": "The first argument is the carrier type and the second is the attached value type. In normal\njavaagent instrumentation, both should be class literals so muzzle can discover and register the\nmapping. Calls with class-literal arguments inside inlined `@Advice` methods can then be rewritten\nduring bytecode transformation. Lookups made outside advice execute at runtime and should be cached.",
+          "path": "docs/contributing/writing-instrumentation-module.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bbe7171d2f59218cb374a235476e085619b72e30/docs/contributing/writing-instrumentation-module.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fD1tQ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86fGaGo",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86fD1sB",
+      "status": "duplicate"
+    }
+  ]
+}

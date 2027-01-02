@@ -1,0 +1,64 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "17cd4eb83cfb8abca68936f82b5590c9217bd787ca96d9b702d4e5e8bdecda94",
+  "input_digest": "9ec55d0388a1825f8170ac53171eadfe0f4359874d2a0807828390aec6708021",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf215dc1535c8db3c03bd7aab3ebf83abff81220/.github/renovate.json5",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/592fa15fcf20989fbce683f0b4ab74bb361f1de0/.github/renovate.json5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  extends: [\n    'config:best-practices',\n    'helpers:pinGitHubActionDigestsToSemver',\n  ],",
+          "path": ".github/renovate.json5",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/592fa15fcf20989fbce683f0b4ab74bb361f1de0/.github/renovate.json5"
+        },
+        "reviewed": {
+          "excerpt": "  extends: [\n    'config:best-practices',\n    'helpers:pinGitHubActionDigestsToSemver',\n    'github>grafana/flint',\n  ],",
+          "path": ".github/renovate.json5",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf215dc1535c8db3c03bd7aab3ebf83abff81220/.github/renovate.json5"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85wRcgR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d576f9d6fb7424795224d76d29a092e4af206e3f/.github/config/lychee.toml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/592fa15fcf20989fbce683f0b4ab74bb361f1de0/.github/config/lychee.toml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  # flaky links\n  '^http://www.slf4j.org.*',\n  '^https://logback.qos.ch/.*',\n  '^https://vaadin.com/$'\n]",
+          "path": ".github/config/lychee.toml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/592fa15fcf20989fbce683f0b4ab74bb361f1de0/.github/config/lychee.toml"
+        },
+        "reviewed": {
+          "excerpt": "  # flaky links\n  '^http://www.slf4j.org.*',\n  '^https://logback.qos.ch/.*'\n]",
+          "path": ".github/config/lychee.toml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d576f9d6fb7424795224d76d29a092e4af206e3f/.github/config/lychee.toml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85wUPfg",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX85wUaWq",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

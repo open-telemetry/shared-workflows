@@ -1,0 +1,52 @@
+{
+  "head": "0b038940e9ef341373487b2221d9c9d4e508bb0b",
+  "merge": "51a5bb750d91c8ef17c3a96994543ea5ec7357b1",
+  "merged": "2026-12-22T19:05:53Z",
+  "missing_roots": 0,
+  "number": 22204,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Replace the try/catch with a membership check against the existing `jvmSuites.names` view, and remove the unused `InvalidUserDataException` import. This states the validation directly, like the preceding existence check, instead of obtaining an unused provider and translating its exception.\n\n**Why:** The preceding check still distinguishes missing suites from non-JVM suites. Gradle 9.9.3 includes registered providers in collection names and filters them by type without realizing them ([name collection](https://github.com/gradle/gradle/blob/v9.9.3/platforms/core-configuration/domain-object-collections/src/main/java/org/gradle/api/internal/DefaultNamedDomainObjectCollection.java#L281-L290), [type filtering](https://github.com/gradle/gradle/blob/v9.9.3/platforms/core-configuration/domain-object-collections/src/main/java/org/gradle/api/internal/DefaultNamedDomainObjectCollection.java#L761-L783)), so this preserves lazy validation.\n\n```suggestion\n      require(name in jvmSuites.names) { \"Test suite '$name' is not a JVM test suite\" }\n```",
+      "created": "2026-12-22T00:44:08Z",
+      "hunk": "@@ -41,6 +43,129 @@ class TestSuiteExecutionsPlugin : Plugin<Project> {\n   }\n }\n \n+/** Configure test executions separately from the declarations in `testing.suites`. */\n+fun TestingExtension.executions(action: Action<ProjectTestExecutions>) {\n+  val extensions = (this as ExtensionAware).extensions\n+  check(extensions.findByType(ProjectTestExecutions::class.java) == null) {\n+    \"Declare one testing.executions block per project\"\n+  }\n+  val executions = ProjectTestExecutions()\n+  extensions.add(\"testExecutionSelectors\", executions)\n+  action.execute(executions)\n+  executions.configure(suites)\n+}\n+\n+@DslMarker\n+annotation class TestExecutionsDsl\n+\n+@TestExecutionsDsl\n+class ProjectTestExecutions internal constructor() {\n+  private val selectors = mutableListOf<Pair<Set<String>?, SuiteTestExecutions>>()\n+\n+  fun allSuites(action: Action<SuiteTestExecutions>) = select(null, action)\n+\n+  fun suite(name: String, action: Action<SuiteTestExecutions>) = suites(name, action = action)\n+\n+  fun suites(vararg names: String, action: Action<SuiteTestExecutions>) {\n+    require(names.isNotEmpty()) { \"Specify at least one test suite or use allSuites\" }\n+    select(names.toSet(), action)\n+  }\n+\n+  private fun select(names: Set<String>?, action: Action<SuiteTestExecutions>) {\n+    selectors.add(names to SuiteTestExecutions().also { action.execute(it) })\n+  }\n+\n+  internal fun configure(suites: PolymorphicDomainObjectContainer<TestSuite>) {\n+    val jvmSuites = suites.withType(JvmTestSuite::class.java)\n+    val namedPlans = selectors.flatMap { it.first.orEmpty() }.distinct().associateWith { name ->\n+      require(name in suites.names) { \"Test suite '$name' does not exist\" }\n+      try {\n+        suites.named(name, JvmTestSuite::class.java)\n+      } catch (e: InvalidUserDataException) {\n+        throw IllegalArgumentException(\"Test suite '$name' is not a JVM test suite\", e)\n+      }",
+      "id": "PRRT_kwDODJKVX87HTFte",
+      "opened": "2026-12-22T00:44:08Z",
+      "path": "conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/TestSuiteExecutions.kt",
+      "replies": [
+        {
+          "at": "2026-12-22T02:27:04Z",
+          "body": "Replaced the try/catch with `require(name in jvmSuites.names)` and removed the unused import in 91351d8. The separate existence check keeps the error messages distinct for missing and non-JVM suites.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22204#discussion_r5010824410"
+        }
+      ],
+      "reviewed": "24343461abb05ac77bad7f22ba24ffb8b5e4699b",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22204#discussion_r5010045563"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** Three of the new sentences repeat rules the build already enforces: selected suites must already exist, `allExecutions` must come before default or variant settings, and suffixes must be unique per suite. This breaks the repository's rule against putting checks that CI already enforces into instruction files.\n\n**Why:** The instruction-authoring guidance says: \"Do not restate requirements enforced by pull request CI.\" The new code rejects each case while Gradle configures the project, so any CI Gradle run fails. See the missing-suite check in `ProjectTestExecutions.configure` (https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/24343461abb05ac77bad7f22ba24ffb8b5e4699b/conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/TestSuiteExecutions.kt#L81-L86) and the order and suffix checks in `ExecutionPlan` (https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/24343461abb05ac77bad7f22ba24ffb8b5e4699b/conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/TestSuiteExecutions.kt#L144-L159). The new tests assert each error message.\n\n```suggestion\n- Use `allSuites` when settings or variants should apply to every JVM suite, including later\n  registrations. Use named selectors such as `suites(\"suiteA\", \"suiteB\")` for\n  subsets or when a future unrelated suite should not inherit the settings, filters, or variants.\n  Add an overlapping named selector for subset-specific configuration rather than checking suite\n  names inside a shared block.\n\n- `allExecutions` applies to the default execution and every variant. `defaultExecution` applies\n  only to the existing test task. `execution(\"Suffix\")` adds a variant. Shared settings apply\n  once per task, in declaration order.\n```",
+      "created": "2026-12-22T00:44:08Z",
+      "hunk": "@@ -118,21 +118,20 @@ to shared infrastructure and other projects using the same conventions.\n   Variants add no default task, compilation, or source set. Keep `tasks.test` appropriate for\n   standalone single-test-task projects.\n \n-- Use one `testing.suites { ... }` container per build: all registrations first, then collection-level\n-  `executions(...)` declarations. Keep dependencies, sources, and compilation setup in registrations;\n-  JVM settings, filters, and variants belong in execution blocks, not nested in `register<JvmTestSuite>`\n-  or `named<JvmTestSuite>`. Select the built-in suite with `executions(\"test\")`.\n-\n-- Declare one executions block per suite, counting shared selectors. Use `executions(\"suiteA\", \"suiteB\")`\n-  to share identical configuration when the suites run under the same conditions. Otherwise, keep\n-  separate blocks, even if the configuration is identical.\n-  Unqualified `executions { ... }` applies to every JVM suite, including later registrations. Use\n-  that scope only intentionally. Do not apply filtered or behavior-specific variants to unrelated\n-  suites or rebuild common settings with suite-name checks.\n-\n-- `configureEach` applies suite-wide settings, even without variants; `configureDefault` applies\n-  baseline-only settings that variants must not inherit. `register(\"Suffix\")` configures a variant.\n-  Declare `configureEach` blocks before any `configureDefault` or variant blocks.\n+- Declare suites, sources, dependencies, and compilation setup in `testing.suites { ... }`. Put JVM\n+  settings, filters, and variants in a separate `testing.executions { ... }` block. Use\n+  `suite(\"test\")` to select only the built-in suite.\n+\n+- Use `allSuites` when settings or variants should apply to every JVM suite, including later\n+  registrations. Use named selectors such as `suites(\"suiteA\", \"suiteB\")` for\n+  subsets or when a future unrelated suite should not inherit the settings, filters, or variants.\n+  Explicitly selected suites must already be declared. Add an overlapping named selector for\n+  subset-specific configuration rather than checking suite names inside a shared block.\n+\n+- `allExecutions` applies to the default execution and every variant. `defaultExecution` applies\n+  only to the existing test task. `execution(\"Suffix\")` adds a variant. For each suite, declare\n+  shared settings before default or variant settings, including across overlapping selectors.\n+  Shared settings apply once per task, in declaration order. Suffixes must be unique per suite.",
+      "id": "PRRT_kwDODJKVX87HTFtr",
+      "opened": "2026-12-22T00:44:08Z",
+      "path": ".github/instructions/instrumentation-gradle.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-22T02:27:04Z",
+          "body": "Removed the three rules Gradle already enforces in 91351d8. Kept the guidance on choosing selectors and how shared settings apply across overlapping selectors.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22204#discussion_r5010824414"
+        }
+      ],
+      "reviewed": "24343461abb05ac77bad7f22ba24ffb8b5e4699b",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22204#discussion_r5010045587"
+    }
+  ]
+}

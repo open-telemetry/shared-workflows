@@ -1,0 +1,40 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d63f2c0d6650af611ac3d3b9591fc7cca3b74e79f727054f00bdb9323b4b8624",
+  "input_digest": "c7577a1dfc352afba60e670d17e94915e15b1ef6241016ccdcae1c1885b145ef",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "id": "PRRT_kwDODJKVX850mUU1",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8afdeca5d142847f90009562a7f3f72db26af858/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21a4c40aeb8dc9c97c0e5844f9f32dec7ec08101/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c989a11728c99453b4c87acdc361b930e7ecc875"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static {\n    OpenTelemetry openTelemetry = GlobalOpenTelemetry.getOrNoop();\n    boolean v3Preview =\n        getInstrumentationConfig(openTelemetry, \"common\").getBoolean(\"v3_preview\", false);",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/21a4c40aeb8dc9c97c0e5844f9f32dec7ec08101/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java"
+        },
+        "reviewed": {
+          "excerpt": "  static {\n    OpenTelemetry openTelemetry = GlobalOpenTelemetry.get();\n    boolean v3Preview =\n        getInstrumentationConfig(openTelemetry, \"common\").getBoolean(\"v3_preview\", false);",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8afdeca5d142847f90009562a7f3f72db26af858/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX850yxpF",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "0421f2d6fdb5012d4b86b3bf0ef4f5b6b89293886923a8cb45687a46a4875e30",
+  "input_digest": "3bba2438de46348aa75fbbbcf27517a8d879ca093ac118482075c5b1150a61b8",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/34c36bd52db3aba4a879e68a08d486475af9e2f5/scenarios/database/java/shared/opensearch/opensearch-java/scenarios/src/main/java/io/opentelemetry/conformance/database/opensearch/OpenSearchScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/85acc380caa566c3b707ce7c18881463331a0e76/scenarios/database/java/shared/opensearch/opensearch-java/scenarios/src/main/java/io/opentelemetry/conformance/database/opensearch/OpenSearchScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/69be1d1943573a492ed5326fbeb845da81d921e0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "scenarios/database/java/shared/opensearch/opensearch-java/scenarios/src/main/java/io/opentelemetry/conformance/database/opensearch/OpenSearchScenario.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/85acc380caa566c3b707ce7c18881463331a0e76/scenarios/database/java/shared/opensearch/opensearch-java/scenarios/src/main/java/io/opentelemetry/conformance/database/opensearch/OpenSearchScenario.java"
+        },
+        "reviewed": {
+          "excerpt": "                      .query(query ->\n                          query.term(term ->\n                              term.field(\"category\").value(value -> value.stringValue(\"match\")))),",
+          "path": "scenarios/database/java/shared/opensearch/opensearch-java/scenarios/src/main/java/io/opentelemetry/conformance/database/opensearch/OpenSearchScenario.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/34c36bd52db3aba4a879e68a08d486475af9e2f5/scenarios/database/java/shared/opensearch/opensearch-java/scenarios/src/main/java/io/opentelemetry/conformance/database/opensearch/OpenSearchScenario.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Dk1kY",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/34c36bd52db3aba4a879e68a08d486475af9e2f5/scenarios/database/contracts/opensearch-java.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/85acc380caa566c3b707ce7c18881463331a0e76/scenarios/database/contracts/opensearch-java.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/85acc380caa566c3b707ce7c18881463331a0e76/tools/database/runner/tests/test_semantic_database_findings.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/69be1d1943573a492ed5326fbeb845da81d921e0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - match:\n          kind: CLIENT\n          attributes:\n            http.request.method: null\n        expect:\n          count: 1\n          semantic_conventions:\n            db.system.name: opensearch\n            db.operation.name: search",
+          "path": "scenarios/database/contracts/opensearch-java.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/85acc380caa566c3b707ce7c18881463331a0e76/scenarios/database/contracts/opensearch-java.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - match:\n          kind: CLIENT\n          attributes:\n            db.operation.name: POST\n        expect:\n          count: 1\n          semantic_conventions:\n            db.system.name: opensearch\n            db.operation.name: search",
+          "path": "scenarios/database/contracts/opensearch-java.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/34c36bd52db3aba4a879e68a08d486475af9e2f5/scenarios/database/contracts/opensearch-java.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Dk1kg",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/69be1d1943573a492ed5326fbeb845da81d921e0/scenarios/database/java/shared/opensearch/opensearch-java/opentelemetry-javaagent/src/main/java/OpenSearchJavaagentScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/85acc380caa566c3b707ce7c18881463331a0e76/scenarios/database/java/shared/opensearch/opensearch-java/opentelemetry-javaagent/src/main/java/OpenSearchJavaagentScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/69be1d1943573a492ed5326fbeb845da81d921e0/scenarios/database/java/shared/opensearch/opensearch-java/opentelemetry-javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/85acc380caa566c3b707ce7c18881463331a0e76/scenarios/database/java/shared/opensearch/opensearch-java/opentelemetry-javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/69be1d1943573a492ed5326fbeb845da81d921e0/scenarios/database/java/shared/opensearch/opensearch-java/scenarios/src/main/java/io/opentelemetry/conformance/database/opensearch/OpenSearchScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/85acc380caa566c3b707ce7c18881463331a0e76/scenarios/database/java/shared/opensearch/opensearch-java/scenarios/src/main/java/io/opentelemetry/conformance/database/opensearch/OpenSearchScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/7205562968c66f3d479a37d3d7d0b18170cf8f7f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static void main(String[] args) throws IOException {\n    String host = ScenarioEnvironment.require(\"DATABASE_HOST\");\n    int port = Integer.parseInt(ScenarioEnvironment.require(\"DATABASE_PORT\"));\n    String index = ScenarioEnvironment.require(\"DATABASE_NAME\");\n\n    try (OpenSearchTransport transport =\n        ApacheHttpClient5TransportBuilder.builder(new HttpHost(\"http\", host, port)).build()) {\n      OpenSearchClient client = new OpenSearchClient(transport);\n      SearchResponse<JsonData> response =\n          client.search(\n              search ->\n                  search\n                      .index(index)\n                      .query(query ->\n                          query.term(term -> term.field(\"category\").value(FieldValue.of(\"match\")))),\n              JsonData.class);\n      Set<String> ids =\n          response.hits().hits().stream().map(hit -> hit.id()).collect(Collectors.toSet());\n      if (response.timedOut() || response.shards().failed() != 0 || !ids.equals(Set.of(\"1\", \"2\"))) {\n        throw new IllegalStateException(\"Unexpected OpenSearch search result: \" + ids);\n      }\n    }\n  }",
+          "path": "scenarios/database/java/shared/opensearch/opensearch-java/opentelemetry-javaagent/src/main/java/OpenSearchJavaagentScenario.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/85acc380caa566c3b707ce7c18881463331a0e76/scenarios/database/java/shared/opensearch/opensearch-java/opentelemetry-javaagent/src/main/java/OpenSearchJavaagentScenario.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static void main(String[] args) throws IOException {\n    OpenSearchScenario.run();\n  }",
+          "path": "scenarios/database/java/shared/opensearch/opensearch-java/opentelemetry-javaagent/src/main/java/OpenSearchJavaagentScenario.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/69be1d1943573a492ed5326fbeb845da81d921e0/scenarios/database/java/shared/opensearch/opensearch-java/opentelemetry-javaagent/src/main/java/OpenSearchJavaagentScenario.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DlZQx",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

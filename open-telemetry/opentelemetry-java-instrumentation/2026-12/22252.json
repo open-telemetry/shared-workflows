@@ -1,0 +1,31 @@
+{
+  "head": "882df9928eea3a7bed67c48ec511ac217c14690b",
+  "merge": "014a5523bfc11b576c1d5f6ef22b935b3aa521bd",
+  "merged": "2026-12-23T08:15:57Z",
+  "missing_roots": 0,
+  "number": 22252,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Drop the Informix Direct case. It runs the same `ibm.informix` + `IX000` branch as the SQLI case right above it, so it adds no coverage of the new status-code logic.\n\n**Why:** The only difference from the SQLI case is the URL parser. `JdbcConnectionUrlParserTest` already checks that `informix-direct` URLs map to `ibm.informix` (https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/70fa463f33e53e351e3c3a3b04e9110e7491090d/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionUrlParserTest.java#L1315-L1327). The repo's test guidance asks for each focused unit-test case to exercise distinct behavior.\n\n```suggestion\n```",
+      "created": "2026-12-22T19:23:52Z",
+      "hunk": "@@ -249,6 +249,36 @@ private static Stream<Arguments> driverCodes() {\n             null,\n             -1,\n             \"-1\"),\n+        argumentSet(\n+            \"Informix SQLI prefers the native code for IX000\",\n+            \"jdbc:informix-sqli://localhost:9088/db\",\n+            \"IX000\",\n+            -217,\n+            \"-217\"),\n+        argumentSet(\n+            \"Informix Direct prefers the native code for IX000\",\n+            \"jdbc:informix-direct://db\",\n+            \"IX000\",\n+            -79704,\n+            \"-79704\"),",
+      "id": "PRRT_kwDODJKVX87HwFQP",
+      "opened": "2026-12-22T19:23:52Z",
+      "path": "instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetterTest.java",
+      "replies": [
+        {
+          "at": "2026-12-22T19:49:22Z",
+          "body": "Removed the redundant Informix Direct case in 882df9928e. The SQLI case covers native code selection for `IX000`, and `JdbcConnectionUrlParserTest` covers both URL formats.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22252#discussion_r5023021559"
+        }
+      ],
+      "reviewed": "70fa463f33e53e351e3c3a3b04e9110e7491090d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22252#discussion_r5022685926"
+    }
+  ]
+}

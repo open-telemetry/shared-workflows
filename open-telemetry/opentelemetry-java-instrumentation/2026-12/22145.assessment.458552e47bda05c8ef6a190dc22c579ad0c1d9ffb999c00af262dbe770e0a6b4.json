@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "0acfab6b32668ea42627a2027686087948d3b4da77d40b42b508b439f3804dc7",
+  "input_digest": "458552e47bda05c8ef6a190dc22c579ad0c1d9ffb999c00af262dbe770e0a6b4",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf34bf2777b2968841bb363f60e22a3ec75c704c/instrumentation/jms/jms-3.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00d224b1e8457558c91416e8cd08971a29e7d3dd/instrumentation/jms/jms-3.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e7aeba017d93526d45749e1ce5b273d23a414b96"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  testImplementation(\"org.apache.activemq:artemis-jakarta-client:2.27.1\") {\n    // Use the jakarta.jms-api version from library() instead of Artemis's 3.1.0.\n    exclude(group = \"jakarta.jms\", module = \"jakarta.jms-api\")\n  }",
+          "path": "instrumentation/jms/jms-3.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00d224b1e8457558c91416e8cd08971a29e7d3dd/instrumentation/jms/jms-3.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  testImplementation(\"org.apache.activemq:artemis-jakarta-client:2.27.1\") {\n    if (!otelProps.testLatestDeps) {\n      // Use the library() baseline instead of the Jakarta Messaging 3.1.0 API from Artemis.\n      exclude(group = \"jakarta.jms\", module = \"jakarta.jms-api\")\n    }\n  }",
+          "path": "instrumentation/jms/jms-3.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf34bf2777b2968841bb363f60e22a3ec75c704c/instrumentation/jms/jms-3.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87GRN5j",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

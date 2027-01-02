@@ -1,0 +1,52 @@
+{
+  "head": "6fcf11f6b3ce2839c0444d2eba2a22e64e732376",
+  "merge": "88526f9313b716d5d72cd38c16d0027eed00059b",
+  "merged": "2026-11-30T08:04:57Z",
+  "missing_roots": 0,
+  "number": 21548,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Trim this existing draft PR to only the Java agent flat thread span attribute configuration rename for 3.0. Update this PR directly at open-telemetry/opentelemetry-java-instrumentation head `trask-thread-capture-renames`; do not open a new PR as a workaround. Keep the existing branch and any platform-assigned follow-up branch if GitHub creates one; do not rename or replace it.\n\nKeep `otel.javaagent.add-thread-details` to `otel.javaagent.capture-thread-attributes` in `AgentDistributionConfig` and its flat test. Do not retain the declarative rename: preserve the baseline `distribution.javaagent.thread_details_enabled` and its fixture. Preserve defaults, telemetry, and the 3.0 removal of the old flat spelling with no alias. Update the Unreleased changelog to describe only the Java agent flat rename and update the opt-in example already there. If the merged configuration namespace policy is present on the base, keep its Java agent example current without changing the policy itself.\n\nRemove this PR's Spring Boot starter, logging instrumentation, appender API/XML, logging declarative example, and other unrelated changes from its diff. Preserve unrelated upstream changes and historical changelog entries. Compare the final diff with the PR base and run the focused Java agent flat and distribution-config tests. Keep the PR draft.",
+      "created": "2026-11-27T18:45:10Z",
+      "hunk": "@@ -227,7 +227,7 @@ private static final class ConfigPropertiesAgentDistributionConfig\n               \"otel.javaagent.experimental.force-synchronous-agent-listeners\", false),\n           configProperties.getList(\"otel.javaagent.exclude-classes\"),\n           configProperties.getList(\"otel.javaagent.exclude-class-loaders\"),\n-          configProperties.getBoolean(\"otel.javaagent.add-thread-details\", false),\n+          configProperties.getBoolean(\"otel.javaagent.capture-thread-attributes\", false),",
+      "id": "PRRT_kwDODJKVX8685v4j",
+      "opened": "2026-11-27T18:45:10Z",
+      "path": "javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/internal/AgentDistributionConfig.java",
+      "replies": [
+        {
+          "at": "2026-11-27T18:51:02Z",
+          "body": "Addressed in 717453b6. Both focused configuration tests passed. CodeQL skipped analysis because the database was too large. The PR description still needs updating to match the reduced scope.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21548#discussion_r4722789864"
+        }
+      ],
+      "reviewed": "ce73f7d13b2fd16988202f6f46e581424083c1b4",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21548#discussion_r4722750264"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Follow up on this PR directly at open-telemetry/opentelemetry-java-instrumentation head `trask-thread-capture-renames`. Keep the existing branch and any platform-assigned follow-up branch if GitHub creates one; do not rename or replace it or open a replacement PR.\n\nThe Java agent trim itself is correct. The live `main` and GitHub's generated merge result for this PR still show `otel.javaagent.add-thread-details=true` in `.github/instructions/configuration.instructions.md` because the PR branch diverged before #21551. Update only that example to `otel.javaagent.capture-thread-attributes=true`, so contributors see a current example after this rename merges. If the branch needs the policy commit to make that one-line edit, merge `main` into the existing PR head without rewriting history or pushing to `main`. Verify the pre-update PR head remains on the result's first-parent chain. Keep the final PR diff limited to the Java agent flat rename and its related test, changelog, and example. Do not change declarative, starter, logging, or appender behavior. Preserve the existing ready-for-review state.",
+      "created": "2026-11-27T19:03:24Z",
+      "hunk": "@@ -227,7 +227,7 @@ private static final class ConfigPropertiesAgentDistributionConfig\n               \"otel.javaagent.experimental.force-synchronous-agent-listeners\", false),\n           configProperties.getList(\"otel.javaagent.exclude-classes\"),\n           configProperties.getList(\"otel.javaagent.exclude-class-loaders\"),\n-          configProperties.getBoolean(\"otel.javaagent.add-thread-details\", false),\n+          configProperties.getBoolean(\"otel.javaagent.capture-thread-attributes\", false),",
+      "id": "PRRT_kwDODJKVX8686CYC",
+      "opened": "2026-11-27T19:03:24Z",
+      "path": "javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/internal/AgentDistributionConfig.java",
+      "replies": [
+        {
+          "at": "2026-11-27T19:10:00Z",
+          "body": "Updated in 7592cf8ad4d. The focused flat and distribution-config tests pass, and the previous head remains the merge commit’s first parent.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21548#discussion_r4722917668"
+        }
+      ],
+      "reviewed": "717453b67247fb74c81e13eb277887719817f3f6",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21548#discussion_r4722873961"
+    }
+  ]
+}

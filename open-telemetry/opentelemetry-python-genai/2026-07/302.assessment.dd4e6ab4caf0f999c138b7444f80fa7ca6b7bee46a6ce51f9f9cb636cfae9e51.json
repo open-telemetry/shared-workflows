@@ -1,0 +1,123 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c0d9ff9ca1afd0cff0f1ffed4c1ac1d519a40341df642d5448a51264f6b65cdb",
+  "input_digest": "dd4e6ab4caf0f999c138b7444f80fa7ca6b7bee46a6ce51f9f9cb636cfae9e51",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea39ef97b616e42c03bdfea2e270fbe00c05c9da/instrumentation/opentelemetry-instrumentation-genai-openai-agents/.changelog/%2Bcompletion-hook.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0892f5d3fa2012f589f7f7b9cb08159ec3cf784c/instrumentation/opentelemetry-instrumentation-genai-openai-agents/.changelog/%2Bcompletion-hook.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea39ef97b616e42c03bdfea2e270fbe00c05c9da/instrumentation/opentelemetry-instrumentation-genai-openai-agents/.changelog/302.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0892f5d3fa2012f589f7f7b9cb08159ec3cf784c/instrumentation/opentelemetry-instrumentation-genai-openai-agents/.changelog/302.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea39ef97b616e42c03bdfea2e270fbe00c05c9da/.github/workflows/changelog.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0892f5d3fa2012f589f7f7b9cb08159ec3cf784c/.github/workflows/changelog.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/a97ee7a13442290ea880ca7ae696ecb0fb914446"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/.changelog/+completion-hook.fixed",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0892f5d3fa2012f589f7f7b9cb08159ec3cf784c/instrumentation/opentelemetry-instrumentation-genai-openai-agents/.changelog/%2Bcompletion-hook.fixed"
+        },
+        "reviewed": {
+          "excerpt": "Honor ``OTEL_INSTRUMENTATION_GENAI_COMPLETION_HOOK`` by falling back to ``load_completion_hook()``\nwhen no ``completion_hook`` is passed to ``instrument()``.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/.changelog/+completion-hook.fixed",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea39ef97b616e42c03bdfea2e270fbe00c05c9da/instrumentation/opentelemetry-instrumentation-genai-openai-agents/.changelog/%2Bcompletion-hook.fixed"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86TD29H",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea39ef97b616e42c03bdfea2e270fbe00c05c9da/instrumentation/opentelemetry-instrumentation-genai-anthropic/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0892f5d3fa2012f589f7f7b9cb08159ec3cf784c/instrumentation/opentelemetry-instrumentation-genai-anthropic/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/a97ee7a13442290ea880ca7ae696ecb0fb914446"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "References\n----------\n\n* `OpenTelemetry Project <https://opentelemetry.io/>`_\n* `OpenTelemetry GenAI semantic conventions <https://opentelemetry.io/docs/specs/semconv/gen-ai/>`_\n* `Anthropic SDK (Python) <https://github.com/anthropics/anthropic-sdk-python>`_\n* `Anthropic Documentation <https://docs.anthropic.com/>`_",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/README.rst",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0892f5d3fa2012f589f7f7b9cb08159ec3cf784c/instrumentation/opentelemetry-instrumentation-genai-anthropic/README.rst"
+        },
+        "reviewed": {
+          "excerpt": "References\n----------\n* `Anthropic Documentation <https://docs.anthropic.com/>`_",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/README.rst",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea39ef97b616e42c03bdfea2e270fbe00c05c9da/instrumentation/opentelemetry-instrumentation-genai-anthropic/README.rst"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86TD2-O",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea39ef97b616e42c03bdfea2e270fbe00c05c9da/instrumentation/opentelemetry-instrumentation-genai-anthropic/.changelog/%2Bcompletion-hook.added",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea39ef97b616e42c03bdfea2e270fbe00c05c9da/.github/workflows/changelog.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0892f5d3fa2012f589f7f7b9cb08159ec3cf784c/instrumentation/opentelemetry-instrumentation-genai-anthropic/.changelog/%2Bcompletion-hook.added",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0892f5d3fa2012f589f7f7b9cb08159ec3cf784c/instrumentation/opentelemetry-instrumentation-genai-anthropic/.changelog/302.added",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/a97ee7a13442290ea880ca7ae696ecb0fb914446"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/.changelog/+completion-hook.added",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0892f5d3fa2012f589f7f7b9cb08159ec3cf784c/instrumentation/opentelemetry-instrumentation-genai-anthropic/.changelog/%2Bcompletion-hook.added"
+        },
+        "reviewed": {
+          "excerpt": "Forward the configured ``CompletionHook`` (``OTEL_INSTRUMENTATION_GENAI_COMPLETION_HOOK`` or the\n``instrument(completion_hook=...)`` argument) to the telemetry handler.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/.changelog/+completion-hook.added",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea39ef97b616e42c03bdfea2e270fbe00c05c9da/instrumentation/opentelemetry-instrumentation-genai-anthropic/.changelog/%2Bcompletion-hook.added"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86TD290",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea39ef97b616e42c03bdfea2e270fbe00c05c9da/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/%2Bcompletion-hook.added",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0892f5d3fa2012f589f7f7b9cb08159ec3cf784c/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/%2Bcompletion-hook.added",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea39ef97b616e42c03bdfea2e270fbe00c05c9da/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/302.added",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0892f5d3fa2012f589f7f7b9cb08159ec3cf784c/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/302.added",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea39ef97b616e42c03bdfea2e270fbe00c05c9da/.github/workflows/changelog.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0892f5d3fa2012f589f7f7b9cb08159ec3cf784c/.github/workflows/changelog.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/a97ee7a13442290ea880ca7ae696ecb0fb914446"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/+completion-hook.added",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0892f5d3fa2012f589f7f7b9cb08159ec3cf784c/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/%2Bcompletion-hook.added"
+        },
+        "reviewed": {
+          "excerpt": "Forward the configured ``CompletionHook`` (``OTEL_INSTRUMENTATION_GENAI_COMPLETION_HOOK`` or the\n``instrument(completion_hook=...)`` argument) to the telemetry handler.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/+completion-hook.added",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea39ef97b616e42c03bdfea2e270fbe00c05c9da/instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/%2Bcompletion-hook.added"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86TD29i",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7f66de3f12292ee2fdcfd15640b2f5cd37a0d7116b3c9ee56bcfedf4dee78988",
+  "input_digest": "553f48cfed6d77b46331a1d9a629f874e1d4c0027441606a7d1d2558f03ca7d7",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6274df27e839c7554843c970e5fda403bfc8fa99/instrumentation/runtime-telemetry/library/src/testJava17/java/io/opentelemetry/instrumentation/runtimetelemetry/InternalJfrConfigTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/52f73068ebeb0240b7db3ab12606bfea6fc98132/instrumentation/runtime-telemetry/library/src/testJava17/java/io/opentelemetry/instrumentation/runtimetelemetry/InternalJfrConfigTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0cd37c38b45a31aa7a821379c25490f00646a211"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @RegisterExtension final AutoCleanupExtension cleanup = AutoCleanupExtension.create();\n\n  @Test\n  void absentSelectorKeepsJfrDisabled() {\n    TestConfig config = new TestConfig();\n\n    RuntimeTelemetry runtimeTelemetry = config.configure();\n    cleanup.deferCleanup(runtimeTelemetry);\n\n    assertThat(runtimeTelemetry.getJfrTelemetry()).isNull();\n  }\n\n  @Test\n  void starPatternSelectsAll() {\n    ensureJfrAvailable();\n\n    TestConfig config = new TestConfig();",
+          "path": "instrumentation/runtime-telemetry/library/src/testJava17/java/io/opentelemetry/instrumentation/runtimetelemetry/InternalJfrConfigTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/52f73068ebeb0240b7db3ab12606bfea6fc98132/instrumentation/runtime-telemetry/library/src/testJava17/java/io/opentelemetry/instrumentation/runtimetelemetry/InternalJfrConfigTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @RegisterExtension final AutoCleanupExtension cleanup = AutoCleanupExtension.create();\n\n  @BeforeEach\n  void setup() {\n    try {\n      Class.forName(\"jdk.jfr.FlightRecorder\");\n    } catch (ClassNotFoundException ignored) {\n      Assumptions.abort(\"JFR not present\");\n    }\n    Assumptions.assumeTrue(FlightRecorder.isAvailable(), \"JFR not available\");\n  }\n\n  @Test\n  void absentSelectorKeepsJfrDisabled() {\n    TestConfig config = new TestConfig();\n\n    RuntimeTelemetry runtimeTelemetry = config.configure();\n    cleanup.deferCleanup(runtimeTelemetry);\n\n    assertThat(runtimeTelemetry.getJfrTelemetry()).isNull();\n  }\n\n  @Test\n  void starPatternSelectsAll() {\n    TestConfig config = new TestConfig();",
+          "path": "instrumentation/runtime-telemetry/library/src/testJava17/java/io/opentelemetry/instrumentation/runtimetelemetry/InternalJfrConfigTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6274df27e839c7554843c970e5fda403bfc8fa99/instrumentation/runtime-telemetry/library/src/testJava17/java/io/opentelemetry/instrumentation/runtimetelemetry/InternalJfrConfigTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Y6gv8",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

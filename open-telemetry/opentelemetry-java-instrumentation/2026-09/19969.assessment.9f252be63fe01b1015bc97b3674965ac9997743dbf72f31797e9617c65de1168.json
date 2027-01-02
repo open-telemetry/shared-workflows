@@ -1,0 +1,266 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "8bbde03b14e67cd8a440973f5f62b3c2f3690662995bea2065011b55ff56636d",
+  "input_digest": "9f252be63fe01b1015bc97b3674965ac9997743dbf72f31797e9617c65de1168",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d1bf4d556d79efb1b1b5b1a66aa0e04dc50fca87/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab934b2165c5588a8fc2a94321a72f11ea218715/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4b6940b293afe719e25d46c6e3b469f0a3431457"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    warnOnce(\n        flatProperty + \":deprecated\",\n        \"The \"\n            + flatProperty\n            + \" setting and the equivalent declarative configuration property are deprecated and\"\n            + \" may be removed in the next minor release. Use \"\n            + replacementFlatProperties\n            + \" or equivalent declarative configuration instead.\");",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab934b2165c5588a8fc2a94321a72f11ea218715/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java"
+        },
+        "reviewed": {
+          "excerpt": "    warnOnce(\n        flatProperty + \":\" + stability + \":deprecated\",\n        \"The \"\n            + flatProperty\n            + \" setting and the equivalent declarative configuration property are deprecated and\"\n            + \" may be removed in the next minor release. Use \"\n            + flatProperty(instrumentationName, selectorName, \".included\", stability)\n            + \" or equivalent declarative configuration instead.\");",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d1bf4d556d79efb1b1b5b1a66aa0e04dc50fca87/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fCWEt",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d1bf4d556d79efb1b1b5b1a66aa0e04dc50fca87/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab934b2165c5588a8fc2a94321a72f11ea218715/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/397348101b64432cddd9e210273cef8e6fbc2bc6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  @ResourceLock(Resources.SYSTEM_PROPERTIES)\n  void stableSystemPropertyFallbackIsOnlyUsedWhenEnabled() {\n    DeclarativeConfigProperties config = mockStableConfig();",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab934b2165c5588a8fc2a94321a72f11ea218715/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void stableSystemPropertyFallbackIsOnlyUsedWhenEnabled() {\n    DeclarativeConfigProperties config = mockStableConfig();\n    System.setProperty(\n        \"otel.instrumentation.stable-flat.mdc-attributes.included\", \"public*,secret*\");\n    System.setProperty(\"otel.instrumentation.stable-flat.mdc-attributes.excluded\", \"secret*\");\n    System.setProperty(\n        \"otel.instrumentation.stable-flat.experimental.mdc-attributes.included\", \"wrong\");",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d1bf4d556d79efb1b1b5b1a66aa0e04dc50fca87/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fCWFT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d1bf4d556d79efb1b1b5b1a66aa0e04dc50fca87/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab934b2165c5588a8fc2a94321a72f11ea218715/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4b6940b293afe719e25d46c6e3b469f0a3431457"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": " * <p>The property names are derived from the instrumentation and selector names. For {@code\n * (\"messaging\", \"headers\")}, experimental resolution reads the {@code headers/development} node and\n * {@code otel.instrumentation.messaging.experimental.headers.included|excluded}. Stable resolution\n * reads the {@code headers} node and {@code\n * otel.instrumentation.messaging.headers.included|excluded}. Both modes fall back to the deprecated\n * experimental {@code capture_headers/development} node and {@code\n * otel.instrumentation.messaging.experimental.capture-headers} flat property.",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab934b2165c5588a8fc2a94321a72f11ea218715/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java"
+        },
+        "reviewed": {
+          "excerpt": " * <p>The property names are derived from the instrumentation and selector names. Existing overloads\n * resolve experimental included/excluded selectors. Overloads accepting {@link Stability} can\n * instead resolve stable selectors. Deprecated capture settings remain experimental.",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d1bf4d556d79efb1b1b5b1a66aa0e04dc50fca87/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fCWFx",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/397348101b64432cddd9e210273cef8e6fbc2bc6/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab934b2165c5588a8fc2a94321a72f11ea218715/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6e8446d14daa79c88453888075b8e8cb32bc3f2c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "import org.junit.jupiter.api.parallel.ResourceLock;\nimport org.junit.jupiter.api.parallel.Resources;\n\n@ResourceLock(\"SelectorConfig.logger\")\nclass SelectorConfigTest {\n\n  private static final String SELECTOR = \"mdc-attributes\";",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab934b2165c5588a8fc2a94321a72f11ea218715/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java"
+        },
+        "reviewed": {
+          "excerpt": "import org.junit.jupiter.api.parallel.ResourceLock;\nimport org.junit.jupiter.api.parallel.Resources;\n\nclass SelectorConfigTest {\n\n  private static final String SELECTOR = \"mdc-attributes\";",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/397348101b64432cddd9e210273cef8e6fbc2bc6/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fDa2j",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/397348101b64432cddd9e210273cef8e6fbc2bc6/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab934b2165c5588a8fc2a94321a72f11ea218715/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/397348101b64432cddd9e210273cef8e6fbc2bc6/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab934b2165c5588a8fc2a94321a72f11ea218715/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/eaa0f4f46dbc7058029703fb440561b171878b48"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      assertThat(handler.records).hasSize(1);\n      assertThat(handler.records.get(0).getMessage())\n          .isEqualTo(\n              \"The otel.instrumentation.stable-deprecated.experimental.capture-mdc-attributes\"\n                  + \" setting and the equivalent declarative configuration property are deprecated\"\n                  + \" and may be removed in the next minor release. Use\"\n                  + \" otel.instrumentation.stable-deprecated.mdc-attributes.included\"\n                  + \" or otel.instrumentation.stable-deprecated.mdc-attributes.excluded\"\n                  + \" or equivalent declarative configuration instead.\");",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab934b2165c5588a8fc2a94321a72f11ea218715/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java"
+        },
+        "reviewed": {
+          "excerpt": "      assertThat(handler.records).hasSize(1);\n      assertThat(handler.records.get(0).getMessage())\n          .isEqualTo(\n              \"The otel.instrumentation.stable-deprecated.experimental.capture-mdc-attributes\"\n                  + \" setting and the equivalent declarative configuration property are deprecated\"\n                  + \" and may be removed in the next minor release. Use\"\n                  + \" otel.instrumentation.stable-deprecated.mdc-attributes.included\"\n                  + \" or equivalent declarative configuration instead.\");",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/397348101b64432cddd9e210273cef8e6fbc2bc6/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fDa3i",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/eaa0f4f46dbc7058029703fb440561b171878b48/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab934b2165c5588a8fc2a94321a72f11ea218715/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/15b1933a958811a91b02333774982438418bfc3e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": " * <p>The property names are derived from the instrumentation and selector names. For {@code\n * (\"messaging\", \"headers\")}, experimental resolution reads the {@code headers/development} node and\n * {@code otel.instrumentation.messaging.experimental.headers.included|excluded}. Stable resolution\n * reads the {@code headers} node and {@code\n * otel.instrumentation.messaging.headers.included|excluded}. Both modes fall back to the deprecated\n * experimental {@code capture_headers/development} node and {@code\n * otel.instrumentation.messaging.experimental.capture-headers} flat property.\n *\n * <p>Flat system properties are read directly only when {@code systemPropertyFallback} is {@code\n * true}; otherwise the flat names describe the equivalent form of the supplied declarative\n * configuration.",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab934b2165c5588a8fc2a94321a72f11ea218715/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java"
+        },
+        "reviewed": {
+          "excerpt": " * <p>The property names are derived from the instrumentation and selector names. For {@code\n * (\"messaging\", \"headers\")}, experimental resolution reads the {@code headers/development} node and\n * {@code otel.instrumentation.messaging.experimental.headers.included|excluded}. Stable resolution\n * reads the {@code headers} node and {@code\n * otel.instrumentation.messaging.headers.included|excluded}. Both modes fall back to the deprecated\n * experimental {@code capture_headers/development} node and {@code\n * otel.instrumentation.messaging.experimental.capture-headers} flat property.",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/eaa0f4f46dbc7058029703fb440561b171878b48/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fD9sV",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/eaa0f4f46dbc7058029703fb440561b171878b48/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab934b2165c5588a8fc2a94321a72f11ea218715/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java"
+      ],
+      "id": "PRRT_kwDODJKVX86fD9tB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/eaa0f4f46dbc7058029703fb440561b171878b48/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab934b2165c5588a8fc2a94321a72f11ea218715/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/compare/eaa0f4f46dbc7058029703fb440561b171878b48...e3b27d636f3b6a9ad44204c91dcf14042a315d7b"
+      ],
+      "id": "PRRT_kwDODJKVX86fD9tj",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86fEcLX",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86fD9tB",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86fEcMD",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86fD9tj",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/15b1933a958811a91b02333774982438418bfc3e/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab934b2165c5588a8fc2a94321a72f11ea218715/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/cd5088426a6cdd6b1f4baf21b97e72519fd886a0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final Logger logger = Logger.getLogger(SelectorConfig.class.getName());\n  private static final Set<String> warnings = ConcurrentHashMap.newKeySet();\n\n  /**\n   * Returns the configured selector, or {@code null} when nothing is configured to be captured.\n   *\n   * <p>Note that {@code null} is returned rather than an {@linkplain IncludeExclude#isEmpty()\n   * empty} selector because an empty selector matches every value.",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab934b2165c5588a8fc2a94321a72f11ea218715/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final Logger logger = Logger.getLogger(SelectorConfig.class.getName());\n  private static final Set<String> warnings = ConcurrentHashMap.newKeySet();\n\n  /**\n   * The stability of the included/excluded selector configuration. This does not change the\n   * stability of the deprecated capture setting.\n   *\n   * <p>This class is internal and is hence not for public use. Its APIs are unstable and can change\n   * at any time.\n   */\n  public enum Stability {\n    STABLE,\n    EXPERIMENTAL",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/15b1933a958811a91b02333774982438418bfc3e/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fExFj",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd5088426a6cdd6b1f4baf21b97e72519fd886a0/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab934b2165c5588a8fc2a94321a72f11ea218715/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    } finally {\n      restoreSystemProperty(includedProperty, previousIncluded);\n      restoreSystemProperty(excludedProperty, previousExcluded);\n      restoreSystemProperty(experimentalIncludedProperty, previousExperimentalIncluded);\n    }",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab934b2165c5588a8fc2a94321a72f11ea218715/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    } finally {\n      System.clearProperty(\"otel.instrumentation.stable-flat.mdc-attributes.included\");\n      System.clearProperty(\"otel.instrumentation.stable-flat.mdc-attributes.excluded\");\n      System.clearProperty(\"otel.instrumentation.stable-flat.experimental.mdc-attributes.included\");\n    }",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd5088426a6cdd6b1f4baf21b97e72519fd886a0/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fFIKP",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5fa3507cc48c9cc664f2b0febbf6176b547dce1a/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab934b2165c5588a8fc2a94321a72f11ea218715/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5fa3507cc48c9cc664f2b0febbf6176b547dce1a/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ab934b2165c5588a8fc2a94321a72f11ea218715/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java"
+      ],
+      "id": "PRRT_kwDODJKVX86fGJHB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    }
+  ]
+}

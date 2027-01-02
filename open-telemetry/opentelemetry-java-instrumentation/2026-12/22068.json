@@ -1,0 +1,46 @@
+{
+  "head": "9fe24850380341fe5234f7c02fd3e402d96b4a8f",
+  "merge": "08eae71e57c1e30ac3613db7cb357b47e07f9a0f",
+  "merged": "2026-12-17T17:48:39Z",
+  "missing_roots": 0,
+  "number": 22068,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n```",
+      "created": "2026-12-17T02:48:17Z",
+      "hunk": "@@ -18,30 +18,49 @@ muzzle {\n }\n \n dependencies {\n-  compileOnly(\"org.springframework.ws:spring-ws-core:2.0.0.RELEASE\")\n+  library(\"org.springframework.ws:spring-ws-core:2.0.0.RELEASE\")\n+  // Keep the baseline fixed; springBootTest covers newer Spring WS versions.",
+      "id": "PRRT_kwDODJKVX87FWyJG",
+      "opened": "2026-12-17T02:48:17Z",
+      "path": "instrumentation/spring/spring-ws-2.0/javaagent/build.gradle.kts",
+      "replies": [],
+      "reviewed": "3f260757d4ae7c3ca61210a1e0c16dfbf9c2ae68",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22068#discussion_r4956507394"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "since this instrumentation is enable only when controller telemetry is enabled should we test it at all without the flag?",
+      "created": "2026-12-17T05:37:48Z",
+      "hunk": "@@ -0,0 +1,96 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.spring.ws.v2_0;\n+\n+import static io.opentelemetry.instrumentation.testing.util.InstrumentationScopeAssertions.hasScopeName;\n+import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.equalTo;\n+import static io.opentelemetry.semconv.CodeAttributes.CODE_FUNCTION_NAME;\n+import static org.assertj.core.api.Assertions.assertThat;\n+\n+import io.opentelemetry.api.trace.SpanKind;\n+import io.opentelemetry.instrumentation.testing.junit.AgentInstrumentationExtension;\n+import io.opentelemetry.instrumentation.testing.junit.InstrumentationExtension;\n+import javax.xml.transform.Source;\n+import javax.xml.transform.Transformer;\n+import javax.xml.transform.TransformerFactory;\n+import org.junit.jupiter.api.Test;\n+import org.junit.jupiter.api.extension.RegisterExtension;\n+import org.springframework.beans.factory.support.RootBeanDefinition;\n+import org.springframework.context.support.GenericApplicationContext;\n+import org.springframework.ws.context.DefaultMessageContext;\n+import org.springframework.ws.server.endpoint.annotation.Endpoint;\n+import org.springframework.ws.server.endpoint.annotation.PayloadRoot;\n+import org.springframework.ws.server.endpoint.annotation.ResponsePayload;\n+import org.springframework.ws.server.endpoint.mapping.PayloadRootAnnotationMethodEndpointMapping;\n+import org.springframework.ws.soap.saaj.SaajSoapMessageFactory;\n+import org.springframework.ws.soap.server.SoapMessageDispatcher;\n+import org.springframework.xml.transform.StringResult;\n+import org.springframework.xml.transform.StringSource;\n+\n+@SuppressWarnings(\"deprecation\") // using deprecated semconv\n+class SpringWsBaselineTest {\n+\n+  @RegisterExtension\n+  private static final InstrumentationExtension testing = AgentInstrumentationExtension.create();\n+\n+  @Test\n+  void dispatchSoapRequest() throws Exception {\n+    GenericApplicationContext context = new GenericApplicationContext();\n+    try {\n+      context.registerBeanDefinition(\"endpoint\", new RootBeanDefinition(BaselineEndpoint.class));\n+      context.registerBeanDefinition(\n+          \"endpointMapping\",\n+          new RootBeanDefinition(PayloadRootAnnotationMethodEndpointMapping.class));\n+      context.registerBeanDefinition(\n+          \"dispatcher\", new RootBeanDefinition(SoapMessageDispatcher.class));\n+      context.refresh();\n+\n+      SaajSoapMessageFactory messageFactory = new SaajSoapMessageFactory();\n+      messageFactory.afterPropertiesSet();\n+      DefaultMessageContext messageContext = new DefaultMessageContext(messageFactory);\n+      Transformer transformer = TransformerFactory.newInstance().newTransformer();\n+      transformer.transform(\n+          new StringSource(\"<helloRequest xmlns=\\\"urn:test\\\"/>\"),\n+          messageContext.getRequest().getPayloadResult());\n+\n+      SoapMessageDispatcher dispatcher = context.getBean(SoapMessageDispatcher.class);\n+      testing.runWithSpan(\"parent\", () -> dispatcher.receive(messageContext));\n+\n+      StringResult response = new StringResult();\n+      transformer.transform(messageContext.getResponse().getPayloadSource(), response);\n+      assertThat(response.toString()).contains(\"Hello from Spring WS\");\n+    } finally {\n+      context.close();\n+    }\n+\n+    if (Boolean.getBoolean(\"otel.instrumentation.common.controller-telemetry.enabled\")) {",
+      "id": "PRRT_kwDODJKVX87FZtHm",
+      "opened": "2026-12-17T05:37:48Z",
+      "path": "instrumentation/spring/spring-ws-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ws/v2_0/SpringWsBaselineTest.java",
+      "replies": [
+        {
+          "at": "2026-12-17T16:50:50Z",
+          "body": "9fe24850380341fe5234f7c02fd3e402d96b4a8f",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22068#discussion_r4965724066"
+        }
+      ],
+      "reviewed": "62966b6f021455be802290fb7be7165fc997e89d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22068#discussion_r4957762903"
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "head": "85195c0bbb52893b20dc644a70168f9ded971d98",
+  "merge": "4b1f6b791f730556a6f75a6e4af44681ca6af736",
+  "merged": "2026-12-01T16:08:35Z",
+  "missing_roots": 0,
+  "number": 21706,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Narrow this existing PR so only ForkJoin-specific logic moves out of bootstrap. Restore `io.opentelemetry.javaagent.bootstrap.executors.TaskAdviceHelper` with only its existing generic `getAndClearPropagatedContext(VirtualField, task)` method and unchanged semantics, and remove the relocated generic helper from `executors:javaagent-common`. Have the shared `ForkJoinTaskAdviceHelper` delegate to the bootstrap generic method. Restore the package-private visibility of `PropagatedContext.getAndClear()` and the existing `ExecutorAdviceHelper` Javadoc link to the bootstrap helper. Restore the bootstrap helper imports in non-ForkJoin advice (JDK Runnable/Callable and Akka/Pekko actor-cell advice). Drop all changes to Pekko, including its new Gradle dependency.\n\nKeep `executors:javaagent-common` for the one ForkJoin helper and keep the JDK, Akka, and Scala build dependencies on it. Keep the cached `Runnable` and `Callable` lookups there, and continue passing only the module-specific ForkJoinTask field and the task. Muzzle needs to discover the shared lookups from each of those three modules, but the generic helper takes a field and does not perform new lookups. Preserve precedence (ForkJoinTask, Runnable, Callable), cleanup of every applicable association, and scope ownership in paired advice. Keep the existing Akka and Scala executors-disabled regressions. Run the narrowest applicable `spotlessApply` directly before targeted validation; confirm the generated Muzzle mappings and run the disabled-executors variants, reporting any blockers. No unrelated cleanup or reintroduction of the previously removed synthetic regression test.\n\nUpdate this existing PR directly at `open-telemetry/opentelemetry-java-instrumentation:copilot/copilottask-propagation-audit`; keep it draft and based on `copilot/task-propagation-audit`. Do not modify the parent PR or open another PR as a workaround. Keep the cloud-agent-assigned branch, including any branch GitHub assigns for a platform-created follow-up; do not rename it or create a replacement branch.",
+      "created": "2026-12-01T01:10:17Z",
+      "hunk": "@@ -45,7 +45,7 @@ void clear() {\n   }\n \n   @Nullable\n-  Context getAndClear() {\n+  public Context getAndClear() {",
+      "id": "PRRT_kwDODJKVX8690V76",
+      "opened": "2026-12-01T01:10:17Z",
+      "path": "instrumentation/executors/bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/executors/PropagatedContext.java",
+      "replies": [
+        {
+          "at": "2026-12-01T01:18:40Z",
+          "body": "Addressed in 7cc692fb. Spotless, JDK executor tests, and both disabled-executor variants passed; generated Muzzle mappings include all three fields for JDK, Akka, and Scala. The new internal module is excluded from the license report, which now regenerates cleanly. CodeQL skipped analysis because its database was too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21706#discussion_r4747893445"
+        }
+      ],
+      "reviewed": "d892722dcf0de2a20bf602c4d68643df8082f99c",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21706#discussion_r4747833002"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Remove only the `ExecutorsDisabled` execution variant from `instrumentation/akka/akka-actor-2.3/javaagent/build.gradle.kts`. Delete the added `executions(\"version25Test\")` block that reruns `AkkaExecutorInstrumentationTest.invokeForkJoinTask` and `.submitForkJoinTask` with `otel.instrumentation.executors.enabled=false`, and remove its now-unused `executions` import. Keep both existing test methods and their ordinary `version25Test` coverage and check wiring. Leave the Scala variant, shared-helper dependencies, Muzzle mappings, and all production code unchanged. Run the narrowest applicable `spotlessApply` directly before validating the remaining Akka suite/task wiring. Report what you verified and any blocker.\n\nUpdate this existing PR directly at `open-telemetry/opentelemetry-java-instrumentation:copilot/copilottask-propagation-audit`; keep it draft and based on `copilot/task-propagation-audit`. Do not modify the parent PR or open another PR as a workaround. Keep the cloud-agent-assigned branch, including any branch GitHub assigns for a platform-created follow-up; do not rename it or create a replacement branch.",
+      "created": "2026-12-01T01:36:52Z",
+      "hunk": "@@ -75,6 +78,16 @@ testing.suites {\n       implementation(project(\":instrumentation:executors:testing\"))\n     }\n   }\n+\n+  executions(\"version25Test\") {\n+    register(\"ExecutorsDisabled\") {",
+      "id": "PRRT_kwDODJKVX8690yTS",
+      "opened": "2026-12-01T01:36:51Z",
+      "path": "instrumentation/akka/akka-actor-2.3/javaagent/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-01T01:43:40Z",
+          "body": "Addressed in 5e4039ba. Akka `spotlessApply`, `version25Test` (including both ForkJoin methods), and `check --dry-run` passed; the removed variant is absent from the task graph. The optional remote build cache was unavailable due to DNS, but validation succeeded.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21706#discussion_r4748078717"
+        }
+      ],
+      "reviewed": "7cc692fba61bd24d3a6085bd229fdbbfbd84c175",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21706#discussion_r4748025759"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Remove the Scala `ExecutorsDisabled` execution variant from `instrumentation/scala-forkjoin-2.8/javaagent/build.gradle.kts`, matching the already-delivered Akka variant removal. Delete the new `testing.suites { executions(\"test\") { register(\"ExecutorsDisabled\") ... } }` block, its unused `executions` import, and the added `tasks.check { dependsOn(testing.suites) }` block that wires in that variant. Keep the existing `ExecutorInstrumentationTest` methods and ordinary `test` coverage in the normal `check` lifecycle. Keep the existing denyUnsafe gating, helper dependency, Muzzle mappings, all production code, and the prior Akka change intact. Run the narrowest applicable `spotlessApply` directly before validating the remaining Scala test/check wiring; report what you verified and any blockers.\n\nUpdate this existing PR directly at `open-telemetry/opentelemetry-java-instrumentation:copilot/copilottask-propagation-audit`; keep it draft and based on `copilot/task-propagation-audit`. Do not modify the parent PR or open another PR as a workaround. Keep the cloud-agent-assigned branch, including any branch GitHub assigns for a platform-created follow-up; do not rename it or create a replacement branch.",
+      "created": "2026-12-01T01:53:42Z",
+      "hunk": "@@ -24,6 +27,22 @@ dependencies {\n   testImplementation(project(\":instrumentation:executors:testing\"))\n }\n \n+testing.suites {\n+  executions(\"test\") {\n+    register(\"ExecutorsDisabled\") {",
+      "id": "PRRT_kwDODJKVX8691Ga7",
+      "opened": "2026-12-01T01:53:42Z",
+      "path": "instrumentation/scala-forkjoin-2.8/javaagent/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-01T02:02:00Z",
+          "body": "Addressed in 7bcd5c88. Scala `spotlessApply` passed, all 14 ordinary tests passed (including both ForkJoin methods), and `check --dry-run` includes `test` without the removed variant. The optional remote build cache was unavailable due to DNS; CI triage via `gh` also lacked authentication.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21706#discussion_r4748220033"
+        }
+      ],
+      "reviewed": "5e4039babb1d12d7329298e3e3f3b166f9539c27",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21706#discussion_r4748161649"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The Akka and Scala integration tests still run with `executors` enabled, so its independent registration of these fields can mask missing registration by either ForkJoin module. Add focused installed-agent runs of the Akka 2.5 and Scala ForkJoin submission tests with `otel.instrumentation.executors.enabled=false`, asserting that child spans retain their submission parent. This would verify the independent context propagation described in the PR.",
+      "created": "2026-12-01T14:49:50Z",
+      "hunk": "@@ -0,0 +1,52 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.executors.common;\n+\n+import io.opentelemetry.context.Context;\n+import io.opentelemetry.instrumentation.api.util.VirtualField;\n+import io.opentelemetry.javaagent.bootstrap.executors.PropagatedContext;\n+import io.opentelemetry.javaagent.bootstrap.executors.TaskAdviceHelper;\n+import java.util.concurrent.Callable;\n+import javax.annotation.Nullable;\n+\n+/** Advice helper methods for fork-join task instrumentations. */\n+public final class ForkJoinTaskAdviceHelper {\n+\n+  private static final VirtualField<Runnable, PropagatedContext> RUNNABLE_PROPAGATED_CONTEXT =\n+      VirtualField.find(Runnable.class, PropagatedContext.class);\n+  private static final VirtualField<Callable<?>, PropagatedContext> CALLABLE_PROPAGATED_CONTEXT =\n+      VirtualField.find(Callable.class, PropagatedContext.class);",
+      "id": "PRRT_kwDODJKVX86-HK-S",
+      "opened": "2026-12-01T14:49:50Z",
+      "path": "instrumentation/executors/javaagent-common/src/main/java/io/opentelemetry/javaagent/instrumentation/executors/common/ForkJoinTaskAdviceHelper.java",
+      "replies": [],
+      "reviewed": "85195c0bbb52893b20dc644a70168f9ded971d98",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21706#discussion_r4755943766"
+    }
+  ]
+}

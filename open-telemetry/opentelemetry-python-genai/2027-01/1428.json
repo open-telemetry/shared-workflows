@@ -1,0 +1,139 @@
+{
+  "head": "de561fab5a165db2d7b6b7060f70f287cfcb09cb",
+  "merge": "7694a22597d84414180408e65ceadbaccc37ad0d",
+  "merged": "2027-01-01T23:19:43Z",
+  "missing_roots": 0,
+  "number": 1428,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Checks on the requests and the returned prediction belong in unit tests rather than the scenario program, please drop them here (and in the responses mode) ",
+      "created": "2026-12-29T21:24:45Z",
+      "hunk": "@@ -221,82 +106,89 @@ def forward(self, request: dspy.lm15.Request) -> dspy.Prediction:\n         return dspy.Prediction(answer=text)\n \n \n-class LMStreamingScenario(Scenario):\n-    expected_spans = {\"chat\": 1}\n-    expected_metrics = (\n-        \"gen_ai.client.inference.duration\",\n-        \"gen_ai.client.inference.operation.input_tokens\",\n-        \"gen_ai.client.inference.operation.output_tokens\",\n-        \"gen_ai.client.inference.usage.input_tokens\",\n-        \"gen_ai.client.inference.usage.output_tokens\",\n-    )\n-    expected_violations = (\n-        ExpectedViolation(\n-            advice_id=\"genai_expected_attribute_missing\",\n-            message_substring=\"server.address\",\n-        ),\n+mode = sys.argv[1] if len(sys.argv) > 1 else \"chat\"\n+if mode == \"chat\":\n+    lm = FakeLM(responses=[\"Paris\"])\n+    lm(\n+        dspy.lm15.Request(\n+            model=lm.model,\n+            messages=[\n+                dspy.lm15.Message(\n+                    role=\"user\",\n+                    parts=[\n+                        dspy.lm15.TextPart(\n+                            text=\"What is the capital of France?\"\n+                        ),\n+                        dspy.lm15.AudioPart(\n+                            data=\"aGVsbG8=\",\n+                            media_type=\"audio/wav\",\n+                        ),\n+                        dspy.lm15.VideoPart(\n+                            data=\"aGVsbG8=\",\n+                            media_type=\"video/mp4\",\n+                        ),\n+                    ],\n+                )\n+            ],\n+        )\n     )\n-\n-    def run(\n-        self,\n-        *,\n-        tracer_provider: TracerProvider,\n-        meter_provider: MeterProvider,\n-        logger_provider: LoggerProvider,\n-        vcr: Any,\n-    ) -> None:\n-        from ..conftest import run_mock_server\n-\n-        with (\n-            run_mock_server() as server,\n-            instrument(\n-                DSPyInstrumentor(),\n-                tracer_provider=tracer_provider,\n-                logger_provider=logger_provider,\n-                meter_provider=meter_provider,\n-                content_capture=\"SPAN_ONLY\",\n-            ),\n-        ):\n-            lm = dspy.LM(\n-                \"openai/gpt-4o-mini\",\n-                model_type=\"chat\",\n-                api_base=server.url,\n-                api_key=\"local-test-key\",\n-                cache=False,\n-                num_retries=0,\n-                timeout=5,\n-                temperature=0.2,\n-                max_tokens=40,\n-            )\n-            stream_fn = dspy.streamify(\n-                _StreamProgram(lm),\n-                is_async_program=False,\n-                async_streaming=False,\n-            )\n-            items = list(\n-                stream_fn(\n-                    request=dspy.lm15.Request(\n-                        model=lm.model,\n-                        messages=[\n-                            dspy.lm15.Message(\n-                                role=\"user\",\n-                                parts=[\n-                                    dspy.lm15.TextPart(\n-                                        text=\"Describe the weather.\"\n-                                    ),\n-                                    dspy.lm15.AudioPart(\n-                                        data=\"aGVsbG8=\",\n-                                        media_type=\"audio/wav\",\n-                                    ),\n-                                ],\n-                            )\n-                        ],\n-                    )\n+elif mode == \"responses\":\n+    with run_mock_server() as server:\n+        lm = dspy.LM(\n+            \"openai/gpt-4o-mini\",\n+            api_base=server.url,\n+            cache=False,\n+            num_retries=0,\n+            timeout=5,\n+            temperature=0.2,\n+            max_tokens=40,\n+        )\n+        lm(\"Describe the weather.\")\n+        assert len(server.requests) == 1\n+        assert server.requests[0][\"path\"] == \"/v1/responses\"\n+elif mode == \"streaming\":\n+    with run_mock_server() as server:\n+        lm = dspy.LM(\n+            \"openai/gpt-4o-mini\",\n+            model_type=\"chat\",\n+            api_base=server.url,\n+            cache=False,\n+            num_retries=0,\n+            timeout=5,\n+            temperature=0.2,\n+            max_tokens=40,\n+        )\n+        stream_fn = dspy.streamify(\n+            _StreamProgram(lm),\n+            is_async_program=False,\n+            async_streaming=False,\n+        )\n+        items = list(\n+            stream_fn(\n+                request=dspy.lm15.Request(\n+                    model=lm.model,\n+                    messages=[\n+                        dspy.lm15.Message(\n+                            role=\"user\",\n+                            parts=[\n+                                dspy.lm15.TextPart(\n+                                    text=\"Describe the weather.\"\n+                                ),\n+                                dspy.lm15.AudioPart(\n+                                    data=\"aGVsbG8=\",\n+                                    media_type=\"audio/wav\",\n+                                ),\n+                            ],\n+                        )\n+                    ],\n                 )\n             )\n-            assert len(items) > 1\n-            assert isinstance(items[-1], dspy.Prediction)\n-            assert items[-1].answer == \"This is a mock streamed response.\"\n-            assert len(server.requests) == 1\n-            assert server.requests[0][\"path\"] == \"/v1/chat/completions\"\n-            assert server.requests[0][\"body\"].get(\"stream\") is True\n+        )\n+        assert len(items) > 1\n+        assert isinstance(items[-1], dspy.Prediction)\n+        assert items[-1].answer == \"This is a mock streamed response.\"\n+        assert len(server.requests) == 1\n+        assert server.requests[0][\"path\"] == \"/v1/chat/completions\"\n+        assert server.requests[0][\"body\"].get(\"stream\") is True",
+      "id": "PRRT_kwDOSbspP87KNQz2",
+      "opened": "2026-12-29T21:31:11Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/lm.py",
+      "replies": [
+        {
+          "at": "2026-12-29T23:13:48Z",
+          "body": "@lmolkova Dropped the request and prediction checks from the scenario files in cb994ee1.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1428#discussion_r5092217420"
+        }
+      ],
+      "reviewed": "f2716797ea456a1ddea4d57f446b69a668b79bcc",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1428#discussion_r5091306123"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Starting the mock server in-process from the pytest conftest bypasses the runner, please declare the upstream mock server under `server:` in the yaml (`genai-mock-server --port ${PORT}`) and read its URL from an env var like the other packages do (same in the embedder scenario).",
+      "created": "2026-12-29T21:24:45Z",
+      "hunk": "@@ -1,23 +1,19 @@\n # Copyright The OpenTelemetry Authors\n # SPDX-License-Identifier: Apache-2.0\n \n-\"\"\"Conformance scenario: language model (inference) execution for DSPy.\"\"\"\n+\"\"\"Conformance scenarios: language model (inference) execution for DSPy.\"\"\"\n \n from __future__ import annotations\n \n+import pathlib\n+import sys\n from typing import Any\n \n import dspy\n \n-from opentelemetry.instrumentation.genai.dspy import DSPyInstrumentor\n-from opentelemetry.sdk.logs import LoggerProvider\n-from opentelemetry.sdk.metrics import MeterProvider\n-from opentelemetry.sdk.trace import TracerProvider\n-from opentelemetry.test_util_genai.conformance import (\n-    ExpectedViolation,\n-    Scenario,\n-)\n-from opentelemetry.test_util_genai.instrumentor import instrument\n+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n+\n+from conftest import run_mock_server",
+      "id": "PRRT_kwDOSbspP87KNQzn",
+      "opened": "2026-12-29T21:31:11Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/lm.py",
+      "replies": [
+        {
+          "at": "2026-12-29T23:10:45Z",
+          "body": "@lmolkova Declared `genai-mock-server` under `server:` in `conformance.yaml` and read `OPENAI_BASE_URL` in the LM and embedder scenarios in cb994ee1.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1428#discussion_r5092194338"
+        }
+      ],
+      "reviewed": "f2716797ea456a1ddea4d57f446b69a668b79bcc",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1428#discussion_r5091306105"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Please split these modes into one program per scenario (same for the embedder and retrieval scenarios), so each yaml entry maps to its own file like in openai and the other migrated packages.",
+      "created": "2026-12-29T21:24:45Z",
+      "hunk": "@@ -221,82 +106,89 @@ def forward(self, request: dspy.lm15.Request) -> dspy.Prediction:\n         return dspy.Prediction(answer=text)\n \n \n-class LMStreamingScenario(Scenario):\n-    expected_spans = {\"chat\": 1}\n-    expected_metrics = (\n-        \"gen_ai.client.inference.duration\",\n-        \"gen_ai.client.inference.operation.input_tokens\",\n-        \"gen_ai.client.inference.operation.output_tokens\",\n-        \"gen_ai.client.inference.usage.input_tokens\",\n-        \"gen_ai.client.inference.usage.output_tokens\",\n-    )\n-    expected_violations = (\n-        ExpectedViolation(\n-            advice_id=\"genai_expected_attribute_missing\",\n-            message_substring=\"server.address\",\n-        ),\n+mode = sys.argv[1] if len(sys.argv) > 1 else \"chat\"",
+      "id": "PRRT_kwDOSbspP87KNQzx",
+      "opened": "2026-12-29T21:31:11Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/lm.py",
+      "replies": [
+        {
+          "at": "2026-12-29T23:10:45Z",
+          "body": "@lmolkova Split each LM, embedder and retrieval scenario into its own file in cb994ee1.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1428#discussion_r5092194334"
+        }
+      ],
+      "reviewed": "f2716797ea456a1ddea4d57f446b69a668b79bcc",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1428#discussion_r5091306117"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The migration drops the assertions for multiple streamed items, final prediction text, and `stream: true` on the explicit `dspy.lm15.Request` path with audio; the YAML signal names cannot distinguish it from a non-streaming chat. Preserve those assertions in an explicit-request variant of `test_http_streaming` in `tests/test_lm_http.py`, which currently covers string input only. This retains the removed coverage under the [coverage-preservation rule](../../../../.github/instructions/instrumentation.instructions.md#top-checks).",
+      "created": "2026-12-29T22:53:23Z",
+      "hunk": "@@ -0,0 +1,61 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Conformance scenario: streamed DSPy language model execution.\"\"\"\n+\n+from __future__ import annotations\n+\n+import os\n+\n+import dspy\n+\n+\n+class _StreamProgram(dspy.Module):\n+    def __init__(self, lm: dspy.LM) -> None:\n+        super().__init__()\n+        self.lm = lm\n+\n+    def forward(self, request: dspy.lm15.Request) -> dspy.Prediction:\n+        response = self.lm(request)\n+        text = \"\".join(\n+            part.text\n+            for part in response.message.parts\n+            if isinstance(part, dspy.lm15.TextPart)\n+        )\n+        return dspy.Prediction(answer=text)\n+\n+\n+lm = dspy.LM(\n+    \"openai/gpt-4o-mini\",\n+    model_type=\"chat\",\n+    api_base=os.environ[\"OPENAI_BASE_URL\"],\n+    cache=False,\n+    num_retries=0,\n+    timeout=5,\n+    temperature=0.2,\n+    max_tokens=40,\n+)\n+stream_fn = dspy.streamify(\n+    _StreamProgram(lm),\n+    is_async_program=False,\n+    async_streaming=False,\n+)\n+list(\n+    stream_fn(",
+      "id": "PRRT_kwDOSbspP87KO_Qf",
+      "opened": "2026-12-29T22:53:24Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/lm_streaming.py",
+      "replies": [],
+      "reviewed": "cb994ee19d66cf8eb0aa49d827a84e6e0b0380a3",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1428#discussion_r5092065349"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new streamed-audio test only checks the response ID, so silently dropping the audio part from telemetry would still pass. The existing audio/video assertions in test_lm.py cover non-streaming calls, not this path. Assert the exported input message's text and contentless audio blob here, as required by the [conformance guidance](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#conformance-tests).",
+      "created": "2026-12-29T23:22:04Z",
+      "hunk": "@@ -232,6 +232,73 @@ def test_http_streaming(\n     )\n \n \n+@pytest.mark.skipif(\n+    DEFAULT_MODEL_TYPE != \"auto\"\n+    or not hasattr(dspy, \"lm15\")\n+    or not importlib.util.find_spec(\"litellm\"),\n+    reason=\"requires DSPy 3.5+ and litellm\",\n+)\n+def test_http_streaming_explicit_request(\n+    mock_server: MockServer,\n+    tracer_provider: Any,\n+    logger_provider: Any,\n+    meter_provider: Any,\n+    span_exporter: Any,\n+) -> None:\n+    class RequestStreamProgram(dspy.Module):\n+        def __init__(self, lm: dspy.LM) -> None:\n+            super().__init__()\n+            self.lm = lm\n+\n+        def forward(self, request: Any) -> dspy.Prediction:\n+            response = self.lm(request)\n+            text = \"\".join(\n+                part.text\n+                for part in response.message.parts\n+                if isinstance(part, dspy.lm15.TextPart)\n+            )\n+            return dspy.Prediction(answer=text)\n+\n+    lm = make_lm(mock_server, engine=\"litellm\", model_type=\"chat\")\n+    request = dspy.lm15.Request(\n+        model=lm.model,\n+        messages=[\n+            dspy.lm15.Message(\n+                role=\"user\",\n+                parts=[\n+                    dspy.lm15.TextPart(text=PROMPT),\n+                    dspy.lm15.AudioPart(\n+                        data=\"aGVsbG8=\",\n+                        media_type=\"audio/wav\",\n+                    ),\n+                ],\n+            )\n+        ],\n+    )\n+    with instrument(\n+        DSPyInstrumentor(),\n+        tracer_provider=tracer_provider,\n+        logger_provider=logger_provider,\n+        meter_provider=meter_provider,\n+        content_capture=\"SPAN_ONLY\",\n+    ):\n+        stream_fn = dspy.streamify(\n+            RequestStreamProgram(lm),\n+            is_async_program=False,\n+            async_streaming=False,\n+        )\n+        items = list(stream_fn(request=request))\n+\n+    assert len(items) > 1\n+    assert isinstance(items[-1], dspy.Prediction)\n+    assert items[-1].answer == STREAM_ANSWER\n+    assert mock_server.requests[0][\"body\"].get(\"stream\") is True\n+    (span,) = span_exporter.get_finished_spans()\n+    assert (\n+        span.attributes[GenAI.GEN_AI_RESPONSE_ID] == \"chatcmpl-mock-stream-001\"\n+    )",
+      "id": "PRRT_kwDOSbspP87KPeo9",
+      "opened": "2026-12-29T23:22:05Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_lm_http.py",
+      "replies": [],
+      "reviewed": "a64011e6f5b03b12fba6f773e2a4fdd4f84d5e55",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1428#discussion_r5092281836"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`RequestStreamProgram` duplicates the request-stream adapter in `tests/conformance/lm_streaming.py:13–25`, leaving two implementations to update when DSPy's response handling changes. Please extract an import-safe shared helper for the unit test and standalone scenario, keeping the scenario's top-level execution separate, as required by the [duplication rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/copilot-instructions.md).",
+      "created": "2026-12-30T00:46:52Z",
+      "hunk": "@@ -232,6 +232,86 @@ def test_http_streaming(\n     )\n \n \n+@pytest.mark.skipif(\n+    DEFAULT_MODEL_TYPE != \"auto\"\n+    or not hasattr(dspy, \"lm15\")\n+    or not importlib.util.find_spec(\"litellm\"),\n+    reason=\"requires DSPy 3.5+ and litellm\",\n+)\n+def test_http_streaming_explicit_request(\n+    mock_server: MockServer,\n+    tracer_provider: Any,\n+    logger_provider: Any,\n+    meter_provider: Any,\n+    span_exporter: Any,\n+) -> None:\n+    class RequestStreamProgram(dspy.Module):\n+        def __init__(self, lm: dspy.LM) -> None:\n+            super().__init__()\n+            self.lm = lm\n+\n+        def forward(self, request: Any) -> dspy.Prediction:\n+            response = self.lm(request)\n+            text = \"\".join(\n+                part.text\n+                for part in response.message.parts",
+      "id": "PRRT_kwDOSbspP87KQ7Cv",
+      "opened": "2026-12-30T00:46:52Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_lm_http.py",
+      "replies": [],
+      "reviewed": "714ba3c686be020bf62b9a91fc8bbc1550613a07",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1428#discussion_r5092913445"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: the shared test deps aren't needed anymore now that scenarios run under the runner, other migrated packages only keep the pytest deps here.\n\n```suggestion\n```",
+      "created": "2026-12-30T18:41:31Z",
+      "hunk": "@@ -252,6 +252,7 @@ deps =\n   dspy-latest: -r {toxinidir}/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/requirements.latest.txt\n   dspy-conformance: {[testenv]test_deps}",
+      "id": "PRRT_kwDOSbspP87KlLPW",
+      "opened": "2026-12-30T18:43:02Z",
+      "path": "tox.ini",
+      "replies": [
+        {
+          "at": "2026-12-30T19:40:45Z",
+          "body": "@lmolkova Removed `{[testenv]test_deps}` from `dspy-conformance` in de561fab.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1428#discussion_r5102298834"
+        }
+      ],
+      "reviewed": "714ba3c686be020bf62b9a91fc8bbc1550613a07",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1428#discussion_r5101750558"
+    }
+  ]
+}

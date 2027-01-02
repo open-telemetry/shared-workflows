@@ -1,0 +1,61 @@
+{
+  "head": "5801c6790dca9ca8ad754636130ab5585a043adb",
+  "merge": "400002cc6cc9ceba995f7013d31b153a57856332",
+  "merged": "2026-12-17T03:47:23Z",
+  "missing_roots": 0,
+  "number": 1305,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "On a backport branch from a package’s first release tag, bumping to its first patch changes `is_released()` from false to true because the original changelog version now differs from the local version. Without README regeneration, the patch-preparation PR retains the Unreleased row and fails the generate check. Restore regeneration after towncrier to capture this transition.",
+      "created": "2026-12-17T02:35:40Z",
+      "hunk": "@@ -18,7 +18,6 @@ uv run --locked --only-group packaging ./scripts/version_utils.py bump --package\n \n next_version=\"$(./scripts/eachdist.py version --package \"$package\")\"\n \n-python3 ./scripts/generate_instrumentation_readme.py\n uv run --locked --only-group towncrier towncrier build --yes --version \"$next_version\" --dir \"$(dirname \"$changelog\")\"",
+      "id": "PRRT_kwDOSbspP87FWjv_",
+      "opened": "2026-12-17T02:35:40Z",
+      "path": "scripts/prepare_package_for_patch_release.sh",
+      "replies": [],
+      "reviewed": "152c51f311a8a18543770b2aada5396d34360ef2",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1305#discussion_r4956408634"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "aabmass"
+      },
+      "body": "does this mean it will be in a bad state after release though? since we removed the regeneration from _release-finalize, I don't understand hwo brand new packages get updated",
+      "created": "2026-12-17T02:33:59Z",
+      "hunk": "@@ -50,22 +47,24 @@ def get_release_workflow_packages(root_path: str) -> set[str]:\n     return packages\n \n \n-def get_pypi_status(package_name: str) -> str:\n-    url = f\"https://pypi.org/pypi/{package_name}/json\"\n-    req = urllib.request.Request(\n-        url, headers={\"User-Agent\": \"opentelemetry-readme-generator\"}\n+def is_released(instrumentation_path: str, local_version: str) -> bool:\n+    changelog_path = os.path.join(instrumentation_path, \"CHANGELOG.md\")\n+    if not os.path.exists(changelog_path):\n+        return False\n+    with open(changelog_path, encoding=\"utf-8\") as fh:\n+        versions = re.findall(r\"^## Version\\s+(\\S+)\", fh.read(), re.MULTILINE)\n+    if local_version.endswith(\".dev\"):\n+        return bool(versions)\n+    # Exclude the in-flight prepare-release version so brand-new packages aren't",
+      "id": "PRRT_kwDOSbspP87FWiBF",
+      "opened": "2026-12-17T02:47:52Z",
+      "path": "scripts/generate_instrumentation_readme.py",
+      "replies": [],
+      "reviewed": "152c51f311a8a18543770b2aada5396d34360ef2",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1305#discussion_r4956396977"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "On a release/backport checkout, a published package with only its initial changelog heading is incorrectly classified as unreleased because its version lacks `.dev`. Patch preparation regenerates the entire table while bumping only the target package, so patching another package can remove badges from untouched packages such as Ollama at `1.4b0`. Pass explicit in-flight release context and exclude that heading only for affected packages, rather than treating every fixed version as unpublished.",
+      "created": "2026-12-17T02:53:32Z",
+      "hunk": "@@ -50,22 +47,25 @@ def get_release_workflow_packages(root_path: str) -> set[str]:\n     return packages\n \n \n-def get_pypi_status(package_name: str) -> str:\n-    url = f\"https://pypi.org/pypi/{package_name}/json\"\n-    req = urllib.request.Request(\n-        url, headers={\"User-Agent\": \"opentelemetry-readme-generator\"}\n+def is_released(instrumentation_path: str, local_version: str) -> bool:\n+    changelog_path = os.path.join(instrumentation_path, \"CHANGELOG.md\")\n+    if not os.path.exists(changelog_path):\n+        return False\n+    with open(changelog_path, encoding=\"utf-8\") as fh:\n+        versions = re.findall(r\"^## Version\\s+(\\S+)\", fh.read(), re.MULTILINE)\n+    if local_version.endswith(\".dev\"):\n+        return bool(versions)\n+    # Exclude the in-flight prepare-release version so brand-new packages aren't\n+    # linked on PyPI before publish; release-all.yml's finalize job bumps to\n+    # .dev and regenerates README.md to graduate them after publish.\n+    return any(v != local_version for v in versions)",
+      "id": "PRRT_kwDOSbspP87FW5Ng",
+      "opened": "2026-12-17T02:53:32Z",
+      "path": "scripts/generate_instrumentation_readme.py",
+      "replies": [
+        {
+          "at": "2026-12-17T03:03:37Z",
+          "body": "At a release tag commit, a newly-released package was still listed under Unreleased anyway (it only graduates on main's post-release .dev bump PR), and patch finalization does not copy README.md back to main, so no badge is removed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1305#discussion_r4956631465"
+        }
+      ],
+      "reviewed": "ee5f2693b2816672a14b3d1a8cfadb910a1dd4cd",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1305#discussion_r4956555044"
+    }
+  ]
+}

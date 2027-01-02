@@ -1,0 +1,81 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "2ac46060b422039d02cd53e2600f95001283c16277d635fc3b0934c4132cebb0",
+  "input_digest": "c399523e39ac91b5744c71f6fcc08b430b885cab99a63036690f99ddf5cf0428",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ef471ad661046f35c59c628b25ef21294cc4aafa/instrumentation/runtime-telemetry/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarDetails.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2a4fb49faa553cacda26ec080c66ed2b94b6468d/instrumentation/runtime-telemetry/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarDetails.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2a4fb49faa553cacda26ec080c66ed2b94b6468d/instrumentation/runtime-telemetry/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarAnalyzer.java"
+      ],
+      "id": "PRRT_kwDODJKVX85-S4jm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ef471ad661046f35c59c628b25ef21294cc4aafa/instrumentation/runtime-telemetry/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarDetails.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2a4fb49faa553cacda26ec080c66ed2b94b6468d/instrumentation/runtime-telemetry/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarDetails.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2a4fb49faa553cacda26ec080c66ed2b94b6468d/instrumentation/runtime-telemetry/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/UrlPaths.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6ed6a5aef3bb35e8d5f7c52abff274893ac2b991"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          String targetEntry = urlString.substring(index + entry.getKey().length());\n          // Outer URL substring up to (excluding) the \"!/\" separator, e.g.\n          // \"jar:file:/C:/Program%20Files/app.war\". Strip the leading \"jar:\" and parse as a URI\n          // so percent-encoded characters in the path are decoded before opening the file.\n          String outerUrl =\n              urlString.substring(\"jar:\".length(), index + 1 + entry.getValue().length());\n          try (JarFile jarFile = new JarFile(UrlPaths.toFile(outerUrl))) {\n            JarEntry jarEntry = jarFile.getJarEntry(targetEntry);",
+          "path": "instrumentation/runtime-telemetry/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarDetails.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2a4fb49faa553cacda26ec080c66ed2b94b6468d/instrumentation/runtime-telemetry/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarDetails.java"
+        },
+        "reviewed": {
+          "excerpt": "          String targetEntry = urlString.substring(index + entry.getKey().length());\n          try (JarFile jarFile =\n              new JarFile(\n                  urlString.substring(\n                      \"jar:file:\".length(), index + 1 + entry.getValue().length()))) {\n            JarEntry jarEntry = jarFile.getJarEntry(targetEntry);",
+          "path": "instrumentation/runtime-telemetry/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarDetails.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ef471ad661046f35c59c628b25ef21294cc4aafa/instrumentation/runtime-telemetry/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarDetails.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85-bR4n",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX85-bUWW",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ef471ad661046f35c59c628b25ef21294cc4aafa/instrumentation/runtime-telemetry/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarDetails.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ef471ad661046f35c59c628b25ef21294cc4aafa/instrumentation/runtime-telemetry/testing/src/test/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarDetailsTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2a4fb49faa553cacda26ec080c66ed2b94b6468d/instrumentation/runtime-telemetry/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarDetails.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2a4fb49faa553cacda26ec080c66ed2b94b6468d/instrumentation/runtime-telemetry/testing/src/test/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarDetailsTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1b1c1690913a3cbcfea7359e1089fd86eeed603d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    // Build an outer war containing the inner jar at WEB-INF/lib/inner.jar.\n    Path warPath = tempDir.resolve(\"outer.war\");\n    try (JarOutputStream outerJar =\n        new JarOutputStream(\n            Files.newOutputStream(warPath), manifest(\"Outer Title\", \"Outer Vendor\"))) {\n      outerJar.putNextEntry(new JarEntry(\"WEB-INF/lib/inner.jar\"));\n      outerJar.write(innerBytes.toByteArray());\n      outerJar.closeEntry();\n    }\n\n    URL url = new URL(\"jar:\" + warPath.toUri().toURL() + \"!/WEB-INF/lib/inner.jar\");\n    JarDetails details = JarDetails.forUrl(url);\n\n    assertThat(details.packageDescription()).isEqualTo(\"Inner Title by Inner Vendor\");\n    assertThat(details.computeSha1()).isNotEmpty();\n  }",
+          "path": "instrumentation/runtime-telemetry/testing/src/test/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarDetailsTest.java",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2a4fb49faa553cacda26ec080c66ed2b94b6468d/instrumentation/runtime-telemetry/testing/src/test/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarDetailsTest.java"
+        },
+        "reviewed": {
+          "excerpt": null,
+          "path": "instrumentation/runtime-telemetry/testing/src/test/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarDetailsTest.java",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ef471ad661046f35c59c628b25ef21294cc4aafa/instrumentation/runtime-telemetry/testing/src/test/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarDetailsTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85-b1Z8",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

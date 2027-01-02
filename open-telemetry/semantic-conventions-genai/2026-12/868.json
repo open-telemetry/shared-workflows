@@ -1,0 +1,67 @@
+{
+  "head": "4003bdfa45fae06a8bbfb819f1895a32ef1e0d76",
+  "merge": "2094b1f7788e73dad56a0d13de1a430dbd6f3712",
+  "merged": "2026-12-21T19:25:50Z",
+  "missing_roots": 0,
+  "number": 868,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "```suggestion\n\n```\n\nwe don't normally document low level details in readme files. text below if from rogue uncaught agent. please remove added paragraph.",
+      "created": "2026-12-19T01:58:47Z",
+      "hunk": "@@ -37,6 +37,11 @@ target's SDK turn begins. Each agent's turn has its own `invoke_agent` span.\n | execute_tool | Yes — the SDK runs the function tool | ✅ Implemented |\n | execute_tool (command) | Yes — the `Shell` sandbox capability runs a general command through `exec_command` | ✅ Implemented |\n \n+The scenario records `gen_ai.execute_tool.duration` in seconds for function\n+tools, agent-as-tool delegations, sandbox commands, and handoffs. It checks\n+that each tool span has one matching duration measurement and that the SDK\n+validation error appears on both the span and the metric as `error.type`.\n+",
+      "id": "PRRT_kwDOSUeMrM7GZ0MN",
+      "opened": "2026-12-19T01:58:53Z",
+      "path": "reference/scenarios/openai-agents/README.md",
+      "replies": [
+        {
+          "at": "2026-12-19T18:00:43Z",
+          "body": "Thanks! I removed the added paragraph in 69e9ee4. The OpenAI Agents README now matches main.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/868#discussion_r4989186029"
+        }
+      ],
+      "reviewed": "a9e36e97d38649f761c4036de40f871565681f61",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/868#discussion_r4985581956"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: the key list is duplicated in `main()`; a module-level constant would keep them in sync.\n\n```suggestion\n_TOOL_METRIC_KEYS = (\"gen_ai.tool.name\", \"gen_ai.tool.type\", \"gen_ai.agent.name\")\n\n\n@contextmanager\ndef _tool_span(name: str, attributes: dict):\n    metric_attributes = {key: attributes[key] for key in _TOOL_METRIC_KEYS if key in attributes}\n```",
+      "created": "2026-12-19T21:06:09Z",
+      "hunk": "@@ -367,6 +375,37 @@ async def _metered_responses_create(*args, **kwargs):\n     return recorded_agents\n \n \n+@contextmanager\n+def _tool_span(name: str, attributes: dict):\n+    metric_attributes = {\n+        key: attributes[key]\n+        for key in (\"gen_ai.tool.name\", \"gen_ai.tool.type\", \"gen_ai.agent.name\")\n+        if key in attributes\n+    }",
+      "id": "PRRT_kwDOSUeMrM7GkJeC",
+      "opened": "2026-12-19T21:08:24Z",
+      "path": "reference/scenarios/openai-agents/scenario.py",
+      "replies": [
+        {
+          "at": "2026-12-21T19:23:45Z",
+          "body": "Thanks! Applied both suggestions in 4003bdfa. `_tool_span` and `main()` now share `_TOOL_METRIC_KEYS`, and the assertion also checks `error.type` when present. I synced with `main`, regenerated the coverage reports, and verified that the OpenAI Agents conformance check passes locally.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/868#discussion_r5006640565"
+        }
+      ],
+      "reviewed": "69e9ee4ebbfb13568aedd61cb14388f726817cbd",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/868#discussion_r4989941319"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "```suggestion\n    metric_keys = (*_TOOL_METRIC_KEYS, \"error.type\")\n```",
+      "created": "2026-12-19T21:06:10Z",
+      "hunk": "@@ -1071,13 +1062,32 @@ def main():\n \n     tp, lp, mp = setup_otel()\n \n-    asyncio.run(run_agent())\n-    asyncio.run(run_tool_error_reference())\n-    asyncio.run(run_agent_error_reference())\n-    asyncio.run(run_agent_as_tool_delegation())\n-    asyncio.run(run_command_execution())\n-    asyncio.run(run_runner())\n-    asyncio.run(run_agent_responses_and_streaming())\n+    span_exporter = InMemorySpanExporter()\n+    tp.add_span_processor(SimpleSpanProcessor(span_exporter))\n+\n+    with patch.object(_tool_execution_duration, \"record\", wraps=_tool_execution_duration.record) as durations:\n+        asyncio.run(run_agent())\n+        asyncio.run(run_tool_error_reference())\n+        asyncio.run(run_agent_error_reference())\n+        asyncio.run(run_agent_as_tool_delegation())\n+        asyncio.run(run_command_execution())\n+        asyncio.run(run_runner())\n+        asyncio.run(run_agent_responses_and_streaming())\n+\n+    tool_spans = [\n+        span\n+        for span in span_exporter.get_finished_spans()\n+        if span.attributes.get(\"gen_ai.operation.name\") == \"execute_tool\"\n+    ]\n+    metric_keys = (\"gen_ai.tool.name\", \"gen_ai.tool.type\", \"gen_ai.agent.name\", \"error.type\")",
+      "id": "PRRT_kwDOSUeMrM7GkJee",
+      "opened": "2026-12-19T21:08:24Z",
+      "path": "reference/scenarios/openai-agents/scenario.py",
+      "replies": [],
+      "reviewed": "69e9ee4ebbfb13568aedd61cb14388f726817cbd",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/868#discussion_r4989941374"
+    }
+  ]
+}

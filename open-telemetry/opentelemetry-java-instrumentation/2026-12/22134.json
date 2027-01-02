@@ -1,0 +1,61 @@
+{
+  "head": "cbbce4e4be0a444356d218f3231df7cc05e81b38",
+  "merge": "a3aa88a1dba6929259545f06cf30d293c73e602c",
+  "merged": "2026-12-22T14:59:49Z",
+  "missing_roots": 0,
+  "number": 22134,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Services with a generated `Skeleton` bypass this replacement: [JDK 25 dispatch](https://github.com/openjdk/jdk/blob/jdk-25%2B36/src/java.rmi/share/classes/sun/rmi/server/UnicastServerRef.java#L288-L291) uses `oldDispatch()` → `Skeleton.dispatch()`, even for negative operation numbers. `invoking` remains false, so `take()` rejects the propagated parent and these calls lose their server spans and duration metrics. Handle the skeleton's service-method call after argument unmarshalling too, and add a regression test for that path.",
+      "created": "2026-12-18T04:23:45Z",
+      "hunk": "@@ -0,0 +1,81 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.rmi.server;\n+\n+import static io.opentelemetry.javaagent.extension.matcher.AgentElementMatchers.takesArguments;\n+import static io.opentelemetry.javaagent.instrumentation.rmi.context.ContextPropagator.propagator;\n+import static net.bytebuddy.matcher.ElementMatchers.isDeclaredBy;\n+import static net.bytebuddy.matcher.ElementMatchers.named;\n+import static net.bytebuddy.matcher.ElementMatchers.takesArguments;\n+\n+import io.opentelemetry.javaagent.bootstrap.rmi.RmiServerDispatch;\n+import io.opentelemetry.javaagent.extension.instrumentation.TypeInstrumentation;\n+import io.opentelemetry.javaagent.extension.instrumentation.TypeTransformer;\n+import java.lang.reflect.Method;\n+import java.rmi.Remote;\n+import javax.annotation.Nullable;\n+import net.bytebuddy.asm.Advice;\n+import net.bytebuddy.asm.MemberSubstitution;\n+import net.bytebuddy.description.method.MethodDescription;\n+import net.bytebuddy.description.type.TypeDescription;\n+import net.bytebuddy.matcher.ElementMatcher;\n+import sun.rmi.server.UnicastServerRef;\n+\n+public class UnicastServerRefInstrumentation implements TypeInstrumentation {\n+  @Override\n+  public ElementMatcher<TypeDescription> typeMatcher() {\n+    return named(\"sun.rmi.server.UnicastServerRef\");\n+  }\n+\n+  @Override\n+  public void transform(TypeTransformer transformer) {\n+    ElementMatcher.Junction<MethodDescription> dispatch =\n+        named(\"dispatch\")\n+            .and(takesArguments(named(\"java.rmi.Remote\"), named(\"java.rmi.server.RemoteCall\")));\n+    transformer.applyAdviceToMethod(dispatch, getClass().getName() + \"$DispatchAdvice\");\n+    // Input release also runs on failed reads. Only the reflective upcall can claim dispatch.\n+    transformer.applyTransformer(\n+        (builder, typeDescription, classLoader, module, protectionDomain) ->\n+            builder.visit(\n+                MemberSubstitution.relaxed()\n+                    .method(\n+                        named(\"invoke\")\n+                            .and(isDeclaredBy(Method.class))\n+                            .and(takesArguments(Object.class, Object[].class)))\n+                    .replaceWith(invokeRemoteMethod())",
+      "id": "PRRT_kwDODJKVX87F8dm0",
+      "opened": "2026-12-18T04:23:45Z",
+      "path": "instrumentation/rmi/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rmi/server/UnicastServerRefInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-12-18T18:06:37Z",
+          "body": "Fixed in 0c04089. During `oldDispatch()`, the service can claim the parent only after the matching `RemoteCall` releases its input. That window closes when result writing starts or `oldDispatch()` exits, including on failed reads.\n\nThe regression test verifies that a method-hash call goes through the skeleton and that only the remote `echo` call gets the parented server span and duration metric, even when `readResolve()` calls the same service locally.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22134#discussion_r4981382961"
+        }
+      ],
+      "reviewed": "a9783742620e6aa853a4995a73085b75322c8e92",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22134#discussion_r4972881705"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please add a Spring RMI regression test that invokes the exporter locally during argument deserialization, then verifies that only the actual remote invocation receives the parented server span and duration metric. The new `RmiTest` case exports a plain Java service, so it never exercises this Spring-specific advice or guards against moving it back to the exporter and reintroducing context consumption there.",
+      "created": "2026-12-18T19:44:51Z",
+      "hunk": "@@ -25,14 +26,14 @@ public class ServerInstrumentation implements TypeInstrumentation {\n \n   @Override\n   public ElementMatcher<TypeDescription> typeMatcher() {\n-    return named(\"org.springframework.remoting.rmi.RmiBasedExporter\");\n+    return named(\"org.springframework.remoting.rmi.RmiInvocationWrapper\");",
+      "id": "PRRT_kwDODJKVX87GSo-I",
+      "opened": "2026-12-18T19:44:51Z",
+      "path": "instrumentation/spring/spring-rmi-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/rmi/v4_0/server/ServerInstrumentation.java",
+      "replies": [],
+      "reviewed": "8bb292a200acb3409b44add06c14979a6993f023",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22134#discussion_r4982473081"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new exception-logging boundary lacks an agent integration regression: existing tests do not make a same-target call after failed deserialization releases the input. Add a failing-deserialization case whose RMI logging handler calls the dispatched receiver, for both normal and skeleton dispatch. Assert that this local call emits neither a server span nor a server-duration measurement, so the test detects missing or ineffective `LogCallExceptionAdvice`.",
+      "created": "2026-12-22T14:04:49Z",
+      "hunk": "@@ -50,4 +54,13 @@ public static void onExit(@Advice.Argument(1) RemoteCall call) {\n       RmiServerDispatch.disarm(call);\n     }\n   }\n+\n+  @SuppressWarnings(\"unused\")\n+  public static class LogCallExceptionAdvice {\n+    @Advice.OnMethodEnter(suppress = Throwable.class, inline = false)\n+    public static void onEnter() {\n+      // Argument unmarshalling can release input while unwinding.\n+      RmiServerDispatch.disarm();",
+      "id": "PRRT_kwDODJKVX87HmM4E",
+      "opened": "2026-12-22T14:04:50Z",
+      "path": "instrumentation/rmi/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rmi/context/server/UnicastServerRefInstrumentation.java",
+      "replies": [],
+      "reviewed": "cbbce4e4be0a444356d218f3231df7cc05e81b38",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22134#discussion_r5018328579"
+    }
+  ]
+}

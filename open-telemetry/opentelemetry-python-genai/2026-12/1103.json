@@ -1,0 +1,241 @@
+{
+  "head": "23728197d1ef392fd2e376545589606b5abdeac1",
+  "merge": "8b80bcfdf959e3a49deffae78339a4357a7cfec0",
+  "merged": "2026-12-14T06:04:50Z",
+  "missing_roots": 0,
+  "number": 1103,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This changes the assertion for LangGraph's `astream` path, but the only LangChain workflow conformance scenario (`tests/conformance/workflow.py`) calls `graph.invoke`; there is no streaming workflow scenario. Add a conformance scenario that drives the public streaming API and validates the exported workflow span and `gen_ai.invoke_agent.duration` metric, since the cancellation unit assertions do not validate streamed telemetry against the semconv contract.",
+      "created": "2026-12-01T04:19:07Z",
+      "hunk": "@@ -123,9 +121,7 @@ async def consume() -> None:\n         span.attributes[gen_ai_attributes.GEN_AI_OPERATION_NAME]\n         == gen_ai_attributes.GenAiOperationNameValues.INVOKE_WORKFLOW.value\n     )\n-    assert (\n-        span.attributes[gen_ai_attributes.GEN_AI_WORKFLOW_NAME] == \"LangGraph\"\n-    )\n+    assert span.attributes[gen_ai_attributes.GEN_AI_AGENT_NAME] == \"LangGraph\"",
+      "id": "PRRT_kwDOSbspP8693ePI",
+      "opened": "2026-12-01T04:19:08Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_langgraph_cancellation.py",
+      "replies": [],
+      "reviewed": "4295a7b772c9a97e46692cea8b9e72efb784676c",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1103#discussion_r4749193662"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The oldest environment already installs the workspace util through `tests/requirements.oldest.txt` (`-e util/opentelemetry-util-genai[wrapt]`), so it does not need the released-1.3b0 fallback. This helper makes both updated assertions pass even when only the removed `gen_ai.workflow.name` is emitted, leaving the migration unverified. Please check only `GEN_AI_AGENT_NAME`, consistent with the [behavior-change test rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-01T04:19:07Z",
+      "hunk": "@@ -67,6 +67,15 @@\n )\n \n \n+def _workflow_name(attributes) -> str | None:\n+    # The oldest env runs against released util-genai 1.3b0, which records the\n+    # workflow name as gen_ai.workflow.name.\n+    return attributes.get(\n+        GenAIAttributes.GEN_AI_AGENT_NAME,\n+        attributes.get(\"gen_ai.workflow.name\"),\n+    )",
+      "id": "PRRT_kwDOSbspP8693ePm",
+      "opened": "2026-12-01T04:19:08Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/test_agent.py",
+      "replies": [],
+      "reviewed": "4295a7b772c9a97e46692cea8b9e72efb784676c",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1103#discussion_r4749193715"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Removing the separate workflow-duration expectation lets this scenario pass without any workflow duration point, because its agent invocations already satisfy the shared metric-name check. Extend `validate()` to require a `gen_ai.invoke_agent.duration` point with `gen_ai.operation.name == \"invoke_workflow\"` and count 1, preserving [per-operation conformance coverage](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#conformance-tests). The same check is needed in `instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/conformance/workflow.py:37`.",
+      "created": "2026-12-01T04:19:07Z",
+      "hunk": "@@ -80,7 +80,6 @@ class OrchestrationScenario(Scenario):\n         \"gen_ai.invoke_agent.inference_calls\",\n         \"gen_ai.invoke_agent.tool_calls\",\n         \"gen_ai.execute_tool.duration\",\n-        \"gen_ai.invoke_workflow.duration\",\n     )",
+      "id": "PRRT_kwDOSbspP8693eQB",
+      "opened": "2026-12-01T04:19:08Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/conformance/orchestration.py",
+      "replies": [],
+      "reviewed": "4295a7b772c9a97e46692cea8b9e72efb784676c",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1103#discussion_r4749193757"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new long-duration buckets do not match the convention being adopted. The [current semconv bucket list](https://github.com/open-telemetry/semantic-conventions-genai/blob/81b5d438519f868a186bff088d9de24aefdb2f6b/docs/gen-ai/gen-ai-metrics.md#L600-L606) uses 600 and 21600 seconds, not 900 and 14400. Please align the newly added boundaries and the explicit-bounds assertion so this migration does not introduce additional nonstandard buckets.",
+      "created": "2026-12-01T04:19:08Z",
+      "hunk": "@@ -82,6 +67,13 @@\n     102.4,\n     204.8,\n     409.6,\n+    900,\n+    1800,\n+    3600,\n+    7200,\n+    14400,",
+      "id": "PRRT_kwDOSbspP8693eQV",
+      "opened": "2026-12-01T04:19:08Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_instruments.py",
+      "replies": [],
+      "reviewed": "4295a7b772c9a97e46692cea8b9e72efb784676c",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1103#discussion_r4749193791"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Mapping every non-`None` workflow name to `gen_ai.agent.name` also emits framework defaults such as `LangGraph` and `Agent workflow`, rather than application-provided names. Filter these defaults at the framework-specific callers before calling `handler.workflow()`, while preserving explicit application names. The affected callers include LangChain's `callback_handler.py:321–326` and OpenAI Agents' `processor.py:83–92`.",
+      "created": "2026-12-01T04:19:08Z",
+      "hunk": "@@ -68,7 +73,7 @@ def __init__(\n         \"\"\"Use handler.workflow(name) rather than calling this directly.\"\"\"\n         _operation_name = GenAI.GenAiOperationNameValues.INVOKE_WORKFLOW.value\n         start_attributes: dict[str, AttributeValue] = (\n-            {GenAI.GEN_AI_WORKFLOW_NAME: name} if name is not None else {}\n+            {GenAI.GEN_AI_AGENT_NAME: name} if name is not None else {}",
+      "id": "PRRT_kwDOSbspP8693eQv",
+      "opened": "2026-12-01T04:19:08Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_workflow_invocation.py",
+      "replies": [],
+      "reviewed": "4295a7b772c9a97e46692cea8b9e72efb784676c",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1103#discussion_r4749193825"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`workflow(name=None)` is supported, and the updated docstring recommends omitting framework-default names. Requiring `gen_ai.agent.name` here makes those unnamed workflows fail live-check even though they follow that contract. Remove it from the required-attribute set.",
+      "created": "2026-12-04T03:16:01Z",
+      "hunk": "@@ -198,11 +198,12 @@ _retrieval_expected := {\n }\n \n # Invoke workflow. Only gen_ai.operation.name is unconditionally required;\n-# gen_ai.workflow.name is conditionally required \"when available\" but is\n-# effectively always known where a workflow is instrumented, so flag it.\n+# gen_ai.agent.name (the workflow name) is conditionally required \"when\n+# available\" but is effectively always known where a workflow is\n+# instrumented, so flag it.\n _invoke_workflow_expected := {\n \t\"gen_ai.operation.name\",\n-\t\"gen_ai.workflow.name\",\n+\t\"gen_ai.agent.name\",",
+      "id": "PRRT_kwDOSbspP86_gfqY",
+      "opened": "2026-12-04T03:16:02Z",
+      "path": "policies/genai_span_validation.rego",
+      "replies": [],
+      "reviewed": "1df5d406035241ca05bd3f5b8138a7f078bfb168",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1103#discussion_r4794735148"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`expected_metrics` checks only that this histogram appeared; it does not validate the newly added `gen_ai.operation.name=\"invoke_workflow\"` label that distinguishes workflow points from agent points. The changed Agno `workflow_streaming.py:27`, `workflow_background.py:28`, and LangChain `workflow.py:38` scenarios have the same gap (only OpenAI Agents and LlamaIndex use the new data-point matcher). Please assert the label in these conformance reports too.",
+      "created": "2026-12-04T03:16:02Z",
+      "hunk": "@@ -24,7 +24,7 @@\n \n class WorkflowScenario(Scenario):\n     expected_spans = {\"invoke_workflow\": 1}\n-    expected_metrics = (\"gen_ai.invoke_workflow.duration\",)\n+    expected_metrics = (\"gen_ai.invoke_agent.duration\",)",
+      "id": "PRRT_kwDOSbspP86_gfrB",
+      "opened": "2026-12-04T03:16:02Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/workflow.py",
+      "replies": [],
+      "reviewed": "1df5d406035241ca05bd3f5b8138a7f078bfb168",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1103#discussion_r4794735213"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please also cover failed and unnamed workflows, as required by the [util test rules](../AGENTS.md#7-tests). Assert the replacement histogram's exact attributes, including `gen_ai.operation.name`, `error.type` on failure, and omission of `gen_ai.agent.name` when unset, plus absence of the removed histogram.",
+      "created": "2026-12-04T03:16:02Z",
+      "hunk": "@@ -442,12 +443,38 @@ def test_workflow_records_duration(self) -> None:\n             invocation.stop()\n \n         metrics = self._harvest_metrics()\n-        self.assertIn(\"gen_ai.invoke_workflow.duration\", metrics)\n-        duration_points = metrics[\"gen_ai.invoke_workflow.duration\"]\n+        self.assertNotIn(\"gen_ai.invoke_workflow.duration\", metrics)\n+        duration_points = metrics[\"gen_ai.invoke_agent.duration\"]\n         self.assertEqual(len(duration_points), 1)\n         duration_point = duration_points[0]\n         self.assertEqual(\n-            duration_point.attributes[GenAI.GEN_AI_WORKFLOW_NAME],\n-            \"test-workflow\",\n+            dict(duration_point.attributes),\n+            {\n+                GenAI.GEN_AI_OPERATION_NAME: \"invoke_workflow\",\n+                GenAI.GEN_AI_AGENT_NAME: \"test-workflow\",\n+            },\n         )\n         self.assertAlmostEqual(duration_point.sum, 2.0, places=3)\n+        self.assertEqual(\n+            tuple(duration_point.explicit_bounds),\n+            (\n+                0.1,\n+                0.25,\n+                0.5,\n+                1,\n+                2.5,\n+                5,\n+                10,\n+                30,\n+                60,\n+                120,\n+                300,\n+                600,\n+                1800,\n+                3600,\n+                7200,\n+                21600,\n+                43200,\n+                86400,\n+            ),\n+        )",
+      "id": "PRRT_kwDOSbspP86_gfrr",
+      "opened": "2026-12-04T03:16:02Z",
+      "path": "util/opentelemetry-util-genai/tests/test_handler_workflow.py",
+      "replies": [],
+      "reviewed": "1df5d406035241ca05bd3f5b8138a7f078bfb168",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1103#discussion_r4794735269"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "The bucket change also affects plain agent invocations (old 0.1..409.6 boundaries are gone), which will shift existing `invoke_agent` dashboards - worth calling out.\n\n```suggestion\nRecord workflow names as `gen_ai.agent.name` and workflow durations in `gen_ai.invoke_agent.duration`, replacing `gen_ai.workflow.name` and `gen_ai.invoke_workflow.duration`; `gen_ai.invoke_agent.*` metrics now include `gen_ai.operation.name`, and `gen_ai.invoke_agent.duration` uses the semconv bucket boundaries (up to 24h).\n```",
+      "created": "2026-12-04T04:24:47Z",
+      "hunk": "@@ -0,0 +1 @@\n+Record workflow names as `gen_ai.agent.name` and workflow durations in `gen_ai.invoke_agent.duration`, replacing `gen_ai.workflow.name` and `gen_ai.invoke_workflow.duration`; `gen_ai.invoke_agent.*` metrics now include `gen_ai.operation.name`.",
+      "id": "PRRT_kwDOSbspP86_hseE",
+      "opened": "2026-12-04T04:48:20Z",
+      "path": "util/opentelemetry-util-genai/.changelog/1103.changed",
+      "replies": [],
+      "reviewed": "2fae38ef4559c8c8d68f9d3a4e93e48e819ed371",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1103#discussion_r4795267104"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Measurement counts are a unit-test concern - conformance only needs to check that what's emitted follows the conventions. The workflow point and its attributes are already asserted in `test_handler_workflow.py` and the instrumentation unit tests, so I'd drop `ExpectedMetricPoint` / `expected_metric_points` and keep `expected_metrics` as is in the scenarios.\n",
+      "created": "2026-12-04T04:24:47Z",
+      "hunk": "@@ -126,6 +142,16 @@ def validate(self, report: LiveCheckReport) -> None:\n             f\"saw {sorted(seen_metrics)} — missing {sorted(missing_metrics)}\"\n         )\n \n+        for expected in self.expected_metric_points:\n+            points = _metric_data_points(\n+                report, expected.name, expected.attributes\n+            )\n+            seen_count = sum(point[\"count\"] for point in points)",
+      "id": "PRRT_kwDOSbspP86_hseN",
+      "opened": "2026-12-04T04:48:20Z",
+      "path": "util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/conformance.py",
+      "replies": [],
+      "reviewed": "2fae38ef4559c8c8d68f9d3a4e93e48e819ed371",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1103#discussion_r4795267113"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Since a workflow is now just an `invoke_agent.internal` span with a different operation name, what do you think about dropping this class and making it an alias of `LocalAgentInvocation`? An `operation_name` kwarg (defaulting to `invoke_agent`) would be enough:\n\n```python\n# _agent_invocation.py\nclass LocalAgentInvocation(AgentInvocation):\n    def __init__(self, ..., operation_name: str = GenAI.GenAiOperationNameValues.INVOKE_AGENT.value, ...):\n        ...\n\n# handler.workflow()\nreturn LocalAgentInvocation(..., operation_name=GenAI.GenAiOperationNameValues.INVOKE_WORKFLOW.value, agent_name=name, ...)\n\n# invocation.py\nWorkflowInvocation = LocalAgentInvocation\n```\n\nWorkflows then get `inference_calls`/`tool_calls` and the `gen_ai.invoke_agent.exception` event for free (both covered by semconv now, and the event is one of the listed gaps), and `invoke_runner`/`invoke_{framework_entrypoint}` become another `operation_name` value instead of more copies.\n\n`WorkflowInvocation.workflow_name` only shipped in util 1.3b0 and nothing in the repo reads it, so I think it's fine to drop it with a `.removed` changelog entry.",
+      "created": "2026-12-04T04:38:57Z",
+      "hunk": "@@ -68,7 +73,7 @@ def __init__(\n         \"\"\"Use handler.workflow(name) rather than calling this directly.\"\"\"\n         _operation_name = GenAI.GenAiOperationNameValues.INVOKE_WORKFLOW.value\n         start_attributes: dict[str, AttributeValue] = (\n-            {GenAI.GEN_AI_WORKFLOW_NAME: name} if name is not None else {}\n+            {GenAI.GEN_AI_AGENT_NAME: name} if name is not None else {}",
+      "id": "PRRT_kwDOSbspP86_h8LT",
+      "opened": "2026-12-04T04:48:20Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_workflow_invocation.py",
+      "replies": [
+        {
+          "at": "2026-12-13T20:56:44Z",
+          "body": "I like this idea but currently few tests are breaking due to `isinstance` checks. I implemented a workaround and I am going to implement this as a follow-up pr. Is that okay with you.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1103#discussion_r4906189444"
+        }
+      ],
+      "reviewed": "2fae38ef4559c8c8d68f9d3a4e93e48e819ed371",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1103#discussion_r4795371933"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The two member-agent invocations already emit `gen_ai.invoke_agent.duration`, so this name-only expectation now passes even if the workflow records no duration. Per the [conformance testing rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#conformance-tests), assert that the scenario emits a duration observation carrying `gen_ai.operation.name == \"invoke_workflow\"` to preserve coverage of workflow metric emission.",
+      "created": "2026-12-08T02:32:27Z",
+      "hunk": "@@ -31,7 +31,6 @@ class WorkflowScenario(Scenario):\n         \"execute_tool\": 1,\n     }\n     expected_metrics = (\n-        \"gen_ai.invoke_workflow.duration\",\n         \"gen_ai.invoke_agent.duration\",",
+      "id": "PRRT_kwDOSbspP87A-hV8",
+      "opened": "2026-12-08T02:32:28Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-llama-index/tests/conformance/workflow.py",
+      "replies": [],
+      "reviewed": "15fbdd047e369460cdbe391b594ecb80247e6954",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1103#discussion_r4835143798"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Existing callers of `handler.workflow(...).workflow_name` now raise `AttributeError`, although the telemetry attribute migration does not require removing this Python property. Following the [util compatibility rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/util/opentelemetry-util-genai/AGENTS.md#8-python-api-conventions), retain a deprecated read-only alias to `agent_name` without emitting the old attribute, and update the removal changelog fragment accordingly.",
+      "created": "2026-12-08T02:32:27Z",
+      "hunk": "@@ -491,12 +493,42 @@ def _record_metrics(self) -> None:\n             attributes=attributes,\n             context=self._span_context,\n         )\n-        call_attributes: dict[str, AttributeValue] = {}\n+        call_attributes: dict[str, AttributeValue] = {\n+            GenAI.GEN_AI_OPERATION_NAME: self._operation_name,\n+        }\n         if self._agent_name is not None:\n             call_attributes[GenAI.GEN_AI_AGENT_NAME] = self._agent_name\n         self._record_call_metrics(call_attributes)\n \n \n+class LocalAgentInvocation(_InternalAgentInvocation):\n+    \"\"\"Represents an in-process agent invocation (INTERNAL span kind).\n+\n+    Use handler.invoke_local_agent() rather than constructing this directly.\n+\n+    Reference:\n+        https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-agent-spans.md#invoke-agent-internal-span\n+    \"\"\"\n+\n+\n+# A sibling of LocalAgentInvocation, not an alias: released instrumentations\n+# tell workflows from agents with isinstance checks between the two classes.\n+class WorkflowInvocation(_InternalAgentInvocation):\n+    \"\"\"Represents a workflow invocation: a predetermined sequence of\n+    operations (e.g. agent, LLM, tool, and retrieval invocations) that\n+    accepts input(s) and produces final output(s).\n+\n+    Recorded as an ``invoke_agent`` INTERNAL span with\n+    ``gen_ai.operation.name`` set to ``invoke_workflow`` and the workflow name\n+    as ``gen_ai.agent.name``.\n+\n+    Use handler.workflow(name) rather than constructing this directly.\n+\n+    Reference:\n+        https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-agent-spans.md#invoke-agent-internal-span\n+    \"\"\"",
+      "id": "PRRT_kwDOSbspP87A-hVd",
+      "opened": "2026-12-08T02:32:28Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py",
+      "replies": [],
+      "reviewed": "15fbdd047e369460cdbe391b594ecb80247e6954",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1103#discussion_r4835143739"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The next line still says the default \"Agent workflow\" is used on the workflow span, but the new processor filter omits that name. Update the example comment to describe the unnamed span when RunConfig.workflow_name is left at its default.",
+      "created": "2026-12-13T21:11:35Z",
+      "hunk": "@@ -104,7 +104,7 @@ def main() -> None:\n     try:\n         # ``RunConfig.workflow_name`` is the agents library's own knob for\n         # naming the workflow. The instrumentation reads it and emits the\n-        # value as the ``gen_ai.workflow.name`` attribute on the workflow\n+        # value as the ``gen_ai.agent.name`` attribute on the workflow\n         # span — without it, the default \"Agent workflow\" is used.",
+      "id": "PRRT_kwDOSbspP87Di05K",
+      "opened": "2026-12-13T21:11:35Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/examples/manual/main.py",
+      "replies": [],
+      "reviewed": "08e7c37d7dad96a2afa8100ad874918236eb6df8",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1103#discussion_r4906248283"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The PR description lists workflow exception events and framework-default workflow-name filtering as not included, but this diff implements the event and filters defaults in openai-agents, LangChain, and LlamaIndex. Update the Known gaps section to match the implemented scope.",
+      "created": "2026-12-13T21:11:35Z",
+      "hunk": "@@ -0,0 +1 @@\n+Workflow invocations record `inference_calls` and `tool_calls` and emit the `gen_ai.invoke_agent.exception` event on failure, like local agent invocations.",
+      "id": "PRRT_kwDOSbspP87Di05f",
+      "opened": "2026-12-13T21:11:35Z",
+      "path": "util/opentelemetry-util-genai/.changelog/1103.added",
+      "replies": [],
+      "reviewed": "08e7c37d7dad96a2afa8100ad874918236eb6df8",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1103#discussion_r4906248318"
+    }
+  ]
+}

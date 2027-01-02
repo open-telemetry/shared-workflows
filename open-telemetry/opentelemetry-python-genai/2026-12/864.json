@@ -1,0 +1,396 @@
+{
+  "head": "7d98c0ee08757a3d68e0e2d219ed5ac171fd0be3",
+  "merge": "93548f217043c54a8fb932b52622e3c9a2a447a5",
+  "merged": "2026-12-17T03:51:51Z",
+  "missing_roots": 0,
+  "number": 864,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Materialization currently runs even when content capture is disabled, although only the capture path reads these iterators. This changes the SDK input from the caller's iterator to a list and eagerly executes iterator side effects in the default no-content mode, violating instrumentation transparency. Guard it with `capture_content` so requests unaffected by telemetry keep their original behavior.\n\nThis issue also appears on line 115 of the same file.",
+      "created": "2026-10-09T07:04:52Z",
+      "hunk": "@@ -56,13 +58,29 @@ def _create_embedding_invocation(\n     return invocation\n \n \n+def _materialize_iterables(kwargs: dict[str, Any]) -> None:\n+    \"\"\"Replace one-shot iterators with lists so both telemetry and SDK see the same data.\n+\n+    The SDK accepts any Iterable for messages and tools, so a plain\n+    Sequence check would drop set- and view-backed collections. An\n+    Iterator is materialized rather than skipped: the extractor and the SDK\n+    both need to read the data, so we materialize once and mutate kwargs so\n+    both paths see the list.\n+    \"\"\"\n+    for key in (\"messages\", \"tools\"):\n+        value = kwargs.get(key)\n+        if isinstance(value, Iterator):\n+            kwargs[key] = list(cast(\"Iterator[Any]\", value))\n+\n+\n def chat_completions_create_v_new(\n     handler: TelemetryHandler,\n ):\n     \"\"\"Wrap the `create` method of the `ChatCompletion` class to trace it.\"\"\"\n     capture_content = handler.should_capture_content()\n \n     def traced_method(wrapped, instance, args, kwargs):\n+        _materialize_iterables(kwargs)",
+      "id": "PRRT_kwDOSbspP86qrksT",
+      "opened": "2026-10-09T07:04:52Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+      "replies": [],
+      "reviewed": "bd1b8ca56bcb8655b492d9eea05859b5f2ba2b78",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4227565196"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Moving the post-call code out of the `try` means that if `wrap_stream_result` or `_set_response_properties` raises (e.g. `result.parse()` on a `with_raw_response` result), the invocation is never ended and its span stays current in the caller's context. Could we keep it inside the outer `try`? Same in the async wrapper.\n\n```suggestion\n            if is_streaming(kwargs):\n                return wrap_stream_result(\n                    ChatStreamWrapper,\n                    result,\n                    chat_invocation,\n                    capture_content,\n                )\n\n            _set_response_properties(chat_invocation, result, capture_content)\n            chat_invocation.stop()\n            return result\n        except BaseException as error:\n            chat_invocation.fail(error)\n            raise\n```",
+      "created": "2026-10-31T20:13:45Z",
+      "hunk": "@@ -66,27 +69,45 @@ def chat_completions_create_v_new(\n     capture_content = handler.should_capture_content()\n \n     def traced_method(wrapped, instance, args, kwargs):\n+        messages_capture = IteratorCapture.from_property(\n+            kwargs, \"messages\", capture_content\n+        )\n+        tools_capture = IteratorCapture.from_property(\n+            kwargs, \"tools\", capture_content\n+        )\n         chat_invocation = create_chat_invocation(\n             handler, kwargs, instance, capture_content=capture_content\n         )\n \n         try:\n-            result = wrapped(*args, **kwargs)\n-            if is_streaming(kwargs):\n-                return wrap_stream_result(\n-                    ChatStreamWrapper,\n-                    result,\n-                    chat_invocation,\n-                    capture_content,\n+            try:\n+                result = wrapped(*args, **kwargs)\n+            finally:\n+                # The SDK has consumed the request iterators by the time\n+                # wrapped() returns, even when it raises; extract() never\n+                # advances them again and swallows its own errors.\n+                chat_invocation.input_messages = (\n+                    messages_capture.extract(_prepare_input_messages) or []\n+                )\n+                chat_invocation.tool_definitions = tools_capture.extract(\n+                    _prepare_tool_definitions\n                 )\n-\n-            _set_response_properties(chat_invocation, result, capture_content)\n-            chat_invocation.stop()\n-            return result\n         except BaseException as error:\n             chat_invocation.fail(error)\n             raise\n \n+        if is_streaming(kwargs):\n+            return wrap_stream_result(\n+                ChatStreamWrapper,\n+                result,\n+                chat_invocation,\n+                capture_content,\n+            )\n+\n+        _set_response_properties(chat_invocation, result, capture_content)\n+        chat_invocation.stop()\n+        return result",
+      "id": "PRRT_kwDOSbspP86yUP5N",
+      "opened": "2026-10-31T20:16:26Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-14T05:56:52Z",
+          "body": "Checked this against the current code: the post-call code (`wrap_stream_result`, `_set_response_properties`, `stop()`) is still inside `with chat_invocation.activate():`, and `activate()` calls `self.fail(error)` and re-raises for any exception escaping the block (`util/opentelemetry-util-genai/.../_invocation.py`). So an exception from those calls still ends the invocation and restores the context. Only the `wrapped(...)` call has its own `try/finally`, to extract the captured iterators even when the SDK raises. No change made; same for the async wrapper. Current head: 8a9178db.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4908880249"
+        },
+        {
+          "at": "2026-12-14T06:16:26Z",
+          "body": "Code reference for the above, at 8a9178dbd2052be640cc0a54d3b46fd9deaec38f:\n- `activate()` fails the invocation and re-raises for any exception leaving the block, then detaches the context: https://github.com/open-telemetry/opentelemetry-python-genai/blob/8a9178dbd2052be640cc0a54d3b46fd9deaec38f/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py#L344-L371\n- `wrap_stream_result`, `_set_response_properties` and `stop()` all run inside `with chat_invocation.activate():` in both wrappers: https://github.com/open-telemetry/opentelemetry-python-genai/blob/8a9178dbd2052be640cc0a54d3b46fd9deaec38f/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py#L101-L174\n\n`test_chat_completion_response_processing_error_ends_span` and `test_async_chat_completion_response_processing_error_ends_span` make `_set_response_properties` raise and assert the span ends with `error.type` set and no span is left current. Leaving this open for you to confirm.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4909018517"
+        },
+        {
+          "at": "2026-12-14T06:32:26Z",
+          "body": "Update: the head commit moved from 8a9178db to 3d13de75 only to remove an AI-tool trailer from the commit message. The tree is identical, so the code references above (at 8a9178db) still hold for the current code. The thread remains open for your confirmation.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4909129084"
+        }
+      ],
+      "reviewed": "1a8ab79dd60b086e9e677b8620bc42fbdafa4349",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4433148454"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "`list(content())` materializes the generator before the call, so this test doesn't exercise a nested iterator. Passing a generator of content parts would cover it (body/span asserts need to match the part shape). Same in the async test.\n\n```suggestion\n            {\n                \"role\": \"user\",\n                \"content\": ({\"type\": \"text\", \"text\": t} for t in (\"a\", \"b\")),\n            },\n```",
+      "created": "2026-10-31T20:13:45Z",
+      "hunk": "@@ -2038,3 +2243,179 @@ def test_chat_completion_malformed_messages_reach_the_client(\n         == \"openai.APIConnectionError\"\n     )\n     assert not trace.get_current_span().get_span_context().is_valid\n+\n+\n+def test_chat_completion_messages_generator_reusing_mutable_dict(\n+    span_exporter, instrument_with_content\n+):\n+    \"\"\"A generator that yields the same mutated dict must record each yielded value.\n+\n+    Capturing as the SDK consumes preserves what was actually sent; eager\n+    list() materialization would record only the last mutation for every\n+    message.\n+    \"\"\"\n+    seen = {}\n+\n+    def respond(request):\n+        seen[\"body\"] = json.loads(request.content)\n+        return httpx.Response(\n+            200,\n+            json=_GENERATOR_TEST_COMPLETION,\n+        )\n+\n+    def messages():\n+        message = {\"role\": \"user\", \"content\": \"\"}\n+        for text in (\"first\", \"second\"):\n+            message[\"content\"] = text\n+            yield message\n+\n+    client = OpenAI(\n+        api_key=\"test_openai_api_key\",\n+        base_url=\"http://openai.test\",\n+        http_client=httpx.Client(transport=httpx.MockTransport(respond)),\n+    )\n+    client.chat.completions.create(model=\"gpt-4o-mini\", messages=messages())\n+\n+    spans = span_exporter.get_finished_spans()\n+    (span,) = spans\n+    recorded = json.loads(span.attributes[\"gen_ai.input.messages\"])\n+    assert len(recorded) == 2\n+    assert [part[\"content\"] for part in recorded[0][\"parts\"]] == [\"first\"]\n+    assert [part[\"content\"] for part in recorded[1][\"parts\"]] == [\"second\"]\n+\n+\n+def test_chat_completion_nested_content_iterator_captured(\n+    span_exporter, instrument_with_content\n+):\n+    \"\"\"An iterator nested inside a message dict is captured per yielded value.\"\"\"\n+    seen = {}\n+\n+    def respond(request):\n+        seen[\"body\"] = json.loads(request.content)\n+        return httpx.Response(\n+            200,\n+            json=_GENERATOR_TEST_COMPLETION,\n+        )\n+\n+    def content():\n+        yield \"a\"\n+        yield \"b\"\n+\n+    client = OpenAI(\n+        api_key=\"test_openai_api_key\",\n+        base_url=\"http://openai.test\",\n+        http_client=httpx.Client(transport=httpx.MockTransport(respond)),\n+    )\n+    client.chat.completions.create(\n+        model=\"gpt-4o-mini\",\n+        messages=[\n+            {\"role\": \"user\", \"content\": list(content())},",
+      "id": "PRRT_kwDOSbspP86yUP5T",
+      "opened": "2026-10-31T20:16:26Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+      "replies": [
+        {
+          "at": "2026-12-14T05:56:54Z",
+          "body": "Addressed in the current head (8a9178db): `test_chat_completion_nested_content_iterator_captured` now passes `\"content\": ({\"type\": \"text\", \"text\": t} for t in (\"a\", \"b\"))` and asserts the request body and captured parts; the async test does the same.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4908880547"
+        },
+        {
+          "at": "2026-12-14T06:16:28Z",
+          "body": "The change itself is in commit 1c99f8d8 (sync and async nested-content tests).",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4909018762"
+        }
+      ],
+      "reviewed": "1a8ab79dd60b086e9e677b8620bc42fbdafa4349",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4433148463"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "The streaming path changed too, but there's no test with a generator and `stream=True` (sync or async). Something like:\n\n```python\ndef test_chat_completion_streaming_messages_generator(\n    span_exporter, instrument_with_content\n):\n    def respond(request):\n        body = (\n            'data: {\"id\":\"chatcmpl-1\",\"object\":\"chat.completion.chunk\",\"created\":1,'\n            '\"model\":\"gpt-4o-mini\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",'\n            '\"content\":\"Hi!\"},\"finish_reason\":\"stop\"}]}\\n\\n'\n            \"data: [DONE]\\n\\n\"\n        )\n        return httpx.Response(\n            200, headers={\"content-type\": \"text/event-stream\"}, content=body\n        )\n\n    client = OpenAI(\n        api_key=\"test_openai_api_key\",\n        base_url=\"http://openai.test\",\n        http_client=httpx.Client(transport=httpx.MockTransport(respond)),\n    )\n    stream = client.chat.completions.create(\n        model=\"gpt-4o-mini\",\n        messages=({\"role\": \"user\", \"content\": c} for c in [\"hello\"]),\n        stream=True,\n    )\n    for _ in stream:\n        pass\n\n    (span,) = span_exporter.get_finished_spans()\n    recorded = json.loads(span.attributes[\"gen_ai.input.messages\"])\n    assert recorded[0][\"parts\"][0][\"content\"] == \"hello\"\n```",
+      "created": "2026-10-31T20:13:45Z",
+      "hunk": "@@ -2021,6 +2025,207 @@ def assert_no_invalid_type_warning(caplog):\n     assert \"Invalid type\" not in caplog.text\n \n \n+_REQUEST_TEST_COMPLETION = {\n+    \"id\": \"chatcmpl-generator-test\",\n+    \"object\": \"chat.completion\",\n+    \"created\": 1234567890,\n+    \"model\": \"gpt-4o-mini\",\n+    \"choices\": [\n+        {\n+            \"index\": 0,\n+            \"message\": {\"role\": \"assistant\", \"content\": \"Hi!\"},\n+            \"finish_reason\": \"stop\",\n+        }\n+    ],\n+    \"usage\": {\n+        \"prompt_tokens\": 10,\n+        \"completion_tokens\": 5,\n+        \"total_tokens\": 15,\n+    },\n+}\n+_GENERATOR_TEST_COMPLETION = _REQUEST_TEST_COMPLETION\n+\n+\n+def test_chat_completion_messages_generator_reaches_sdk(\n+    span_exporter, instrument_with_content\n+):\n+    \"\"\"A one-shot ``messages`` iterator must still reach the SDK.\n+\n+    Served by a mock transport rather than a cassette, because the assertion is\n+    about the request body the SDK sends.\n+    \"\"\"\n+    seen = {}\n+    test_messages = [\n+        {\"role\": \"user\", \"content\": \"Hello from generator\"},\n+    ]\n+\n+    def respond(request):\n+        seen[\"body\"] = json.loads(request.content)\n+        return httpx.Response(\n+            200,\n+            json={\n+                \"id\": \"chatcmpl-generator-test\",\n+                \"object\": \"chat.completion\",\n+                \"created\": 1234567890,\n+                \"model\": \"gpt-4o-mini\",\n+                \"choices\": [\n+                    {\n+                        \"index\": 0,\n+                        \"message\": {\"role\": \"assistant\", \"content\": \"Hi!\"},\n+                        \"finish_reason\": \"stop\",\n+                    }\n+                ],\n+                \"usage\": {\n+                    \"prompt_tokens\": 10,\n+                    \"completion_tokens\": 5,\n+                    \"total_tokens\": 15,\n+                },\n+            },\n+        )\n+\n+    client = OpenAI(\n+        api_key=\"test_openai_api_key\",\n+        base_url=\"http://openai.test\",\n+        http_client=httpx.Client(transport=httpx.MockTransport(respond)),\n+    )\n+    client.chat.completions.create(\n+        model=\"gpt-4o-mini\",\n+        messages=(msg for msg in test_messages),\n+    )\n+\n+    assert seen[\"body\"][\"messages\"] == test_messages\n+    spans = span_exporter.get_finished_spans()\n+    assert len(spans) == 1\n+    assert \"gen_ai.input.messages\" in spans[0].attributes\n+    assert json.loads(spans[0].attributes[\"gen_ai.input.messages\"]) == [\n+        {\n+            \"role\": \"user\",\n+            \"parts\": [{\"type\": \"text\", \"content\": \"Hello from generator\"}],\n+            \"name\": None,\n+        }\n+    ]\n+\n+\n+def test_chat_completion_tools_generator_reaches_sdk(",
+      "id": "PRRT_kwDOSbspP86yUP5a",
+      "opened": "2026-10-31T20:16:26Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+      "replies": [
+        {
+          "at": "2026-11-14T12:51:16Z",
+          "body": "Thanks for the suggestion! The PR now includes both sync and async tests using a messages generator with `stream=True`. Each test consumes the stream and checks the request body and recorded `gen_ai.input.messages`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4573560363"
+        },
+        {
+          "at": "2026-12-01T07:35:36Z",
+          "body": "Thanks for the review. The streaming case is covered by `test_chat_completion_streaming_messages_generator` in `tests/test_chat_completions.py`. It passes a generator as `messages` with `stream=True`, consumes the stream, and asserts the outgoing request body and the `gen_ai.input.messages` span attribute.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4750696110"
+        },
+        {
+          "at": "2026-12-14T06:16:30Z",
+          "body": "Both tests (`test_chat_completion_streaming_messages_generator` and `test_async_chat_completion_streaming_messages_generator`) are in commit 1c99f8d8.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4909018960"
+        }
+      ],
+      "reviewed": "1a8ab79dd60b086e9e677b8620bc42fbdafa4349",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4433148471"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: several new tests still inline the same completion JSON instead of using this constant, `_GENERATOR_TEST_COMPLETION` is just an alias, and most `seen` dicts are never asserted on. Could we use one shared constant and drop the unused `seen`?",
+      "created": "2026-10-31T20:13:45Z",
+      "hunk": "@@ -2021,6 +2025,207 @@ def assert_no_invalid_type_warning(caplog):\n     assert \"Invalid type\" not in caplog.text\n \n \n+_REQUEST_TEST_COMPLETION = {\n+    \"id\": \"chatcmpl-generator-test\",\n+    \"object\": \"chat.completion\",\n+    \"created\": 1234567890,\n+    \"model\": \"gpt-4o-mini\",\n+    \"choices\": [\n+        {\n+            \"index\": 0,\n+            \"message\": {\"role\": \"assistant\", \"content\": \"Hi!\"},\n+            \"finish_reason\": \"stop\",\n+        }\n+    ],\n+    \"usage\": {\n+        \"prompt_tokens\": 10,\n+        \"completion_tokens\": 5,\n+        \"total_tokens\": 15,\n+    },\n+}\n+_GENERATOR_TEST_COMPLETION = _REQUEST_TEST_COMPLETION",
+      "id": "PRRT_kwDOSbspP86yUP5h",
+      "opened": "2026-10-31T20:16:26Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+      "replies": [
+        {
+          "at": "2026-12-14T05:56:56Z",
+          "body": "Addressed in the current head (8a9178db): the `_GENERATOR_TEST_COMPLETION` alias is gone, the generator tests share `_REQUEST_TEST_COMPLETION`, and each `seen` dict that remains is asserted on.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4908880938"
+        },
+        {
+          "at": "2026-12-14T06:16:33Z",
+          "body": "The change is in commit 1c99f8d8. The sync file uses only `_REQUEST_TEST_COMPLETION`; the async file uses only `_ASYNC_GENERATOR_TEST_COMPLETION`, with no inline copies in either.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4909019282"
+        }
+      ],
+      "reviewed": "1a8ab79dd60b086e9e677b8620bc42fbdafa4349",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4433148480"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: this overlaps with `test_chat_completion_generator_no_content_transparency`, and the docstring doesn't match what's asserted. Maybe drop it?",
+      "created": "2026-10-31T20:13:45Z",
+      "hunk": "@@ -2038,3 +2243,179 @@ def test_chat_completion_malformed_messages_reach_the_client(\n         == \"openai.APIConnectionError\"\n     )\n     assert not trace.get_current_span().get_span_context().is_valid\n+\n+\n+def test_chat_completion_messages_generator_reusing_mutable_dict(\n+    span_exporter, instrument_with_content\n+):\n+    \"\"\"A generator that yields the same mutated dict must record each yielded value.\n+\n+    Capturing as the SDK consumes preserves what was actually sent; eager\n+    list() materialization would record only the last mutation for every\n+    message.\n+    \"\"\"\n+    seen = {}\n+\n+    def respond(request):\n+        seen[\"body\"] = json.loads(request.content)\n+        return httpx.Response(\n+            200,\n+            json=_GENERATOR_TEST_COMPLETION,\n+        )\n+\n+    def messages():\n+        message = {\"role\": \"user\", \"content\": \"\"}\n+        for text in (\"first\", \"second\"):\n+            message[\"content\"] = text\n+            yield message\n+\n+    client = OpenAI(\n+        api_key=\"test_openai_api_key\",\n+        base_url=\"http://openai.test\",\n+        http_client=httpx.Client(transport=httpx.MockTransport(respond)),\n+    )\n+    client.chat.completions.create(model=\"gpt-4o-mini\", messages=messages())\n+\n+    spans = span_exporter.get_finished_spans()\n+    (span,) = spans\n+    recorded = json.loads(span.attributes[\"gen_ai.input.messages\"])\n+    assert len(recorded) == 2\n+    assert [part[\"content\"] for part in recorded[0][\"parts\"]] == [\"first\"]\n+    assert [part[\"content\"] for part in recorded[1][\"parts\"]] == [\"second\"]\n+\n+\n+def test_chat_completion_nested_content_iterator_captured(\n+    span_exporter, instrument_with_content\n+):\n+    \"\"\"An iterator nested inside a message dict is captured per yielded value.\"\"\"\n+    seen = {}\n+\n+    def respond(request):\n+        seen[\"body\"] = json.loads(request.content)\n+        return httpx.Response(\n+            200,\n+            json=_GENERATOR_TEST_COMPLETION,\n+        )\n+\n+    def content():\n+        yield \"a\"\n+        yield \"b\"\n+\n+    client = OpenAI(\n+        api_key=\"test_openai_api_key\",\n+        base_url=\"http://openai.test\",\n+        http_client=httpx.Client(transport=httpx.MockTransport(respond)),\n+    )\n+    client.chat.completions.create(\n+        model=\"gpt-4o-mini\",\n+        messages=[\n+            {\"role\": \"user\", \"content\": list(content())},\n+        ],\n+    )\n+\n+    assert seen[\"body\"][\"messages\"][0][\"content\"] == [\"a\", \"b\"]\n+    spans = span_exporter.get_finished_spans()\n+    (span,) = spans\n+    recorded = json.loads(span.attributes[\"gen_ai.input.messages\"])\n+    assert [part[\"content\"] for part in recorded[0][\"parts\"]] == [\"a\", \"b\"]\n+\n+\n+def test_chat_completion_empty_messages_generator(\n+    span_exporter, instrument_with_content\n+):\n+    seen = {}\n+\n+    def respond(request):\n+        seen[\"body\"] = json.loads(request.content)\n+        return httpx.Response(\n+            200,\n+            json=_GENERATOR_TEST_COMPLETION,\n+        )\n+\n+    client = OpenAI(\n+        api_key=\"test_openai_api_key\",\n+        base_url=\"http://openai.test\",\n+        http_client=httpx.Client(transport=httpx.MockTransport(respond)),\n+    )\n+    client.chat.completions.create(\n+        model=\"gpt-4o-mini\",\n+        messages=iter([]),\n+    )\n+\n+    spans = span_exporter.get_finished_spans()\n+    (span,) = spans\n+    assert \"gen_ai.input.messages\" not in span.attributes\n+\n+\n+def test_chat_completion_generator_sdk_error_records_captured_values(\n+    span_exporter, instrument_with_content\n+):\n+    \"\"\"Values the SDK consumed before failing are still recorded.\"\"\"\n+    seen = {}\n+\n+    def respond(request):\n+        seen[\"body\"] = json.loads(request.content)\n+        return httpx.Response(\n+            200,\n+            json=_GENERATOR_TEST_COMPLETION,\n+        )\n+\n+    def messages():\n+        yield {\"role\": \"user\", \"content\": \"before the failure\"}\n+        raise RuntimeError(\"generator exploded\")\n+\n+    client = OpenAI(\n+        api_key=\"test_openai_api_key\",\n+        base_url=\"http://openai.test\",\n+        http_client=httpx.Client(transport=httpx.MockTransport(respond)),\n+    )\n+    with pytest.raises(RuntimeError, match=\"generator exploded\"):\n+        client.chat.completions.create(\n+            model=\"gpt-4o-mini\",\n+            messages=messages(),\n+        )\n+\n+    spans = span_exporter.get_finished_spans()\n+    (span,) = spans\n+    recorded = json.loads(span.attributes[\"gen_ai.input.messages\"])\n+    assert [part[\"content\"] for part in recorded[0][\"parts\"]] == [\n+        \"before the failure\"\n+    ]\n+\n+\n+def test_chat_completion_generator_no_capture_content_not_wrapped(",
+      "id": "PRRT_kwDOSbspP86yUP5k",
+      "opened": "2026-10-31T20:16:26Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+      "replies": [
+        {
+          "at": "2026-12-14T05:56:57Z",
+          "body": "Addressed in the current head (8a9178db): the overlapping test was dropped; `test_chat_completion_generator_no_content_transparency` is the single no-content test.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4908881279"
+        },
+        {
+          "at": "2026-12-14T06:16:36Z",
+          "body": "`test_chat_completion_generator_no_capture_content_not_wrapped` was removed in commit 1c99f8d8.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4909019518"
+        }
+      ],
+      "reviewed": "1a8ab79dd60b086e9e677b8620bc42fbdafa4349",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4433148485"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: the second half explains why the `finally` is safe rather than a gotcha, and the same block is repeated in the async wrapper. Maybe keep just the first part (or drop it, like the Anthropic wrappers)?\n\n```suggestion\n                # The SDK consumes request iterators even when it raises.\n```",
+      "created": "2026-11-17T03:22:20Z",
+      "hunk": "@@ -66,12 +69,30 @@ def chat_completions_create_v_new(\n     capture_content = handler.should_capture_content()\n \n     def traced_method(wrapped, instance, args, kwargs):\n+        messages_capture = IteratorCapture.from_property(\n+            kwargs, \"messages\", capture_content\n+        )\n+        tools_capture = IteratorCapture.from_property(\n+            kwargs, \"tools\", capture_content\n+        )\n         chat_invocation = create_chat_invocation(\n             handler, kwargs, instance, capture_content=capture_content\n         )\n \n         try:\n-            result = wrapped(*args, **kwargs)\n+            try:\n+                result = wrapped(*args, **kwargs)\n+            finally:\n+                # The SDK has consumed the request iterators by the time\n+                # wrapped() returns, even when it raises; extract() never\n+                # advances them again and swallows its own errors.",
+      "id": "PRRT_kwDOSbspP864QUMS",
+      "opened": "2026-11-17T03:23:30Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+      "replies": [],
+      "reviewed": "be5f95f63f9d4166000cecd9d97677285c894e5b",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4594873574"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The async mutable-object regression also passes with the original eager extraction: telemetry contains `first` and `second` even though the SDK receives an exhausted generator. Please assert the request body's two distinct messages here as well; checking only the span does not protect request transparency under the [regression-test rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-11-17T10:39:38Z",
+      "hunk": "@@ -1759,3 +1765,338 @@ async def async_chat_completion_multiple_tools_streaming(\n         assert_message_in_logs(\n             logs[2], \"gen_ai.choice\", choice_event, spans[0]\n         )\n+\n+\n+@pytest.mark.asyncio()\n+async def test_async_chat_completion_messages_generator_reaches_sdk(\n+    span_exporter, instrument_with_content\n+):\n+    \"\"\"Async: a one-shot ``messages`` iterator must still reach the SDK.\"\"\"\n+    seen = {}\n+    test_messages = [\n+        {\"role\": \"user\", \"content\": \"Hello from async generator\"},\n+    ]\n+\n+    async def respond(request):\n+        seen[\"body\"] = json.loads(request.content)\n+        return httpx.Response(\n+            200,\n+            json=_ASYNC_GENERATOR_TEST_COMPLETION,\n+        )\n+\n+    client = AsyncOpenAI(\n+        api_key=\"test_openai_api_key\",\n+        base_url=\"http://openai.test\",\n+        http_client=httpx.AsyncClient(transport=httpx.MockTransport(respond)),\n+    )\n+    await client.chat.completions.create(\n+        model=\"gpt-4o-mini\",\n+        messages=(msg for msg in test_messages),\n+    )\n+\n+    assert seen[\"body\"][\"messages\"] == test_messages\n+    spans = span_exporter.get_finished_spans()\n+    assert len(spans) == 1\n+    assert \"gen_ai.input.messages\" in spans[0].attributes\n+\n+\n+@pytest.mark.asyncio()\n+async def test_async_chat_completion_streaming_messages_generator(\n+    span_exporter, instrument_with_content\n+):\n+    \"\"\"Async: a ``messages`` generator with ``stream=True`` reaches the SDK and is recorded.\"\"\"\n+    seen = {}\n+\n+    async def respond(request):\n+        seen[\"body\"] = json.loads(request.content)\n+        body = (\n+            'data: {\"id\":\"chatcmpl-1\",\"object\":\"chat.completion.chunk\",'\n+            '\"created\":1,\"model\":\"gpt-4o-mini\",\"choices\":[{\"index\":0,'\n+            '\"delta\":{\"role\":\"assistant\",\"content\":\"Hi!\"},'\n+            '\"finish_reason\":\"stop\"}]}\\n\\n'\n+            \"data: [DONE]\\n\\n\"\n+        )\n+        return httpx.Response(\n+            200, headers={\"content-type\": \"text/event-stream\"}, content=body\n+        )\n+\n+    client = AsyncOpenAI(\n+        api_key=\"test_openai_api_key\",\n+        base_url=\"http://openai.test\",\n+        http_client=httpx.AsyncClient(transport=httpx.MockTransport(respond)),\n+    )\n+    test_messages = [{\"role\": \"user\", \"content\": \"hello\"}]\n+    stream = await client.chat.completions.create(\n+        model=\"gpt-4o-mini\",\n+        messages=(msg for msg in test_messages),\n+        stream=True,\n+    )\n+    async for _ in stream:\n+        pass\n+\n+    assert seen[\"body\"][\"messages\"] == test_messages\n+    (span,) = span_exporter.get_finished_spans()\n+    assert_messages_attribute(\n+        span.attributes[\"gen_ai.input.messages\"],\n+        [{\"role\": \"user\", \"parts\": [{\"type\": \"text\", \"content\": \"hello\"}]}],\n+    )\n+\n+\n+@pytest.mark.asyncio()\n+async def test_async_chat_completion_tools_generator_reaches_sdk(\n+    span_exporter, instrument_with_content\n+):\n+    \"\"\"Async: a one-shot ``tools`` iterator must still reach the SDK.\"\"\"\n+    seen = {}\n+    test_tool = {\n+        \"type\": \"function\",\n+        \"function\": {\n+            \"name\": \"get_weather\",\n+            \"description\": \"Get the weather\",\n+            \"parameters\": {\"type\": \"object\", \"properties\": {}},\n+        },\n+    }\n+\n+    async def respond(request):\n+        seen[\"body\"] = json.loads(request.content)\n+        return httpx.Response(\n+            200,\n+            json=_ASYNC_GENERATOR_TEST_COMPLETION,\n+        )\n+\n+    client = AsyncOpenAI(\n+        api_key=\"test_openai_api_key\",\n+        base_url=\"http://openai.test\",\n+        http_client=httpx.AsyncClient(transport=httpx.MockTransport(respond)),\n+    )\n+    await client.chat.completions.create(\n+        model=\"gpt-4o-mini\",\n+        messages=[{\"role\": \"user\", \"content\": \"Weather?\"}],\n+        tools=(tool for tool in [test_tool]),\n+    )\n+\n+    assert seen[\"body\"][\"tools\"] == [test_tool]\n+    spans = span_exporter.get_finished_spans()\n+    assert len(spans) == 1\n+    assert \"gen_ai.tool.definitions\" in spans[0].attributes\n+\n+\n+@pytest.mark.asyncio()\n+async def test_async_chat_completion_generator_no_content_transparency(\n+    span_exporter, instrument_no_content\n+):\n+    \"\"\"Async: when content capture is disabled, generator inputs must reach the SDK\n+    unmaterialized by instrumentation and recorded spans must not contain content attributes.\"\"\"\n+    seen = {}\n+    test_messages = [\n+        {\"role\": \"user\", \"content\": \"Hello without capture\"},\n+    ]\n+    test_tool = {\n+        \"type\": \"function\",\n+        \"function\": {\n+            \"name\": \"get_weather\",\n+            \"description\": \"Get the weather\",\n+            \"parameters\": {\"type\": \"object\", \"properties\": {}},\n+        },\n+    }\n+\n+    async def respond(request):\n+        seen[\"body\"] = json.loads(request.content)\n+        return httpx.Response(\n+            200,\n+            json=_ASYNC_GENERATOR_TEST_COMPLETION,\n+        )\n+\n+    client = AsyncOpenAI(\n+        api_key=\"test_openai_api_key\",\n+        base_url=\"http://openai.test\",\n+        http_client=httpx.AsyncClient(transport=httpx.MockTransport(respond)),\n+    )\n+    await client.chat.completions.create(\n+        model=\"gpt-4o-mini\",\n+        messages=(msg for msg in test_messages),\n+        tools=(tool for tool in [test_tool]),\n+    )\n+\n+    assert seen[\"body\"][\"messages\"] == test_messages\n+    assert seen[\"body\"][\"tools\"] == [test_tool]\n+    spans = span_exporter.get_finished_spans()\n+    assert len(spans) == 1\n+    assert \"gen_ai.input.messages\" not in spans[0].attributes\n+    assert \"gen_ai.tool.definitions\" not in spans[0].attributes\n+\n+\n+_ASYNC_GENERATOR_TEST_COMPLETION = {\n+    \"id\": \"chatcmpl-async-generator-test\",\n+    \"object\": \"chat.completion\",\n+    \"created\": 1234567890,\n+    \"model\": \"gpt-4o-mini\",\n+    \"choices\": [\n+        {\n+            \"index\": 0,\n+            \"message\": {\"role\": \"assistant\", \"content\": \"Hi!\"},\n+            \"finish_reason\": \"stop\",\n+        }\n+    ],\n+    \"usage\": {\n+        \"prompt_tokens\": 10,\n+        \"completion_tokens\": 5,\n+        \"total_tokens\": 15,\n+    },\n+}\n+\n+\n+@pytest.mark.asyncio\n+async def test_async_chat_completion_messages_generator_reusing_mutable_dict(\n+    span_exporter, instrument_with_content\n+):\n+    \"\"\"Async: same mutated dict yielded twice records both values.\"\"\"\n+\n+    async def respond(request):\n+        return httpx.Response(",
+      "id": "PRRT_kwDOSbspP864YrvP",
+      "opened": "2026-11-17T10:39:39Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py",
+      "replies": [
+        {
+          "at": "2026-11-18T07:04:28Z",
+          "body": "I added the same request body check to the async test. It verifies that both messages reach the SDK’s outgoing request in order and fails if the generator is consumed early. [Fixed in `183c5f50`.](https://github.com/open-telemetry/opentelemetry-python-genai/commit/183c5f508d28a229c7870e9708da47b691862875)",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4610234539"
+        }
+      ],
+      "reviewed": "6ef1ef8deb1956bd7edee8bef9eecd9b90eba324",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4598415324"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This regression test still passes with the original eager extraction: `_prepare_input_messages` records `first` and `second`, exhausts the generator, and this transport accepts the resulting empty request. Please also assert that the serialized request contains both distinct messages, so the reused-mutable-object behavior is protected as required by the [regression-test rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-11-17T10:39:39Z",
+      "hunk": "@@ -2037,3 +2234,183 @@ def test_chat_completion_malformed_messages_reach_the_client(\n         == \"openai.APIConnectionError\"\n     )\n     assert not trace.get_current_span().get_span_context().is_valid\n+\n+\n+def test_chat_completion_messages_generator_reusing_mutable_dict(\n+    span_exporter, instrument_with_content\n+):\n+    \"\"\"A generator that yields the same mutated dict must record each yielded value.\n+\n+    Capturing as the SDK consumes preserves what was actually sent; eager\n+    list() materialization would record only the last mutation for every\n+    message.\n+    \"\"\"\n+\n+    def respond(request):\n+        return httpx.Response(",
+      "id": "PRRT_kwDOSbspP864Yrv_",
+      "opened": "2026-11-17T10:39:39Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+      "replies": [
+        {
+          "at": "2026-11-18T07:04:32Z",
+          "body": "Good catch. The sync test now checks that the outgoing request contains both messages, `first` and `second`, in that order. I confirmed the new assertion fails if the generator is consumed before the SDK call. [Fixed in `183c5f50`.](https://github.com/open-telemetry/opentelemetry-python-genai/commit/183c5f508d28a229c7870e9708da47b691862875)",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4610235100"
+        }
+      ],
+      "reviewed": "6ef1ef8deb1956bd7edee8bef9eecd9b90eba324",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4598415404"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "`create_chat_invocation` no longer reads `capture_content`, so the parameter is dead now. Could we drop it from the signature and from the callers here, in the async wrapper, and in `test_utils.py`?\n\n```suggestion\n        chat_invocation = create_chat_invocation(handler, kwargs, instance)\n```",
+      "created": "2026-11-20T23:09:46Z",
+      "hunk": "@@ -67,12 +70,28 @@ def chat_completions_create_v_new(\n     capture_content = handler.should_capture_content()\n \n     def traced_method(wrapped, instance, args, kwargs):\n+        messages_capture = IteratorCapture.from_property(\n+            kwargs, \"messages\", capture_content\n+        )\n+        tools_capture = IteratorCapture.from_property(\n+            kwargs, \"tools\", capture_content\n+        )\n         chat_invocation = create_chat_invocation(\n             handler, kwargs, instance, capture_content=capture_content\n         )",
+      "id": "PRRT_kwDOSbspP866NddL",
+      "opened": "2026-11-20T23:10:42Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+      "replies": [
+        {
+          "at": "2026-11-29T13:47:39Z",
+          "body": "Good catch. `create_chat_invocation` no longer reads `capture_content`, so I dropped it from the signature and from the sync and async callers in `patch.py`, plus the call in `test_utils.py`. Fixed in 953ea324.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4731636814"
+        },
+        {
+          "at": "2026-12-14T05:56:59Z",
+          "body": "After the rebase onto main the SHA cited earlier changed. The same change is now e2cd856d: it drops capture_content from the create_chat_invocation signature, from its callers in patch.py, and from the call in test_utils.py.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4908881578"
+        }
+      ],
+      "reviewed": "183c5f508d28a229c7870e9708da47b691862875",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4648740594"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: the sync wrapper got the shorter comment, maybe match it here?\n\n```suggestion\n                # The SDK consumes request iterators even when it raises.\n```",
+      "created": "2026-11-20T23:09:46Z",
+      "hunk": "@@ -98,12 +117,30 @@ def async_chat_completions_create_v_new(\n     capture_content = handler.should_capture_content()\n \n     async def traced_method(wrapped, instance, args, kwargs):\n+        messages_capture = IteratorCapture.from_property(\n+            kwargs, \"messages\", capture_content\n+        )\n+        tools_capture = IteratorCapture.from_property(\n+            kwargs, \"tools\", capture_content\n+        )\n         chat_invocation = create_chat_invocation(\n             handler, kwargs, instance, capture_content=capture_content\n         )\n \n         try:\n-            result = await wrapped(*args, **kwargs)\n+            try:\n+                result = await wrapped(*args, **kwargs)\n+            finally:\n+                # The SDK has consumed the request iterators by the time\n+                # wrapped() returns, even when it raises; extract() never\n+                # advances them again and swallows its own errors.",
+      "id": "PRRT_kwDOSbspP866NddY",
+      "opened": "2026-11-20T23:10:42Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+      "replies": [
+        {
+          "at": "2026-11-29T13:47:41Z",
+          "body": "Done. The async wrapper now has the same one-line comment as the sync one. Fixed in 953ea324.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4731636959"
+        },
+        {
+          "at": "2026-12-14T05:57:01Z",
+          "body": "After the rebase onto main the SHA cited earlier changed. In the current head (8a9178db) both the sync and async wrappers carry the same one-line comment.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4908881930"
+        },
+        {
+          "at": "2026-12-14T06:16:38Z",
+          "body": "The matching comment is in commit 1c99f8d8 (patch.py, both wrappers).",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4909019744"
+        }
+      ],
+      "reviewed": "183c5f508d28a229c7870e9708da47b691862875",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4648740615"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The request-body assertion protects tool delivery, but this presence check still passes if lazy capture records incorrect tool fields or an incorrectly typed attribute. Assert the exact captured definition with `assert_messages_attribute`, as required by the [test-value rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests). Apply the same assertion in `tests/test_async_chat_completions.py:2032`.",
+      "created": "2026-11-29T13:52:25Z",
+      "hunk": "@@ -2159,6 +2164,198 @@ def assert_no_invalid_type_warning(caplog):\n     assert \"Invalid type\" not in caplog.text\n \n \n+_REQUEST_TEST_COMPLETION = {\n+    \"id\": \"chatcmpl-generator-test\",\n+    \"object\": \"chat.completion\",\n+    \"created\": 1234567890,\n+    \"model\": \"gpt-4o-mini\",\n+    \"choices\": [\n+        {\n+            \"index\": 0,\n+            \"message\": {\"role\": \"assistant\", \"content\": \"Hi!\"},\n+            \"finish_reason\": \"stop\",\n+        }\n+    ],\n+    \"usage\": {\n+        \"prompt_tokens\": 10,\n+        \"completion_tokens\": 5,\n+        \"total_tokens\": 15,\n+    },\n+}\n+\n+\n+def test_chat_completion_messages_generator_reaches_sdk(\n+    span_exporter, instrument_with_content\n+):\n+    \"\"\"A one-shot ``messages`` iterator must still reach the SDK.\n+\n+    Served by a mock transport rather than a cassette, because the assertion is\n+    about the request body the SDK sends.\n+    \"\"\"\n+    seen = {}\n+    test_messages = [\n+        {\"role\": \"user\", \"content\": \"Hello from generator\"},\n+    ]\n+\n+    def respond(request):\n+        seen[\"body\"] = json.loads(request.content)\n+        return httpx.Response(\n+            200,\n+            json=_REQUEST_TEST_COMPLETION,\n+        )\n+\n+    client = OpenAI(\n+        api_key=\"test_openai_api_key\",\n+        base_url=\"http://openai.test\",\n+        http_client=httpx.Client(transport=httpx.MockTransport(respond)),\n+    )\n+    client.chat.completions.create(\n+        model=\"gpt-4o-mini\",\n+        messages=(msg for msg in test_messages),\n+    )\n+\n+    assert seen[\"body\"][\"messages\"] == test_messages\n+    spans = span_exporter.get_finished_spans()\n+    assert len(spans) == 1\n+    assert \"gen_ai.input.messages\" in spans[0].attributes\n+    assert_messages_attribute(\n+        spans[0].attributes[\"gen_ai.input.messages\"],\n+        [\n+            {\n+                \"role\": \"user\",\n+                \"parts\": [{\"type\": \"text\", \"content\": \"Hello from generator\"}],\n+            }\n+        ],\n+    )\n+\n+\n+def test_chat_completion_streaming_messages_generator(\n+    span_exporter, instrument_with_content\n+):\n+    \"\"\"A ``messages`` generator with ``stream=True`` reaches the SDK and is recorded.\"\"\"\n+    seen = {}\n+\n+    def respond(request):\n+        seen[\"body\"] = json.loads(request.content)\n+        body = (\n+            'data: {\"id\":\"chatcmpl-1\",\"object\":\"chat.completion.chunk\",'\n+            '\"created\":1,\"model\":\"gpt-4o-mini\",\"choices\":[{\"index\":0,'\n+            '\"delta\":{\"role\":\"assistant\",\"content\":\"Hi!\"},'\n+            '\"finish_reason\":\"stop\"}]}\\n\\n'\n+            \"data: [DONE]\\n\\n\"\n+        )\n+        return httpx.Response(\n+            200, headers={\"content-type\": \"text/event-stream\"}, content=body\n+        )\n+\n+    client = OpenAI(\n+        api_key=\"test_openai_api_key\",\n+        base_url=\"http://openai.test\",\n+        http_client=httpx.Client(transport=httpx.MockTransport(respond)),\n+    )\n+    test_messages = [{\"role\": \"user\", \"content\": \"hello\"}]\n+    stream = client.chat.completions.create(\n+        model=\"gpt-4o-mini\",\n+        messages=(msg for msg in test_messages),\n+        stream=True,\n+    )\n+    for _ in stream:\n+        pass\n+\n+    assert seen[\"body\"][\"messages\"] == test_messages\n+    (span,) = span_exporter.get_finished_spans()\n+    assert_messages_attribute(\n+        span.attributes[\"gen_ai.input.messages\"],\n+        [{\"role\": \"user\", \"parts\": [{\"type\": \"text\", \"content\": \"hello\"}]}],\n+    )\n+\n+\n+def test_chat_completion_tools_generator_reaches_sdk(\n+    span_exporter, instrument_with_content\n+):\n+    \"\"\"A one-shot ``tools`` iterator must still reach the SDK.\n+\n+    Served by a mock transport rather than a cassette, because the assertion is\n+    about the request body the SDK sends.\n+    \"\"\"\n+    seen = {}\n+    test_tool = {\n+        \"type\": \"function\",\n+        \"function\": {\n+            \"name\": \"get_weather\",\n+            \"description\": \"Get the weather\",\n+            \"parameters\": {\"type\": \"object\", \"properties\": {}},\n+        },\n+    }\n+\n+    def respond(request):\n+        seen[\"body\"] = json.loads(request.content)\n+        return httpx.Response(\n+            200,\n+            json=_REQUEST_TEST_COMPLETION,\n+        )\n+\n+    client = OpenAI(\n+        api_key=\"test_openai_api_key\",\n+        base_url=\"http://openai.test\",\n+        http_client=httpx.Client(transport=httpx.MockTransport(respond)),\n+    )\n+    client.chat.completions.create(\n+        model=\"gpt-4o-mini\",\n+        messages=[{\"role\": \"user\", \"content\": \"Weather?\"}],\n+        tools=(tool for tool in [test_tool]),\n+    )\n+\n+    assert seen[\"body\"][\"tools\"] == [test_tool]\n+    spans = span_exporter.get_finished_spans()\n+    assert len(spans) == 1\n+    assert \"gen_ai.tool.definitions\" in spans[0].attributes",
+      "id": "PRRT_kwDOSbspP869OtlP",
+      "opened": "2026-11-29T13:52:26Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+      "replies": [],
+      "reviewed": "953ea32435311edc74ec9dc3788d67aaeb8039ff",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4731653420"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This no-content test passes even if instrumentation eagerly converts the generators to lists, so it does not protect the claimed laziness. Use a generator that yields the same dictionary with two different values, and assert both distinct outgoing values plus absent content attributes under the [regression-test guidance](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests). Apply the same coverage in `tests/test_async_chat_completions.py:2068–2069`.",
+      "created": "2026-11-29T13:52:26Z",
+      "hunk": "@@ -2159,6 +2164,198 @@ def assert_no_invalid_type_warning(caplog):\n     assert \"Invalid type\" not in caplog.text\n \n \n+_REQUEST_TEST_COMPLETION = {\n+    \"id\": \"chatcmpl-generator-test\",\n+    \"object\": \"chat.completion\",\n+    \"created\": 1234567890,\n+    \"model\": \"gpt-4o-mini\",\n+    \"choices\": [\n+        {\n+            \"index\": 0,\n+            \"message\": {\"role\": \"assistant\", \"content\": \"Hi!\"},\n+            \"finish_reason\": \"stop\",\n+        }\n+    ],\n+    \"usage\": {\n+        \"prompt_tokens\": 10,\n+        \"completion_tokens\": 5,\n+        \"total_tokens\": 15,\n+    },\n+}\n+\n+\n+def test_chat_completion_messages_generator_reaches_sdk(\n+    span_exporter, instrument_with_content\n+):\n+    \"\"\"A one-shot ``messages`` iterator must still reach the SDK.\n+\n+    Served by a mock transport rather than a cassette, because the assertion is\n+    about the request body the SDK sends.\n+    \"\"\"\n+    seen = {}\n+    test_messages = [\n+        {\"role\": \"user\", \"content\": \"Hello from generator\"},\n+    ]\n+\n+    def respond(request):\n+        seen[\"body\"] = json.loads(request.content)\n+        return httpx.Response(\n+            200,\n+            json=_REQUEST_TEST_COMPLETION,\n+        )\n+\n+    client = OpenAI(\n+        api_key=\"test_openai_api_key\",\n+        base_url=\"http://openai.test\",\n+        http_client=httpx.Client(transport=httpx.MockTransport(respond)),\n+    )\n+    client.chat.completions.create(\n+        model=\"gpt-4o-mini\",\n+        messages=(msg for msg in test_messages),\n+    )\n+\n+    assert seen[\"body\"][\"messages\"] == test_messages\n+    spans = span_exporter.get_finished_spans()\n+    assert len(spans) == 1\n+    assert \"gen_ai.input.messages\" in spans[0].attributes\n+    assert_messages_attribute(\n+        spans[0].attributes[\"gen_ai.input.messages\"],\n+        [\n+            {\n+                \"role\": \"user\",\n+                \"parts\": [{\"type\": \"text\", \"content\": \"Hello from generator\"}],\n+            }\n+        ],\n+    )\n+\n+\n+def test_chat_completion_streaming_messages_generator(\n+    span_exporter, instrument_with_content\n+):\n+    \"\"\"A ``messages`` generator with ``stream=True`` reaches the SDK and is recorded.\"\"\"\n+    seen = {}\n+\n+    def respond(request):\n+        seen[\"body\"] = json.loads(request.content)\n+        body = (\n+            'data: {\"id\":\"chatcmpl-1\",\"object\":\"chat.completion.chunk\",'\n+            '\"created\":1,\"model\":\"gpt-4o-mini\",\"choices\":[{\"index\":0,'\n+            '\"delta\":{\"role\":\"assistant\",\"content\":\"Hi!\"},'\n+            '\"finish_reason\":\"stop\"}]}\\n\\n'\n+            \"data: [DONE]\\n\\n\"\n+        )\n+        return httpx.Response(\n+            200, headers={\"content-type\": \"text/event-stream\"}, content=body\n+        )\n+\n+    client = OpenAI(\n+        api_key=\"test_openai_api_key\",\n+        base_url=\"http://openai.test\",\n+        http_client=httpx.Client(transport=httpx.MockTransport(respond)),\n+    )\n+    test_messages = [{\"role\": \"user\", \"content\": \"hello\"}]\n+    stream = client.chat.completions.create(\n+        model=\"gpt-4o-mini\",\n+        messages=(msg for msg in test_messages),\n+        stream=True,\n+    )\n+    for _ in stream:\n+        pass\n+\n+    assert seen[\"body\"][\"messages\"] == test_messages\n+    (span,) = span_exporter.get_finished_spans()\n+    assert_messages_attribute(\n+        span.attributes[\"gen_ai.input.messages\"],\n+        [{\"role\": \"user\", \"parts\": [{\"type\": \"text\", \"content\": \"hello\"}]}],\n+    )\n+\n+\n+def test_chat_completion_tools_generator_reaches_sdk(\n+    span_exporter, instrument_with_content\n+):\n+    \"\"\"A one-shot ``tools`` iterator must still reach the SDK.\n+\n+    Served by a mock transport rather than a cassette, because the assertion is\n+    about the request body the SDK sends.\n+    \"\"\"\n+    seen = {}\n+    test_tool = {\n+        \"type\": \"function\",\n+        \"function\": {\n+            \"name\": \"get_weather\",\n+            \"description\": \"Get the weather\",\n+            \"parameters\": {\"type\": \"object\", \"properties\": {}},\n+        },\n+    }\n+\n+    def respond(request):\n+        seen[\"body\"] = json.loads(request.content)\n+        return httpx.Response(\n+            200,\n+            json=_REQUEST_TEST_COMPLETION,\n+        )\n+\n+    client = OpenAI(\n+        api_key=\"test_openai_api_key\",\n+        base_url=\"http://openai.test\",\n+        http_client=httpx.Client(transport=httpx.MockTransport(respond)),\n+    )\n+    client.chat.completions.create(\n+        model=\"gpt-4o-mini\",\n+        messages=[{\"role\": \"user\", \"content\": \"Weather?\"}],\n+        tools=(tool for tool in [test_tool]),\n+    )\n+\n+    assert seen[\"body\"][\"tools\"] == [test_tool]\n+    spans = span_exporter.get_finished_spans()\n+    assert len(spans) == 1\n+    assert \"gen_ai.tool.definitions\" in spans[0].attributes\n+\n+\n+def test_chat_completion_generator_no_content_transparency(\n+    span_exporter, instrument_no_content\n+):\n+    \"\"\"When content capture is disabled, generator inputs must reach the SDK\n+    unmaterialized by instrumentation and recorded spans must not contain content attributes.\"\"\"\n+    seen = {}\n+    test_messages = [\n+        {\"role\": \"user\", \"content\": \"Hello without capture\"},\n+    ]\n+    test_tool = {\n+        \"type\": \"function\",\n+        \"function\": {\n+            \"name\": \"get_weather\",\n+            \"description\": \"Get the weather\",\n+            \"parameters\": {\"type\": \"object\", \"properties\": {}},\n+        },\n+    }\n+\n+    def respond(request):\n+        seen[\"body\"] = json.loads(request.content)\n+        return httpx.Response(\n+            200,\n+            json=_REQUEST_TEST_COMPLETION,\n+        )\n+\n+    client = OpenAI(\n+        api_key=\"test_openai_api_key\",\n+        base_url=\"http://openai.test\",\n+        http_client=httpx.Client(transport=httpx.MockTransport(respond)),\n+    )\n+    client.chat.completions.create(\n+        model=\"gpt-4o-mini\",\n+        messages=(msg for msg in test_messages),\n+        tools=(tool for tool in [test_tool]),",
+      "id": "PRRT_kwDOSbspP869Otlg",
+      "opened": "2026-11-29T13:52:26Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+      "replies": [],
+      "reviewed": "953ea32435311edc74ec9dc3788d67aaeb8039ff",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4731653444"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: this import is shadowed by the existing `httpx = getattr(base_client, \"httpx2\", None) or base_client.httpx` below, so it can go.\n\n```suggestion\n```",
+      "created": "2026-12-01T22:36:24Z",
+      "hunk": "@@ -3,9 +3,14 @@\n \n # pylint: disable=too-many-locals,too-many-lines\n \n+import json\n import logging\n import os\n \n+try:\n+    import httpx2 as httpx\n+except ImportError:\n+    import httpx",
+      "id": "PRRT_kwDOSbspP86-VINe",
+      "opened": "2026-12-01T22:37:40Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+      "replies": [
+        {
+          "at": "2026-12-14T05:57:03Z",
+          "body": "Removed in 8a9178db; the module-level `httpx = getattr(base_client, \"httpx2\", None) or base_client.httpx` is the only httpx binding now.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4908882360"
+        }
+      ],
+      "reviewed": "9cc8960f88d29376e0d4c75a979e110acd732548",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4762004608"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: same here, shadowed by the existing `httpx = getattr(base_client, ...)` below.\n\n```suggestion\n```",
+      "created": "2026-12-01T22:36:24Z",
+      "hunk": "@@ -3,6 +3,12 @@\n \n # pylint: disable=too-many-locals,too-many-lines\n \n+import json\n+\n+try:\n+    import httpx2 as httpx\n+except ImportError:\n+    import httpx",
+      "id": "PRRT_kwDOSbspP86-VINt",
+      "opened": "2026-12-01T22:37:40Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py",
+      "replies": [
+        {
+          "at": "2026-12-14T05:57:04Z",
+          "body": "Removed in 8a9178db, same as the sync test file.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4908882700"
+        }
+      ],
+      "reviewed": "9cc8960f88d29376e0d4c75a979e110acd732548",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4762004642"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The extraction callbacks still run when `capture_content` is false: `IteratorCapture.extract` passes `None` to `_prepare_input_messages`, which allocates an empty list that is then assigned to the invocation. Guard this block so message/tool conversion and assignment happen only when content capture is enabled; the async block at `patch.py:162-167` has the same behavior.",
+      "created": "2026-12-14T06:36:09Z",
+      "hunk": "@@ -101,12 +104,26 @@ def chat_completions_create_v_new(\n     capture_content = handler.should_capture_content()\n \n     def traced_method(wrapped, instance, args, kwargs):\n-        chat_invocation = create_chat_invocation(\n-            handler, kwargs, instance, capture_content=capture_content\n+        messages_capture = IteratorCapture.from_property(\n+            kwargs, \"messages\", capture_content\n         )\n+        tools_capture = IteratorCapture.from_property(\n+            kwargs, \"tools\", capture_content\n+        )\n+        chat_invocation = create_chat_invocation(handler, kwargs, instance)\n \n         with chat_invocation.activate():\n-            result = wrapped(*args, **kwargs)\n+            try:\n+                result = wrapped(*args, **kwargs)\n+            finally:\n+                # The SDK consumes request iterators even when it raises.\n+                chat_invocation.input_messages = (\n+                    messages_capture.extract(_prepare_input_messages) or []\n+                )\n+                chat_invocation.tool_definitions = tools_capture.extract(\n+                    _prepare_tool_definitions\n+                )",
+      "id": "PRRT_kwDOSbspP87DpwIY",
+      "opened": "2026-12-14T06:36:09Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+      "replies": [],
+      "reviewed": "3d13de7519b169ebf69353ccacf16d09e5a84c4c",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4909163473"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new capture setup and extraction duplicate the sync wrapper's logic. Please share this lifecycle through a helper or context manager, leaving only the SDK invocation sync/async-specific, so changes to captured properties or failure handling cannot drift between variants ([DRY rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/AGENTS.md#guidelines)).",
+      "created": "2026-12-14T06:36:09Z",
+      "hunk": "@@ -129,12 +146,26 @@ def async_chat_completions_create_v_new(\n     capture_content = handler.should_capture_content()\n \n     async def traced_method(wrapped, instance, args, kwargs):\n-        chat_invocation = create_chat_invocation(\n-            handler, kwargs, instance, capture_content=capture_content\n+        messages_capture = IteratorCapture.from_property(\n+            kwargs, \"messages\", capture_content\n         )\n+        tools_capture = IteratorCapture.from_property(\n+            kwargs, \"tools\", capture_content\n+        )\n+        chat_invocation = create_chat_invocation(handler, kwargs, instance)\n \n         with chat_invocation.activate():\n-            result = await wrapped(*args, **kwargs)\n+            try:\n+                result = await wrapped(*args, **kwargs)\n+            finally:\n+                # The SDK consumes request iterators even when it raises.\n+                chat_invocation.input_messages = (\n+                    messages_capture.extract(_prepare_input_messages) or []\n+                )\n+                chat_invocation.tool_definitions = tools_capture.extract(\n+                    _prepare_tool_definitions",
+      "id": "PRRT_kwDOSbspP87DpwIz",
+      "opened": "2026-12-14T06:36:09Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+      "replies": [],
+      "reviewed": "3d13de7519b169ebf69353ccacf16d09e5a84c4c",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4909163523"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new helper accepts `dict[str, Any]`, leaving its request mutations unchecked despite the repository's [instrumentation typing guidance](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/AGENTS.md#guidelines). Please type the captured messages/tools using the supported OpenAI SDK request types and narrow them at this boundary.",
+      "created": "2026-12-16T08:19:27Z",
+      "hunk": "@@ -94,19 +98,46 @@ def _create_embedding_invocation(\n     return invocation\n \n \n+@contextmanager\n+def _capture_chat_request(\n+    kwargs: dict[str, Any],",
+      "id": "PRRT_kwDOSbspP87E3QRk",
+      "opened": "2026-12-16T08:19:28Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+      "replies": [],
+      "reviewed": "a3cb8fc6331d0d6c19138b0546aa5bf31e4c47c5",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/864#discussion_r4942703230"
+    }
+  ]
+}

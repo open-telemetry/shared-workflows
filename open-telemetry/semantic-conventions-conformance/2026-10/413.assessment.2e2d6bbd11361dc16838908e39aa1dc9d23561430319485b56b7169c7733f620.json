@@ -1,0 +1,158 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c1fa1df149b990dfb1bcf853d46b7584a97f27afa2f06ae8e0f1a2611edbea41",
+  "input_digest": "2e2d6bbd11361dc16838908e39aa1dc9d23561430319485b56b7169c7733f620",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e31afee9baad3a12ca0a2ac9d936efc50c99e9ef/tools/gen-ai/mock-server/src/genai_mock_server/assistants.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a4321907b3768c468966538a459130ac6b095bdc/tools/gen-ai/mock-server/src/genai_mock_server/assistants.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e31afee9baad3a12ca0a2ac9d936efc50c99e9ef/tools/gen-ai/mock-server/tests/test_assistants_stream.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a4321907b3768c468966538a459130ac6b095bdc/tools/gen-ai/mock-server/tests/test_assistants_stream.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/879a35d5c27985e081ee6f253dff85fc170e44b6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    empty = {\"type\": \"tool_calls\", \"tool_calls\": []}\n    for event in (\"thread.run.step.created\", \"thread.run.step.in_progress\"):\n        yield _sse_event(\n            event, _run_step(run, \"in_progress\", empty, _TOOL_STEP_ID)\n        )\n    for index, call in enumerate(_pending_tool_calls(run)):\n        function = call[\"function\"]\n        yield _tool_call_step_delta(\n            {\n                \"index\": index,\n                \"id\": call[\"id\"],\n                \"type\": \"function\",\n                \"function\": {\"name\": function[\"name\"], \"arguments\": \"\"},\n            }\n        )\n        yield _tool_call_step_delta(\n            {\n                \"index\": index,\n                \"type\": \"function\",\n                \"function\": {\"arguments\": function[\"arguments\"]},\n            }\n        )",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/assistants.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a4321907b3768c468966538a459130ac6b095bdc/tools/gen-ai/mock-server/src/genai_mock_server/assistants.py"
+        },
+        "reviewed": {
+          "excerpt": "def _stream_requires_action(run):\n    tool_calls = run[\"required_action\"][\"submit_tool_outputs\"][\"tool_calls\"]\n    step_details = {\"type\": \"tool_calls\", \"tool_calls\": tool_calls}\n    for event, status in (\n        (\"thread.run.step.created\", \"in_progress\"),\n        (\"thread.run.step.in_progress\", \"in_progress\"),\n    ):\n        yield _sse_event(\n            event, _run_step(run, status, step_details, \"step-mock-001\")\n        )\n    yield _sse_event(\"thread.run.requires_action\", run)",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/assistants.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e31afee9baad3a12ca0a2ac9d936efc50c99e9ef/tools/gen-ai/mock-server/src/genai_mock_server/assistants.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6xVgqz",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e31afee9baad3a12ca0a2ac9d936efc50c99e9ef/tools/gen-ai/mock-server/src/genai_mock_server/assistants.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a4321907b3768c468966538a459130ac6b095bdc/tools/gen-ai/mock-server/src/genai_mock_server/assistants.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e31afee9baad3a12ca0a2ac9d936efc50c99e9ef/tools/gen-ai/mock-server/tests/test_assistants_stream.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a4321907b3768c468966538a459130ac6b095bdc/tools/gen-ai/mock-server/tests/test_assistants_stream.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/879a35d5c27985e081ee6f253dff85fc170e44b6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    yield _sse_event(\n        \"thread.run.requires_action\", _with_status(run, \"requires_action\")\n    )",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/assistants.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a4321907b3768c468966538a459130ac6b095bdc/tools/gen-ai/mock-server/src/genai_mock_server/assistants.py"
+        },
+        "reviewed": {
+          "excerpt": "    yield _sse_event(\"thread.run.requires_action\", run)",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/assistants.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e31afee9baad3a12ca0a2ac9d936efc50c99e9ef/tools/gen-ai/mock-server/src/genai_mock_server/assistants.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6xVgrR",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e31afee9baad3a12ca0a2ac9d936efc50c99e9ef/tools/gen-ai/mock-server/src/genai_mock_server/assistants.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a4321907b3768c468966538a459130ac6b095bdc/tools/gen-ai/mock-server/src/genai_mock_server/assistants.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e31afee9baad3a12ca0a2ac9d936efc50c99e9ef/tools/gen-ai/mock-server/tests/test_assistants_stream.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a4321907b3768c468966538a459130ac6b095bdc/tools/gen-ai/mock-server/tests/test_assistants_stream.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/879a35d5c27985e081ee6f253dff85fc170e44b6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _stream_submitted_run(run, tool_calls):\n    yield _sse_event(\"thread.run.queued\", _with_status(run, \"queued\"))\n    yield _sse_event(\"thread.run.in_progress\", _with_status(run, \"in_progress\"))\n    if tool_calls:\n        yield _sse_event(\n            \"thread.run.step.completed\",\n            _completed_tool_step(run, tool_calls, run[\"tool_outputs\"]),\n        )\n    yield from _stream_answer(run)\n    yield from _stream_done()",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/assistants.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a4321907b3768c468966538a459130ac6b095bdc/tools/gen-ai/mock-server/src/genai_mock_server/assistants.py"
+        },
+        "reviewed": {
+          "excerpt": "def _stream_submitted_run(run):\n    yield _sse_event(\"thread.run.queued\", _with_status(run, \"queued\"))\n    yield _sse_event(\"thread.run.in_progress\", _with_status(run, \"in_progress\"))\n    yield from _stream_answer(run)\n    yield from _stream_done()",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/assistants.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e31afee9baad3a12ca0a2ac9d936efc50c99e9ef/tools/gen-ai/mock-server/src/genai_mock_server/assistants.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6xVgrh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e31afee9baad3a12ca0a2ac9d936efc50c99e9ef/tools/gen-ai/mock-server/src/genai_mock_server/assistants.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a4321907b3768c468966538a459130ac6b095bdc/tools/gen-ai/mock-server/src/genai_mock_server/assistants.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/879a35d5c27985e081ee6f253dff85fc170e44b6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def create_thread_and_run():\n    body = request.get_json(silent=True) or {}\n    run = _start_run(body, thread_id=\"thread-mock-001\")\n    if body.get(\"stream\"):\n        return _event_stream(_stream_run(run, thread=create_thread()))\n    return run",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/assistants.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a4321907b3768c468966538a459130ac6b095bdc/tools/gen-ai/mock-server/src/genai_mock_server/assistants.py"
+        },
+        "reviewed": {
+          "excerpt": "def create_thread_and_run():\n    body = request.get_json(silent=True) or {}\n    run = _run_response(body, thread_id=\"thread-mock-001\")\n    if body.get(\"stream\"):\n        return _event_stream(_stream_run(run, thread=create_thread()))\n    return run",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/assistants.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e31afee9baad3a12ca0a2ac9d936efc50c99e9ef/tools/gen-ai/mock-server/src/genai_mock_server/assistants.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6xVgsE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e3e2f7633bc2ebb8c6bd5d83393ff1057af1b4de/tools/gen-ai/mock-server/src/genai_mock_server/assistants.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a4321907b3768c468966538a459130ac6b095bdc/tools/gen-ai/mock-server/src/genai_mock_server/assistants.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a4321907b3768c468966538a459130ac6b095bdc/tools/gen-ai/mock-server/tests/test_assistants_stream.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/42559a5599b82304d53e10b3d224849ca285dd0c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def submit_tool_outputs(thread_id, run_id):\n    body = request.get_json(silent=True) or {}\n    existing_run = _runs.get(run_id) or {}\n    run = _run_response(\n        existing_run,\n        thread_id=thread_id,\n        run_id=run_id,\n        status=\"completed\",\n    )\n    run[\"tool_outputs\"] = body.get(\"tool_outputs\", [])\n    _runs[run_id] = run\n    if body.get(\"stream\"):\n        tool_calls = _run_tool_calls.get(run_id, [])\n        return _event_stream(_stream_submitted_run(run, tool_calls))\n    return run",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/assistants.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a4321907b3768c468966538a459130ac6b095bdc/tools/gen-ai/mock-server/src/genai_mock_server/assistants.py"
+        },
+        "reviewed": {
+          "excerpt": "def submit_tool_outputs(thread_id, run_id):\n    body = request.get_json(silent=True) or {}\n    existing_run = _runs.get(run_id) or {}\n    tool_calls = (\n        _pending_tool_calls(existing_run) if \"required_action\" in existing_run else []\n    )\n    run = _run_response(\n        existing_run,\n        thread_id=thread_id,\n        run_id=run_id,\n        status=\"completed\",\n    )\n    run[\"tool_outputs\"] = body.get(\"tool_outputs\", [])\n    _runs[run_id] = run\n    if body.get(\"stream\"):\n        return _event_stream(_stream_submitted_run(run, tool_calls))\n    return run",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/assistants.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e3e2f7633bc2ebb8c6bd5d83393ff1057af1b4de/tools/gen-ai/mock-server/src/genai_mock_server/assistants.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6yMuS8",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e3e2f7633bc2ebb8c6bd5d83393ff1057af1b4de/tools/gen-ai/mock-server/src/genai_mock_server/assistants.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a4321907b3768c468966538a459130ac6b095bdc/tools/gen-ai/mock-server/src/genai_mock_server/assistants.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a4321907b3768c468966538a459130ac6b095bdc/tools/gen-ai/mock-server/tests/test_assistants_stream.py"
+      ],
+      "id": "PRRT_kwDOTuzK5c6yMuSy",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "317dfc710f1d66bac1a81ab300bdd027eaa8d1371a513d4c929cb44bb6c70183",
+  "input_digest": "c0b584f83c370c562e1af1a3cd4c015b7962de99540a9fe53d50e3e9ffb31d01",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f9924ee761d6f39f14b07756b06f8bf2cf1e6e7f/instrumentation/opentelemetry-instrumentation-genai-ollama/tests/test_chat.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d40f73d35960036350b22038bdd75d5a696b2a2e/instrumentation/opentelemetry-instrumentation-genai-ollama/tests/test_chat.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/c4529df5d262c981de5e35772770e3f2f3c9a43a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    hook = MagicMock(spec=CompletionHook) if with_completion_hook else None\n    client = (\n        ollama.AsyncClient(host=HOST)\n        if asynchronous\n        else ollama.Client(host=HOST)\n    )\n    with (\n        instrument(\n            instrumentor=OllamaInstrumentor(),\n            tracer_provider=tracer_provider,\n            logger_provider=logger_provider,\n            meter_provider=meter_provider,\n            content_capture=\"NO_CONTENT\",\n            completion_hook=hook,\n        ),\n        vcr.use_cassette(cassette) as recording,\n    ):\n        response = client.chat(stream=True, **request_kwargs)\n        stream = await response if asynchronous else response",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-ollama/tests/test_chat.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d40f73d35960036350b22038bdd75d5a696b2a2e/instrumentation/opentelemetry-instrumentation-genai-ollama/tests/test_chat.py"
+        },
+        "reviewed": {
+          "excerpt": "    client = (\n        ollama.AsyncClient(host=HOST)\n        if asynchronous\n        else ollama.Client(host=HOST)\n    )\n    with vcr.use_cassette(cassette) as recording:\n        response = client.chat(stream=True, **request_kwargs)\n        stream = await response if asynchronous else response",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-ollama/tests/test_chat.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f9924ee761d6f39f14b07756b06f8bf2cf1e6e7f/instrumentation/opentelemetry-instrumentation-genai-ollama/tests/test_chat.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP863JZgw",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c4529df5d262c981de5e35772770e3f2f3c9a43a/instrumentation/opentelemetry-instrumentation-genai-ollama/src/opentelemetry/instrumentation/genai/ollama/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d40f73d35960036350b22038bdd75d5a696b2a2e/instrumentation/opentelemetry-instrumentation-genai-ollama/src/opentelemetry/instrumentation/genai/ollama/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/d6c4b648ef6d8902cf4469434764eb021681fb42"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        # Only the last chunk carries the done reason and token counts. They are\n        # applied when the stream ends so every chunk is timed with the same attributes.\n        if chunk.done:\n            self._self_final_metadata = {\n                \"model\": chunk.model,\n                \"done_reason\": chunk.done_reason,\n                \"prompt_eval_count\": chunk.prompt_eval_count,\n                \"eval_count\": chunk.eval_count,\n            }\n\n    def _record_response(self) -> None:\n        invocation = self._self_invocation\n        if self._self_final_metadata is not None:\n            apply_final_chunk(\n                invocation=invocation,\n                response=self._self_final_metadata,\n                has_tool_calls=self._self_has_tool_calls,\n            )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-ollama/src/opentelemetry/instrumentation/genai/ollama/stream.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d40f73d35960036350b22038bdd75d5a696b2a2e/instrumentation/opentelemetry-instrumentation-genai-ollama/src/opentelemetry/instrumentation/genai/ollama/stream.py"
+        },
+        "reviewed": {
+          "excerpt": "        # Only the last chunk carries the done reason and token counts.\n        if chunk.done:\n            apply_final_chunk(\n                invocation=self._self_invocation,\n                response=chunk,\n                has_tool_calls=self._self_has_tool_calls,\n            )\n\n    def _record_response(self) -> None:\n        invocation = self._self_invocation",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-ollama/src/opentelemetry/instrumentation/genai/ollama/stream.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c4529df5d262c981de5e35772770e3f2f3c9a43a/instrumentation/opentelemetry-instrumentation-genai-ollama/src/opentelemetry/instrumentation/genai/ollama/stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP864Hyr-",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

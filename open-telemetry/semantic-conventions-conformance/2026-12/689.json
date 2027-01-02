@@ -1,0 +1,40 @@
+{
+  "head": "97d4354c60af12d18a18cd55f6b5cc86d132546c",
+  "merge": "753393b120b5801b5258a10ed6b3cd1aef3d665c",
+  "merged": "2026-12-22T04:09:56Z",
+  "missing_roots": 0,
+  "number": 689,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "When the value isn't determined, this reads as \"drop the attribute\", which also drops the presence check that contracts already use for things like `server.port`.\n\n```suggestion\n- Skip defensive checks for conditions the runner or fixture already guarantees. Only assert attributes that verify the workload ran as intended or check a specific semantic convention requirement. Assert exact values only when the scenario determines them; otherwise use `{present: true}` if the attribute must be emitted.\n```",
+      "created": "2026-12-20T02:21:04Z",
+      "hunk": "@@ -12,4 +12,4 @@ applyTo: \"scenarios/**\"\n \n - Keep telemetry configuration local to the components under test when possible. If the integration requires global configuration, or the scenario is testing global setup itself, run it in a dedicated process or page so unrelated code doesn't share that configuration.\n \n-- Skip defensive checks for conditions the runner or fixture already guarantees. Keep checks that verify the workload ran as intended.\n+- Skip defensive checks for conditions the runner or fixture already guarantees. Only assert attributes that verify the workload ran as intended or check a specific semantic convention requirement. Assert exact values only when the scenario determines them.",
+      "id": "PRRT_kwDOTuzK5c7Gmn-6",
+      "opened": "2026-12-20T20:02:13Z",
+      "path": ".github/instructions/conformance-scenarios.instructions.md",
+      "replies": [],
+      "reviewed": "3fd8cba183cf44b2768976221f8572eb846d221b",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/689#discussion_r4990993168"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please separate defensive checks, attribute selection, and exact-value matching into their own bullets. They can be violated and corrected independently, whereas `.github/instructions/instruction-authoring.instructions.md:25` requires independently fixable requirements to have separate top-level bullets.",
+      "created": "2026-12-22T03:43:24Z",
+      "hunk": "@@ -12,4 +12,4 @@ applyTo: \"scenarios/**\"\n \n - Keep telemetry configuration local to the components under test when possible. If the integration requires global configuration, or the scenario is testing global setup itself, run it in a dedicated process or page so unrelated code doesn't share that configuration.\n \n-- Skip defensive checks for conditions the runner or fixture already guarantees. Keep checks that verify the workload ran as intended.\n+- Skip defensive checks for conditions the runner or fixture already guarantees. Only assert attributes that verify the workload ran as intended or check a specific semantic convention requirement. Assert exact values only when the scenario determines them; otherwise use `{present: true}` if the attribute must be emitted.",
+      "id": "PRRT_kwDOTuzK5c7HWIKD",
+      "opened": "2026-12-22T03:43:24Z",
+      "path": ".github/instructions/conformance-scenarios.instructions.md",
+      "replies": [],
+      "reviewed": "97d4354c60af12d18a18cd55f6b5cc86d132546c",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/689#discussion_r5011384920"
+    }
+  ]
+}

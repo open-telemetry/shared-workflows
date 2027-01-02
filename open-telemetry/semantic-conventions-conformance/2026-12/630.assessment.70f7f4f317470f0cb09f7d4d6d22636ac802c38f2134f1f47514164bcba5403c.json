@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "6370b3b66c2020cdaedfc9918582f2e138a463354a79315e2bce5a8b4a168de5",
+  "input_digest": "70f7f4f317470f0cb09f7d4d6d22636ac802c38f2134f1f47514164bcba5403c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fc7cf0c1708784edd8dfc6d2e1fc05e4a84ef425/.github/instructions/conformance-scenarios.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f38d6d0f45b3d19ae700c7a3c1f3a638aaac597/.github/instructions/conformance-scenarios.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/cb488a756829e243a1231d7ca5f3a8c0394af078"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Java-agent library scenarios leave instrumentation for the library and its underlying stack at the agent defaults. Check what the agent emits without requiring a particular instrumentation scope.",
+          "path": ".github/instructions/conformance-scenarios.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3f38d6d0f45b3d19ae700c7a3c1f3a638aaac597/.github/instructions/conformance-scenarios.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- Java-agent scenarios for a library use the agent's default instrumentation enablement and measure what it emits for that library. Do not isolate instrumentation modules or require a particular module's scope unless the scenario explicitly tests that module or a non-default configuration. Domain-only telemetry filters and explicit semantic-convention version choices are not module isolation.",
+          "path": ".github/instructions/conformance-scenarios.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fc7cf0c1708784edd8dfc6d2e1fc05e4a84ef425/.github/instructions/conformance-scenarios.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DTKFT",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

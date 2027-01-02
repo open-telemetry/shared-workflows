@@ -1,0 +1,31 @@
+{
+  "head": "acbc28830f78ba60500c6bb29da03c2d09e46d66",
+  "merge": "a7064a65a88833daefa2664993b8b3bca9045257",
+  "merged": "2026-12-24T20:57:58Z",
+  "missing_roots": 0,
+  "number": 739,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "adityareddy-dev"
+      },
+      "body": "Here we are writing undeclared events as `signal_type: event`. Everywhere else we write them as `log`.\n\nWeaver's own data.json data is `signal_type: log` for events, and the `tools/runner/README.md` only has `span`, `metric` and `log`.\n\nIt seems like we should write `log` here for events. `span` and `metric` are correct here.",
+      "created": "2026-12-24T10:06:41Z",
+      "hunk": "@@ -451,15 +448,29 @@ def _hashable(value: object) -> object:\n def _check_names(\n     kind: str, *, expected: set[str], seen: set[str]\n ) -> list[str]:\n-    \"\"\"A declared list is exact: nothing missing and nothing extra.\"\"\"\n-    failures: list[str] = []\n+    \"\"\"Every declared name must be emitted.\"\"\"\n     if missing := expected - seen:\n-        failures.append(\n+        return [\n             f\"expected {kind}s {sorted(missing)} but they were not emitted\"\n-        )\n-    if extra := seen - expected:\n-        failures.append(f\"undeclared {kind}s emitted: {sorted(extra)}\")\n-    return failures\n+        ]\n+    return []\n+\n+\n+def _undeclared_names(\n+    spec: ScenarioSpec, kind: str, extra: set[str]\n+) -> list[dict[str, object]]:\n+    \"\"\"Emitted names a declared list leaves out, recorded rather than failing.\"\"\"\n+    return [\n+        {\n+            \"id\": f\"contract_undeclared_{kind}\",\n+            \"level\": \"violation\",\n+            \"message\": f\"{kind} '{name}' is not declared\",\n+            \"context\": {\"scenario\": spec.name, \"name\": name},\n+            \"signal_type\": kind,",
+      "id": "PRRT_kwDOTuzK5c7IilKZ",
+      "opened": "2026-12-24T10:06:41Z",
+      "path": "tools/runner/src/opentelemetry/conformance/_checks.py",
+      "replies": [
+        {
+          "at": "2026-12-24T20:26:49Z",
+          "body": "addressed in https://github.com/open-telemetry/semantic-conventions-conformance/pull/739/commits/acbc28830f78ba60500c6bb29da03c2d09e46d66, thanks!",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/739#discussion_r5049960842"
+        }
+      ],
+      "reviewed": "a3ee8bad43fc4a4adccc7f6ccceb4c03a0dde200",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/739#discussion_r5044899906"
+    }
+  ]
+}

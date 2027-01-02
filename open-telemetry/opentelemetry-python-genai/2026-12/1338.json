@@ -1,0 +1,280 @@
+{
+  "head": "18ddeb0a963c708a42e884e9201690aa64bd9599",
+  "merge": "b9a408d830ce4b4d5b02a39e74491f54e3dea440",
+  "merged": "2026-12-28T19:19:36Z",
+  "missing_roots": 0,
+  "number": 1338,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new error test raises only after successful inference and tool calls, so it does not protect attempted-call counts when either operation fails. Add public-agent tests for a provider failure, an interrupted model stream, and a propagating tool failure, asserting the corresponding attempted-call counts and unchanged exceptions, per the [error-path test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests). The tool-count branch at `patch.py:141–142` needs the same coverage.",
+      "created": "2026-12-21T01:32:18Z",
+      "hunk": "@@ -80,12 +99,36 @@ def wrap_agent_run(\n     # Agent.run() is a generator function; calling it never raises.\n     result = wrapped(*args, **kwargs)\n     messages: Any = get_argument(\"messages\", wrapped, args, kwargs, default=[])\n-    invocation = create_agent_invocation(handler, instance, messages)\n+    ref = _ActiveAgentRef(agent=instance)\n+    invocation = create_agent_invocation(\n+        handler,\n+        instance,\n+        messages,\n+        context=set_value(_ACTIVE_AGENT_KEY, ref),\n+    )\n+    invocation.inference_calls = 0\n+    invocation.tool_calls = 0\n+    ref.invocation = invocation\n     return _AgentRunStreamWrapper(\n         result, invocation, handler.should_capture_content()\n     )\n \n \n+def wrap_agent_call_llm(\n+    wrapped: Callable[..., Any],\n+    instance: Any,\n+    args: tuple[Any, ...],\n+    kwargs: dict[str, Any],\n+) -> Any:\n+    \"\"\"Wrapper for ``Agent._call_llm()`` counting inference calls on the active agent.\"\"\"\n+    agent_invocation = _current_agent_invocation(instance)\n+    if agent_invocation is not None:\n+        agent_invocation.inference_calls = (\n+            agent_invocation.inference_calls or 0\n+        ) + 1",
+      "id": "PRRT_kwDOSbspP87Gywbs",
+      "opened": "2026-12-21T01:32:19Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/patch.py",
+      "replies": [],
+      "reviewed": "7ed182fb15352206cfdd99fbcb65e3e9c3e2b43e",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1338#discussion_r4996122871"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new topology/error tests use this hand-built SDK mock together with patched `_run` implementations, so they cannot detect mismatches with real Qwen model behavior. The [instrumentation test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests) require public-client tests rather than mocked SDK types. Exercise these cases through real agents and recorded provider responses instead.",
+      "created": "2026-12-21T01:32:19Z",
+      "hunk": "@@ -592,3 +592,297 @@ def fake_run(messages, **kwargs):\n     assert list(output_data[0][\"parts\"]) == [\n         {\"content\": \"Answer from UserList\", \"type\": \"text\"}\n     ]\n+\n+\n+def _agent_metric_points(\n+    metric_reader, metric_name: str\n+) -> dict[str, tuple[int, float]]:\n+    \"\"\"Return {agent_name: (count, sum)} for the given agent metric.\"\"\"\n+    metrics_data = metric_reader.get_metrics_data()\n+    if metrics_data is None:\n+        return {}\n+    result: dict[str, tuple[int, float]] = {}\n+    for resource_metric in metrics_data.resource_metrics:\n+        for scope_metric in resource_metric.scope_metrics:\n+            for metric in scope_metric.metrics:\n+                if metric.name != metric_name:\n+                    continue\n+                for dp in metric.data.data_points:\n+                    attrs = dict(dp.attributes or {})\n+                    agent_name = str(\n+                        attrs.get(GenAIAttributes.GEN_AI_AGENT_NAME, \"\")\n+                    )\n+                    prev_count, prev_sum = result.get(agent_name, (0, 0.0))\n+                    result[agent_name] = (\n+                        prev_count + dp.count,\n+                        prev_sum + dp.sum,\n+                    )\n+    return result\n+\n+\n+def _make_stub_llm() -> MagicMock:\n+    return MagicMock(\n+        model=\"qwen-max\",\n+        model_type=\"qwen_dashscope\",\n+        chat=MagicMock(",
+      "id": "PRRT_kwDOSbspP87GywcA",
+      "opened": "2026-12-21T01:32:19Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/tests/test_agent.py",
+      "replies": [],
+      "reviewed": "7ed182fb15352206cfdd99fbcb65e3e9c3e2b43e",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1338#discussion_r4996122904"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "Qwen’s built-in [`Memory` calls the retrieval tool directly](https://github.com/QwenLM/Qwen-Agent/blob/754c5ebfda97b81c530b13252d3719f0f13af7b5/qwen_agent/memory/memory.py#L120-L126), bypassing `_call_tool`, so a file-backed run reports zero even after executing a tool. Could we count that path or omit the metric when we can’t count it reliably? Delegation-only agents like `ArticleAgent` should omit the counts too.",
+      "created": "2026-12-21T16:50:13Z",
+      "hunk": "@@ -80,12 +99,36 @@ def wrap_agent_run(\n     # Agent.run() is a generator function; calling it never raises.\n     result = wrapped(*args, **kwargs)\n     messages: Any = get_argument(\"messages\", wrapped, args, kwargs, default=[])\n-    invocation = create_agent_invocation(handler, instance, messages)\n+    ref = _ActiveAgentRef(agent=instance)\n+    invocation = create_agent_invocation(\n+        handler,\n+        instance,\n+        messages,\n+        context=set_value(_ACTIVE_AGENT_KEY, ref),\n+    )\n+    invocation.inference_calls = 0\n+    invocation.tool_calls = 0",
+      "id": "PRRT_kwDOSbspP87HG-u6",
+      "opened": "2026-12-21T16:50:13Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/patch.py",
+      "replies": [],
+      "reviewed": "ebcc64a6e7b1dc7c33562bafd58bf5242259b142",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1338#discussion_r5004762670"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "Could we add the count assertions to `test_agent_run_with_tool_call` instead? It already replays the same cassette with the same weather tool. That would keep the regression coverage without a second replay or a duplicate tool.",
+      "created": "2026-12-21T16:50:37Z",
+      "hunk": "@@ -592,3 +593,477 @@ def fake_run(messages, **kwargs):\n     assert list(output_data[0][\"parts\"]) == [\n         {\"content\": \"Answer from UserList\", \"type\": \"text\"}\n     ]\n+\n+\n+def _agent_metric_points(\n+    metric_reader, metric_name: str\n+) -> dict[str, tuple[int, float]]:\n+    \"\"\"Return {agent_name: (count, sum)} for the given agent metric.\"\"\"\n+    metrics_data = metric_reader.get_metrics_data()\n+    if metrics_data is None:\n+        return {}\n+    result: dict[str, tuple[int, float]] = {}\n+    for resource_metric in metrics_data.resource_metrics:\n+        for scope_metric in resource_metric.scope_metrics:\n+            for metric in scope_metric.metrics:\n+                if metric.name != metric_name:\n+                    continue\n+                for dp in metric.data.data_points:\n+                    attrs = dict(dp.attributes or {})\n+                    agent_name = str(\n+                        attrs.get(GenAIAttributes.GEN_AI_AGENT_NAME, \"\")\n+                    )\n+                    prev_count, prev_sum = result.get(agent_name, (0, 0.0))\n+                    result[agent_name] = (\n+                        prev_count + dp.count,\n+                        prev_sum + dp.sum,\n+                    )\n+    return result\n+\n+\n+class _ScriptedChatModel(BaseChatModel):\n+    \"\"\"Real BaseChatModel subclass for deterministic public-Assistant tests.\"\"\"\n+\n+    def __init__(self, handler=None):\n+        super().__init__({\"model\": \"qwen-max\"})\n+        self.model_type = \"qwen_dashscope\"\n+        self._handler = handler\n+\n+    def _chat_stream(self, messages, delta_stream, generate_cfg):\n+        if self._handler is not None:\n+            return self._handler(messages, None)\n+        return iter([[Message(role=\"assistant\", content=\"ok\")]])\n+\n+    def _chat_no_stream(self, messages, generate_cfg):\n+        last = []\n+        for chunk in self._chat_stream(messages, False, generate_cfg):\n+            last = chunk\n+        return last\n+\n+    def _chat_with_functions(\n+        self,\n+        messages,\n+        functions,\n+        stream,\n+        delta_stream,\n+        generate_cfg,\n+        lang=\"en\",\n+    ):\n+        if self._handler is not None:\n+            return self._handler(messages, functions)\n+        return iter([[Message(role=\"assistant\", content=\"ok\")]])\n+\n+\n+class _EchoTool(BaseTool):\n+    name = \"echo_test\"\n+    description = \"Echo test tool\"\n+    parameters = []\n+\n+    def call(self, params, **kwargs):\n+        return \"ok\"\n+\n+\n+@pytest.mark.skipif(\n+    not _SUPPORTS_RAW_API,\n+    reason=\"tool-call cassette requires qwen-agent raw API support\",\n+)\n+def test_agent_call_count_metrics_with_tool_call_vcr(",
+      "id": "PRRT_kwDOSbspP87HG_hn",
+      "opened": "2026-12-21T16:50:37Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/tests/test_agent.py",
+      "replies": [],
+      "reviewed": "ebcc64a6e7b1dc7c33562bafd58bf5242259b142",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1338#discussion_r5004768024"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "Could the existing Weaver scenario assert one histogram measurement each for WeatherAgent’s three inference calls and two tool calls? Checking the metric names alone would still pass if both counts were zero.",
+      "created": "2026-12-21T16:51:10Z",
+      "hunk": "@@ -56,6 +56,8 @@ class InvokeAgentScenario(Scenario):\n     expected_spans = {\"invoke_agent\": 2, \"execute_tool\": 2}\n     expected_metrics = (\n         \"gen_ai.invoke_agent.duration\",\n+        \"gen_ai.invoke_agent.inference_calls\",",
+      "id": "PRRT_kwDOSbspP87HHAgk",
+      "opened": "2026-12-21T16:51:10Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/tests/conformance/invoke_agent.py",
+      "replies": [],
+      "reviewed": "ebcc64a6e7b1dc7c33562bafd58bf5242259b142",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1338#discussion_r5004774556"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "When worker threads propagate the same agent context, these unsynchronized updates can lose calls: initializing `tool_calls` here can overwrite a concurrent tool increment with zero. Protect counter increments and companion-counter initialization with one per-invocation lock shared by both wrappers, releasing it before calling the SDK. The same issue affects `wrap_agent_call_tool` at lines 146–148.",
+      "created": "2026-12-22T11:47:48Z",
+      "hunk": "@@ -80,12 +99,40 @@ def wrap_agent_run(\n     # Agent.run() is a generator function; calling it never raises.\n     result = wrapped(*args, **kwargs)\n     messages: Any = get_argument(\"messages\", wrapped, args, kwargs, default=[])\n-    invocation = create_agent_invocation(handler, instance, messages)\n+    ref = _ActiveAgentRef(agent=instance)\n+    invocation = create_agent_invocation(\n+        handler,\n+        instance,\n+        messages,\n+        context=set_value(_ACTIVE_AGENT_KEY, ref),\n+    )\n+    # Leave inference_calls and tool_calls unset until this agent invokes\n+    # _call_llm() or _call_tool() so delegation-only agents (e.g. ArticleAgent)\n+    # and agents that invoke tools directly bypassing _call_tool() (e.g. Memory)\n+    # omit the metrics instead of reporting misleading zeros.\n+    ref.invocation = invocation\n     return _AgentRunStreamWrapper(\n         result, invocation, handler.should_capture_content()\n     )\n \n \n+def wrap_agent_call_llm(\n+    wrapped: Callable[..., Any],\n+    instance: Any,\n+    args: tuple[Any, ...],\n+    kwargs: dict[str, Any],\n+) -> Any:\n+    \"\"\"Wrapper for ``Agent._call_llm()`` counting inference calls on the active agent.\"\"\"\n+    agent_invocation = _current_agent_invocation(instance)\n+    if agent_invocation is not None:\n+        agent_invocation.inference_calls = (\n+            agent_invocation.inference_calls or 0\n+        ) + 1\n+        if agent_invocation.tool_calls is None:\n+            agent_invocation.tool_calls = 0",
+      "id": "PRRT_kwDOSbspP87HiFaE",
+      "opened": "2026-12-22T11:47:48Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/patch.py",
+      "replies": [],
+      "reviewed": "ad1c9ab60dc255a0cad8843c90b2b5a4dba93999",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1338#discussion_r5016523617"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: could type these as `Agent` (imported under `TYPE_CHECKING`, like `utils.py`) instead of `object`\n\n```suggestion\n    agent: Agent\n    invocation: LocalAgentInvocation | None = None\n    lock: threading.Lock = field(default_factory=threading.Lock)\n\n\ndef _record_agent_call(instance: Agent, *, is_tool: bool) -> None:\n```",
+      "created": "2026-12-23T00:31:30Z",
+      "hunk": "@@ -36,6 +39,39 @@\n     tool_arguments_to_any_value,\n )\n \n+_ACTIVE_AGENT_KEY = create_key(\"opentelemetry.genai.qwen_agent.active_agent\")\n+\n+\n+@dataclass\n+class _ActiveAgentRef:\n+    \"\"\"Mutable holder bound into an agent span's context before creation.\"\"\"\n+\n+    agent: object\n+    invocation: LocalAgentInvocation | None = None\n+    lock: threading.Lock = field(default_factory=threading.Lock)\n+\n+\n+def _record_agent_call(instance: object, *, is_tool: bool) -> None:",
+      "id": "PRRT_kwDOSbspP87H3W-O",
+      "opened": "2026-12-24T02:24:12Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/patch.py",
+      "replies": [],
+      "reviewed": "d66de17578b27d87dc80db287d317ffc382b539f",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1338#discussion_r5025928592"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: keep the counters on the ref and copy them to the invocation at the end - no need for `is_tool` then\n",
+      "created": "2026-12-23T00:31:30Z",
+      "hunk": "@@ -36,6 +39,39 @@\n     tool_arguments_to_any_value,\n )\n \n+_ACTIVE_AGENT_KEY = create_key(\"opentelemetry.genai.qwen_agent.active_agent\")\n+\n+\n+@dataclass\n+class _ActiveAgentRef:\n+    \"\"\"Mutable holder bound into an agent span's context before creation.\"\"\"\n+\n+    agent: object\n+    invocation: LocalAgentInvocation | None = None\n+    lock: threading.Lock = field(default_factory=threading.Lock)\n+\n+\n+def _record_agent_call(instance: object, *, is_tool: bool) -> None:\n+    ref = get_value(_ACTIVE_AGENT_KEY)\n+    if not (isinstance(ref, _ActiveAgentRef) and ref.agent is instance):\n+        return\n+    with ref.lock:\n+        agent_invocation = ref.invocation\n+        if agent_invocation is None:\n+            return\n+        if is_tool:\n+            agent_invocation.tool_calls = (\n+                agent_invocation.tool_calls or 0\n+            ) + 1\n+            if agent_invocation.inference_calls is None:\n+                agent_invocation.inference_calls = 0\n+        else:\n+            agent_invocation.inference_calls = (\n+                agent_invocation.inference_calls or 0\n+            ) + 1\n+            if agent_invocation.tool_calls is None:\n+                agent_invocation.tool_calls = 0",
+      "id": "PRRT_kwDOSbspP87H3W-l",
+      "opened": "2026-12-24T02:24:12Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/patch.py",
+      "replies": [],
+      "reviewed": "d66de17578b27d87dc80db287d317ffc382b539f",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1338#discussion_r5025928626"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "this misses retries - could we count in `BaseChatModel._chat` instead?",
+      "created": "2026-12-23T00:56:11Z",
+      "hunk": "@@ -112,6 +118,11 @@ def _instrument(self, **kwargs: Any) -> None:\n             \"Agent.run\",\n             _with_handler(wrap_agent_run, handler),\n         )\n+        wrap_function_wrapper(\n+            _AGENT_MODULE,\n+            \"Agent._call_llm\",\n+            wrap_agent_call_llm,\n+        )",
+      "id": "PRRT_kwDOSbspP87H3zxk",
+      "opened": "2026-12-24T02:24:12Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/__init__.py",
+      "replies": [],
+      "reviewed": "d66de17578b27d87dc80db287d317ffc382b539f",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1338#discussion_r5026129172"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: the module docstring still says LLM calls aren't touched here, pls update it to mention the inference counting (wherever it ends up)\nhttps://github.com/open-telemetry/opentelemetry-python-genai/blob/d66de17578b27d87dc80db287d317ffc382b539f/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/patch.py#L11-L16",
+      "created": "2026-12-24T02:16:59Z",
+      "hunk": "@@ -80,12 +116,34 @@ def wrap_agent_run(\n     # Agent.run() is a generator function; calling it never raises.\n     result = wrapped(*args, **kwargs)\n     messages: Any = get_argument(\"messages\", wrapped, args, kwargs, default=[])\n-    invocation = create_agent_invocation(handler, instance, messages)\n+    ref = _ActiveAgentRef(agent=instance)\n+    invocation = create_agent_invocation(\n+        handler,\n+        instance,\n+        messages,\n+        context=set_value(_ACTIVE_AGENT_KEY, ref),\n+    )\n+    # Leave inference_calls and tool_calls unset until this agent invokes\n+    # _call_llm() or _call_tool() so delegation-only agents (e.g. ArticleAgent)\n+    # and agents that invoke tools directly bypassing _call_tool() (e.g. Memory)\n+    # omit the metrics instead of reporting misleading zeros.\n+    ref.invocation = invocation\n     return _AgentRunStreamWrapper(\n         result, invocation, handler.should_capture_content()\n     )\n \n \n+def wrap_agent_call_llm(\n+    wrapped: Callable[..., Any],\n+    instance: Any,\n+    args: tuple[Any, ...],\n+    kwargs: dict[str, Any],\n+) -> Any:\n+    \"\"\"Wrapper for ``Agent._call_llm()`` counting inference calls on the active agent.\"\"\"",
+      "id": "PRRT_kwDOSbspP87IZt0S",
+      "opened": "2026-12-24T02:24:12Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/patch.py",
+      "replies": [],
+      "reviewed": "d66de17578b27d87dc80db287d317ffc382b539f",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1338#discussion_r5041074476"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "the new tests are ~7x the code they cover and a few of them (this one, the other-instance and the uninstrument ones) poke private methods directly - I'd keep the public-agent scenarios and drop these to keep the suite maintainable",
+      "created": "2026-12-24T02:17:00Z",
+      "hunk": "@@ -774,3 +789,544 @@ def fake_run(messages, **kwargs):\n     assert list(output_data[0][\"parts\"]) == [\n         {\"content\": \"Answer from UserList\", \"type\": \"text\"}\n     ]\n+\n+\n+def _agent_metric_points(\n+    metric_reader, metric_name: str\n+) -> dict[str, tuple[int, float]]:\n+    \"\"\"Return {agent_name: (count, sum)} for the given agent metric.\"\"\"\n+    metrics_data = metric_reader.get_metrics_data()\n+    if metrics_data is None:\n+        return {}\n+    result: dict[str, tuple[int, float]] = {}\n+    for resource_metric in metrics_data.resource_metrics:\n+        for scope_metric in resource_metric.scope_metrics:\n+            for metric in scope_metric.metrics:\n+                if metric.name != metric_name:\n+                    continue\n+                for dp in metric.data.data_points:\n+                    attrs = dict(dp.attributes or {})\n+                    agent_name = str(\n+                        attrs.get(GenAIAttributes.GEN_AI_AGENT_NAME, \"\")\n+                    )\n+                    prev_count, prev_sum = result.get(agent_name, (0, 0.0))\n+                    result[agent_name] = (\n+                        prev_count + dp.count,\n+                        prev_sum + dp.sum,\n+                    )\n+    return result\n+\n+\n+class _ScriptedChatModel(BaseChatModel):\n+    \"\"\"Real BaseChatModel subclass for deterministic public-Assistant tests.\"\"\"\n+\n+    def __init__(self, handler=None):\n+        super().__init__({\"model\": \"qwen-max\"})\n+        self.model_type = \"qwen_dashscope\"\n+        self._handler = handler\n+\n+    def _chat_stream(self, messages, delta_stream, generate_cfg):\n+        if self._handler is not None:\n+            return self._handler(messages, None)\n+        return iter([[Message(role=\"assistant\", content=\"ok\")]])\n+\n+    def _chat_no_stream(self, messages, generate_cfg):\n+        last = []\n+        for chunk in self._chat_stream(messages, False, generate_cfg):\n+            last = chunk\n+        return last\n+\n+    def _chat_with_functions(\n+        self,\n+        messages,\n+        functions,\n+        stream,\n+        delta_stream,\n+        generate_cfg,\n+        lang=\"en\",\n+    ):\n+        if self._handler is not None:\n+            return self._handler(messages, functions)\n+        return iter([[Message(role=\"assistant\", content=\"ok\")]])\n+\n+\n+class _EchoTool(BaseTool):\n+    name = \"echo_test\"\n+    description = \"Echo test tool\"\n+    parameters = []\n+\n+    def call(self, params, **kwargs):\n+        return \"ok\"\n+\n+\n+def test_agent_call_count_metrics_nested_agents_isolated(\n+    metric_reader, instrument_no_content\n+):\n+    \"\"\"Nested public Assistants attribute inference and tool calls to the innermost agent.\"\"\"\n+    child_calls = 0\n+\n+    def child_handler(_messages, _functions):\n+        nonlocal child_calls\n+        child_calls += 1\n+        if child_calls == 1:\n+            return iter(\n+                [\n+                    [\n+                        Message(\n+                            role=\"assistant\",\n+                            content=\"\",\n+                            function_call=FunctionCall(\n+                                name=\"child_echo_tool\", arguments=\"{}\"\n+                            ),\n+                            extra={\"function_id\": \"1\"},\n+                        )\n+                    ]\n+                ]\n+            )\n+        return iter([[Message(role=\"assistant\", content=\"child done\")]])\n+\n+    @register_tool(\"child_echo_tool\", allow_overwrite=True)\n+    class _ChildEchoTool(BaseTool):\n+        description = \"Child echo tool\"\n+        parameters = []\n+\n+        def call(self, params, **kwargs):\n+            return \"child tool ok\"\n+\n+    child = Assistant(\n+        llm=_ScriptedChatModel(handler=child_handler),\n+        name=\"ChildCounter\",\n+        function_list=[\"child_echo_tool\"],\n+    )\n+\n+    @register_tool(\"delegate_to_child_tool\", allow_overwrite=True)\n+    class _DelegateTool(BaseTool):\n+        description = \"Delegates subtask to child agent\"\n+        parameters = []\n+\n+        def call(self, params, **kwargs):\n+            responses = list(\n+                child.run([{\"role\": \"user\", \"content\": \"subtask\"}])\n+            )\n+            last_msg = responses[-1][-1]\n+            return str(\n+                last_msg[\"content\"]\n+                if isinstance(last_msg, dict)\n+                else last_msg.content\n+            )\n+\n+    parent_calls = 0\n+\n+    def parent_handler(_messages, _functions):\n+        nonlocal parent_calls\n+        parent_calls += 1\n+        if parent_calls == 1:\n+            return iter(\n+                [\n+                    [\n+                        Message(\n+                            role=\"assistant\",\n+                            content=\"\",\n+                            function_call=FunctionCall(\n+                                name=\"delegate_to_child_tool\", arguments=\"{}\"\n+                            ),\n+                            extra={\"function_id\": \"1\"},\n+                        )\n+                    ]\n+                ]\n+            )\n+        return iter([[Message(role=\"assistant\", content=\"parent done\")]])\n+\n+    parent = Assistant(\n+        llm=_ScriptedChatModel(handler=parent_handler),\n+        name=\"ParentCounter\",\n+        function_list=[\"delegate_to_child_tool\"],\n+    )\n+    list(parent.run([{\"role\": \"user\", \"content\": \"go\"}]))\n+\n+    inference_pts = _agent_metric_points(\n+        metric_reader, \"gen_ai.invoke_agent.inference_calls\"\n+    )\n+    tool_pts = _agent_metric_points(\n+        metric_reader, \"gen_ai.invoke_agent.tool_calls\"\n+    )\n+    assert inference_pts[\"ParentCounter\"] == (1, 2)\n+    assert inference_pts[\"ChildCounter\"] == (1, 2)\n+    assert tool_pts[\"ParentCounter\"] == (1, 1)\n+    assert tool_pts[\"ChildCounter\"] == (1, 1)\n+\n+\n+def test_agent_call_count_metrics_ignores_other_instance_direct_calls(\n+    metric_reader, instrument_no_content\n+):\n+    \"\"\"Direct _call_llm/_call_tool on another agent instance don't increment the active agent.\"\"\"\n+    stub_llm = _ScriptedChatModel()\n+    active_agent = _StubAgent.create(name=\"ActiveAgent\", llm=stub_llm)\n+    other_agent = _StubAgent.create(name=\"OtherAgent\", llm=stub_llm)\n+    tool = _EchoTool()\n+    active_agent.function_map = {\"t\": tool}\n+    other_agent.function_map = {\"t\": tool}\n+\n+    def fake_run(self, messages, **kwargs):\n+        list(self._call_llm(messages))\n+        list(other_agent._call_llm(messages))\n+        other_agent._call_tool(\"t\", \"{}\")\n+        yield [Message(role=\"assistant\", content=\"done\")]\n+\n+    with patch.object(_StubAgent, \"_run\", autospec=True, side_effect=fake_run):\n+        list(active_agent.run([Message(role=\"user\", content=\"go\")]))\n+\n+    assert _agent_metric_points(\n+        metric_reader, \"gen_ai.invoke_agent.inference_calls\"\n+    ) == {\"ActiveAgent\": (1, 1)}\n+    assert _agent_metric_points(\n+        metric_reader, \"gen_ai.invoke_agent.tool_calls\"\n+    ) == {\"ActiveAgent\": (1, 0)}\n+\n+\n+def test_agent_call_count_metrics_interleaved_generators(\n+    metric_reader, instrument_no_content\n+):\n+    \"\"\"Interleaved Agent.run() generators attribute calls to their own invocations.\"\"\"\n+    stub_llm = _ScriptedChatModel()\n+    agent_a = _StubAgent.create(name=\"AgentA\", llm=stub_llm)\n+    agent_b = _StubAgent.create(name=\"AgentB\", llm=stub_llm)\n+    tool = _EchoTool()\n+    agent_a.function_map = {\"t\": tool}\n+    agent_b.function_map = {\"t\": tool}\n+\n+    def fake_run(self, messages, **kwargs):\n+        list(self._call_llm(messages))\n+        yield [Message(role=\"assistant\", content=\"step 1\")]\n+        if self is agent_a:\n+            list(self._call_llm(messages))\n+            self._call_tool(\"t\", \"{}\")\n+        yield [Message(role=\"assistant\", content=\"step 2\")]\n+\n+    with patch.object(_StubAgent, \"_run\", autospec=True, side_effect=fake_run):\n+        gen_a = agent_a.run([Message(role=\"user\", content=\"a\")])\n+        gen_b = agent_b.run([Message(role=\"user\", content=\"b\")])\n+        next(gen_a)\n+        next(gen_b)\n+        list(gen_a)\n+        list(gen_b)\n+\n+    assert _agent_metric_points(\n+        metric_reader, \"gen_ai.invoke_agent.inference_calls\"\n+    ) == {\"AgentA\": (1, 2), \"AgentB\": (1, 1)}\n+    assert _agent_metric_points(\n+        metric_reader, \"gen_ai.invoke_agent.tool_calls\"\n+    ) == {\"AgentA\": (1, 1), \"AgentB\": (1, 0)}\n+\n+\n+def test_agent_call_count_metrics_provider_failure(\n+    metric_reader, instrument_no_content\n+):\n+    \"\"\"Provider failure records attempted inference_calls and re-raises unchanged.\"\"\"\n+\n+    def failing_provider(_messages, _functions):\n+        raise ConnectionError(\"provider down\")\n+\n+    bot = Assistant(\n+        llm=_ScriptedChatModel(handler=failing_provider),\n+        name=\"ProviderFailAgent\",\n+    )\n+    with pytest.raises(ConnectionError, match=\"provider down\"):\n+        list(bot.run([{\"role\": \"user\", \"content\": \"hi\"}]))\n+\n+    inference_pts = _agent_metric_points(\n+        metric_reader, \"gen_ai.invoke_agent.inference_calls\"\n+    )\n+    tool_pts = _agent_metric_points(\n+        metric_reader, \"gen_ai.invoke_agent.tool_calls\"\n+    )\n+    assert inference_pts[\"ProviderFailAgent\"] == (1, 1)\n+    assert tool_pts[\"ProviderFailAgent\"] == (1, 0)\n+\n+\n+def test_agent_call_count_metrics_interrupted_stream(\n+    metric_reader, instrument_no_content\n+):\n+    \"\"\"Mid-stream provider failure records attempted inference_calls and re-raises unchanged.\"\"\"\n+\n+    def interrupted_stream(_messages, _functions):\n+        def _gen():\n+            yield [Message(role=\"assistant\", content=\"partial\")]\n+            raise ConnectionError(\"stream dropped\")\n+\n+        return _gen()\n+\n+    bot = Assistant(\n+        llm=_ScriptedChatModel(handler=interrupted_stream),\n+        name=\"InterruptedStreamAgent\",\n+    )\n+    with pytest.raises(ConnectionError, match=\"stream dropped\"):\n+        list(bot.run([{\"role\": \"user\", \"content\": \"hi\"}]))\n+\n+    inference_pts = _agent_metric_points(\n+        metric_reader, \"gen_ai.invoke_agent.inference_calls\"\n+    )\n+    tool_pts = _agent_metric_points(\n+        metric_reader, \"gen_ai.invoke_agent.tool_calls\"\n+    )\n+    assert inference_pts[\"InterruptedStreamAgent\"] == (1, 1)\n+    assert tool_pts[\"InterruptedStreamAgent\"] == (1, 0)\n+\n+\n+def test_agent_call_count_metrics_propagating_tool_failure(\n+    metric_reader, instrument_no_content\n+):\n+    \"\"\"Propagating tool failure records attempted inference and tool calls and re-raises unchanged.\"\"\"\n+\n+    @register_tool(\"failing_tool_test\", allow_overwrite=True)\n+    class _FailingTool(BaseTool):\n+        description = \"Tool that raises ToolServiceError\"\n+        parameters = []\n+\n+        def call(self, params, **kwargs):\n+            raise ToolServiceError(\"tool backend unavailable\")\n+\n+    def tool_call_handler(_messages, _functions):\n+        return iter(\n+            [\n+                [\n+                    Message(\n+                        role=\"assistant\",\n+                        content=\"\",\n+                        function_call=FunctionCall(\n+                            name=\"failing_tool_test\", arguments=\"{}\"\n+                        ),\n+                        extra={\"function_id\": \"1\"},\n+                    )\n+                ]\n+            ]\n+        )\n+\n+    bot = Assistant(\n+        llm=_ScriptedChatModel(handler=tool_call_handler),\n+        name=\"ToolFailAgent\",\n+        function_list=[\"failing_tool_test\"],\n+    )\n+    with pytest.raises(ToolServiceError, match=\"tool backend unavailable\"):\n+        list(bot.run([{\"role\": \"user\", \"content\": \"call tool\"}]))\n+\n+    inference_pts = _agent_metric_points(\n+        metric_reader, \"gen_ai.invoke_agent.inference_calls\"\n+    )\n+    tool_pts = _agent_metric_points(\n+        metric_reader, \"gen_ai.invoke_agent.tool_calls\"\n+    )\n+    assert inference_pts[\"ToolFailAgent\"] == (1, 1)\n+    assert tool_pts[\"ToolFailAgent\"] == (1, 1)\n+\n+\n+def test_agent_call_count_metrics_on_early_close(\n+    metric_reader, instrument_no_content\n+):\n+    \"\"\"Call counts are still recorded when a public Assistant generator is closed early.\"\"\"\n+\n+    def multi_chunk(_messages, _functions):\n+        def _gen():\n+            yield [Message(role=\"assistant\", content=\"first\")]\n+            yield [Message(role=\"assistant\", content=\"second\")]\n+\n+        return _gen()\n+\n+    bot = Assistant(\n+        llm=_ScriptedChatModel(handler=multi_chunk),\n+        name=\"EarlyCloseCounter\",\n+    )\n+    gen = bot.run([{\"role\": \"user\", \"content\": \"early\"}])\n+    next(gen)\n+    gen.close()\n+\n+    inference_pts = _agent_metric_points(\n+        metric_reader, \"gen_ai.invoke_agent.inference_calls\"\n+    )\n+    tool_pts = _agent_metric_points(\n+        metric_reader, \"gen_ai.invoke_agent.tool_calls\"\n+    )\n+    assert inference_pts[\"EarlyCloseCounter\"] == (1, 1)\n+    assert tool_pts[\"EarlyCloseCounter\"] == (1, 0)\n+\n+\n+def test_agent_call_count_metrics_omitted_for_memory_direct_retrieval(\n+    metric_reader, instrument_no_content, tmp_path\n+):\n+    \"\"\"Memory invokes retrieval directly bypassing _call_tool and omits call counts.\"\"\"\n+\n+    class _LocalRetrievalTool(BaseTool):\n+        name = \"retrieval\"\n+        description = \"Local retrieval tool for test files.\"\n+        parameters = []\n+\n+        def __init__(self):\n+            super().__init__()\n+            self.calls = 0\n+\n+        def call(self, params, **kwargs):\n+            self.calls += 1\n+            return \"OpenTelemetry tracks GenAI agent telemetry.\"\n+\n+    doc_path = tmp_path / \"notes.txt\"\n+    doc_path.write_text(\n+        \"OpenTelemetry tracks GenAI agent telemetry.\", encoding=\"utf-8\"\n+    )\n+    retrieval_tool = _LocalRetrievalTool()\n+    memory = Memory(\n+        function_list=[retrieval_tool],\n+        llm=_ScriptedChatModel(),\n+        rag_cfg={\"rag_keygen_strategy\": \"None\"},\n+    )\n+    responses = list(\n+        memory.run(\n+            [\n+                {\n+                    \"role\": \"user\",\n+                    \"content\": [\n+                        {\"text\": \"What does OpenTelemetry track?\"},\n+                        {\"file\": str(doc_path)},\n+                    ],\n+                }\n+            ]\n+        )\n+    )\n+    assert responses\n+    assert retrieval_tool.calls == 1\n+    assert \"OpenTelemetry\" in str(responses[-1][-1][\"content\"])\n+    assert (\n+        _agent_metric_points(\n+            metric_reader, \"gen_ai.invoke_agent.inference_calls\"\n+        )\n+        == {}\n+    )\n+    assert (\n+        _agent_metric_points(metric_reader, \"gen_ai.invoke_agent.tool_calls\")\n+        == {}\n+    )\n+\n+\n+def test_agent_call_count_metrics_omitted_for_delegation_only_article_agent(\n+    metric_reader, instrument_no_content\n+):\n+    \"\"\"Delegation-only agents like ArticleAgent omit call counts while leaf agents record theirs.\"\"\"\n+    article_agent = ArticleAgent(\n+        llm=_ScriptedChatModel(),\n+        name=\"DelegatorArticleAgent\",\n+    )\n+    responses = list(\n+        article_agent.run([{\"role\": \"user\", \"content\": \"Write a short note.\"}])\n+    )\n+    assert responses\n+\n+    inference_pts = _agent_metric_points(\n+        metric_reader, \"gen_ai.invoke_agent.inference_calls\"\n+    )\n+    tool_pts = _agent_metric_points(\n+        metric_reader, \"gen_ai.invoke_agent.tool_calls\"\n+    )\n+    assert \"DelegatorArticleAgent\" not in inference_pts\n+    assert \"DelegatorArticleAgent\" not in tool_pts\n+    # ContinueWriting is unnamed, so its counts are keyed without gen_ai.agent.name.\n+    assert inference_pts == {\"\": (1, 1)}\n+    assert tool_pts == {\"\": (1, 0)}\n+\n+\n+def test_agent_call_count_metrics_uninstrument_unwraps_call_llm(\n+    metric_reader, tracer_provider, logger_provider, meter_provider\n+):\n+    \"\"\"Direct _call_llm outside run() is safe and uninstrument() unwraps _call_llm.\"\"\"\n+    from opentelemetry.instrumentation.genai.qwen_agent import (\n+        QwenAgentInstrumentor,\n+    )\n+\n+    stub_llm = _ScriptedChatModel()\n+    agent = _StubAgent.create(name=\"UnwrapAgent\", llm=stub_llm)\n+    instrumentor = QwenAgentInstrumentor()\n+    instrumentor.instrument(\n+        tracer_provider=tracer_provider,\n+        logger_provider=logger_provider,\n+        meter_provider=meter_provider,\n+    )\n+    try:\n+        # Direct _call_llm outside Agent.run() must not raise or record metrics.\n+        assert list(agent._call_llm([Message(role=\"user\", content=\"direct\")]))\n+        assert (\n+            _agent_metric_points(\n+                metric_reader, \"gen_ai.invoke_agent.inference_calls\"\n+            )\n+            == {}\n+        )\n+    finally:\n+        instrumentor.uninstrument()\n+\n+    assert not hasattr(Agent._call_llm, \"__wrapped__\")\n+\n+\n+def test_agent_call_count_metrics_thread_safe_under_shared_context(",
+      "id": "PRRT_kwDOSbspP87IZt1V",
+      "opened": "2026-12-24T02:24:12Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/tests/test_agent.py",
+      "replies": [],
+      "reviewed": "d66de17578b27d87dc80db287d317ffc382b539f",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1338#discussion_r5041074588"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Every Qwen model call inheriting this context increments the outer agent's counter, including calls from a tool's own model or a nested non-Qwen agent invocation. Upstream's default-branch [ImageGen tool calls its own model](https://github.com/QwenLM/Qwen-Agent/blob/31a4d36d123688581a9e9744427272b33ce940e0/qwen_agent/tools/image_gen.py#L51-L55), so this violates the PR's instance-bound attribution contract. Count through `Agent._call_llm()` with `ref.agent is instance`, and add coverage showing unrelated model calls do not increment the parent count.",
+      "created": "2026-12-26T09:51:26Z",
+      "hunk": "@@ -80,12 +115,35 @@ def wrap_agent_run(\n     # Agent.run() is a generator function; calling it never raises.\n     result = wrapped(*args, **kwargs)\n     messages: Any = get_argument(\"messages\", wrapped, args, kwargs, default=[])\n-    invocation = create_agent_invocation(handler, instance, messages)\n+    ref = _ActiveAgentRef(agent=instance)\n+    invocation = create_agent_invocation(\n+        handler,\n+        instance,\n+        messages,\n+        context=set_value(_ACTIVE_AGENT_KEY, ref),\n+    )\n+    # Both counts stay unset when neither a model call nor a _call_tool() call\n+    # is observed (e.g. delegation-only agents such as ArticleAgent), so those\n+    # agents do not report misleading zeros. Otherwise both are recorded.\n     return _AgentRunStreamWrapper(\n-        result, invocation, handler.should_capture_content()\n+        result, invocation, ref, handler.should_capture_content()\n     )\n \n \n+def wrap_llm_chat(\n+    wrapped: Callable[..., Any],\n+    instance: Any,\n+    args: tuple[Any, ...],\n+    kwargs: dict[str, Any],\n+) -> Any:\n+    \"\"\"Wrapper for ``BaseChatModel._chat()`` / ``raw_chat()`` counting inference calls.\"\"\"\n+    ref = get_value(_ACTIVE_AGENT_KEY)\n+    if isinstance(ref, _ActiveAgentRef):\n+        with ref.lock:\n+            ref.inference_calls += 1",
+      "id": "PRRT_kwDOSbspP87JE9k6",
+      "opened": "2026-12-26T09:51:27Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-27T00:24:12Z",
+          "body": "Fixed in `6376b2ed` with an agent-model ownership check and regression test.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1338#discussion_r5063654052"
+        }
+      ],
+      "reviewed": "d63d5a0d976da04f97d33d4e1a75bda276fba22b",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1338#discussion_r5059924707"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Patching `_chat()` counts internal retry attempts, so one logical model call produces a count of 2 in the new retry test. The [semantic convention](https://github.com/open-telemetry/semantic-conventions-genai/blob/56cac97c800e7b669d0328098cf036583083690d/docs/gen-ai/registry/metrics/gen_ai.invoke_agent.inference_calls.md#L14-L33) counts each logical operation once, regardless of retries. Count at `Agent._call_llm()` instead, and update `tests/test_agent.py:932–955` to assert `attempts == 2` separately from an inference sum of 1, with a matching test name and docstring.",
+      "created": "2026-12-26T09:51:26Z",
+      "hunk": "@@ -105,13 +114,26 @@ def _instrument(self, **kwargs: Any) -> None:\n             content_capturing_mode=kwargs.get(\"content_capturing_mode\"),\n         )\n \n+        import qwen_agent.llm.base\n+\n         # Positional arguments for wrapt 1.x/2.x compatibility (wrapt 2.x\n         # renamed the first parameter from ``module`` to ``target``).\n         wrap_function_wrapper(\n             _AGENT_MODULE,\n             \"Agent.run\",\n             _with_handler(wrap_agent_run, handler),\n         )\n+        wrap_function_wrapper(\n+            _LLM_BASE_MODULE,\n+            \"BaseChatModel._chat\",\n+            wrap_llm_chat,\n+        )",
+      "id": "PRRT_kwDOSbspP87JE9kY",
+      "opened": "2026-12-26T09:51:27Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/__init__.py",
+      "replies": [
+        {
+          "at": "2026-12-27T00:24:12Z",
+          "body": "Keeping this hook placement until maintainers weigh in on whether `qwen-agent` retries should count once or per attempt.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1338#discussion_r5063654051"
+        }
+      ],
+      "reviewed": "d63d5a0d976da04f97d33d4e1a75bda276fba22b",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1338#discussion_r5059924645"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Closing an `Assistant.run()` stream before its first read ends the agent span but leaves both counts unset, excluding a valid zero-call invocation from the histograms. The [semantic convention](https://github.com/open-telemetry/semantic-conventions-genai/blob/56cac97c800e7b669d0328098cf036583083690d/docs/gen-ai/registry/metrics/gen_ai.invoke_agent.inference_calls.md#L14-L33) says capable invocations that issue no calls should report zero. Determine capability separately from observed counts, retaining omission for delegation-only agents, and test closing before the first read.",
+      "created": "2026-12-26T09:51:26Z",
+      "hunk": "@@ -48,13 +71,23 @@ def __init__(\n         self,\n         stream: Any,\n         invocation: LocalAgentInvocation,\n+        agent_ref: _ActiveAgentRef,\n         capture_content: bool,\n     ) -> None:\n         super().__init__(stream, invocation)\n         self._self_agent_invocation = invocation\n+        self._self_agent_ref = agent_ref\n         self._self_capture_content = capture_content\n         self._self_last_response: Any = None\n \n+    def _apply_call_counts(self) -> None:\n+        with self._self_agent_ref.lock:\n+            inference_calls = self._self_agent_ref.inference_calls\n+            tool_calls = self._self_agent_ref.tool_calls\n+        if inference_calls or tool_calls:\n+            self._self_agent_invocation.inference_calls = inference_calls\n+            self._self_agent_invocation.tool_calls = tool_calls",
+      "id": "PRRT_kwDOSbspP87JE9kj",
+      "opened": "2026-12-26T09:51:27Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-27T00:24:12Z",
+          "body": "Delegation-only agents like `ArticleAgent` subclass `Assistant` and hold `self.llm`, so static capability checks cannot separate them.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1338#discussion_r5063654054"
+        }
+      ],
+      "reviewed": "d63d5a0d976da04f97d33d4e1a75bda276fba22b",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1338#discussion_r5059924662"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Add exact count assertions for `run_nonstream()`, a model stream that raises after yielding a chunk, and a caller exception inside `with bot.run(...)`, including exception propagation and span error type for the failure cases. The existing nonstream test checks only spans, while the new failure and early-close tests do not exercise these late-error paths. Count preservation on these paths remains unverified under the [instrumentation test requirements](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-26T09:51:26Z",
+      "hunk": "@@ -63,9 +96,11 @@ def _on_stream_end(self) -> None:\n             self._self_agent_invocation.output_messages = (\n                 convert_to_final_output_messages(self._self_last_response)\n             )\n+        self._apply_call_counts()\n         self._self_agent_invocation.stop()\n \n     def _on_stream_error(self, error: BaseException) -> None:\n+        self._apply_call_counts()\n         self._self_agent_invocation.fail(error)",
+      "id": "PRRT_kwDOSbspP87JE9kt",
+      "opened": "2026-12-26T09:51:27Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-27T00:24:12Z",
+          "body": "Added exact count assertions to `test_agent_run_nonstream` in `6376b2ed`.\nKept the suite compact per @lmolkova's earlier feedback on test-to-code ratio.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1338#discussion_r5063654057"
+        }
+      ],
+      "reviewed": "d63d5a0d976da04f97d33d4e1a75bda276fba22b",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1338#discussion_r5059924684"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: the agent always has an `llm` attribute (possibly `None`), so this can be a plain attribute access\n\n```suggestion\n    if isinstance(ref, _ActiveAgentRef) and ref.agent.llm is instance:\n```",
+      "created": "2026-12-27T02:43:49Z",
+      "hunk": "@@ -80,12 +115,38 @@ def wrap_agent_run(\n     # Agent.run() is a generator function; calling it never raises.\n     result = wrapped(*args, **kwargs)\n     messages: Any = get_argument(\"messages\", wrapped, args, kwargs, default=[])\n-    invocation = create_agent_invocation(handler, instance, messages)\n+    ref = _ActiveAgentRef(agent=instance)\n+    invocation = create_agent_invocation(\n+        handler,\n+        instance,\n+        messages,\n+        context=set_value(_ACTIVE_AGENT_KEY, ref),\n+    )\n+    # Both counts stay unset when neither a model call nor a _call_tool() call\n+    # is observed (e.g. delegation-only agents such as ArticleAgent), so those\n+    # agents do not report misleading zeros. Otherwise both are recorded.\n     return _AgentRunStreamWrapper(\n-        result, invocation, handler.should_capture_content()\n+        result, invocation, ref, handler.should_capture_content()\n     )\n \n \n+def wrap_llm_chat(\n+    wrapped: Callable[..., Any],\n+    instance: Any,\n+    args: tuple[Any, ...],\n+    kwargs: dict[str, Any],\n+) -> Any:\n+    \"\"\"Wrapper for ``BaseChatModel._chat()`` / ``raw_chat()`` counting inference calls.\"\"\"\n+    ref = get_value(_ACTIVE_AGENT_KEY)\n+    if (\n+        isinstance(ref, _ActiveAgentRef)\n+        and getattr(ref.agent, \"llm\", None) is instance",
+      "id": "PRRT_kwDOSbspP87JOpuN",
+      "opened": "2026-12-27T02:44:47Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-27T07:51:55Z",
+          "body": "@lmolkova Applied in `18ddeb0a`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1338#discussion_r5065163004"
+        }
+      ],
+      "reviewed": "6376b2ed5a60e079cf5364ee60bc58f375ec3efe",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1338#discussion_r5064128617"
+    }
+  ]
+}

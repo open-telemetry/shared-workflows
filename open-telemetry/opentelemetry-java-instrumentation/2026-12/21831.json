@@ -1,0 +1,156 @@
+{
+  "head": "41d955382493fa4fde39d7047b04e85207a28605",
+  "merge": "c9cf8ecce873f01b737583a9cafef09edb6f3a2c",
+  "merged": "2026-12-03T09:42:51Z",
+  "missing_roots": 0,
+  "number": 21831,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This test only verifies that a removed capture setting is ignored, which `.github/instructions/java-tests.instructions.md` explicitly excludes. Please remove it and keep selector coverage focused on supported included/excluded patterns and empty-selector behavior.",
+      "created": "2026-12-02T22:45:03Z",
+      "hunk": "@@ -452,154 +449,12 @@ void resolvesLegacyLiteralValuesDirectly() {\n   }\n \n   @Test\n-  void legacyBooleanSelectorTakesPrecedenceWithoutWarning() {\n-    DeclarativeConfigProperties config = mockBooleanConfig();\n-    when(config\n-            .get(\"key_value_pair_attributes/development\")\n-            .getScalarList(\"included\", String.class))\n-        .thenReturn(singletonList(\"new\"));\n-    when(config.getBoolean(\"capture_key_value_pair_attributes/development\")).thenReturn(true);\n-    TestHandler handler = attachWarningHandler();\n-    try {\n-      Predicate<String> selector =\n-          SelectorConfig.resolveLegacyBoolean(config, \"boolean-precedence\", BOOLEAN_SELECTOR);\n-\n-      assertThat(selector).isNotNull();\n-      assertThat(selector.test(\"new\")).isTrue();\n-      assertThat(selector.test(\"other\")).isFalse();\n-      assertThat(handler.records).isEmpty();\n-      verify(config, never()).getBoolean(\"capture_key_value_pair_attributes/development\");\n-    } finally {\n-      detachWarningHandler(handler);\n-    }\n-  }\n-\n-  @Test\n-  void legacyBooleanTrueCapturesEverythingAndWarnsOnce() {\n-    DeclarativeConfigProperties config = mockBooleanConfig();\n-    when(config.getBoolean(\"capture_key_value_pair_attributes/development\")).thenReturn(true);\n-    TestHandler handler = attachWarningHandler();\n-    try {\n-      Predicate<String> first =\n-          SelectorConfig.resolveLegacyBoolean(config, \"boolean-enabled\", BOOLEAN_SELECTOR);\n-      Predicate<String> second =\n-          SelectorConfig.resolveLegacyBoolean(config, \"boolean-enabled\", BOOLEAN_SELECTOR);\n-\n-      assertThat(first).isNotNull();\n-      assertThat(first.test(\"anything\")).isTrue();\n-      assertThat(second).isNotNull();\n-      assertThat(handler.records).hasSize(1);\n-      assertThat(handler.records.get(0).getMessage())\n-          .isEqualTo(\n-              \"The otel.instrumentation.boolean-enabled.experimental\"\n-                  + \".capture-key-value-pair-attributes setting and the equivalent declarative\"\n-                  + \" configuration property are deprecated and may be removed in the next minor\"\n-                  + \" release. Use otel.instrumentation.boolean-enabled.experimental\"\n-                  + \".key-value-pair-attributes.included or otel.instrumentation.boolean-enabled\"\n-                  + \".experimental.key-value-pair-attributes.excluded or equivalent declarative\"\n-                  + \" configuration instead.\");\n-    } finally {\n-      detachWarningHandler(handler);\n-    }\n-  }\n-\n-  @Test\n-  void legacyBooleanFalseCapturesNothing() {\n-    DeclarativeConfigProperties config = mockBooleanConfig();\n-    when(config.getBoolean(\"capture_key_value_pair_attributes/development\")).thenReturn(false);\n-\n-    assertThat(SelectorConfig.resolveLegacyBoolean(config, \"boolean-disabled\", BOOLEAN_SELECTOR))\n-        .isNull();\n-  }\n-\n-  @Test\n-  void absentLegacyBooleanCapturesNothing() {\n-    DeclarativeConfigProperties config = mockBooleanConfig();\n-    TestHandler handler = attachWarningHandler();\n-    try {\n-      assertThat(SelectorConfig.resolveLegacyBoolean(config, \"boolean-absent\", BOOLEAN_SELECTOR))\n-          .isNull();\n-      assertThat(handler.records).isEmpty();\n-    } finally {\n-      detachWarningHandler(handler);\n-    }\n-  }\n-\n-  @Test\n-  void renamedLegacyBooleanIsReadFromTheDeprecatedName() {\n-    DeclarativeConfigProperties config = mockRenamedBooleanConfig();\n-    when(config.getBoolean(\"capture_logstash_structured_arguments/development\")).thenReturn(true);\n-    // deriving the deprecated name from the selector name would read this instead\n-    when(config.getBoolean(\"capture_logstash_structured_argument_attributes/development\"))\n-        .thenReturn(false);\n-    TestHandler handler = attachWarningHandler();\n-    try {\n-      Predicate<String> selector =\n-          SelectorConfig.resolveLegacyBoolean(\n-              config, \"boolean-renamed\", RENAMED_SELECTOR, DEPRECATED_RENAMED_SELECTOR);\n-\n-      assertThat(selector).isNotNull();\n-      assertThat(selector.test(\"anything\")).isTrue();\n-      verify(config, never())\n-          .getBoolean(\"capture_logstash_structured_argument_attributes/development\");\n-      assertThat(handler.records).hasSize(1);\n-      assertThat(handler.records.get(0).getMessage())\n-          .isEqualTo(\n-              \"The otel.instrumentation.boolean-renamed.experimental\"\n-                  + \".capture-logstash-structured-arguments setting and the equivalent declarative\"\n-                  + \" configuration property are deprecated and may be removed in the next minor\"\n-                  + \" release. Use otel.instrumentation.boolean-renamed.experimental\"\n-                  + \".logstash-structured-argument-attributes.included or\"\n-                  + \" otel.instrumentation.boolean-renamed.experimental\"\n-                  + \".logstash-structured-argument-attributes.excluded or equivalent declarative\"\n-                  + \" configuration instead.\");\n-    } finally {\n-      detachWarningHandler(handler);\n-    }\n-  }\n-\n-  @Test\n-  void renamedSelectorIsReadFromTheReplacementName() {\n-    DeclarativeConfigProperties config = mockRenamedBooleanConfig();\n-    when(config\n-            .get(\"logstash_structured_argument_attributes/development\")\n-            .getScalarList(\"included\", String.class))\n-        .thenReturn(singletonList(\"new\"));\n-    // deriving the selector name from the deprecated name would read this instead\n-    when(config\n-            .get(\"logstash_structured_arguments/development\")\n-            .getScalarList(\"included\", String.class))\n-        .thenReturn(singletonList(\"wrong\"));\n-    when(config.getBoolean(\"capture_logstash_structured_arguments/development\")).thenReturn(true);\n-\n-    Predicate<String> selector =\n-        SelectorConfig.resolveLegacyBoolean(\n-            config, \"boolean-renamed-selector\", RENAMED_SELECTOR, DEPRECATED_RENAMED_SELECTOR);\n-\n-    assertThat(selector).isNotNull();\n-    assertThat(selector.test(\"new\")).isTrue();\n-    assertThat(selector.test(\"wrong\")).isFalse();\n-  }\n-\n-  private static DeclarativeConfigProperties mockRenamedBooleanConfig() {\n-    DeclarativeConfigProperties config =\n-        mock(DeclarativeConfigProperties.class, RETURNS_DEEP_STUBS);\n-    DeclarativeConfigProperties selectorNode =\n-        config.get(\"logstash_structured_argument_attributes/development\");\n-    when(selectorNode.getScalarList(\"included\", String.class)).thenReturn(null);\n-    when(selectorNode.getScalarList(\"excluded\", String.class)).thenReturn(null);\n-    when(config.getBoolean(\"capture_logstash_structured_arguments/development\")).thenReturn(null);\n-    return config;\n-  }\n-\n-  private static DeclarativeConfigProperties mockBooleanConfig() {\n-    DeclarativeConfigProperties config =\n-        mock(DeclarativeConfigProperties.class, RETURNS_DEEP_STUBS);\n-    DeclarativeConfigProperties selectorNode = config.get(\"key_value_pair_attributes/development\");\n-    when(selectorNode.getScalarList(\"included\", String.class)).thenReturn(null);\n-    when(selectorNode.getScalarList(\"excluded\", String.class)).thenReturn(null);\n-    when(config.getBoolean(\"capture_key_value_pair_attributes/development\")).thenReturn(null);\n-    return config;\n+  void selectorOnlyIgnoresDeprecatedCapture() {\n+    DeclarativeConfigProperties config = mockConfig();\n+    when(config.getScalarList(\"capture_mdc_attributes/development\", String.class))\n+        .thenReturn(singletonList(\"*\"));\n+    assertThat(SelectorConfig.resolveSelector(config, \"test\", SELECTOR)).isNull();\n+    verify(config, never()).getScalarList(\"capture_mdc_attributes/development\", String.class);",
+      "id": "PRRT_kwDODJKVX86-4H2u",
+      "opened": "2026-12-02T22:45:03Z",
+      "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfigTest.java",
+      "replies": [
+        {
+          "at": "2026-12-03T02:24:52Z",
+          "body": "@copilot address this",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21831#discussion_r4779032412"
+        },
+        {
+          "at": "2026-12-03T02:32:22Z",
+          "body": "Removed in `45dcec647ac`. The focused selector tests and formatting check passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21831#discussion_r4779082202"
+        }
+      ],
+      "reviewed": "13fc5cb0e06abd55fbd9e77848cdb6d596017d3a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21831#discussion_r4777182975"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Apply the following three updates directly to this existing draft PR, open-telemetry/opentelemetry-java-instrumentation#21831, on its existing head `copilot/remove-deprecated-log4j-logback-properties`. Keep the cloud-assigned branch; do not rename it, create a replacement branch, or open a separate PR as a workaround. Keep any platform-assigned follow-up branch if GitHub creates one.\n\n1. Store nullable `IncludeExclude` directly instead of `Predicate<String>` for the Log4j 1.2 agent `LogEventMapper` MDC, the shared Log4j 2.17 `LogEventMapper` context data, and the shared Logback `LoggingEventMapper` MDC and logger context. Update related agent and library inputs, call sites, and existing tests to pass the selectors and call `matches` directly instead of wrapping them with `::matches`. Preserve programmatic versus XML precedence and normalize absent or empty selectors to null for these default-off settings; exclusion-only selectors are not empty. Leave structured-attribute predicates and the shared legacy resolver still used by JBoss LogManager unchanged.\n2. In the Log4j 1.2, Log4j 2.17, and Logback javaagent MDC selector tests, replace the `testMdcConfiguration` string switch with `Boolean.getBoolean(\"test.mdcExclusionsOnly\")`. Set `systemProperty(\"test.mdcExclusionsOnly\", \"true\")` only on the matching `MdcAttributeExclusionsOnly` variants. Keep the actual selector settings and expected keys unchanged, and leave the separate three-mode `testLoggerContextConfiguration` switch alone.\n3. In `spring-boot-autoconfigure`'s `LogbackAppenderTest`, replace the newly added logger-context fake-appender/helper assertions with focused tests using `SpringApplication` and a real XML-configured OpenTelemetry Logback appender. Follow the existing `shouldApplyStructuredSelectorToEmittedLogs` pattern. Assert that an actual exported log record omits the XML-configured logger-context attribute when `excluded=*` is set and retains it when the property is blank. Keep flat and declarative override coverage without duplicating equivalent cases. No separate smoke test or server.\n\nRun the narrowest applicable `spotlessApply` before the relevant mapper, affected MDC variant, and Spring Logback tests. Keep the changes limited to this assignment and preserve the obsolete-selector-test removal already on this PR.",
+      "created": "2026-12-03T02:41:09Z",
+      "hunk": "@@ -31,18 +32,17 @@ public class LogbackSingletons {\n         config.getBoolean(\"capture_marker_attribute/development\", false);\n     boolean captureTemplate = config.getBoolean(\"capture_template/development\", false);\n     boolean captureArguments = config.getBoolean(\"capture_arguments/development\", false);\n-    Predicate<String> mdcAttributes =\n-        SelectorConfig.resolveLegacyLiteral(config, \"logback-appender\", \"mdc-attributes\");\n-    Predicate<String> loggerContextAttributes =\n-        SelectorConfig.resolveLegacyBoolean(\n-            config, \"logback-appender\", \"logger-context-attributes\");\n+    IncludeExclude mdcAttributes =\n+        SelectorConfig.resolveSelector(config, \"logback-appender\", \"mdc-attributes\");\n+    IncludeExclude loggerContextAttributes =\n+        SelectorConfig.resolveSelector(config, \"logback-appender\", \"logger-context-attributes\");\n     Predicate<String> structuredAttributes =\n         LoggingConfig.resolveStructuredAttributes(GlobalOpenTelemetry.get());\n \n     mapper =\n         LoggingEventMapper.builder()\n             .setCaptureExperimentalAttributes(captureExperimentalAttributes)\n-            .setMdcAttributes(mdcAttributes)\n+            .setMdcAttributes(mdcAttributes == null ? null : mdcAttributes::matches)",
+      "id": "PRRT_kwDODJKVX86-8pqt",
+      "opened": "2026-12-03T02:41:09Z",
+      "path": "instrumentation/logback/logback-appender-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/appender/v1_0/LogbackSingletons.java",
+      "replies": [
+        {
+          "at": "2026-12-03T02:55:33Z",
+          "body": "Implemented in `25e2d5e9`. Spotless, the affected library and Spring tests, and the MDC and logger-context agent variants passed. CodeQL analysis was skipped because its database was too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21831#discussion_r4779284484"
+        }
+      ],
+      "reviewed": "45dcec647ac1e1bb57712b7563a6c1b8ab4ea384",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21831#discussion_r4779173921"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing draft PR, open-telemetry/opentelemetry-java-instrumentation#21831, directly on its existing head `copilot/remove-deprecated-log4j-logback-properties`. Keep the cloud-assigned branch; do not rename it, create a replacement branch, or open a separate PR as a workaround. Keep any platform-assigned follow-up branch if GitHub creates one.\n\nMake the resolved appender selector inputs and stored mapper fields non-null `IncludeExclude`: Log4j 1.2 agent MDC, Log4j 2.17 context data and structured MapMessage attributes, and Logback MDC, logger context, and structured attributes. Update the relevant agent/library callers, internal constructors/builders, and tests. Leave public configuration setters and their nullable input contract unchanged. Resolve source precedence first: an unset/empty programmatic selector falls back to XML, while exclusion-only selectors are not empty and override XML. Keep Spring/XML precedence and all supported matching semantics. Convert absent final selectors to empty `IncludeExclude` before reaching the mappers, not to null or a predicate wrapper. Leave JBoss LogManager and its shared legacy literal resolver untouched.\n\nFor structured attributes, return the actual non-null `IncludeExclude` from `LoggingConfig` and from both library appender resolvers. Empty means capture all eligible keys; call `matches` with existing key guards and no selector null/empty check. Preserve Logback's existing production marker routing, including not exporting Logstash markers again as ordinary markers, and preserve independent `otel.event.name` extraction and priority in both appenders. Both production Logback callers currently supply a structured matcher even with no settings; do not add a new flag for the old internal null-only mode. Change the Log4j mapper's null-only MapMessage-disabled test into coverage of a supported exclude-all selector, preserving body behavior. Preserve null/empty key filtering and any existing special-key exclusions.\n\nFor MDC/context data and logger context, an empty resolved selector means skip ordinary attribute capture. Use `isEmpty()` for that guard, without changing independent event-name extraction. Existing supported coverage should continue to prove default-off versus structured default-all, exclusions-only and exclude-all semantics, precedence, and event-name/marker handling. Keep the recent Spring emitted-log and MDC variant changes intact, and do not broaden the refactor beyond these selectors. Run narrow `spotlessApply` directly before the relevant config, mapper, and selector tests.",
+      "created": "2026-12-03T03:22:46Z",
+      "hunk": "@@ -67,11 +68,11 @@ public final class LoggingEventMapper {\n       AttributeKey.stringArrayKey(\"log.body.parameters\");\n \n   private final boolean captureExperimentalAttributes;\n-  @Nullable private final Predicate<String> mdcAttributes;\n+  @Nullable private final IncludeExclude mdcAttributes;",
+      "id": "PRRT_kwDODJKVX86-9Wc7",
+      "opened": "2026-12-03T03:22:45Z",
+      "path": "instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java",
+      "replies": [
+        {
+          "at": "2026-12-03T03:33:17Z",
+          "body": "Implemented in `cd79c9db`. Selector resolution now passes non-null `IncludeExclude` values through the Log4j and Logback mappers, with tests passing for the affected appender suites and MDC variants.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21831#discussion_r4779551311"
+        }
+      ],
+      "reviewed": "25e2d5e98d95f61840c3174fbcc24da6f541f2fe",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21831#discussion_r4779477891"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Make `SelectorConfig.resolveSelector()` return a non-null `IncludeExclude` in this existing draft PR, open-telemetry/opentelemetry-java-instrumentation#21831. Update it directly on `copilot/remove-deprecated-log4j-logback-properties` in `open-telemetry/opentelemetry-java-instrumentation`. Keep the cloud-assigned branch; do not rename it, create a replacement branch, or open a separate PR as a workaround. Keep any platform-assigned follow-up branch if GitHub creates one.\n\nIn `instrumentation-api-incubator`'s `SelectorConfig`, return an empty selector when selector-only configuration is absent or empty. Remove the nullable return annotation and document the new return contract. Leave private `getSelector()` and legacy-aware resolution unchanged: they still need the null sentinel to fall back to supported legacy settings, including those used by JBoss LogManager.\n\nRemove the four caller-side null-to-empty conversions by using the result directly in the Log4j 1.2 agent `LogEventMapper`, the Log4j 2.17 agent `Log4jHelper`, and the two calls in the Logback agent `LogbackSingletons`. Preserve the existing capture defaults and event-name handling: empty still means no ordinary MDC, context-data, or logger-context capture, and structured attributes still default to capture all eligible keys. Do not change structured resolution, programmatic/XML precedence, public configuration setters, or unrelated code.\n\nCover the supported empty and configured selector-only cases in `SelectorConfigTest`, without testing that removed settings are ignored. Run narrow `spotlessApply` directly before the relevant config and affected agent tests.",
+      "created": "2026-12-03T03:44:41Z",
+      "hunk": "@@ -240,48 +240,11 @@ public static Predicate<String> resolveLegacyLiteral(List<String> deprecatedValu\n     return exactValues::contains;\n   }\n \n-  /**\n-   * Returns a predicate matching the configured selector, or {@code null} when nothing is\n-   * configured to be captured.\n-   *\n-   * <p>Unlike {@link #resolve}, the deprecated setting is a boolean, where {@code true} selects\n-   * every value and {@code false} selects none.\n-   */\n+  /** Returns the experimental selector, or {@code null} when it is absent or empty. */\n   @Nullable\n-  public static Predicate<String> resolveLegacyBoolean(\n+  public static IncludeExclude resolveSelector(",
+      "id": "PRRT_kwDODJKVX86-9sRW",
+      "opened": "2026-12-03T03:44:41Z",
+      "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+      "replies": [
+        {
+          "at": "2026-12-03T03:55:30Z",
+          "body": "Updated in d453b09b: `resolveSelector()` now returns an empty `IncludeExclude` when selector-only configuration is absent or empty, and the four callers use it directly. Focused configuration and agent tests passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21831#discussion_r4779696990"
+        }
+      ],
+      "reviewed": "cd79c9db183ed9899708402748b01596fbc44c52",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21831#discussion_r4779626588"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Inline the three builder returns listed below on this existing draft PR, open-telemetry/opentelemetry-java-instrumentation#21831. Update the existing head `copilot/remove-deprecated-log4j-logback-properties` in `open-telemetry/opentelemetry-java-instrumentation` directly. Keep the cloud-assigned branch; do not rename it, create a replacement branch, or open a separate PR as a workaround. Keep any platform-assigned follow-up branch if GitHub creates one.\n\n1. In `instrumentation-api-incubator`'s `LoggingConfig.resolveStructuredAttributes()`, return the `IncludeExclude.builder()...build()` expression directly instead of assigning it to `selector` and immediately returning it.\n2. In the Logback 1.0 library's `OpenTelemetryAppender.resolveMdcAttributes()` and `resolveLoggerContextAttributes()`, do the same for each fallback builder expression. Preserve the existing early returns and programmatic-versus-XML precedence.\n\nMake only these three mechanical inlines. Keep `SelectorConfig.resolveSelector()` and its local unchanged. Do not change selector defaults, matching behavior, APIs, or tests. Run the narrowest applicable `spotlessApply` directly before the relevant existing config and appender tests.",
+      "created": "2026-12-03T04:12:18Z",
+      "hunk": "@@ -34,10 +33,7 @@ public static Predicate<String> resolveStructuredAttributes(OpenTelemetry openTe\n             .setIncluded(included == null ? emptyList() : included)\n             .setExcluded(excluded == null ? emptyList() : excluded)\n             .build();\n-    if (!selector.isEmpty()) {\n-      return selector::matches;\n-    }\n-    return value -> true;\n+    return selector;",
+      "id": "PRRT_kwDODJKVX86--HNl",
+      "opened": "2026-12-03T04:12:18Z",
+      "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/LoggingConfig.java",
+      "replies": [
+        {
+          "at": "2026-12-03T04:18:54Z",
+          "body": "Done in `aef639f6`. Focused Spotless and configuration and Logback selector tests passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21831#discussion_r4779852163"
+        }
+      ],
+      "reviewed": "d453b09bc73e14e8f32106b2ef309afc1202885d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21831#discussion_r4779808003"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Remove only the `loggerContextSelectorOverridesXml` parameterized test from `spring-boot-autoconfigure`'s `src/testLogbackAppender` `LogbackAppenderTest.java` on this existing draft PR, open-telemetry/opentelemetry-java-instrumentation#21831. Delete its dedicated `src/testLogbackAppender/resources/logback-logger-context.xml` fixture after confirming it has no other users. Do not replace the test with another one. Keep the existing Logback library and javaagent logger-context tests and the other Spring tests. Leave all production code, including Spring/XML precedence, unchanged. Run the narrowest applicable `spotlessApply` directly before the relevant existing Spring Logback appender tests.\n\nUpdate this PR directly on its existing head `copilot/remove-deprecated-log4j-logback-properties` in `open-telemetry/opentelemetry-java-instrumentation`. Keep the cloud-assigned branch; do not rename it, create a replacement branch, or open a separate PR as a workaround. Keep any platform-assigned follow-up branch if GitHub creates one.",
+      "created": "2026-12-03T04:39:21Z",
+      "hunk": "@@ -210,6 +206,39 @@ public void setStructuredAttributes(IncludeExclude structuredAttributes) {\n     }\n   }\n \n+  @ParameterizedTest\n+  @CsvSource({\"false, true\", \"true, true\", \"false, false\"})\n+  void loggerContextSelectorOverridesXml(boolean declarativeConfig, boolean exclude) {",
+      "id": "PRRT_kwDODJKVX86--hJL",
+      "opened": "2026-12-03T04:39:21Z",
+      "path": "instrumentation/spring/spring-boot-autoconfigure/src/testLogbackAppender/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/logging/LogbackAppenderTest.java",
+      "replies": [
+        {
+          "at": "2026-12-03T04:47:33Z",
+          "body": "Removed in `04a4130797e`. Focused Spotless and Spring Logback appender tests passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21831#discussion_r4780037791"
+        }
+      ],
+      "reviewed": "aef639f607c4388497062caa9d51050836d1cc43",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21831#discussion_r4779984796"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "Was a bit surprised that by default all attributes are captured, but that looks like an intentional choice. Makes sense.",
+      "created": "2026-12-03T09:26:37Z",
+      "hunk": "@@ -201,19 +201,17 @@ void captureMessage(LogRecordBuilder builder, Message message) {\n       builder.setEventName(eventName);\n     }\n \n-    if (mapMessageAttributes != null) {\n-      MapMessageAccessor.forEach(\n-          mapMessage,\n-          (key, value) -> {\n-            if (value != null\n-                && !key.isEmpty()\n-                && !key.equals(OTEL_EVENT_NAME.getKey())\n-                && (!checkSpecialMapMessageAttribute || !key.equals(SPECIAL_MAP_MESSAGE_ATTRIBUTE))\n-                && mapMessageAttributes.test(key)) {\n-              builder.setAttribute(getMapMessageAttributeKey(key), value.toString());\n-            }\n-          });\n-    }\n+    MapMessageAccessor.forEach(",
+      "id": "PRRT_kwDODJKVX86_Ecpt",
+      "opened": "2026-12-03T09:26:37Z",
+      "path": "instrumentation/log4j/log4j-appender-2.17/library/src/main/java/io/opentelemetry/instrumentation/log4j/appender/v2_17/internal/LogEventMapper.java",
+      "replies": [],
+      "reviewed": "41d955382493fa4fde39d7047b04e85207a28605",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21831#discussion_r4782513640"
+    }
+  ]
+}

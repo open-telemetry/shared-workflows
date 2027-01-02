@@ -1,0 +1,65 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d64e7c29fd369abb4eaeba4c699966a679fa7d6793f5a32368897e967f557d75",
+  "input_digest": "4df23ff79205971a2c6e8fce603bb0868ca3a21a799713478aa5d23d42cbeeac",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5d18097c7f1085b016d0526da40809609479fde8/scripts/check_deps.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7554ae948310eb3744cf909ab902dfca3a7a07e0/scripts/check_deps.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5d18097c7f1085b016d0526da40809609479fde8/util/opentelemetry-util-genai/tests/test_check_deps.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7554ae948310eb3744cf909ab902dfca3a7a07e0/util/opentelemetry-util-genai/tests/test_check_deps.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/36f147e15b2e14c82c8eaafd9d361de7ddfc6978"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    package_py_files = sorted((pkg_dir / \"src\").glob(\"**/package.py\"))\n\n    if pyproject_instruments_raw is None and pyproject_instruments_any_raw:\n        return errors\n\n    if pyproject_instruments_raw is None and not package_py_files:\n        if is_instrumentation:\n            errors.append(\n                f\"{pkg_dir.name}: instrumentation package must declare a non-empty \"\n                \"[project.optional-dependencies] instruments (or instruments-any) extra\"\n            )\n        return errors\n\n    if pyproject_instruments_raw is not None and not package_py_files:\n        errors.append(\n            f\"{pkg_dir.name}: pyproject.toml declares instruments extra, but no package.py found under src/\"\n        )\n        return errors\n\n    if pyproject_instruments_raw is None and package_py_files:\n        errors.append(\n            f\"{pkg_dir.name}: package.py found under src/, but pyproject.toml is missing [project.optional-dependencies] instruments\"\n        )\n        return errors",
+          "path": "scripts/check_deps.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7554ae948310eb3744cf909ab902dfca3a7a07e0/scripts/check_deps.py"
+        },
+        "reviewed": {
+          "excerpt": "    package_py_files = sorted((pkg_dir / \"src\").glob(\"**/package.py\"))\n\n    if pyproject_instruments_raw is None and not package_py_files:\n        if is_instrumentation and not pyproject_instruments_any_raw:\n            errors.append(\n                f\"{pkg_dir.name}: instrumentation package must declare a non-empty \"\n                \"[project.optional-dependencies] instruments (or instruments-any) extra\"\n            )\n        return errors\n\n    if pyproject_instruments_raw is not None and not package_py_files:\n        errors.append(\n            f\"{pkg_dir.name}: pyproject.toml declares instruments extra, but no package.py found under src/\"\n        )\n        return errors\n\n    if pyproject_instruments_raw is None and package_py_files:\n        errors.append(\n            f\"{pkg_dir.name}: package.py found under src/, but pyproject.toml is missing [project.optional-dependencies] instruments\"\n        )\n        return errors",
+          "path": "scripts/check_deps.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5d18097c7f1085b016d0526da40809609479fde8/scripts/check_deps.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87FW0F-",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/36f147e15b2e14c82c8eaafd9d361de7ddfc6978/scripts/check_deps.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7554ae948310eb3744cf909ab902dfca3a7a07e0/scripts/check_deps.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/36f147e15b2e14c82c8eaafd9d361de7ddfc6978/util/opentelemetry-util-genai/tests/test_check_deps.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7554ae948310eb3744cf909ab902dfca3a7a07e0/util/opentelemetry-util-genai/tests/test_check_deps.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b775e88626bb0813cc486b7fa1b97bcfe9ccb630"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    is_instrumentation = pkg_dir.parent.name == \"instrumentation\"\n\n    if pyproject_instruments_any_raw:\n        _, any_errors = _validate_extra_bounds(\n            pkg_dir.name, \"instruments-any\", pyproject_instruments_any_raw\n        )\n        errors.extend(any_errors)\n\n    package_py_files = sorted((pkg_dir / \"src\").glob(\"**/package.py\"))\n\n    if pyproject_instruments_raw is None and pyproject_instruments_any_raw:\n        return errors",
+          "path": "scripts/check_deps.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7554ae948310eb3744cf909ab902dfca3a7a07e0/scripts/check_deps.py"
+        },
+        "reviewed": {
+          "excerpt": "    is_instrumentation = pkg_dir.parent.name == \"instrumentation\"\n\n    package_py_files = sorted((pkg_dir / \"src\").glob(\"**/package.py\"))\n\n    if pyproject_instruments_raw is None and pyproject_instruments_any_raw:\n        return errors",
+          "path": "scripts/check_deps.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/36f147e15b2e14c82c8eaafd9d361de7ddfc6978/scripts/check_deps.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87FXiLP",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

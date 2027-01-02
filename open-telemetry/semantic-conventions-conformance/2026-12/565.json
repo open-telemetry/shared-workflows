@@ -1,0 +1,52 @@
+{
+  "head": "fd383b9395c6b209dcb18dd3567e9fdcdddf77ae",
+  "merge": "d2bff79e07a3d53e6c974e4d02ff0bc0cc9c1130",
+  "merged": "2026-12-08T20:19:11Z",
+  "missing_roots": 0,
+  "number": 565,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Rack 0.32.0 adds `client.address`, but `server/conformance.yaml` still expects the missing-`client.address` violation. The runner's `_check_violations` fails when a declared violation is no longer reported, so this upgrade makes the server scenario fail. Remove that obsolete expectation and regenerate `server/data.json` alongside the version bump.",
+      "created": "2026-12-08T06:20:44Z",
+      "hunk": "@@ -6,10 +6,10 @@ source \"https://rubygems.org\"\n ruby \">= 4.0\", \"< 4.1\"\n \n gem \"bigdecimal\", \"4.1.3\"\n-gem \"opentelemetry-exporter-otlp\", \"0.37.0\"\n-gem \"opentelemetry-exporter-otlp-metrics\", \"0.15.0\"\n-gem \"opentelemetry-instrumentation-rack\", \"0.31.2\"\n-gem \"opentelemetry-metrics-sdk\", \"0.22.0\"\n+gem \"opentelemetry-exporter-otlp\", \"0.37.1\"\n+gem \"opentelemetry-exporter-otlp-metrics\", \"0.15.1\"\n+gem \"opentelemetry-instrumentation-rack\", \"0.32.0\"",
+      "id": "PRRT_kwDOTuzK5c7BCN4e",
+      "opened": "2026-12-08T06:20:44Z",
+      "path": "scenarios/http/ruby/rack/opentelemetry-instrumentation-rack/server/Gemfile",
+      "replies": [
+        {
+          "at": "2026-12-08T20:02:50Z",
+          "body": "Removed the stale `client.address` expectation in fd383b93. The regenerated `data.json` already lists `client.address` and no longer reports it missing.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/565#discussion_r4846924038"
+        }
+      ],
+      "reviewed": "1e7c7578331311e78c61ce3eda32042e71b9c99e",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/565#discussion_r4836752784"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Remove the corresponding `client.address` entry from the Rack server's `conformance.yaml` `expected_violations` as well. It still requires this missing-attribute finding, and `_check_violations` fails when a scenario-local expected violation disappears. With these updated findings, the server scenario now fails with “is no longer reported, remove it.”",
+      "created": "2026-12-08T06:33:19Z",
+      "hunk": "@@ -1,6 +1,7 @@\n {\n   \"spans\": {\n     \"http.server\": [\n+      \"client.address\",",
+      "id": "PRRT_kwDOTuzK5c7BCcuD",
+      "opened": "2026-12-08T06:33:19Z",
+      "path": "scenarios/http/ruby/rack/opentelemetry-instrumentation-rack/server/data.json",
+      "replies": [
+        {
+          "at": "2026-12-08T20:02:50Z",
+          "body": "Removed the `client.address` entry from the Rack server's `expected_violations` in fd383b93. The other expectations are unchanged.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/565#discussion_r4846924002"
+        }
+      ],
+      "reviewed": "0a1017207239e92ca04a7639601bf0aa0e539ea1",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/565#discussion_r4836851616"
+    }
+  ]
+}

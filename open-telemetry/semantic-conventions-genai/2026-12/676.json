@@ -1,0 +1,256 @@
+{
+  "head": "6935498b7629cb5665d0646dbefa269666d257cd",
+  "merge": "7eabaff722a6bcb188bb180297abb75258e5af33",
+  "merged": "2026-12-16T21:39:47Z",
+  "missing_roots": 0,
+  "number": 676,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "With `value` omitted, `{\"parts\": null}` passes validation because `parts` is nullable and `required` only checks that the key exists. This admits an envelope containing neither a result value nor message parts, contrary to the at-least-one-field requirement. Make the parts-only branch require an array and add a snapshot for this case, while keeping `{\"value\": null}` valid for a JSON null result.",
+      "created": "2026-11-02T20:08:35Z",
+      "hunk": "@@ -597,12 +597,24 @@ class ToolCallArguments(RootModel[dict[str, Any]]):\n     pass\n \n \n-class ToolCallResult(RootModel[dict[str, Any]]):\n+class ToolCallResult(BaseModel):\n     \"\"\"\n-    Represents object-like results returned by a tool call.\n+    Represents the result returned by a tool call. At least one field must be set.\n     \"\"\"\n \n-    pass\n+    value: Any = Field(\n+        default=None,\n+        description=\"The result as any JSON value, for example an object, an array, or a string.\",\n+    )\n+    parts: Optional[List[MessagePart]] = Field(\n+        default=None,\n+        description=\"Content blocks that `value` cannot represent, such as images or files, as message parts.\",\n+    )\n+\n+    model_config = ConfigDict(\n+        extra=\"allow\",\n+        json_schema_extra={\"anyOf\": [{\"required\": [\"value\"]}, {\"required\": [\"parts\"]}]},",
+      "id": "PRRT_kwDOSUeMrM6y18Y0",
+      "opened": "2026-11-02T20:08:36Z",
+      "path": "docs/gen-ai/non-normative/models.py",
+      "replies": [
+        {
+          "at": "2026-11-03T01:56:50Z",
+          "body": "Fixed. Without `value`, `parts` now has to be an array. `{\"value\": null}` stays valid. I added test cases for both.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/676#discussion_r4450071120"
+        }
+      ],
+      "reviewed": "14feaa5d4118a8578162bc18d8f90d4b8a17df55",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/676#discussion_r4447179532"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "When the SDK reports `is_error`, this emits an ERROR span but returns without setting `error.type`. Execute-tool spans require that attribute when an operation fails, via `model/gen-ai/spans.yaml:6-11,716`. Set a low-cardinality error identifier derived from this error flag before returning, so tool failures satisfy the convention and can be classified by consumers.",
+      "created": "2026-11-02T20:08:36Z",
+      "hunk": "@@ -599,6 +600,82 @@ def run_create_agent():\n             raise\n \n \n+def run_tool_runner():\n+    \"\"\"Scenario: the SDK tool runner executes tools that return serialized JSON and content blocks.\"\"\"\n+    print(\"  [execute_tool] Anthropic tool runner: tools returning JSON text and content blocks\")\n+\n+    @anthropic.beta_tool\n+    def get_weather(location: str):\n+        \"\"\"Get the current weather for a location.\"\"\"\n+        return json.dumps({\"location\": location, \"temperature\": 57})\n+\n+    @anthropic.beta_tool\n+    def get_weather_map(location: str):\n+        \"\"\"Get a weather summary and map for a location.\"\"\"\n+        return [\n+            {\"type\": \"text\", \"text\": \"Weather map for \" + location},\n+            {\"type\": \"image\", \"source\": {\"type\": \"url\", \"url\": \"https://example.com/weather-map.png\"}},\n+        ]\n+\n+    original_run_tool = BetaToolRunner._run_tool\n+\n+    def traced_run_tool(runner, tool, tool_use):\n+        with reference_tracer().start_as_current_span(\n+            f\"execute_tool {tool.name}\",\n+            attributes={\n+                \"gen_ai.operation.name\": \"execute_tool\",\n+                \"gen_ai.provider.name\": \"anthropic\",\n+                \"gen_ai.tool.name\": tool.name,\n+                \"gen_ai.tool.type\": \"function\",\n+                \"gen_ai.tool.call.id\": tool_use.id,\n+            },\n+        ) as tool_span:\n+            tool_span.set_attribute(\"gen_ai.tool.description\", tool.description)\n+            tool_span.set_attribute(\"gen_ai.tool.call.arguments\", json.dumps(tool_use.input))\n+            tool_result = original_run_tool(runner, tool, tool_use)\n+            if tool_result.get(\"is_error\"):\n+                tool_span.set_status(StatusCode.ERROR)",
+      "id": "PRRT_kwDOSUeMrM6y18ZU",
+      "opened": "2026-11-02T20:08:36Z",
+      "path": "reference/scenarios/anthropic/scenario.py",
+      "replies": [
+        {
+          "at": "2026-11-03T01:57:04Z",
+          "body": "Fixed. A failed tool call now sets `error.type` to `tool_error`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/676#discussion_r4450072250"
+        }
+      ],
+      "reviewed": "14feaa5d4118a8578162bc18d8f90d4b8a17df55",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/676#discussion_r4447179588"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "A one-element text-block list takes the `parts` path, even when its text contains serialized JSON. For example, `[{\"type\":\"text\",\"text\":\"{\\\"temperature\\\":57}\"}]` is recorded as text in `parts` instead of `{\"value\":{\"temperature\":57}}`, contrary to the new rule in `model/gen-ai/registry.yaml:602-603`. Normalize a single text block to its text before applying the JSON-deserialization logic.",
+      "created": "2026-11-02T20:08:36Z",
+      "hunk": "@@ -599,6 +600,82 @@ def run_create_agent():\n             raise\n \n \n+def run_tool_runner():\n+    \"\"\"Scenario: the SDK tool runner executes tools that return serialized JSON and content blocks.\"\"\"\n+    print(\"  [execute_tool] Anthropic tool runner: tools returning JSON text and content blocks\")\n+\n+    @anthropic.beta_tool\n+    def get_weather(location: str):\n+        \"\"\"Get the current weather for a location.\"\"\"\n+        return json.dumps({\"location\": location, \"temperature\": 57})\n+\n+    @anthropic.beta_tool\n+    def get_weather_map(location: str):\n+        \"\"\"Get a weather summary and map for a location.\"\"\"\n+        return [\n+            {\"type\": \"text\", \"text\": \"Weather map for \" + location},\n+            {\"type\": \"image\", \"source\": {\"type\": \"url\", \"url\": \"https://example.com/weather-map.png\"}},\n+        ]\n+\n+    original_run_tool = BetaToolRunner._run_tool\n+\n+    def traced_run_tool(runner, tool, tool_use):\n+        with reference_tracer().start_as_current_span(\n+            f\"execute_tool {tool.name}\",\n+            attributes={\n+                \"gen_ai.operation.name\": \"execute_tool\",\n+                \"gen_ai.provider.name\": \"anthropic\",\n+                \"gen_ai.tool.name\": tool.name,\n+                \"gen_ai.tool.type\": \"function\",\n+                \"gen_ai.tool.call.id\": tool_use.id,\n+            },\n+        ) as tool_span:\n+            tool_span.set_attribute(\"gen_ai.tool.description\", tool.description)\n+            tool_span.set_attribute(\"gen_ai.tool.call.arguments\", json.dumps(tool_use.input))\n+            tool_result = original_run_tool(runner, tool, tool_use)\n+            if tool_result.get(\"is_error\"):\n+                tool_span.set_status(StatusCode.ERROR)\n+                return tool_result\n+            content = tool_result[\"content\"]\n+            if isinstance(content, str):",
+      "id": "PRRT_kwDOSUeMrM6y18Zr",
+      "opened": "2026-11-02T20:08:36Z",
+      "path": "reference/scenarios/anthropic/scenario.py",
+      "replies": [
+        {
+          "at": "2026-11-03T01:57:19Z",
+          "body": "Fixed. A single text block is unwrapped to its text first, so serialized JSON ends up deserialized in `value`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/676#discussion_r4450073524"
+        }
+      ],
+      "reviewed": "14feaa5d4118a8578162bc18d8f90d4b8a17df55",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/676#discussion_r4447179627"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "aabmass"
+      },
+      "body": "What was the use case/vendor in mind for having both? I know MCP supports both but is it recommended?",
+      "created": "2026-11-04T19:54:38Z",
+      "hunk": "@@ -0,0 +1,9 @@\n+# yaml-language-server: $schema=../case.schema.json\n+description: A tool call result can hold structured data and message parts together\n+schema: gen-ai-tool-call-result.json\n+document: {\n+  \"value\": { \"temperature\": 57 },\n+  \"parts\": [{ \"type\": \"uri\", \"modality\": \"image\", \"uri\": \"https://example.com/weather-map.png\" }]",
+      "id": "PRRT_kwDOSUeMrM6zxqrD",
+      "opened": "2026-11-04T20:02:02Z",
+      "path": "docs/gen-ai/non-normative/tests/cases/tool-call-result-value-and-parts.yaml",
+      "replies": [
+        {
+          "at": "2026-11-09T21:18:09Z",
+          "body": "The two cases I found were MCP and Gemini `generateContent`.\r\n\r\n[MCP says \"For backwards compatibility, a tool that returns structured content SHOULD also return the serialized JSON in a TextContent block.\"](https://modelcontextprotocol.io/specification/2025-11-25/server/tools#structured-content) So it's recommended to just send the same value, but it's not a MUST, so a server could also decide to return e.g. a Markdown representation of the same data or additional image blocks that can't go into `structuredContent` (the intent seems to just be to ensure backwards compatibility with clients that don't support `structuredContent`).\r\n\r\n[Gemini `generateContent` requires both for multi-modal responses](https://aistudio.google.com/docs/function-calling?generate-content=true#multimodal). You provide `response` as usual which is a JSON object, but then you also provide `parts` which is an array that can contain multi-modal content like images, and then the `response` object references the multi-modal content from `parts` using `$ref` pointers.\r\nMy understanding is this API is considered legacy compared to the Interactions API (which only uses parts) but I don't see it marked as deprecated on https://aistudio.google.com/api-reference/generate-content and I don't know how many active users there are still of it we may need to support, you'd probably know better than me.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/676#discussion_r4518089476"
+        }
+      ],
+      "reviewed": "258ff319bc70273484d8cc5fa3656946aa227ff0",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/676#discussion_r4472575189"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "aabmass"
+      },
+      "body": "We also discussed the possibility of using array of objects with a discriminator (like we do for parts). Just wondering if you considered it for consistency.\n\n```jsonc\n[\n  { \"type\": \"value\", \"parts\": [{ \"type\": \"uri\", \"modality\": \"image\", \"uri\": \"https://example.com/weather-map.png\" }]},\n  { \"type\": \"value\", \"value\": { \"temperature\": 57 }}\n]\n```\n\nTo be clear I prefer the approach in this PR",
+      "created": "2026-11-04T20:01:54Z",
+      "hunk": "@@ -0,0 +1,9 @@\n+# yaml-language-server: $schema=../case.schema.json\n+description: A tool call result can hold structured data and message parts together\n+schema: gen-ai-tool-call-result.json\n+document: {",
+      "id": "PRRT_kwDOSUeMrM6zx2Wv",
+      "opened": "2026-11-04T20:02:02Z",
+      "path": "docs/gen-ai/non-normative/tests/cases/tool-call-result-value-and-parts.yaml",
+      "replies": [
+        {
+          "at": "2026-11-04T20:20:30Z",
+          "body": "Ah that looks like https://github.com/open-telemetry/semantic-conventions-genai/pull/604. @felixfbecker what are the tradeoffs?",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/676#discussion_r4472849058"
+        },
+        {
+          "at": "2026-11-09T20:45:14Z",
+          "body": "I think making it an array element is not the best fit semantically because an array implies ordering is significant, which it isn't for these. They can be alternative representations or supplemental but they are not in one ordered sequence (like the elements of parts are).\r\n\r\nAs for a discriminator, that implies that they are mutually exclusive, which they also are not: In MCP, you can provide both (e.g. as alternative representations or for backwards compatibility) or in the legacy Gemini `generateContent` API you can [provide supplemental parts that the structured value can reference from with `$ref`](https://aistudio.google.com/docs/function-calling?generate-content=true#multimodal).",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/676#discussion_r4517769115"
+        },
+        {
+          "at": "2026-11-11T00:21:43Z",
+          "body": "From #604's side, I think this shape is the better one. A `type` discriminator makes structured data and content blocks mutually exclusive, so the Gemini `generateContent` and MCP results that carry both would need another type that holds both, and anything a future type would add can be a new field on this object instead. This also records the blocks as message parts now, which #604 left for later. I'm fine closing #604 for this or #653, whichever you settle on.\n\nThese came up in #604's review and apply here too:\n\n- **Strings that hold JSON.** Should instrumentations deserialize a string the tool itself returned? As I read the current note, a tool that returned the text `{\"ok\": true}` and one that returned the object are both recorded as `{\"value\": {\"ok\": true}}`. #604 kept them apart: deserialize only when the instrumentation knows the text is a serialized non-string, and record it as a string when it can't tell.\n- **Tools that return nothing.** `{\"value\": null}` validates, so a Python tool that returns `None` and a tool that returns an actual null are recorded the same way. The google-adk handoff span records `{\"value\": null}` today, because `transfer_to_agent` returns `None`. #604 leaves the attribute unset when the instrumentation sees no return value.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/676#discussion_r4532262697"
+        },
+        {
+          "at": "2026-12-02T23:39:04Z",
+          "body": "Thanks, these are good points.\n\n- **JSON strings in `value`:** I agree that if a tool can return an object, a string it returns should stay a string. Some tools can only return strings or content blocks, like with the Anthropic tool runner, so they have to serialize any structured data. I think those strings should be parsed, because otherwise the same data would be an object in one framework and a string in another. The downside is that plain text that happens to be valid JSON gets parsed too, but I think that's worth it.\n- **Tools that return `None`:** I think `{\"value\": null}` is better than leaving the attribute out, because you can tell it apart from a result that was redacted or never captured. With the attribute missing, those all look the same. I'd treat a Python function without a `return` the same way, since the caller gets `None` either way.\n",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/676#discussion_r4777710093"
+        }
+      ],
+      "reviewed": "258ff319bc70273484d8cc5fa3656946aa227ff0",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/676#discussion_r4472653421"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "some suggestion (please don't take it literally), key points\n\n- define `value` a bit more\n- use OTel AnyValue type, no need to explain furhter\n- tell what to do when we can't map parts to common types (put everything into value, don't split)\n\n```suggestion\n      It's an object with the following fields, at least one of which MUST be\n      set:\n\n      - `value`: the whole result when the result has no content blocks, or  \n         the data returned alongside them. It's represented as a language-specific \n         object that is or can be converted to [OpenTelemetry AnyValue](https://opentelemetry.io/docs/specs/otel/common/#anyvalue).\n         If instrumented library expects the tool call result to be a serialized JSON \n         string, the instrumentation SHOULD do the best effort to\n          deserialize it. \n      - `parts`: content blocks returned as or along with tool call response, \n          such as images, files, or several ordered blocks, recorded as \n          message parts rather than in a provider-specific format.\n\n      Instrumentations SHOULD NOT include `parts` into the `value`.\n      When instrumentation can't recognize the type of one or more part\n      among content blocks, it SHOULD instead record all of them in the \n      `value` .\n      \n      Both fields are recorded\n      when the result has structured data and the parts carry other content,\n      such as an image.\n```\n\n\nIndependently, should we put more if this into json schema and keep less in the note?  There we have types that are more expressive. \n",
+      "created": "2026-11-06T20:00:17Z",
+      "hunk": "@@ -605,17 +605,46 @@ attributes:\n       > [!WARNING]\n       > This attribute may contain sensitive information.\n \n-      It's expected to be an object - in case a serialized string is available\n-      to the instrumentation, the instrumentation SHOULD do the best effort to\n-      deserialize it to an object.\n+      It's an object with the following fields, at least one of which MUST be\n+      set:\n+\n+      - `value`: the result as any JSON value, for example an object, an array,\n+        or a string. In case a serialized JSON string is available to the\n+        instrumentation, the instrumentation SHOULD do the best effort to\n+        deserialize it. A result that is a single text block is recorded here as\n+        a string, or as the deserialized value if it holds serialized JSON.\n+      - `parts`: content blocks that `value` cannot represent, such as images,\n+        files, or several ordered blocks, recorded as message parts rather than\n+        in a provider-specific format.\n+\n+      Instrumentations SHOULD NOT record `parts` when they are equivalent to\n+      `value`, for example when the only part is text. Both fields are recorded\n+      when the result has structured data and the parts carry other content,\n+      such as an image.",
+      "id": "PRRT_kwDOSUeMrM60q6Iu",
+      "opened": "2026-11-06T20:00:17Z",
+      "path": "model/gen-ai/registry.yaml",
+      "replies": [
+        {
+          "at": "2026-12-02T23:45:18Z",
+          "body": "This was addressed by your commit 5e3ae3ec: the note is short now, and the details are in the JSON schema, with `value` defined as `AnyValue`. The one difference is content blocks we don't recognize: I think they should stay in `parts` with a prefixed type, to be consistent with `GenericPart` on main.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/676#discussion_r4777766941"
+        }
+      ],
+      "reviewed": "258ff319bc70273484d8cc5fa3656946aa227ff0",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/676#discussion_r4496976797"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`BlobPart.content` requires raw bytes in `docs/gen-ai/non-normative/models.py:232-234`, but this records the provider's base64 string. The new image scenario therefore emits text instead of binary image content, unlike the existing image-input scenario. Decode `source[\"data\"]` before recording it and update the assertion at line 958 to expect decoded bytes.",
+      "created": "2026-12-02T23:44:56Z",
+      "hunk": "@@ -838,6 +843,124 @@ def run_create_agent():\n             raise\n \n \n+def _tool_result_block_to_part(block):\n+    if block[\"type\"] == \"text\":\n+        return {\"type\": \"text\", \"content\": block[\"text\"]}\n+    if block[\"type\"] in (\"image\", \"document\"):\n+        modality, source = block[\"type\"], block[\"source\"]\n+        if source[\"type\"] == \"url\":\n+            return {\"type\": \"uri\", \"modality\": modality, \"uri\": source[\"url\"]}\n+        if source[\"type\"] == \"file\":\n+            return {\"type\": \"file\", \"modality\": modality, \"file_id\": source[\"file_id\"]}\n+        if source[\"type\"] == \"base64\":\n+            return {\n+                \"type\": \"blob\",\n+                \"modality\": modality,\n+                \"mime_type\": source[\"media_type\"],\n+                \"content\": source[\"data\"],",
+      "id": "PRRT_kwDOSUeMrM6-5clz",
+      "opened": "2026-12-02T23:44:57Z",
+      "path": "reference/scenarios/anthropic/scenario.py",
+      "replies": [
+        {
+          "at": "2026-12-02T23:55:03Z",
+          "body": "Fixed in de223479.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/676#discussion_r4777858230"
+        }
+      ],
+      "reviewed": "0b18ddebf1d01d8a78c52aa12dd097a0dfcc3e8f",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/676#discussion_r4777763067"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "MCP's wire `data` is base64 text, while `BlobPart.content` requires raw bytes in `docs/gen-ai/non-normative/models.py:232-234`. Passing it through records a string rather than image bytes on both client and server spans. Decode the payload when mapping it to a blob part.",
+      "created": "2026-12-02T23:44:57Z",
+      "hunk": "@@ -44,6 +54,36 @@\n _reference_tracer = reference_tracer()\n _reference_meter = reference_meter()\n \n+# A 1x1 PNG.\n+_WEATHER_MAP_PNG = base64.b64decode(\n+    \"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=\"\n+)\n+\n+\n+def _to_message_part(block: dict[str, Any]) -> dict[str, Any]:\n+    if block[\"type\"] == \"text\":\n+        return {\"type\": \"text\", \"content\": block[\"text\"]}\n+    if block[\"type\"] in (\"image\", \"audio\"):\n+        return {\"type\": \"blob\", \"modality\": block[\"type\"], \"mime_type\": block[\"mimeType\"], \"content\": block[\"data\"]}",
+      "id": "PRRT_kwDOSUeMrM6-5cm4",
+      "opened": "2026-12-02T23:44:57Z",
+      "path": "reference/scenarios/mcp/scenario.py",
+      "replies": [
+        {
+          "at": "2026-12-02T23:55:07Z",
+          "body": "Fixed in de223479.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/676#discussion_r4777858874"
+        }
+      ],
+      "reviewed": "0b18ddebf1d01d8a78c52aa12dd097a0dfcc3e8f",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/676#discussion_r4777763171"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`part.inline_data.data` already contains the image bytes required by `BlobPart.content` in `docs/gen-ai/non-normative/models.py:232-234`. Base64-encoding it here makes the new tool-result scenario record a string instead. Keep the bytes unchanged, as the existing Google GenAI output mapping does in `reference/scenarios/google-genai/scenario.py:725`.",
+      "created": "2026-12-02T23:44:57Z",
+      "hunk": "@@ -360,6 +364,115 @@ async def _run():\n         _tool_calls.record(call_counts[\"tool\"], metric_attributes)\n \n \n+def _function_response_part_to_message_part(part):\n+    if part.inline_data is not None:\n+        return {\n+            \"type\": \"blob\",\n+            \"modality\": part.inline_data.mime_type.split(\"/\")[0],\n+            \"mime_type\": part.inline_data.mime_type,\n+            \"content\": base64.b64encode(part.inline_data.data).decode(),",
+      "id": "PRRT_kwDOSUeMrM6-5cmV",
+      "opened": "2026-12-02T23:44:57Z",
+      "path": "reference/scenarios/google-adk/scenario.py",
+      "replies": [
+        {
+          "at": "2026-12-02T23:55:05Z",
+          "body": "Fixed in de223479.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/676#discussion_r4777858578"
+        }
+      ],
+      "reviewed": "0b18ddebf1d01d8a78c52aa12dd097a0dfcc3e8f",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/676#discussion_r4777763127"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Can we keep \"at least one of `value` or `parts`\" in the schema? It's what instrumentations should produce.\n\n```suggestion\n    model_config = ConfigDict(\n        extra=\"allow\",\n        json_schema_extra={\"anyOf\": [{\"required\": [\"value\"]}, {\"required\": [\"parts\"]}]},\n    )\n```",
+      "created": "2026-12-03T03:30:35Z",
+      "hunk": "@@ -624,14 +624,41 @@ class ToolCallArguments(RootModel[dict[str, Any]]):\n     pass\n \n \n-class ToolCallResult(RootModel[dict[str, Any]]):\n+class AnyValue(RootModel[Any]):\n     \"\"\"\n-    Represents object-like results returned by a tool call.\n+    A value convertible to [OpenTelemetry AnyValue](https://opentelemetry.io/docs/specs/otel/common/#anyvalue).\n     \"\"\"\n \n     pass\n \n \n+class ToolCallResult(BaseModel):\n+    \"\"\"\n+    The result returned by a tool call.\n+    \"\"\"\n+\n+    value: Optional[AnyValue] = Field(\n+        default=None,\n+        description=(\n+            \"The whole tool call result, or the structured data returned alongside `parts`. \"\n+            \"If the result can't be an object at the point where the instrumentation reads it (for example, \"\n+            \"it can only be a string or content blocks), instrumentations SHOULD try to deserialize a string \"\n+            \"result and otherwise record it as is. If it can be an object, instrumentations SHOULD NOT \"\n+            \"deserialize string results. Text content blocks are recorded in `parts` without deserializing.\"\n+        ),\n+    )\n+    parts: Optional[List[MessagePart]] = Field(\n+        default=None,\n+        description=(\n+            \"The whole tool call result, or the content returned alongside `value`, as message parts. \"\n+            \"Instrumentations SHOULD set it only when the instrumented library supports content blocks \"\n+            \"in a tool call result, and SHOULD NOT parse other results into parts.\"\n+        ),\n+    )\n+\n+    model_config = ConfigDict(extra=\"allow\")",
+      "id": "PRRT_kwDOSUeMrM6-9ewh",
+      "opened": "2026-12-03T04:06:41Z",
+      "path": "docs/gen-ai/non-normative/models.py",
+      "replies": [
+        {
+          "at": "2026-12-15T17:49:34Z",
+          "body": "Done in 1604ceca.\n",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/676#discussion_r4934081966"
+        }
+      ],
+      "reviewed": "de2234794f520ba3a55c4b31f58aa96a36cb0856",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/676#discussion_r4779533817"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Suggest stating this in terms of what the library expects, which is easier to check than where the instrumentation reads the result:\n\n```suggestion\n            \"If the instrumented library expects the tool call result to be a serialized JSON string, \"\n            \"instrumentations SHOULD do the best effort to deserialize it and otherwise record it as is. \"\n            \"Otherwise, instrumentations SHOULD NOT deserialize string results. \"\n            \"Text content blocks are recorded in `parts` without deserializing.\"\n```",
+      "created": "2026-12-03T03:30:35Z",
+      "hunk": "@@ -624,14 +624,41 @@ class ToolCallArguments(RootModel[dict[str, Any]]):\n     pass\n \n \n-class ToolCallResult(RootModel[dict[str, Any]]):\n+class AnyValue(RootModel[Any]):\n     \"\"\"\n-    Represents object-like results returned by a tool call.\n+    A value convertible to [OpenTelemetry AnyValue](https://opentelemetry.io/docs/specs/otel/common/#anyvalue).\n     \"\"\"\n \n     pass\n \n \n+class ToolCallResult(BaseModel):\n+    \"\"\"\n+    The result returned by a tool call.\n+    \"\"\"\n+\n+    value: Optional[AnyValue] = Field(\n+        default=None,\n+        description=(\n+            \"The whole tool call result, or the structured data returned alongside `parts`. \"\n+            \"If the result can't be an object at the point where the instrumentation reads it (for example, \"\n+            \"it can only be a string or content blocks), instrumentations SHOULD try to deserialize a string \"\n+            \"result and otherwise record it as is. If it can be an object, instrumentations SHOULD NOT \"\n+            \"deserialize string results. Text content blocks are recorded in `parts` without deserializing.\"",
+      "id": "PRRT_kwDOSUeMrM6-9ewm",
+      "opened": "2026-12-03T04:06:41Z",
+      "path": "docs/gen-ai/non-normative/models.py",
+      "replies": [
+        {
+          "at": "2026-12-15T17:49:48Z",
+          "body": "I agree that basing it on the instrumented library is easier to check, changed in e35af954. I worded it as \"represents tool call results only as strings or content blocks\", because the Anthropic tool runner and LangChain use strings that don't have to be JSON.\n",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/676#discussion_r4934085090"
+        }
+      ],
+      "reviewed": "de2234794f520ba3a55c4b31f58aa96a36cb0856",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/676#discussion_r4779533825"
+    }
+  ]
+}

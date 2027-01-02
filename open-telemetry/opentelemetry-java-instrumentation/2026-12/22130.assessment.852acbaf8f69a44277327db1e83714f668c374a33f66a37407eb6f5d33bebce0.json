@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "97ca03ddefe107bc7dad9c2b3af6b9e01cd4cdf665cc6b044287023b1674c044",
+  "input_digest": "852acbaf8f69a44277327db1e83714f668c374a33f66a37407eb6f5d33bebce0",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/237c20b26983628410b92f056f9d6948cba6f973/instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AbstractAws2BedrockRuntimeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f10e3d2e42dc380160eb0f217bd2d9b08c8ab0a/instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AbstractAws2BedrockRuntimeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f0f879f6db66762c29de253d196a89f7c6c4be6d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    String seattleToolUseId = \"\";\n    String sanFranciscoToolUseId = \"\";\n    for (ContentBlock content : response0.output().message().content()) {\n      if (content.toolUse() == null) {\n        continue;\n      }\n      String toolUseId = content.toolUse().toolUseId();\n      switch (content.toolUse().input().asMap().get(\"location\").asString()) {\n        case \"Seattle\":\n          seattleToolUseId = toolUseId;\n          break;\n        case \"San Francisco\":\n          sanFranciscoToolUseId = toolUseId;\n          break;\n        default:\n          throw new IllegalArgumentException(\"Invalid tool use: \" + content.toolUse());\n      }\n    }",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AbstractAws2BedrockRuntimeTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f10e3d2e42dc380160eb0f217bd2d9b08c8ab0a/instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AbstractAws2BedrockRuntimeTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    String seattleToolUseId0 = \"\";\n    String sanFranciscoToolUseId0 = \"\";\n    for (ContentBlock content : response0.output().message().content()) {\n      if (content.toolUse() == null) {\n        continue;\n      }\n      String toolUseId = content.toolUse().toolUseId();\n      switch (content.toolUse().input().asMap().get(\"location\").asString()) {\n        case \"Seattle\":\n          seattleToolUseId0 = toolUseId;\n          break;\n        case \"San Francisco\":\n          sanFranciscoToolUseId0 = toolUseId;\n          break;\n        default:\n          throw new IllegalArgumentException(\"Invalid tool use: \" + content.toolUse());\n      }\n    }\n    String seattleToolUseId = seattleToolUseId0;\n    String sanFranciscoToolUseId = sanFranciscoToolUseId0;",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AbstractAws2BedrockRuntimeTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/237c20b26983628410b92f056f9d6948cba6f973/instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AbstractAws2BedrockRuntimeTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87F9I0S",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

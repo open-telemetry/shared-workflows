@@ -1,0 +1,46 @@
+{
+  "head": "4fe0d9c546c52fc374445739641558a82c73b56d",
+  "merge": "cdd48a9177053a20c6ad0d969f8cdd1199187946",
+  "merged": "2026-12-01T20:02:12Z",
+  "missing_roots": 0,
+  "number": 21773,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR directly on its current head, `open-telemetry/opentelemetry-java-instrumentation:otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-06f7a8d7496b0a4fa45ca808292b36ba2689f24670e5543906b2a4add0aac71c`. Do not open a new PR or rename or replace the head branch. If GitHub creates a follow-up branch, retain that platform-assigned branch.\n\nIn `.github/instructions/java-style.instructions.md`, make the distinction explicit. Attribution for copied or adapted code confined to one method, even a fragment of that method, belongs above the method declaration, not inline among its statements. Name the adapted fragment when the whole method was not adapted. Preserve declaration-level attribution for an adapted nested class. Keep class-level attribution when one source credits logic spread across several members, and name the adapted logic without implying the whole class was copied. Preserve the existing source pinning and license rules. Keep behavioral comments beside the code they explain, independently of attribution.\n\nApply the distinction in `MessageHeadersGetter.java` and `MessageHeadersSetter.java` under `instrumentation/spring/spring-integration-4.1/library/src/main/java/io/opentelemetry/instrumentation/spring/integration/v4_1/`. Keep the pinned Sleuth v3.0.3 source attribution at class scope in both types, scoped to native-header handling across members. Move only the STOMP behavior notes beside the operations they explain: inside the getter's `getNativeHeaders()` by the native-map read shared by `keys()` and `get()`, and immediately before the `setNativeHeader(...)` call in the setter's `set()` method. Keep the existing Sleuth issue link with the behavior note, not with the source credit. Explain that Spring stores incoming STOMP frame headers in its native headers map and that trace headers must be native for Spring to include them in outgoing STOMP frames.\n\nLimit the diff to these instruction and comment changes. Preserve runtime behavior and the pinned attribution URLs. Run the smallest relevant formatting and documentation checks if applicable.",
+      "created": "2026-12-01T18:34:33Z",
+      "hunk": "@@ -70,7 +70,8 @@ The null-comparison rules also apply to Kotlin and Scala.\n   class Javadoc, so substantive Javadoc, annotations, and the declaration stay together.\n - Make the copied or adapted scope clear.\n - Place provenance for a nested class, method, or fragment near that code rather than implying\n-  the enclosing class was copied.\n+  the enclosing class was copied. Adapted logic spread across several members may keep\n+  class-level provenance that names that logic.",
+      "id": "PRRT_kwDODJKVX86-OTo-",
+      "opened": "2026-12-01T18:34:33Z",
+      "path": ".github/instructions/java-style.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-01T18:40:27Z",
+          "body": "Addressed in 8c8bfde5. The targeted Java Spotless check passed; Markdown lint was unavailable because mise and Flint are not installed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21773#discussion_r4759096600"
+        }
+      ],
+      "reviewed": "a83b9e5951c48f2006bd9932922f6e6ecc4eca27",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21773#discussion_r4759023570"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n- Put provenance above the nested class or method declaration it applies to. For a method\n  fragment, name the fragment. If code from one source spans several members, put its\n  provenance at class level and name the shared logic.\n- Keep behavioral comments beside the code they explain.\n```",
+      "created": "2026-12-01T19:28:36Z",
+      "hunk": "@@ -69,8 +69,12 @@ The null-comparison rules also apply to Kotlin and Scala.\n - Put provenance for an entire top-level class or file after imports, with a blank line before any\n   class Javadoc, so substantive Javadoc, annotations, and the declaration stay together.\n - Make the copied or adapted scope clear.\n-- Place provenance for a nested class, method, or fragment near that code rather than implying\n-  the enclosing class was copied.\n+- Place provenance for an adapted nested class above its declaration. For copied or adapted code\n+  confined to one method, including a fragment, place provenance above the method declaration, not\n+  among its statements. Name the adapted fragment when the whole method was not adapted. When one\n+  source credits logic spread across several members, keep class-level provenance that names that\n+  logic without implying the whole class was copied.\n+- Keep behavioral comments beside the code they explain, independently of provenance.",
+      "id": "PRRT_kwDODJKVX86-P50O",
+      "opened": "2026-12-01T19:28:36Z",
+      "path": ".github/instructions/java-style.instructions.md",
+      "replies": [],
+      "reviewed": "9dffa6ee62519745fae8b1155fd1b5f39423d248",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21773#discussion_r4759720643"
+    }
+  ]
+}

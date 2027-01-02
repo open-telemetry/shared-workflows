@@ -1,0 +1,172 @@
+{
+  "head": "7c9c55f85656aa961e89d77eadc9fb868deb0878",
+  "merge": "de11d797a80c5e2a68c5f1004661cdee151db925",
+  "merged": "2026-12-24T03:20:41Z",
+  "missing_roots": 0,
+  "number": 1353,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new assertion helpers use `Any` for attribute mappings and metric points, leaving key and point-field accesses unchecked and violating the repository's explicit guidance against new `Any` annotations. Use `Mapping[str, AttributeValue]` here and concrete SDK data-point types for `metrics` at line 679, narrowing histogram points before accessing `count` and `sum`.",
+      "created": "2026-12-22T17:24:29Z",
+      "hunk": "@@ -667,6 +669,289 @@ def test_streaming_metrics_omit_service_tier_set_after_first_chunk(\n             duration.attributes[\"gen_ai.response.service_tier\"], \"default\"\n         )\n \n+    def _assert_no_usage_attributes(self, attrs: Any) -> None:",
+      "id": "PRRT_kwDOSbspP87Hspv9",
+      "opened": "2026-12-22T17:24:29Z",
+      "path": "util/opentelemetry-util-genai/tests/test_handler_metrics.py",
+      "replies": [],
+      "reviewed": "ea769dbf5482bd29701f57b964208419af9df8cc",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1353#discussion_r5021163733"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Setting `invocation.attributes[\"gen_ai.usage.input_tokens\"] = 15` and `response_cached = True` still emits usage on cached spans and inference detail events. The empty-source branch skips filtering, and the later condition preserves existing outer keys, violating the cache-hit omission contract. Filter all raw `gen_ai.usage.*` attributes after merging whenever `effective_cached` is true, including keys supplied by the outer invocation.",
+      "created": "2026-12-22T17:44:32Z",
+      "hunk": "@@ -404,6 +413,30 @@ def _merge_context_data(\n         for k in outer_typed_metric_attrs:\n             self.metric_attributes.pop(k, None)\n \n+    def _merge_cached_context_data(\n+        self,\n+        target: ContextData,\n+        source: ContextData,\n+        *,\n+        effective_cached: bool,\n+    ) -> None:\n+        \"\"\"Merge context data while dropping inner raw usage tokens on cache hits.\"\"\"\n+        if not effective_cached or not source.attributes:\n+            self._merge_context_data(target, source)\n+            return\n+        # Cached invocations omit typed gen_ai.usage.* keys from\n+        # _get_attributes(), so drop colliding inner raw token keys explicitly.\n+        drop_usage = [\n+            k\n+            for k in source.attributes\n+            if k.startswith(\"gen_ai.usage.\")\n+            and k.endswith(\"_tokens\")\n+            and k not in self.attributes\n+        ]\n+        self._merge_context_data(target, source)\n+        for k in drop_usage:\n+            self.attributes.pop(k, None)",
+      "id": "PRRT_kwDOSbspP87HtTXi",
+      "opened": "2026-12-22T17:44:32Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+      "replies": [],
+      "reviewed": "a91b78fc03a8ae1fc9eff87ad0f2cb71a4bf91fa",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1353#discussion_r5021445323"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Direct construction or mutation of `InferenceData.response_cached` bypasses normalization: an outer `False` blocks an inner `True`, and an incoming `False` can overwrite `True`. This loses cache-hit marking and records cached tokens again; the same issue affects `EmbeddingData` in `_embedding_invocation.py:48`. Preserve `True` in the shared merge logic for both data types, and test direct construction and mutation with both overwrite modes.",
+      "created": "2026-12-22T18:09:27Z",
+      "hunk": "@@ -113,6 +114,7 @@ class InferenceData(ContextData):\n     usage_text_output_tokens: int | None = None\n     request_service_tier: str | None = None\n     response_service_tier: str | None = None\n+    response_cached: bool | None = None",
+      "id": "PRRT_kwDOSbspP87HuBtd",
+      "opened": "2026-12-22T18:09:27Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+      "replies": [],
+      "reviewed": "836ab0ab08be7eac01811d25692d9ffa2367364f",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1353#discussion_r5021767821"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "If an inner integration writes usage to `ctx_data.attributes`, those values are added back after this typed-field suppression, so cached inference spans and detail events still contain `gen_ai.usage.*`. Filter usage from the final combined attributes when cached, and cover raw-context enrichment. The same issue affects embedding spans in `_embedding_invocation.py:253–257`.",
+      "created": "2026-12-22T18:09:27Z",
+      "hunk": "@@ -446,6 +473,11 @@ def _on_stream_chunk(self, chunk_at: float) -> None:\n                 context=self._span_context,\n             )\n \n+    def _get_token_usage_attributes(self) -> dict[str, AttributeValue]:\n+        if self.data.response_cached:\n+            return {}",
+      "id": "PRRT_kwDOSbspP87HuBuD",
+      "opened": "2026-12-22T18:09:27Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+      "replies": [],
+      "reviewed": "836ab0ab08be7eac01811d25692d9ffa2367364f",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1353#discussion_r5021767897"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Direct writes to `EmbeddingData.response_cached` bypass the invocation setter's normalization: an outer `False` blocks an inner `True` with `overwrite=False`, while a merged `False` replaces `True` with `overwrite=True`. This can make a cached response emit usage attributes and nonzero token metrics. Normalize cache state at the data boundary or make merging preserve `True`, and test both directions through the public data API.",
+      "created": "2026-12-23T16:49:01Z",
+      "hunk": "@@ -44,6 +45,7 @@ class EmbeddingData(ContextData):\n     embeddings_dimension_count: int | None = None\n     request_encoding_formats: list[str] | None = None\n     usage_input_tokens: int | None = None\n+    response_cached: bool | None = None",
+      "id": "PRRT_kwDOSbspP87INnUP",
+      "opened": "2026-12-23T16:49:02Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_embedding_invocation.py",
+      "replies": [],
+      "reviewed": "01d57ac241149104ae6132375fbf7d42100f45cf",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1353#discussion_r5035692357"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This condition suppresses only the typed token field: raw-context enrichment can still supply `attributes['gen_ai.usage.input_tokens']`, which `_apply_finish()` merges back into the span attributes. Cached embedding spans can therefore still report token usage. Filter usage attributes after the raw dictionary merge and add a cached raw-context test.",
+      "created": "2026-12-23T16:49:02Z",
+      "hunk": "@@ -219,7 +246,16 @@ def _get_attributes(self) -> dict[str, AttributeValue]:\n                 self._data.request_encoding_formats,\n             ),\n             (GenAI.GEN_AI_RESPONSE_MODEL, self._data.response_model),\n-            (GenAI.GEN_AI_USAGE_INPUT_TOKENS, self._data.usage_input_tokens),\n+            (\n+                _GEN_AI_RESPONSE_CACHED,\n+                True if self._data.response_cached else None,\n+            ),\n+            (\n+                GenAI.GEN_AI_USAGE_INPUT_TOKENS,\n+                None\n+                if self._data.response_cached\n+                else self._data.usage_input_tokens,",
+      "id": "PRRT_kwDOSbspP87INnVC",
+      "opened": "2026-12-23T16:49:02Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_embedding_invocation.py",
+      "replies": [],
+      "reviewed": "01d57ac241149104ae6132375fbf7d42100f45cf",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1353#discussion_r5035692439"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "Could the chunk handler check the cache flag already published by the inner invocation? Even when the inner hit is known before the first outer chunk, the outer stream records both timing histograms as uncached. The span only picks up the hit at finish.",
+      "created": "2026-12-23T17:01:30Z",
+      "hunk": "@@ -422,7 +450,7 @@ def _on_stream_chunk(self, chunk_at: float) -> None:\n         self.data.request_stream = True\n         self.data.response_time_to_first_chunk = self._ttfc_seconds\n \n-        if not self._start_span:\n+        if not self._start_span or self.data.response_cached:",
+      "id": "PRRT_kwDOSbspP87IN-PX",
+      "opened": "2026-12-23T17:01:30Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+      "replies": [
+        {
+          "at": "2026-12-23T21:28:39Z",
+          "body": "yes, this should be fixed now..",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1353#discussion_r5038829699"
+        }
+      ],
+      "reviewed": "866e6a91dc725eede4a8578e1fd5d474b99614ee",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1353#discussion_r5035848091"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "Could we add a case where one child hits the cache and a later child actually calls the model? The outer operation still reports a full cache hit and records zero tokens for the model call.",
+      "created": "2026-12-23T17:10:05Z",
+      "hunk": "@@ -1422,6 +1424,231 @@ def test_inference_invocation_property_delegation_to_data(self) -> None:\n             inv._request_stream = True\n             self.assertTrue(inv.request_stream)\n \n+    def test_nested_inference_response_cached_enrichment(self) -> None:\n+        with self.handler.inference(\n+            \"outer-provider\", request_model=\"gpt-4o\"\n+        ) as root:\n+            root.input_tokens = 20\n+            with self.handler.inference(\n+                \"inner-provider\", request_model=\"gpt-4o\"\n+            ) as inner:\n+                inner.response_cached = True\n+                inner.input_tokens = 20\n+                inner.output_tokens = 10\n+\n+        (span,) = self.span_exporter.get_finished_spans()\n+        self.assertIs(span.attributes[\"gen_ai.response.cached\"], True)\n+        self.assertEqual(\n+            [\n+                key\n+                for key in span.attributes\n+                if key.startswith(\"gen_ai.usage.\")\n+            ],\n+            [],\n+        )\n+        metrics = self._harvest_metrics()\n+        self.assertEqual(\n+            set(metrics),\n+            {\n+                \"gen_ai.client.inference.duration\",\n+                \"gen_ai.client.inference.operation.input_tokens\",\n+                \"gen_ai.client.inference.operation.output_tokens\",\n+            },\n+        )\n+        (duration,) = metrics[\"gen_ai.client.inference.duration\"]\n+        self.assertEqual(duration.count, 1)\n+        self.assertIs(duration.attributes[\"gen_ai.response.cached\"], True)\n+        for direction in (\"input\", \"output\"):\n+            (point,) = metrics[\n+                f\"gen_ai.client.inference.operation.{direction}_tokens\"\n+            ]\n+            self.assertEqual(point.count, 1)\n+            self.assertEqual(point.sum, 0)\n+            self.assertIs(point.attributes[\"gen_ai.response.cached\"], True)\n+\n+    def test_nested_inference_response_cached_any_layer_true_wins(",
+      "id": "PRRT_kwDOSbspP87IOM7E",
+      "opened": "2026-12-23T17:10:05Z",
+      "path": "util/opentelemetry-util-genai/tests/test_context.py",
+      "replies": [
+        {
+          "at": "2026-12-23T21:29:19Z",
+          "body": "yes, this should be fixed now too",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1353#discussion_r5038835958"
+        }
+      ],
+      "reviewed": "866e6a91dc725eede4a8578e1fd5d474b99614ee",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1353#discussion_r5035950806"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: changelog lines are meant to be one short user-facing line, the metric details can live in the docstring.\n\n```suggestion\nAdd `response_cached` to `InferenceInvocation` and `EmbeddingInvocation` to report full-response cache hits with `gen_ai.response.cached`.\n```",
+      "created": "2026-12-24T03:02:55Z",
+      "hunk": "@@ -0,0 +1 @@\n+Add `response_cached` to `InferenceInvocation` and `EmbeddingInvocation` to record `gen_ai.response.cached` on full-response cache hits, record zero on per-operation token histograms, and omit token usage attributes, usage counters, and streaming timing metrics.",
+      "id": "PRRT_kwDOSbspP87IaZ5N",
+      "opened": "2026-12-24T03:07:32Z",
+      "path": "util/opentelemetry-util-genai/.changelog/1353.added",
+      "replies": [],
+      "reviewed": "8fd109ca660490d5d2bfef883d1efd9d63848c70",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1353#discussion_r5041380444"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: the docstring reads like an implementation walkthrough, pls trim it to what callers need to know.\n\n```suggestion\n        \"\"\"Whether the entire response was served from a response cache.\n\n        Set to ``True`` only for full-response cache hits, not partial hits or\n        prompt/prefix caching. Token usage is not reported on cached responses.\n        Set it before the first streamed chunk so streaming timing metrics are\n        skipped.\n        \"\"\"\n```",
+      "created": "2026-12-24T03:02:55Z",
+      "hunk": "@@ -311,6 +314,32 @@ def response_service_tier(self) -> str | None:\n     def response_service_tier(self, value: str | None) -> None:\n         self.data.response_service_tier = value\n \n+    @property\n+    def response_cached(self) -> bool:\n+        \"\"\"Whether the entire response was served from a response cache.\n+\n+        Set to ``True`` only for full-response cache hits, not partial hits or\n+        prompt/prefix caching. When ``True``, records\n+        ``gen_ai.response.cached`` as ``True`` on the span, details event,\n+        duration, and per-operation token histograms, records ``0`` on those\n+        token histograms, and omits ``gen_ai.usage.*`` attributes and\n+        ``gen_ai.client.inference.usage.*`` counters.\n+\n+        ``False`` and ``None`` are not emitted and do not override a nested\n+        invocation's ``True``. Streaming timing metrics are skipped for chunks\n+        recorded while this (or the active inference context) is ``True``, so\n+        set it by the first chunk to omit them all;\n+        ``gen_ai.response.time_to_first_chunk`` is still recorded when a chunk\n+        arrives.\n+        \"\"\"",
+      "id": "PRRT_kwDOSbspP87IaZ5c",
+      "opened": "2026-12-24T03:07:32Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+      "replies": [],
+      "reviewed": "8fd109ca660490d5d2bfef883d1efd9d63848c70",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1353#discussion_r5041380468"
+    }
+  ]
+}

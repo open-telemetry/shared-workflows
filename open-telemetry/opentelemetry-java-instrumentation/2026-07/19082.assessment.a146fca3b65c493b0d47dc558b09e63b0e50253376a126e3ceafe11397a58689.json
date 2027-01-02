@@ -1,0 +1,94 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c3425e5b92707f0b4a34398b71fd4c6219b4bafcf12c05d89b71b8b565bf4ab5",
+  "input_digest": "a146fca3b65c493b0d47dc558b09e63b0e50253376a126e3ceafe11397a58689",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1d9cb4249b7d0113eea51de51bc6f13092428be4/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/ProcessResource.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/78e8115157cd4e6ad067e618be22e53aa3138fc1/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/ProcessResource.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8353ec70dfd3ec1770a1a774dde91f54b83038fd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final Resource INSTANCE = create(true);\n\n  /**\n   * Returns a factory for a {@link Resource} which provides information about the current running\n   * process, including the command-line attributes.\n   *\n   * @deprecated Use {@link #create(boolean) create(true)} to retain the current behavior, or {@link\n   *     #create()} to omit the potentially sensitive {@code process.command_args} and {@code\n   *     process.command_line} attributes. Will be removed in 3.0.\n   */\n  @Deprecated // to be removed in 3.0\n  public static Resource get() {\n    return INSTANCE;\n  }\n\n  /** Returns a {@link Resource} which provides information about the current running process. */\n  public static Resource create() {\n    return create(false);\n  }",
+          "path": "instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/ProcessResource.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/78e8115157cd4e6ad067e618be22e53aa3138fc1/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/ProcessResource.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final Resource INSTANCE = create(true);\n\n  /**\n   * Returns a factory for a {@link Resource} which provides information about the current running\n   * process.\n   *\n   * @deprecated Use {@link #create()} instead. Will be removed in 3.0.\n   */\n  @Deprecated // to be removed in 3.0\n  public static Resource get() {\n    return INSTANCE;\n  }\n\n  /** Returns a {@link Resource} which provides information about the current running process. */\n  public static Resource create() {\n    return create(false);\n  }",
+          "path": "instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/ProcessResource.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1d9cb4249b7d0113eea51de51bc6f13092428be4/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/ProcessResource.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86MYHwp",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8353ec70dfd3ec1770a1a774dde91f54b83038fd/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/internal/ProcessResourceComponentProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8353ec70dfd3ec1770a1a774dde91f54b83038fd/instrumentation/resources/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/78e8115157cd4e6ad067e618be22e53aa3138fc1/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/internal/ProcessResourceComponentProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/78e8115157cd4e6ad067e618be22e53aa3138fc1/instrumentation/resources/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/fb329a0a1cea47fd475a9097e061b4afe6f724cf"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "configurations:\n  # No declarative_name: declarative resource detection uses the separate process detector schema,\n  # which currently has no toggle for these attributes.\n  # see https://github.com/open-telemetry/opentelemetry-configuration/issues/671\n  - name: otel.instrumentation.resources.experimental.process-command-attributes.enabled",
+          "path": "instrumentation/resources/metadata.yaml",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/78e8115157cd4e6ad067e618be22e53aa3138fc1/instrumentation/resources/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "configurations:\n  - name: otel.instrumentation.resources.experimental.process-command-attributes.enabled\n    declarative_name: java.resources.process_command_attributes/development.enabled",
+          "path": "instrumentation/resources/metadata.yaml",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8353ec70dfd3ec1770a1a774dde91f54b83038fd/instrumentation/resources/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86MYSfs",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8353ec70dfd3ec1770a1a774dde91f54b83038fd/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/ProcessResource.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/78e8115157cd4e6ad067e618be22e53aa3138fc1/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/ProcessResource.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/fb329a0a1cea47fd475a9097e061b4afe6f724cf"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      // sun.java.command isn't well documented and may not be available on all systems.\n      String javaCommand = System.getProperty(\"sun.java.command\");",
+          "path": "instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/ProcessResource.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/78e8115157cd4e6ad067e618be22e53aa3138fc1/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/ProcessResource.java"
+        },
+        "reviewed": {
+          "excerpt": "      // sun.java.command isn't well document and may not be available on all systems.\n      String javaCommand = System.getProperty(\"sun.java.command\");",
+          "path": "instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/ProcessResource.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8353ec70dfd3ec1770a1a774dde91f54b83038fd/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/ProcessResource.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86MYSgE",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86MYTMr",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "head": "cd1374b08d43f03c52b2a4dff784e5bd173e1088",
+  "merge": "f1222f79bdb33446a7c92ea31b095f0be3101a8f",
+  "merged": "2026-11-29T04:36:43Z",
+  "missing_roots": 0,
+  "number": 21621,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The first-lifecycle explanation is outdated: `AutoCleanupExtension.afterAll()` resets `rootContext` before propagating cleanup failures, and `AutoCleanupExtensionTest.shouldRunCleanupForEachClassWithoutCleaningUpNestedClassesEarly()` verifies reuse across successive classes. Sequential subclasses sharing a static extension therefore do not miss later cleanup for this reason. Remove this explanation or explicitly limit it to overlapping class lifecycles, so the audit guidance matches the current extension contract.",
+      "created": "2026-11-29T01:57:35Z",
+      "hunk": "@@ -150,10 +163,17 @@ The remaining sections apply to test code and shared testing modules.\n   per-test cleanup across concurrent tests.\n - Keep `InstrumentationExtension` as a `static final @RegisterExtension` so JUnit invokes its\n   class-level callbacks, which fail the class on suppressed advice errors.\n+\n - In Scala, register an extension that needs class-level callbacks, such as `InstrumentationExtension`\n   or an `AutoCleanupExtension` used with `deferAfterAll`, as an instance `@RegisterExtension val` on a\n   `PER_CLASS` test class. JUnit does not scan the companion object's fields for registration.\n \n+- For subclass-specific fixtures on abstract bases, `@TestInstance(Lifecycle.PER_CLASS)` and instance\n+  fields give each concrete subclass its own state. Clients, containers, addresses, ports, and\n+  helpers reading them must not be shared through static fields. An `AutoCleanupExtension` shared\n+  statically across concrete subclasses can retain the first lifecycle and miss later cleanup.",
+      "id": "PRRT_kwDODJKVX869KBd-",
+      "opened": "2026-11-29T01:57:35Z",
+      "path": ".github/instructions/java-tests.instructions.md",
+      "replies": [],
+      "reviewed": "c956a9c3aba97d057cf1ec4ab06b6067f0072970",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21621#discussion_r4729648311"
+    }
+  ]
+}

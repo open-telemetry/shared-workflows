@@ -1,0 +1,31 @@
+{
+  "head": "cde36a2693a7287555ad519b53d7bd38c89a10da",
+  "merge": "da91130a7d2f2dbbf603c8bdcc1cd09f44b8c561",
+  "merged": "2026-12-11T19:00:57Z",
+  "missing_roots": 0,
+  "number": 605,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Simplify two runner tests in this PR only. Update PR #605 directly on `open-telemetry/semantic-conventions-conformance:copilot/remove-session-mock-server-url`; do not open a new PR as a workaround. Keep the assigned branch. If GitHub creates a follow-up branch for you, keep that platform-assigned branch without renaming or replacing it.\n\nIn `tools/runner/tests/test_session.py`, simplify `test_started_server_url_reaches_scenario_and_declared_env`. Stub `_session.Server` with a context manager that exposes a fixed URL, and capture the environment passed to `_run_command` using the pattern in `test_contract_selection_is_injected_into_the_scenario_process`. Exercise `conformance_session` and scenario execution as before, but do not start an HTTP server or spawn a scenario subprocess in this test. Keep conflicting ambient and passed-in `MOCK_SERVER_URL` values so the test proves the server URL wins over both. Assert the exact `MOCK_SERVER_URL` and `CUSTOM_BASE_URL` values, including the `/v1` suffix on the alias. Real server startup already has coverage in `test_server.py`.\n\nIn `tools/runner/tests/test_spec.py`, use `url_var: BASE_URL` in the existing parametrized `unknown-server-key` case and remove the standalone `test_server_rejects_removed_url_var`. Keep the rejection assertion specific enough to show that `server.url_var` is the unknown key. Leave production code, CLI tests, and docs unchanged. Run the focused runner tests for the two changed files and report the results.",
+      "created": "2026-12-11T01:57:45Z",
+      "hunk": "@@ -587,6 +588,53 @@ def test_a_preloaded_spec_is_not_read_again(\n         assert opened.spec is spec\n \n \n+def test_started_server_url_reaches_scenario_and_declared_env(",
+      "id": "PRRT_kwDOTuzK5c7Cqag6",
+      "opened": "2026-12-11T01:57:45Z",
+      "path": "tools/runner/tests/test_session.py",
+      "replies": [
+        {
+          "at": "2026-12-11T01:59:49Z",
+          "body": "Addressed in cde36a2. Focused runner tests: 103 passed. Ruff lint passed; format check reports an unchanged, pre-existing line in `test_spec.py`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/605#discussion_r4882068955"
+        }
+      ],
+      "reviewed": "659f1fffca65219777dcaab3e215072800b94774",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/605#discussion_r4882053550"
+    }
+  ]
+}

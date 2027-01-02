@@ -1,0 +1,52 @@
+{
+  "head": "5a795e70b71d0d6662258cc3ab0bf2214a35293d",
+  "merge": "aa147c6ed62ae3c65f0bad51d44e25db0a606cb1",
+  "merged": "2026-12-11T16:12:12Z",
+  "missing_roots": 0,
+  "number": 21948,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Without an explicit shell, Actions runs this with `bash -e` but without `pipefail`. If `gh issue list` fails and emits no JSON, `jq` succeeds on empty input, so the lookup is treated as “no issue”: failures can create duplicate issues, and recoveries silently leave existing issues open. Set `shell: bash` to propagate lookup failures instead.",
+      "created": "2026-12-11T04:22:38Z",
+      "hunk": "@@ -17,25 +16,48 @@ concurrency:\n   cancel-in-progress: false\n   queue: max\n \n-permissions:\n-  contents: read\n+permissions: {}\n \n jobs:\n   rerun-failed-jobs:\n     permissions:\n-      contents: read\n       actions: write\n+      contents: read\n+      pull-requests: read\n+    uses: open-telemetry/shared-workflows/.github/workflows/ci-rerun.yml@e08215a06572ffdd2d30a22f3a8117f863698371 # v0.28.0\n+\n+  workflow-notification:\n+    needs: rerun-failed-jobs\n+    if: >-\n+      always() &&\n+      (github.event.workflow_run.conclusion == 'success' ||\n+       needs.rerun-failed-jobs.outputs.outcome == 'final-failure')\n+    permissions:\n       issues: write\n     runs-on: ubuntu-latest\n     timeout-minutes: 10\n     steps:\n-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n-        with:\n-          persist-credentials: false\n-\n-      - name: Rerun eligible failed jobs and manage failure issues\n+      - name: Open, update, or close the original workflow's failure issue\n         env:\n-          CREATE_WORKFLOW_FAILURE_ISSUE: \"true\"\n           GH_TOKEN: ${{ github.token }}\n-          WORKFLOW_RUN_ID: ${{ github.event.workflow_run.id }}\n-        run: python .github/scripts/rerun-failed-workflow-jobs.py\n+          GH_REPO: ${{ github.repository }}\n+          WORKFLOW_NAME: ${{ github.event.workflow_run.name }}\n+          WORKFLOW_RUN_NUMBER: ${{ github.event.workflow_run.run_number }}\n+          WORKFLOW_RUN_URL: ${{ github.event.workflow_run.html_url }}\n+          WORKFLOW_SUCCESS: ${{ github.event.workflow_run.conclusion == 'success' }}\n+        run: |",
+      "id": "PRRT_kwDODJKVX87Csxjv",
+      "opened": "2026-12-11T04:22:39Z",
+      "path": ".github/workflows/rerun-failed-daily-jobs.yml",
+      "replies": [
+        {
+          "at": "2026-12-11T04:46:13Z",
+          "body": "d11b6eaa6c44b371324c678ef0ce2a6e8e90a701",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21948#discussion_r4883232225"
+        }
+      ],
+      "reviewed": "013d21dc7951c6ac5c3656efa361058d5889211f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21948#discussion_r4883079877"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "github-advanced-security"
+      },
+      "body": "## zizmor / \n\nuse GitHub's dedicated self-repository syntax: use '$/...' instead of './...'\n\n[Show more details](https://github.com/open-telemetry/opentelemetry-java-instrumentation/security/code-scanning/798)",
+      "created": "2026-12-11T04:27:57Z",
+      "hunk": "@@ -17,25 +16,26 @@\n   cancel-in-progress: false\n   queue: max\n \n-permissions:\n-  contents: read\n+permissions: {}\n \n jobs:\n   rerun-failed-jobs:\n     permissions:\n-      contents: read\n       actions: write\n-      issues: write\n-    runs-on: ubuntu-latest\n-    timeout-minutes: 10\n-    steps:\n-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n-        with:\n-          persist-credentials: false\n+      contents: read\n+      pull-requests: read\n+    uses: open-telemetry/shared-workflows/.github/workflows/ci-rerun.yml@e08215a06572ffdd2d30a22f3a8117f863698371 # v0.28.0\n \n-      - name: Rerun eligible failed jobs and manage failure issues\n-        env:\n-          CREATE_WORKFLOW_FAILURE_ISSUE: \"true\"\n-          GH_TOKEN: ${{ github.token }}\n-          WORKFLOW_RUN_ID: ${{ github.event.workflow_run.id }}\n-        run: python .github/scripts/rerun-failed-workflow-jobs.py\n+  workflow-notification:\n+    needs: rerun-failed-jobs\n+    if: >-\n+      always() &&\n+      (github.event.workflow_run.conclusion == 'success' ||\n+       needs.rerun-failed-jobs.outputs.outcome == 'final-failure')\n+    permissions:\n+      contents: read\n+      issues: write\n+    uses: ./.github/workflows/reusable-workflow-notification.yml",
+      "id": "PRRT_kwDODJKVX87Cs22K",
+      "opened": "2026-12-11T04:27:57Z",
+      "path": ".github/workflows/rerun-failed-daily-jobs.yml",
+      "replies": [
+        {
+          "at": "2026-12-11T04:46:13Z",
+          "body": "5a795e70b71d0d6662258cc3ab0bf2214a35293d",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21948#discussion_r4883232223"
+        }
+      ],
+      "reviewed": "9327849b6ff04c1aff9dcf05ad369c04e6e23bfb",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21948#discussion_r4883115302"
+    }
+  ]
+}

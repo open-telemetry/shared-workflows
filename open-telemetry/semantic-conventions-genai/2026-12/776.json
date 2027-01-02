@@ -1,0 +1,62 @@
+{
+  "head": "3ac4ca0a5de733ad8d60eb6e2fd88c19a020cf1f",
+  "merge": "71139cbd951b9d1c11fe1eda92b4c2c02fd7f1d4",
+  "merged": "2026-12-04T01:28:45Z",
+  "missing_roots": 0,
+  "number": 776,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "DylanRussell"
+      },
+      "body": "Should we open a dedicated issue for in-process inference (or broaden #231 explicitly) rather than pointing to #231 as-is?",
+      "created": "2026-12-03T16:50:50Z",
+      "hunk": "@@ -0,0 +1 @@\n+Stop allowing `INTERNAL` span kind on the `gen_ai.client.inference` span: it is always `CLIENT`. Conventions for models running in the same process are tracked in [#231](https://github.com/open-telemetry/semantic-conventions-genai/issues/231).",
+      "id": "PRRT_kwDOSUeMrM6_RgkO",
+      "opened": "2026-12-03T16:50:50Z",
+      "path": "changelog.d/776.breaking.md",
+      "replies": [
+        {
+          "at": "2026-12-03T18:18:22Z",
+          "body": "I think \"Layer 3: gen_ai.engine.inference (new)\" in #231 should cover it - e.g. Smolagents' VLLMModel builds a vllm.LLM(...) and vLLM is the one reporting this. No need for 'client' side of calling into vLLM?",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/776#discussion_r4789357880"
+        },
+        {
+          "at": "2026-12-03T19:03:50Z",
+          "body": "ok I read #231 as about server side inference, not the local hosted model inference case",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/776#discussion_r4789922458"
+        },
+        {
+          "at": "2026-12-03T19:08:52Z",
+          "body": "actually i think what my agent was telling me is that this doesn't cover \"model libraries with no server at all (e.g., transformers, llama-cpp-python, ONNX Runtime, or on-device models)\" I honestly do not know what these are, so feel free to ignore",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/776#discussion_r4789982817"
+        }
+      ],
+      "reviewed": "f3bbac876fd4261878f1fe1a2dc6caafbe17b1e2",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/776#discussion_r4788168050"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "DylanRussell"
+      },
+      "body": "Nit: the changelog says *\"it is always `CLIENT`\"*, while the generated spec in `docs/gen-ai/client-inference.md` says `**Span kind** SHOULD be CLIENT.` (from `kind: client`). Consider rephrasing to *\"Stop allowing `INTERNAL` span kind on the `gen_ai.client.inference` span; it SHOULD be `CLIENT`.\"* so the changelog doesn't imply `MUST`.",
+      "created": "2026-12-03T16:50:50Z",
+      "hunk": "@@ -0,0 +1 @@\n+Stop allowing `INTERNAL` span kind on the `gen_ai.client.inference` span: it is always `CLIENT`. Conventions for models running in the same process are tracked in [#231](https://github.com/open-telemetry/semantic-conventions-genai/issues/231).",
+      "id": "PRRT_kwDOSUeMrM6_RgkR",
+      "opened": "2026-12-03T16:50:50Z",
+      "path": "changelog.d/776.breaking.md",
+      "replies": [
+        {
+          "at": "2026-12-03T18:18:56Z",
+          "body": "fixed in https://github.com/open-telemetry/semantic-conventions-genai/pull/776/changes/3ac4ca0a5de733ad8d60eb6e2fd88c19a020cf1f",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/776#discussion_r4789364536"
+        }
+      ],
+      "reviewed": "f3bbac876fd4261878f1fe1a2dc6caafbe17b1e2",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/776#discussion_r4788168060"
+    }
+  ]
+}

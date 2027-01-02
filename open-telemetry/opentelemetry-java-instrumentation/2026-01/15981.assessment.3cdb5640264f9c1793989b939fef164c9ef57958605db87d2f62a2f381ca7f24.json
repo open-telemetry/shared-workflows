@@ -1,0 +1,65 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "578e667da1035710662a13036a1326b7aee2f20f3159ce4addd75955d3e18358",
+  "input_digest": "3cdb5640264f9c1793989b939fef164c9ef57958605db87d2f62a2f381ca7f24",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d43b7ddabce9bd640c1f430260e59a90c0b59706/instrumentation/netty/netty-4.1/library/src/main/java/io/opentelemetry/instrumentation/netty/v4_1/AttributesExtractorAdapter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5262e50c0af9f9991f8963bb029e989e73cea61a/instrumentation/netty/netty-4.1/library/src/main/java/io/opentelemetry/instrumentation/netty/v4_1/AttributesExtractorAdapter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a163defaa10076cdfb2e63163615839d93889908"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "final class AttributesExtractorAdapter\n    implements AttributesExtractor<NettyCommonRequest, HttpResponse> {\n\n  private final AttributesExtractor<NettyRequest, HttpResponse> delegate;",
+          "path": "instrumentation/netty/netty-4.1/library/src/main/java/io/opentelemetry/instrumentation/netty/v4_1/AttributesExtractorAdapter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5262e50c0af9f9991f8963bb029e989e73cea61a/instrumentation/netty/netty-4.1/library/src/main/java/io/opentelemetry/instrumentation/netty/v4_1/AttributesExtractorAdapter.java"
+        },
+        "reviewed": {
+          "excerpt": "final class AttributesExtractorAdapter\n    implements AttributesExtractor<\n        io.opentelemetry.instrumentation.netty.common.v4_0.internal.NettyRequest, HttpResponse> {\n\n  private final AttributesExtractor<NettyRequest, HttpResponse> delegate;",
+          "path": "instrumentation/netty/netty-4.1/library/src/main/java/io/opentelemetry/instrumentation/netty/v4_1/AttributesExtractorAdapter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d43b7ddabce9bd640c1f430260e59a90c0b59706/instrumentation/netty/netty-4.1/library/src/main/java/io/opentelemetry/instrumentation/netty/v4_1/AttributesExtractorAdapter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85rCSqm",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d43b7ddabce9bd640c1f430260e59a90c0b59706/instrumentation/netty/netty-4.1/library/src/main/java/io/opentelemetry/instrumentation/netty/v4_1/SpanNameExtractorAdapter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5262e50c0af9f9991f8963bb029e989e73cea61a/instrumentation/netty/netty-4.1/library/src/main/java/io/opentelemetry/instrumentation/netty/v4_1/SpanNameExtractorAdapter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d43b7ddabce9bd640c1f430260e59a90c0b59706/instrumentation/netty/netty-4.1/library/src/main/java/io/opentelemetry/instrumentation/netty/v4_1/NettyClientTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5262e50c0af9f9991f8963bb029e989e73cea61a/instrumentation/netty/netty-4.1/library/src/main/java/io/opentelemetry/instrumentation/netty/v4_1/NettyClientTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d43b7ddabce9bd640c1f430260e59a90c0b59706/instrumentation/netty/netty-4.1/library/src/main/java/io/opentelemetry/instrumentation/netty/v4_1/AttributesExtractorAdapter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5262e50c0af9f9991f8963bb029e989e73cea61a/instrumentation/netty/netty-4.1/library/src/main/java/io/opentelemetry/instrumentation/netty/v4_1/AttributesExtractorAdapter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3d3cf0b24bf3f2437d32875bd202faafb99ab238"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public NettyClientTelemetryBuilder setSpanNameExtractorCustomizer(\n      UnaryOperator<SpanNameExtractor<NettyRequest>> spanNameExtractorCustomizer) {\n    builder.setSpanNameExtractorCustomizer(\n        InstrumenterUtil.convertSpanNameExtractor(\n            spanNameExtractorCustomizer, NettyRequest::delegate, NettyRequest::create));\n    return this;\n  }",
+          "path": "instrumentation/netty/netty-4.1/library/src/main/java/io/opentelemetry/instrumentation/netty/v4_1/NettyClientTelemetryBuilder.java",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5262e50c0af9f9991f8963bb029e989e73cea61a/instrumentation/netty/netty-4.1/library/src/main/java/io/opentelemetry/instrumentation/netty/v4_1/NettyClientTelemetryBuilder.java"
+        },
+        "reviewed": {
+          "excerpt": "  public NettyClientTelemetryBuilder setSpanNameExtractorCustomizer(\n      UnaryOperator<SpanNameExtractor<NettyRequest>> spanNameExtractorCustomizer) {\n    builder.setSpanNameExtractorCustomizer(\n        SpanNameExtractorAdapter.adapt(spanNameExtractorCustomizer));\n    return this;\n  }",
+          "path": "instrumentation/netty/netty-4.1/library/src/main/java/io/opentelemetry/instrumentation/netty/v4_1/NettyClientTelemetryBuilder.java",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d43b7ddabce9bd640c1f430260e59a90c0b59706/instrumentation/netty/netty-4.1/library/src/main/java/io/opentelemetry/instrumentation/netty/v4_1/NettyClientTelemetryBuilder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85rCWHk",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

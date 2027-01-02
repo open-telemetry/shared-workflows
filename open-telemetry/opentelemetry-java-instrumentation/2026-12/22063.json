@@ -1,0 +1,118 @@
+{
+  "head": "c283f7dcdee064c47d09018b7b90cf3617d1369b",
+  "merge": "731b5c5be232d319d409c3d8df813f09f2bb36db",
+  "merged": "2026-12-17T08:38:03Z",
+  "missing_roots": 0,
+  "number": 22063,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The Ktor 1–3 server suites cover absent and populated queries, but not an explicitly empty query, so they would still pass if `/success?` incorrectly produced no `url.query`. Add server-span regression coverage for each version that preserves the trailing `?` on the wire and asserts an empty `url.query` value. The same gap applies to `instrumentation/ktor/ktor-1.0/library/src/main/kotlin/io/opentelemetry/instrumentation/ktor/v1_0/KtorHttpServerAttributesGetter.kt:31–34`.",
+      "created": "2026-12-16T22:59:00Z",
+      "hunk": "@@ -41,7 +41,11 @@ internal object KtorHttpServerAttributesGetter : HttpServerAttributesGetter<Appl\n \n   override fun getUrlPath(request: ApplicationRequest): String = request.path()\n \n-  override fun getUrlQuery(request: ApplicationRequest): String = request.queryString()\n+  override fun getUrlQuery(request: ApplicationRequest): String? {\n+    val uri = request.origin.uri\n+    val queryStart = uri.indexOf('?')\n+    return if (queryStart < 0) null else uri.substring(queryStart + 1)",
+      "id": "PRRT_kwDODJKVX87FSVAD",
+      "opened": "2026-12-16T22:59:01Z",
+      "path": "instrumentation/ktor/ktor-common-2.0/library/src/main/kotlin/io/opentelemetry/instrumentation/ktor/common/v2_0/KtorHttpServerAttributesGetter.kt",
+      "replies": [
+        {
+          "at": "2026-12-16T23:14:30Z",
+          "body": "Added `requestWithEmptyQueryString()` to the shared HTTP server suite and enabled it for Ktor 1, 2, and 3. It sends `GET /success?` and checks that the server span contains `url.query` with the value `\"\"`. It passed in all three library suites and both Ktor 2 and 3 javaagent suites.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22063#discussion_r4954684596"
+        }
+      ],
+      "reviewed": "7d868e098a8f313b4d411c8475c49a6dd02eac6a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22063#discussion_r4954530460"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This directly instantiates a javaagent helper from the agent integration-test suite. `.github/instructions/java-tests.instructions.md:20-23` requires direct helper tests to use a suite registered with `unitTests`. Please move this class to `src/unitTests/java/...` and register that suite with the ActiveJ dependency in `build.gradle.kts`, keeping the existing server tests in `src/test`.",
+      "created": "2026-12-16T22:59:01Z",
+      "hunk": "@@ -0,0 +1,30 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.activejhttp.v6_0;\n+\n+import static org.assertj.core.api.Assertions.assertThat;\n+\n+import io.activej.http.HttpRequest;\n+import javax.annotation.Nullable;\n+import org.junit.jupiter.params.ParameterizedTest;\n+import org.junit.jupiter.params.provider.CsvSource;\n+\n+class ActivejHttpServerAttributesGetterTest {\n+\n+  @ParameterizedTest\n+  @CsvSource({\n+    \"http://localhost/foo,\",\n+    \"http://localhost/foo?, ''\",\n+    \"http://localhost?, ''\",\n+    \"http://localhost/foo?search=a%2Bb, search=a%2Bb\"\n+  })\n+  void extractsQuery(String url, @Nullable String expectedQuery) {\n+    HttpRequest request = HttpRequest.get(url).build();\n+\n+    assertThat(new ActivejHttpServerAttributesGetter().getUrlQuery(request))\n+        .isEqualTo(expectedQuery);",
+      "id": "PRRT_kwDODJKVX87FSVAz",
+      "opened": "2026-12-16T22:59:01Z",
+      "path": "instrumentation/activej-http-6.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/activejhttp/v6_0/ActivejHttpServerAttributesGetterTest.java",
+      "replies": [],
+      "reviewed": "7d868e098a8f313b4d411c8475c49a6dd02eac6a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22063#discussion_r4954530532"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`anySatisfy` lets this regression pass with duplicate server spans or a missing controller span. The testing guidance requires complete-trace assertions. Please use the existing `assertTheTraces` overload with a custom server-span assertion so the configured handler/controller spans and their parentage are also checked.",
+      "created": "2026-12-16T23:05:37Z",
+      "hunk": "@@ -311,6 +311,21 @@ private static Stream<ServerEndpoint> provideServerEndpoints() {\n     return Stream.of(ServerEndpoint.SUCCESS, ServerEndpoint.QUERY_PARAM);\n   }\n \n+  @Test\n+  void requestWithEmptyQueryString() {\n+    assumeTrue(options.testEmptyQuery);\n+\n+    AggregatedHttpRequest request =\n+        AggregatedHttpRequest.of(\n+            HttpMethod.GET, resolveAddress(SUCCESS, getProtocolPrefix()) + \"?\");\n+    AggregatedHttpResponse response = client.execute(request).aggregate().join();\n+\n+    assertThat(response.status().code()).isEqualTo(SUCCESS.getStatus());\n+    testing.waitAndAssertTraces(trace ->\n+        trace.anySatisfy(\n+            span -> assertThat(span).hasKind(SpanKind.SERVER).hasAttribute(URL_QUERY, \"\")));",
+      "id": "PRRT_kwDODJKVX87FSenB",
+      "opened": "2026-12-16T23:05:38Z",
+      "path": "testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpServerTest.java",
+      "replies": [],
+      "reviewed": "f53b46c8fa9f2c1f51906b7eef0cb05f36bb6bbf",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22063#discussion_r4954596182"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n```",
+      "created": "2026-12-17T02:29:07Z",
+      "hunk": "@@ -1210,10 +1234,16 @@ private SpanDataAssert assertServerSpan(\n       assertThat(attrs).containsEntry(USER_AGENT_ORIGINAL, TEST_USER_AGENT);\n \n       assertThat(attrs).containsEntry(URL_SCHEME, \"http\");\n+\n+      // Requests to INDEXED_CHILD carry a per-request ?id=... query.\n+      // assertIndexedServerSpan checks their path and query.",
+      "id": "PRRT_kwDODJKVX87FWdNd",
+      "opened": "2026-12-17T02:29:07Z",
+      "path": "testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpServerTest.java",
+      "replies": [],
+      "reviewed": "b79ff05f8a2e4d2784fff84a3f4d7f0ba7729ccd",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22063#discussion_r4956363484"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Replace the `expectedQuery` local and its entire `if`/`else` with `assertThat(attrs.get(URL_QUERY)).isEqualTo(endpoint.getQuery());`. This expresses one expected-value rule instead of two assertion paths, while still rejecting an empty query attribute when the endpoint has no query.\n\n**Why:** The SDK's [`doesNotContainKey` implementation](https://github.com/open-telemetry/opentelemetry-java/blob/v1.69.0/sdk/testing/src/main/java/io/opentelemetry/sdk/testing/assertj/AttributesAssert.java#L202-L208) checks the same nullable lookup, so direct equality preserves the absent, empty, and nonempty expectations.",
+      "created": "2026-12-17T04:57:02Z",
+      "hunk": "@@ -1212,8 +1236,11 @@ private SpanDataAssert assertServerSpan(\n       assertThat(attrs).containsEntry(URL_SCHEME, \"http\");\n       if (endpoint != INDEXED_CHILD) {\n         assertThat(attrs).containsEntry(URL_PATH, endpoint.resolvePath(address).getPath());\n-        if (endpoint.getQuery() != null) {\n-          assertThat(attrs).containsEntry(URL_QUERY, endpoint.getQuery());\n+        String expectedQuery = endpoint.getQuery();",
+      "id": "PRRT_kwDODJKVX87FZAOZ",
+      "opened": "2026-12-17T04:57:02Z",
+      "path": "testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpServerTest.java",
+      "replies": [
+        {
+          "at": "2026-12-17T05:21:37Z",
+          "body": "Changed the assertion in c283f7dc to compare `attrs.get(URL_QUERY)` directly with `endpoint.getQuery()`. This still distinguishes a missing attribute from an empty string. The absent, empty, and populated query cases passed on both Armeria protocols with baseline and latest dependencies.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22063#discussion_r4957641068"
+        }
+      ],
+      "reviewed": "199b87c28bdfc683a62d3b8d477fc68eff32f0a4",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22063#discussion_r4957462955"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Use only `testLatestDeps()` here and explicitly set `preservesEmptyQuery` to `true` in the HTTP/2 fixture. This keeps protocol-specific expectations with their fixtures instead of making the parent inspect its concrete subclass.\n\n**Why:** The separate edit is to add `options.setPreservesEmptyQuery(true)` after `super.configure(options)` in [ArmeriaHttp2ServerTest.configure](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/199b87c28bdfc683a62d3b8d477fc68eff32f0a4/instrumentation/armeria/armeria-1.3/library/src/test/java/io/opentelemetry/instrumentation/armeria/v1_3/ArmeriaHttp2ServerTest.java#L12-L16). Both existing fixtures then retain the PR's baseline/latest expectations.\n\n```suggestion\n    options.setPreservesEmptyQuery(testLatestDeps());\n```",
+      "created": "2026-12-17T04:57:02Z",
+      "hunk": "@@ -30,6 +32,8 @@ protected ServerBuilder configureServer(ServerBuilder sb) {\n   @Override\n   protected void configure(HttpServerTestOptions options) {\n     super.configure(options);\n+    // Armeria 1.3 drops a trailing '?' when rebuilding the HTTP/1 request path.\n+    options.setPreservesEmptyQuery(testLatestDeps() || getClass() == ArmeriaHttp2ServerTest.class);",
+      "id": "PRRT_kwDODJKVX87FZAOf",
+      "opened": "2026-12-17T04:57:02Z",
+      "path": "instrumentation/armeria/armeria-1.3/library/src/test/java/io/opentelemetry/instrumentation/armeria/v1_3/ArmeriaHttpServerTest.java",
+      "replies": [
+        {
+          "at": "2026-12-17T05:21:43Z",
+          "body": "Moved `setPreservesEmptyQuery(true)` into the HTTP/2 fixture in c283f7dc. HTTP/1 now uses only `testLatestDeps()`. The empty-query test passed for both protocols with baseline and latest Armeria, with only baseline HTTP/1 expecting the attribute to be absent.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22063#discussion_r4957641784"
+        }
+      ],
+      "reviewed": "199b87c28bdfc683a62d3b8d477fc68eff32f0a4",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22063#discussion_r4957462962"
+    }
+  ]
+}

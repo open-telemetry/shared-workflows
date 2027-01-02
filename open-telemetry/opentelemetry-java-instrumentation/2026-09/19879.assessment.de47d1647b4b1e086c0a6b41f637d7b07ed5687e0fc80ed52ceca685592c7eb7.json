@@ -1,0 +1,65 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ac0035b4ad5b18ccaa0d9eb7355d4ee481b1c5844e8034165a39880da51b153c",
+  "input_digest": "de47d1647b4b1e086c0a6b41f637d7b07ed5687e0fc80ed52ceca685592c7eb7",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "id": "PRRT_kwDODJKVX86dZhXJ",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9561a0172b686017da90ff4f30fdbf9d0735e13/instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ChatTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/523c42815293f6e696d8e49d9d8e555438ec617e/instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ChatTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/523c42815293f6e696d8e49d9d8e555438ec617e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private OpenAIClientAsync clientAsyncNoCaptureContent() {\n    return OpenAITelemetry.builder(testing.getOpenTelemetry()).build().wrap(getRawClientAsync());\n  }\n\n  @Test\n  void basicNoCaptureContent() {\n    ChatCompletionCreateParams params =\n        ChatCompletionCreateParams.builder()\n            .messages(singletonList(createUserMessage(TEST_CHAT_INPUT)))\n            .model(TEST_CHAT_MODEL)\n            .build();",
+          "path": "instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ChatTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/523c42815293f6e696d8e49d9d8e555438ec617e/instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ChatTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private OpenAIClientAsync clientAsyncNoCaptureContent() {\n    return OpenAITelemetry.builder(testing.getOpenTelemetry()).build().wrap(getRawClientAsync());\n  }\n\n  @Test\n  void streamAttributeAvailableToSampler() {\n    InMemorySpanExporter spanExporter = InMemorySpanExporter.create();\n    Sampler streamOnlySampler =\n        new Sampler() {\n          @Override\n          public SamplingResult shouldSample(\n              Context parentContext,\n              String traceId,\n              String name,\n              SpanKind spanKind,\n              Attributes attributes,\n              List<LinkData> parentLinks) {\n            return Boolean.TRUE.equals(attributes.get(GEN_AI_REQUEST_STREAM))\n                ? SamplingResult.recordAndSample()\n                : SamplingResult.drop();\n          }",
+          "path": "instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ChatTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9561a0172b686017da90ff4f30fdbf9d0735e13/instrumentation/openai/openai-java-1.1/library/src/test/java/io/opentelemetry/instrumentation/openai/v1_1/ChatTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dZjT2",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9561a0172b686017da90ff4f30fdbf9d0735e13/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ChatCompletionRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/523c42815293f6e696d8e49d9d8e555438ec617e/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ChatCompletionRequest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static ChatCompletionRequest create(ChatCompletionCreateParams request) {\n    return new ChatCompletionRequest(request, false);\n  }\n\n  static ChatCompletionRequest createStreaming(ChatCompletionCreateParams request) {\n    return new ChatCompletionRequest(request, true);\n  }\n\n  private ChatCompletionRequest(ChatCompletionCreateParams request, boolean streaming) {\n    this.request = request;\n    this.streaming = streaming;\n  }",
+          "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ChatCompletionRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/523c42815293f6e696d8e49d9d8e555438ec617e/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ChatCompletionRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "  static Builder builder(ChatCompletionCreateParams request) {\n    return new Builder(request);\n  }\n\n  private ChatCompletionRequest(Builder builder) {\n    this.request = builder.request;\n    this.streaming = builder.streaming;\n  }",
+          "path": "instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ChatCompletionRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9561a0172b686017da90ff4f30fdbf9d0735e13/instrumentation/openai/openai-java-1.1/library/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/ChatCompletionRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dZj3T",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

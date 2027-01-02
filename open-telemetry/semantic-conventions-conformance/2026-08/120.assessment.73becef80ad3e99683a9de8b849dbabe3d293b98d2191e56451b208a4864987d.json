@@ -1,0 +1,284 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d2c3d735f967ce802ec73cb79ddd4faa407df50a780e385aab2465842b5c964b",
+  "input_digest": "73becef80ad3e99683a9de8b849dbabe3d293b98d2191e56451b208a4864987d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8cde7d72ad830ae529d2c5cd420a2048a7c5b9c0/tools/database/runner/src/database_conformance/_postgres.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf13ba3a6df6e3e192280ffd800ee1bd661ccc5f/tools/database/runner/src/database_conformance/_postgres.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf13ba3a6df6e3e192280ffd800ee1bd661ccc5f/tools/database/runner/src/database_conformance/_container.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        container = self._container_factory(self._spec.image)\n        for key, value in self._spec.environment:\n            container.with_env(key, value)\n        container.with_copy_into_container(schema, self._spec.schema_path)\n        container.waiting_for(ready)\n\n        port_bindings = cast(dict[str, _PortBinding], container.ports)\n        port_bindings[f\"{self._spec.port}/tcp\"] = (DATABASE_HOST, 0)\n\n        self._container = container\n        try:\n            container.start()\n            self._published_port = container.get_exposed_port(self._spec.port)\n            self._apply_schema(container)\n        except BaseException as error:\n            try:\n                self.close()",
+          "path": "tools/database/runner/src/database_conformance/_container.py",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf13ba3a6df6e3e192280ffd800ee1bd661ccc5f/tools/database/runner/src/database_conformance/_container.py"
+        },
+        "reviewed": {
+          "excerpt": "        result = self._docker(\n            \"run\",\n            \"--detach\",\n            \"--rm\",\n            \"--publish\",\n            f\"{POSTGRES_HOST}::{POSTGRES_PORT}\",\n            \"--env\",\n            f\"POSTGRES_DB={POSTGRES_DATABASE}\",\n            \"--env\",\n            f\"POSTGRES_USER={POSTGRES_USER}\",\n            \"--env\",\n            f\"POSTGRES_PASSWORD={POSTGRES_PASSWORD}\",\n            POSTGRES_IMAGE,\n        )",
+          "path": "tools/database/runner/src/database_conformance/_postgres.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8cde7d72ad830ae529d2c5cd420a2048a7c5b9c0/tools/database/runner/src/database_conformance/_postgres.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6c-mWg",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8cde7d72ad830ae529d2c5cd420a2048a7c5b9c0/tools/database/runner/src/database_conformance/_postgres.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf13ba3a6df6e3e192280ffd800ee1bd661ccc5f/tools/database/runner/src/database_conformance/_postgres.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf13ba3a6df6e3e192280ffd800ee1bd661ccc5f/tools/database/runner/src/database_conformance/_container.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        ready = (\n            ExecWaitStrategy(list(self._spec.ready_command))\n            .with_startup_timeout(\n                timedelta(seconds=timeout_seconds(*_STARTUP_TIMEOUT))\n            )\n            .with_poll_interval(_POLL_INTERVAL_SECONDS)\n        )\n        container = self._container_factory(self._spec.image)\n        for key, value in self._spec.environment:\n            container.with_env(key, value)\n        container.with_copy_into_container(schema, self._spec.schema_path)\n        container.waiting_for(ready)",
+          "path": "tools/database/runner/src/database_conformance/_container.py",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf13ba3a6df6e3e192280ffd800ee1bd661ccc5f/tools/database/runner/src/database_conformance/_container.py"
+        },
+        "reviewed": {
+          "excerpt": "            ready = self._docker(\n                \"exec\",\n                self._require_container(),\n                \"pg_isready\",\n                \"--host\",\n                POSTGRES_HOST,\n                \"--port\",\n                str(POSTGRES_PORT),\n                \"--username\",\n                POSTGRES_USER,\n                \"--dbname\",\n                POSTGRES_DATABASE,\n            )\n            if ready.returncode == 0:\n                return\n            time.sleep(_POLL_INTERVAL_SECONDS)",
+          "path": "tools/database/runner/src/database_conformance/_postgres.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8cde7d72ad830ae529d2c5cd420a2048a7c5b9c0/tools/database/runner/src/database_conformance/_postgres.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dT3Ng",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6dT6p7",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/502115f57d28253f9f66d063206f57442fa746d5/tools/database/runner/src/database_conformance/mariadb.sql",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/502115f57d28253f9f66d063206f57442fa746d5/tools/database/runner/src/database_conformance/postgres.sql",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf13ba3a6df6e3e192280ffd800ee1bd661ccc5f/tools/database/runner/src/database_conformance/mariadb.sql",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf13ba3a6df6e3e192280ffd800ee1bd661ccc5f/tools/database/runner/src/database_conformance/postgres.sql",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/948ffc2527e689d59cbcb3b04f204626b89d534a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "-- Copyright The OpenTelemetry Authors\n-- SPDX-License-Identifier: Apache-2.0\n\nCREATE TABLE IF NOT EXISTS items (\n    id INTEGER PRIMARY KEY,\n    name VARCHAR(255) NOT NULL\n);",
+          "path": "tools/database/runner/src/database_conformance/mariadb.sql",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf13ba3a6df6e3e192280ffd800ee1bd661ccc5f/tools/database/runner/src/database_conformance/mariadb.sql"
+        },
+        "reviewed": {
+          "excerpt": "CREATE TABLE IF NOT EXISTS items (\n    id INTEGER PRIMARY KEY,\n    name VARCHAR(255) NOT NULL\n);",
+          "path": "tools/database/runner/src/database_conformance/mariadb.sql",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/502115f57d28253f9f66d063206f57442fa746d5/tools/database/runner/src/database_conformance/mariadb.sql"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dbBMf",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/948ffc2527e689d59cbcb3b04f204626b89d534a/tools/database/runner/tests/test_database_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf13ba3a6df6e3e192280ffd800ee1bd661ccc5f/tools/database/runner/tests/test_database_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/39dbd94c8abe04ef5d7acf919c2d3368b23d8589"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@pytest.mark.parametrize(\"kind\", [\"client\", \"CLIENT\", \"SPAN_KIND_CLIENT\"])\ndef test_postgresql_client_span_uses_the_vendor_refinement(kind: str) -> None:\n    assert classify_span(\"SELECT\", kind, {\"db.system.name\": \"postgresql\"}) == {\n        \"db.postgresql.client\"\n    }",
+          "path": "tools/database/runner/tests/test_database_coverage.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf13ba3a6df6e3e192280ffd800ee1bd661ccc5f/tools/database/runner/tests/test_database_coverage.py"
+        },
+        "reviewed": {
+          "excerpt": "@pytest.mark.parametrize(\"kind\", [\"client\", \"CLIENT\", \"SPAN_KIND_CLIENT\"])\ndef test_a_sql_client_span_has_general_and_sql_types(kind: str) -> None:\n    assert classify_span(\"SELECT\", kind, {\"db.system.name\": \"postgresql\"}) == {\n        \"db.postgresql.client\"\n    }",
+          "path": "tools/database/runner/tests/test_database_coverage.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/948ffc2527e689d59cbcb3b04f204626b89d534a/tools/database/runner/tests/test_database_coverage.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dbFlO",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/948ffc2527e689d59cbcb3b04f204626b89d534a/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf13ba3a6df6e3e192280ffd800ee1bd661ccc5f/tools/runner/src/opentelemetry/conformance/_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/612992a28f76c689d96cac00fbd953ed4f99fb82"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Weaver resolves a registry into one JSON file. Span refinements keep their own\nids, so a classifier can select a provider-specific definition without\ncounting its attributes as coverage of the base signal::",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf13ba3a6df6e3e192280ffd800ee1bd661ccc5f/tools/runner/src/opentelemetry/conformance/_model.py"
+        },
+        "reviewed": {
+          "excerpt": "Weaver resolves a registry into one JSON file. Refinements keep their own ids, so a classifier can select a provider-specific\ndefinition without counting its attributes as coverage of the base signal::",
+          "path": "tools/runner/src/opentelemetry/conformance/_model.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/948ffc2527e689d59cbcb3b04f204626b89d534a/tools/runner/src/opentelemetry/conformance/_model.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dbFlY",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/948ffc2527e689d59cbcb3b04f204626b89d534a/tools/runner/src/opentelemetry/conformance/weaver-templates/coverage-model/weaver.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf13ba3a6df6e3e192280ffd800ee1bd661ccc5f/tools/runner/src/opentelemetry/conformance/weaver-templates/coverage-model/weaver.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/612992a28f76c689d96cac00fbd953ed4f99fb82"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# Span refinements keep their own ids. A classifier can select the most\n# specific applicable definition without attributing its fields to the base\n# signal.",
+          "path": "tools/runner/src/opentelemetry/conformance/weaver-templates/coverage-model/weaver.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf13ba3a6df6e3e192280ffd800ee1bd661ccc5f/tools/runner/src/opentelemetry/conformance/weaver-templates/coverage-model/weaver.yaml"
+        },
+        "reviewed": {
+          "excerpt": "# Refinements keep their own ids. A classifier can select the most specific\n# applicable definition without attributing its fields to the base signal.",
+          "path": "tools/runner/src/opentelemetry/conformance/weaver-templates/coverage-model/weaver.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/948ffc2527e689d59cbcb3b04f204626b89d534a/tools/runner/src/opentelemetry/conformance/weaver-templates/coverage-model/weaver.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dbFlb",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/06ee392306364acc3721306f6aec56d1580c0afd/scenarios/database/java/weaver.toml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/06ee392306364acc3721306f6aec56d1580c0afd/scenarios/http/java/weaver.toml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf13ba3a6df6e3e192280ffd800ee1bd661ccc5f/scenarios/database/java/weaver.toml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf13ba3a6df6e3e192280ffd800ee1bd661ccc5f/scenarios/http/java/weaver.toml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf13ba3a6df6e3e192280ffd800ee1bd661ccc5f/tools/java/weaver.toml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/5ae9d6893569a3b502841222a64d656b491be903"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# Findings filtered out for the Java scenarios. A declared config replaces the\n# runner's weaver-defaults.toml outright rather than extending it, so the shared\n# resource filter is repeated below.\n\n# Resource attributes the OTel SDK sets, which belong to no domain registry —\n# see https://github.com/open-telemetry/weaver/issues/1456.\n[[live-check.finding_filters]]\nsignal_type = \"resource\"\nexclude_samples = [\n  \"service.name\",\n  \"service.instance.id\",\n  \"telemetry.sdk.language\",\n  \"telemetry.sdk.name\",\n  \"telemetry.sdk.version\",\n  \"telemetry.auto.version\",\n]",
+          "path": "tools/java/weaver.toml",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf13ba3a6df6e3e192280ffd800ee1bd661ccc5f/tools/java/weaver.toml"
+        },
+        "reviewed": {
+          "excerpt": "# Findings filtered out for the Java scenarios. A declared config replaces the\n# runner's weaver-defaults.toml outright, so the shared resource filter is\n# repeated below.\n\n[[live-check.finding_filters]]\nsignal_type = \"resource\"\nexclude_samples = [\n  \"service.name\",\n  \"service.instance.id\",\n  \"telemetry.sdk.language\",\n  \"telemetry.sdk.name\",\n  \"telemetry.sdk.version\",\n  \"telemetry.auto.version\",\n]",
+          "path": "scenarios/database/java/weaver.toml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/06ee392306364acc3721306f6aec56d1580c0afd/scenarios/database/java/weaver.toml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dilYC",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/06ee392306364acc3721306f6aec56d1580c0afd/tools/database/runner/src/database_conformance/_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf13ba3a6df6e3e192280ffd800ee1bd661ccc5f/tools/database/runner/src/database_conformance/_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/28fb77fe7b4e2a2b55d527187498b24149733863"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if kind != \"CLIENT\":\n        return set()\n\n    system = attributes.get(\"db.system.name\")\n    if not isinstance(system, str):\n        return set()\n\n    if specific := _SUPPORTED_SYSTEM_SPAN_TYPES.get(system):\n        return {specific}\n    return set()",
+          "path": "tools/database/runner/src/database_conformance/_coverage.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf13ba3a6df6e3e192280ffd800ee1bd661ccc5f/tools/database/runner/src/database_conformance/_coverage.py"
+        },
+        "reviewed": {
+          "excerpt": "    if kind not in {\"CLIENT\", \"INTERNAL\"}:\n        return set()\n\n    system = attributes.get(\"db.system.name\")\n    if not isinstance(system, str):\n        return set()\n\n    if kind == \"CLIENT\":\n        if specific := _SYSTEM_SPAN_TYPES.get(system):\n            return {specific}\n        if system in _SQL_SYSTEMS:\n            return {\"db.sql.client\"}\n    return {\"db.client\"}",
+          "path": "tools/database/runner/src/database_conformance/_coverage.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/06ee392306364acc3721306f6aec56d1580c0afd/tools/database/runner/src/database_conformance/_coverage.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dilYE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/06ee392306364acc3721306f6aec56d1580c0afd/tools/database/runner/src/database_conformance/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf13ba3a6df6e3e192280ffd800ee1bd661ccc5f/tools/database/runner/src/database_conformance/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/17cd07dd1860e044fd0ad8c36d7dbdb0fd72d499"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        session_context = DOMAIN.session(\n            directory,\n            report_dir=report_dir,\n            data_file=data_file,\n            variables=resolved,\n            weaver=weaver,\n            server=server,\n            env=env,\n            spec=spec,\n            **({\"build_data\": build_data} if build_data is not None else {}),\n        )",
+          "path": "tools/database/runner/src/database_conformance/__init__.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf13ba3a6df6e3e192280ffd800ee1bd661ccc5f/tools/database/runner/src/database_conformance/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "        if build_data is None:\n            session_context = DOMAIN.session(\n                directory,\n                report_dir=report_dir,\n                data_file=data_file,\n                variables=resolved,\n                weaver=weaver,\n                server=server,\n                env=env,\n                spec=spec,\n            )\n        else:\n            session_context = DOMAIN.session(\n                directory,\n                report_dir=report_dir,\n                data_file=data_file,\n                variables=resolved,\n                weaver=weaver,\n                server=server,\n                env=env,\n                build_data=build_data,\n                spec=spec,\n            )",
+          "path": "tools/database/runner/src/database_conformance/__init__.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/06ee392306364acc3721306f6aec56d1580c0afd/tools/database/runner/src/database_conformance/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dilYG",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6dinUJ",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/06ee392306364acc3721306f6aec56d1580c0afd/tools/database/runner/src/database_conformance/_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf13ba3a6df6e3e192280ffd800ee1bd661ccc5f/tools/database/runner/src/database_conformance/_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/06ee392306364acc3721306f6aec56d1580c0afd/tools/runner/src/opentelemetry/conformance/weaver-templates/coverage-model/weaver.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf13ba3a6df6e3e192280ffd800ee1bd661ccc5f/tools/runner/src/opentelemetry/conformance/weaver-templates/coverage-model/weaver.yaml"
+      ],
+      "id": "PRRT_kwDOTuzK5c6dirMG",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/06ee392306364acc3721306f6aec56d1580c0afd/scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/06ee392306364acc3721306f6aec56d1580c0afd/scenarios/database/contracts/postgresql.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf13ba3a6df6e3e192280ffd800ee1bd661ccc5f/scenarios/database/java/shared/jdbc/scenarios/src/main/java/io/opentelemetry/conformance/database/jdbc/JdbcScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf13ba3a6df6e3e192280ffd800ee1bd661ccc5f/scenarios/database/contracts/postgresql.yaml"
+      ],
+      "id": "PRRT_kwDOTuzK5c6diurg",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

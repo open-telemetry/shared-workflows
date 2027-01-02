@@ -1,0 +1,402 @@
+{
+  "head": "8dffbe24fe08d3c78c030e2580793ebed874368f",
+  "merge": "44a06c372429fe54ca674ceaa0f71df3765b339a",
+  "merged": "2026-12-24T01:55:17Z",
+  "missing_roots": 0,
+  "number": 1172,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`on_llm_end()` reads `AIMessage.usage_metadata[\"output_tokens\"]` directly and calls `extract_token_usage()` only in its fallback branch (`callback_handler.py:750–824`). The reproduction in #1171 therefore still records 5 output tokens instead of 35. Apply this normalization to the primary message-usage path too, and add instrumented `FakeChatModel.invoke()`/`ainvoke()` regressions asserting the exported output-token count is 35.",
+      "created": "2026-12-04T17:09:14Z",
+      "hunk": "@@ -656,13 +656,40 @@ def extract_token_usage(\n     else:\n         input_tokens = None\n \n-    return (\n-        input_tokens,\n-        output_tokens\n-        if isinstance(output_tokens, int)\n-        and not isinstance(output_tokens, bool)\n-        else None,\n-    )\n+    if isinstance(output_tokens, int) and not isinstance(output_tokens, bool):\n+        if \"output_tokens\" not in usage and \"completion_tokens\" not in usage:\n+            # Raw Gemini/Vertex payloads report thoughts_token_count separately from candidates_token_count.\n+            thoughts_tokens = usage.get(\"thoughts_token_count\")\n+            if (\n+                isinstance(thoughts_tokens, int)\n+                and not isinstance(thoughts_tokens, bool)\n+                and thoughts_tokens > 0\n+            ):\n+                output_tokens += thoughts_tokens\n+        else:\n+            # langchain-google-vertexai excludes reasoning tokens from output_tokens,\n+            # whereas total_tokens includes input_tokens + output_tokens + reasoning.\n+            output_details = usage.get(\"output_token_details\")\n+            reasoning_tokens = (\n+                output_details.get(\"reasoning\")\n+                if isinstance(output_details, Mapping)\n+                else None\n+            )\n+            total_tokens = usage.get(\"total_tokens\")\n+            if (\n+                input_tokens is not None\n+                and isinstance(reasoning_tokens, int)\n+                and not isinstance(reasoning_tokens, bool)\n+                and reasoning_tokens > 0\n+                and isinstance(total_tokens, int)\n+                and not isinstance(total_tokens, bool)\n+                and input_tokens + output_tokens + reasoning_tokens == total_tokens\n+            ):\n+                output_tokens += reasoning_tokens",
+      "id": "PRRT_kwDOSbspP86_zy89",
+      "opened": "2026-12-04T17:09:15Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+      "replies": [
+        {
+          "at": "2026-12-04T18:49:19Z",
+          "body": "Fixed in ae4fedc: added `normalize_output_tokens` in `utils.py` and wired it into the primary `AIMessage.usage_metadata` path in `on_llm_end()`, with end-to-end `FakeChatModel` invoke/ainvoke regression tests (`test_fake_chat_model_vertex_thinking_tokens`).",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4804369664"
+        }
+      ],
+      "reviewed": "84a377e8e9f7b204e79a2bfdb3a25abf89f8d60b",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4803100977"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "Gemini’s total can also include [tool-use prompt tokens](https://cloud.google.com/vertex-ai/generative-ai/docs/reference/rest/v1/GenerateContentResponse#UsageMetadata). With 10 prompt, 5 candidate, 30 thinking, and 7 tool-use prompt tokens, the total is 52 and this check still reports 5 instead of 35. Can we use Vertex’s raw candidate and thought counts when available, rather than infer what’s included from `total_tokens`?",
+      "created": "2026-12-04T18:19:02Z",
+      "hunk": "@@ -656,13 +656,40 @@ def extract_token_usage(\n     else:\n         input_tokens = None\n \n-    return (\n-        input_tokens,\n-        output_tokens\n-        if isinstance(output_tokens, int)\n-        and not isinstance(output_tokens, bool)\n-        else None,\n-    )\n+    if isinstance(output_tokens, int) and not isinstance(output_tokens, bool):\n+        if \"output_tokens\" not in usage and \"completion_tokens\" not in usage:\n+            # Raw Gemini/Vertex payloads report thoughts_token_count separately from candidates_token_count.\n+            thoughts_tokens = usage.get(\"thoughts_token_count\")\n+            if (\n+                isinstance(thoughts_tokens, int)\n+                and not isinstance(thoughts_tokens, bool)\n+                and thoughts_tokens > 0\n+            ):\n+                output_tokens += thoughts_tokens\n+        else:\n+            # langchain-google-vertexai excludes reasoning tokens from output_tokens,\n+            # whereas total_tokens includes input_tokens + output_tokens + reasoning.\n+            output_details = usage.get(\"output_token_details\")\n+            reasoning_tokens = (\n+                output_details.get(\"reasoning\")\n+                if isinstance(output_details, Mapping)\n+                else None\n+            )\n+            total_tokens = usage.get(\"total_tokens\")\n+            if (\n+                input_tokens is not None\n+                and isinstance(reasoning_tokens, int)\n+                and not isinstance(reasoning_tokens, bool)\n+                and reasoning_tokens > 0\n+                and isinstance(total_tokens, int)\n+                and not isinstance(total_tokens, bool)\n+                and input_tokens + output_tokens + reasoning_tokens == total_tokens",
+      "id": "PRRT_kwDOSbspP86_10gz",
+      "opened": "2026-12-04T18:19:03Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+      "replies": [
+        {
+          "at": "2026-12-04T18:49:21Z",
+          "body": "Fixed in ae4fedc: when `generation_info.usage_metadata` provides raw Vertex `candidates_token_count` (and optional `thoughts_token_count`), `normalize_output_tokens` uses `candidates_token_count + thoughts_token_count` directly so `tool_use_prompt_token_count` is excluded, with a `FakeChatModel` regression test (`test_fake_chat_model_vertex_thinking_tokens_with_tool_use_prompt`).",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4804370146"
+        }
+      ],
+      "reviewed": "84a377e8e9f7b204e79a2bfdb3a25abf89f8d60b",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4803981011"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "This adds `thoughts_token_count` to the output total, but the fallback never records it as `gen_ai.usage.reasoning.output_tokens`, unlike the message path and the direct Google GenAI instrumentation. Can we carry that count through and assert both values in the existing sync/async streaming fallback test?",
+      "created": "2026-12-04T18:19:24Z",
+      "hunk": "@@ -656,13 +656,40 @@ def extract_token_usage(\n     else:\n         input_tokens = None\n \n-    return (\n-        input_tokens,\n-        output_tokens\n-        if isinstance(output_tokens, int)\n-        and not isinstance(output_tokens, bool)\n-        else None,\n-    )\n+    if isinstance(output_tokens, int) and not isinstance(output_tokens, bool):\n+        if \"output_tokens\" not in usage and \"completion_tokens\" not in usage:\n+            # Raw Gemini/Vertex payloads report thoughts_token_count separately from candidates_token_count.\n+            thoughts_tokens = usage.get(\"thoughts_token_count\")\n+            if (\n+                isinstance(thoughts_tokens, int)\n+                and not isinstance(thoughts_tokens, bool)\n+                and thoughts_tokens > 0\n+            ):\n+                output_tokens += thoughts_tokens",
+      "id": "PRRT_kwDOSbspP86_11FX",
+      "opened": "2026-12-04T18:19:24Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+      "replies": [
+        {
+          "at": "2026-12-04T18:49:24Z",
+          "body": "Fixed in ae4fedc: updated `extract_token_details` and the `on_llm_end()` fallback path to populate `thinking_tokens` (`gen_ai.usage.reasoning.output_tokens`) from `thoughts_token_count`, and updated the streaming fallback test to assert both `OUTPUT_TOKENS == 10` and `REASONING_OUTPUT_TOKENS == 3`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4804370689"
+        }
+      ],
+      "reviewed": "84a377e8e9f7b204e79a2bfdb3a25abf89f8d60b",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4803985010"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Fallback breakdowns can survive after higher-priority message usage replaces the totals. For example, with two generations, fallback usage containing reasoning=3 followed by message usage containing zero totals and no details exports output_tokens=0 with reasoning.output_tokens=3; reversing the generations omits reasoning. Apply totals and breakdowns from the same selected source, clearing fallback details when message usage wins, and extend `test_chat_message_usage_precedes_fallbacks` to cover this.",
+      "created": "2026-12-04T18:56:46Z",
+      "hunk": "@@ -822,6 +836,33 @@ def on_llm_end(\n                             ):\n                                 llm_invocation.input_tokens = input_tokens\n                                 llm_invocation.output_tokens = output_tokens\n+                                token_details = extract_token_details(\n+                                    cast(dict[str, Any], usage)\n+                                )\n+                                if (\n+                                    cache_write := token_details.get(\n+                                        \"cache_write_input_tokens\"\n+                                    )\n+                                ) is not None:\n+                                    llm_invocation.cache_write_input_tokens = (\n+                                        cache_write\n+                                    )\n+                                if (\n+                                    cache_read := token_details.get(\n+                                        \"cache_read_input_tokens\"\n+                                    )\n+                                ) is not None:\n+                                    llm_invocation.cache_read_input_tokens = (\n+                                        cache_read\n+                                    )\n+                                if (\n+                                    reasoning_tokens := token_details.get(\n+                                        \"reasoning_tokens\"\n+                                    )\n+                                ) is not None:\n+                                    llm_invocation.thinking_tokens = (\n+                                        reasoning_tokens\n+                                    )",
+      "id": "PRRT_kwDOSbspP86_27_A",
+      "opened": "2026-12-04T18:56:47Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+      "replies": [
+        {
+          "at": "2026-12-04T19:32:44Z",
+          "body": "Fixed in 3ba0b1f: `on_llm_end()` now assigns `cache_write_input_tokens`, `cache_read_input_tokens`, and `thinking_tokens` directly from the selected usage source so earlier fallback breakdowns are cleared when higher-priority `AIMessage.usage_metadata` wins, and extended `test_chat_message_usage_precedes_fallbacks` to verify this.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4804913596"
+        }
+      ],
+      "reviewed": "ae4fedc7333ee24d0b45956b6bf4a07909bb65c1",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4804468726"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Vertex streaming supplies an empty raw usage map ([upstream](https://github.com/langchain-ai/langchain-google/blob/c6358142cdf03e5dcc011643656b0de4c20f1ae4/libs/vertexai/langchain_google_vertexai/chat_models.py#L3030-L3036)). For the tool-use case added below—input=10, output=5, reasoning=30, total=52—the raw branch cannot run and this equality fails, so `stream()`/`astream()` still report 5 rather than 35 output tokens. Handle this normalized streaming shape and add a regression; the updated streaming test exercises only the raw fallback.",
+      "created": "2026-12-04T18:56:47Z",
+      "hunk": "@@ -633,6 +633,37 @@ def resolve_response_model_and_id(\n     return response_model, response_id\n \n \n+def _is_int(value: Any) -> bool:\n+    return isinstance(value, int) and not isinstance(value, bool)\n+\n+\n+def normalize_output_tokens(\n+    usage_metadata: Mapping[str, Any],\n+    raw_usage: Mapping[str, Any] | None,\n+    input_tokens: int | None,\n+    output_tokens: int,\n+    reasoning_tokens: int | None,\n+) -> int:\n+    \"\"\"Include excluded Vertex AI thinking tokens in output_tokens without double-counting.\"\"\"\n+    if isinstance(raw_usage, Mapping):\n+        candidates = raw_usage.get(\"candidates_token_count\")\n+        thoughts = raw_usage.get(\"thoughts_token_count\")\n+        if _is_int(candidates) and _is_int(thoughts) and thoughts > 0:\n+            return int(candidates) + int(thoughts)\n+\n+    total_tokens = usage_metadata.get(\"total_tokens\")\n+    if (\n+        input_tokens is not None\n+        and _is_int(reasoning_tokens)\n+        and reasoning_tokens > 0\n+        and _is_int(total_tokens)\n+        and input_tokens + output_tokens + reasoning_tokens == total_tokens",
+      "id": "PRRT_kwDOSbspP86_27_u",
+      "opened": "2026-12-04T18:56:47Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+      "replies": [
+        {
+          "at": "2026-12-04T19:32:46Z",
+          "body": "Fixed in 3ba0b1f: `normalize_output_tokens` now checks `input_tokens + output_tokens + reasoning_tokens <= total_tokens`, handling Vertex streaming's empty `generation_info.usage_metadata` when `tool_use_prompt_token_count` makes `total_tokens` larger while still preventing double-counting when `output_tokens` already includes `reasoning_tokens`. Added `test_fake_chat_model_vertex_streaming_empty_raw_usage_with_tool_use_prompt`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4804914264"
+        }
+      ],
+      "reviewed": "ae4fedc7333ee24d0b45956b6bf4a07909bb65c1",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4804468800"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This fixture does not exercise clearing stale fallback reasoning: `extract_token_details()` ignores `completion_tokens_details.reasoning_tokens`, so the new absence assertion passes even if the clearing logic is removed. Use the supported `output_token_details.reasoning` shape so the message-last variant actually sets 3 before message usage overrides it, as required by the [regression-test rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-04T19:39:53Z",
+      "hunk": "@@ -1170,13 +1170,18 @@ async def test_chat_message_usage_precedes_fallbacks(\n         responses=[AIMessage(content=\"unused\")],\n         generations=generations,\n         llm_output={\n-            \"token_usage\": {\"prompt_tokens\": 11, \"completion_tokens\": 7}\n+            \"token_usage\": {\n+                \"prompt_tokens\": 11,\n+                \"completion_tokens\": 7,\n+                \"completion_tokens_details\": {\"reasoning_tokens\": 3},",
+      "id": "PRRT_kwDOSbspP86_4Ksy",
+      "opened": "2026-12-04T19:39:53Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py",
+      "replies": [
+        {
+          "at": "2026-12-05T12:28:45Z",
+          "body": "Fixed in f4212d9: switched the fallback `llm_output.token_usage` fixture in `test_chat_message_usage_precedes_fallbacks` to `output_token_details.reasoning: 3` so `extract_token_details()` populates `thinking_tokens` before higher-priority `AIMessage.usage_metadata` clears it.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4810969395"
+        }
+      ],
+      "reviewed": "3ba0b1f0b2f82c3b52e9c70a64c380c997ee6beb",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4805018597"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "[`langchain-google-genai` 4.3.0](https://github.com/langchain-ai/langchain-google/blob/6cf3949bbdd16ea716843668d1759d05aab12e57/libs/genai/langchain_google_genai/chat_models.py#L1304-L1324) already includes reasoning in `output_tokens`, but leaves tool-use prompt tokens out of `input_tokens`. With 10 prompt, 5 candidate, 30 reasoning, and 40 tool-use prompt tokens, its converter returns 35 output tokens. This check turns that into 65 in both the message and fallback paths. Can we limit the gap heuristic to `ChatVertexAI` and add a regression that keeps this case at 35?",
+      "created": "2026-12-07T17:17:39Z",
+      "hunk": "@@ -633,6 +633,37 @@ def resolve_response_model_and_id(\n     return response_model, response_id\n \n \n+def _is_int(value: Any) -> bool:\n+    return isinstance(value, int) and not isinstance(value, bool)\n+\n+\n+def normalize_output_tokens(\n+    usage_metadata: Mapping[str, Any],\n+    raw_usage: Mapping[str, Any] | None,\n+    input_tokens: int | None,\n+    output_tokens: int,\n+    reasoning_tokens: int | None,\n+) -> int:\n+    \"\"\"Include excluded Vertex AI thinking tokens in output_tokens without double-counting.\"\"\"\n+    if isinstance(raw_usage, Mapping):\n+        candidates = raw_usage.get(\"candidates_token_count\")\n+        thoughts = raw_usage.get(\"thoughts_token_count\")\n+        if _is_int(candidates) and _is_int(thoughts) and thoughts > 0:\n+            return int(candidates) + int(thoughts)\n+\n+    total_tokens = usage_metadata.get(\"total_tokens\")\n+    if (\n+        input_tokens is not None\n+        and _is_int(reasoning_tokens)\n+        and reasoning_tokens > 0\n+        and _is_int(total_tokens)\n+        and input_tokens + output_tokens + reasoning_tokens <= total_tokens",
+      "id": "PRRT_kwDOSbspP87Aw70z",
+      "opened": "2026-12-07T17:17:40Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+      "replies": [
+        {
+          "at": "2026-12-07T18:43:44Z",
+          "body": "Limited the `total_tokens` gap heuristic in `normalize_output_tokens()` / `extract_token_usage()` to `provider == \"gcp.vertex_ai\"`, and added `test_google_genai_does_not_double_count_reasoning_with_tool_use_prompt` verifying both the message and fallback paths keep `output_tokens == 35`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4830300954"
+        }
+      ],
+      "reviewed": "f4212d9e26c9657b5a2287f2a26483d6855fd284",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4829181747"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "`_is_int()` returns `bool`, so Pyright doesn’t narrow the values before the arithmetic. Can we make it a `TypeGuard[int]` or use inline checks, and narrow `raw_usage` at the call site? The [[type-check job](https://github.com/open-telemetry/opentelemetry-python-genai/actions/runs/47519861180/job/145673550389) is failing on both.",
+      "created": "2026-12-07T17:18:11Z",
+      "hunk": "@@ -633,6 +633,37 @@ def resolve_response_model_and_id(\n     return response_model, response_id\n \n \n+def _is_int(value: Any) -> bool:",
+      "id": "PRRT_kwDOSbspP87Aw80g",
+      "opened": "2026-12-07T17:18:11Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+      "replies": [
+        {
+          "at": "2026-12-07T18:43:46Z",
+          "body": "Updated `_is_int()` to return `TypeGuard[int]` and narrowed `raw_usage` at the `callback_handler.py` call site with `cast(Mapping[str, Any], raw_usage)`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4830301388"
+        }
+      ],
+      "reviewed": "f4212d9e26c9657b5a2287f2a26483d6855fd284",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4829188457"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This replaces authoritative message usage with lower-priority raw counters: message input/output/total all zero plus same-generation raw candidates=7 and thoughts=3 exports output=10. Apply the raw correction only when those counters agree with the selected message usage; otherwise preserve the message count. Add a same-generation precedence regression, including zero totals.",
+      "created": "2026-12-08T05:26:24Z",
+      "hunk": "@@ -633,8 +633,44 @@ def resolve_response_model_and_id(\n     return response_model, response_id\n \n \n+def _is_int(value: Any) -> TypeGuard[int]:\n+    return isinstance(value, int) and not isinstance(value, bool)\n+\n+\n+def normalize_output_tokens(\n+    usage_metadata: Mapping[str, Any],\n+    raw_usage: Mapping[str, Any] | None,\n+    input_tokens: int | None,\n+    output_tokens: int,\n+    reasoning_tokens: int | None,\n+    *,\n+    provider: str | None = None,\n+) -> int:\n+    \"\"\"Include excluded Vertex AI thinking tokens in output_tokens without double-counting.\"\"\"\n+    if isinstance(raw_usage, Mapping):\n+        candidates = raw_usage.get(\"candidates_token_count\")\n+        thoughts = raw_usage.get(\"thoughts_token_count\")\n+        if _is_int(candidates) and _is_int(thoughts) and thoughts > 0:\n+            return candidates + thoughts",
+      "id": "PRRT_kwDOSbspP87BBSZ7",
+      "opened": "2026-12-08T05:26:24Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+      "replies": [],
+      "reviewed": "c015704d458e647b295525da74527017b252fc95",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4836351378"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Raw Gemini/Vertex payloads can report `thoughts_token_count` without `candidates_token_count` (e.g. thinking-only chunks or responses that hit `max_output_tokens` during thinking), which currently returns `output_tokens=None` while `extract_token_details` still sets `reasoning_tokens`.\n\n```suggestion\n    else:\n        output_tokens = None\n        if \"output_tokens\" not in usage and \"completion_tokens\" not in usage:\n            thoughts_tokens = usage.get(\"thoughts_token_count\")\n            if _is_int(thoughts_tokens) and thoughts_tokens > 0:\n                output_tokens = thoughts_tokens\n```\n",
+      "created": "2026-12-13T22:30:50Z",
+      "hunk": "@@ -645,50 +702,66 @@ def extract_token_usage(\n         \"output_tokens\",\n         usage.get(\"completion_tokens\", usage.get(\"candidates_token_count\")),\n     )\n-    if isinstance(input_tokens, int) and not isinstance(input_tokens, bool):\n+    if _is_int(input_tokens):\n         # Anthropic reports cached input separately from uncached input.\n         for key in (\"cache_read_input_tokens\", \"cache_creation_input_tokens\"):\n             cache_tokens = usage.get(key)\n-            if isinstance(cache_tokens, int) and not isinstance(\n-                cache_tokens, bool\n-            ):\n+            if _is_int(cache_tokens):\n                 input_tokens += cache_tokens\n     else:\n         input_tokens = None\n \n-    return (\n-        input_tokens,\n-        output_tokens\n-        if isinstance(output_tokens, int)\n-        and not isinstance(output_tokens, bool)\n-        else None,\n-    )\n+    if _is_int(output_tokens):\n+        if \"output_tokens\" not in usage and \"completion_tokens\" not in usage:\n+            # Raw Gemini/Vertex payloads report thoughts_token_count separately from candidates_token_count.\n+            thoughts_tokens = usage.get(\"thoughts_token_count\")\n+            if _is_int(thoughts_tokens) and thoughts_tokens > 0:\n+                output_tokens += thoughts_tokens\n+        else:\n+            output_details = usage.get(\"output_token_details\")\n+            reasoning_tokens = (\n+                output_details.get(\"reasoning\")\n+                if isinstance(output_details, Mapping)\n+                else None\n+            )\n+            output_tokens = normalize_output_tokens(\n+                usage,\n+                None,\n+                input_tokens,\n+                output_tokens,\n+                reasoning_tokens if _is_int(reasoning_tokens) else None,\n+                provider=provider,\n+            )\n+    else:\n+        output_tokens = None",
+      "id": "PRRT_kwDOSbspP87DjozT",
+      "opened": "2026-12-13T22:34:15Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+      "replies": [
+        {
+          "at": "2026-12-16T02:02:10Z",
+          "body": "Addressed in commit 4570399.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4939734948"
+        }
+      ],
+      "reviewed": "e75786f1ec35159d9fd8ef52889e464b4200a9bd",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4906593613"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: towncrier appends the PR link automatically from the filename, so keeping it here duplicates the link in `CHANGELOG.md`.\n\n```suggestion\nInclude Vertex AI thinking/thoughts tokens in `gen_ai.usage.output_tokens` and `gen_ai.usage.reasoning.output_tokens`\n```",
+      "created": "2026-12-13T22:30:50Z",
+      "hunk": "@@ -0,0 +1 @@\n+Include Vertex AI thinking/thoughts tokens in `gen_ai.usage.output_tokens` and `gen_ai.usage.reasoning.output_tokens` ([#1172](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172))",
+      "id": "PRRT_kwDOSbspP87DjozU",
+      "opened": "2026-12-13T22:34:15Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/1172.fixed",
+      "replies": [],
+      "reviewed": "e75786f1ec35159d9fd8ef52889e464b4200a9bd",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4906593616"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The Vertex normalization and raw-thoughts paths are covered only by ordinary tests. Both registered inference conformance scenarios replay `ChatOpenAI`, so neither exercises the corrected output count or the newly emitted fallback reasoning breakdown. Add and register conformance coverage for Vertex thinking usage, including the streaming shape, with exact output/reasoning token assertions; otherwise the conformance gate cannot validate this change. See the [conformance requirement](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#conformance-tests).",
+      "created": "2026-12-16T02:09:36Z",
+      "hunk": "@@ -763,42 +786,26 @@ def on_llm_end(\n                             output_tokens = 0\n \n                         # Cache, reasoning, and modality token break-downs\n-                        token_details = extract_token_details(\n-                            cast(dict[str, Any], usage_metadata)\n+                        token_details = _apply_token_details(\n+                            llm_invocation,\n+                            cast(Mapping[str, Any], usage_metadata),\n                         )\n-                        if (\n-                            cache_write := token_details.get(\n-                                \"cache_write_input_tokens\"\n-                            )\n-                        ) is not None:\n-                            llm_invocation.cache_write_input_tokens = (\n-                                cache_write\n-                            )\n-                        if (\n-                            cache_read := token_details.get(\n-                                \"cache_read_input_tokens\"\n-                            )\n-                        ) is not None:\n-                            llm_invocation.cache_read_input_tokens = cache_read\n-                        if (\n-                            reasoning_tokens := token_details.get(\n-                                \"reasoning_tokens\"\n-                            )\n-                        ) is not None:\n-                            llm_invocation.thinking_tokens = reasoning_tokens\n \n-                        llm_invocation.set_input_tokens(\n-                            modality_tokens(\n-                                usage_metadata, \"input_token_details\"\n-                            )\n+                        raw_usage = (\n+                            generation_info.get(\"usage_metadata\")\n+                            if generation_info is not None\n+                            else None\n                         )\n-                        llm_invocation.set_output_tokens(\n-                            modality_tokens(\n-                                usage_metadata, \"output_token_details\"\n-                            )\n+                        llm_invocation.output_tokens = normalize_output_tokens(\n+                            usage_metadata,\n+                            cast(Mapping[str, Any], raw_usage)\n+                            if isinstance(raw_usage, Mapping)\n+                            else None,",
+      "id": "PRRT_kwDOSbspP87Ewgo3",
+      "opened": "2026-12-16T02:09:36Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+      "replies": [
+        {
+          "at": "2026-12-17T18:24:06Z",
+          "body": "The `FakeChatModel` tests are useful for checking precedence. For Weaver, could we add a real `ChatVertexAI` replay alongside the existing OpenAI scenarios and check both span counts and the output-token metric? That would also verify the usage shape LangChain actually delivers.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4967058621"
+        },
+        {
+          "at": "2026-12-17T19:09:23Z",
+          "body": "Added `test_raw_vertex_thoughts_records_reasoning_tokens_and_output_metric` in `test_callback_handler.py` (`36d5c44`) verifying both span attributes (`gen_ai.usage.output_tokens`, `gen_ai.usage.reasoning.output_tokens`) and the `gen_ai.client.token.usage` output-token metric end-to-end.\n\nNote on a real `ChatVertexAI` Weaver replay: `langchain-google-vertexai` is not in `requirements.latest.txt` / `requirements.oldest.txt`, and I do not have live Vertex AI credentials to record a real `ChatVertexAI` VCR cassette. If a maintainer can record a `ChatVertexAI` cassette (or prefers adding `langchain-google-vertexai` to the conformance deps), I am happy to wire it into `tests/conformance/`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4967649819"
+        }
+      ],
+      "reviewed": "45703993c3187af09bdba2dd1c5fe0eff3fbd17a",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4939791511"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "Could we also record the reasoning count when we use the raw Vertex counts? ChatVertexAI 2.0.20 keeps `thoughts_token_count` in the raw metadata but leaves it out of message usage.",
+      "created": "2026-12-17T18:21:34Z",
+      "hunk": "@@ -763,42 +786,26 @@ def on_llm_end(\n                             output_tokens = 0\n \n                         # Cache, reasoning, and modality token break-downs\n-                        token_details = extract_token_details(\n-                            cast(dict[str, Any], usage_metadata)\n+                        token_details = _apply_token_details(\n+                            llm_invocation,\n+                            cast(Mapping[str, Any], usage_metadata),\n                         )\n-                        if (\n-                            cache_write := token_details.get(\n-                                \"cache_write_input_tokens\"\n-                            )\n-                        ) is not None:\n-                            llm_invocation.cache_write_input_tokens = (\n-                                cache_write\n-                            )\n-                        if (\n-                            cache_read := token_details.get(\n-                                \"cache_read_input_tokens\"\n-                            )\n-                        ) is not None:\n-                            llm_invocation.cache_read_input_tokens = cache_read\n-                        if (\n-                            reasoning_tokens := token_details.get(\n-                                \"reasoning_tokens\"\n-                            )\n-                        ) is not None:\n-                            llm_invocation.thinking_tokens = reasoning_tokens\n \n-                        llm_invocation.set_input_tokens(\n-                            modality_tokens(\n-                                usage_metadata, \"input_token_details\"\n-                            )\n+                        raw_usage = (\n+                            generation_info.get(\"usage_metadata\")\n+                            if generation_info is not None\n+                            else None\n                         )\n-                        llm_invocation.set_output_tokens(\n-                            modality_tokens(\n-                                usage_metadata, \"output_token_details\"\n-                            )\n+                        llm_invocation.output_tokens = normalize_output_tokens(",
+      "id": "PRRT_kwDOSbspP87FvESX",
+      "opened": "2026-12-17T18:21:34Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+      "replies": [
+        {
+          "at": "2026-12-17T19:09:22Z",
+          "body": "Good catch — updated in `36d5c44`! Extracted `raw_vertex_thoughts_tokens` in `utils.py` and now populate `llm_invocation.thinking_tokens` from `raw_usage[\"thoughts_token_count\"]` when `message.usage_metadata` omits `reasoning` and the raw Vertex counters pass the consistency check.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4967649488"
+        }
+      ],
+      "reviewed": "45703993c3187af09bdba2dd1c5fe0eff3fbd17a",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4967025140"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new usage helpers accept `Any` even though `extract_token_usage()` already uses `AnyValue`, weakening static checking of metadata in this path. Preserve `Mapping[str, AnyValue]` in the normalization, raw-usage, and callback helpers and their casts, and use `AnyValue` for `_is_int()`, following the [typing guidelines](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/AGENTS.md#guidelines).",
+      "created": "2026-12-17T19:16:54Z",
+      "hunk": "@@ -633,8 +633,83 @@ def resolve_response_model_and_id(\n     return response_model, response_id\n \n \n+def _is_int(value: Any) -> TypeGuard[int]:\n+    return isinstance(value, int) and not isinstance(value, bool)\n+\n+\n+def raw_vertex_thoughts_tokens(\n+    usage_metadata: Mapping[str, Any],\n+    raw_usage: Mapping[str, Any] | None,\n+    input_tokens: int | None,\n+    output_tokens: int,\n+) -> int | None:\n+    \"\"\"Return raw Vertex ``thoughts_token_count`` when raw counters agree with message usage.\"\"\"\n+    if not isinstance(raw_usage, Mapping):\n+        return None\n+    total_tokens = usage_metadata.get(\"total_tokens\")\n+    candidates = raw_usage.get(\"candidates_token_count\")\n+    thoughts = raw_usage.get(\"thoughts_token_count\")\n+    raw_prompt = raw_usage.get(\"prompt_token_count\")\n+    raw_total = raw_usage.get(\"total_token_count\")\n+    if (\n+        _is_int(candidates)\n+        and _is_int(thoughts)\n+        and thoughts > 0\n+        and candidates == output_tokens\n+        and (\n+            not _is_int(raw_prompt)\n+            or input_tokens is None\n+            or raw_prompt == input_tokens\n+        )\n+        and (\n+            not _is_int(raw_total)\n+            or not _is_int(total_tokens)\n+            or raw_total == total_tokens\n+        )\n+        and (\n+            not _is_int(total_tokens)\n+            or (input_tokens or 0) + candidates + thoughts <= total_tokens\n+        )\n+    ):\n+        return thoughts\n+    return None\n+\n+\n+def normalize_output_tokens(\n+    usage_metadata: Mapping[str, Any],\n+    raw_usage: Mapping[str, Any] | None,",
+      "id": "PRRT_kwDOSbspP87FwtOj",
+      "opened": "2026-12-17T19:16:55Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+      "replies": [
+        {
+          "at": "2026-12-17T22:46:04Z",
+          "body": "Updated in the latest commit: preserved `Mapping[str, AnyValue]` across `_is_int`, `raw_vertex_thoughts_tokens`, `normalize_output_tokens`, and `callback_handler.py`, and narrowed `HistogramDataPoint` in the metric test assertion.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4970304141"
+        }
+      ],
+      "reviewed": "36d5c4473a4038d67f780aef8aeead5aa39c4e8f",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4967742713"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Every `ChatVertexAI` version sets `output_tokens = candidates_token_count` ([2.0.20](https://github.com/langchain-ai/langchain-google/blob/libs/vertexai/v2.0.20/libs/vertexai/langchain_google_vertexai/chat_models.py), [main](https://github.com/langchain-ai/langchain-google/blob/main/libs/vertexai/langchain_google_vertexai/chat_models.py)), so inferring it from `total_tokens` and cross-checking raw counters may not be needed. Could this be keyed on the provider only? That would also let `raw_vertex_thoughts_tokens` shrink to a plain lookup and make the zero-total / mismatch edge cases go away.\n\n```python\ndef normalize_output_tokens(\n    output_tokens: int,\n    reasoning_tokens: int | None,\n    raw_usage: Mapping[str, AnyValue] | None,\n    *,\n    provider: str | None,\n) -> int:\n    # ChatVertexAI reports output_tokens without thinking tokens.\n    if provider != GenAIAttributes.GenAiProviderNameValues.GCP_VERTEX_AI.value:\n        return output_tokens\n    if reasoning_tokens is None and raw_usage is not None:\n        thoughts = raw_usage.get(\"thoughts_token_count\")\n        reasoning_tokens = thoughts if _is_int(thoughts) else None\n    return output_tokens + (reasoning_tokens or 0)\n```",
+      "created": "2026-12-19T21:18:53Z",
+      "hunk": "@@ -633,8 +633,83 @@ def resolve_response_model_and_id(\n     return response_model, response_id\n \n \n+def _is_int(value: AnyValue) -> TypeGuard[int]:\n+    return isinstance(value, int) and not isinstance(value, bool)\n+\n+\n+def raw_vertex_thoughts_tokens(\n+    usage_metadata: Mapping[str, AnyValue],\n+    raw_usage: Mapping[str, AnyValue] | None,\n+    input_tokens: int | None,\n+    output_tokens: int,\n+) -> int | None:\n+    \"\"\"Return raw Vertex ``thoughts_token_count`` when raw counters match.\"\"\"\n+    if not isinstance(raw_usage, Mapping):\n+        return None\n+    total_tokens = usage_metadata.get(\"total_tokens\")\n+    candidates = raw_usage.get(\"candidates_token_count\")\n+    thoughts = raw_usage.get(\"thoughts_token_count\")\n+    raw_prompt = raw_usage.get(\"prompt_token_count\")\n+    raw_total = raw_usage.get(\"total_token_count\")\n+    if (\n+        _is_int(candidates)\n+        and _is_int(thoughts)\n+        and thoughts > 0\n+        and candidates == output_tokens\n+        and (\n+            not _is_int(raw_prompt)\n+            or input_tokens is None\n+            or raw_prompt == input_tokens\n+        )\n+        and (\n+            not _is_int(raw_total)\n+            or not _is_int(total_tokens)\n+            or raw_total == total_tokens\n+        )\n+        and (\n+            not _is_int(total_tokens)\n+            or (input_tokens or 0) + candidates + thoughts <= total_tokens\n+        )\n+    ):\n+        return thoughts\n+    return None\n+\n+\n+def normalize_output_tokens(\n+    usage_metadata: Mapping[str, AnyValue],\n+    raw_usage: Mapping[str, AnyValue] | None,\n+    input_tokens: int | None,\n+    output_tokens: int,\n+    reasoning_tokens: int | None,\n+    *,\n+    provider: str | None = None,\n+) -> int:\n+    \"\"\"Include excluded Vertex AI thinking tokens in output_tokens without double-counting.\"\"\"\n+    if (\n+        raw_thoughts := raw_vertex_thoughts_tokens(\n+            usage_metadata, raw_usage, input_tokens, output_tokens\n+        )\n+    ) is not None:\n+        return output_tokens + raw_thoughts\n+\n+    total_tokens = usage_metadata.get(\"total_tokens\")\n+    if (\n+        provider == GenAIAttributes.GenAiProviderNameValues.GCP_VERTEX_AI.value\n+        and input_tokens is not None\n+        and _is_int(reasoning_tokens)\n+        and reasoning_tokens > 0\n+        and _is_int(total_tokens)\n+        and input_tokens + output_tokens + reasoning_tokens <= total_tokens\n+    ):\n+        return output_tokens + reasoning_tokens\n+\n+    return output_tokens",
+      "id": "PRRT_kwDOSbspP87GkQXS",
+      "opened": "2026-12-19T21:21:14Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+      "replies": [
+        {
+          "at": "2026-12-20T08:21:47Z",
+          "body": "Simplified `normalize_output_tokens` and `raw_vertex_thoughts_tokens` to key directly on `gcp.vertex_ai` without `total_tokens` / counter-agreement heuristics, and merged `upstream/main` to resolve conflicts.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4992065452"
+        }
+      ],
+      "reviewed": "51df20e3f30ebfd70fa2a0d2a1d928c5e9b44c66",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4989987630"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: new helper takes `Mapping[str, Any]` while the call sites already have `Mapping[str, AnyValue]`; could it use `AnyValue` (and drop the extra `cast(Mapping[str, Any], ...)` at both call sites)?",
+      "created": "2026-12-19T21:18:54Z",
+      "hunk": "@@ -262,6 +264,28 @@ def _document_to_retrieval_document(doc: object) -> RetrievalDocument:\n     )\n \n \n+def _apply_token_details(\n+    llm_invocation: InferenceInvocation,\n+    usage_metadata: Mapping[str, Any],",
+      "id": "PRRT_kwDOSbspP87GkQXb",
+      "opened": "2026-12-19T21:21:14Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+      "replies": [
+        {
+          "at": "2026-12-20T08:21:49Z",
+          "body": "Updated `_apply_token_details` to take `Mapping[str, AnyValue]` and dropped the `cast(Mapping[str, Any], ...)` at the call sites.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4992065558"
+        }
+      ],
+      "reviewed": "51df20e3f30ebfd70fa2a0d2a1d928c5e9b44c66",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4989987641"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The raw-thoughts fallback overrides higher-priority message totals when Vertex usage sources disagree: the new zero-totals and nonzero-mismatch fixtures produce 3 and 23 output tokens instead of 0 and 20. These tests use `FakeChatModel`, so they bypass the Vertex-only branch. Validate raw usage against the selected message usage before supplementing output or reasoning counts (including lines 956–965), and run the precedence regressions with `_VertexFakeChatModel`.",
+      "created": "2026-12-20T08:27:08Z",
+      "hunk": "@@ -905,42 +932,37 @@ def on_llm_end(\n                             output_tokens = 0\n \n                         # Cache, reasoning, and modality token break-downs\n-                        token_details = extract_token_details(\n-                            cast(dict[str, Any], usage_metadata)\n+                        token_details = _apply_token_details(\n+                            llm_invocation,\n+                            cast(Mapping[str, Any], usage_metadata),\n                         )\n-                        if (\n-                            cache_write := token_details.get(\n-                                \"cache_write_input_tokens\"\n-                            )\n-                        ) is not None:\n-                            llm_invocation.cache_write_input_tokens = (\n-                                cache_write\n-                            )\n-                        if (\n-                            cache_read := token_details.get(\n-                                \"cache_read_input_tokens\"\n-                            )\n-                        ) is not None:\n-                            llm_invocation.cache_read_input_tokens = cache_read\n-                        if (\n-                            reasoning_tokens := token_details.get(\n-                                \"reasoning_tokens\"\n-                            )\n-                        ) is not None:\n-                            llm_invocation.thinking_tokens = reasoning_tokens\n \n-                        llm_invocation.set_input_tokens(\n-                            modality_tokens(\n-                                usage_metadata, \"input_token_details\"\n-                            )\n+                        raw_usage = (\n+                            generation_info.get(\"usage_metadata\")\n+                            if generation_info is not None\n+                            else None\n                         )\n-                        llm_invocation.set_output_tokens(\n-                            modality_tokens(\n-                                usage_metadata, \"output_token_details\"\n-                            )\n+                        raw_usage_map = (\n+                            cast(Mapping[str, AnyValue], raw_usage)\n+                            if isinstance(raw_usage, Mapping)\n+                            else None\n                         )\n-\n-                        llm_invocation.output_tokens = output_tokens\n+                        llm_invocation.output_tokens = normalize_output_tokens(\n+                            output_tokens,\n+                            token_details.get(\"reasoning_tokens\"),\n+                            raw_usage_map,\n+                            provider=llm_invocation.provider,",
+      "id": "PRRT_kwDOSbspP87GpN0j",
+      "opened": "2026-12-20T08:27:09Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+      "replies": [
+        {
+          "at": "2026-12-23T10:42:59Z",
+          "body": "Already fixed in current HEAD — `raw_usage_matches_message_usage` guards the raw fallback before supplementing counts, and the precedence regressions run with `_VertexFakeChatModel`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r5031300589"
+        }
+      ],
+      "reviewed": "705d3127243197d5721b3bf0edf81179ad78ba94",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4992081572"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Both oldest/latest requirements install the workspace util, which emits `gen_ai.client.inference.operation.output_tokens`, not `gen_ai.client.token.usage` (`util/opentelemetry-util-genai/src/opentelemetry/util/genai/_instruments.py:116–120`). This legacy fallback is unexercised compatibility code and allows the test to accept a different metric name instead of enforcing the current contract. Assert the supported metric directly.",
+      "created": "2026-12-20T08:27:09Z",
+      "hunk": "@@ -3268,3 +3335,344 @@ def test_instrumentor_shares_handler_across_callback_managers(\n         assert len(async_handlers) == 1\n         assert sync_handlers[0] is async_handlers[0]\n         assert async_handlers[0].run_inline is False\n+\n+\n+class _VertexFakeChatModel(FakeChatModel):\n+    def _get_ls_params(self, **kwargs: Any) -> dict[str, Any]:\n+        return {\n+            \"ls_provider\": \"vertexai\",\n+            \"ls_model_type\": \"chat\",\n+            \"ls_model_name\": self.model_name,\n+        }\n+\n+\n+class _GoogleGenAIFakeChatModel(FakeChatModel):\n+    def _get_ls_params(self, **kwargs: Any) -> dict[str, Any]:\n+        return {\n+            \"ls_provider\": \"google_genai\",\n+            \"ls_model_type\": \"chat\",\n+            \"ls_model_name\": self.model_name,\n+        }\n+\n+\n+def test_extract_token_usage_vertex_thinking_tokens():\n+    \"\"\"Regression test for #1171: include excluded reasoning/thoughts tokens without double-counting.\"\"\"\n+    from opentelemetry.instrumentation.genai.langchain.utils import (\n+        extract_token_usage,\n+    )\n+\n+    # Vertex AI: output_tokens excludes reasoning, total_tokens = 10 + 5 + 30\n+    assert extract_token_usage(\n+        {\n+            \"input_tokens\": 10,\n+            \"output_tokens\": 5,\n+            \"total_tokens\": 45,\n+            \"output_token_details\": {\"reasoning\": 30},\n+        },\n+        provider=\"gcp.vertex_ai\",\n+    ) == (10, 35)\n+\n+    # Vertex AI streaming with tool_use_prompt_token_count (total > input + output + reasoning)\n+    assert extract_token_usage(\n+        {\n+            \"input_tokens\": 10,\n+            \"output_tokens\": 5,\n+            \"total_tokens\": 52,\n+            \"output_token_details\": {\"reasoning\": 30},\n+        },\n+        provider=\"gcp.vertex_ai\",\n+    ) == (10, 35)\n+\n+    # OpenAI / google-genai: output_tokens already includes reasoning\n+    assert extract_token_usage(\n+        {\n+            \"input_tokens\": 10,\n+            \"output_tokens\": 35,\n+            \"total_tokens\": 45,\n+            \"output_token_details\": {\"reasoning\": 30},\n+        }\n+    ) == (10, 35)\n+\n+    # Raw Gemini/Vertex fallback: candidates_token_count + thoughts_token_count\n+    assert extract_token_usage(\n+        {\n+            \"candidates_token_count\": 5,\n+            \"thoughts_token_count\": 30,\n+        }\n+    ) == (None, 35)\n+\n+    # Raw Gemini/Vertex thinking-only payload without candidates_token_count\n+    assert extract_token_usage(\n+        {\n+            \"prompt_token_count\": 100,\n+            \"thoughts_token_count\": 30,\n+        }\n+    ) == (100, 30)\n+\n+\n+@pytest.mark.asyncio\n+@pytest.mark.parametrize(\"asynchronous\", [False, True], ids=[\"sync\", \"async\"])\n+async def test_fake_chat_model_vertex_thinking_tokens(\n+    asynchronous: bool,\n+    span_exporter: InMemorySpanExporter,\n+    instrument_langchain: None,\n+) -> None:\n+    model = _VertexFakeChatModel(\n+        responses=[\n+            AIMessage(\n+                content=\"hi\",\n+                usage_metadata={\n+                    \"input_tokens\": 10,\n+                    \"output_tokens\": 5,\n+                    \"total_tokens\": 45,\n+                    \"output_token_details\": {\"reasoning\": 30},\n+                },\n+            )\n+        ]\n+    )\n+    if asynchronous:\n+        await model.ainvoke(\"Hello\")\n+    else:\n+        model.invoke(\"Hello\")\n+    attrs = finished_chat(span_exporter).attributes\n+    assert attrs[GenAI.GEN_AI_USAGE_INPUT_TOKENS] == 10\n+    assert attrs[GenAI.GEN_AI_USAGE_OUTPUT_TOKENS] == 35\n+    assert attrs[GenAI.GEN_AI_USAGE_REASONING_OUTPUT_TOKENS] == 30\n+\n+\n+@pytest.mark.asyncio\n+@pytest.mark.parametrize(\"asynchronous\", [False, True], ids=[\"sync\", \"async\"])\n+async def test_fake_chat_model_vertex_thinking_tokens_with_tool_use_prompt(\n+    asynchronous: bool,\n+    span_exporter: InMemorySpanExporter,\n+    instrument_langchain: None,\n+) -> None:\n+    model = _VertexFakeChatModel(\n+        responses=[\n+            AIMessage(\n+                content=\"hi\",\n+                usage_metadata={\n+                    \"input_tokens\": 10,\n+                    \"output_tokens\": 5,\n+                    \"total_tokens\": 52,\n+                    \"output_token_details\": {\"reasoning\": 30},\n+                },\n+            )\n+        ],\n+        generation_info={\n+            \"usage_metadata\": {\n+                \"prompt_token_count\": 10,\n+                \"candidates_token_count\": 5,\n+                \"thoughts_token_count\": 30,\n+                \"tool_use_prompt_token_count\": 7,\n+                \"total_token_count\": 52,\n+            }\n+        },\n+    )\n+    if asynchronous:\n+        await model.ainvoke(\"Hello\")\n+    else:\n+        model.invoke(\"Hello\")\n+    attrs = finished_chat(span_exporter).attributes\n+    assert attrs[GenAI.GEN_AI_USAGE_INPUT_TOKENS] == 10\n+    assert attrs[GenAI.GEN_AI_USAGE_OUTPUT_TOKENS] == 35\n+    assert attrs[GenAI.GEN_AI_USAGE_REASONING_OUTPUT_TOKENS] == 30\n+\n+\n+@pytest.mark.asyncio\n+@pytest.mark.parametrize(\"asynchronous\", [False, True], ids=[\"sync\", \"async\"])\n+async def test_fake_chat_model_vertex_streaming_empty_raw_usage_with_tool_use_prompt(\n+    asynchronous: bool,\n+    span_exporter: InMemorySpanExporter,\n+    instrument_langchain: None,\n+) -> None:\n+    model = _VertexFakeChatModel(\n+        responses=[AIMessage(content=\"unused\")],\n+        chunks=[\n+            ChatGenerationChunk(message=AIMessageChunk(content=\"hi\")),\n+            ChatGenerationChunk(\n+                message=AIMessageChunk(\n+                    content=\"\",\n+                    usage_metadata={\n+                        \"input_tokens\": 10,\n+                        \"output_tokens\": 5,\n+                        \"total_tokens\": 52,\n+                        \"output_token_details\": {\"reasoning\": 30},\n+                    },\n+                ),\n+                generation_info={\"usage_metadata\": {}},\n+            ),\n+        ],\n+    )\n+    if asynchronous:\n+        async for _ in model.astream(\"Hello\"):\n+            pass\n+    else:\n+        for _ in model.stream(\"Hello\"):\n+            pass\n+    attrs = finished_chat(span_exporter).attributes\n+    assert attrs[GenAI.GEN_AI_USAGE_INPUT_TOKENS] == 10\n+    assert attrs[GenAI.GEN_AI_USAGE_OUTPUT_TOKENS] == 35\n+    assert attrs[GenAI.GEN_AI_USAGE_REASONING_OUTPUT_TOKENS] == 30\n+\n+\n+def test_google_genai_does_not_double_count_reasoning_with_tool_use_prompt(\n+    span_exporter: InMemorySpanExporter,\n+    instrument_langchain: None,\n+) -> None:\n+    # langchain-google-genai 4.3.0 already includes reasoning in output_tokens (5+30=35)\n+    # and omits tool-use prompt tokens (40) from input_tokens (10), with total_tokens=85.\n+    model = _GoogleGenAIFakeChatModel(\n+        responses=[\n+            AIMessage(\n+                content=\"ok\",\n+                usage_metadata={\n+                    \"input_tokens\": 10,\n+                    \"output_tokens\": 35,\n+                    \"total_tokens\": 85,\n+                    \"output_token_details\": {\"reasoning\": 30},\n+                },\n+            )\n+        ]\n+    )\n+    model.invoke(\"Hello\")\n+    attrs = finished_chat(span_exporter).attributes\n+    assert attrs[GenAI.GEN_AI_USAGE_INPUT_TOKENS] == 10\n+    assert attrs[GenAI.GEN_AI_USAGE_OUTPUT_TOKENS] == 35\n+    assert attrs[GenAI.GEN_AI_USAGE_REASONING_OUTPUT_TOKENS] == 30\n+\n+    from opentelemetry.instrumentation.genai.langchain.utils import (\n+        extract_token_usage,\n+    )\n+\n+    assert extract_token_usage(\n+        {\n+            \"input_tokens\": 10,\n+            \"output_tokens\": 35,\n+            \"total_tokens\": 85,\n+            \"output_token_details\": {\"reasoning\": 30},\n+        },\n+        provider=\"gcp.gen_ai\",\n+    ) == (10, 35)\n+\n+\n+@pytest.mark.asyncio\n+@pytest.mark.parametrize(\"asynchronous\", [False, True], ids=[\"sync\", \"async\"])\n+@pytest.mark.parametrize(\n+    (\"usage_metadata\", \"raw_usage\", \"expected_input\", \"expected_output\"),\n+    [\n+        pytest.param(\n+            {\"input_tokens\": 0, \"output_tokens\": 0, \"total_tokens\": 0},\n+            {\"candidates_token_count\": 7, \"thoughts_token_count\": 3},\n+            0,\n+            0,\n+            id=\"zero-totals\",\n+        ),\n+        pytest.param(\n+            {\"input_tokens\": 0, \"output_tokens\": 0, \"total_tokens\": 0},\n+            {\"candidates_token_count\": 0, \"thoughts_token_count\": 3},\n+            0,\n+            0,\n+            id=\"zero-totals-zero-candidates\",\n+        ),\n+        pytest.param(\n+            {\"input_tokens\": 10, \"output_tokens\": 20, \"total_tokens\": 30},\n+            {\n+                \"prompt_token_count\": 10,\n+                \"candidates_token_count\": 7,\n+                \"thoughts_token_count\": 3,\n+                \"total_token_count\": 10,\n+            },\n+            10,\n+            20,\n+            id=\"nonzero-mismatch\",\n+        ),\n+    ],\n+)\n+async def test_same_generation_message_usage_precedes_raw_usage(\n+    asynchronous: bool,\n+    usage_metadata: dict[str, int],\n+    raw_usage: dict[str, int],\n+    expected_input: int,\n+    expected_output: int,\n+    span_exporter: InMemorySpanExporter,\n+    instrument_langchain: None,\n+) -> None:\n+    model = FakeChatModel(\n+        responses=[AIMessage(content=\"hi\", usage_metadata=usage_metadata)],\n+        generation_info={\"usage_metadata\": raw_usage},\n+    )\n+    if asynchronous:\n+        await model.ainvoke(\"Hello\")\n+    else:\n+        model.invoke(\"Hello\")\n+    attrs = finished_chat(span_exporter).attributes\n+    assert attrs[GenAI.GEN_AI_USAGE_INPUT_TOKENS] == expected_input\n+    assert attrs[GenAI.GEN_AI_USAGE_OUTPUT_TOKENS] == expected_output\n+\n+\n+@pytest.mark.asyncio\n+@pytest.mark.parametrize(\"asynchronous\", [False, True], ids=[\"sync\", \"async\"])\n+async def test_raw_vertex_thoughts_records_reasoning_tokens_and_output_metric(\n+    asynchronous: bool,\n+    span_exporter: InMemorySpanExporter,\n+    metric_reader: InMemoryMetricReader,\n+    instrument_langchain: None,\n+) -> None:\n+    model = _VertexFakeChatModel(\n+        responses=[\n+            AIMessage(\n+                content=\"hi\",\n+                usage_metadata={\n+                    \"input_tokens\": 10,\n+                    \"output_tokens\": 5,\n+                    \"total_tokens\": 45,\n+                },\n+            )\n+        ],\n+        generation_info={\n+            \"usage_metadata\": {\n+                \"prompt_token_count\": 10,\n+                \"candidates_token_count\": 5,\n+                \"thoughts_token_count\": 30,\n+                \"total_token_count\": 45,\n+            }\n+        },\n+    )\n+    if asynchronous:\n+        await model.ainvoke(\"Hello\")\n+    else:\n+        model.invoke(\"Hello\")\n+\n+    attrs = finished_chat(span_exporter).attributes\n+    assert attrs[GenAI.GEN_AI_USAGE_INPUT_TOKENS] == 10\n+    assert attrs[GenAI.GEN_AI_USAGE_OUTPUT_TOKENS] == 35\n+    assert attrs[GenAI.GEN_AI_USAGE_REASONING_OUTPUT_TOKENS] == 30\n+\n+    data = metric_reader.get_metrics_data()\n+    assert data is not None\n+    metrics_by_name = {\n+        metric.name: metric\n+        for resource in data.resource_metrics\n+        for scope in resource.scope_metrics\n+        for metric in scope.metrics\n+    }\n+    if \"gen_ai.client.inference.operation.output_tokens\" in metrics_by_name:\n+        output_sums = [\n+            point.sum\n+            for point in metrics_by_name[\n+                \"gen_ai.client.inference.operation.output_tokens\"\n+            ].data.data_points\n+            if isinstance(point, HistogramDataPoint)\n+        ]\n+    else:\n+        output_sums = [\n+            point.sum\n+            for point in metrics_by_name[\n+                \"gen_ai.client.token.usage\"\n+            ].data.data_points\n+            if isinstance(point, HistogramDataPoint)\n+            and point.attributes is not None\n+            and point.attributes.get(GenAI.GEN_AI_TOKEN_TYPE) == \"output\"\n+        ]",
+      "id": "PRRT_kwDOSbspP87GpN03",
+      "opened": "2026-12-20T08:27:09Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py",
+      "replies": [
+        {
+          "at": "2026-12-23T10:43:01Z",
+          "body": "Already fixed in current HEAD — the legacy `gen_ai.client.token.usage` fallback has been removed from `test_callback_handler.py`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r5031300906"
+        }
+      ],
+      "reviewed": "705d3127243197d5721b3bf0edf81179ad78ba94",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r4992081599"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "When reasoning exists only in raw metadata, this check rejects matching usage that includes `tool_use_prompt_token_count`: input=10, output=5, thoughts=30, tool-use prompt=7, total=52. The callback then discards the raw thoughts, reporting output=5 instead of 35 and omitting reasoning=30. Include the tool-use prompt count in the consistency check and extend `test_raw_vertex_thoughts_records_reasoning_tokens_and_output_metric` with this case.",
+      "created": "2026-12-23T10:48:35Z",
+      "hunk": "@@ -635,8 +635,79 @@ def resolve_response_model_and_id(\n     return response_model, response_id\n \n \n+def _is_int(value: AnyValue) -> TypeGuard[int]:\n+    return isinstance(value, int) and not isinstance(value, bool)\n+\n+\n+def raw_usage_matches_message_usage(\n+    usage_metadata: Mapping[str, Any],\n+    raw_usage: Mapping[str, AnyValue],\n+    input_tokens: int,\n+    output_tokens: int,\n+) -> bool:\n+    \"\"\"Return True when raw Vertex usage agrees with selected message usage.\"\"\"\n+    raw_input = raw_usage.get(\"prompt_token_count\")\n+    if raw_input is not None and (\n+        not _is_int(raw_input) or raw_input != input_tokens\n+    ):\n+        return False\n+    raw_output = raw_usage.get(\"candidates_token_count\")\n+    if raw_output is not None and (\n+        not _is_int(raw_output) or raw_output != output_tokens\n+    ):\n+        return False\n+    msg_total = usage_metadata.get(\"total_tokens\")\n+    raw_total = raw_usage.get(\"total_token_count\")\n+    if msg_total is not None and raw_total is not None:\n+        if (\n+            not _is_int(msg_total)\n+            or not _is_int(raw_total)\n+            or raw_total != msg_total\n+        ):\n+            return False\n+    thoughts = raw_usage.get(\"thoughts_token_count\")\n+    if _is_int(thoughts) and _is_int(msg_total):\n+        if input_tokens + output_tokens + thoughts != msg_total:\n+            return False",
+      "id": "PRRT_kwDOSbspP87IDwoh",
+      "opened": "2026-12-23T10:48:35Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+      "replies": [
+        {
+          "at": "2026-12-23T20:17:41Z",
+          "body": "Included `tool_use_prompt_token_count` in `raw_usage_matches_message_usage()` and extended `test_raw_vertex_thoughts_records_reasoning_tokens_and_output_metric` in `8dffbe24`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r5038117097"
+        }
+      ],
+      "reviewed": "8ecebb811bc0da456a78af3457347f86e9bdcf7d",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1172#discussion_r5031361646"
+    }
+  ]
+}

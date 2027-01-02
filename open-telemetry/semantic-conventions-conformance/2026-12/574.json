@@ -1,0 +1,157 @@
+{
+  "head": "14d92a7d108984d7f8fd4ea3f709400d0b80c7b7",
+  "merge": "17629a457be68922a4af2260792c48e14e914a75",
+  "merged": "2026-12-11T19:55:17Z",
+  "missing_roots": 0,
+  "number": 574,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This compound guard leaves `count` typed as `object`: when its left operand is false, no integer narrowing occurs. Consequently, `SpanExpectation(count=count)` fails the strict Pyright check configured in `pyproject.toml` and run by the Types CI job. Handle the missing-count case separately so the remaining value narrows to `int | None`.",
+      "created": "2026-12-09T02:59:54Z",
+      "hunk": "@@ -486,10 +486,16 @@ def _parse_span(value: object, where: str) -> SpanExpectation:\n         f\"{where}.expect\",\n     )\n     count = expect.get(\"count\")\n-    if not isinstance(count, int) or isinstance(count, bool):\n+    if (\"count\" in expect or not expect.get(\"semantic_conventions\")) and (\n+        not isinstance(count, int) or isinstance(count, bool)\n+    ):\n         raise SpecError(\n             f\"{where}.expect: count is required and must be an integer\"\n         )",
+      "id": "PRRT_kwDOTuzK5c7Bi9A9",
+      "opened": "2026-12-09T02:59:55Z",
+      "path": "tools/runner/src/opentelemetry/conformance/_spec.py",
+      "replies": [
+        {
+          "at": "2026-12-09T03:12:20Z",
+          "body": "Fixed in `16d6a02`. The parser now narrows an explicitly supplied `count` before assignment and keeps the missing-count path separate. Null and booleans still fail, as does omitting the count for a hard assertion.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/574#discussion_r4851091638"
+        }
+      ],
+      "reviewed": "dd5c4c3973d463462d3801dbc4e2c21bf420760b",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/574#discussion_r4850994826"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The launcher explicitly enables sensitive SQL capture, so the [pinned convention's](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/db/oracledb.md) default-only sanitization restriction does not make the literal-bearing SELECT a semantic violation. This expectation creates a false finding; the same issue affects both INSERT roundtrips at line 48. Allow the opted-in SQL representations or use presence checks at both locations, then regenerate `data.json`.",
+      "created": "2026-12-09T02:59:54Z",
+      "hunk": "@@ -0,0 +1,72 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+runner: database-conformance\n+runner_config:\n+  backend: oracle\n+instrumented_library: jdbc\n+instrumentation_library: com.oracle.database.jdbc:ojdbc-provider-observability\n+scenario_contract: ../../../../../../tools/database/sql-test-client/contracts/oracle.yaml\n+scenario_run: otel-conformance-java run shared:jdbc:oracle-observability JdbcOracleObservabilityScenario\n+\n+scenario_overrides:\n+  \"0000\":\n+    spans:\n+      - &namespace\n+        match:\n+          attributes: {db.system.name: oracle.db}\n+        expect:\n+          semantic_conventions:\n+            db.namespace: {if_present: FREE}\n+      - match: &query\n+          attributes: {db.system.name: oracle.db, db.operation.name: Execute query}\n+        expect:\n+          count: 1\n+          semantic_conventions:\n+            db.query.summary: SELECT conformance.items\n+            db.query.text: SELECT CASE WHEN count(*) >= ? THEN ? ELSE ? END FROM conformance.items",
+      "id": "PRRT_kwDOTuzK5c7Bi9BP",
+      "opened": "2026-12-09T02:59:55Z",
+      "path": "scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-09T03:12:20Z",
+          "body": "The direct SELECT and INSERT roundtrips now check that query text is present without requiring redacted literals when capture is explicitly enabled. The regenerated snapshot in `da7f55c` no longer reports those SQL-text mismatches.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/574#discussion_r4851091629"
+        }
+      ],
+      "reviewed": "dd5c4c3973d463462d3801dbc4e2c21bf420760b",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/574#discussion_r4850994862"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The roundtrip provider records Oracle's native `:1` bind marker (`data.json:239`), which remains parameterized SQL under the [pinned convention](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/db/oracledb.md). Requiring JDBC's `?` spelling creates a false conformance finding. Accept the native parameterized form or use a presence check, then regenerate the snapshot.",
+      "created": "2026-12-09T02:59:55Z",
+      "hunk": "@@ -0,0 +1,72 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+runner: database-conformance\n+runner_config:\n+  backend: oracle\n+instrumented_library: jdbc\n+instrumentation_library: com.oracle.database.jdbc:ojdbc-provider-observability\n+scenario_contract: ../../../../../../tools/database/sql-test-client/contracts/oracle.yaml\n+scenario_run: otel-conformance-java run shared:jdbc:oracle-observability JdbcOracleObservabilityScenario\n+\n+scenario_overrides:\n+  \"0000\":\n+    spans:\n+      - &namespace\n+        match:\n+          attributes: {db.system.name: oracle.db}\n+        expect:\n+          semantic_conventions:\n+            db.namespace: {if_present: FREE}\n+      - match: &query\n+          attributes: {db.system.name: oracle.db, db.operation.name: Execute query}\n+        expect:\n+          count: 1\n+          semantic_conventions:\n+            db.query.summary: SELECT conformance.items\n+            db.query.text: SELECT CASE WHEN count(*) >= ? THEN ? ELSE ? END FROM conformance.items\n+    events: []\n+  \"0001\":\n+    spans:\n+      - *namespace\n+      - match: *query\n+        expect:\n+          count: 1\n+          semantic_conventions:\n+            db.query.summary: SELECT conformance.items\n+            db.query.text: SELECT name FROM conformance.items WHERE id = ?",
+      "id": "PRRT_kwDOTuzK5c7Bi9Bi",
+      "opened": "2026-12-09T02:59:55Z",
+      "path": "scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-09T03:12:20Z",
+          "body": "The prepared query now checks for query text without imposing JDBC's `?` spelling on Oracle's `:1` bind marker. The regenerated snapshot in `da7f55c` no longer reports that mismatch.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/574#discussion_r4851091619"
+        }
+      ],
+      "reviewed": "dd5c4c3973d463462d3801dbc4e2c21bf420760b",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/574#discussion_r4850994899"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing Oracle JDBC provider PR directly, on the verified live head of open-telemetry/semantic-conventions-conformance, `copilot/add-java-database-conformance-coverage-again`. Keep the branch assigned by GitHub Copilot cloud agent. Do not rename it or create a replacement branch or another PR.\n\nAddress the three findings in Copilot review 6253410321. The `_parse_span` optional semantic-only count path must narrow to `int | None` under strict Pyright. Separate missing `count` from invalid explicit values; preserve rejection of explicit null, booleans and missing count for hard assertions. Keep the optional Oracle `db.namespace` check against the fixture DB_UNIQUE_NAME (`FREE`).\n\nRemove the false `db.query.text` semantic findings for the opted-in literal-bearing direct SELECT and the two INSERT roundtrips, and for the prepared SELECT with an Oracle `:1` bind marker (do not require JDBC `?` or exact trailing whitespace). A presence check is sufficient where exact SQL is not specified by the convention. Keep fixture-only sensitive data capture and genuine semconv findings. Regenerate `data.json` with the actual fixture and verify that the three SQL-text mismatch cases are gone without dropping other checks.\n\nReconcile the indexed contract override with the independently drafted MySQL PR #571 at fd93775c1ff425ae97726eedfd89ecb4623b92d9. Use its existing `scenarios` mapping keyed by quoted zero-padded ordinals and field-wise `spans`/`metrics`/`events` overrides, including `metrics: null` when the provider does not emit the duration metric. Do not add `scenario_overrides`. Match the generic MySQL parser, documentation and test edits as closely as possible so there is one configuration API; keep any Oracle-specific count-narrowing changes and focused tests separate. This PR must still work on `main` without waiting for #571; it should not bring in MySQL scenario code, change its base, or change shared Oracle SQL actions or existing JDBC modes. Run the focused runner tests and strict Pyright, run the Oracle fixture twice, and report any blockers.",
+      "created": "2026-12-09T03:01:12Z",
+      "hunk": "@@ -0,0 +1,72 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+runner: database-conformance\n+runner_config:\n+  backend: oracle\n+instrumented_library: jdbc\n+instrumentation_library: com.oracle.database.jdbc:ojdbc-provider-observability\n+scenario_contract: ../../../../../../tools/database/sql-test-client/contracts/oracle.yaml\n+scenario_run: otel-conformance-java run shared:jdbc:oracle-observability JdbcOracleObservabilityScenario\n+\n+scenario_overrides:",
+      "id": "PRRT_kwDOTuzK5c7Bi_CA",
+      "opened": "2026-12-09T03:01:12Z",
+      "path": "scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-09T03:08:17Z",
+          "body": "Updated in 16d6a02 and regenerated the snapshot in da7f55c. Focused tests (220), strict Pyright, Ruff, and CodeQL passed. Both Oracle fixture runs succeeded and produced identical snapshots; only the four SQL-text findings were removed.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/574#discussion_r4851063403"
+        }
+      ],
+      "reviewed": "dd5c4c3973d463462d3801dbc4e2c21bf420760b",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/574#discussion_r4851007489"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing Oracle JDBC provider PR directly, on the verified live head of open-telemetry/semantic-conventions-conformance, `copilot/add-java-database-conformance-coverage-again`. Keep the branch assigned by GitHub Copilot cloud agent. Do not rename it or create a replacement branch or another PR.\n\nAddress the body-only finding in Copilot review 6253561886 on da7f55c. The batch workload intentionally reuses the two-insert JDBC action, but Oracle provider telemetry represents it as two individual Execute query INSERT roundtrips; the current contract in `scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml` requires `db.operation.batch.size: 2` and a `BATCH INSERT ...` summary on each roundtrip. The pinned Oracle convention recommends batch metadata on a span representing a batch operation, not on each individual INSERT. Remove the false batch metadata findings or scope batch-only expectations to an actual batch-level span if one exists; do not fabricate a span or change the workload. Keep the two verified roundtrips, SQL-text presence checks, and Oracle namespace checks. Update the focused contract test that currently asserts the per-roundtrip batch-size check, regenerate the real snapshot, and verify the two false batch findings are gone without dropping other checks. Preserve the shared indexed API and existing Oracle modes. Run the touched parser/contract tests and rerun the Oracle fixture for reproducible coverage. Do not change the PR base or widen the scope.",
+      "created": "2026-12-09T03:24:17Z",
+      "hunk": "@@ -0,0 +1,76 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+runner: database-conformance\n+runner_config:\n+  backend: oracle\n+instrumented_library: jdbc\n+instrumentation_library: com.oracle.database.jdbc:ojdbc-provider-observability\n+scenario_contract: ../../../../../../tools/database/sql-test-client/contracts/oracle.yaml\n+scenario_run: otel-conformance-java run shared:jdbc:oracle-observability JdbcOracleObservabilityScenario\n+\n+scenarios:\n+  \"0000\":\n+    metrics: null\n+    spans:\n+      - &namespace\n+        match:\n+          attributes: {db.system.name: oracle.db}\n+        expect:\n+          semantic_conventions:\n+            db.namespace: {if_present: FREE}\n+      - match: &query\n+          attributes: {db.system.name: oracle.db, db.operation.name: Execute query}\n+        expect:\n+          count: 1\n+          semantic_conventions:\n+            db.query.summary: SELECT conformance.items\n+            db.query.text: {present: true}\n+    events: []\n+  \"0001\":\n+    metrics: null\n+    spans:\n+      - *namespace\n+      - match: *query\n+        expect:\n+          count: 1\n+          semantic_conventions:\n+            db.query.summary: SELECT conformance.items\n+            db.query.text: {present: true}\n+    events: []\n+  \"0002\":\n+    metrics: null\n+    spans:\n+      - *namespace\n+      - match: *query\n+        expect:\n+          count: 2\n+          semantic_conventions:\n+            db.operation.batch.size: 2",
+      "id": "PRRT_kwDOTuzK5c7BjY76",
+      "opened": "2026-12-09T03:24:17Z",
+      "path": "scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-09T03:31:05Z",
+          "body": "Fixed in 645e022. Both fixture runs produced identical snapshots; the false batch findings are gone and the individual INSERT summary gap remains. All 182 focused tests, Ruff, and CodeQL passed.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/574#discussion_r4851227943"
+        }
+      ],
+      "reviewed": "da7f55cab9ad2daeac55cfaec3f28ffbc896ea54",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/574#discussion_r4851182773"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing Oracle JDBC provider PR directly, on the verified live head of open-telemetry/semantic-conventions-conformance, `copilot/add-java-database-conformance-coverage-again`. Keep the branch assigned by GitHub Copilot cloud agent. Do not rename it or create a replacement branch or another PR. Keep this PR a draft against `main`.\n\nAddress the documentation-only concern in Copilot review 6253744791. `.github/instructions/readme.instructions.md` says not to restate coverage or findings from `data.json` in READMEs. In `scenarios/database/java/oracle/README.md`, remove observations about which telemetry each mode emits or omits, including absence of the provider's JDBC duration metric and namespace, the agent/library's service-name value, and counts of observed telemetry roundtrips. A link to the generated provider `data.json` is fine. Preserve the provider selection and runnable `--report-only` command, the fixture-only warning for opted-in unredacted SQL, and the normative explanation of `DB_UNIQUE_NAME` (`FREE` versus `FREEPDB1`) and what `{if_present: FREE}` checks. Keep the diff limited to this README; do not change workloads, expectations, tests, generated reports, or other files. Run the repository's changed-file Markdown lint if available and report what you verified.",
+      "created": "2026-12-09T03:41:42Z",
+      "hunk": "@@ -11,10 +11,28 @@ once, before measured processes start. Each session uses a fresh container\n without reused volumes. The schema creates an empty table and a no-op stored\n procedure. SQL*Plus exits with failure on SQL or operating-system errors.\n \n-Both JDBC instrumentation modes use the `ojdbc11` driver. The Java agent uses\n+The JDBC instrumentation modes use the `ojdbc11` driver. The Java agent uses\n `jdbc:oracle:thin:@//host:port/FREEPDB1`; JDBC library instrumentation uses\n `jdbc:otel:oracle:thin:@//host:port/FREEPDB1`.\n \n+The `oracle/jdbc/oracle-observability` package measures Oracle's\n+[`ojdbc-provider-observability`](https://github.com/oracle/ojdbc-extensions/tree/v1.1.0/ojdbc-provider-observability)\n+without the Java agent or standalone JDBC instrumentation. Its dedicated\n+launcher initializes the SDK for the provider's global OpenTelemetry API,\n+enables the `OTEL` tracer and sensitive data, and selects stable database\n+conventions. Sensitive data enables SQL text, which can include unredacted\n+literals; use only the fixture's test data. The JDBC URL selects\n+`observability-trace-event-listener-provider`.\n+\n+The provider traces database roundtrips, including authentication and logoff;\n+the batch issues two query roundtrips. It does not emit the JDBC duration metric\n+in this workload. Run the package with `--report-only` to collect the observed",
+      "id": "PRRT_kwDOTuzK5c7BjpXl",
+      "opened": "2026-12-09T03:41:42Z",
+      "path": "scenarios/database/java/oracle/README.md",
+      "replies": [
+        {
+          "at": "2026-12-09T03:43:05Z",
+          "body": "Updated in 57285f1. Verified the README-only diff and `git diff --check`; no repository changed-file Markdown lint configuration or installed executable was found.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/574#discussion_r4851305316"
+        }
+      ],
+      "reviewed": "645e0222ab1c9ca8b73c8a0266698319a25fc7bf",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/574#discussion_r4851296465"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing pull request directly on the verified live head of open-telemetry/semantic-conventions-conformance, `copilot/add-java-database-conformance-coverage-again`. Keep the branch assigned by GitHub Copilot cloud agent. Do not rename it or create a replacement branch or another PR. Preserve this PR as a draft against `main`.\n\nRemove the YAML anchors and aliases introduced by this PR in `scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml`. Expand `*namespace` and `*query` into explicit copies of their current span entry or matcher, respectively, and remove `&namespace` and `&query` from the definitions. Preserve case-specific assertions and span order. Write the values explicitly instead of using another YAML shortcut. Do not edit any other file or touch pre-existing YAML anchors elsewhere in the repository.\n\nThe YAML must parse to the same data before and after the edit. Compare the original and new parsed documents with the repository's YAML loader or PyYAML and report the result. Run the narrowest relevant contract check if available. Leave the workload, telemetry expectations, and generated snapshot unchanged.",
+      "created": "2026-12-09T04:02:05Z",
+      "hunk": "@@ -0,0 +1,75 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+runner: database-conformance\n+runner_config:\n+  backend: oracle\n+instrumented_library: jdbc\n+instrumentation_library: com.oracle.database.jdbc:ojdbc-provider-observability\n+scenario_contract: ../../../../../../tools/database/sql-test-client/contracts/oracle.yaml\n+scenario_run: otel-conformance-java run shared:jdbc:oracle-observability JdbcOracleObservabilityScenario\n+\n+scenarios:\n+  \"0000\":\n+    metrics: null\n+    spans:\n+      - &namespace",
+      "id": "PRRT_kwDOTuzK5c7Bj9Zn",
+      "opened": "2026-12-09T04:02:05Z",
+      "path": "scenarios/database/java/oracle/jdbc/oracle-observability/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-09T04:03:50Z",
+          "body": "Updated in c5f69e2. PyYAML confirms the parsed documents are identical; the focused Oracle provider contract test passed.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/574#discussion_r4851445098"
+        }
+      ],
+      "reviewed": "57285f1c151823a4dfd6c0398f4febbe891b5649",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/574#discussion_r4851433046"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d8cdea6f13e4e7d1625b82f0198f9198ec231bebea05c6cf26131af79d663340",
+  "input_digest": "b9536a7fc2ec804bd4176e214e49516de517f1737f5b1b9179a43e709a951bab",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/75f64a325dda665dc4a7e40f9b5c2baa60b0d7dd/reference/scenarios/groq/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/94f432d7126f5884d30a2cdde6f4e89908ebb6fd/reference/scenarios/groq/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "_token_usage = _meter.create_histogram(\n    \"gen_ai.client.token.usage\",\n    unit=\"{token}\",\n    description=\"Number of input and output tokens used.\",\n    explicit_bucket_boundaries_advisory=[\n        1,\n        4,\n        16,\n        64,\n        256,\n        1024,\n        4096,\n        16384,\n        65536,\n        262144,\n        1048576,\n        4194304,\n        16777216,\n        67108864,\n    ],\n)",
+          "path": "reference/scenarios/groq/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/94f432d7126f5884d30a2cdde6f4e89908ebb6fd/reference/scenarios/groq/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "_token_usage = _meter.create_histogram(\n    \"gen_ai.client.token.usage\",\n    unit=\"{token}\",\n    description=\"Number of input and output tokens used.\",\n)",
+          "path": "reference/scenarios/groq/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/75f64a325dda665dc4a7e40f9b5c2baa60b0d7dd/reference/scenarios/groq/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6dcUCh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

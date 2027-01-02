@@ -1,0 +1,60 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "0cd2887945ffb70fcb6f36ab9d22067a9935590ff13e9b7fde2531c99f8d4d4c",
+  "input_digest": "da96e6834c3370e72b76e1ab0f4ebf9f797d659e3c4f862c034dbf7dc64073d8",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a28065d58097452917668e48ad855b857bb24b4e/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3ad65b75ce39c1659c49dbd00df0764547dc05e1/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    model = OpenAILike(\n        id=\"kimi-k2.5\", provider=\"MoonShot\", api_key=\"test-key\", client=client\n    )\n\n    model.response(messages=[Message(role=\"user\", content=\"ping\")])\n\n    (span,) = span_exporter.get_finished_spans()\n    assert span.attributes.get(GenAIAttributes.GEN_AI_PROVIDER_NAME) == (\n        \"moonshot_ai\"\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3ad65b75ce39c1659c49dbd00df0764547dc05e1/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py"
+        },
+        "reviewed": {
+          "excerpt": "    assert (\n        resolve_model_provider(_SyncModel(id=\"m\", provider=\"MoonShot\"))\n        == \"moonshot_ai\"\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a28065d58097452917668e48ad855b857bb24b4e/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86-Ivc1",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/32eab24eaa9b2004e6f71f314c847a116bef768c/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3ad65b75ce39c1659c49dbd00df0764547dc05e1/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/a98afa83e5149691da99363623f336b0eb1baee0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        ({\"id\": \"vertex_ai/gemini-2.5-flash\"}, \"gcp.vertex_ai\"),\n        ({\"id\": \"litellm_proxy/groq/llama-3.3-70b-versatile\"}, \"groq\"),\n        ({\"id\": \"moonshot/kimi-k2.5\"}, \"moonshot_ai\"),\n        ({\"id\": \"my-custom-alias\", \"provider\": \"Mistral\"}, \"mistral_ai\"),",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3ad65b75ce39c1659c49dbd00df0764547dc05e1/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py"
+        },
+        "reviewed": {
+          "excerpt": "        ({\"id\": \"vertex_ai/gemini-2.5-flash\"}, \"gcp.vertex_ai\"),\n        ({\"id\": \"litellm_proxy/groq/llama-3.3-70b-versatile\"}, \"groq\"),\n        ({\"id\": \"my-custom-alias\", \"provider\": \"Mistral\"}, \"mistral_ai\"),",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/32eab24eaa9b2004e6f71f314c847a116bef768c/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86-N15V",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

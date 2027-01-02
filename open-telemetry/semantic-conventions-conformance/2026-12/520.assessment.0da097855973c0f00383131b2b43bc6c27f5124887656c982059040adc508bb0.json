@@ -1,0 +1,33 @@
+{
+  "assessment_version": "b125ab435e1a3ad3546cdfb38f9d035a482f782453edb36fea88c1f02c5bb226",
+  "evidence_digest": "141425ccfbd8fd2113c650b602ae140985e4889d646c00c126cf4903102208de",
+  "input_digest": "0da097855973c0f00383131b2b43bc6c27f5124887656c982059040adc508bb0",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dc7316d247c3138b5754972d8ea9733702928fcf/tools/js/browser-runner/test/tracing.test.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fb3e1a0cb2003376afe0326704fdaa93f9c5e009/tools/js/browser-runner/test/tracing.test.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/eba3465482b68404dd297c9790e8106f11e97524"
+      ],
+      "id": "PRRT_kwDOTuzK5c6-0ax9",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/eba3465482b68404dd297c9790e8106f11e97524/scenarios/http/js/fetch/opentelemetry-browser-instrumentation/browser.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fb3e1a0cb2003376afe0326704fdaa93f9c5e009/scenarios/http/js/fetch/opentelemetry-browser-instrumentation/browser.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/b7a1d5f6539e2c22329405da2ba753eeffac8ded"
+      ],
+      "id": "PRRT_kwDOTuzK5c7AL0sR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

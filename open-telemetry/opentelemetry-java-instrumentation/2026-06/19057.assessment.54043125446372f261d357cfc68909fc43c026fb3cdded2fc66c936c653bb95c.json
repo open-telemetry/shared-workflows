@@ -1,0 +1,240 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "fcd790a587ac8fd5d692e3bf2b746fd0767ddbffccc8b85ea48c7367c756fa8b",
+  "input_digest": "54043125446372f261d357cfc68909fc43c026fb3cdded2fc66c936c653bb95c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f68b2a2b792c5bb4c6f1145e0cb826ba8ddfc8f8/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6223ec464e2b84c5a43178774c38d35e45be486/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientRequest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static String batchQueryText(List<Request> requests) {\n    StringBuilder builder = new StringBuilder();\n    for (Request request : requests) {\n      String commandName = commandName(request);\n      if (commandName == null) {\n        continue;\n      }\n      String queryText =\n          sanitize(commandName.toUpperCase(Locale.ROOT), RequestUtil.getArgs(request));\n      int newLength = builder.length();\n      if (builder.length() > 0) {\n        newLength++;\n      }\n      newLength += queryText.length();\n      if (newLength > BATCH_QUERY_TEXT_LIMIT) {\n        break;\n      }\n      if (builder.length() > 0) {\n        builder.append(';');\n      }\n      builder.append(queryText);\n    }\n    return builder.toString();\n  }",
+          "path": "instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6223ec464e2b84c5a43178774c38d35e45be486/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static String batchQueryText(List<Request> requests) {\n    StringJoiner joiner = new StringJoiner(\";\");\n    for (Request request : requests) {\n      String commandName =\n          VertxRedisClientSingletons.getCommandName(request.command()).toUpperCase(Locale.ROOT);\n      joiner.add(\n          VertxRedisClientAttributesGetter.sanitize(commandName, RequestUtil.getArgs(request)));\n    }\n    return joiner.toString();\n  }",
+          "path": "instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f68b2a2b792c5bb4c6f1145e0cb826ba8ddfc8f8/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86K8TPo",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4e0ce1ef9a987a0976e057ddd1d0edc7c638c7cb/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6223ec464e2b84c5a43178774c38d35e45be486/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static Stream<Arguments> batchScenarios() {\n    String longBatchKey = String.join(\"\", nCopies(1020, \"x\"));\n    // No empty scenario: Vert.x Redis never completes client.batch(emptyList()),\n    // and times out before asserting instrumentation.\n    return Stream.of(\n        Arguments.argumentSet(\n            \"single\",\n            BatchScenario.builder()\n                .addRequest(Request.cmd(Command.SET).arg(\"batch1\").arg(\"v1\"))\n                .operationName(\"SET\")\n                .queryText(\"SET batch1 ?\")\n                .build()),",
+          "path": "instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientTest.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6223ec464e2b84c5a43178774c38d35e45be486/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static Stream<Arguments> batchScenarios() {\n    return Stream.of(\n        Arguments.argumentSet(\n            \"empty\",\n            BatchScenario.builder().operationName(\"PIPELINE\").queryText(\"\").batchSize(0).build()),\n        Arguments.argumentSet(\n            \"single\",\n            BatchScenario.builder()\n                .addRequest(Request.cmd(Command.SET).arg(\"batch1\").arg(\"v1\"))\n                .operationName(\"SET\")\n                .queryText(\"SET batch1 ?\")\n                .build()),",
+          "path": "instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientTest.java",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4e0ce1ef9a987a0976e057ddd1d0edc7c638c7cb/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86K8lWw",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6fb64f81c6f6c77471398f93de05bac35e9b6771/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6223ec464e2b84c5a43178774c38d35e45be486/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      private BatchScenario build() {\n        return new BatchScenario(this);\n      }",
+          "path": "instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6223ec464e2b84c5a43178774c38d35e45be486/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "      private BatchScenario build() {\n        return new BatchScenario(requests, operationName, queryText, batchSize);\n      }",
+          "path": "instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6fb64f81c6f6c77471398f93de05bac35e9b6771/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86K9EGv",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86K9EMP",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6fb64f81c6f6c77471398f93de05bac35e9b6771/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6223ec464e2b84c5a43178774c38d35e45be486/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6223ec464e2b84c5a43178774c38d35e45be486/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientAttributesGetter.java"
+      ],
+      "id": "PRRT_kwDODJKVX86K9FYJ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00cff5857255ecdd5e58b9fa13544337f98e92f5/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6223ec464e2b84c5a43178774c38d35e45be486/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3e41441456496cf5b29968e82a46f8cf9e7202b2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static Stream<Arguments> batchScenarios() {\n    String longBatchKey = String.join(\"\", nCopies(1020, \"x\"));\n    // No empty scenario: Vert.x Redis never completes client.batch(emptyList()),\n    // and times out before asserting instrumentation.\n    return Stream.of(",
+          "path": "instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6223ec464e2b84c5a43178774c38d35e45be486/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static Stream<Arguments> batchScenarios() {\n    // No empty scenario: Vert.x Redis never completes client.batch(emptyList()),\n    // and times out before asserting instrumentation.\n    return Stream.of(",
+          "path": "instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00cff5857255ecdd5e58b9fa13544337f98e92f5/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86LYhfT",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00cff5857255ecdd5e58b9fa13544337f98e92f5/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/RedisStandaloneConnectionInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00cff5857255ecdd5e58b9fa13544337f98e92f5/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6223ec464e2b84c5a43178774c38d35e45be486/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/RedisStandaloneConnectionInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6223ec464e2b84c5a43178774c38d35e45be486/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9bfb511c8794a4c1d60c77c2322ab01199c8e5fd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if (requests == null) {\n          return null;\n        }\n\n        RedisURI redisUri = VertxRedisClientSingletons.getRedisUri(connection);\n\n        VertxRedisClientRequest otelRequest =\n            VertxRedisClientRequest.createBatch(requests, redisUri, netSocket);",
+          "path": "instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/RedisStandaloneConnectionInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6223ec464e2b84c5a43178774c38d35e45be486/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/RedisStandaloneConnectionInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "        if (requests == null) {\n          return null;\n        }\n        for (Request request : requests) {\n          if (request == null\n              || VertxRedisClientSingletons.getCommandName(request.command()) == null) {\n            return null;\n          }\n        }\n\n        RedisURI redisUri = VertxRedisClientSingletons.getRedisUri(connection);\n        if (redisUri == null) {\n          return null;\n        }\n\n        VertxRedisClientRequest otelRequest =\n            VertxRedisClientRequest.createBatch(requests, redisUri, netSocket);",
+          "path": "instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/RedisStandaloneConnectionInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/00cff5857255ecdd5e58b9fa13544337f98e92f5/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/RedisStandaloneConnectionInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86LYk2R",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9bfb511c8794a4c1d60c77c2322ab01199c8e5fd/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6223ec464e2b84c5a43178774c38d35e45be486/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b6616b18d46623e6badcf48a7cd9910b2ef12a09"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static Stream<Arguments> batchScenarios() {\n    String longBatchKey = String.join(\"\", nCopies(1020, \"x\"));\n    // No empty scenario: Vert.x Redis never completes client.batch(emptyList()),\n    // and times out before asserting instrumentation.\n    return Stream.of(",
+          "path": "instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6223ec464e2b84c5a43178774c38d35e45be486/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static Stream<Arguments> batchScenarios() {\n    // No empty scenario: Vert.x Redis never completes client.batch(emptyList()),\n    // and times out before asserting instrumentation.\n    String longBatchKey = String.join(\"\", nCopies(1020, \"x\"));\n    return Stream.of(",
+          "path": "instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9bfb511c8794a4c1d60c77c2322ab01199c8e5fd/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86LZ0EW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b6616b18d46623e6badcf48a7cd9910b2ef12a09/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/RedisStandaloneConnectionInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b6616b18d46623e6badcf48a7cd9910b2ef12a09/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6223ec464e2b84c5a43178774c38d35e45be486/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/RedisStandaloneConnectionInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6223ec464e2b84c5a43178774c38d35e45be486/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0229f138d924c659d65883b50e42e70cc0aeca1e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        RedisURI redisUri = VertxRedisClientSingletons.getRedisUri(connection);\n\n        VertxRedisClientRequest otelRequest =\n            VertxRedisClientRequest.createBatch(requests, redisUri, netSocket);",
+          "path": "instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/RedisStandaloneConnectionInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6223ec464e2b84c5a43178774c38d35e45be486/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/RedisStandaloneConnectionInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "        RedisURI redisUri = VertxRedisClientSingletons.getRedisUri(connection);\n        if (redisUri == null) {\n          return null;\n        }\n\n        VertxRedisClientRequest otelRequest =\n            VertxRedisClientRequest.createBatch(requests, redisUri, netSocket);",
+          "path": "instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/RedisStandaloneConnectionInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b6616b18d46623e6badcf48a7cd9910b2ef12a09/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/RedisStandaloneConnectionInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86LZ2r7",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0229f138d924c659d65883b50e42e70cc0aeca1e/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6223ec464e2b84c5a43178774c38d35e45be486/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0b2fdd52b094023334611ab576b107ac568748dc"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static String batchOperationName(List<Request> requests) {\n    if (requests.isEmpty()) {\n      return \"PIPELINE\";\n    }\n    String operationName = commandName(requests.get(0));\n    if (operationName == null) {\n      // Fall back to a generic span name when a command name can't be resolved.\n      return \"PIPELINE\";\n    }",
+          "path": "instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f6223ec464e2b84c5a43178774c38d35e45be486/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static String batchOperationName(List<Request> requests) {\n    if (requests.isEmpty()) {\n      return \"PIPELINE\";\n    }\n    // Fall back to a generic span name when a command name can't be resolved.\n    String operationName = commandName(requests.get(0));\n    if (operationName == null) {\n      return \"PIPELINE\";\n    }",
+          "path": "instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0229f138d924c659d65883b50e42e70cc0aeca1e/instrumentation/vertx/vertx-redis-client-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vertx/redisclient/v4_0/VertxRedisClientRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86LaCLA",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86LaU1C",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

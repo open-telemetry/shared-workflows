@@ -1,0 +1,63 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "1c826cb6c94324d6db0e43e85bc466e74926f6d7db5796dc523bf0080d6bb2de",
+  "input_digest": "c950cc2b676cd14f1f84de2d3bd1f7cc7fa1e5289cdfcfb7d025d88d2608a282",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1158d57488b380ebca813bb6a717079c6e05613a/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbServerEndpointUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1158d57488b380ebca813bb6a717079c6e05613a/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbServerTargetBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5d8624a1f70acad5de7dac451cd59700195bf15b/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbServerEndpointUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5d8624a1f70acad5de7dac451cd59700195bf15b/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbServerTargetBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0ff2713f322aa182adb7a2abf9ef529a5d398f0b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (looksLikeIpv4Literal(sanitized)) {\n      return DbServerEndpointUtil.isIpv4Literal(sanitized) ? sanitized : null;\n    }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbServerTargetBuilder.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5d8624a1f70acad5de7dac451cd59700195bf15b/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbServerTargetBuilder.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (looksLikeIpv4Literal(sanitized)) {\n      return isIpv4Literal(sanitized) ? sanitized : null;\n    }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbServerTargetBuilder.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1158d57488b380ebca813bb6a717079c6e05613a/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbServerTargetBuilder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gBB3Z",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddea64a5eac09ba17946448b03446b794d868d26/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbServerEndpointUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5d8624a1f70acad5de7dac451cd59700195bf15b/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbServerEndpointUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a6f8aa730f4c47c75d1678eaf0d8522dc4a17dea"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    char decoded = (char) ((high << 4) + low);\n    return \":/?#[]@!$&'()*+,;=\\\\%\".indexOf(decoded) >= 0;\n  }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbServerEndpointUtil.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5d8624a1f70acad5de7dac451cd59700195bf15b/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbServerEndpointUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "    char decoded = (char) ((high << 4) + low);\n    return decoded == ':'\n        || decoded == '@'\n        || decoded == '/'\n        || decoded == '?'\n        || decoded == '#'\n        || decoded == '\\\\'\n        || decoded == '%'\n        || decoded == '=';\n  }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbServerEndpointUtil.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddea64a5eac09ba17946448b03446b794d868d26/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbServerEndpointUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gCITz",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

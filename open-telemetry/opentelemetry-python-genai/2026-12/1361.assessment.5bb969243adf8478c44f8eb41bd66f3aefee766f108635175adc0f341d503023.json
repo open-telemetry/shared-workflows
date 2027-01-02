@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "f31b119a04093993ffb3006a5c9b84f9c395a3cb8b2119ea991bdc4d28fc6de7",
+  "input_digest": "5bb969243adf8478c44f8eb41bd66f3aefee766f108635175adc0f341d503023",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/161919a0a33ee24f8aedc661412a3c1b4bcd9141/scripts/version_utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bd2bbe64afca87555a8749d5a232d93fcf4d8efa/scripts/version_utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/4b7be61cdcbf7868f28183f185c3450a1676a3cf"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    for pkg_dir in pkg_dirs:\n        pyproject_path = pkg_dir / \"pyproject.toml\"\n        try:\n            pyproject = tomllib.loads(\n                pyproject_path.read_text(encoding=\"utf-8\")\n            )\n            version_file_path = get_version_file_path(pkg_dir, pyproject)\n            name = pyproject.get(\"project\", {}).get(\"name\")",
+          "path": "scripts/version_utils.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bd2bbe64afca87555a8749d5a232d93fcf4d8efa/scripts/version_utils.py"
+        },
+        "reviewed": {
+          "excerpt": "    for pkg_dir in pkg_dirs:\n        pyproject_path = pkg_dir / \"pyproject.toml\"\n        try:\n            pyproject = tomllib.loads(\n                pyproject_path.read_text(encoding=\"utf-8\")\n            )\n            version_rel_path = (\n                pyproject.get(\"tool\", {})\n                .get(\"hatch\", {})\n                .get(\"version\", {})\n                .get(\"path\")\n            )\n            version_file_path = (\n                pkg_dir / version_rel_path if version_rel_path else None\n            )\n            name = pyproject.get(\"project\", {}).get(\"name\")",
+          "path": "scripts/version_utils.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/161919a0a33ee24f8aedc661412a3c1b4bcd9141/scripts/version_utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87ILTk5",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4b7be61cdcbf7868f28183f185c3450a1676a3cf/scripts/version_utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bd2bbe64afca87555a8749d5a232d93fcf4d8efa/scripts/version_utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/11f79a470a9ffb3ca65aad44998a7c473284a622"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if args.release:\n        if version_file is not None and not current_version.endswith(\".dev\"):\n            print(\n                f\"Version {current_version} does not have .dev suffix. Nothing to do.\",\n                file=sys.stderr,\n            )\n            return 0\n        next_version = current_version.removesuffix(\".dev\")\n    elif args.dev:\n        next_version = bump_minor(current_version)\n    elif args.patch:\n        next_version = bump_patch(current_version)\n    else:  # --major\n        next_version = bump_major(current_version)\n\n    updated = False\n    if version_file is not None:\n        print(\n            f\"Updating package '{args.package}' version from {current_version} to {next_version}\"\n        )\n        set_version_in_file(version_file, next_version)\n        updated = True\n    else:\n        if not args.release:\n            print(\n                f\"Updating repository-wide version from {current_version} to {next_version}\"\n            )\n        for pkg_dir in workspace_package_dirs(repo_root):\n            try:\n                pkg_version_file = get_version_file_path(pkg_dir)\n                if pkg_version_file is None:\n                    continue\n                if args.release:\n                    pkg_version = get_version_from_file(pkg_version_file)\n                    if not pkg_version.endswith(\".dev\"):\n                        continue\n                    target_version = pkg_version.removesuffix(\".dev\")\n                else:\n                    target_version = next_version\n                print(\n                    f\"Updating {pkg_version_file.relative_to(repo_root)} to {target_version}\"\n                )\n                set_version_in_file(pkg_version_file, target_version)",
+          "path": "scripts/version_utils.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bd2bbe64afca87555a8749d5a232d93fcf4d8efa/scripts/version_utils.py"
+        },
+        "reviewed": {
+          "excerpt": "    if args.release:\n        if not current_version.endswith(\".dev\"):\n            print(\n                f\"Version {current_version} does not have .dev suffix. Nothing to do.\",\n                file=sys.stderr,\n            )\n            return 0\n        next_version = current_version.removesuffix(\".dev\")\n    elif args.dev:\n        next_version = bump_minor(current_version)\n    elif args.patch:\n        next_version = bump_patch(current_version)\n    else:  # --major\n        next_version = bump_major(current_version)\n\n    if version_file is not None:\n        print(\n            f\"Updating package '{args.package}' version from {current_version} to {next_version}\"\n        )\n        set_version_in_file(version_file, next_version)\n    else:\n        print(\n            f\"Updating repository-wide version from {current_version} to {next_version}\"\n        )\n        for pkg_dir in workspace_package_dirs(repo_root):\n            try:\n                pkg_version_file = get_version_file_path(pkg_dir)\n                if pkg_version_file is None:\n                    continue\n                print(\n                    f\"Updating {pkg_version_file.relative_to(repo_root)} to {next_version}\"\n                )\n                set_version_in_file(pkg_version_file, next_version)",
+          "path": "scripts/version_utils.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4b7be61cdcbf7868f28183f185c3450a1676a3cf/scripts/version_utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87IMJ2t",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

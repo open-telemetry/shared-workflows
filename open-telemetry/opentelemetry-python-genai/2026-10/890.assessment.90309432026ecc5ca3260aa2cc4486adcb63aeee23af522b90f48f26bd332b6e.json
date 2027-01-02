@@ -1,0 +1,87 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "0bc4a7e00cf3d80439cd7f5e4b3e1349517a8035d5cf67c04c3ca21045c21808",
+  "input_digest": "90309432026ecc5ca3260aa2cc4486adcb63aeee23af522b90f48f26bd332b6e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d486bc91648e9b6aed9b1b910afacf47cbf24cc0/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_stream_context.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7fa548b7acc76ad1d435e7731621ed89c1fed6ae/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_stream_context.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/5d91f8c2bf00688c622bb8d360cf58690d2234d0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if asynchronous:\n        await stream.aclose()\n    else:\n        stream.close()\n\n    assert underlying.closed_in == [expected]\n    assert context.get_current() is before\n    assert len(span_exporter.get_finished_spans()) == 1",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_stream_context.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7fa548b7acc76ad1d435e7731621ed89c1fed6ae/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_stream_context.py"
+        },
+        "reviewed": {
+          "excerpt": "    if ending in (\"close\", \"close_early\"):\n        if asynchronous:\n            await stream.aclose()\n        else:\n            stream.close()",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_stream_context.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d486bc91648e9b6aed9b1b910afacf47cbf24cc0/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_stream_context.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86sCQ2Q",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5d91f8c2bf00688c622bb8d360cf58690d2234d0/instrumentation/opentelemetry-instrumentation-genai-portkey/.changelog/890.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7fa548b7acc76ad1d435e7731621ed89c1fed6ae/instrumentation/opentelemetry-instrumentation-genai-portkey/.changelog/890.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/aef226c597697f41758cfee6d610ffe892ad997c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "The inference span is no longer current in the caller's context while a streamed completion is unconsumed.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/.changelog/890.fixed",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7fa548b7acc76ad1d435e7731621ed89c1fed6ae/instrumentation/opentelemetry-instrumentation-genai-portkey/.changelog/890.fixed"
+        },
+        "reviewed": {
+          "excerpt": "Suspend the Portkey completion invocation while a streamed response is unconsumed and re-activate it only while a chunk is read or the stream is cleaned up: the inference span is no longer current in the caller's context between reads, so spans a caller creates between chunks are siblings of the inference span, not children.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/.changelog/890.fixed",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5d91f8c2bf00688c622bb8d360cf58690d2234d0/instrumentation/opentelemetry-instrumentation-genai-portkey/.changelog/890.fixed"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86vYMFu",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5d91f8c2bf00688c622bb8d360cf58690d2234d0/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_stream_context.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7fa548b7acc76ad1d435e7731621ed89c1fed6ae/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_stream_context.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/e3a43fcd0937ae0352dfc69db6ee1d9e9ad3c8db"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class _CloseAssertingStream:\n    def __init__(self, chunks: list[Any], invocation: Any) -> None:\n        self._chunks = list(chunks)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_stream_context.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7fa548b7acc76ad1d435e7731621ed89c1fed6ae/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_stream_context.py"
+        },
+        "reviewed": {
+          "excerpt": "class _CloseAssertingStream:\n    \"\"\"Stream that checks the inference span while the wrapper closes it.\n\n    The close path runs the underlying ``close``/``aclose`` inside the\n    invocation context the wrapper restores, so the span that is current there\n    must be the inference span -- including when the caller closes before the\n    first read.\n    \"\"\"\n\n    def __init__(self, chunks: list[Any], invocation: Any) -> None:\n        self._chunks = list(chunks)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_stream_context.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5d91f8c2bf00688c622bb8d360cf58690d2234d0/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_stream_context.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86vYMF5",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

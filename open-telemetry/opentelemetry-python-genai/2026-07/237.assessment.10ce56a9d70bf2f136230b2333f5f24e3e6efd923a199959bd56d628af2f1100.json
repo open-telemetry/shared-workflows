@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "3e37c6de35f2ef3c6607ff9f50a6fe9b2e1a173fcea04b3cbc905e7767c2e9ae",
+  "input_digest": "10ce56a9d70bf2f136230b2333f5f24e3e6efd923a199959bd56d628af2f1100",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/229103539e8cc8dd94569a794fc6c26f0b5a1751/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/requirements.latest.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6e2cee37b9aa7fb4aab4d369809565b8e9ac7b15/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/requirements.latest.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/e607058435e82c860ee143df3724d82b55e35e62"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "openai-agents==0.18.0\nopenai~=2.44.0  # openai-agents 0.18.0 breaks with openai>=2.45.0 (openai/openai-agents-python#3772)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/requirements.latest.txt",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6e2cee37b9aa7fb4aab4d369809565b8e9ac7b15/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/requirements.latest.txt"
+        },
+        "reviewed": {
+          "excerpt": "openai-agents==0.18.0\nopenai~=2.44.0",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/requirements.latest.txt",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/229103539e8cc8dd94569a794fc6c26f0b5a1751/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/requirements.latest.txt"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86PsxZt",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "59d60203dd65c2b62943555011f80087e2c0485e1a13560bad7b7edda653776b",
+  "input_digest": "f268e9084195c3f9958705d05faea6d265e582aa070381fba73a97a635b44f86",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b966b62cd4b53694170a10d51bb6e09d5b39445e/tools/http/test-client/php/src/Contract.php",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b966b62cd4b53694170a10d51bb6e09d5b39445e/tools/http/test-client/contract.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f19845485975d4002d92c8ab2916826510369326/tools/http/test-client/php/src/Contract.php"
+      ],
+      "id": "PRRT_kwDOTuzK5c6Z8ZV6",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6bz-dI",
+      "kind": null,
+      "original": "PRRT_kwDOTuzK5c6Z8ZV6",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0cbb59771b5ddbe15d18ec4e3d90b74bd962266f/tools/http/test-client/php/src/Contract.php",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f19845485975d4002d92c8ab2916826510369326/tools/http/test-client/php/src/Contract.php"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    public static function parse(string $json): mixed\n    {\n        try {\n            return json_decode($json, false, 512, JSON_THROW_ON_ERROR);\n        } catch (JsonException $exception) {\n            throw new ContractException(\n                'not JSON: ' . self::abbreviate($json),\n                0,\n                $exception,\n            );\n        }\n    }\n\n    public static function abbreviate(string $value): string\n    {\n        $singleLine = str_replace([\"\\r\", \"\\n\"], ' ', $value);\n        $length = strlen($singleLine);\n\n        return $length <= self::ABBREVIATION_BYTES\n            ? $singleLine\n            : substr($singleLine, 0, self::ABBREVIATION_BYTES)\n                . \"... ({$length} bytes total)\";\n    }",
+          "path": "tools/http/test-client/php/src/Contract.php",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f19845485975d4002d92c8ab2916826510369326/tools/http/test-client/php/src/Contract.php"
+        },
+        "reviewed": {
+          "excerpt": "    public static function parse(string $json): mixed\n    {\n        try {\n            return json_decode($json, false, 512, JSON_THROW_ON_ERROR);\n        } catch (JsonException $exception) {\n            throw new ContractException(\"not JSON: {$json}\", 0, $exception);\n        }\n    }",
+          "path": "tools/http/test-client/php/src/Contract.php",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0cbb59771b5ddbe15d18ec4e3d90b74bd962266f/tools/http/test-client/php/src/Contract.php"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6b0ZBk",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b3aaeca0473cd051850f36cf4aa9550e67c61416/tools/php/src/otel_conformance_php/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f19845485975d4002d92c8ab2916826510369326/tools/php/src/otel_conformance_php/__init__.py"
+      ],
+      "id": "PRRT_kwDOTuzK5c6b0vkw",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b3aaeca0473cd051850f36cf4aa9550e67c61416/tools/http/test-client/python/src/otel_http_test_client/__main__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f19845485975d4002d92c8ab2916826510369326/tools/http/test-client/python/src/otel_http_test_client/__main__.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    try:\n        _wait_for_start(process, port, base_url, command)\n        drive_all(base_url)\n    except BaseException:\n        try:\n            _stop_after_error(process)\n        except Exception:\n            with contextlib.suppress(Exception):\n                _kill_tree(process)\n        raise",
+          "path": "tools/http/test-client/python/src/otel_http_test_client/__main__.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f19845485975d4002d92c8ab2916826510369326/tools/http/test-client/python/src/otel_http_test_client/__main__.py"
+        },
+        "reviewed": {
+          "excerpt": "    try:\n        _wait_for_start(process, port, base_url, command)\n        drive(base_url)\n    except BaseException:\n        _stop_after_error(process)\n        raise",
+          "path": "tools/http/test-client/python/src/otel_http_test_client/__main__.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b3aaeca0473cd051850f36cf4aa9550e67c61416/tools/http/test-client/python/src/otel_http_test_client/__main__.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6b06mV",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b3aaeca0473cd051850f36cf4aa9550e67c61416/tools/php/src/otel_conformance_php/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f19845485975d4002d92c8ab2916826510369326/tools/php/src/otel_conformance_php/__init__.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    except FileNotFoundError as error:\n        raise LayoutError(\n            \"serving a PHP scenario requires php to be available on PATH\"\n        ) from error",
+          "path": "tools/php/src/otel_conformance_php/__init__.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f19845485975d4002d92c8ab2916826510369326/tools/php/src/otel_conformance_php/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "    except FileNotFoundError as error:\n        raise LayoutError(\n            \"php is not on PATH, and a PHP scenario is served with it\"\n        ) from error",
+          "path": "tools/php/src/otel_conformance_php/__init__.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b3aaeca0473cd051850f36cf4aa9550e67c61416/tools/php/src/otel_conformance_php/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6b06mt",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6cIHE7",
+      "kind": null,
+      "original": "PRRT_kwDOTuzK5c6Z8ZV6",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6cImJo",
+      "kind": null,
+      "original": "PRRT_kwDOTuzK5c6Z8ZV6",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6ec23d41c0c5782decb2bbcaa779cf9b1d0eb600/tools/http/test-client/php/src/ServerWorkload.php",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f19845485975d4002d92c8ab2916826510369326/tools/http/test-client/php/src/ServerWorkload.php"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        return new Response(\n            $exchange->status,\n            $exchange->renderResponseBody($requestBody),\n        );\n    }\n}",
+          "path": "tools/http/test-client/php/src/ServerWorkload.php",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f19845485975d4002d92c8ab2916826510369326/tools/http/test-client/php/src/ServerWorkload.php"
+        },
+        "reviewed": {
+          "excerpt": "        return new Response(\n            $exchange->status,\n            $exchange->renderResponseBody($requestBody),\n        );\n    }\n\n    public static function scenarioPort(): int\n    {\n        $value = getenv(self::PORT_VARIABLE);\n        if ($value === false || $value === '') {\n            throw new ContractException(\n                self::PORT_VARIABLE\n                . ' is not set; a server scenario is started by '\n                . '`otel-http-drive`, which chooses the port',\n            );\n        }\n        if (filter_var($value, FILTER_VALIDATE_INT) === false) {\n            throw new ContractException(\n                self::PORT_VARIABLE . \" is not an integer: {$value}\",\n            );\n        }\n\n        return (int) $value;\n    }\n}",
+          "path": "tools/http/test-client/php/src/ServerWorkload.php",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6ec23d41c0c5782decb2bbcaa779cf9b1d0eb600/tools/http/test-client/php/src/ServerWorkload.php"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6cJBhF",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6cJ-Dp",
+      "kind": null,
+      "original": "PRRT_kwDOTuzK5c6Z8ZV6",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/18f0c63ba02a5020ccf29f005605ab5fd7fe1091/tools/php/src/otel_conformance_php/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f19845485975d4002d92c8ab2916826510369326/tools/php/src/otel_conformance_php/__init__.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if process.poll() is not None:\n        return process.returncode or 0\n\n    try:\n        process.terminate()\n    except OSError:\n        pass\n    try:\n        process.wait(timeout=_SHUTDOWN_TIMEOUT_SECONDS)\n        return 0\n    except subprocess.TimeoutExpired:\n        try:\n            process.kill()\n        except OSError:\n            pass\n        process.wait()\n        return 1",
+          "path": "tools/php/src/otel_conformance_php/__init__.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f19845485975d4002d92c8ab2916826510369326/tools/php/src/otel_conformance_php/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "    if process.poll() is not None:\n        return process.returncode or 0\n\n    process.terminate()\n    try:\n        process.wait(timeout=_SHUTDOWN_TIMEOUT_SECONDS)\n        return 0\n    except subprocess.TimeoutExpired:\n        process.kill()\n        process.wait()\n        return 1",
+          "path": "tools/php/src/otel_conformance_php/__init__.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/18f0c63ba02a5020ccf29f005605ab5fd7fe1091/tools/php/src/otel_conformance_php/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6deXZB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

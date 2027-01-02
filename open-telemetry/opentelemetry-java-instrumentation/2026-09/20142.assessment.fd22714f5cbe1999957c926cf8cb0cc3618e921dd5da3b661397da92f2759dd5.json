@@ -1,0 +1,39 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "6a07c6a2bcd350f2423db7e8db71916efabbcb11aaf6aa97c8cc6b36a6324834",
+  "input_digest": "fd22714f5cbe1999957c926cf8cb0cc3618e921dd5da3b661397da92f2759dd5",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b988913be3619c8d01fa44226e56104bc9bcddce/instrumentation/kafka/kafka-streams-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/StreamThreadInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d88e30c6bd6668a8f2e81ab9c1084f91825aa1cb/instrumentation/kafka/kafka-streams-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/StreamThreadInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public void transform(TypeTransformer transformer) {\n    transformer.applyAdviceToMethod(\n        named(\"pollRequests\")\n            .and(returns(named(\"org.apache.kafka.clients.consumer.ConsumerRecords\"))),\n        getClass().getName() + \"$PollRequestsAdvice\");\n    transformer.applyAdviceToMethod(\n        named(\"maybeUpdateStandbyTasks\"), getClass().getName() + \"$StandbyTaskUpdateAdvice\");\n  }",
+          "path": "instrumentation/kafka/kafka-streams-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/StreamThreadInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d88e30c6bd6668a8f2e81ab9c1084f91825aa1cb/instrumentation/kafka/kafka-streams-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/StreamThreadInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "  public void transform(TypeTransformer transformer) {\n    transformer.applyAdviceToMethod(\n        named(\"pollRequests\")\n            .and(returns(named(\"org.apache.kafka.clients.consumer.ConsumerRecords\"))),\n        getClass().getName() + \"$PollRequestsAdvice\");\n  }",
+          "path": "instrumentation/kafka/kafka-streams-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/StreamThreadInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b988913be3619c8d01fa44226e56104bc9bcddce/instrumentation/kafka/kafka-streams-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/StreamThreadInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86iNpNk",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86ltUpE",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

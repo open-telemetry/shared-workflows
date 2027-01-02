@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "dab14c31e8d5a9c0e8d8dd798424473565212e5f52b8bf4225ac280e495b92ac",
+  "input_digest": "8bffaff2cededdf45c8b948b002417ef941c50efdb53d97dd05ed8351d32c2be",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4aade906e5486196c37257e4300d425f2c4ad83f/reference/scenarios/gemini-live/mock_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a4bedcda6f51f9a61746286c61761545401beb8c/reference/scenarios/gemini-live/mock_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/f27316c696d5d2c813d9d2b287e161590ca44d6b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    async for raw in ws:\n        message = json.loads(raw)\n        if \"setup\" in message:\n            generation_config = (message[\"setup\"] or {}).get(\"generationConfig\") or {}\n            for field, expected in EXPECTED_SETUP_PENALTIES.items():\n                actual = generation_config.get(field)\n                if actual != expected:\n                    reason = f\"expected setup.generationConfig.{field}={expected!r}, got {actual!r}\"\n                    await ws.close(code=1008, reason=reason[:123])\n                    raise AssertionError(reason)\n            await _send(ws, {\"setupComplete\": {}})\n        elif connection_number == 2:",
+          "path": "reference/scenarios/gemini-live/mock_server.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/a4bedcda6f51f9a61746286c61761545401beb8c/reference/scenarios/gemini-live/mock_server.py"
+        },
+        "reviewed": {
+          "excerpt": "    async for raw in ws:\n        message = json.loads(raw)\n        if \"setup\" in message:\n            await _send(ws, {\"setupComplete\": {}})\n        elif connection_number == 2:",
+          "path": "reference/scenarios/gemini-live/mock_server.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4aade906e5486196c37257e4300d425f2c4ad83f/reference/scenarios/gemini-live/mock_server.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7A9xKR",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d1e05a06b5f21110844afce7a306632a10b4529a/changelog.d/790.enhancement.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a4bedcda6f51f9a61746286c61761545401beb8c/changelog.d/790.enhancement.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/768dc0f253ca74ef08334bd72cbb16126cb82f52"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Add request attributes for model generation parameters (`gen_ai.request.temperature`, `gen_ai.request.top_p`, `gen_ai.request.top_k`, `gen_ai.request.seed`, `gen_ai.request.frequency_penalty`, `gen_ai.request.presence_penalty`) to `gen_ai.realtime_inference.client`.",
+          "path": "changelog.d/790.enhancement.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/a4bedcda6f51f9a61746286c61761545401beb8c/changelog.d/790.enhancement.md"
+        },
+        "reviewed": {
+          "excerpt": "Add sampling request attributes (`gen_ai.request.temperature`, `gen_ai.request.top_p`, `gen_ai.request.top_k`, `gen_ai.request.seed`, `gen_ai.request.frequency_penalty`, `gen_ai.request.presence_penalty`) to `gen_ai.realtime_inference.client`.",
+          "path": "changelog.d/790.enhancement.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/d1e05a06b5f21110844afce7a306632a10b4529a/changelog.d/790.enhancement.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7EnBVf",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

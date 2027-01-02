@@ -1,0 +1,75 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b42f6cff865b2af1bbdc6b0248f59758b6f8f2210e1975fb90c921d76d05a521",
+  "input_digest": "479c4605f5716d955fedafe7eb615f96cdd6bf2f28f0e6a2708a1e2b83f14486",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9178ba382cf839695485ed53956e17d51c8218c4/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/Bridging.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bcb2debe5a1dbf776b56606f9587fb6405d6ea11/instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/Bridging.java"
+      ],
+      "id": "PRRT_kwDODJKVX86XvY1b",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9178ba382cf839695485ed53956e17d51c8218c4/instrumentation/micrometer/micrometer-1.5/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bcb2debe5a1dbf776b56606f9587fb6405d6ea11/instrumentation/micrometer/micrometer-1.5/library/README.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "`Timer` and `DistributionSummary` keep their count and total locally only when the meter is\nconfigured with percentiles, a percentile histogram, or service level objectives and the\n[histogram gauges](#histograms-percentiles-and-service-level-objectives) are enabled.\n\nBecause of this, the OpenTelemetry registry is meant to be used alongside another registry rather\nthan as a replacement. When it is composed with a read-capable registry such as Spring Boot's\n`SimpleMeterRegistry`, code that reads meters back can be served by that registry instead. The\njavaagent's Spring Boot Actuator instrumentation and the Spring Boot starter both arrange this\nautomatically, keeping Spring Boot's fallback registry so that Actuator's metrics endpoint, which\nreads from the first composite member holding the meter, is served by that registry rather than by\nthe OpenTelemetry one.\n\n### Prometheus mode",
+          "path": "instrumentation/micrometer/micrometer-1.5/library/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bcb2debe5a1dbf776b56606f9587fb6405d6ea11/instrumentation/micrometer/micrometer-1.5/library/README.md"
+        },
+        "reviewed": {
+          "excerpt": "  alone, so in [Prometheus mode](#prometheus-mode) a custom `Meter` of type `COUNTER` named\n  `my.meter` with the base unit `bytes` is emitted as `my.meter.count.bytes` rather than\n  `my.meter.bytes.count`.\n\n### Prometheus mode",
+          "path": "instrumentation/micrometer/micrometer-1.5/library/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9178ba382cf839695485ed53956e17d51c8218c4/instrumentation/micrometer/micrometer-1.5/library/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86XvY2Q",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9178ba382cf839695485ed53956e17d51c8218c4/instrumentation/micrometer/micrometer-1.5/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bcb2debe5a1dbf776b56606f9587fb6405d6ea11/instrumentation/micrometer/micrometer-1.5/library/README.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| `Statistic`    | OpenTelemetry instrument            | Name                |\n| -------------- | ----------------------------------- | ------------------- |\n| `COUNT`        | asynchronous double counter         | `<name>.count`      |\n| `TOTAL`        | asynchronous double counter         | `<name>.total`      |\n| `TOTAL_TIME`   | asynchronous double counter         | `<name>.total_time` |\n| `ACTIVE_TASKS` | asynchronous double up-down counter | `<name>.active`     |\n| `DURATION`     | asynchronous double gauge           | `<name>.duration`   |\n| `MAX`          | asynchronous double gauge           | `<name>.max`        |\n| `VALUE`        | asynchronous double gauge           | `<name>.value`      |\n| `UNKNOWN`      | asynchronous double gauge           | `<name>.unknown`    |",
+          "path": "instrumentation/micrometer/micrometer-1.5/library/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bcb2debe5a1dbf776b56606f9587fb6405d6ea11/instrumentation/micrometer/micrometer-1.5/library/README.md"
+        },
+        "reviewed": {
+          "excerpt": "- For a custom `Meter`, each measurement's `Statistic` determines the instrument type, and the name\n  suffix is the statistic's Micrometer tag value, except for `TOTAL_TIME`, which uses `total_time`\n  so that it does not clash with `TOTAL`. Before `otel.instrumentation.common.v3-preview` is\n  enabled, the naming convention is applied to the combined name and suffix instead of to the name\n  alone, so in [Prometheus mode](#prometheus-mode) a custom `Meter` of type `COUNTER` named\n  `my.meter` with the base unit `bytes` is emitted as `my.meter.count.bytes` rather than\n  `my.meter.bytes.count`.",
+          "path": "instrumentation/micrometer/micrometer-1.5/library/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9178ba382cf839695485ed53956e17d51c8218c4/instrumentation/micrometer/micrometer-1.5/library/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86XvY2o",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86YQOBU",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

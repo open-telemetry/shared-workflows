@@ -1,0 +1,85 @@
+{
+  "head": "82bf768d8a82c70b3643d6279614e52743b8ebed",
+  "merge": "98e016c171c253506285dedb91a8a72743685a23",
+  "merged": "2026-12-01T22:28:05Z",
+  "missing_roots": 0,
+  "number": 941,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "Could we also cover `converse_stream` with a completion hook and `NO_CONTENT`? It uses the same request extractor, but finalizes through the stream wrapper, and the existing streaming tests don’t include the hook that triggers this leak. A single test that consumes or closes the stream and verifies the prompt variable is absent from both the span and event should cover that path.",
+      "created": "2026-10-21T16:58:30Z",
+      "hunk": "@@ -4,10 +4,14 @@\n import os\n from unittest.mock import MagicMock, patch\n \n+import pytest",
+      "id": "PRRT_kwDOSbspP86u3cJv",
+      "opened": "2026-10-21T16:58:30Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_completion_hook.py",
+      "replies": [],
+      "reviewed": "09615e4dc597645a85cfa2687e32d19fcb4cad3a",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/941#discussion_r4339580553"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "This checks extractor internals rather than what gets exported. Could we drive it through the instrumented client and assert on the span instead? I know the file already uses this pattern, but this test guards the leak itself.\n\n```python\ndef test_converse_prompt_variables_no_content(\n    bedrock_client, instrument_no_content, span_exporter, log_exporter\n) -> None:\n    params = {\n        \"modelId\": \"amazon.nova-micro-v1:0\",\n        \"messages\": [{\"role\": \"user\", \"content\": [{\"text\": \"Hello\"}]}],\n        \"guardrailConfig\": {\n            \"guardrailIdentifier\": \"sgi5gkybzqak\",\n            \"guardrailVersion\": \"1\",\n        },\n        \"promptVariables\": {\"user_name\": {\"text\": \"Alice\"}},\n    }\n    response = {\n        \"output\": {\"message\": {\"role\": \"assistant\", \"content\": [{\"text\": \"Hi\"}]}},\n        \"stopReason\": \"end_turn\",\n        \"usage\": {\"inputTokens\": 1, \"outputTokens\": 1, \"totalTokens\": 2},\n        \"metrics\": {\"latencyMs\": 1},\n    }\n    with Stubber(bedrock_client) as stubber:\n        stubber.add_response(\"converse\", response, params)\n        bedrock_client.converse(**params)\n\n    (span,) = span_exporter.get_finished_spans()\n    attrs = span.attributes or {}\n    assert attrs[AwsAttributes.AWS_BEDROCK_GUARDRAIL_ID] == \"sgi5gkybzqak\"\n    assert not any(k.startswith(\"gen_ai.prompt.variable.\") for k in attrs)\n    for log in log_exporter.get_finished_logs():\n        assert not any(\n            k.startswith(\"gen_ai.prompt.variable.\")\n            for k in (log.log_record.attributes or {})\n        )\n```\n\n(needs `from botocore.stub import Stubber`)",
+      "created": "2026-10-22T03:40:27Z",
+      "hunk": "@@ -640,7 +636,7 @@ def test_extract_converse_request_prompt_variables_no_content(\n             invocation.attributes.get(AwsAttributes.AWS_BEDROCK_GUARDRAIL_ID)\n             == \"sgi5gkybzqak\"\n         )\n-        assert \"gen_ai.prompt.variable.user_name\" not in invocation.attributes\n+        assert invocation.prompt_variables is None",
+      "id": "PRRT_kwDOSbspP86vCc04",
+      "opened": "2026-10-22T03:45:37Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_converse.py",
+      "replies": [],
+      "reviewed": "7d6c047031412f3ed2acc7e99eb1f5897df10204",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/941#discussion_r4344317545"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Disabling `Stubber` response validation and replacing the SDK's `EventStream` with a list iterator means this streaming regression does not exercise SDK parsing or validate the response shape. The [instrumentation test rule](../../AGENTS.md#tests) prohibits hand-built SDK mocks because they hide field mismatches. Use a cassette-backed `converse_stream` response instead of overriding `_validate_response`.",
+      "created": "2026-12-01T02:59:41Z",
+      "hunk": "@@ -68,6 +69,144 @@ def test_custom_hook_is_called(\n     assert \"gen_ai.output.messages\" not in log_attrs\n \n \n+@pytest.mark.parametrize(\n+    (\"content_capture\", \"capture_on_span\", \"capture_on_event\"),\n+    [\n+        (\"NO_CONTENT\", False, False),\n+        (\"SPAN_ONLY\", True, False),\n+        (\"EVENT_ONLY\", False, True),\n+        (\"SPAN_AND_EVENT\", True, True),\n+    ],\n+)\n+def test_prompt_variables_follow_content_capture_with_hook(\n+    content_capture,\n+    capture_on_span,\n+    capture_on_event,\n+    span_exporter,\n+    log_exporter,\n+    tracer_provider,\n+    logger_provider,\n+    meter_provider,\n+    bedrock_client,\n+) -> None:\n+    hook = MagicMock()\n+    params = {\n+        \"modelId\": \"amazon.nova-micro-v1:0\",\n+        \"messages\": [{\"role\": \"user\", \"content\": [{\"text\": \"Hello\"}]}],\n+        \"promptVariables\": {\"user_name\": {\"text\": \"Alice\"}},\n+    }\n+    response = {\n+        \"output\": {\n+            \"message\": {\"role\": \"assistant\", \"content\": [{\"text\": \"Hi\"}]}\n+        },\n+        \"stopReason\": \"end_turn\",\n+        \"usage\": {\"inputTokens\": 1, \"outputTokens\": 1, \"totalTokens\": 2},\n+        \"metrics\": {\"latencyMs\": 1},\n+    }\n+    with Stubber(bedrock_client) as stubber:\n+        stubber.add_response(\"converse\", response, params)\n+        with instrument(\n+            BedrockInstrumentor(),\n+            tracer_provider=tracer_provider,\n+            logger_provider=logger_provider,\n+            meter_provider=meter_provider,\n+            content_capture=content_capture,\n+            completion_hook=hook,\n+        ):\n+            bedrock_client.converse(**params)\n+\n+    hook.on_completion.assert_called_once()\n+    assert hook.on_completion.call_args.kwargs[\"inputs\"]\n+    spans = span_exporter.get_finished_spans()\n+    assert len(spans) == 1\n+    attrs = spans[0].attributes or {}\n+    assert not any(k.startswith(\"gen_ai.prompt.variable.\") for k in attrs)\n+    if capture_on_span:\n+        assert attrs[\"gen_ai.prompt.variables\"] == {\"user_name\": \"Alice\"}\n+        assert isinstance(attrs[\"gen_ai.prompt.variables\"], dict)\n+        assert \"gen_ai.input.messages\" in attrs\n+    else:\n+        assert \"gen_ai.prompt.variables\" not in attrs\n+        assert \"gen_ai.input.messages\" not in attrs\n+\n+    logs = log_exporter.get_finished_logs()\n+    assert len(logs) == 1\n+    event_attrs = logs[0].log_record.attributes or {}\n+    assert not any(\n+        k.startswith(\"gen_ai.prompt.variable.\") for k in event_attrs\n+    )\n+    if capture_on_event:\n+        assert event_attrs[\"gen_ai.prompt.variables\"] == {\"user_name\": \"Alice\"}\n+        assert isinstance(event_attrs[\"gen_ai.prompt.variables\"], dict)\n+        assert \"gen_ai.input.messages\" in event_attrs\n+    else:\n+        assert \"gen_ai.prompt.variables\" not in event_attrs\n+        assert \"gen_ai.input.messages\" not in event_attrs\n+\n+\n+def test_stream_prompt_variables_not_recorded_with_hook_and_no_content(\n+    span_exporter,\n+    log_exporter,\n+    tracer_provider,\n+    logger_provider,\n+    meter_provider,\n+    bedrock_client,\n+) -> None:\n+    hook = MagicMock()\n+    params = {\n+        \"modelId\": \"amazon.nova-micro-v1:0\",\n+        \"messages\": [{\"role\": \"user\", \"content\": [{\"text\": \"Hello\"}]}],\n+        \"promptVariables\": {\"user_name\": {\"text\": \"Alice\"}},\n+    }\n+    events = [\n+        {\"messageStart\": {\"role\": \"assistant\"}},\n+        {\n+            \"contentBlockDelta\": {\n+                \"contentBlockIndex\": 0,\n+                \"delta\": {\"text\": \"Hi\"},\n+            }\n+        },\n+        {\"messageStop\": {\"stopReason\": \"end_turn\"}},\n+    ]\n+    with Stubber(bedrock_client) as stubber:\n+        # botocore cannot validate an EventStream iterator against the output shape.\n+        stubber._validate_response = lambda *args, **kwargs: None\n+        stubber.add_response(\n+            \"converse_stream\", {\"stream\": iter(events)}, params",
+      "id": "PRRT_kwDOSbspP8692Ncx",
+      "opened": "2026-12-01T02:59:42Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_completion_hook.py",
+      "replies": [],
+      "reviewed": "d97f90c79441db56c01293cc0c2ec353c254ccfe",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/941#discussion_r4748645846"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This diff only adds regression coverage; the runtime already assigns `invocation.prompt_variables`, so the fragment would publish test maintenance as a release fix. [AGENTS.md](../../../AGENTS.md#changelog) excludes test-only changes from changelogs: remove this fragment and request the `Skip Changelog` label. Update the PR description to describe the added coverage rather than a new runtime fix.",
+      "created": "2026-12-01T02:59:42Z",
+      "hunk": "@@ -0,0 +1 @@\n+Add regression coverage for Bedrock Converse prompt-variable content capture with completion hooks, including streaming with content capture disabled.",
+      "id": "PRRT_kwDOSbspP8692Ndc",
+      "opened": "2026-12-01T02:59:42Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/.changelog/941.fixed",
+      "replies": [],
+      "reviewed": "d97f90c79441db56c01293cc0c2ec353c254ccfe",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/941#discussion_r4748645919"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This PR only changes tests, and `.changelog/1110.changed` already records the runtime fix and its content-capture behavior. This fragment would publish a second release note for the same fix. Please remove it and use the `Skip Changelog` label, as required for test-only changes by `AGENTS.md:220`.",
+      "created": "2026-12-01T03:10:26Z",
+      "hunk": "@@ -0,0 +1 @@\n+Respect content capture mode for Bedrock Converse prompt variables when a completion hook is configured.",
+      "id": "PRRT_kwDOSbspP8692bQO",
+      "opened": "2026-12-01T03:10:27Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/.changelog/941.fixed",
+      "replies": [],
+      "reviewed": "82bf768d8a82c70b3643d6279614e52743b8ebed",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/941#discussion_r4748739672"
+    }
+  ]
+}

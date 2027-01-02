@@ -1,0 +1,115 @@
+{
+  "head": "3c7e8379353e0cb98e25d7f34e681e8491e7353c",
+  "merge": "8bbb974dd1b79ccf4e8cc4c3408de6be55f61b25",
+  "merged": "2026-12-02T03:52:43Z",
+  "missing_roots": 0,
+  "number": 21777,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Please update this existing PR directly on open-telemetry/opentelemetry-java-instrumentation branch otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-c9008f65361ed2a82a243440642a8a150942510a7256f08bdfc7178c907539a4. Do not start a separate PR as a workaround. Keep any branch GitHub assigns for this work, including any platform-assigned follow-up branch; do not rename or replace it.\n\nKeep the Ktor, Pekko stream async input, Reactor Netty, and Java test guidance changes intact. Simplify only the SQS and the Akka/Pekko scheduler test additions in this PR:\n\n- In `AbstractSqsSuppressReceiveSpansTest`, keep the inherited traversal probes and exact trace shape, including the before, nested, and after probes and post-traversal root check. Keep queue creation and producer spans in the expected traces, but check their names and whether they are roots rather than reusing the full attribute assertions in the four changed traversal tests. Keep checks that the process spans and probes have their expected parents, the existing metrics checks, and existing full attribute coverage elsewhere in the class.\n- In `AkkaSchedulerTest.scala` and `PekkoSchedulerTest.scala`, keep all three inherited probes and the exact names and parents, but assert the root separately from the child probes rather than branching on `name == \"test\"` inside the same assertion loop. Follow the local Scala test patterns and preserve the supported Scala versions.\n\nKeep the scope test-only and run the focused changed tests where feasible.",
+      "created": "2026-12-01T20:00:54Z",
+      "hunk": "@@ -157,36 +156,45 @@ void testOnlyFirstIteratorTraversalProducesProcessSpan(String traversal) {\n     String queueUrl = \"http://localhost:\" + sqsPort + \"/000000000000/testSdkSqs\";\n     sqsClient.createQueue(\"testSdkSqs\");\n     sqsClient.sendMessage(new SendMessageRequest(queueUrl, \"message\"));\n-    testing().waitForTraces(2);\n-    testing().clearData();\n-\n     List<Message> messages = sqsClient.receiveMessage(queueUrl).getMessages();\n-    Context previous = Context.current();\n     boolean iteratorTraversal = !traversal.equals(\"spliterator\");\n+    List<Consumer<TraceAssert>> assertions = new ArrayList<>();\n+    assertions.add(trace -> trace.hasSpansSatisfyingExactly(this::createQueueSpan));",
+      "id": "PRRT_kwDODJKVX86-Q6Zy",
+      "opened": "2026-12-01T20:00:53Z",
+      "path": "instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsSuppressReceiveSpansTest.java",
+      "replies": [
+        {
+          "at": "2026-12-01T20:10:12Z",
+          "body": "Updated in c51cf38f. Focused SQS and scheduler tests and Spotless checks passed, including Pekko Scala 2.12, 2.13, and 3.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21777#discussion_r4760280062"
+        }
+      ],
+      "reviewed": "c42e52930e0ed2d522babeb44b14f288a3b7673b",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21777#discussion_r4760155567"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Please update this existing PR directly on open-telemetry/opentelemetry-java-instrumentation branch otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-c9008f65361ed2a82a243440642a8a150942510a7256f08bdfc7178c907539a4. Do not start a separate PR as a workaround. Keep any branch GitHub assigns for this work, including any platform-assigned follow-up branch; do not rename or replace it.\n\nRevise commit c51cf38f72e489e1fac00d2f0ae2a324c8440e7b for readability. It replaced a single `if` with two concatenated sequences in each Scala scheduler test and repeated the same name-and-root assertions throughout the SQS traversal tests.\n\n- In `AkkaSchedulerTest.scala` and `PekkoSchedulerTest.scala`, revert only the changes made by c51cf38f in those files, restoring their assertion code as of c42e52930e0ed2d522babeb44b14f288a3b7673b. Keep the original PR's inherited `future`, `before delay`, and `after delay` probes and their exact parentage checks. Do not rework the Scala assertions another way.\n- In `AbstractSqsSuppressReceiveSpansTest`, keep the narrower traversal assertions, but extract two small shared `SpanDataAssert` helpers that check only the queue creation span's name and root status and the producer span's name and root status, respectively. Use those helpers in the four changed traversal tests in place of the repeated lambdas and in the existing full-attribute `createQueueSpan` and `publishSpan` assertions to avoid repeating the same names and root checks. Preserve the full assertions' span kinds and attributes. Leave the traversal probes, exact trace shapes and parentage, and metrics assertions unchanged.\n\nKeep the rest of the PR untouched and run focused tests where feasible.",
+      "created": "2026-12-01T20:21:39Z",
+      "hunk": "@@ -157,36 +156,47 @@ void testOnlyFirstIteratorTraversalProducesProcessSpan(String traversal) {\n     String queueUrl = \"http://localhost:\" + sqsPort + \"/000000000000/testSdkSqs\";\n     sqsClient.createQueue(\"testSdkSqs\");\n     sqsClient.sendMessage(new SendMessageRequest(queueUrl, \"message\"));\n-    testing().waitForTraces(2);\n-    testing().clearData();\n-\n     List<Message> messages = sqsClient.receiveMessage(queueUrl).getMessages();\n-    Context previous = Context.current();\n     boolean iteratorTraversal = !traversal.equals(\"spliterator\");\n+    List<Consumer<TraceAssert>> assertions = new ArrayList<>();\n+    assertions.add(trace ->\n+        trace.hasSpansSatisfyingExactly(span -> span.hasName(\"SQS.CreateQueue\").hasNoParent()));",
+      "id": "PRRT_kwDODJKVX86-RhqI",
+      "opened": "2026-12-01T20:21:39Z",
+      "path": "instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsSuppressReceiveSpansTest.java",
+      "replies": [
+        {
+          "at": "2026-12-01T20:31:25Z",
+          "body": "Updated in 65a23f98. Focused SQS and scheduler tests and Spotless checks passed, including Pekko Scala 2.12, 2.13, and 3.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21777#discussion_r4760555368"
+        }
+      ],
+      "reviewed": "c51cf38f72e489e1fac00d2f0ae2a324c8440e7b",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21777#discussion_r4760426528"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Please update this existing PR directly on open-telemetry/opentelemetry-java-instrumentation branch `otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-c9008f65361ed2a82a243440642a8a150942510a7256f08bdfc7178c907539a4`. Do not start a separate PR as a workaround. Keep the branch GitHub assigns, including any platform-assigned follow-up branch; do not rename or replace it.\n\nMake only these test changes to simplify the context probes:\n\n- In `AkkaSchedulerTest.scala` and `PekkoSchedulerTest.scala`, rename `before delay` to `future continuation` and `after delay` to `scheduled continuation`, in both probe creation and the exact trace assertions. Keep both probes and the existing `future` probe, with the same inherited parentage and span order. Do not rewrite the Scala assertion structure.\n- In `KtorServerExternalJobTest.kt`, remove the `before join $requestIndex` probe and its assertion. Keep the `after join $requestIndex` and `async $requestIndex` probes, their request-specific labels derived from the request input, their exact expected server parent, and the recording-state check. `Job.join()` suspends the handler; the post-join probe checks that the correct request context is restored, and `async` tests a separate handoff.\n- In `AbstractSqsSuppressReceiveSpansTest.java`, in `testNestedTraversalRestoresOuterProcessScope`, remove `before nested traversal` and its assertion. Keep `nested callback` parented to the inner process span, `after nested traversal` parented to the outer process span, and `after traversal` as a root. Keep the exact trace checks, metrics, and the separate numbered post-traversal probes after each attempt in `testOnlyFirstIteratorTraversalProducesProcessSpan` unchanged.\n\nLeave Reactor Netty, other tests, and the test guidance unchanged. Keep this test-only and run the focused changed tests where feasible.",
+      "created": "2026-12-02T03:15:26Z",
+      "hunk": "@@ -6,43 +6,64 @@\n package io.opentelemetry.javaagent.instrumentation.akkaactor\n \n import akka.pattern.after\n-import io.opentelemetry.api.GlobalOpenTelemetry\n-import io.opentelemetry.api.trace.Span\n+import io.opentelemetry.instrumentation.testing.junit.{\n+  AgentInstrumentationExtension,\n+  InstrumentationExtension\n+}\n+import io.opentelemetry.sdk.testing.assertj.{SpanDataAssert, TraceAssert}\n import org.assertj.core.api.Assertions.assertThat\n-import org.junit.jupiter.api.Test\n+import org.junit.jupiter.api.{Test, TestInstance}\n+import org.junit.jupiter.api.extension.RegisterExtension\n+\n+import java.util.function.Consumer\n+import scala.collection.JavaConverters._\n import scala.concurrent.{Await, Future}\n import scala.concurrent.duration.DurationInt\n \n+@TestInstance(TestInstance.Lifecycle.PER_CLASS)\n class AkkaSchedulerTest {\n \n+  @RegisterExtension val testing: InstrumentationExtension =\n+    AgentInstrumentationExtension.create\n+\n   @Test\n   def checkThatSpanWorksWithAkkaScheduledEvents(): Unit = {\n     val system = AkkaActors.system\n     implicit val executionContext = system.dispatcher\n-    val tracer = GlobalOpenTelemetry.get.getTracer(\"test-tracer\")\n+    val tracer = testing.getOpenTelemetry.getTracer(\"test\")\n     val initialSpan = tracer.spanBuilder(\"test\").startSpan()\n     val scope = initialSpan.makeCurrent()\n     try {\n       val futureResult = for {\n         result1 <- Future {\n-          compareSpanContexts(Span.current(), initialSpan)\n+          tracer.spanBuilder(\"future\").startSpan().end()",
+      "id": "PRRT_kwDODJKVX86-aQPN",
+      "opened": "2026-12-02T03:15:26Z",
+      "path": "instrumentation/akka/akka-actor-2.3/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/akkaactor/AkkaSchedulerTest.scala",
+      "replies": [
+        {
+          "at": "2026-12-02T03:23:09Z",
+          "body": "Updated in 3c7e8379. Focused scheduler, Ktor, and SQS tests and scoped Spotless checks passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21777#discussion_r4764295791"
+        }
+      ],
+      "reviewed": "65a23f981defbc3b02574d9098595af34c40b1ee",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21777#discussion_r4764245881"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "There is no probe of the context active before the nested traversal, so this no longer verifies the removed before/after scope-identity check. An incorrect entry context followed by the expected outer Process context on exit satisfies these assertions. Add a `before nested traversal` probe and assert that both outer probes inherit the same Process span.",
+      "created": "2026-12-02T03:31:12Z",
+      "hunk": "@@ -238,22 +263,31 @@ void testNestedTraversalRestoresOuterProcessScope() {\n     ReceiveMessageResult outer = sqsClient.receiveMessage(queueUrl);\n     sqsClient.sendMessage(new SendMessageRequest(queueUrl, \"inner\"));\n     ReceiveMessageResult inner = sqsClient.receiveMessage(queueUrl);\n-    testing().waitForTraces(3);\n-    testing().clearData();\n-\n     outer\n         .getMessages()\n         .forEach(message -> {\n-          Context outerContext = Context.current();\n-          inner\n-              .getMessages()\n-              .forEach(nested ->\n-                  assertThat(Span.current().getSpanContext())\n-                      .isNotEqualTo(Span.fromContext(outerContext).getSpanContext()));\n-          assertThat(Span.current().getSpanContext())\n-              .isEqualTo(Span.fromContext(outerContext).getSpanContext());\n+          inner.getMessages().forEach(nested -> testing().runWithSpan(\"nested callback\", () -> {}));\n+          testing().runWithSpan(\"after nested traversal\", () -> {});",
+      "id": "PRRT_kwDODJKVX86-afM4",
+      "opened": "2026-12-02T03:31:13Z",
+      "path": "instrumentation/aws-sdk/aws-sdk-1.11/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AbstractSqsSuppressReceiveSpansTest.java",
+      "replies": [
+        {
+          "at": "2026-12-02T03:32:25Z",
+          "body": "The `forEach` case in `testOnlyFirstIteratorTraversalProducesProcessSpan` already checks that the same traced iterator makes the process span current at callback entry. This nested test checks the inner process span during the callback, the exact outer process span immediately after it returns, and no current span after the outer traversal ends. `SqsTracingListTest.nestedTraversalRestoresOuterScopeAndCapturedContext` also retains the direct context identity check. I’m keeping the nested integration test focused on the scope transitions rather than adding another entry probe.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21777#discussion_r4764355300"
+        }
+      ],
+      "reviewed": "3c7e8379353e0cb98e25d7f34e681e8491e7353c",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21777#discussion_r4764347722"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The removed `before`/`after` equality checked that joining the external job preserved the handler's existing span. Both replacement probes run after `join()`, so a wrong context at handler entry followed by the correct server context after resumption now passes. Add a request-labelled `before join` probe and assert that it and `after join` inherit the same server span.",
+      "created": "2026-12-02T03:31:13Z",
+      "hunk": "@@ -40,40 +39,40 @@ class KtorServerExternalJobTest {\n \n   @Test\n   fun `requests retain their own context after awaiting an external job`() {\n+    val tracer = testing.openTelemetry.getTracer(\"test\")\n     val dispatcher = Executors.newSingleThreadExecutor().asCoroutineDispatcher()\n     val externalScope = CoroutineScope(dispatcher)\n     // Create these jobs outside any request context, as in the regression from #18373.\n     val jobs = List(4) {\n       externalScope.launch(start = CoroutineStart.LAZY) { delay(50) }\n     }\n-    val requestIndex = AtomicInteger()\n     // CIO avoids a Netty server span masking a loss of the Ktor request context.\n     val server = embeddedServer(CIO, port = 0) {\n       // The Java agent installs the instrumentation. Do not install KtorServerTelemetry here.\n       routing {\n         get(\"/external-job\") {\n-          val before = Span.current().spanContext\n-          jobs[requestIndex.getAndIncrement()].join()\n-          val after = Span.current()\n-          val childTraceId = externalScope.async { Span.current().spanContext.traceId }.await()\n-          call.respondText(\"${before.spanId},${after.spanContext.traceId},${after.spanContext.spanId},${after.isRecording},$childTraceId\")\n+          val requestIndex = checkNotNull(call.request.queryParameters[\"index\"]).toInt()\n+          jobs[requestIndex].join()\n+          tracer.spanBuilder(\"after join $requestIndex\").startSpan().end()",
+      "id": "PRRT_kwDODJKVX86-afNR",
+      "opened": "2026-12-02T03:31:13Z",
+      "path": "instrumentation/ktor/ktor-3.0/javaagent/src/externalJobTest/kotlin/io/opentelemetry/javaagent/instrumentation/ktor/v3_0/KtorServerExternalJobTest.kt",
+      "replies": [
+        {
+          "at": "2026-12-02T03:32:25Z",
+          "body": "The Ktor 3.0 agent HTTP server tests already assert that a span started on handler entry inherits the Ktor server span. This test targets the failure in #18373, where entry was correct and the context was lost on resumption. The request-labelled `after join` probe checks the exact server parent, and the `async` probe checks the next handoff. I’m keeping this test focused on those two boundaries.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21777#discussion_r4764355301"
+        }
+      ],
+      "reviewed": "3c7e8379353e0cb98e25d7f34e681e8491e7353c",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21777#discussion_r4764347770"
+    }
+  ]
+}

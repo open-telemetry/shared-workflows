@@ -1,0 +1,67 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b76ddf4b228b5e8156f59bda30bc340d9ac1e635427f0e302dcccddcc0e215cc",
+  "input_digest": "76e8133b18a5cef36168d92bf0a294121f87bfdd1ef70f4872189acd7a2c053c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/178e88fcfe9fd45f2e8a43eb36ee3498c00977a4/scenarios/http/java/google-http-client/opentelemetry-javaagent/src/main/java/GoogleHttpClientJavaagentClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/178e88fcfe9fd45f2e8a43eb36ee3498c00977a4/scenarios/http/java/google-http-client/opentelemetry-javaagent/client/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/178e88fcfe9fd45f2e8a43eb36ee3498c00977a4/scenarios/http/java/google-http-client/scenarios/src/main/java/io/opentelemetry/conformance/http/googlehttpclient/GoogleHttpClientClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b05e965f0dae3470e44fd694f22eeb934d25bca1/scenarios/http/java/google-http-client/opentelemetry-javaagent/src/main/java/GoogleHttpClientJavaagentClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b05e965f0dae3470e44fd694f22eeb934d25bca1/scenarios/http/java/google-http-client/opentelemetry-javaagent/client/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b05e965f0dae3470e44fd694f22eeb934d25bca1/scenarios/http/java/google-http-client/scenarios/src/main/java/io/opentelemetry/conformance/http/googlehttpclient/GoogleHttpClientClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/d95c6bb41a31b6c61600e78e546def6253d02ab8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "scenario_run: otel-conformance-java run google-http-client:opentelemetry-javaagent io.opentelemetry.conformance.http.googlehttpclient.GoogleHttpClientClientScenario",
+          "path": "scenarios/http/java/google-http-client/opentelemetry-javaagent/client/conformance.yaml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b05e965f0dae3470e44fd694f22eeb934d25bca1/scenarios/http/java/google-http-client/opentelemetry-javaagent/client/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "scenario_run: otel-conformance-java run google-http-client:opentelemetry-javaagent GoogleHttpClientJavaagentClientScenario",
+          "path": "scenarios/http/java/google-http-client/opentelemetry-javaagent/client/conformance.yaml",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/178e88fcfe9fd45f2e8a43eb36ee3498c00977a4/scenarios/http/java/google-http-client/opentelemetry-javaagent/client/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DLEo1",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d95c6bb41a31b6c61600e78e546def6253d02ab8/scenarios/http/java/google-http-client/opentelemetry-javaagent/client/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b05e965f0dae3470e44fd694f22eeb934d25bca1/scenarios/http/java/google-http-client/opentelemetry-javaagent/client/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d95c6bb41a31b6c61600e78e546def6253d02ab8/scenarios/http/java/google-http-client/opentelemetry-javaagent/client/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b05e965f0dae3470e44fd694f22eeb934d25bca1/scenarios/http/java/google-http-client/opentelemetry-javaagent/client/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/91179fdde6d03ac6df5d6d351200538ebf34ded8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "env:\n  # Keep Java runtime metrics out of this HTTP-only conformance report.\n  OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED: \"false\"",
+          "path": "scenarios/http/java/google-http-client/opentelemetry-javaagent/client/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b05e965f0dae3470e44fd694f22eeb934d25bca1/scenarios/http/java/google-http-client/opentelemetry-javaagent/client/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "env:\n  OTEL_INSTRUMENTATION_COMMON_DEFAULT_ENABLED: \"false\"\n  OTEL_INSTRUMENTATION_GOOGLE_HTTP_CLIENT_ENABLED: \"true\"",
+          "path": "scenarios/http/java/google-http-client/opentelemetry-javaagent/client/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d95c6bb41a31b6c61600e78e546def6253d02ab8/scenarios/http/java/google-http-client/opentelemetry-javaagent/client/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DS8hi",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

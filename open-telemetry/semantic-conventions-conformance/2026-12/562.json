@@ -1,0 +1,25 @@
+{
+  "head": "b5311e1fd9be782f6100358caca3e90fb3cdef3f",
+  "merge": "41bdfe0532627f0566ecaa49879758eb3192aba3",
+  "merged": "2026-12-22T16:57:54Z",
+  "missing_roots": 0,
+  "number": 562,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The SDK project directly references both packages, but `OpenTelemetry` remains pinned to `1.20.1`. The `1.21.0` OTLP exporter requires `OpenTelemetry >= 1.21.0`, so NuGet's direct-dependency-wins resolution produces a NU1605 package downgrade and fails the .NET build. Update the core SDK pin alongside the exporter.",
+      "created": "2026-12-08T05:47:54Z",
+      "hunk": "@@ -14,9 +14,9 @@\n \n   <ItemGroup>\n     <PackageVersion Include=\"OpenTelemetry\" Version=\"1.20.1\" />\n-    <PackageVersion Include=\"OpenTelemetry.Exporter.OpenTelemetryProtocol\" Version=\"1.20.1\" />\n+    <PackageVersion Include=\"OpenTelemetry.Exporter.OpenTelemetryProtocol\" Version=\"1.21.0\" />",
+      "id": "PRRT_kwDOTuzK5c7BBpCr",
+      "opened": "2026-12-08T05:47:54Z",
+      "path": "tools/dotnet/Directory.Packages.props",
+      "replies": [],
+      "reviewed": "ef25f63593470a4068f9257af41613410581c19d",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/562#discussion_r4836506222"
+    }
+  ]
+}

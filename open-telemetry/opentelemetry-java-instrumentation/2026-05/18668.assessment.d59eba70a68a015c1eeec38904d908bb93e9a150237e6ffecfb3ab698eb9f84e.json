@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "73c2728cabc4e8fd583360e93c578eab7d266abb98ca16e9718605fcd2fafa14",
+  "input_digest": "d59eba70a68a015c1eeec38904d908bb93e9a150237e6ffecfb3ab698eb9f84e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e8b6545dcb4567b9f09a45a6666caa9aabe971f5/.github/instructions/java-tests.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b793a9f43f84e571ed3609ffefef98fca65a1aab/.github/instructions/java-tests.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/717046cff0e2b76672ab5d40a8598aa5e546e1c4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "---\napplyTo: \"**/*.java\"\n---\n\n# Java Test Rules (first-pass review)\n\nThis file is loaded for all Java changes, but the rules below apply only when\nreviewing test code (e.g. `src/test/**`, `src/*Test/**`, and `testing/`\nmodules). Skip them on production sources.",
+          "path": ".github/instructions/java-tests.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b793a9f43f84e571ed3609ffefef98fca65a1aab/.github/instructions/java-tests.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "---\napplyTo: \"**/*.java\"\n---\n\n# Java Test Rules (first-pass review)\n\nApply only to changes in test code.",
+          "path": ".github/instructions/java-tests.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e8b6545dcb4567b9f09a45a6666caa9aabe971f5/.github/instructions/java-tests.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86A2zYk",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

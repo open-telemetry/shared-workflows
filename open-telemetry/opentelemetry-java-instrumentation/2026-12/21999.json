@@ -1,0 +1,25 @@
+{
+  "head": "f058a631e632c66476ebc0a681cb1fa3daaf243c",
+  "merge": "72ac3ab6fdb878a5ffabd9cd5b1a652ee8be566c",
+  "merged": "2026-12-15T13:21:11Z",
+  "missing_roots": 0,
+  "number": 21999,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The loop treats option values as option names: `SCAN 0 TYPE match MATCH sensitive:*` becomes `SCAN 0 TYPE match ? sensitive:*`, exposing the pattern in query telemetry despite sanitization being enabled. Consume COUNT/TYPE values together with their options so only option names trigger MATCH masking, and add a regression case for this ordering.",
+      "created": "2026-12-14T15:43:45Z",
+      "hunk": "@@ -430,6 +433,32 @@ public String sanitize(String command, List<?> args) {\n     }\n   }\n \n+  // keeps scan command prefixes but masks the value associated with MATCH\n+  static final class Scan implements CommandSanitizer {\n+    private final int numOfArgsBeforeOptions;\n+\n+    Scan(int numOfArgsBeforeOptions) {\n+      this.numOfArgsBeforeOptions = numOfArgsBeforeOptions;\n+    }\n+\n+    @Override\n+    public String sanitize(String command, List<?> args) {\n+      StringBuilder sanitized = new StringBuilder(command);\n+      for (int i = 0; i < args.size(); ++i) {\n+        String arg = argToString(args.get(i));\n+        sanitized.append(\" \").append(arg);\n+        if (i >= numOfArgsBeforeOptions && \"MATCH\".equalsIgnoreCase(arg) && i + 1 < args.size()) {\n+          sanitized.append(\" ?\");\n+          ++i;\n+        }",
+      "id": "PRRT_kwDODJKVX87D4-2-",
+      "opened": "2026-12-14T15:43:46Z",
+      "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/RedisCommandSanitizer.java",
+      "replies": [],
+      "reviewed": "e285949d3d351e14bf4647b6ff5c6487e9b77510",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21999#discussion_r4915675947"
+    }
+  ]
+}

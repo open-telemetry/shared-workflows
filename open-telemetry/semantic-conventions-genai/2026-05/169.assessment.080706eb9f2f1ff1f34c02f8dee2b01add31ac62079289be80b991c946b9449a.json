@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d5cf6fcf438c061a1f1f76280ea209bf6792fcfcfdcb6a1d2a55df502d5bbf99",
+  "input_digest": "080706eb9f2f1ff1f34c02f8dee2b01add31ac62079289be80b991c946b9449a",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3412f29e0f5209b23a7aa8671abffdab969d8e2c/.github/scripts/pull-request-dashboard/state_branch.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7efdc2a900f183b49520f8ce4e389d450a50cf53/.github/scripts/pull-request-dashboard/state_branch.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/7b8c9ec95bde180ca02d348545a01ee0c01d7e2f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def reset_state(state_dir: Path, state_branch: str) -> bool:\n    if not fetch_state_branch(state_branch, required=False):\n        return False\n    run([\"git\", \"reset\", \"--hard\", f\"origin/{state_branch}\"], cwd=state_dir)\n    return True",
+          "path": ".github/scripts/pull-request-dashboard/state_branch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/7efdc2a900f183b49520f8ce4e389d450a50cf53/.github/scripts/pull-request-dashboard/state_branch.py"
+        },
+        "reviewed": {
+          "excerpt": "def reset_state(state_dir: Path, state_branch: str) -> None:\n    run([\"git\", \"reset\", \"--hard\", f\"origin/{state_branch}\"], cwd=state_dir)",
+          "path": ".github/scripts/pull-request-dashboard/state_branch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/3412f29e0f5209b23a7aa8671abffdab969d8e2c/.github/scripts/pull-request-dashboard/state_branch.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6DAoVC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7b8c9ec95bde180ca02d348545a01ee0c01d7e2f/.github/scripts/pull-request-dashboard/state_branch.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7efdc2a900f183b49520f8ce4e389d450a50cf53/.github/scripts/pull-request-dashboard/state_branch.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/1d21fd5b8fa801e2006c9053ee81e69be47603c6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        print(f\"push rejected (attempt {attempt}); refetching and retrying\", file=sys.stderr)\n        if not reset_state(state_dir, state_branch):\n            return 1\n    return 1",
+          "path": ".github/scripts/pull-request-dashboard/state_branch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/7efdc2a900f183b49520f8ce4e389d450a50cf53/.github/scripts/pull-request-dashboard/state_branch.py"
+        },
+        "reviewed": {
+          "excerpt": "        print(f\"push rejected (attempt {attempt}); refetching and retrying\", file=sys.stderr)\n        reset_state(state_dir, state_branch)\n    return 1",
+          "path": ".github/scripts/pull-request-dashboard/state_branch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/7b8c9ec95bde180ca02d348545a01ee0c01d7e2f/.github/scripts/pull-request-dashboard/state_branch.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6DAyQT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

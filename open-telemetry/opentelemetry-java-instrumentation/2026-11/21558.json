@@ -1,0 +1,319 @@
+{
+  "head": "5a8a1f87938ec8f1d60f1dd29fe80dd614c12977",
+  "merge": "e3cbc6fe0bdf003028351b602154c9224863004d",
+  "merged": "2026-11-29T19:09:14Z",
+  "missing_roots": 0,
+  "number": 21558,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The manifest fallback used when `pom.properties` is absent has no automated coverage, so regressions could silently disable Restlet instrumentation for supported repackaged JARs. Add fixture-JAR tests through `classLoaderMatcher()` in a `unitTests` suite, covering a supported Restlet manifest without the descriptor and rejection of unsupported versions or missing, malformed, or non-Restlet metadata.",
+      "created": "2026-11-27T21:44:14Z",
+      "hunk": "@@ -0,0 +1,105 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.restlet.v2_5;\n+\n+import static io.opentelemetry.javaagent.extension.matcher.AgentElementMatchers.hasClassesNamed;\n+import static java.util.Arrays.asList;\n+\n+import com.google.auto.service.AutoService;\n+import io.opentelemetry.instrumentation.api.internal.cache.Cache;\n+import io.opentelemetry.javaagent.bootstrap.internal.ClassLoaderMatcherCacheHolder;\n+import io.opentelemetry.javaagent.bootstrap.internal.InClassLoaderMatcher;\n+import io.opentelemetry.javaagent.extension.instrumentation.InstrumentationModule;\n+import io.opentelemetry.javaagent.extension.instrumentation.TypeInstrumentation;\n+import java.io.IOException;\n+import java.io.InputStream;\n+import java.net.URL;\n+import java.net.URLConnection;\n+import java.util.List;\n+import java.util.Properties;\n+import java.util.jar.Attributes;\n+import java.util.jar.Manifest;\n+import java.util.regex.Pattern;\n+import javax.annotation.Nullable;\n+import net.bytebuddy.matcher.ElementMatcher;\n+\n+@AutoService(InstrumentationModule.class)\n+public class RestletInstrumentationModule extends InstrumentationModule {\n+\n+  private static final Pattern SUPPORTED_VERSION =\n+      Pattern.compile(\"2\\\\.(?:[5-9]|[1-9][0-9]+)\\\\.[0-9]+(?:-.*)?\");\n+  private static final Cache<ClassLoader, Boolean> supportedLoaders = Cache.weak();\n+\n+  static {\n+    ClassLoaderMatcherCacheHolder.addCache(supportedLoaders);\n+  }\n+\n+  public RestletInstrumentationModule() {\n+    super(\"restlet-2.5\", \"restlet-2.0\", \"restlet\");\n+  }\n+\n+  @Override\n+  public ElementMatcher.Junction<ClassLoader> classLoaderMatcher() {\n+    return hasClassesNamed(\"org.restlet.Request\")\n+        .and(loader ->\n+            supportedLoaders.computeIfAbsent(\n+                loader, RestletInstrumentationModule::hasSupportedVersion));\n+  }\n+\n+  private static boolean hasSupportedVersion(ClassLoader loader) {\n+    boolean wasInMatcher = InClassLoaderMatcher.getAndSet(true);\n+    try {\n+      return readVersionMetadata(loader);\n+    } finally {\n+      InClassLoaderMatcher.set(wasInMatcher);\n+    }\n+  }\n+\n+  private static boolean readVersionMetadata(ClassLoader loader) {\n+    // Engine.VERSION says \"2.5-RC1\" in both the release candidate and the 2.5.0 release.\n+    // Read version metadata from the same artifact as Request without loading the class.\n+    URL requestClass = loader.getResource(\"org/restlet/Request.class\");\n+    if (requestClass == null) {\n+      return false;\n+    }\n+\n+    try (InputStream input =\n+        openMetadata(requestClass, \"maven/org.restlet/org.restlet/pom.properties\")) {\n+      Properties properties = new Properties();\n+      properties.load(input);\n+      return isSupportedVersion(properties.getProperty(\"version\"));\n+    } catch (IOException ignored) {\n+      // Some packaging removes the Maven descriptor but retains the Restlet bundle manifest.\n+    } catch (IllegalArgumentException ignored) {\n+      return false;\n+    }\n+\n+    try (InputStream input = openMetadata(requestClass, \"MANIFEST.MF\")) {\n+      Attributes attributes = new Manifest(input).getMainAttributes();\n+      return \"org.restlet\".equals(attributes.getValue(\"Bundle-SymbolicName\"))\n+          && isSupportedVersion(attributes.getValue(\"Bundle-Version\"));",
+      "id": "PRRT_kwDODJKVX8688TFF",
+      "opened": "2026-11-27T21:44:15Z",
+      "path": "instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java",
+      "replies": [
+        {
+          "at": "2026-11-27T21:57:49Z",
+          "body": "Added fixture-JAR tests in `717d37444f` that exercise `classLoaderMatcher()` without `pom.properties`. They cover supported versions and rejection of older versions, prereleases outside the supported range, and missing, malformed, or non-Restlet manifest metadata.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558#discussion_r4723920831"
+        }
+      ],
+      "reviewed": "36c8e6ed94e0ba8e612d26b1eb468c7045a99dda",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558#discussion_r4723847105"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please revert the changes to this generated file. `.github/instructions/instrumentation-list.instructions.md:7–8` explicitly reserves its updates for the nightly metadata workflow. The module metadata, Muzzle range, and collection-task changes already provide the inputs needed to regenerate the Restlet entry.",
+      "created": "2026-11-27T21:44:14Z",
+      "hunk": "@@ -16244,84 +16244,24 @@ libraries:\n   configuration_refs:\n   - otel.instrumentation.resources.experimental.process-command-attributes.enabled\n   - otel.resource.providers.host-id.enabled\n-- name: restlet-1.1\n+- name: restlet-2.5",
+      "id": "PRRT_kwDODJKVX8688TFj",
+      "opened": "2026-11-27T21:44:15Z",
+      "path": "docs/instrumentation-list.yaml",
+      "replies": [
+        {
+          "at": "2026-11-27T21:57:49Z",
+          "body": "Restored `docs/instrumentation-list.yaml` to the PR base in `717d37444f`. The updated module metadata, Muzzle range, and collection task remain in the PR for the nightly workflow.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558#discussion_r4723920815"
+        }
+      ],
+      "reviewed": "36c8e6ed94e0ba8e612d26b1eb468c7045a99dda",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558#discussion_r4723847146"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Please address the two findings from Copilot review 6093595362 directly on this PR in open-telemetry/opentelemetry-java-instrumentation, on its existing `copilot/update-restlet-support` head. Do not create a follow-up PR as a workaround; keep the platform-assigned branch if GitHub creates one, and do not rename or replace it.\n\n1. Add focused automated fixture-JAR coverage of the Restlet `classLoaderMatcher()` metadata fallback in the javaagent module, using the repository's existing test suite conventions. Prove a supported manifest still matches when `pom.properties` is absent, and that unsupported versions and absent, malformed, or non-Restlet manifest metadata do not match. Exercise the classloader matcher rather than only testing the version regex, and avoid unrelated production changes.\n2. Restore `docs/instrumentation-list.yaml` to the PR base version so it has no PR diff. `.github/instructions/instrumentation-list.instructions.md` reserves it for the nightly metadata workflow. Keep the updated Restlet `metadata.yaml`, Muzzle range, and `.github/scripts/instrumentations.sh` as inputs, and keep the supported library documentation, FOSSA configuration, and breaking change changelog updates.\n\nRun the narrow tests for the matcher and ensure the new suite is wired into `check`. Preserve the existing Restlet 2.5+ 2.x support range, Maven Central dependency wiring, emitted scope, and instrumentation enablement names.",
+      "created": "2026-11-27T21:46:42Z",
+      "hunk": "@@ -0,0 +1,105 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.restlet.v2_5;\n+\n+import static io.opentelemetry.javaagent.extension.matcher.AgentElementMatchers.hasClassesNamed;\n+import static java.util.Arrays.asList;\n+\n+import com.google.auto.service.AutoService;\n+import io.opentelemetry.instrumentation.api.internal.cache.Cache;\n+import io.opentelemetry.javaagent.bootstrap.internal.ClassLoaderMatcherCacheHolder;\n+import io.opentelemetry.javaagent.bootstrap.internal.InClassLoaderMatcher;\n+import io.opentelemetry.javaagent.extension.instrumentation.InstrumentationModule;\n+import io.opentelemetry.javaagent.extension.instrumentation.TypeInstrumentation;\n+import java.io.IOException;\n+import java.io.InputStream;\n+import java.net.URL;\n+import java.net.URLConnection;\n+import java.util.List;\n+import java.util.Properties;\n+import java.util.jar.Attributes;\n+import java.util.jar.Manifest;\n+import java.util.regex.Pattern;\n+import javax.annotation.Nullable;\n+import net.bytebuddy.matcher.ElementMatcher;\n+\n+@AutoService(InstrumentationModule.class)\n+public class RestletInstrumentationModule extends InstrumentationModule {\n+\n+  private static final Pattern SUPPORTED_VERSION =\n+      Pattern.compile(\"2\\\\.(?:[5-9]|[1-9][0-9]+)\\\\.[0-9]+(?:-.*)?\");\n+  private static final Cache<ClassLoader, Boolean> supportedLoaders = Cache.weak();\n+\n+  static {\n+    ClassLoaderMatcherCacheHolder.addCache(supportedLoaders);\n+  }\n+\n+  public RestletInstrumentationModule() {\n+    super(\"restlet-2.5\", \"restlet-2.0\", \"restlet\");\n+  }\n+\n+  @Override\n+  public ElementMatcher.Junction<ClassLoader> classLoaderMatcher() {\n+    return hasClassesNamed(\"org.restlet.Request\")\n+        .and(loader ->\n+            supportedLoaders.computeIfAbsent(\n+                loader, RestletInstrumentationModule::hasSupportedVersion));\n+  }\n+\n+  private static boolean hasSupportedVersion(ClassLoader loader) {\n+    boolean wasInMatcher = InClassLoaderMatcher.getAndSet(true);\n+    try {\n+      return readVersionMetadata(loader);\n+    } finally {\n+      InClassLoaderMatcher.set(wasInMatcher);\n+    }\n+  }\n+\n+  private static boolean readVersionMetadata(ClassLoader loader) {\n+    // Engine.VERSION says \"2.5-RC1\" in both the release candidate and the 2.5.0 release.\n+    // Read version metadata from the same artifact as Request without loading the class.\n+    URL requestClass = loader.getResource(\"org/restlet/Request.class\");\n+    if (requestClass == null) {\n+      return false;\n+    }\n+\n+    try (InputStream input =\n+        openMetadata(requestClass, \"maven/org.restlet/org.restlet/pom.properties\")) {\n+      Properties properties = new Properties();\n+      properties.load(input);\n+      return isSupportedVersion(properties.getProperty(\"version\"));\n+    } catch (IOException ignored) {\n+      // Some packaging removes the Maven descriptor but retains the Restlet bundle manifest.\n+    } catch (IllegalArgumentException ignored) {\n+      return false;\n+    }\n+\n+    try (InputStream input = openMetadata(requestClass, \"MANIFEST.MF\")) {\n+      Attributes attributes = new Manifest(input).getMainAttributes();",
+      "id": "PRRT_kwDODJKVX8688U6h",
+      "opened": "2026-11-27T21:46:42Z",
+      "path": "instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java",
+      "replies": [
+        {
+          "at": "2026-11-27T21:55:04Z",
+          "body": "Addressed in 717d3744. All 11 matcher cases and Spotless pass; `check` includes the suite in both dependency modes. CodeQL analysis was skipped because its database was too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558#discussion_r4723906708"
+        }
+      ],
+      "reviewed": "36c8e6ed94e0ba8e612d26b1eb468c7045a99dda",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558#discussion_r4723859797"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please remove `@Nullable` from this test parameter and delete its import. `.github/instructions/java-style.instructions.md:95–96` explicitly excludes nullability annotations from test code; the null manifest case can remain in the parameterized inputs without the annotation.",
+      "created": "2026-11-27T22:03:10Z",
+      "hunk": "@@ -0,0 +1,77 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.restlet.v2_5;\n+\n+import static java.nio.charset.StandardCharsets.UTF_8;\n+import static org.assertj.core.api.Assertions.assertThat;\n+import static org.junit.jupiter.params.provider.Arguments.argumentSet;\n+\n+import java.io.IOException;\n+import java.net.URL;\n+import java.net.URLClassLoader;\n+import java.nio.file.Files;\n+import java.nio.file.Path;\n+import java.util.jar.JarEntry;\n+import java.util.jar.JarOutputStream;\n+import java.util.stream.Stream;\n+import javax.annotation.Nullable;\n+import org.junit.jupiter.api.io.TempDir;\n+import org.junit.jupiter.params.ParameterizedTest;\n+import org.junit.jupiter.params.provider.Arguments;\n+import org.junit.jupiter.params.provider.MethodSource;\n+\n+class RestletInstrumentationModuleTest {\n+\n+  @ParameterizedTest\n+  @MethodSource(\"manifests\")\n+  void matchesManifestFallback(@Nullable String manifest, boolean expected, @TempDir Path tempDir)",
+      "id": "PRRT_kwDODJKVX8688i4U",
+      "opened": "2026-11-27T22:03:10Z",
+      "path": "instrumentation/restlet/restlet-2.5/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModuleTest.java",
+      "replies": [
+        {
+          "at": "2026-11-27T22:19:30Z",
+          "body": "Removed the test-only `@Nullable` annotation and its import in `6b0aabc160`. The missing-manifest case still passes `null` to the matcher test.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558#discussion_r4724050546"
+        }
+      ],
+      "reviewed": "717d37444f2c4c4521bdbe8923619b71d441ebec",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558#discussion_r4723951782"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Please address review 6093781889 directly on this PR in open-telemetry/opentelemetry-java-instrumentation on its existing `copilot/update-restlet-support` head. Do not rename or replace the assigned branch or create a follow-up PR; keep any platform-assigned follow-up branch if GitHub creates one. Remove the `@Nullable` annotation and its import from `RestletInstrumentationModuleTest` as required by `.github/instructions/java-style.instructions.md`. Keep the null manifest case and all existing matcher coverage. Make no unrelated changes and run the focused Restlet matcher unit tests.",
+      "created": "2026-11-27T22:08:23Z",
+      "hunk": "@@ -0,0 +1,77 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.restlet.v2_5;\n+\n+import static java.nio.charset.StandardCharsets.UTF_8;\n+import static org.assertj.core.api.Assertions.assertThat;\n+import static org.junit.jupiter.params.provider.Arguments.argumentSet;\n+\n+import java.io.IOException;\n+import java.net.URL;\n+import java.net.URLClassLoader;\n+import java.nio.file.Files;\n+import java.nio.file.Path;\n+import java.util.jar.JarEntry;\n+import java.util.jar.JarOutputStream;\n+import java.util.stream.Stream;\n+import javax.annotation.Nullable;\n+import org.junit.jupiter.api.io.TempDir;\n+import org.junit.jupiter.params.ParameterizedTest;\n+import org.junit.jupiter.params.provider.Arguments;\n+import org.junit.jupiter.params.provider.MethodSource;\n+\n+class RestletInstrumentationModuleTest {\n+\n+  @ParameterizedTest\n+  @MethodSource(\"manifests\")\n+  void matchesManifestFallback(@Nullable String manifest, boolean expected, @TempDir Path tempDir)",
+      "id": "PRRT_kwDODJKVX8688moO",
+      "opened": "2026-11-27T22:08:23Z",
+      "path": "instrumentation/restlet/restlet-2.5/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModuleTest.java",
+      "replies": [
+        {
+          "at": "2026-11-27T22:15:24Z",
+          "body": "Removed `@Nullable` and its import while preserving the null-manifest case and existing matcher coverage. The focused matcher tests pass. Change: `6b0aabc1`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558#discussion_r4724016732"
+        }
+      ],
+      "reviewed": "717d37444f2c4c4521bdbe8923619b71d441ebec",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558#discussion_r4723976968"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Please fix the remaining body-only finding in review 6093964706 directly on this PR in open-telemetry/opentelemetry-java-instrumentation, on its existing `copilot/update-restlet-support` head. Do not create a follow-up PR as a workaround or rename or replace the assigned branch. Keep any platform-assigned follow-up branch if GitHub creates one.\n\nThe Restlet class loader matcher currently calls `hasSupportedVersion` from `Cache.weak().computeIfAbsent`. Despite the cache implementation's name, `AbstractWeakConcurrentMap.computeIfAbsent` invokes that mapping function inside the backing `ConcurrentHashMap.computeIfAbsent`. It therefore performs class loader callbacks and reads JAR metadata under a map lock, contrary to `.github/instructions/instrumentation-state.instructions.md`. Move those operations outside the cache mapping function and any instrumentation lock. Use the existing `ClassLoaderHasClassesNamedMatcher` pattern as a reference: obtain a small per-entry result holder inside `computeIfAbsent`, do the lookup outside the lock, and publish to that same holder only. Preserve weak class loader keys, `ClassLoaderMatcherCacheHolder` invalidation, and `InClassLoaderMatcher` behavior. An in-flight lookup must not reinsert a stale result after invalidation; racing reads are acceptable if publication is safe. Keep the existing matching range and manifest fallback behavior. Add focused regression coverage for invalidation during a lookup if practical and run the Restlet matcher unit tests. Do not change unrelated code.",
+      "created": "2026-11-27T22:36:10Z",
+      "hunk": "@@ -0,0 +1,105 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.restlet.v2_5;\n+\n+import static io.opentelemetry.javaagent.extension.matcher.AgentElementMatchers.hasClassesNamed;\n+import static java.util.Arrays.asList;\n+\n+import com.google.auto.service.AutoService;\n+import io.opentelemetry.instrumentation.api.internal.cache.Cache;\n+import io.opentelemetry.javaagent.bootstrap.internal.ClassLoaderMatcherCacheHolder;\n+import io.opentelemetry.javaagent.bootstrap.internal.InClassLoaderMatcher;\n+import io.opentelemetry.javaagent.extension.instrumentation.InstrumentationModule;\n+import io.opentelemetry.javaagent.extension.instrumentation.TypeInstrumentation;\n+import java.io.IOException;\n+import java.io.InputStream;\n+import java.net.URL;\n+import java.net.URLConnection;\n+import java.util.List;\n+import java.util.Properties;\n+import java.util.jar.Attributes;\n+import java.util.jar.Manifest;\n+import java.util.regex.Pattern;\n+import javax.annotation.Nullable;\n+import net.bytebuddy.matcher.ElementMatcher;\n+\n+@AutoService(InstrumentationModule.class)\n+public class RestletInstrumentationModule extends InstrumentationModule {\n+\n+  private static final Pattern SUPPORTED_VERSION =\n+      Pattern.compile(\"2\\\\.(?:[5-9]|[1-9][0-9]+)\\\\.[0-9]+(?:-.*)?\");\n+  private static final Cache<ClassLoader, Boolean> supportedLoaders = Cache.weak();\n+\n+  static {\n+    ClassLoaderMatcherCacheHolder.addCache(supportedLoaders);\n+  }\n+\n+  public RestletInstrumentationModule() {\n+    super(\"restlet-2.5\", \"restlet-2.0\", \"restlet\");\n+  }\n+\n+  @Override\n+  public ElementMatcher.Junction<ClassLoader> classLoaderMatcher() {\n+    return hasClassesNamed(\"org.restlet.Request\")\n+        .and(loader ->\n+            supportedLoaders.computeIfAbsent(",
+      "id": "PRRT_kwDODJKVX8688_o6",
+      "opened": "2026-11-27T22:36:10Z",
+      "path": "instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java",
+      "replies": [
+        {
+          "at": "2026-11-27T22:45:16Z",
+          "body": "Moved version detection out of `computeIfAbsent` into a weakly keyed holder; in-flight reads now publish only to their original holder, so invalidation cannot be undone. Added regression coverage proving invalidation completes during lookup and subsequent matching observes updated metadata. Restlet matcher unit tests and Spotless pass. Commit: `3210e048`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558#discussion_r4724187795"
+        }
+      ],
+      "reviewed": "6b0aabc16097d4740f80b3599807c37ae575c73e",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558#discussion_r4724143777"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/update-restlet-support`. Do not create a follow-up PR as a workaround, rename the branch, or replace it. Keep any platform-assigned follow-up branch if GitHub creates one.\n\nSimplify `RestletInstrumentationModule.classLoaderMatcher()` to the normal class-presence/absence pattern: `hasClassesNamed(\"org.restlet.Request\").and(not(hasClassesNamed(\"org.restlet.engine.component.ComponentXmlParser\")))`. The user only needs to distinguish Restlet 2.4.x from 2.5+, not enforce an exact version at runtime. We verified that the parser is in Restlet core sources for every 2.4.x release from 2.4.0 to 2.4.4 and absent from published 2.5–2.7 core JARs. Remove the custom JAR metadata reader, version parsing, weak cache, invalidation handling, and tests specific to that removed plumbing. Use narrow, meaningful coverage of 2.4 rejection and 2.5 acceptance where not already covered by Muzzle and existing integration tests; do not restore access to Talend's Maven repository for testing.\n\nKeep 2.5.0 as the supported baseline but remove the synthetic Restlet 3.0 upper bound in the matcher, Muzzle range, and related source documentation/metadata. Do not exclude `3.0.0-m1` just because it is a 3.0 milestone; let the API references checked by Muzzle decide. Maven Central JARs show `org.restlet.engine.adapter.HttpRequest` exists in m1 but is absent from m2, and the instrumentation references it. Check the actual Muzzle outcome, and handle genuine incompatible milestone artifacts narrowly if necessary rather than declaring all 3.x unsupported or adding version workarounds. The 2.5.0 RC has the same classes and public/protected signatures as 2.5.0, so no artificial runtime check for RC1 is needed; update verification expectations as needed without lowering the documented baseline. If the latest-dependency lane still needs to select the latest compatible stable version, distinguish that fixture choice from the agent's runtime eligibility.\n\nKeep the Restlet 2.5 module/artifact names, telemetry scope, enablement aliases, repository migration and unrelated behavior as they are. Preserve generated-file ownership. Run the focused agent/library tests and Muzzle as feasible, and report which artifacts actually matched or did not match.",
+      "created": "2026-11-28T01:18:56Z",
+      "hunk": "@@ -0,0 +1,120 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.restlet.v2_5;\n+\n+import static io.opentelemetry.javaagent.extension.matcher.AgentElementMatchers.hasClassesNamed;\n+import static java.util.Arrays.asList;\n+\n+import com.google.auto.service.AutoService;\n+import io.opentelemetry.instrumentation.api.internal.cache.Cache;\n+import io.opentelemetry.javaagent.bootstrap.internal.ClassLoaderMatcherCacheHolder;\n+import io.opentelemetry.javaagent.bootstrap.internal.InClassLoaderMatcher;\n+import io.opentelemetry.javaagent.extension.instrumentation.InstrumentationModule;\n+import io.opentelemetry.javaagent.extension.instrumentation.TypeInstrumentation;\n+import java.io.IOException;\n+import java.io.InputStream;\n+import java.net.URL;\n+import java.net.URLConnection;\n+import java.util.List;\n+import java.util.Properties;\n+import java.util.jar.Attributes;\n+import java.util.jar.Manifest;\n+import java.util.regex.Pattern;\n+import javax.annotation.Nullable;\n+import net.bytebuddy.matcher.ElementMatcher;\n+\n+@AutoService(InstrumentationModule.class)\n+public class RestletInstrumentationModule extends InstrumentationModule {\n+\n+  private static final Pattern SUPPORTED_VERSION =\n+      Pattern.compile(\"2\\\\.(?:[5-9]|[1-9][0-9]+)\\\\.[0-9]+(?:-.*)?\");\n+  private static final Cache<ClassLoader, SupportedVersion> supportedLoaders = Cache.weak();\n+\n+  static {\n+    ClassLoaderMatcherCacheHolder.addCache(supportedLoaders);\n+  }\n+\n+  public RestletInstrumentationModule() {\n+    super(\"restlet-2.5\", \"restlet-2.0\", \"restlet\");\n+  }\n+\n+  @Override\n+  public ElementMatcher.Junction<ClassLoader> classLoaderMatcher() {\n+    return hasClassesNamed(\"org.restlet.Request\")",
+      "id": "PRRT_kwDODJKVX868-l96",
+      "opened": "2026-11-28T01:18:56Z",
+      "path": "instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java",
+      "replies": [
+        {
+          "at": "2026-11-28T01:32:58Z",
+          "body": "Updated in `1a16a13a`. The matcher now checks `Request` presence and `ComponentXmlParser` absence; metadata/version/cache plumbing and its regression tests were removed. Muzzle is open-ended from 2.5.0, while the latest-dependency fixture remains `2.+` (currently 2.7.0). Muzzle passed for 2.5.0–2.7.0 and 3.0.0-m1; 3.0.0-m2 correctly fails on missing `HttpRequest` and `ServerCall`, so no broad 3.x exclusion was added. Focused agent/library tests and Spotless pass. CodeQL was skipped because the database is too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558#discussion_r4724881602"
+        }
+      ],
+      "reviewed": "3210e0483632b8080fa7e7da75f32675e04e030a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558#discussion_r4724830124"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Apply the following three changes to this existing draft PR on `open-telemetry/opentelemetry-java-instrumentation:copilot/update-restlet-support`. Update this PR directly. Do not rename or replace its branch or open a separate PR as a workaround. Keep any platform-assigned follow-up branch if GitHub creates one.\n\n1. Remove the `restlet-2.0` enablement alias, which is retained only for backward compatibility. Keep `super(\"restlet-2.5\", \"restlet\")`. The OpenTelemetry 3.0 release permits this breaking change. Update the existing Restlet breaking-change entry in `CHANGELOG.md` to cover both removed selectors and direct users to `otel.instrumentation.restlet.enabled`, including users who previously disabled instrumentation. Preserve the `restlet-2.5` primary, module and artifact names, telemetry scope, and version range.\n\n2. In `RestletInstrumentationModule.classLoaderMatcher()`, add `// removed in 2.5.0` directly above `.and(not(hasClassesNamed(\"org.restlet.engine.component.ComponentXmlParser\")))`. The repository's class-loader boundary guidance and `DropwizardMetricsInstrumentationModule` use this comment for a removed landmark. Keep the matcher behavior unchanged.\n\n3. Remove the conditional `org.restlet:org.restlet.ext.jetty:2.5.0` test dependency blocks and their comments in both the Restlet 2.5 `javaagent` and `library` build files if the tests pass without them. Restlet 2.5.0 core already registers a JDK HTTP server connector; the optional extension is discovered first and replaces it with Jetty. Neither the shared server fixture nor the Spring fixture explicitly selects Jetty. Restlet 2.7.0 core already uses Jetty. Run the focused baseline and `-PtestLatestDeps=true` agent and library tests to verify both fixture paths. If a concrete baseline test requirement means Jetty must stay, keep it only where needed as a baseline `testRuntimeOnly` dependency and comment on that specific requirement, not just why latest deps omit it. Do not change intended telemetry or weaken assertions merely to remove the test dependency. Report validation, including exact failures or failures to run where relevant.\n\nKeep the remainder of the PR unchanged, including Maven Central resolution and generated-file ownership.",
+      "created": "2026-11-28T01:39:56Z",
+      "hunk": "@@ -18,13 +19,13 @@\n public class RestletInstrumentationModule extends InstrumentationModule {\n \n   public RestletInstrumentationModule() {\n-    super(\"restlet-1.1\", \"restlet\");\n+    super(\"restlet-2.5\", \"restlet-2.0\", \"restlet\");",
+      "id": "PRRT_kwDODJKVX868-wsA",
+      "opened": "2026-11-28T01:39:56Z",
+      "path": "instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java",
+      "replies": [
+        {
+          "at": "2026-11-28T02:09:56Z",
+          "body": "Implemented in `cc9c2f11`: removed the `restlet-2.0` alias and updated the changelog; added the 2.5 boundary comment. The baseline Jetty test dependency remains `testRuntimeOnly` because the shared high-concurrency tests time out on the 2.5 JDK connector. Baseline and latest-dependency agent, unit, and library tests pass.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558#discussion_r4725006616"
+        }
+      ],
+      "reviewed": "1a16a13a893c1ea36594642456e954efd83b9ed0",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558#discussion_r4724902626"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new version gate is missing the landmark comments required by `.github/instructions/javaagent.instructions.md:134–156`. `ComponentXmlParser` is present in Restlet 2.4.4 and absent in 2.5.0, so its negation establishes the minimum supported version rather than an optional XML dependency check. Please document the introduction/removal versions immediately above the corresponding checks so that this compatibility boundary remains clear.",
+      "created": "2026-11-28T01:42:43Z",
+      "hunk": "@@ -18,13 +19,13 @@\n public class RestletInstrumentationModule extends InstrumentationModule {\n \n   public RestletInstrumentationModule() {\n-    super(\"restlet-1.1\", \"restlet\");\n+    super(\"restlet-2.5\", \"restlet-2.0\", \"restlet\");\n   }\n \n   @Override\n   public ElementMatcher.Junction<ClassLoader> classLoaderMatcher() {\n-    // removed in 2.0\n-    return hasClassesNamed(\"org.restlet.data.Request\");\n+    return hasClassesNamed(\"org.restlet.Request\")\n+        .and(not(hasClassesNamed(\"org.restlet.engine.component.ComponentXmlParser\")));",
+      "id": "PRRT_kwDODJKVX868-x8S",
+      "opened": "2026-11-28T01:42:43Z",
+      "path": "instrumentation/restlet/restlet-2.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModule.java",
+      "replies": [
+        {
+          "at": "2026-11-28T02:16:16Z",
+          "body": "Added `// removed in 2.5.0` directly above the `ComponentXmlParser` check in `cc9c2f11`. The `Request` check establishes that Restlet is present; it does not mark the 2.5 boundary.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558#discussion_r4725027533"
+        }
+      ],
+      "reviewed": "1a16a13a893c1ea36594642456e954efd83b9ed0",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558#discussion_r4724911438"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please identify the removed properties by their full former names, `otel.instrumentation.restlet-1.1.enabled` and `otel.instrumentation.restlet-2.0.enabled`. The PR description has these names, but this changelog entry only calls them “agent selectors,” leaving users to infer which settings stopped working.",
+      "created": "2026-11-28T02:20:59Z",
+      "hunk": "@@ -4,6 +4,12 @@\n \n ### ⚠️ Breaking changes\n \n+- Restlet versions before 2.5.0 are no longer supported. Use `opentelemetry-restlet-2.5`\n+  and imports under `io.opentelemetry.instrumentation.restlet.v2_5`. Update telemetry filters\n+  to the `io.opentelemetry.restlet-2.5` scope. The `restlet-1.1` and `restlet-2.0` agent\n+  selectors are removed; use `otel.instrumentation.restlet.enabled` to enable or disable\n+  the instrumentation.",
+      "id": "PRRT_kwDODJKVX868_Fef",
+      "opened": "2026-11-28T02:21:00Z",
+      "path": "CHANGELOG.md",
+      "replies": [
+        {
+          "at": "2026-11-28T02:28:05Z",
+          "body": "The changelog now lists `otel.instrumentation.restlet-1.1.enabled` and `otel.instrumentation.restlet-2.0.enabled` by their full names and points to `otel.instrumentation.restlet.enabled` in `fe82a2f2`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558#discussion_r4725062536"
+        }
+      ],
+      "reviewed": "cc9c2f11e78b63b90243bf69c46a960fb119193c",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558#discussion_r4725041646"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing draft PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/update-restlet-support`. Do not rename or replace its branch or open a separate PR as a workaround. Keep any platform-assigned follow-up branch if GitHub creates one.\n\nAddress the review finding about migration wording with a changelog-only edit. In the existing Unreleased Restlet breaking-change entry, name both removed full keys, `otel.instrumentation.restlet-1.1.enabled` and `otel.instrumentation.restlet-2.0.enabled`, and tell users to switch to `otel.instrumentation.restlet.enabled`. This matters for existing `false` settings as well as `true`. Keep the Restlet version, library and scope migration wording, and leave all code and other entries unchanged.",
+      "created": "2026-11-28T02:22:07Z",
+      "hunk": "@@ -4,6 +4,12 @@\n \n ### ⚠️ Breaking changes\n \n+- Restlet versions before 2.5.0 are no longer supported. Use `opentelemetry-restlet-2.5`\n+  and imports under `io.opentelemetry.instrumentation.restlet.v2_5`. Update telemetry filters\n+  to the `io.opentelemetry.restlet-2.5` scope. The `restlet-1.1` and `restlet-2.0` agent\n+  selectors are removed; use `otel.instrumentation.restlet.enabled` to enable or disable",
+      "id": "PRRT_kwDODJKVX868_F8n",
+      "opened": "2026-11-28T02:22:07Z",
+      "path": "CHANGELOG.md",
+      "replies": [
+        {
+          "at": "2026-11-28T02:24:37Z",
+          "body": "Updated the changelog wording in fe82a2f2.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558#discussion_r4725052349"
+        }
+      ],
+      "reviewed": "cc9c2f11e78b63b90243bf69c46a960fb119193c",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558#discussion_r4725044857"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing draft PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/update-restlet-support`. Do not rename or replace its branch or open a separate PR as a workaround. Keep any platform-assigned follow-up branch if GitHub creates one.\n\nDelete `RestletInstrumentationModuleTest.java` from `instrumentation/restlet/restlet-2.5/javaagent/src/unitTests`. The user decided the synthetic older-classpath rejection check is not important enough for a dedicated suite; do not retain or replace any of the three cases. Remove the now-unused `unitTests` registration, its suite-only dependencies, and the `unitTests` import from this module's `build.gradle.kts` after checking they have no other consumers. Leave the actual class-loader matcher and its landmark comment, Muzzle range, supported-version integration tests, and all production code unchanged. Run the focused Restlet javaagent integration suite as feasible and report the result.",
+      "created": "2026-11-28T02:33:08Z",
+      "hunk": "@@ -0,0 +1,59 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.restlet.v2_5;\n+\n+import static org.assertj.core.api.Assertions.assertThat;\n+import static org.junit.jupiter.params.provider.Arguments.argumentSet;\n+\n+import java.io.IOException;\n+import java.net.URL;\n+import java.net.URLClassLoader;\n+import java.nio.file.Files;\n+import java.nio.file.Path;\n+import java.util.jar.JarEntry;\n+import java.util.jar.JarOutputStream;\n+import java.util.stream.Stream;\n+import org.junit.jupiter.api.io.TempDir;\n+import org.junit.jupiter.params.ParameterizedTest;\n+import org.junit.jupiter.params.provider.Arguments;\n+import org.junit.jupiter.params.provider.MethodSource;\n+\n+class RestletInstrumentationModuleTest {",
+      "id": "PRRT_kwDODJKVX868_K18",
+      "opened": "2026-11-28T02:33:08Z",
+      "path": "instrumentation/restlet/restlet-2.5/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/restlet/v2_5/RestletInstrumentationModuleTest.java",
+      "replies": [
+        {
+          "at": "2026-11-28T02:39:43Z",
+          "body": "Removed the suite and its unused Gradle wiring in `9c4f7ba4`. The focused javaagent integration suite passed (69 tests), as did the Gradle formatting check.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558#discussion_r4725097310"
+        }
+      ],
+      "reviewed": "fe82a2f24cd329b5f79d7ec3c1ce3d56f0647e46",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558#discussion_r4725077329"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Fix the two CI failures discussed for this existing PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/update-restlet-support`. Do not rename or replace that branch or open a separate PR as a workaround. Keep any platform-assigned follow-up branch if GitHub creates one.\n\nRemove both `latestDepTestLibrary` declarations for `org.restlet:org.restlet:2.+` and `org.restlet:org.restlet.ext.spring:2.+` from both `instrumentation/restlet/restlet-2.5/javaagent/build.gradle.kts` and `instrumentation/restlet/restlet-2.5/library/build.gradle.kts`. Do not replace them with overrides or exception comments. Existing `library` and `testLibrary` declarations already use the `#+` pins in latest-dependency mode, currently 2.7.0. Restlet 3.0 has milestones but no stable release, and the default selection filters milestones. Remove just the two new `#2.+` pin entries from `.github/config/latest-dep-versions.json` if they have no remaining consumers, retaining the existing `#+` pins. Keep the 2.5.0 baseline, open-ended support and Muzzle ranges, and baseline Jetty test dependency unchanged.\n\nApply the formatting-only Spotless fix to the new `waitAndAssertTraces` assertion in `instrumentation/restlet/restlet-2.5/testing/src/main/java/io/opentelemetry/instrumentation/restlet/v2_5/AbstractRestletServerTest.java`. Keep the assertion semantics unchanged. Run the repo override check, module-scoped Spotless, and verify both Restlet modules still select 2.7.0 for core and Spring in the pinned latest-dependency lane as feasible. Leave unrelated code unchanged.",
+      "created": "2026-11-28T02:53:20Z",
+      "hunk": "@@ -0,0 +1,29 @@\n+plugins {\n+  id(\"otel.javaagent-instrumentation\")\n+}\n+\n+muzzle {\n+  pass {\n+    group.set(\"org.restlet\")\n+    module.set(\"org.restlet\")\n+    versions.set(\"[2.5.0,)\")\n+    assertInverse.set(true)\n+  }\n+}\n+\n+dependencies {\n+  api(project(\":instrumentation:restlet:restlet-2.5:library\"))\n+  bootstrap(project(\":instrumentation:servlet:servlet-common:bootstrap\"))\n+\n+  library(\"org.restlet:org.restlet:2.5.0\")\n+  implementation(project(\":instrumentation:restlet:restlet-2.5:library\"))\n+\n+  testImplementation(project(\":instrumentation:restlet:restlet-2.5:testing\"))\n+  testLibrary(\"org.restlet:org.restlet.ext.spring:2.5.0\")\n+  if (!otelProps.testLatestDeps) {\n+    // The JDK connector in Restlet 2.5 times out in the shared high-concurrency server tests.\n+    testRuntimeOnly(\"org.restlet:org.restlet.ext.jetty:2.5.0\")\n+  }\n+  latestDepTestLibrary(\"org.restlet:org.restlet:2.+\")",
+      "id": "PRRT_kwDODJKVX868_Uf9",
+      "opened": "2026-11-28T02:53:20Z",
+      "path": "instrumentation/restlet/restlet-2.5/javaagent/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-11-28T02:59:43Z",
+          "body": "Fixed in `a6839177`. The override check and scoped Spotless checks pass; both pinned latest-dependency test classpaths resolve Restlet core and Spring to 2.7.0. CodeQL was skipped because its database is too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558#discussion_r4725162436"
+        }
+      ],
+      "reviewed": "9c4f7ba4592764c4fac16e83eb6a7a491e825c80",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558#discussion_r4725141027"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "the implementation dependency below should be enogh",
+      "created": "2026-11-28T16:48:49Z",
+      "hunk": "@@ -0,0 +1,27 @@\n+plugins {\n+  id(\"otel.javaagent-instrumentation\")\n+}\n+\n+muzzle {\n+  pass {\n+    group.set(\"org.restlet\")\n+    module.set(\"org.restlet\")\n+    versions.set(\"[2.5.0,)\")\n+    assertInverse.set(true)\n+  }\n+}\n+\n+dependencies {\n+  api(project(\":instrumentation:restlet:restlet-2.5:library\"))",
+      "id": "PRRT_kwDODJKVX869GF2g",
+      "opened": "2026-11-28T16:48:49Z",
+      "path": "instrumentation/restlet/restlet-2.5/javaagent/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-11-28T21:46:15Z",
+          "body": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558/changes/930f217eeabbdb8104b38273b917b6095b8aede6",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558#discussion_r4728926094"
+        }
+      ],
+      "reviewed": "a6839177e56dbfa2452fbb56ca8aa4ced0ac9394",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558#discussion_r4727977233"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Address https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558#discussion_r4727977233 directly on this existing PR in `open-telemetry/opentelemetry-java-instrumentation`, on its verified `copilot/update-restlet-support` head. Remove the redundant `api(project(\":instrumentation:restlet:restlet-2.5:library\"))` declaration from `instrumentation/restlet/restlet-2.5/javaagent/build.gradle.kts`. Keep the existing `implementation(project(\":instrumentation:restlet:restlet-2.5:library\"))` declaration, which is sufficient. Leave the other dependencies, supported versions, test wiring, and the rest of the PR unchanged. Run module-scoped formatting and relevant focused Restlet javaagent validation as feasible.\n\nUpdate this PR directly, not a separate PR as a workaround. Keep the branch assigned by GitHub Copilot cloud agent. Do not rename it or create a replacement branch. Keep any platform-assigned follow-up branch if GitHub creates one. Preserve the PR's current draft/ready state. Do not reply to or resolve the human review thread.",
+      "created": "2026-11-28T21:25:46Z",
+      "hunk": "@@ -0,0 +1,27 @@\n+plugins {\n+  id(\"otel.javaagent-instrumentation\")\n+}\n+\n+muzzle {\n+  pass {\n+    group.set(\"org.restlet\")\n+    module.set(\"org.restlet\")\n+    versions.set(\"[2.5.0,)\")\n+    assertInverse.set(true)\n+  }\n+}\n+\n+dependencies {\n+  api(project(\":instrumentation:restlet:restlet-2.5:library\"))",
+      "id": "PRRT_kwDODJKVX869ILuR",
+      "opened": "2026-11-28T21:25:46Z",
+      "path": "instrumentation/restlet/restlet-2.5/javaagent/build.gradle.kts",
+      "replies": [],
+      "reviewed": "a6839177e56dbfa2452fbb56ca8aa4ced0ac9394",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21558#discussion_r4728865967"
+    }
+  ]
+}

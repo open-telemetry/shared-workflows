@@ -1,0 +1,175 @@
+{
+  "head": "2c1740581c0215be60c794ce80bf262478546c16",
+  "merge": "4d49bb90e081ac2c8c079e652190572efaaa4443",
+  "merged": "2026-11-29T17:52:22Z",
+  "missing_roots": 0,
+  "number": 1084,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Please drop `gcp.gen_ai.usage.initial_input_tokens` (plus `_initial_input_tokens`, the README sentence and the conformance expected violations). The fix doesn't need it: the summed `gen_ai.usage.input_tokens` already matches what the SDK reports and what gets billed. New attributes need a semconv change first.\n\n```suggestion\n```\n",
+      "created": "2026-11-14T03:40:31Z",
+      "hunk": "@@ -240,14 +241,82 @@ def _apply_interaction_response_attributes(\n         invocation.output_messages = messages\n \n \n-def _modality_tokens(usage: Any, name: str) -> ModalityTokens | None:\n-    entries = _get_field(usage, name)\n-    if entries is None:\n+def _apply_usage(\n+    invocation: InferenceInvocation | RemoteAgentInvocation,\n+    hop_usages: Sequence[Usage],\n+) -> None:\n+    \"\"\"Record token usage summed across automatic continuation hops.\n+\n+    Every hop re-prefills and bills the prompt, so the summed input tokens\n+    exceed the prompt size; the first hop's input tokens are recorded\n+    separately as that size.\n+    \"\"\"\n+    if not hop_usages:\n+        return\n+    invocation.input_tokens = _sum_tokens(\n+        usage.total_input_tokens for usage in hop_usages\n+    )\n+    invocation.output_tokens = _sum_tokens(\n+        usage.total_output_tokens for usage in hop_usages\n+    )\n+    invocation.cache_read_input_tokens = _sum_tokens(\n+        usage.total_cached_tokens for usage in hop_usages\n+    )\n+    initial_input_tokens = _initial_input_tokens(hop_usages[0])\n+    if initial_input_tokens is not None:\n+        invocation.attributes[GCP_GENAI_USAGE_INITIAL_INPUT_TOKENS] = (\n+            initial_input_tokens\n+        )",
+      "id": "PRRT_kwDOSbspP863YV5z",
+      "opened": "2026-11-14T03:43:30Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [],
+      "reviewed": "9955f3ea1ab2a5adbebc48dce8f35c8c8e49360e",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1084#discussion_r4571277153"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "The re-entrant `close` guard for #1032 is gone, but nothing covers closing a continuation stream early anymore. Could you add a test so the recursion can't come back?\n\n```python\n@pytest.mark.asyncio\nasync def test_async_stream_closed_early_ends_span(\n    instrumented: None, span_exporter: InMemorySpanExporter\n) -> None:\n    server = _Server()\n    async with _async_client(server) as client:\n        stream = await client.aio.interactions.create(\n            model=\"gemini-2.5-flash\", input=\"Say hello\", stream=True\n        )\n        async for _ in stream:\n            break\n        await stream.close()\n\n    assert _only_span(span_exporter).name == \"interactions.create gemini-2.5-flash\"\n```",
+      "created": "2026-11-20T05:19:25Z",
+      "hunk": "@@ -674,25 +749,8 @@ def __init__(\n     ) -> None:\n         super().__init__(stream, invocation=invocation)\n         self._self_invocation = invocation\n+        self._self_hop_usages = []",
+      "id": "PRRT_kwDOSbspP8652QW6",
+      "opened": "2026-11-20T05:24:26Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [],
+      "reviewed": "d65b0722036f3011c4600ede763aecdc2abfd0a2",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1084#discussion_r4638781678"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "The docstring still says the first hop's input tokens are recorded separately, which is no longer true.\n\n```suggestion\n    \"\"\"Record token usage summed across automatic continuation hops.\n\n    Every hop re-prefills and bills the prompt, so the summed input tokens\n    exceed the prompt size.\n    \"\"\"\n```",
+      "created": "2026-11-20T05:19:25Z",
+      "hunk": "@@ -240,14 +238,68 @@ def _apply_interaction_response_attributes(\n         invocation.output_messages = messages\n \n \n-def _modality_tokens(usage: Any, name: str) -> ModalityTokens | None:\n-    entries = _get_field(usage, name)\n-    if entries is None:\n+def _apply_usage(\n+    invocation: InferenceInvocation | RemoteAgentInvocation,\n+    hop_usages: Sequence[Usage],\n+) -> None:\n+    \"\"\"Record token usage summed across automatic continuation hops.\n+\n+    Every hop re-prefills and bills the prompt, so the summed input tokens\n+    exceed the prompt size; the first hop's input tokens are recorded\n+    separately as that size.\n+    \"\"\"",
+      "id": "PRRT_kwDOSbspP8652QWv",
+      "opened": "2026-11-20T05:24:26Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [],
+      "reviewed": "d65b0722036f3011c4600ede763aecdc2abfd0a2",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1084#discussion_r4638781660"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "One wrapper now accumulates all continuation hops, but `_StreamedContent` keys entries only by step index and the [SDK forwards hop events without renumbering](https://github.com/googleapis/python-genai/blob/36e297073202d937da00829aadbd85e42c32a571/google/genai/_interactions_continuation.py#L651-L657). Reusing indices can reorder captured text or discard it when a later hop changes the step type. Preserve completed-hop parts separately or namespace entries by hop, and add sync/async streaming regressions with differing step layouts.",
+      "created": "2026-11-27T13:19:27Z",
+      "hunk": "@@ -630,9 +687,20 @@ def _on_stream_error(self, error: BaseException) -> None:\n \n \n class _CreateStreamMixin(_InteractionStreamMixin):\n-    \"\"\"Records a streamed ``interactions.create``.\"\"\"\n+    \"\"\"Records a streamed ``interactions.create``.\n+\n+    With automatic continuation, each hop ends in its own completion event\n+    carrying that hop's usage, so usage is summed over all of them and the rest\n+    is taken from the last one.\n+    \"\"\"\n \n     _self_invocation: InferenceInvocation | RemoteAgentInvocation\n+    _self_hop_usages: list[Usage]\n+\n+    def _process_completed_interaction(self, interaction: Interaction) -> None:\n+        super()._process_completed_interaction(interaction)\n+        if interaction.usage is not None:\n+            self._self_hop_usages.append(interaction.usage)",
+      "id": "PRRT_kwDOSbspP868zEku",
+      "opened": "2026-11-27T13:19:28Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [],
+      "reviewed": "42ff2f8ae53891cfaa4d90039e6c81924910229c",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1084#discussion_r4719879777"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "When a continuation stream fails after emitting text (for example, the first hop completes and the next raises `ContinuationInterruptedError`), this handler applies usage and fails the invocation without calling `_record_response()`. The accumulated stream content is therefore never assigned to `gen_ai.output.messages`; record the partial response before failing and assert the exported failed span retains it when capture is enabled.",
+      "created": "2026-11-27T13:19:27Z",
+      "hunk": "@@ -642,12 +710,17 @@ def _record_interaction(\n             self._self_invocation,\n             self._self_telemetry_handler,\n             streamed_parts=streamed_parts,\n+            hop_usages=self._self_hop_usages,\n         )\n \n     def _on_stream_end(self) -> None:\n         self._record_response()\n         self._self_invocation.stop()\n \n+    def _on_stream_error(self, error: BaseException) -> None:\n+        _apply_usage(self._self_invocation, self._self_hop_usages)\n+        super()._on_stream_error(error)",
+      "id": "PRRT_kwDOSbspP868zElR",
+      "opened": "2026-11-27T13:19:28Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [],
+      "reviewed": "42ff2f8ae53891cfaa4d90039e6c81924910229c",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1084#discussion_r4719879836"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new continuation behavior is covered only by unit tests; the interactions conformance scenarios do not exercise streaming or summed usage across hops. Add two-hop unary and streaming conformance scenarios that assert one span, the summed usage attributes, and expected metrics; the streaming scenario should also assert `gen_ai.request.stream=true`.",
+      "created": "2026-11-27T13:19:27Z",
+      "hunk": "@@ -0,0 +1,493 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"``interactions.create`` across automatic continuation hops.\n+\n+google-genai >= 2.34 resumes a generation that hit the per-request decode\n+limit by sending further requests (\"hops\") inside one ``create()`` call. These\n+tests drive the real SDK over a mock transport so its continuation loop runs.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import json\n+import warnings\n+from collections.abc import AsyncIterator, Iterator\n+from contextlib import asynccontextmanager, contextmanager\n+from typing import Any\n+\n+try:\n+    import httpx\n+except ImportError:\n+    import httpx2 as httpx\n+import pytest\n+from google.genai import Client\n+from google.genai.types import HttpOptions\n+\n+from opentelemetry.instrumentation.google_genai import (\n+    GoogleGenAiSdkInstrumentor,\n+)\n+from opentelemetry.sdk._logs import LoggerProvider\n+from opentelemetry.sdk.metrics import MeterProvider\n+from opentelemetry.sdk.trace import ReadableSpan, TracerProvider\n+from opentelemetry.sdk.trace.export.in_memory_span_exporter import (\n+    InMemorySpanExporter,\n+)\n+from opentelemetry.semconv._incubating.attributes import (\n+    gen_ai_attributes as GenAIAttributes,\n+)\n+from opentelemetry.semconv.attributes.error_attributes import ERROR_TYPE\n+from opentelemetry.test_util_genai.instrumentor import instrument\n+from opentelemetry.trace import StatusCode\n+\n+try:\n+    from google.genai.errors import ContinuationInterruptedError\n+except ImportError:\n+    pytest.skip(\n+        \"This SDK has no automatic continuation\", allow_module_level=True\n+    )\n+\n+_HOPS: list[dict[str, Any]] = [\n+    {\n+        \"id\": \"v1_hop_1\",\n+        \"status\": \"requires_continuation\",\n+        \"continuation_token\": \"token-1\",\n+        \"text\": \"Hello\",\n+        \"usage\": {\n+            \"total_input_tokens\": 10,\n+            \"total_output_tokens\": 5,\n+            \"total_thought_tokens\": 3,\n+            \"total_cached_tokens\": 4,\n+            \"input_tokens_by_modality\": [{\"modality\": \"text\", \"tokens\": 10}],\n+            \"output_tokens_by_modality\": [{\"modality\": \"text\", \"tokens\": 5}],\n+        },\n+    },\n+    {\n+        \"id\": \"v1_hop_2\",\n+        \"status\": \"completed\",\n+        \"text\": \" world\",\n+        \"usage\": {\n+            \"total_input_tokens\": 15,\n+            \"total_output_tokens\": 7,\n+            \"total_thought_tokens\": 1,\n+            \"total_cached_tokens\": 6,\n+            \"input_tokens_by_modality\": [{\"modality\": \"text\", \"tokens\": 15}],\n+            \"output_tokens_by_modality\": [{\"modality\": \"text\", \"tokens\": 7}],\n+        },\n+    },\n+]\n+\n+\n+def _interaction(hop: dict[str, Any], *, with_steps: bool) -> dict[str, Any]:\n+    interaction: dict[str, Any] = {\n+        \"id\": hop[\"id\"],\n+        \"object\": \"interaction\",\n+        \"model\": \"gemini-2.5-flash\",\n+        \"status\": hop[\"status\"],\n+        \"usage\": hop[\"usage\"],\n+    }\n+    if \"continuation_token\" in hop:\n+        interaction[\"continuation_token\"] = hop[\"continuation_token\"]\n+    if with_steps:\n+        interaction[\"steps\"] = [\n+            {\n+                \"type\": \"model_output\",\n+                \"content\": [{\"type\": \"text\", \"text\": hop[\"text\"]}],\n+            }\n+        ]\n+    return interaction\n+\n+\n+def _sse(hop: dict[str, Any]) -> bytes:\n+    events = [\n+        {\n+            \"event_type\": \"interaction.created\",\n+            \"interaction\": {\n+                \"id\": hop[\"id\"],\n+                \"object\": \"interaction\",\n+                \"model\": \"gemini-2.5-flash\",\n+            },\n+        },\n+        {\n+            \"event_type\": \"step.start\",\n+            \"index\": 0,\n+            \"step\": {\"type\": \"model_output\"},\n+        },\n+        {\n+            \"event_type\": \"step.delta\",\n+            \"index\": 0,\n+            \"delta\": {\"type\": \"text\", \"text\": hop[\"text\"]},\n+        },\n+        {\"event_type\": \"step.stop\", \"index\": 0},\n+        {\n+            \"event_type\": \"interaction.completed\",\n+            \"interaction\": _interaction(hop, with_steps=False),\n+        },\n+    ]\n+    return \"\".join(\n+        f\"event: {event['event_type']}\\ndata: {json.dumps(event)}\\n\\n\"\n+        for event in events\n+    ).encode()\n+\n+\n+class _Server:\n+    \"\"\"Answers each hop in turn; a hop past ``fail_from`` gets a 400.\"\"\"\n+\n+    def __init__(self, fail_from: int | None = None) -> None:\n+        self.requests: list[dict[str, Any]] = []\n+        self._fail_from = fail_from\n+\n+    def __call__(self, request: httpx.Request) -> httpx.Response:\n+        body = json.loads(request.content)\n+        index = len(self.requests)\n+        self.requests.append(body)\n+        if self._fail_from is not None and index >= self._fail_from:\n+            return httpx.Response(\n+                400,\n+                json={\"error\": {\"code\": 400, \"message\": \"bad hop\"}},\n+            )\n+        hop = _HOPS[index]\n+        if body.get(\"stream\"):\n+            return httpx.Response(\n+                200,\n+                headers={\"content-type\": \"text/event-stream\"},\n+                content=_sse(hop),\n+            )\n+        return httpx.Response(200, json=_interaction(hop, with_steps=True))\n+\n+\n+@contextmanager\n+def _sync_client(server: _Server) -> Iterator[Client]:\n+    with httpx.Client(transport=httpx.MockTransport(server)) as transport:\n+        with Client(\n+            api_key=\"test-key\",\n+            vertexai=False,\n+            http_options=HttpOptions(httpx_client=transport),\n+        ) as client:\n+            yield client\n+\n+\n+@asynccontextmanager\n+async def _async_client(server: _Server) -> AsyncIterator[Client]:\n+    async with httpx.AsyncClient(\n+        transport=httpx.MockTransport(server)\n+    ) as transport:\n+        with Client(\n+            api_key=\"test-key\",\n+            vertexai=False,\n+            http_options=HttpOptions(httpx_async_client=transport),\n+        ) as client:\n+            yield client\n+\n+\n+async def _create(\n+    server: _Server, asynchronous: bool, **params: Any\n+) -> list[Any] | Any:\n+    \"\"\"Run one ``create()``, draining it when streamed.\"\"\"\n+    if asynchronous:\n+        async with _async_client(server) as client:\n+            result = await client.aio.interactions.create(**params)\n+            if params.get(\"stream\"):\n+                return [event async for event in result]\n+            return result\n+    with _sync_client(server) as client:\n+        result = client.interactions.create(**params)\n+        if params.get(\"stream\"):\n+            return list(result)\n+        return result\n+\n+\n+@pytest.fixture(name=\"content_mode\", params=[\"NO_CONTENT\", \"SPAN_ONLY\"])\n+def fixture_content_mode(request: pytest.FixtureRequest) -> str:\n+    return request.param\n+\n+\n+@pytest.fixture(name=\"instrumented\")\n+def fixture_instrumented(\n+    tracer_provider: TracerProvider,\n+    meter_provider: MeterProvider,\n+    logger_provider: LoggerProvider,\n+    content_mode: str,\n+) -> Iterator[None]:\n+    with instrument(\n+        GoogleGenAiSdkInstrumentor(),\n+        tracer_provider=tracer_provider,\n+        meter_provider=meter_provider,\n+        logger_provider=logger_provider,\n+        content_capture=content_mode,\n+    ):\n+        yield\n+\n+\n+def _only_span(span_exporter: InMemorySpanExporter) -> ReadableSpan:\n+    (span,) = span_exporter.get_finished_spans()\n+    assert span.attributes is not None\n+    return span\n+\n+\n+def _assert_summed_usage(span: ReadableSpan) -> None:\n+    attributes = span.attributes\n+    assert attributes is not None\n+    expected = {\n+        GenAIAttributes.GEN_AI_USAGE_INPUT_TOKENS: 25,\n+        GenAIAttributes.GEN_AI_USAGE_OUTPUT_TOKENS: 12,\n+        GenAIAttributes.GEN_AI_USAGE_CACHE_READ_INPUT_TOKENS: 10,\n+    }\n+    for name, value in expected.items():\n+        assert attributes[name] == value, name\n+        assert type(attributes[name]) is int, name\n+\n+\n+@pytest.mark.parametrize(\"asynchronous\", [False, True])\n+@pytest.mark.parametrize(\"stream\", [False, True])\n+@pytest.mark.asyncio\n+async def test_two_hops_produce_one_span_with_summed_usage(",
+      "id": "PRRT_kwDOSbspP868zEl_",
+      "opened": "2026-11-27T13:19:28Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_automatic_continuation.py",
+      "replies": [],
+      "reviewed": "42ff2f8ae53891cfaa4d90039e6c81924910229c",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1084#discussion_r4719879908"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This streaming scenario emits `gen_ai.client.operation.time_to_first_chunk` and `gen_ai.client.operation.time_per_output_chunk`, but inherits expectations for only duration and token usage. Add both timing metrics to the streaming subclass's `expected_metrics` so the scenario fails if either signal disappears.",
+      "created": "2026-11-27T15:19:36Z",
+      "hunk": "@@ -0,0 +1,100 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Conformance scenarios: ``interactions.create`` across automatic continuation.\n+\n+Each cassette holds two hops: the first stops with ``requires_continuation``\n+and the SDK resumes it from the continuation token in a second request.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+from typing import Any\n+\n+from google.genai import Client\n+\n+from opentelemetry.instrumentation.google_genai import (\n+    GoogleGenAiSdkInstrumentor,\n+)\n+from opentelemetry.sdk._logs import LoggerProvider\n+from opentelemetry.sdk.metrics import MeterProvider\n+from opentelemetry.sdk.trace import TracerProvider\n+from opentelemetry.test.weaver_live_check import LiveCheckReport\n+from opentelemetry.test_util_genai.conformance import Scenario\n+from opentelemetry.test_util_genai.instrumentor import instrument\n+\n+# Usage summed across both hops in the cassettes.\n+_EXPECTED_ATTRIBUTES: dict[str, object] = {\n+    \"gen_ai.usage.input_tokens\": 32,\n+    \"gen_ai.usage.output_tokens\": 19,\n+    \"gen_ai.response.id\": \"v1_continuation_hop_2\",\n+}\n+\n+\n+def _span_attributes(report: LiveCheckReport) -> dict[str, object]:\n+    return {\n+        attr[\"name\"]: attr[\"value\"]\n+        for entry in report[\"samples\"]\n+        if \"span\" in entry\n+        for attr in entry[\"span\"][\"attributes\"]\n+    }\n+\n+\n+class _ContinuationScenario(Scenario):\n+    expected_spans = {\"chat\": 1}\n+    expected_metrics = (\n+        \"gen_ai.client.operation.duration\",\n+        \"gen_ai.client.token.usage\",\n+    )\n+    cassette: str\n+    stream: bool\n+\n+    def run(\n+        self,\n+        *,\n+        tracer_provider: TracerProvider,\n+        meter_provider: MeterProvider,\n+        logger_provider: LoggerProvider,\n+        vcr: Any,\n+    ) -> None:\n+        with instrument(\n+            GoogleGenAiSdkInstrumentor(),\n+            tracer_provider=tracer_provider,\n+            logger_provider=logger_provider,\n+            meter_provider=meter_provider,\n+            content_capture=\"SPAN_ONLY\",\n+        ):\n+            with vcr.use_cassette(self.cassette):\n+                client = Client(\n+                    api_key=\"test_google_genai_api_key\", vertexai=False\n+                )\n+                result = client.interactions.create(\n+                    model=\"gemini-2.5-flash\",\n+                    input=\"What is OpenTelemetry?\",\n+                    stream=self.stream,\n+                )\n+                if self.stream:\n+                    for _ in result:\n+                        pass\n+\n+    def validate(self, report: LiveCheckReport) -> None:\n+        super().validate(report)\n+        attributes = _span_attributes(report)\n+        for name, expected in _EXPECTED_ATTRIBUTES.items():\n+            assert attributes.get(name) == expected, (\n+                f\"{name}: expected {expected!r}, saw {attributes.get(name)!r}\"\n+            )\n+\n+\n+class ContinuationScenario(_ContinuationScenario):\n+    cassette = \"interactions_continuation_conformance.yaml\"\n+    stream = False\n+\n+\n+class ContinuationStreamingScenario(_ContinuationScenario):\n+    cassette = \"interactions_continuation_streaming_conformance.yaml\"\n+    stream = True",
+      "id": "PRRT_kwDOSbspP86815P1",
+      "opened": "2026-11-27T15:19:36Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/conformance/continuation.py",
+      "replies": [],
+      "reviewed": "b6bae1e729df2386c918c3e8f74dbcc68bb42b68",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1084#discussion_r4721082060"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The SDK accepts `stream=1` and `stream=\"true\"` as streaming requests, as covered by `tests/interactions/test_request_parameters.py:test_real_sdk_stream_normalization`. This identity check leaves `gen_ai.request.stream` unset for raw responses using those values, because the early return bypasses the stream wrapper. Apply SDK-compatible boolean normalization and cover these values in sync/async raw-accessor tests.",
+      "created": "2026-11-27T17:10:20Z",
+      "hunk": "@@ -1195,6 +1314,13 @@ def _start_interactions_invocation(\n     invocation.tool_definitions = _maybe_get_tool_definitions(\n         _get_field(request, \"tools\")\n     )\n+    # Raw-response streams are returned unparsed, never reaching the stream\n+    # wrapper that would otherwise flag the request.\n+    if (\n+        isinstance(invocation, InferenceInvocation)\n+        and _get_field(request, \"stream\") is True",
+      "id": "PRRT_kwDOSbspP8684GWu",
+      "opened": "2026-11-27T17:10:21Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [],
+      "reviewed": "dbd6f59caca58caef91eaf9c05b3c6f754748fcd",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1084#discussion_r4722035442"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This module-level skip also excludes the raw-response regression tests from google-genai 2.8, leaving the new request-only handling on the base-class fallback untested. Restrict the skip to continuation-dependent tests, and keep raw-accessor coverage runnable on SDKs that have Interactions but lack automatic continuation, as required by the [supported-version testing rules](../../instrumentation/AGENTS.md#tests).",
+      "created": "2026-11-27T17:10:21Z",
+      "hunk": "@@ -0,0 +1,789 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"``interactions.create`` across automatic continuation hops.\n+\n+google-genai >= 2.34 resumes a generation that hit the per-request decode\n+limit by sending further requests (\"hops\") inside one ``create()`` call. These\n+tests drive the real SDK over a mock transport so its continuation loop runs.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import json\n+import warnings\n+from collections.abc import AsyncIterator, Iterator\n+from contextlib import asynccontextmanager, contextmanager\n+from typing import Any\n+\n+try:\n+    import httpx\n+except ImportError:\n+    import httpx2 as httpx\n+import pytest\n+from google.genai import Client\n+from google.genai.types import HttpOptions\n+\n+from opentelemetry.instrumentation.google_genai import (\n+    GoogleGenAiSdkInstrumentor,\n+)\n+from opentelemetry.sdk._logs import LoggerProvider\n+from opentelemetry.sdk.metrics import MeterProvider\n+from opentelemetry.sdk.trace import ReadableSpan, TracerProvider\n+from opentelemetry.sdk.trace.export.in_memory_span_exporter import (\n+    InMemorySpanExporter,\n+)\n+from opentelemetry.semconv._incubating.attributes import (\n+    gen_ai_attributes as GenAIAttributes,\n+)\n+from opentelemetry.semconv.attributes.error_attributes import ERROR_TYPE\n+from opentelemetry.test_util_genai.instrumentor import instrument\n+from opentelemetry.trace import StatusCode\n+\n+try:\n+    from google.genai.errors import ContinuationInterruptedError\n+except ImportError:\n+    pytest.skip(\n+        \"This SDK has no automatic continuation\", allow_module_level=True\n+    )",
+      "id": "PRRT_kwDOSbspP8684GXp",
+      "opened": "2026-11-27T17:10:21Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_automatic_continuation.py",
+      "replies": [],
+      "reviewed": "dbd6f59caca58caef91eaf9c05b3c6f754748fcd",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1084#discussion_r4722035524"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new raw-response behavior is not documented here: `with_raw_response.create` and `with_streaming_response.create` emit request-only spans, and parsing the response later does not populate response attributes, content or token usage. Please describe this limitation alongside the continuation behavior so users can choose an accessor with the telemetry they need.",
+      "created": "2026-11-27T17:36:37Z",
+      "hunk": "@@ -26,6 +26,10 @@ are generated.\n ``interactions.get`` emits a ``fetch_response`` span. A fetch performs no inference, so the token\n counts carried by the fetched interaction describe its original generation and are not recorded.\n \n+An ``interactions.create`` call that the SDK automatically continues across several requests emits",
+      "id": "PRRT_kwDOSbspP8684ld2",
+      "opened": "2026-11-27T17:36:37Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/README.rst",
+      "replies": [],
+      "reviewed": "8145c9a49c13e26f9781e9246cd00a5d76154ade",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1084#discussion_r4722245274"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: the interrupted span drops `gen_ai.response.id` / `gen_ai.response.model` of the completed hops. Same for the streamed path in `_on_stream_error` (from `_self_last_interaction`).\n\n```suggestion\n    if isinstance(invocation, InferenceInvocation):\n        invocation.response_model_name = partial.model\n        if partial.id:\n            invocation.response_id = partial.id\n    if partial.usage is not None:\n        _apply_usage(invocation, [partial.usage])\n```",
+      "created": "2026-11-29T00:55:22Z",
+      "hunk": "@@ -1209,6 +1358,23 @@ def _start_interactions_invocation(\n     return invocation\n \n \n+def _record_interrupted_hops(\n+    invocation: InferenceInvocation | RemoteAgentInvocation,\n+    telemetry_handler: TelemetryHandler,\n+    error: ContinuationInterruptedError,\n+) -> None:\n+    \"\"\"Record the hops that completed before automatic continuation failed.\"\"\"\n+    partial = error.partial_interaction\n+    if partial is None:\n+        return\n+    if partial.usage is not None:\n+        _apply_usage(invocation, [partial.usage])",
+      "id": "PRRT_kwDOSbspP869Jopw",
+      "opened": "2026-11-29T01:00:00Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [],
+      "reviewed": "c52ce01b4e2db472b4bf7018f6f1d53e37b229dd",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1084#discussion_r4729483932"
+    }
+  ]
+}

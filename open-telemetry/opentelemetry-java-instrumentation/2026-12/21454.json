@@ -1,0 +1,376 @@
+{
+  "head": "2b6ee8e6ccb81adefee97b62064eb339bedd62b3",
+  "merge": "93d86212bc521a09f43417acc67c3697dbf6250d",
+  "merged": "2026-12-03T16:11:41Z",
+  "missing_roots": 0,
+  "number": 21454,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The newly collected `library:test` execution also runs `MongoConfiguredTargetTest.optedInListenerHonorsQuerySanitization`, which enables query capture programmatically without a `metadataConfig` label. Its `waitAndAssertTraces` calls collect those spans, so `db.query.text` gets merged into `when: default`, incorrectly documenting it as default telemetry. Filter default metadata collection to the real `MongoClientTest` integration tests, while retaining the helper tests during normal verification.",
+      "created": "2026-11-24T10:41:19Z",
+      "hunk": "@@ -15,3 +17,13 @@ dependencies {\n   testImplementation(project(\":instrumentation:mongo:mongo-3.1:testing\"))\n   testImplementation(\"com.github.jnr:jnr-unixsocket:0.18\")\n }\n+\n+testing.suites {\n+  executions(\"test\") {",
+      "id": "PRRT_kwDODJKVX867T8P5",
+      "opened": "2026-11-24T10:41:19Z",
+      "path": "instrumentation/mongo/mongo-3.1/library/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-11-24T11:12:34Z",
+          "body": "Fixed in 41d110b3df",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4679137399"
+        }
+      ],
+      "reviewed": "f88116858f0f958cf603a2ce50cc551cf448a11e",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4678775420"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This plain-library variant uses an agent property as a fixture switch, contrary to `.github/instructions/testing-modes.instructions.md:68–71`; `MongoTelemetry` itself does not read that property. Use `test.captureQueryText` here and make the shared `capturesQueryText()` accessor instance-based so it selects the library switch or agent property according to the fixture. Keep the existing builder-call `metadataConfig` label.",
+      "created": "2026-11-24T18:06:08Z",
+      "hunk": "@@ -15,3 +17,19 @@ dependencies {\n   testImplementation(project(\":instrumentation:mongo:mongo-3.1:testing\"))\n   testImplementation(\"com.github.jnr:jnr-unixsocket:0.18\")\n }\n+\n+testing.suites {\n+  executions(\"test\") {\n+    configureDefault {\n+      if (otelProps.collectMetadata) {\n+        filter.includeTestsMatching(\"*MongoClientTest\")\n+      }\n+    }\n+\n+    register(\"QueryText\") {\n+      filter.includeTestsMatching(\"*MongoClientTest\")\n+      systemProperty(\"otel.instrumentation.mongo.capture-query-text\", \"true\")",
+      "id": "PRRT_kwDODJKVX867hAvm",
+      "opened": "2026-11-24T18:06:09Z",
+      "path": "instrumentation/mongo/mongo-3.1/library/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-11-24T18:21:52Z",
+          "body": "Fixed: 15eb6fd2ca3120df2aab7d7f7b9c787676b60283",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4684597409"
+        }
+      ],
+      "reviewed": "03c41415c17ce81786476e0bb68f9e6e0de2c6e3",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4684404052"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The starter MongoDB tests neither enable the new property nor inspect `db.query.text`, so they would still pass if this setter were removed and the documented opt-in stopped working. Add coverage through real starter auto-configuration for default omission and sanitized query text with capture enabled, exercising both the Boot 2/3 and Boot 4 implementations. The same gap applies to `MongoClientInstrumentationSpringBoot4AutoConfiguration.java:32`.",
+      "created": "2026-11-24T18:06:08Z",
+      "hunk": "@@ -32,6 +32,7 @@ MongoClientSettingsBuilderCustomizer customizer(OpenTelemetry openTelemetry) {\n     return builder ->\n         builder.addCommandListener(\n             MongoTelemetry.builder(openTelemetry)\n+                .setCaptureQueryText(DbConfig.isQueryTextCaptureEnabled(openTelemetry, \"mongo\"))",
+      "id": "PRRT_kwDODJKVX867hAwM",
+      "opened": "2026-11-24T18:06:09Z",
+      "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/mongo/MongoClientInstrumentationAutoConfiguration.java",
+      "replies": [
+        {
+          "at": "2026-11-24T18:22:21Z",
+          "body": "Fixed: 15eb6fd2ca3120df2aab7d7f7b9c787676b60283",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4684602943"
+        }
+      ],
+      "reviewed": "03c41415c17ce81786476e0bb68f9e6e0de2c6e3",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4684404112"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The directly inline attribute-assertion lambda uses `value`, with `queryText` for its nested lambda, instead of the required `val`/`v` names in `.github/instructions/java-tests.instructions.md` (Attribute-assertion lambda parameters). Rename these parameters to match that convention and the shared MongoDB assertions.",
+      "created": "2026-11-24T18:28:02Z",
+      "hunk": "@@ -55,9 +66,51 @@ void setUpContext() {\n             .withPropertyValues(getMongoUriProperty() + \"=\" + container.getReplicaSetUrl());\n   }\n \n+  @Test\n+  void omitsQueryTextByDefault() {\n+    assertMongoQueryText(contextRunner, equalTo(DB_QUERY_TEXT, null));\n+  }\n+\n+  @Test\n+  void capturesSanitizedQueryTextWhenEnabled() {\n+    assertMongoQueryText(\n+        contextRunner.withPropertyValues(\"otel.instrumentation.mongo.capture-query-text=true\"),\n+        satisfies(\n+            DB_QUERY_TEXT,\n+            value ->\n+                value\n+                    .isNotNull()\n+                    .satisfies(queryText ->\n+                        assertThat(Document.parse(queryText).get(\"filter\", Document.class))",
+      "id": "PRRT_kwDODJKVX867hnno",
+      "opened": "2026-11-24T18:28:03Z",
+      "path": "smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractJvmMongodbSpringStarterSmokeTest.java",
+      "replies": [],
+      "reviewed": "15eb6fd2ca3120df2aab7d7f7b9c787676b60283",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4684668550"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please move this static JUnit extension above the instance `getter` field. `.github/instructions/java-style.instructions.md:58–60` requires static fields to precede instance fields; the new declaration reverses that ordering.",
+      "created": "2026-11-24T22:38:30Z",
+      "hunk": "@@ -41,6 +48,54 @@ class MongoConfiguredTargetTest {\n   private final MongoDbAttributesGetter getter =\n       new MongoDbAttributesGetter(true, DEFAULT_MAX_NORMALIZED_QUERY_LENGTH);\n \n+  @RegisterExtension\n+  private static final LibraryInstrumentationExtension testing =\n+      LibraryInstrumentationExtension.create();",
+      "id": "PRRT_kwDODJKVX867oFxV",
+      "opened": "2026-11-24T22:38:30Z",
+      "path": "instrumentation/mongo/mongo-3.1/library/src/test/java/io/opentelemetry/instrumentation/mongo/v3_1/internal/MongoConfiguredTargetTest.java",
+      "replies": [],
+      "reviewed": "6eccf4fb014187eb91191f9b5e1e3356a53f456d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4687499165"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** The new shared MongoDB query-text assertion uses `hasAttributesSatisfying(queryTextAssertion)`, so it only checks `db.query.text` and silently accepts any other attributes on the `find items` span. This affects both new tests in the Spring Boot 2, 3 and 4 `MongoSpringStarterSmokeTest` subclasses.\n\n**Why:** The repository's test guidance says to prefer `hasAttributesSatisfyingExactly(...)` over `hasAttributesSatisfying(...)` because the non-exact form silently ignores unexpected attributes. That guidance is in the target branch at `.github/instructions/java-tests.instructions.md` (Span attributes), whose `applyTo: \"**/*.java\"` covers this file. The same guidance asks for exact assertions of supported telemetry when testing explicit opt-in and default behavior, which is what `omitsQueryTextByDefault` and `capturesSanitizedQueryTextWhenEnabled` do. With the current form, an unexpected attribute or a change in the span's other DB attributes would not fail these starter tests.",
+      "created": "2026-11-25T21:11:16Z",
+      "hunk": "@@ -55,9 +66,50 @@ void setUpContext() {\n             .withPropertyValues(getMongoUriProperty() + \"=\" + container.getReplicaSetUrl());\n   }\n \n+  @Test\n+  void omitsQueryTextByDefault() {\n+    assertMongoQueryText(contextRunner, equalTo(DB_QUERY_TEXT, null));\n+  }\n+\n+  @Test\n+  void capturesSanitizedQueryTextWhenEnabled() {\n+    assertMongoQueryText(\n+        contextRunner.withPropertyValues(\"otel.instrumentation.mongo.capture-query-text=true\"),\n+        satisfies(\n+            DB_QUERY_TEXT,\n+            val ->\n+                val.isNotNull()\n+                    .satisfies(v ->\n+                        assertThat(Document.parse(v).get(\"filter\", Document.class))\n+                            .isEqualTo(new Document(\"item\", \"?\")))));\n+  }\n+\n+  private void assertMongoQueryText(\n+      ApplicationContextRunner runner, AttributeAssertion queryTextAssertion) {\n+    runMongoClientTest(\n+        runner,\n+        () -> {\n+          mongoClient\n+              .getDatabase(\"test\")\n+              .runCommand(\n+                  new Document(\"find\", \"items\")\n+                      .append(\"filter\", new Document(\"item\", \"example-value\")));\n+\n+          testing.waitAndAssertTraces(trace ->\n+              trace.hasSpansSatisfyingExactly(span ->\n+                  span.hasKind(SpanKind.CLIENT)\n+                      .hasName(\"find items\")\n+                      .hasAttributesSatisfying(queryTextAssertion)));",
+      "id": "PRRT_kwDODJKVX868HDuC",
+      "opened": "2026-11-25T21:11:16Z",
+      "path": "smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractJvmMongodbSpringStarterSmokeTest.java",
+      "replies": [
+        {
+          "at": "2026-11-26T03:21:59Z",
+          "body": "I updated smoke test to check the exact attributes: 5075297607948ef18cf333907f7144170f0fff5b",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4703529273"
+        }
+      ],
+      "reviewed": "dd5daecf2de3ec578ee73a9554e178aeb1c56113",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4700917486"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "Could we put this in an internal `MongoConfig` in `mongo-3.1:library`? All the callers already depend on that module and pass `\"mongo\"`. Unlike the other readers in `DbConfig`, this one has no `java.common` fallback, so a Mongo-specific helper would let us share the default without making the setting look generic.",
+      "created": "2026-11-26T14:02:40Z",
+      "hunk": "@@ -14,6 +14,12 @@\n  * any time.\n  */\n public final class DbConfig {\n+  public static boolean isQueryTextCaptureEnabled(",
+      "id": "PRRT_kwDODJKVX868a1Bd",
+      "opened": "2026-11-26T14:15:10Z",
+      "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/DbConfig.java",
+      "replies": [
+        {
+          "at": "2026-11-26T15:42:08Z",
+          "body": "I moved the setting to internal `MongoConfig`: 46d492a8756a842b73b77ee326b4a55d523082a2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4710595880"
+        }
+      ],
+      "reviewed": "5075297607948ef18cf333907f7144170f0fff5b",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4709431747"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "Could we use the SDK `OpenTelemetryExtension` in `MongoConfiguredTargetTest` and assert directly on `getSpans()`, like `OpenTelemetryDriverQuerySanitizationTest` does? That keeps the regression spans out of the metadata collector, so we can drop this filter and let `MongoClientTest` collect the default and opt-in profiles.",
+      "created": "2026-11-26T14:07:55Z",
+      "hunk": "@@ -15,3 +17,19 @@ dependencies {\n   testImplementation(project(\":instrumentation:mongo:mongo-3.1:testing\"))\n   testImplementation(\"com.github.jnr:jnr-unixsocket:0.18\")\n }\n+\n+testing.suites {\n+  executions(\"test\") {\n+    configureDefault {\n+      if (otelProps.collectMetadata) {",
+      "id": "PRRT_kwDODJKVX868a-oy",
+      "opened": "2026-11-26T14:15:10Z",
+      "path": "instrumentation/mongo/mongo-3.1/library/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-11-26T15:44:28Z",
+          "body": "I added assertions directly and used SDK in `MongoConfiguredTargetTest`: 20204ed1971ab220335d782a4754416ee3c96627",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4710620343"
+        }
+      ],
+      "reviewed": "5075297607948ef18cf333907f7144170f0fff5b",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4709495387"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "Could we keep the smoke coverage focused on starter wiring? Add the default-absence assertion to the existing `mongodb()` smoke test, and have this opt-in case assert that the client span includes `db.query.text`. The library tests already check the exact sanitization behavior.",
+      "created": "2026-11-26T14:11:16Z",
+      "hunk": "@@ -55,9 +71,55 @@ void setUpContext() {\n             .withPropertyValues(getMongoUriProperty() + \"=\" + container.getReplicaSetUrl());\n   }\n \n+  @Test\n+  void omitsQueryTextByDefault() {\n+    assertMongoQueryText(contextRunner, equalTo(DB_QUERY_TEXT, null));\n+  }\n+\n+  @Test\n+  void capturesSanitizedQueryTextWhenEnabled() {",
+      "id": "PRRT_kwDODJKVX868bEoD",
+      "opened": "2026-11-26T14:15:10Z",
+      "path": "smoke-tests-otel-starter/spring-boot-common/src/main/java/io/opentelemetry/spring/smoketest/AbstractJvmMongodbSpringStarterSmokeTest.java",
+      "replies": [
+        {
+          "at": "2026-11-26T15:47:11Z",
+          "body": "I added the default-absense assertion to `mongodb()` and kept opt-in smoke test focused on whether client span includes query text: 44b016774a70a9e75d38a99e37d844aeec78a0aa",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4710650578"
+        }
+      ],
+      "reviewed": "5075297607948ef18cf333907f7144170f0fff5b",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4709535716"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "Could we drop this paragraph and keep the shared README focused on system properties? The setter Javadoc covers the option and its default, and the changelog already shows library users how to opt back in. If we want the opt-in in the quickstart, one sentence next to the builder example in the library README would fit better.",
+      "created": "2026-11-26T14:12:38Z",
+      "hunk": "@@ -1,5 +1,9 @@\n # Settings for the MongoDB Java Driver instrumentation\n \n-| System property                                         | Type    | Default | Description                        |\n-| ------------------------------------------------------- | ------- | ------- | ---------------------------------- |\n-| `otel.instrumentation.mongo.query-sanitization.enabled` | Boolean | `true`  | Enables the DB query sanitization. |\n+| System property                                         | Type    | Default | Description                                                |\n+| ------------------------------------------------------- | ------- | ------- | ---------------------------------------------------------- |\n+| `otel.instrumentation.mongo.capture-query-text`         | Boolean | `false` | Captures query text in the `db.query.text` span attribute. |\n+| `otel.instrumentation.mongo.query-sanitization.enabled` | Boolean | `true`  | Masks query values when query text capture is enabled.     |\n+\n+When instrumenting a driver directly with `MongoTelemetry`, call\n+`MongoTelemetry.builder(openTelemetry).setCaptureQueryText(true)` before building the telemetry.",
+      "id": "PRRT_kwDODJKVX868bHNI",
+      "opened": "2026-11-26T14:15:10Z",
+      "path": "instrumentation/mongo/README.md",
+      "replies": [
+        {
+          "at": "2026-11-26T15:49:37Z",
+          "body": "c39931de74edc8ce6d8145365389c3de334dd43f",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4710676748"
+        }
+      ],
+      "reviewed": "5075297607948ef18cf333907f7144170f0fff5b",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4709553085"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n```",
+      "created": "2026-11-26T14:15:11Z",
+      "hunk": "@@ -4,6 +4,10 @@\n \n ### ⚠️ Breaking changes\n \n+- MongoDB spans capture query text only when opted in. Set\n+  `otel.instrumentation.mongo.capture-query-text=true` in the agent or Spring Boot starter,\n+  or call `MongoTelemetryBuilder.setCaptureQueryText(true)` in library instrumentation.\n+",
+      "id": "PRRT_kwDODJKVX868bLVs",
+      "opened": "2026-11-26T14:15:10Z",
+      "path": "CHANGELOG.md",
+      "replies": [
+        {
+          "at": "2026-11-26T14:42:28Z",
+          "body": "these blank lines are automatically added by linter",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4709906925"
+        }
+      ],
+      "reviewed": "5075297607948ef18cf333907f7144170f0fff5b",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4709581300"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "@trask do you any suggestions on naming this method? I presume we may need something similar in other instrumentations and it would be great if we could get the public api and configuration option naming right from the start.",
+      "created": "2026-11-26T18:13:14Z",
+      "hunk": "@@ -24,10 +25,21 @@ public final class MongoTelemetryBuilder {\n     this.instrumentationName = instrumentationName;\n   }\n \n+  /**\n+   * Sets whether to include the {@code db.query.text} attribute on MongoDB client spans. Disabled\n+   * by default.\n+   */\n+  @CanIgnoreReturnValue\n+  public MongoTelemetryBuilder setCaptureQueryText(boolean captureQueryText) {",
+      "id": "PRRT_kwDODJKVX868g9GQ",
+      "opened": "2026-11-26T18:13:14Z",
+      "path": "instrumentation/mongo/mongo-3.1/library/src/main/java/io/opentelemetry/instrumentation/mongo/v3_1/MongoTelemetryBuilder.java",
+      "replies": [
+        {
+          "at": "2026-11-27T02:32:04Z",
+          "body": "Working on documenting something: https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21530\n\nThis method name fits the pattern I think we should standardize around.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4715100491"
+        }
+      ],
+      "reviewed": "c39931de74edc8ce6d8145365389c3de334dd43f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4712096806"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "codex proposed\n```suggestion\n    description: Enables capturing MongoDB query text in the `db.query.text` span attribute.\n```",
+      "created": "2026-11-27T08:54:45Z",
+      "hunk": "@@ -7,6 +7,11 @@ semantic_conventions:\n   - DATABASE_CLIENT_METRICS\n library_link: https://www.mongodb.com/docs/drivers/java-drivers/\n configurations:\n+  - name: otel.instrumentation.mongo.capture-query-text\n+    declarative_name: java.mongo.capture_query_text\n+    description: Captures MongoDB query text in the db.query.text span attribute.",
+      "id": "PRRT_kwDODJKVX868tPO1",
+      "opened": "2026-11-27T08:54:45Z",
+      "path": "instrumentation/mongo/mongo-3.1/metadata.yaml",
+      "replies": [
+        {
+          "at": "2026-11-27T09:58:36Z",
+          "body": "2b6ee8e6ccb81adefee97b62064eb339bedd62b3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4717965642"
+        }
+      ],
+      "reviewed": "c39931de74edc8ce6d8145365389c3de334dd43f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4717375523"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "```suggestion\n    description: Enables capturing MongoDB query text in the `db.query.text` span attribute.\n```",
+      "created": "2026-11-27T08:55:19Z",
+      "hunk": "@@ -7,6 +7,11 @@ semantic_conventions:\n   - DATABASE_CLIENT_METRICS\n library_link: https://www.mongodb.com/docs/drivers/java-drivers/\n configurations:\n+  - name: otel.instrumentation.mongo.capture-query-text\n+    declarative_name: java.mongo.capture_query_text\n+    description: Captures MongoDB query text in the db.query.text span attribute.",
+      "id": "PRRT_kwDODJKVX868tP9p",
+      "opened": "2026-11-27T08:55:19Z",
+      "path": "instrumentation/mongo/mongo-4.0/metadata.yaml",
+      "replies": [
+        {
+          "at": "2026-11-27T09:55:56Z",
+          "body": "2b6ee8e6ccb81adefee97b62064eb339bedd62b3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4717937489"
+        }
+      ],
+      "reviewed": "c39931de74edc8ce6d8145365389c3de334dd43f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4717380484"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "```suggestion\n    description: Enables capturing MongoDB query text in the `db.query.text` span attribute.\n```",
+      "created": "2026-11-27T08:56:02Z",
+      "hunk": "@@ -7,6 +7,11 @@ semantic_conventions:\n   - DATABASE_CLIENT_METRICS\n library_link: https://www.mongodb.com/docs/drivers/java-drivers/\n configurations:\n+  - name: otel.instrumentation.mongo.capture-query-text\n+    declarative_name: java.mongo.capture_query_text\n+    description: Captures MongoDB query text in the db.query.text span attribute.",
+      "id": "PRRT_kwDODJKVX868tRGw",
+      "opened": "2026-11-27T08:56:02Z",
+      "path": "instrumentation/mongo/mongo-async-3.3/metadata.yaml",
+      "replies": [
+        {
+          "at": "2026-11-27T09:59:08Z",
+          "body": "2b6ee8e6ccb81adefee97b62064eb339bedd62b3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4717970512"
+        }
+      ],
+      "reviewed": "c39931de74edc8ce6d8145365389c3de334dd43f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4717387961"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "```suggestion\n      \"description\": \"Enables capturing MongoDB query text in the <code>db.query.text</code> span attribute.\",\n```",
+      "created": "2026-11-27T09:26:58Z",
+      "hunk": "@@ -409,6 +409,12 @@\n       \"description\": \"Enable the Mongo client instrumentation.\",\n       \"defaultValue\": true\n     },\n+    {\n+      \"name\": \"otel.instrumentation.mongo.capture-query-text\",\n+      \"type\": \"java.lang.Boolean\",\n+      \"description\": \"Capture MongoDB query text in the db.query.text span attribute.\",",
+      "id": "PRRT_kwDODJKVX868t6oX",
+      "opened": "2026-11-27T09:26:58Z",
+      "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+      "replies": [
+        {
+          "at": "2026-11-27T09:55:50Z",
+          "body": "2b6ee8e6ccb81adefee97b62064eb339bedd62b3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4717936601"
+        }
+      ],
+      "reviewed": "c39931de74edc8ce6d8145365389c3de334dd43f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4717664362"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "could also use\n> Enables capturing MongoDB query text in the `db.query.text` span attribute.",
+      "created": "2026-11-27T09:28:12Z",
+      "hunk": "@@ -1,5 +1,6 @@\n # Settings for the MongoDB Java Driver instrumentation\n \n-| System property                                         | Type    | Default | Description                        |\n-| ------------------------------------------------------- | ------- | ------- | ---------------------------------- |\n-| `otel.instrumentation.mongo.query-sanitization.enabled` | Boolean | `true`  | Enables the DB query sanitization. |\n+| System property                                         | Type    | Default   | Description                                                                                                                            |\n+| ------------------------------------------------------- | ------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------- |\n+| `otel.instrumentation.mongo.capture-query-text`         | Boolean | `false`   | Captures query text in the `db.query.text` span attribute.                                                                             |",
+      "id": "PRRT_kwDODJKVX868t8R6",
+      "opened": "2026-11-27T09:28:12Z",
+      "path": "instrumentation/mongo/README.md",
+      "replies": [
+        {
+          "at": "2026-11-27T09:55:01Z",
+          "body": "2b6ee8e6ccb81adefee97b62064eb339bedd62b3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4717927663"
+        }
+      ],
+      "reviewed": "c39931de74edc8ce6d8145365389c3de334dd43f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4717675396"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "None of the other readmes use `Inherited`. I think you should replace it with `true`. For the description could use `Enables the DB query sanitization.` as in other readmes or `Enables query sanitization for MongoDB queries.` as in the mongodb metadata.yaml",
+      "created": "2026-11-27T09:39:16Z",
+      "hunk": "@@ -1,5 +1,6 @@\n # Settings for the MongoDB Java Driver instrumentation\n \n-| System property                                         | Type    | Default | Description                        |\n-| ------------------------------------------------------- | ------- | ------- | ---------------------------------- |\n-| `otel.instrumentation.mongo.query-sanitization.enabled` | Boolean | `true`  | Enables the DB query sanitization. |\n+| System property                                         | Type    | Default   | Description                                                                                                                            |\n+| ------------------------------------------------------- | ------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------- |\n+| `otel.instrumentation.mongo.capture-query-text`         | Boolean | `false`   | Captures query text in the `db.query.text` span attribute.                                                                             |\n+| `otel.instrumentation.mongo.query-sanitization.enabled` | Boolean | Inherited | Masks query values when capture is enabled. Defaults to `otel.instrumentation.common.db.query-sanitization.enabled` (normally `true`). |",
+      "id": "PRRT_kwDODJKVX868uK9l",
+      "opened": "2026-11-27T09:39:16Z",
+      "path": "instrumentation/mongo/README.md",
+      "replies": [
+        {
+          "at": "2026-11-27T09:54:54Z",
+          "body": "Sure, thanks: 2b6ee8e6ccb81adefee97b62064eb339bedd62b3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4717926723"
+        }
+      ],
+      "reviewed": "c39931de74edc8ce6d8145365389c3de334dd43f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21454#discussion_r4717775041"
+    }
+  ]
+}

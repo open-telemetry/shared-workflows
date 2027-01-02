@@ -1,0 +1,121 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "df497e90ed4c6f087e81d6619f86b35a78a511c36d92165293331254559fba54",
+  "input_digest": "d4232dedf7eb1828ba8d283fc9c714189216f4fab54bd03a047c75bc3f9067dc",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b6a41aee0e5fec7e921438ae8d514a95762bd61c/instrumentation/hbase/hbase-client-common-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/common/HbaseServerTarget.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5783958f45f215048cc278b985a722a4d9f9b50b/instrumentation/hbase/hbase-client-common-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/common/HbaseServerTarget.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5783958f45f215048cc278b985a722a4d9f9b50b/instrumentation/hbase/hbase-client-common-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/common/HbaseMasterTarget.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5783958f45f215048cc278b985a722a4d9f9b50b/instrumentation/hbase/hbase-client-common-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/common/HbaseMasterTarget.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5783958f45f215048cc278b985a722a4d9f9b50b/instrumentation/hbase/hbase-client-common-1.0/javaagent-unit-tests/src/hbase24Test/java/io/opentelemetry/javaagent/instrumentation/hbase/client/common/HbaseServerTarget24Test.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  private static String addresses(Configuration configuration) {\n    String configuredMasters = configuration.get(MASTER_ADDRESSES_KEY);\n    if (configuredMasters != null && !configuredMasters.isEmpty()) {\n      return configuredMasters;\n    }\n    String configuredHostname = configuration.get(MASTER_HOSTNAME_KEY);\n    if (configuredHostname != null && !configuredHostname.isEmpty()) {\n      return configuredHostname + \":\" + configuration.getInt(MASTER_PORT_KEY, DEFAULT_MASTER_PORT);\n    }\n    try {\n      Method getMasterAddr =\n          Class.forName(MASTER_REGISTRY, false, HbaseMasterTarget.class.getClassLoader())\n              .getDeclaredMethod(\"getMasterAddr\", Configuration.class);\n      getMasterAddr.setAccessible(true);\n      return (String) getMasterAddr.invoke(null, configuration);",
+          "path": "instrumentation/hbase/hbase-client-common-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/common/HbaseMasterTarget.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5783958f45f215048cc278b985a722a4d9f9b50b/instrumentation/hbase/hbase-client-common-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/common/HbaseMasterTarget.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  private static String masterTarget(\n      Configuration configuration, boolean usesConfiguredMasterPort) {\n    Integer defaultPort =\n        masterDefaultPort(configuration.get(MASTER_PORT_KEY), usesConfiguredMasterPort);\n    if (defaultPort == null) {\n      return null;\n    }\n    Set<String> masters = canonicalEndpoints(configuration.get(MASTER_ADDRESSES_KEY), defaultPort);\n    return masters == null ? null : String.join(\",\", masters);\n  }",
+          "path": "instrumentation/hbase/hbase-client-common-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/common/HbaseServerTarget.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b6a41aee0e5fec7e921438ae8d514a95762bd61c/instrumentation/hbase/hbase-client-common-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/common/HbaseServerTarget.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86crw8C",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86fk2YJ",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86crw8C",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e49a82b00203f4cf6ed12b872a488217866c9b3c/instrumentation/hbase/hbase-client-common-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/common/HbaseAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5783958f45f215048cc278b985a722a4d9f9b50b/instrumentation/hbase/hbase-client-common-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/common/HbaseAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e49a82b00203f4cf6ed12b872a488217866c9b3c/instrumentation/hbase/hbase-client-common-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/common/HbaseMasterTarget.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5783958f45f215048cc278b985a722a4d9f9b50b/instrumentation/hbase/hbase-client-common-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/common/HbaseMasterTarget.java"
+      ],
+      "id": "PRRT_kwDODJKVX86f8gKA",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86f8u7o",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86f8x0Q",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/12c6b845ed9c6e1bf9a9cef66e161ccbe6ce9a0d/instrumentation/hbase/hbase-client-common-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/common/HbaseMasterTarget.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5783958f45f215048cc278b985a722a4d9f9b50b/instrumentation/hbase/hbase-client-common-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/common/HbaseMasterTarget.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  private static Integer defaultPort(\n      Configuration configuration, boolean usesConfiguredMasterPort) {\n    if (!usesConfiguredMasterPort) {\n      return DEFAULT_MASTER_PORT;\n    }\n    int configuredPort;\n    try {\n      configuredPort = configuration.getInt(MASTER_PORT_KEY, DEFAULT_MASTER_PORT);\n    } catch (NumberFormatException ignored) {\n      return null;\n    }\n    if (configuredPort == 0) {\n      return DEFAULT_MASTER_PORT;\n    }\n    return configuredPort > 0 && configuredPort <= 65535 ? configuredPort : null;\n  }",
+          "path": "instrumentation/hbase/hbase-client-common-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/common/HbaseMasterTarget.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5783958f45f215048cc278b985a722a4d9f9b50b/instrumentation/hbase/hbase-client-common-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/common/HbaseMasterTarget.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  private static Integer defaultPort(\n      @Nullable String configuredPort, boolean usesConfiguredMasterPort) {\n    if (!usesConfiguredMasterPort || configuredPort == null || configuredPort.trim().equals(\"0\")) {\n      return DEFAULT_MASTER_PORT;\n    }\n    return parsePort(configuredPort);\n  }",
+          "path": "instrumentation/hbase/hbase-client-common-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/common/HbaseMasterTarget.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/12c6b845ed9c6e1bf9a9cef66e161ccbe6ce9a0d/instrumentation/hbase/hbase-client-common-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/common/HbaseMasterTarget.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gAuN5",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8309be16ceef24cc743f0b955ebe47791aa02d29/instrumentation/hbase/hbase-client-common-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/common/HbaseZookeeperTarget.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5783958f45f215048cc278b985a722a4d9f9b50b/instrumentation/hbase/hbase-client-common-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/common/HbaseZookeeperTarget.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    String quorum = supportsClientZkConfig ? configuration.get(CLIENT_ZK_QUORUM_KEY) : null;\n    String clientPortKey = ZK_CLIENT_PORT_KEY;\n    if (quorum == null) {\n      quorum = configuration.get(ZK_QUORUM_KEY, DEFAULT_ZK_QUORUM);\n    } else if (configuration.get(CLIENT_ZK_CLIENT_PORT_KEY) != null) {\n      clientPortKey = CLIENT_ZK_CLIENT_PORT_KEY;\n    }\n    quorum = sanitizeQuorum(quorum);\n    if (quorum == null) {\n      return null;\n    }\n\n    Integer parsedClientPort = getConfiguredPort(configuration, clientPortKey);\n    if (parsedClientPort == null) {\n      return null;\n    }",
+          "path": "instrumentation/hbase/hbase-client-common-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/common/HbaseZookeeperTarget.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5783958f45f215048cc278b985a722a4d9f9b50b/instrumentation/hbase/hbase-client-common-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/common/HbaseZookeeperTarget.java"
+        },
+        "reviewed": {
+          "excerpt": "    String quorum = supportsClientZkConfig ? configuration.get(CLIENT_ZK_QUORUM_KEY) : null;\n    String clientPort = null;\n    if (quorum == null) {\n      quorum = configuration.get(ZK_QUORUM_KEY, DEFAULT_ZK_QUORUM);\n    } else {\n      clientPort = configuration.get(CLIENT_ZK_CLIENT_PORT_KEY);\n    }\n    quorum = sanitizeQuorum(quorum);\n    if (quorum == null) {\n      return null;\n    }\n\n    if (clientPort == null) {\n      clientPort = configuration.get(ZK_CLIENT_PORT_KEY, Integer.toString(DEFAULT_ZK_CLIENT_PORT));\n    }\n    Integer parsedClientPort = parsePort(clientPort);\n    if (parsedClientPort == null) {\n      return null;\n    }",
+          "path": "instrumentation/hbase/hbase-client-common-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/common/HbaseZookeeperTarget.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8309be16ceef24cc743f0b955ebe47791aa02d29/instrumentation/hbase/hbase-client-common-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/client/common/HbaseZookeeperTarget.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gb4ns",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86gh9J4",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

@@ -1,0 +1,215 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "93e910c14f6edb9b8095fe429bdf14a16a34ef6d08426b16d28dbb6de23d18bc",
+  "input_digest": "70a2414817e957bfc2809ddfb609db23871fbb8b9994b0446d22f9fb9b8280bb",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea769dbf5482bd29701f57b964208419af9df8cc/util/opentelemetry-util-genai/tests/test_handler_metrics.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/de11d797a80c5e2a68c5f1004661cdee151db925/util/opentelemetry-util-genai/tests/test_handler_metrics.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/a91b78fc03a8ae1fc9eff87ad0f2cb71a4bf91fa"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _assert_no_usage_attributes(\n        self, attrs: Mapping[str, AttributeValue] | None\n    ) -> None:\n        assert attrs is not None\n        self.assertEqual(\n            [key for key in attrs if key.startswith(\"gen_ai.usage.\")], []\n        )\n\n    def _assert_cached_inference_metrics(\n        self,\n        metrics: Mapping[str, Sequence[HistogramDataPoint | NumberDataPoint]],\n        *,\n        expected_points: int = 1,\n        expected_duration: float | None = None,\n        error_type: str | None = None,\n        extra_metrics: set[str] | None = None,\n    ) -> None:\n        expected_names = {\n            \"gen_ai.client.inference.duration\",\n            \"gen_ai.client.inference.operation.input_tokens\",\n            \"gen_ai.client.inference.operation.output_tokens\",\n        } | (extra_metrics or set())\n        self.assertEqual(set(metrics), expected_names)\n\n        duration_points = metrics[\"gen_ai.client.inference.duration\"]\n        self.assertEqual(len(duration_points), expected_points)\n        for point in duration_points:\n            assert isinstance(point, HistogramDataPoint)\n            assert point.attributes is not None\n            self.assertEqual(point.count, 1)\n            if expected_duration is not None:\n                self.assertAlmostEqual(point.sum, expected_duration, places=6)\n            self.assertIs(point.attributes[\"gen_ai.response.cached\"], True)\n            if error_type is not None:\n                self.assertEqual(point.attributes[\"error.type\"], error_type)\n\n        for direction in (\"input\", \"output\"):\n            points = metrics[\n                f\"gen_ai.client.inference.operation.{direction}_tokens\"\n            ]\n            self.assertEqual(len(points), expected_points)\n            for point in points:\n                assert isinstance(point, HistogramDataPoint)\n                assert point.attributes is not None\n                self.assertEqual(point.count, 1)\n                self.assertEqual(point.sum, 0)",
+          "path": "util/opentelemetry-util-genai/tests/test_handler_metrics.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/de11d797a80c5e2a68c5f1004661cdee151db925/util/opentelemetry-util-genai/tests/test_handler_metrics.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _assert_no_usage_attributes(self, attrs: Any) -> None:\n        self.assertEqual(\n            [key for key in attrs if key.startswith(\"gen_ai.usage.\")], []\n        )\n\n    def _assert_cached_inference_metrics(\n        self,\n        metrics: dict[str, list[Any]],\n        *,\n        expected_points: int = 1,\n        expected_duration: float | None = None,\n        error_type: str | None = None,\n        extra_metrics: set[str] | None = None,\n    ) -> None:\n        expected_names = {\n            \"gen_ai.client.inference.duration\",\n            \"gen_ai.client.inference.operation.input_tokens\",\n            \"gen_ai.client.inference.operation.output_tokens\",\n        } | (extra_metrics or set())\n        self.assertEqual(set(metrics), expected_names)\n\n        duration_points = metrics[\"gen_ai.client.inference.duration\"]\n        self.assertEqual(len(duration_points), expected_points)\n        for point in duration_points:\n            self.assertEqual(point.count, 1)\n            if expected_duration is not None:\n                self.assertAlmostEqual(point.sum, expected_duration, places=6)\n            self.assertIs(point.attributes[\"gen_ai.response.cached\"], True)\n            if error_type is not None:\n                self.assertEqual(point.attributes[\"error.type\"], error_type)\n\n        for direction in (\"input\", \"output\"):\n            points = metrics[\n                f\"gen_ai.client.inference.operation.{direction}_tokens\"\n            ]\n            self.assertEqual(len(points), expected_points)\n            for point in points:\n                self.assertEqual(point.count, 1)\n                self.assertEqual(point.sum, 0)",
+          "path": "util/opentelemetry-util-genai/tests/test_handler_metrics.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea769dbf5482bd29701f57b964208419af9df8cc/util/opentelemetry-util-genai/tests/test_handler_metrics.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Hspv9",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a91b78fc03a8ae1fc9eff87ad0f2cb71a4bf91fa/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a91b78fc03a8ae1fc9eff87ad0f2cb71a4bf91fa/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_embedding_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a91b78fc03a8ae1fc9eff87ad0f2cb71a4bf91fa/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/de11d797a80c5e2a68c5f1004661cdee151db925/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/de11d797a80c5e2a68c5f1004661cdee151db925/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_embedding_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/de11d797a80c5e2a68c5f1004661cdee151db925/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/73510f8975c39e04a56f2b1d3f759a85dc8c7f48"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        attributes: dict[str, AttributeValue] = {}\n        attributes.update(self._start_attributes)\n        attributes.update(self._get_attributes())\n        attributes.update(self._get_message_attributes(for_span=False))\n        attributes.update(self.attributes)\n        if self.data.response_cached:\n            attributes = _strip_cached_usage_attributes(attributes)\n        if _is_active_completion_hook(self._completion_hook):\n            # Hooks run before emission and may mutate the content models.\n            attributes = dict(BoundedAttributes(attributes=attributes))",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/de11d797a80c5e2a68c5f1004661cdee151db925/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+        },
+        "reviewed": {
+          "excerpt": "        attributes: dict[str, AttributeValue] = {}\n        attributes.update(self._start_attributes)\n        attributes.update(self._get_attributes())\n        attributes.update(self._get_message_attributes(for_span=False))\n        attributes.update(self.attributes)\n        if _is_active_completion_hook(self._completion_hook):\n            # Hooks run before emission and may mutate the content models.\n            attributes = dict(BoundedAttributes(attributes=attributes))",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a91b78fc03a8ae1fc9eff87ad0f2cb71a4bf91fa/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87HtTXi",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/836ab0ab08be7eac01811d25692d9ffa2367364f/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/836ab0ab08be7eac01811d25692d9ffa2367364f/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_embedding_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/836ab0ab08be7eac01811d25692d9ffa2367364f/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/de11d797a80c5e2a68c5f1004661cdee151db925/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/de11d797a80c5e2a68c5f1004661cdee151db925/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_embedding_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/de11d797a80c5e2a68c5f1004661cdee151db925/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/73510f8975c39e04a56f2b1d3f759a85dc8c7f48"
+      ],
+      "id": "PRRT_kwDOSbspP87HuBtd",
+      "kind": "bug",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/836ab0ab08be7eac01811d25692d9ffa2367364f/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/de11d797a80c5e2a68c5f1004661cdee151db925/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/836ab0ab08be7eac01811d25692d9ffa2367364f/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_embedding_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/de11d797a80c5e2a68c5f1004661cdee151db925/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_embedding_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/de11d797a80c5e2a68c5f1004661cdee151db925/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/compare/836ab0ab08be7eac01811d25692d9ffa2367364f...7c9c55f85656aa961e89d77eadc9fb868deb0878",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/73510f8975c39e04a56f2b1d3f759a85dc8c7f48"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        attributes: dict[str, AttributeValue] = {}\n        attributes.update(self._get_attributes())\n        attributes.update(self._get_message_attributes(for_span=True))\n        attributes.update(self.attributes)\n        if self.data.response_cached:\n            attributes = _strip_cached_usage_attributes(attributes)\n        start_keys = set(self._start_attributes)",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/de11d797a80c5e2a68c5f1004661cdee151db925/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+        },
+        "reviewed": {
+          "excerpt": "        attributes: dict[str, AttributeValue] = {}\n        attributes.update(self._get_attributes())\n        attributes.update(self._get_message_attributes(for_span=True))\n        attributes.update(self.attributes)\n        start_keys = set(self._start_attributes)",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/836ab0ab08be7eac01811d25692d9ffa2367364f/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87HuBuD",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP87INnUP",
+      "kind": null,
+      "original": "PRRT_kwDOSbspP87HuBtd",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDOSbspP87INnVC",
+      "kind": null,
+      "original": "PRRT_kwDOSbspP87HuBuD",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/866e6a91dc725eede4a8578e1fd5d474b99614ee/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/de11d797a80c5e2a68c5f1004661cdee151db925/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/de11d797a80c5e2a68c5f1004661cdee151db925/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        self.data.request_stream = True\n        self.data.response_time_to_first_chunk = self._ttfc_seconds\n\n        if not self._start_span or self._is_response_cached():\n            return\n\n        attributes = self._get_metric_attributes()",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/de11d797a80c5e2a68c5f1004661cdee151db925/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+        },
+        "reviewed": {
+          "excerpt": "        self.data.request_stream = True\n        self.data.response_time_to_first_chunk = self._ttfc_seconds\n\n        if not self._start_span or self.data.response_cached:\n            return\n\n        attributes = self._get_metric_attributes()",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/866e6a91dc725eede4a8578e1fd5d474b99614ee/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87IN-PX",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/866e6a91dc725eede4a8578e1fd5d474b99614ee/util/opentelemetry-util-genai/tests/test_context.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/de11d797a80c5e2a68c5f1004661cdee151db925/util/opentelemetry-util-genai/tests/test_context.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/866e6a91dc725eede4a8578e1fd5d474b99614ee/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/de11d797a80c5e2a68c5f1004661cdee151db925/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/8fd109ca660490d5d2bfef883d1efd9d63848c70"
+      ],
+      "id": "PRRT_kwDOSbspP87IOM7E",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8fd109ca660490d5d2bfef883d1efd9d63848c70/util/opentelemetry-util-genai/.changelog/1353.added",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/de11d797a80c5e2a68c5f1004661cdee151db925/util/opentelemetry-util-genai/.changelog/1353.added",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/7c9c55f85656aa961e89d77eadc9fb868deb0878"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Add `response_cached` to `InferenceInvocation` and `EmbeddingInvocation` to report full-response cache hits with `gen_ai.response.cached`.",
+          "path": "util/opentelemetry-util-genai/.changelog/1353.added",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/de11d797a80c5e2a68c5f1004661cdee151db925/util/opentelemetry-util-genai/.changelog/1353.added"
+        },
+        "reviewed": {
+          "excerpt": "Add `response_cached` to `InferenceInvocation` and `EmbeddingInvocation` to record `gen_ai.response.cached` on full-response cache hits, record zero on per-operation token histograms, and omit token usage attributes, usage counters, and streaming timing metrics.",
+          "path": "util/opentelemetry-util-genai/.changelog/1353.added",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8fd109ca660490d5d2bfef883d1efd9d63848c70/util/opentelemetry-util-genai/.changelog/1353.added"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87IaZ5N",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8fd109ca660490d5d2bfef883d1efd9d63848c70/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/de11d797a80c5e2a68c5f1004661cdee151db925/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/7c9c55f85656aa961e89d77eadc9fb868deb0878"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @property\n    def response_cached(self) -> bool:\n        \"\"\"Whether the entire response was served from a response cache.\n\n        Set to ``True`` only for full-response cache hits, not partial hits or\n        prompt/prefix caching. Token usage is not reported on cached responses.\n        Set it before the first streamed chunk so streaming timing metrics are\n        skipped.\n        \"\"\"\n        return bool(self.data.response_cached)",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/de11d797a80c5e2a68c5f1004661cdee151db925/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+        },
+        "reviewed": {
+          "excerpt": "    @property\n    def response_cached(self) -> bool:\n        \"\"\"Whether the entire response was served from a response cache.\n\n        Set to ``True`` only for full-response cache hits, not partial hits or\n        prompt/prefix caching. When ``True``, records\n        ``gen_ai.response.cached`` as ``True`` on the span, details event,\n        duration, and per-operation token histograms, records ``0`` on those\n        token histograms, and omits ``gen_ai.usage.*`` attributes and\n        ``gen_ai.client.inference.usage.*`` counters.\n\n        ``False`` and ``None`` are not emitted and do not override a nested\n        invocation's ``True``. Streaming timing metrics are skipped for chunks\n        recorded while this (or the active inference context) is ``True``, so\n        set it by the first chunk to omit them all;\n        ``gen_ai.response.time_to_first_chunk`` is still recorded when a chunk\n        arrives.\n        \"\"\"\n        return bool(self.data.response_cached)",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8fd109ca660490d5d2bfef883d1efd9d63848c70/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_invocation.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87IaZ5c",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

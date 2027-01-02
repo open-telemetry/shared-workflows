@@ -1,0 +1,41 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "dea85d75ce2d5ec86a2dc058d65e10536dc1f9f180611a4100bfbf972ac990d5",
+  "input_digest": "97b51140b9879f5052d5e0ac0b35d8f6d669bb1e0ddeb45ed636e9b2340d7d5b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a315a041e7368fc00bf66b1fe0686b61bf99ef24/.github/instructions/java-tests.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d1ac29cdd253d730b39211088456342a6bc33a72/.github/instructions/java-tests.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a315a041e7368fc00bf66b1fe0686b61bf99ef24/instrumentation/scala-forkjoin-2.8/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/scala/forkjoin/v2_8/ExecutorInstrumentationTest.scala",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d1ac29cdd253d730b39211088456342a6bc33a72/instrumentation/scala-forkjoin-2.8/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/scala/forkjoin/v2_8/ExecutorInstrumentationTest.scala",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a315a041e7368fc00bf66b1fe0686b61bf99ef24/instrumentation/jetty-httpclient/jetty-httpclient-9.2/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jetty/httpclient/v9_2/JettyHttpClient9AgentTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d1ac29cdd253d730b39211088456342a6bc33a72/instrumentation/jetty-httpclient/jetty-httpclient-9.2/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jetty/httpclient/v9_2/JettyHttpClient9AgentTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a315a041e7368fc00bf66b1fe0686b61bf99ef24/instrumentation/jetty-httpclient/jetty-httpclient-9.2/library/src/test/java/io/opentelemetry/instrumentation/jetty/httpclient/v9_2/JettyHttpClient9LibraryTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d1ac29cdd253d730b39211088456342a6bc33a72/instrumentation/jetty-httpclient/jetty-httpclient-9.2/library/src/test/java/io/opentelemetry/instrumentation/jetty/httpclient/v9_2/JettyHttpClient9LibraryTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9aa776c7f8990ae728ca0742561b2d0c5bd20ab7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @RegisterExtension\n  static final InstrumentationExtension extension = HttpClientInstrumentationExtension.forLibrary();\n\n  @Override\n  protected HttpClient createStandardClient() {\n    return JettyClientTelemetry.builder(testing.getOpenTelemetry())",
+          "path": "instrumentation/jetty-httpclient/jetty-httpclient-9.2/library/src/test/java/io/opentelemetry/instrumentation/jetty/httpclient/v9_2/JettyHttpClient9LibraryTest.java",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d1ac29cdd253d730b39211088456342a6bc33a72/instrumentation/jetty-httpclient/jetty-httpclient-9.2/library/src/test/java/io/opentelemetry/instrumentation/jetty/httpclient/v9_2/JettyHttpClient9LibraryTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @RegisterExtension\n  static final InstrumentationExtension testing = HttpClientInstrumentationExtension.forLibrary();\n\n  @Override\n  protected HttpClient createStandardClient() {\n    return JettyClientTelemetry.builder(super.testing.getOpenTelemetry())",
+          "path": "instrumentation/jetty-httpclient/jetty-httpclient-9.2/library/src/test/java/io/opentelemetry/instrumentation/jetty/httpclient/v9_2/JettyHttpClient9LibraryTest.java",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a315a041e7368fc00bf66b1fe0686b61bf99ef24/instrumentation/jetty-httpclient/jetty-httpclient-9.2/library/src/test/java/io/opentelemetry/instrumentation/jetty/httpclient/v9_2/JettyHttpClient9LibraryTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86-QZhZ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

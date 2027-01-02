@@ -1,0 +1,141 @@
+{
+  "head": "e32bdc96b91c2c0b94db0c590bf991c4e414991c",
+  "merge": "f605357f30bd8210f5d87fc7ecfc32fa5ead6d02",
+  "merged": "2026-12-19T23:18:45Z",
+  "missing_roots": 0,
+  "number": 1328,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new `on_llm_start` path still drops valid text-completion calls when the callback has no model-name metadata, such as a custom `LLM` using the default identifying parameters. No span or metrics are created, even though `gen_ai.request.model` may be omitted when unknown. Allow model-less text completions through, guard `removeprefix`, and add a public-API regression test; the deferred chat-model behavior can remain unchanged.",
+      "created": "2026-12-19T11:34:12Z",
+      "hunk": "@@ -520,7 +665,7 @@ def on_chat_model_start(\n \n         # Skip telemetry for unsupported request models\n         if request_model is None:\n-            return\n+            return None",
+      "id": "PRRT_kwDOSbspP87GenaG",
+      "opened": "2026-12-19T11:34:13Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+      "replies": [
+        {
+          "at": "2026-12-19T12:16:30Z",
+          "body": "This skip comes from the existing chat path which this PR moved into the shared `_start_inference` helper unchanged. Emitting spans when no model name is found is the second gap in #1023 which I'm handling in a follow up PR for both chat and text completion so the two operations stay consistent",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1328#discussion_r4987777331"
+        }
+      ],
+      "reviewed": "6ac0b54c7a7041ed6c5158b2a08c19ce809dbd0d",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1328#discussion_r4987606361"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This scenario only exercises `invoke()`, so the new text-completion streaming attributes and timing metrics never reach the conformance checker. Add a streaming scenario and register it in `test_conformance.py`, following `conformance/inference_streaming.py`, with the emitted timing metrics and any unavailable response/usage fields declared as gaps. This is required by `instrumentation/AGENTS.md#conformance-tests`.",
+      "created": "2026-12-19T11:34:13Z",
+      "hunk": "@@ -0,0 +1,81 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Conformance scenario: langchain text completion via the OpenAI LLM.\"\"\"\n+\n+from __future__ import annotations\n+\n+import os\n+from typing import Any\n+from unittest import mock\n+\n+from langchain_openai import OpenAI\n+\n+from opentelemetry.instrumentation.genai.langchain import LangChainInstrumentor\n+from opentelemetry.sdk.logs import LoggerProvider\n+from opentelemetry.sdk.metrics import MeterProvider\n+from opentelemetry.sdk.trace import TracerProvider\n+from opentelemetry.test_util_genai.conformance import (\n+    ExpectedViolation,\n+    Scenario,\n+)\n+from opentelemetry.test_util_genai.instrumentor import instrument\n+\n+\n+class TextCompletionScenario(Scenario):\n+    expected_spans = {\"text_completion\": 1}\n+    expected_metrics = (\n+        \"gen_ai.client.inference.duration\",\n+        \"gen_ai.client.inference.operation.input_tokens\",\n+        \"gen_ai.client.inference.operation.output_tokens\",\n+        \"gen_ai.client.inference.usage.input_tokens\",\n+        \"gen_ai.client.inference.usage.output_tokens\",\n+    )\n+    # langchain can't populate server.address on text_completion spans, and\n+    # langchain-openai's completion LLM doesn't report the response id.\n+    expected_violations = (\n+        ExpectedViolation(\n+            advice_id=\"genai_expected_attribute_missing\",\n+            message_substring=\"server.address\",\n+        ),\n+        ExpectedViolation(\n+            advice_id=\"genai_expected_attribute_missing\",\n+            message_substring=\"gen_ai.response.id\",\n+        ),\n+    )\n+\n+    def run(\n+        self,\n+        *,\n+        tracer_provider: TracerProvider,\n+        meter_provider: MeterProvider,\n+        logger_provider: LoggerProvider,\n+        vcr: Any,\n+    ) -> None:\n+        key_override = (\n+            {}\n+            if os.getenv(\"OPENAI_API_KEY\")\n+            else {\"OPENAI_API_KEY\": \"test_openai_api_key\"}\n+        )\n+        with mock.patch.dict(os.environ, key_override):\n+            with instrument(\n+                LangChainInstrumentor(),\n+                tracer_provider=tracer_provider,\n+                logger_provider=logger_provider,\n+                meter_provider=meter_provider,\n+                content_capture=\"SPAN_ONLY\",\n+            ):\n+                llm = OpenAI(\n+                    model=\"gpt-3.5-turbo-instruct\",\n+                    temperature=0.1,\n+                    max_tokens=20,\n+                    top_p=0.9,\n+                    frequency_penalty=0.5,\n+                    presence_penalty=0.5,\n+                    seed=100,\n+                    # Older langchain-openai always sends logit_bias; setting\n+                    # it keeps the request body the same across versions.\n+                    logit_bias={},\n+                )\n+                with vcr.use_cassette(\"text_completion_conformance.yaml\"):\n+                    llm.invoke(\"What is the capital of France?\")",
+      "id": "PRRT_kwDOSbspP87GenaZ",
+      "opened": "2026-12-19T11:34:13Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/text_completion.py",
+      "replies": [
+        {
+          "at": "2026-12-19T12:16:14Z",
+          "body": "Added `TextCompletionStreamingScenario` (registered in `test_conformance.py`) following `inference_streaming.py`. It streams through `OpenAI(...).stream()`, checks `gen_ai.request.stream=true` and validates the duration, `time_to_first_chunk` and `time_per_output_chunk` metrics\r\n\r\n`gen_ai.response.id`, `gen_ai.response.model` and the usage tokens are declared as expected violations alongside `server.address`: langchain-openai's completion stream keeps only the text and `finish_reason` from each chunk, and `BaseLLM.stream` ends the run without `llm_output` so those values never reach the callbacks. For the same reason the scenario doesn't expect the token usage metrics",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1328#discussion_r4987774943"
+        }
+      ],
+      "reviewed": "6ac0b54c7a7041ed6c5158b2a08c19ce809dbd0d",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1328#discussion_r4987606389"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The same completion-client configuration is repeated in `TextCompletionScenario.run()` and `fixture_openai_llm()`. In particular, the version-sensitive `logit_bias` workaround must remain consistent across all three builders for cassette replay. Extract a shared client builder rather than maintaining three copies, following [the shared-setup guidance](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/AGENTS.md#guidelines).",
+      "created": "2026-12-19T12:20:55Z",
+      "hunk": "@@ -0,0 +1,107 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Conformance scenario: langchain streaming text completion via the OpenAI LLM.\n+\n+Exercises ``.stream()`` so the streaming timing metrics (time-to-first-chunk\n+and time-per-output-chunk) are emitted and validated alongside the duration\n+metric.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import os\n+from typing import Any\n+from unittest import mock\n+\n+from langchain_openai import OpenAI\n+\n+from opentelemetry.instrumentation.genai.langchain import LangChainInstrumentor\n+from opentelemetry.sdk.logs import LoggerProvider\n+from opentelemetry.sdk.metrics import MeterProvider\n+from opentelemetry.sdk.trace import TracerProvider\n+from opentelemetry.test.weaver_live_check import LiveCheckReport\n+from opentelemetry.test_util_genai.conformance import (\n+    ExpectedViolation,\n+    Scenario,\n+)\n+from opentelemetry.test_util_genai.instrumentor import instrument\n+\n+\n+class TextCompletionStreamingScenario(Scenario):\n+    expected_spans = {\"text_completion\": 1}\n+    expected_metrics = (\n+        \"gen_ai.client.inference.duration\",\n+        \"gen_ai.client.inference.time_to_first_chunk\",\n+        \"gen_ai.client.inference.time_per_output_chunk\",\n+    )\n+    # langchain can't populate server.address on text_completion spans.\n+    # langchain-openai's completion stream keeps only text and finish_reason\n+    # from each chunk, so the response id, response model and usage never\n+    # reach the callbacks.\n+    expected_violations = tuple(\n+        ExpectedViolation(\n+            advice_id=\"genai_expected_attribute_missing\",\n+            message_substring=attribute,\n+        )\n+        for attribute in (\n+            \"server.address\",\n+            \"gen_ai.response.id\",\n+            \"gen_ai.response.model\",\n+            \"gen_ai.usage.input_tokens\",\n+            \"gen_ai.usage.output_tokens\",\n+        )\n+    )\n+\n+    def validate(self, report: LiveCheckReport) -> None:\n+        super().validate(report)\n+        stream_values = [\n+            attr[\"value\"]\n+            for entry in report[\"samples\"]\n+            if \"span\" in entry\n+            for attr in entry[\"span\"][\"attributes\"]\n+            if attr[\"name\"] == \"gen_ai.request.stream\"\n+        ]\n+        assert stream_values == [True], (\n+            \"streaming text completion should set gen_ai.request.stream=true \"\n+            f\"on the text_completion span; saw {stream_values}\"\n+        )\n+\n+    def run(\n+        self,\n+        *,\n+        tracer_provider: TracerProvider,\n+        meter_provider: MeterProvider,\n+        logger_provider: LoggerProvider,\n+        vcr: Any,\n+    ) -> None:\n+        key_override = (\n+            {}\n+            if os.getenv(\"OPENAI_API_KEY\")\n+            else {\"OPENAI_API_KEY\": \"test_openai_api_key\"}\n+        )\n+        with mock.patch.dict(os.environ, key_override):\n+            with instrument(\n+                LangChainInstrumentor(),\n+                tracer_provider=tracer_provider,\n+                logger_provider=logger_provider,\n+                meter_provider=meter_provider,\n+                content_capture=\"SPAN_ONLY\",\n+            ):\n+                llm = OpenAI(\n+                    model=\"gpt-3.5-turbo-instruct\",\n+                    temperature=0.1,\n+                    max_tokens=20,\n+                    top_p=0.9,",
+      "id": "PRRT_kwDOSbspP87GfDvo",
+      "opened": "2026-12-19T12:20:56Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/text_completion_streaming.py",
+      "replies": [
+        {
+          "at": "2026-12-19T12:35:18Z",
+          "body": "Extracted a shared `completion_llm()` builder in `conformance/text_completion.py` (87b9ae9d). `TextCompletionScenario`, `TextCompletionStreamingScenario` and the `openai_llm` fixture all use it now, so the `logit_bias` workaround lives in one place. The fixture passes `max_retries=0`; the request bodies are unchanged, so the cassettes still match",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1328#discussion_r4987859476"
+        }
+      ],
+      "reviewed": "76c3cc14e7481c7d1d2cffca7f7efbc847618a4d",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1328#discussion_r4987799489"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: `BaseLLM.stream()` and `astream()` return plain generators that don't support `with`/`async with` without instrumentation, so using `contextlib.closing`/`aclosing` here (matching `test_chat_stream_failure_and_close` above) avoids relying on a wrapper-only protocol (this also routes `caller_error` through `close`, so its `error.type` becomes `GeneratorExit` like `close`).\n\nNote: when callers don't use `closing`/`aclosing` (e.g. `break` or raise inside the loop and drop the generator), there is no way for us to track:\n- the caller's exception type/details (falls back to `_OTHER` rather than the raised exception)\n- whether iteration stopped due to a caller error vs. an early `break`\n- the actual end time/duration (the span only ends when the generator is garbage-collected)\n\n```suggestion\n                if asynchronous:\n                    async with contextlib.aclosing(stream):\n                        await anext(stream)\n                        raise error\n                else:\n                    with contextlib.closing(stream):\n                        next(stream)\n                        raise error\n```\n",
+      "created": "2026-12-19T21:37:58Z",
+      "hunk": "@@ -255,6 +264,83 @@ async def test_chat_stream_failure_and_close(\n     _assert_no_runs()\n \n \n+@pytest.mark.asyncio\n+@pytest.mark.parametrize(\"asynchronous\", [False, True])\n+@pytest.mark.parametrize(\n+    \"ending\", [\"complete\", \"provider_error\", \"caller_error\", \"close\"]\n+)\n+async def test_text_completion_stream_ending(\n+    clients, span_exporter, tracer_provider, asynchronous: bool, ending: str\n+) -> None:\n+    error = ConnectionError(\"stream failed\")\n+    if ending == \"provider_error\":\n+        clients.stream_error = error\n+    llm = _llm(clients)\n+    with tracer_provider.get_tracer(\"test\").start_as_current_span(\n+        \"request\"\n+    ) as root:\n+        before = context.get_current()\n+        stream = llm.astream(\"hello\") if asynchronous else llm.stream(\"hello\")\n+        if ending == \"complete\":\n+            if asynchronous:\n+                chunks = [chunk async for chunk in stream]\n+            else:\n+                chunks = list(stream)\n+            assert \"\".join(chunks) == \"answer\"\n+        elif ending == \"caller_error\":\n+            with pytest.raises(ConnectionError) as raised:\n+                if asynchronous:\n+                    async with stream:\n+                        await anext(stream)\n+                        raise error\n+                else:\n+                    with stream:\n+                        next(stream)\n+                        raise error",
+      "id": "PRRT_kwDOSbspP87Gkbem",
+      "opened": "2026-12-19T21:48:04Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py",
+      "replies": [
+        {
+          "at": "2026-12-19T22:27:40Z",
+          "body": "Thanks! Applied in 6523085e: the caller-error case now uses `closing`/`aclosing` and expects `GeneratorExit`, same as `close`. `test_chat_stream_failure_and_close` above still uses `with stream:` on `main`. Happy to switch it in a follow-up if you'd like",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1328#discussion_r4990248118"
+        },
+        {
+          "at": "2026-12-19T23:14:23Z",
+          "body": "@oops-shlok thanks, I have a PR to switch all the tests - https://github.com/open-telemetry/opentelemetry-python-genai/pull/1311, would appreciate a review, thanks!",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1328#discussion_r4990406639"
+        }
+      ],
+      "reviewed": "39d4c5c3a6f9ea3ff64dd8ea4401c13c2d2dd633",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1328#discussion_r4990059607"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "For multiple generations, `_end_text_completion` skips unknown finish reasons, so `[\"stop\", None, \"length\"]` becomes `[\"stop\", \"length\"]` and loses its correspondence with response order. Omit the attribute when any generation lacks a reason rather than emitting a shortened list, and add a mixed-reasons regression test. This preserves the one-reason-per-generation contract in [the semantic-convention rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#semantic-conventions).",
+      "created": "2026-12-19T22:33:42Z",
+      "hunk": "@@ -805,49 +941,60 @@ def on_llm_end(\n                         )\n \n                         llm_invocation.output_tokens = output_tokens\n-                    elif (\n-                        llm_invocation.input_tokens is None\n-                        and llm_invocation.output_tokens is None\n-                    ):\n-                        llm_output = response.llm_output or {}\n-                        for usage in (\n-                            llm_output.get(\"token_usage\"),\n-                            llm_output.get(\"usage\"),\n-                            generation_info.get(\"usage_metadata\")\n-                            if generation_info is not None\n-                            else None,\n-                        ):\n-                            if not isinstance(usage, Mapping):\n-                                continue\n-                            input_tokens, output_tokens = extract_token_usage(\n-                                cast(Mapping[str, AnyValue], usage)\n-                            )\n-                            if (\n-                                input_tokens is not None\n-                                or output_tokens is not None\n-                            ):\n-                                llm_invocation.input_tokens = input_tokens\n-                                llm_invocation.output_tokens = output_tokens\n-                                break\n-\n-        llm_invocation.output_messages = output_messages\n-        if finish_reasons:\n-            llm_invocation.finish_reasons = finish_reasons\n-\n-        response_model, response_id = resolve_response_model_and_id(\n-            llm_output=getattr(response, \"llm_output\", None),\n+                    else:\n+                        _record_reported_token_usage(\n+                            llm_invocation, response, generation_info\n+                        )\n+\n+        _finish_inference(\n+            llm_invocation,\n+            response,\n+            output_messages,\n+            finish_reasons,\n             served_model=served_model,\n-            generation_model=generation_model,\n-            generation_response_id=generation_response_id,\n         )\n-        if response_model is not None:\n-            llm_invocation.response_model_name = response_model\n-        if response_id is not None:\n-            llm_invocation.response_id = response_id\n-\n-        llm_invocation.stop()\n         self._invocation_manager.delete_invocation_state(run_id=run_id)\n \n+    def _end_text_completion(\n+        self, invocation: InferenceInvocation, response: LLMResult\n+    ) -> None:\n+        capture_content = self._telemetry_handler.should_capture_content()\n+        output_messages: list[OutputMessage] = []\n+        finish_reasons: list[str] = []\n+        for generations in response.generations:\n+            for generation in generations:\n+                generation_info = generation.generation_info\n+                if generation_info is not None:\n+                    # Some LLMs (e.g. OllamaLLM) put the configured stop list\n+                    # in ``finish_reason`` and the actual reason in\n+                    # ``done_reason``.\n+                    finish_reason = _first_string(\n+                        generation_info.get(\"finish_reason\"),\n+                        generation_info.get(\"done_reason\"),\n+                    )\n+                    if finish_reason is not None:\n+                        finish_reasons.append(finish_reason)\n+\n+                if capture_content and generation.text:\n+                    output_messages.append(\n+                        OutputMessage(\n+                            role=Role.ASSISTANT.value,\n+                            parts=[TextPart(content=generation.text)],\n+                        )\n+                    )\n+\n+                _record_reported_token_usage(\n+                    invocation, response, generation_info\n+                )\n+\n+        _finish_inference(\n+            invocation,\n+            response,\n+            output_messages,\n+            finish_reasons,",
+      "id": "PRRT_kwDOSbspP87Gk7iT",
+      "opened": "2026-12-19T22:33:43Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+      "replies": [
+        {
+          "at": "2026-12-19T22:44:14Z",
+          "body": "Fixed in e32bdc96: `gen_ai.response.finish_reasons` is now set only when every generation reports a reason, so a partial list is omitted rather than misaligned. Added a regression test covering mixed and complete reasons.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1328#discussion_r4990307348"
+        }
+      ],
+      "reviewed": "bdde8072d43ba5f7c54c61dd5f545b2de31d83a2",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1328#discussion_r4990269747"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The text-completion stream tests check the caller's context only after exhaustion or close, so they would miss a completion span left current between yields and incorrectly parenting caller-side work. Add sync/async assertions immediately after the first chunk, before closing the stream, as required by [the context-propagation rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#context-propagation).",
+      "created": "2026-12-19T22:33:43Z",
+      "hunk": "@@ -255,6 +265,83 @@ async def test_chat_stream_failure_and_close(\n     _assert_no_runs()\n \n \n+@pytest.mark.asyncio\n+@pytest.mark.parametrize(\"asynchronous\", [False, True])\n+@pytest.mark.parametrize(\n+    \"ending\", [\"complete\", \"provider_error\", \"caller_error\", \"close\"]\n+)\n+async def test_text_completion_stream_ending(\n+    clients, span_exporter, tracer_provider, asynchronous: bool, ending: str\n+) -> None:\n+    error = ConnectionError(\"stream failed\")\n+    if ending == \"provider_error\":\n+        clients.stream_error = error\n+    llm = _llm(clients)\n+    with tracer_provider.get_tracer(\"test\").start_as_current_span(\n+        \"request\"\n+    ) as root:\n+        before = context.get_current()\n+        stream = llm.astream(\"hello\") if asynchronous else llm.stream(\"hello\")\n+        if ending == \"complete\":\n+            if asynchronous:\n+                chunks = [chunk async for chunk in stream]\n+            else:\n+                chunks = list(stream)\n+            assert \"\".join(chunks) == \"answer\"\n+        elif ending == \"caller_error\":\n+            with pytest.raises(ConnectionError) as raised:\n+                if asynchronous:\n+                    async with contextlib.aclosing(stream):\n+                        await anext(stream)\n+                        raise error\n+                else:\n+                    with contextlib.closing(stream):\n+                        next(stream)\n+                        raise error\n+            assert raised.value is error\n+        elif ending == \"close\":\n+            if asynchronous:\n+                await anext(stream)\n+                await stream.aclose()\n+            else:\n+                next(stream)\n+                stream.close()",
+      "id": "PRRT_kwDOSbspP87Gk7ib",
+      "opened": "2026-12-19T22:33:43Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py",
+      "replies": [
+        {
+          "at": "2026-12-19T22:45:05Z",
+          "body": "Added in e32bdc96: each ending now asserts the caller's context is unchanged right after a chunk is read, for both sync and async",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1328#discussion_r4990310211"
+        }
+      ],
+      "reviewed": "bdde8072d43ba5f7c54c61dd5f545b2de31d83a2",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1328#discussion_r4990269757"
+    }
+  ]
+}

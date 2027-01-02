@@ -1,0 +1,229 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "4ae0c4e51d70f83dc78eb9327a3cfe4ff1b76bb569cea5e57f1d8d6a8ca5a6c8",
+  "input_digest": "745f345617acf9c00906d3159fe33710efd6a5db121596bbfec0b9fc679973f6",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cdaea58c402735efb5018d8413b9b85d1db66019/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/.changelog/1230.changed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cdaea58c402735efb5018d8413b9b85d1db66019/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/51bbdfafdabece50236d71ae8bfaceda2a5d41ac/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/.changelog/1230.changed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/51bbdfafdabece50236d71ae8bfaceda2a5d41ac/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/a2d03dbe8386226e5835206d360db0f3c0f1bcd5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/.changelog/1230.changed",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/51bbdfafdabece50236d71ae8bfaceda2a5d41ac/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/.changelog/1230.changed"
+        },
+        "reviewed": {
+          "excerpt": "Document the environment variables that turn on Claude Code's built-in tracing, and note that SDK MCP tools get no span on either side.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/.changelog/1230.changed",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cdaea58c402735efb5018d8413b9b85d1db66019/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/.changelog/1230.changed"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Ceuoi",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1ef535d38e38b788dd5c5645abb207c1f24da606/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/.changelog/1230.changed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/51bbdfafdabece50236d71ae8bfaceda2a5d41ac/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/.changelog/1230.changed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/ea9229ffd1859a89d38b93a00f44f1b9840e30db"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/.changelog/1230.changed",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/51bbdfafdabece50236d71ae8bfaceda2a5d41ac/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/.changelog/1230.changed"
+        },
+        "reviewed": {
+          "excerpt": "Document the environment variables that turn on Claude Code's built-in tracing, and that a span the CLI emits for an SDK MCP tool covers only the control-protocol round trip.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/.changelog/1230.changed",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1ef535d38e38b788dd5c5645abb207c1f24da606/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/.changelog/1230.changed"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87FeyYr",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1ef535d38e38b788dd5c5645abb207c1f24da606/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/51bbdfafdabece50236d71ae8bfaceda2a5d41ac/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/ea9229ffd1859a89d38b93a00f44f1b9840e30db"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "This instrumentation detects built-in tracing as enabled when\n``CLAUDE_CODE_ENABLE_TELEMETRY=1``, ``CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1`` and\n``OTEL_TRACES_EXPORTER`` (other than ``none``) are all set, in the process\nenvironment or ``ClaudeAgentOptions.env``.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/51bbdfafdabece50236d71ae8bfaceda2a5d41ac/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst"
+        },
+        "reviewed": {
+          "excerpt": "Traces stay off until all three switches are set::\n\n    CLAUDE_CODE_ENABLE_TELEMETRY=1\n    CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1\n    OTEL_TRACES_EXPORTER=otlp",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1ef535d38e38b788dd5c5645abb207c1f24da606/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87FeyZo",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1ef535d38e38b788dd5c5645abb207c1f24da606/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/51bbdfafdabece50236d71ae8bfaceda2a5d41ac/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/ea9229ffd1859a89d38b93a00f44f1b9840e30db"
+      ],
+      "id": "PRRT_kwDOSbspP87FeyaM",
+      "kind": "bug",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1ef535d38e38b788dd5c5645abb207c1f24da606/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/51bbdfafdabece50236d71ae8bfaceda2a5d41ac/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1ef535d38e38b788dd5c5645abb207c1f24da606/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/.changelog/1230.changed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/51bbdfafdabece50236d71ae8bfaceda2a5d41ac/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/.changelog/1230.changed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/ea9229ffd1859a89d38b93a00f44f1b9840e30db"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "The built-in tracing partially follows GenAI semantic conventions, doesn't emit\nGenAI metrics, log events and doesn't support upload hooks.\n\n\nReferences\n----------",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/51bbdfafdabece50236d71ae8bfaceda2a5d41ac/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst"
+        },
+        "reviewed": {
+          "excerpt": "The built-in tracing partially follows GenAI semantic conventions, doesn't emit\nGenAI metrics, log events and doesn't support upload hooks.\n\nTools created with ``create_sdk_mcp_server()`` run in your own process, so a\nspan the CLI emits for one of them covers the round trip over the control\nprotocol rather than the tool's own execution. This package emits no span for\nthem.\n\n\nReferences\n----------",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1ef535d38e38b788dd5c5645abb207c1f24da606/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Feyas",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea9229ffd1859a89d38b93a00f44f1b9840e30db/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/51bbdfafdabece50236d71ae8bfaceda2a5d41ac/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/6d3c5fa9e25af4356f74caf1c7c4a306e150b89a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "This instrumentation detects built-in tracing as enabled when\n``CLAUDE_CODE_ENABLE_TELEMETRY=1``, ``CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1`` and\n``OTEL_TRACES_EXPORTER`` (other than ``none``) are all set, in the process\nenvironment or ``ClaudeAgentOptions.env``.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/51bbdfafdabece50236d71ae8bfaceda2a5d41ac/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst"
+        },
+        "reviewed": {
+          "excerpt": "Set ``OTEL_TRACES_EXPORTER`` to an exporter the CLI supports, for example\n``otlp``. Leaving it unset or empty, or setting it to ``none``, does not enable\nbuilt-in tracing. Setting it alone is not enough, and neither is the beta flag\nwithout it.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ea9229ffd1859a89d38b93a00f44f1b9840e30db/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87FfJ9f",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6d3c5fa9e25af4356f74caf1c7c4a306e150b89a/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/51bbdfafdabece50236d71ae8bfaceda2a5d41ac/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/c72eb9abde427668ae043e05e3dd7825412ae09a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "The Claude Code CLI used by ``claude-agent-sdk`` ships its own\n`OpenTelemetry tracing <https://code.claude.com/docs/en/agent-sdk/observability>`_,\ndisabled by default. When it's enabled, this instrumentation doesn't report\n``query()`` calls to avoid duplicate spans.\n\nThis instrumentation detects built-in tracing as enabled when\n``CLAUDE_CODE_ENABLE_TELEMETRY=1``, ``CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1`` and\n``OTEL_TRACES_EXPORTER`` (other than ``none``) are all set, in the process\nenvironment or ``ClaudeAgentOptions.env``.\n\nTo use the built-in tracing instead, uninstall this package::\n\n    pip uninstall opentelemetry-instrumentation-genai-claude-agent-sdk\n\nIf the package is installed as a dependency of something else, disable it with\n``OTEL_PYTHON_DISABLED_INSTRUMENTATIONS=claude-agent-sdk`` instead.\n\nThe built-in tracing partially follows GenAI semantic conventions, doesn't emit\nGenAI metrics, log events and doesn't support upload hooks.\n\n\nReferences\n----------",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/51bbdfafdabece50236d71ae8bfaceda2a5d41ac/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst"
+        },
+        "reviewed": {
+          "excerpt": "The Claude Code CLI used by ``claude-agent-sdk`` ships its own\n`OpenTelemetry tracing <https://code.claude.com/docs/en/agent-sdk/observability>`_,\ndisabled by default. When it's enabled, this instrumentation doesn't report\n``query()`` calls to avoid duplicate spans.\n\nTraces stay off until all three switches are set::\n\n    export CLAUDE_CODE_ENABLE_TELEMETRY=1\n    export CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1\n    export OTEL_TRACES_EXPORTER=otlp\n\nSet ``OTEL_TRACES_EXPORTER`` to ``otlp``. The CLI also accepts ``console``, but\nthe SDK uses standard output as its message channel, so do not use ``console``\nwith the SDK. Leaving the variable unset or empty, or setting it to ``none``,\ndoes not enable built-in tracing. Setting it alone is not enough, and neither\nis the beta flag without it.\n\nThe three can be set in the process environment or in ``ClaudeAgentOptions.env``.\nA value in ``ClaudeAgentOptions.env`` overrides the process environment.\n\nTo use the built-in tracing instead, uninstall this package::\n\n    pip uninstall opentelemetry-instrumentation-genai-claude-agent-sdk\n\nIf the package is installed as a dependency of something else, disable it with\n``OTEL_PYTHON_DISABLED_INSTRUMENTATIONS=claude-agent-sdk`` instead.\n\nThe built-in tracing partially follows GenAI semantic conventions, doesn't emit\nGenAI metrics, log events and doesn't support upload hooks.\n\nTools created with ``create_sdk_mcp_server()`` run in your own process. The\nspan the CLI emits for one of them covers the whole control-protocol round\ntrip, which includes the tool's own execution time; the span cannot separate\nthat time from the protocol overhead. This package emits no span for them.\n\n\nReferences\n----------",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6d3c5fa9e25af4356f74caf1c7c4a306e150b89a/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87GkJNt",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6d3c5fa9e25af4356f74caf1c7c4a306e150b89a/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/51bbdfafdabece50236d71ae8bfaceda2a5d41ac/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/c72eb9abde427668ae043e05e3dd7825412ae09a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "The built-in tracing partially follows GenAI semantic conventions, doesn't emit\nGenAI metrics, log events and doesn't support upload hooks.\n\n\nReferences\n----------",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/51bbdfafdabece50236d71ae8bfaceda2a5d41ac/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst"
+        },
+        "reviewed": {
+          "excerpt": "The built-in tracing partially follows GenAI semantic conventions, doesn't emit\nGenAI metrics, log events and doesn't support upload hooks.\n\nTools created with ``create_sdk_mcp_server()`` run in your own process. The\nspan the CLI emits for one of them covers the whole control-protocol round\ntrip, which includes the tool's own execution time; the span cannot separate\nthat time from the protocol overhead. This package emits no span for them.\n\n\nReferences\n----------",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6d3c5fa9e25af4356f74caf1c7c4a306e150b89a/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87GkKBd",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c72eb9abde427668ae043e05e3dd7825412ae09a/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/51bbdfafdabece50236d71ae8bfaceda2a5d41ac/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst"
+      ],
+      "id": "PRRT_kwDOSbspP87Gm-ru",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/229206a14c6ae0b260c959ef74c06bc5435480d1/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/51bbdfafdabece50236d71ae8bfaceda2a5d41ac/instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst"
+      ],
+      "id": "PRRT_kwDOSbspP87HNT9Y",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

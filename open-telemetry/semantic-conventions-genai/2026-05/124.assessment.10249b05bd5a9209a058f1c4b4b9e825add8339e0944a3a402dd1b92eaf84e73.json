@@ -1,0 +1,263 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ed2f5e930550f9020393d0bbcdf26c6acc3002fac7ef88a7573326f91ff3ac5d",
+  "input_digest": "10249b05bd5a9209a058f1c4b4b9e825add8339e0944a3a402dd1b92eaf84e73",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/17354c8b69b152ce9dad506e1f001e97b76fca0d/.github/skills/reference/SKILL.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a5c666badfb1225f2fd124e8aef4110aea4a4ca2/.github/skills/reference/SKILL.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/17354c8b69b152ce9dad506e1f001e97b76fca0d/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a5c666badfb1225f2fd124e8aef4110aea4a4ca2/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/834bdfd9b773833256b90de786f7b7a69e090fd7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    span_attributes = {\n        \"gen_ai.operation.name\": \"chat\",\n        \"gen_ai.provider.name\": \"anthropic\",\n        \"gen_ai.request.model\": request_model,\n    }\n    if host:\n        span_attributes[\"server.address\"] = host\n    if port is not None:\n        span_attributes[\"server.port\"] = port\n    with _reference_tracer.start_as_current_span(\"chat claude-sonnet-4-20250514\", attributes=span_attributes) as span:\n        span.set_attribute(\"gen_ai.request.max_tokens\", request_max_tokens)\n        span.set_attribute(\n            \"gen_ai.input.messages\",\n            json.dumps([{\"role\": m[\"role\"], \"parts\": [{\"type\": \"text\", \"content\": m[\"content\"]}]} for m in messages]),\n        )\n        resp = client.messages.create(",
+          "path": "reference/scenarios/anthropic/scenario.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/a5c666badfb1225f2fd124e8aef4110aea4a4ca2/reference/scenarios/anthropic/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    span_attributes = {\n        \"gen_ai.operation.name\": \"chat\",\n        \"gen_ai.provider.name\": \"anthropic\",\n        \"gen_ai.request.model\": request_model,\n        \"gen_ai.request.max_tokens\": request_max_tokens,\n        \"gen_ai.input.messages\": json.dumps(\n            [{\"role\": m[\"role\"], \"parts\": [{\"type\": \"text\", \"content\": m[\"content\"]}]} for m in messages]\n        ),\n    }\n    if host:\n        span_attributes[\"server.address\"] = host\n    if port is not None:\n        span_attributes[\"server.port\"] = port\n    with _reference_tracer.start_as_current_span(\"chat claude-sonnet-4-20250514\", attributes=span_attributes) as span:\n        resp = client.messages.create(",
+          "path": "reference/scenarios/anthropic/scenario.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/17354c8b69b152ce9dad506e1f001e97b76fca0d/reference/scenarios/anthropic/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6AtA8f",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ff29f94c5d1757929a3c72cb2a9ee01ca39f0254/reference/scenarios/openai-assistants/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a5c666badfb1225f2fd124e8aef4110aea4a4ca2/reference/scenarios/openai-assistants/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/9b9b7d7c69b0a89ef1d5786607ec5ad597fef203"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    span_attributes = {\n        \"gen_ai.operation.name\": \"create_agent\",\n        \"gen_ai.provider.name\": \"openai\",\n        \"gen_ai.request.model\": request_model,\n        \"gen_ai.agent.name\": assistant_name,\n        \"server.address\": _SERVER_ADDRESS,\n        \"server.port\": _SERVER_PORT,\n    }\n    with tracer.start_as_current_span(\"create_agent\", kind=SpanKind.CLIENT, attributes=span_attributes) as span:\n        span.set_attribute(\"gen_ai.agent.description\", assistant_description)",
+          "path": "reference/scenarios/openai-assistants/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/a5c666badfb1225f2fd124e8aef4110aea4a4ca2/reference/scenarios/openai-assistants/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    span_attributes = {\n        \"gen_ai.operation.name\": \"create_agent\",\n        \"gen_ai.provider.name\": \"openai\",\n        \"gen_ai.request.model\": request_model,\n        \"server.address\": _SERVER_ADDRESS,\n        \"server.port\": _SERVER_PORT,\n    }\n    with tracer.start_as_current_span(\"create_agent\", kind=SpanKind.CLIENT, attributes=span_attributes) as span:\n        span.set_attribute(\"gen_ai.agent.name\", assistant_name)\n        span.set_attribute(\"gen_ai.agent.description\", assistant_description)",
+          "path": "reference/scenarios/openai-assistants/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ff29f94c5d1757929a3c72cb2a9ee01ca39f0254/reference/scenarios/openai-assistants/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6Av31z",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ff29f94c5d1757929a3c72cb2a9ee01ca39f0254/reference/scenarios/openai-assistants/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a5c666badfb1225f2fd124e8aef4110aea4a4ca2/reference/scenarios/openai-assistants/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/9b9b7d7c69b0a89ef1d5786607ec5ad597fef203"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    span_attributes_2 = {\n        \"gen_ai.operation.name\": \"invoke_agent\",\n        \"gen_ai.provider.name\": \"openai\",\n        \"gen_ai.request.model\": request_model,\n        \"gen_ai.agent.name\": assistant.name or \"\",\n        \"server.address\": _SERVER_ADDRESS,\n        \"server.port\": _SERVER_PORT,\n    }\n    with tracer.start_as_current_span(\"invoke_agent\", kind=SpanKind.CLIENT, attributes=span_attributes_2) as span:\n        span.set_attribute(\"gen_ai.agent.id\", assistant.id)\n        span.set_attribute(\"gen_ai.request.temperature\", request_temperature)",
+          "path": "reference/scenarios/openai-assistants/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/a5c666badfb1225f2fd124e8aef4110aea4a4ca2/reference/scenarios/openai-assistants/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    span_attributes_2 = {\n        \"gen_ai.operation.name\": \"invoke_agent\",\n        \"gen_ai.provider.name\": \"openai\",\n        \"gen_ai.request.model\": request_model,\n        \"server.address\": _SERVER_ADDRESS,\n        \"server.port\": _SERVER_PORT,\n    }\n    with tracer.start_as_current_span(\"invoke_agent\", kind=SpanKind.CLIENT, attributes=span_attributes_2) as span:\n        span.set_attribute(\"gen_ai.agent.id\", assistant.id)\n        span.set_attribute(\"gen_ai.agent.name\", assistant.name or \"\")\n        span.set_attribute(\"gen_ai.request.temperature\", request_temperature)",
+          "path": "reference/scenarios/openai-assistants/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ff29f94c5d1757929a3c72cb2a9ee01ca39f0254/reference/scenarios/openai-assistants/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6Av32K",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ff29f94c5d1757929a3c72cb2a9ee01ca39f0254/reference/scenarios/azure-ai-foundry/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a5c666badfb1225f2fd124e8aef4110aea4a4ca2/reference/scenarios/azure-ai-foundry/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM6Av32X",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ff29f94c5d1757929a3c72cb2a9ee01ca39f0254/reference/scenarios/crewai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a5c666badfb1225f2fd124e8aef4110aea4a4ca2/reference/scenarios/crewai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/9b9b7d7c69b0a89ef1d5786607ec5ad597fef203"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    researcher_role = \"Researcher\"\n    create_agent_span_attributes = {\n        \"gen_ai.operation.name\": \"create_agent\",\n        \"gen_ai.provider.name\": \"openai\",\n        \"gen_ai.request.model\": request_model,\n        \"gen_ai.agent.name\": researcher_role,\n    }\n    if host:\n        create_agent_span_attributes[\"server.address\"] = host\n    if port is not None:\n        create_agent_span_attributes[\"server.port\"] = port\n    with _reference_tracer.start_as_current_span(\n        \"create_agent Researcher\", attributes=create_agent_span_attributes\n    ) as create_agent_span:",
+          "path": "reference/scenarios/crewai/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/a5c666badfb1225f2fd124e8aef4110aea4a4ca2/reference/scenarios/crewai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    researcher_role = \"Researcher\"\n    create_agent_span_attributes = {\n        \"gen_ai.operation.name\": \"create_agent\",\n        \"gen_ai.provider.name\": \"openai\",\n        \"gen_ai.request.model\": request_model,\n    }\n    if host:\n        create_agent_span_attributes[\"server.address\"] = host\n    if port is not None:\n        create_agent_span_attributes[\"server.port\"] = port\n    with _reference_tracer.start_as_current_span(\n        \"create_agent Researcher\", attributes=create_agent_span_attributes\n    ) as create_agent_span:\n        create_agent_span.set_attribute(\"gen_ai.agent.name\", researcher_role)",
+          "path": "reference/scenarios/crewai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ff29f94c5d1757929a3c72cb2a9ee01ca39f0254/reference/scenarios/crewai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6Av32o",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ff29f94c5d1757929a3c72cb2a9ee01ca39f0254/reference/scenarios/autogen/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a5c666badfb1225f2fd124e8aef4110aea4a4ca2/reference/scenarios/autogen/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM6Av320",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ff29f94c5d1757929a3c72cb2a9ee01ca39f0254/reference/scenarios/autogen/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a5c666badfb1225f2fd124e8aef4110aea4a4ca2/reference/scenarios/autogen/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM6Av33A",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ff29f94c5d1757929a3c72cb2a9ee01ca39f0254/reference/scenarios/pydantic-ai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a5c666badfb1225f2fd124e8aef4110aea4a4ca2/reference/scenarios/pydantic-ai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/9b9b7d7c69b0a89ef1d5786607ec5ad597fef203"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        \"gen_ai.request.model\": request_model,\n        \"gen_ai.agent.name\": agent_name,\n    }\n    with _reference_tracer.start_as_current_span(\n        \"invoke_agent weather_agent\", attributes=agent_span_attributes\n    ) as agent_span:\n        agent_span.set_attribute(\"gen_ai.request.temperature\", request_temperature)\n        agent_span.set_attribute(\"gen_ai.request.top_p\", request_top_p)\n        agent_span.set_attribute(\"gen_ai.request.max_tokens\", request_max_tokens)\n        agent_span.set_attribute(\"gen_ai.request.seed\", request_seed)\n        agent_span.set_attribute(\"gen_ai.request.stop_sequences\", request_stop_sequences)\n        agent_span.set_attribute(\"gen_ai.request.frequency_penalty\", request_frequency_penalty)\n        agent_span.set_attribute(\"gen_ai.request.presence_penalty\", request_presence_penalty)",
+          "path": "reference/scenarios/pydantic-ai/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/a5c666badfb1225f2fd124e8aef4110aea4a4ca2/reference/scenarios/pydantic-ai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        \"gen_ai.request.model\": request_model,\n    }\n    with _reference_tracer.start_as_current_span(\n        \"invoke_agent weather_agent\", attributes=agent_span_attributes\n    ) as agent_span:\n        agent_span.set_attribute(\"gen_ai.request.temperature\", request_temperature)\n        agent_span.set_attribute(\"gen_ai.request.top_p\", request_top_p)\n        agent_span.set_attribute(\"gen_ai.request.max_tokens\", request_max_tokens)\n        agent_span.set_attribute(\"gen_ai.request.seed\", request_seed)\n        agent_span.set_attribute(\"gen_ai.request.stop_sequences\", request_stop_sequences)\n        agent_span.set_attribute(\"gen_ai.request.frequency_penalty\", request_frequency_penalty)\n        agent_span.set_attribute(\"gen_ai.request.presence_penalty\", request_presence_penalty)\n        agent_span.set_attribute(\"gen_ai.agent.name\", agent_name)",
+          "path": "reference/scenarios/pydantic-ai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ff29f94c5d1757929a3c72cb2a9ee01ca39f0254/reference/scenarios/pydantic-ai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6Av33I",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ff29f94c5d1757929a3c72cb2a9ee01ca39f0254/reference/scenarios/openai-agents/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a5c666badfb1225f2fd124e8aef4110aea4a4ca2/reference/scenarios/openai-agents/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/9b9b7d7c69b0a89ef1d5786607ec5ad597fef203"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    agent_span_attributes = {\n        \"gen_ai.operation.name\": \"invoke_agent\",\n        \"gen_ai.provider.name\": \"openai\",\n        \"gen_ai.request.model\": request_model,\n        \"gen_ai.agent.name\": agent.name,\n    }\n    if host:\n        agent_span_attributes[\"server.address\"] = host\n    if port is not None:\n        agent_span_attributes[\"server.port\"] = port\n    with _reference_tracer.start_as_current_span(\n        \"invoke_agent test-agent\", attributes=agent_span_attributes\n    ) as agent_span:",
+          "path": "reference/scenarios/openai-agents/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/a5c666badfb1225f2fd124e8aef4110aea4a4ca2/reference/scenarios/openai-agents/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    agent_span_attributes = {\n        \"gen_ai.operation.name\": \"invoke_agent\",\n        \"gen_ai.provider.name\": \"openai\",\n        \"gen_ai.request.model\": request_model,\n    }\n    if host:\n        agent_span_attributes[\"server.address\"] = host\n    if port is not None:\n        agent_span_attributes[\"server.port\"] = port\n    with _reference_tracer.start_as_current_span(\n        \"invoke_agent test-agent\", attributes=agent_span_attributes\n    ) as agent_span:\n        agent_span.set_attribute(\"gen_ai.agent.name\", agent.name)",
+          "path": "reference/scenarios/openai-agents/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ff29f94c5d1757929a3c72cb2a9ee01ca39f0254/reference/scenarios/openai-agents/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6Av33Q",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ff29f94c5d1757929a3c72cb2a9ee01ca39f0254/reference/scenarios/azure-ai-foundry/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a5c666badfb1225f2fd124e8aef4110aea4a4ca2/reference/scenarios/azure-ai-foundry/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/9b9b7d7c69b0a89ef1d5786607ec5ad597fef203"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    span_attributes_2 = {\n        \"gen_ai.operation.name\": \"invoke_agent\",\n        \"gen_ai.provider.name\": \"azure.ai.openai\",\n        \"gen_ai.request.model\": AGENT_MODEL,\n        \"gen_ai.agent.name\": agent.name,\n        \"server.address\": _SERVER_ADDRESS,\n        \"server.port\": _SERVER_PORT,\n    }\n    with tracer.start_as_current_span(\"invoke_agent\", kind=SpanKind.CLIENT, attributes=span_attributes_2) as span:",
+          "path": "reference/scenarios/azure-ai-foundry/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/a5c666badfb1225f2fd124e8aef4110aea4a4ca2/reference/scenarios/azure-ai-foundry/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    span_attributes_2 = {\n        \"gen_ai.operation.name\": \"invoke_agent\",\n        \"gen_ai.provider.name\": \"azure.ai.openai\",\n        \"gen_ai.request.model\": AGENT_MODEL,\n        \"server.address\": _SERVER_ADDRESS,\n        \"server.port\": _SERVER_PORT,\n    }\n    with tracer.start_as_current_span(\"invoke_agent\", kind=SpanKind.CLIENT, attributes=span_attributes_2) as span:",
+          "path": "reference/scenarios/azure-ai-foundry/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ff29f94c5d1757929a3c72cb2a9ee01ca39f0254/reference/scenarios/azure-ai-foundry/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6Av33W",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ff29f94c5d1757929a3c72cb2a9ee01ca39f0254/reference/scenarios/google-adk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a5c666badfb1225f2fd124e8aef4110aea4a4ca2/reference/scenarios/google-adk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/9b9b7d7c69b0a89ef1d5786607ec5ad597fef203"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                agent_span_attributes = {\n                    \"gen_ai.operation.name\": \"invoke_agent\",\n                    \"gen_ai.provider.name\": \"gcp.gemini\",\n                    \"gen_ai.request.model\": request_model,\n                    \"gen_ai.agent.name\": agent.name,\n                }\n                with _reference_tracer.start_as_current_span(\n                    \"invoke_agent test_agent\", attributes=agent_span_attributes\n                ) as agent_span:",
+          "path": "reference/scenarios/google-adk/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/a5c666badfb1225f2fd124e8aef4110aea4a4ca2/reference/scenarios/google-adk/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "                agent_span_attributes = {\n                    \"gen_ai.operation.name\": \"invoke_agent\",\n                    \"gen_ai.provider.name\": \"gcp.gemini\",\n                    \"gen_ai.request.model\": request_model,\n                }\n                with _reference_tracer.start_as_current_span(\n                    \"invoke_agent test_agent\", attributes=agent_span_attributes\n                ) as agent_span:",
+          "path": "reference/scenarios/google-adk/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ff29f94c5d1757929a3c72cb2a9ee01ca39f0254/reference/scenarios/google-adk/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6Av33e",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8ddeb50328f8dd6cf152784be9f94e88e67fed0e/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a5c666badfb1225f2fd124e8aef4110aea4a4ca2/reference/scenarios/anthropic/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM6A7Hlt",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "9c077e82fca3d410ddb654cb576096d26c2db6c6271a25f1d810bd71f0c5ae9a",
+  "input_digest": "82dfe9e2e26aeb1436d8d4c9b5f89bcc794ef2d66ce7fcd7a6a0d0863fb1f7c7",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f2716797ea456a1ddea4d57f446b69a668b79bcc/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/lm.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7694a22597d84414180408e65ceadbaccc37ad0d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/lm.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7694a22597d84414180408e65ceadbaccc37ad0d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/conformance.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7694a22597d84414180408e65ceadbaccc37ad0d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/lm_streaming.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7694a22597d84414180408e65ceadbaccc37ad0d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/lm_responses.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/cb994ee19d66cf8eb0aa49d827a84e6e0b0380a3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "lm = dspy.LM(\n    \"openai/gpt-4o-mini\",\n    api_base=os.environ[\"OPENAI_BASE_URL\"],\n    cache=False,\n    num_retries=0,\n    timeout=5,\n    temperature=0.2,\n    max_tokens=40,\n)\nlm(\"Describe the weather.\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/lm_responses.py",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7694a22597d84414180408e65ceadbaccc37ad0d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/lm_responses.py"
+        },
+        "reviewed": {
+          "excerpt": "elif mode == \"responses\":\n    with run_mock_server() as server:\n        lm = dspy.LM(\n            \"openai/gpt-4o-mini\",\n            api_base=server.url,\n            cache=False,\n            num_retries=0,\n            timeout=5,\n            temperature=0.2,\n            max_tokens=40,\n        )\n        lm(\"Describe the weather.\")\n        assert len(server.requests) == 1\n        assert server.requests[0][\"path\"] == \"/v1/responses\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/lm.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f2716797ea456a1ddea4d57f446b69a668b79bcc/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/lm.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87KNQz2",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f2716797ea456a1ddea4d57f446b69a668b79bcc/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/lm.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f2716797ea456a1ddea4d57f446b69a668b79bcc/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/embedder.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f2716797ea456a1ddea4d57f446b69a668b79bcc/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/conformance.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7694a22597d84414180408e65ceadbaccc37ad0d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/lm.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7694a22597d84414180408e65ceadbaccc37ad0d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/embedder.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7694a22597d84414180408e65ceadbaccc37ad0d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/conformance.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/cb994ee19d66cf8eb0aa49d827a84e6e0b0380a3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "server:\n  run: genai-mock-server --port ${PORT}\n\nenv:\n  OPENAI_API_KEY: dummy\n  OPENAI_BASE_URL: ${MOCK_SERVER_URL}/v1\n  OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT: SPAN_ONLY",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/conformance.yaml",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7694a22597d84414180408e65ceadbaccc37ad0d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "elif mode == \"responses\":\n    with run_mock_server() as server:\n        lm = dspy.LM(\n            \"openai/gpt-4o-mini\",\n            api_base=server.url,\n            cache=False,\n            num_retries=0,\n            timeout=5,\n            temperature=0.2,\n            max_tokens=40,\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/lm.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f2716797ea456a1ddea4d57f446b69a668b79bcc/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/lm.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87KNQzn",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f2716797ea456a1ddea4d57f446b69a668b79bcc/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/lm.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7694a22597d84414180408e65ceadbaccc37ad0d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/lm.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f2716797ea456a1ddea4d57f446b69a668b79bcc/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/embedder.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7694a22597d84414180408e65ceadbaccc37ad0d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/embedder.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f2716797ea456a1ddea4d57f446b69a668b79bcc/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/colbertv2.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7694a22597d84414180408e65ceadbaccc37ad0d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/colbertv2.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f2716797ea456a1ddea4d57f446b69a668b79bcc/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/conformance.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7694a22597d84414180408e65ceadbaccc37ad0d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/conformance.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/cb994ee19d66cf8eb0aa49d827a84e6e0b0380a3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  lm_responses:\n    run: opentelemetry-instrument python lm_responses.py\n    expected_violations: *lm_gaps\n    spans: *chat_spans\n    metrics: *chat_metrics_extended\n    events: *inference_events\n\n  lm_streaming:\n    run: opentelemetry-instrument python lm_streaming.py",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/conformance.yaml",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7694a22597d84414180408e65ceadbaccc37ad0d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  lm_responses:\n    run: opentelemetry-instrument python lm.py responses\n    expected_violations: *lm_gaps\n    spans: *chat_spans\n    metrics: *chat_metrics_extended\n    events: *inference_events\n\n  lm_streaming:\n    run: opentelemetry-instrument python lm.py streaming",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/conformance.yaml",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f2716797ea456a1ddea4d57f446b69a668b79bcc/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87KNQzx",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cb994ee19d66cf8eb0aa49d827a84e6e0b0380a3/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/lm_streaming.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cb994ee19d66cf8eb0aa49d827a84e6e0b0380a3/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_lm_http.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7694a22597d84414180408e65ceadbaccc37ad0d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_lm_http.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/c7108bf76a3e246dfae618c421893a4b06e5cc43"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    lm = make_lm(mock_server, engine=\"litellm\", model_type=\"chat\")\n    request = dspy.lm15.Request(\n        model=lm.model,\n        messages=[\n            dspy.lm15.Message(\n                role=\"user\",\n                parts=[\n                    dspy.lm15.TextPart(text=PROMPT),\n                    dspy.lm15.AudioPart(\n                        data=\"aGVsbG8=\",\n                        media_type=\"audio/wav\",\n                    ),\n                ],\n            )\n        ],\n    )\n    with instrument(\n        DSPyInstrumentor(),\n        tracer_provider=tracer_provider,\n        logger_provider=logger_provider,\n        meter_provider=meter_provider,\n        content_capture=\"SPAN_ONLY\",\n    ):\n        stream_fn = dspy.streamify(\n            RequestStreamProgram(lm),\n            is_async_program=False,\n            async_streaming=False,\n        )\n        items = list(stream_fn(request=request))\n\n    assert len(items) > 1\n    assert isinstance(items[-1], dspy.Prediction)\n    assert items[-1].answer == STREAM_ANSWER\n    assert mock_server.requests[0][\"body\"].get(\"stream\") is True",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_lm_http.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7694a22597d84414180408e65ceadbaccc37ad0d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_lm_http.py"
+        },
+        "reviewed": {
+          "excerpt": "stream_fn = dspy.streamify(\n    _StreamProgram(lm),\n    is_async_program=False,\n    async_streaming=False,\n)\nlist(\n    stream_fn(\n        request=dspy.lm15.Request(\n            model=lm.model,\n            messages=[\n                dspy.lm15.Message(\n                    role=\"user\",\n                    parts=[\n                        dspy.lm15.TextPart(text=\"Describe the weather.\"),\n                        dspy.lm15.AudioPart(\n                            data=\"aGVsbG8=\",\n                            media_type=\"audio/wav\",\n                        ),\n                    ],\n                )\n            ],\n        )\n    )\n)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/lm_streaming.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cb994ee19d66cf8eb0aa49d827a84e6e0b0380a3/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/lm_streaming.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87KO_Qf",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a64011e6f5b03b12fba6f773e2a4fdd4f84d5e55/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_lm_http.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7694a22597d84414180408e65ceadbaccc37ad0d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_lm_http.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/24334becbde18c14a6813ccf9af2c2f37dc44f55"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    (span,) = span_exporter.get_finished_spans()\n    assert (\n        span.attributes[GenAI.GEN_AI_RESPONSE_ID] == \"chatcmpl-mock-stream-001\"\n    )\n    assert span.attributes[GenAI.GEN_AI_INPUT_MESSAGES] == (\n        {\n            \"role\": \"user\",\n            \"parts\": (\n                {\"type\": \"text\", \"content\": PROMPT},\n                {\n                    \"type\": \"blob\",\n                    \"modality\": \"audio\",\n                    \"mime_type\": \"audio/wav\",\n                },\n            ),\n        },\n    )\n\n\n@pytest.mark.parametrize(\"asynchronous\", [False, True], ids=[\"sync\", \"async\"])",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_lm_http.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7694a22597d84414180408e65ceadbaccc37ad0d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_lm_http.py"
+        },
+        "reviewed": {
+          "excerpt": "    (span,) = span_exporter.get_finished_spans()\n    assert (\n        span.attributes[GenAI.GEN_AI_RESPONSE_ID] == \"chatcmpl-mock-stream-001\"\n    )\n\n\n@pytest.mark.parametrize(\"asynchronous\", [False, True], ids=[\"sync\", \"async\"])",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_lm_http.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a64011e6f5b03b12fba6f773e2a4fdd4f84d5e55/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_lm_http.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87KPeo9",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/714ba3c686be020bf62b9a91fc8bbc1550613a07/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_lm_http.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/714ba3c686be020bf62b9a91fc8bbc1550613a07/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/lm_streaming.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7694a22597d84414180408e65ceadbaccc37ad0d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_lm_http.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7694a22597d84414180408e65ceadbaccc37ad0d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conformance/lm_streaming.py"
+      ],
+      "id": "PRRT_kwDOSbspP87KQ7Cv",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/714ba3c686be020bf62b9a91fc8bbc1550613a07/tox.ini",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7694a22597d84414180408e65ceadbaccc37ad0d/tox.ini",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/de561fab5a165db2d7b6b7060f70f287cfcb09cb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  dspy-latest: -r {toxinidir}/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/requirements.latest.txt\n  dspy-conformance: {[testenv]pytest_deps}\n  dspy-conformance: -r {toxinidir}/dev-requirements-conformance-runner.txt\n  dspy-conformance: -r {toxinidir}/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/requirements.latest.txt",
+          "path": "tox.ini",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7694a22597d84414180408e65ceadbaccc37ad0d/tox.ini"
+        },
+        "reviewed": {
+          "excerpt": "  dspy-latest: -r {toxinidir}/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/requirements.latest.txt\n  dspy-conformance: {[testenv]test_deps}\n  dspy-conformance: {[testenv]pytest_deps}\n  dspy-conformance: -r {toxinidir}/dev-requirements-conformance-runner.txt\n  dspy-conformance: -r {toxinidir}/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/requirements.latest.txt",
+          "path": "tox.ini",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/714ba3c686be020bf62b9a91fc8bbc1550613a07/tox.ini"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87KlLPW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

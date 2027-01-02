@@ -1,0 +1,31 @@
+{
+  "head": "39b8af1be375d4edb68085f33dd1971393de2dbc",
+  "merge": "5d00846d2a5359d66a350dc3314529f0691ac750",
+  "merged": "2026-12-22T18:58:16Z",
+  "missing_roots": 0,
+  "number": 721,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Weaver 0.30.0 changes `deprecated` advice contexts from `deprecation_reason`/`deprecation_note` to a structured `deprecated` object, but committed snapshots still use the old shape—for example, `scenarios/browser/js/chrome/opentelemetry-browser-instrumentation/data.json:93-96`. `_report.py` preserves these contexts unchanged, so affected scenario runs will modify their snapshots and fail the freshness check in `runner-scenarios.yml:248-250`. Regenerate and commit the affected `data.json` files alongside this upgrade.",
+      "created": "2026-12-22T03:50:14Z",
+      "hunk": "@@ -1,4 +1,4 @@\n # Version pins for the conformance tooling, updated by Renovate.\n \n # renovate: datasource=github-releases depName=open-telemetry/weaver versioning=semver-coerced\n-WEAVER_VERSION=v0.29.0\n+WEAVER_VERSION=v0.30.0",
+      "id": "PRRT_kwDOTuzK5c7HWO13",
+      "opened": "2026-12-22T03:50:14Z",
+      "path": "tools/runner/src/opentelemetry/conformance/versions.env",
+      "replies": [
+        {
+          "at": "2026-12-22T18:08:51Z",
+          "body": "resolved in https://github.com/open-telemetry/semantic-conventions-conformance/pull/721/changes/39b8af1be375d4edb68085f33dd1971393de2dbc",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/721#discussion_r5021760507"
+        }
+      ],
+      "reviewed": "cf95658aac4fcf6ac401bd8627fbfc1606492b1e",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/721#discussion_r5011431791"
+    }
+  ]
+}

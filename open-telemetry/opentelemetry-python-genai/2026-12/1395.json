@@ -1,0 +1,25 @@
+{
+  "head": "9c030fccff07dd11178a42aa9636e8cbe930106d",
+  "merge": "a334725f361306697f995e78197a4038f9c55cd2",
+  "merged": "2026-12-28T20:11:13Z",
+  "missing_roots": 0,
+  "number": 1395,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "These regressions cover only non-streaming responses, but streamed `interactions.create` and `interactions.get` also pass completed interaction content through this converter. Please exercise the same missing-text/unknown-type payloads through the supported streaming APIs so the changed provider-shape handling is verified on those paths too.",
+      "created": "2026-12-27T16:37:14Z",
+      "hunk": "@@ -929,6 +933,89 @@ async def test_async_interactions_get(client, otel_mocker: OTelMocker):\n     assert span.attributes[\"gen_ai.response.status\"] == response.status\n \n \n+def _output_transport(content: dict[str, str]) -> httpx.MockTransport:\n+    \"\"\"Answer every request with a model output made of ``content``.\"\"\"\n+    return httpx.MockTransport(\n+        lambda request: httpx.Response(\n+            200,\n+            json={\n+                \"id\": \"interaction-1\",\n+                \"created\": \"2026-09-20T19:14:31Z\",\n+                \"updated\": \"2026-09-20T19:14:31Z\",\n+                \"status\": \"completed\",\n+                \"model\": _STREAM_MODEL,\n+                \"steps\": [{\"type\": \"model_output\", \"content\": [content]}],\n+            },\n+        )\n+    )\n+\n+\n+def _assert_no_output_messages(otel_mocker: OTelMocker) -> None:\n+    [span] = otel_mocker.get_finished_spans()\n+    assert \"error.type\" not in span.attributes\n+    assert span.attributes[\"gen_ai.response.model\"] == _STREAM_MODEL\n+    assert \"gen_ai.output.messages\" not in span.attributes\n+\n+\n+# The SDK before 2.9 parses a content type it doesn't know as a text block.\n+_CONTENT_WITHOUT_TEXT = [{\"type\": \"text\"}, {\"type\": \"unknown\"}]\n+\n+\n+@pytest.mark.parametrize(\"content\", _CONTENT_WITHOUT_TEXT)\n+@pytest.mark.parametrize(\"method\", [\"create\", \"get\"])\n+def test_sync_interactions_output_without_text(\n+    otel_mocker: OTelMocker,\n+    capture_content: None,",
+      "id": "PRRT_kwDOSbspP87JWAwj",
+      "opened": "2026-12-27T16:37:14Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py",
+      "replies": [],
+      "reviewed": "35fd339bec8d57ed9a6c6c3b63f295b2a1dc2a75",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1395#discussion_r5067338941"
+    }
+  ]
+}

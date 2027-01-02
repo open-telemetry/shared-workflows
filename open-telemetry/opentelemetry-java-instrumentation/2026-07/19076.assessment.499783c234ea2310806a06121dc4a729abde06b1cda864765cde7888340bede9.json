@@ -1,0 +1,461 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "59a6603e465614422fa8917e25fdf3512c68ba78d4d035b412bb8e4761b7da9c",
+  "input_digest": "499783c234ea2310806a06121dc4a729abde06b1cda864765cde7888340bede9",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a3e7c8996be0212ec10a2e86a9279bd06958069a/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b772938620f5153aa6fea18a0252b7fb3c40a3bb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Two types of instrumentation are currently supported:\n\n- inlined instrumentation, where advice classes method body bytecode is copied into the instrumented class files\n- non-inlined instrumentation, where advice classes are loaded as regular class files.",
+          "path": "docs/contributing/writing-instrumentation-module.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/docs/contributing/writing-instrumentation-module.md"
+        },
+        "reviewed": {
+          "excerpt": "Two types of instrumentation are currently supported:\n\n- inlined instrumentation, where advice classes content is copied into the instrumented class files\n- non-inlined instrumentation, where advice classes are not copied into the instrumented class files but loaded in a dedicated classloader and called via `invokedynamic` bytecode instruction.",
+          "path": "docs/contributing/writing-instrumentation-module.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a3e7c8996be0212ec10a2e86a9279bd06958069a/docs/contributing/writing-instrumentation-module.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86NSBTu",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a3e7c8996be0212ec10a2e86a9279bd06958069a/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/472caf87f520d345bcc1a15a5ff3377fbba3fbe2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "The choice between the two strategies is made by instrumentation author by using the `inline` property of the `@Advice.OnMethodEnter` and `@Advice.OnMethodExit` annotations.\n\n- if `inline` property is not set or set to `true` (default), the advice is inlined into the instrumented class files\n- if `inline` property is explicitly set to `false`\n  - before 3.0.0: the advice is inlined\n  - as of 3.0.0 and later: the advice is not inlined",
+          "path": "docs/contributing/writing-instrumentation-module.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/docs/contributing/writing-instrumentation-module.md"
+        },
+        "reviewed": {
+          "excerpt": "The default depends on the agent version:\n\n- before 3.0.0: [inlined instrumentation](#inlined-instrumentation) is the default, users can opt-in to use non-inlined by setting the configuration option to `true`.\n- from 3.0.0 and later: [non-inlined instrumentation](#non-inlined-instrumentation) is the default, users can opt-out to use inlined by setting the configuration option to `false` to restore the previous behavior.\n\nIt is possible to select which instrumentation strategy is used through configuration:\n\n- set it to `true` for non-inlined instrumentation, set it to `false` for inlined instrumentation\n- use `otel.javaagent.experimental.indy` configuration option for auto-configuration, or `distribution.javaagent.indy/development` with declarative configuration",
+          "path": "docs/contributing/writing-instrumentation-module.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a3e7c8996be0212ec10a2e86a9279bd06958069a/docs/contributing/writing-instrumentation-module.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86NSEwr",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a3e7c8996be0212ec10a2e86a9279bd06958069a/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/472caf87f520d345bcc1a15a5ff3377fbba3fbe2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "The choice between the two strategies is made by instrumentation author by using the `inline` property of the `@Advice.OnMethodEnter` and `@Advice.OnMethodExit` annotations.\n\n- if `inline` property is not set or set to `true` (default), the advice is inlined into the instrumented class files\n- if `inline` property is explicitly set to `false`\n  - before 3.0.0: the advice is inlined\n  - as of 3.0.0 and later: the advice is not inlined",
+          "path": "docs/contributing/writing-instrumentation-module.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/docs/contributing/writing-instrumentation-module.md"
+        },
+        "reviewed": {
+          "excerpt": "The default depends on the agent version:\n\n- before 3.0.0: [inlined instrumentation](#inlined-instrumentation) is the default, users can opt-in to use non-inlined by setting the configuration option to `true`.\n- from 3.0.0 and later: [non-inlined instrumentation](#non-inlined-instrumentation) is the default, users can opt-out to use inlined by setting the configuration option to `false` to restore the previous behavior.\n\nIt is possible to select which instrumentation strategy is used through configuration:\n\n- set it to `true` for non-inlined instrumentation, set it to `false` for inlined instrumentation\n- use `otel.javaagent.experimental.indy` configuration option for auto-configuration, or `distribution.javaagent.indy/development` with declarative configuration",
+          "path": "docs/contributing/writing-instrumentation-module.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a3e7c8996be0212ec10a2e86a9279bd06958069a/docs/contributing/writing-instrumentation-module.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86NSGPQ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a3e7c8996be0212ec10a2e86a9279bd06958069a/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/472caf87f520d345bcc1a15a5ff3377fbba3fbe2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "The choice between the two strategies is made by instrumentation author by using the `inline` property of the `@Advice.OnMethodEnter` and `@Advice.OnMethodExit` annotations.\n\n- if `inline` property is not set or set to `true` (default), the advice is inlined into the instrumented class files\n- if `inline` property is explicitly set to `false`\n  - before 3.0.0: the advice is inlined\n  - as of 3.0.0 and later: the advice is not inlined",
+          "path": "docs/contributing/writing-instrumentation-module.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/docs/contributing/writing-instrumentation-module.md"
+        },
+        "reviewed": {
+          "excerpt": "The default depends on the agent version:\n\n- before 3.0.0: [inlined instrumentation](#inlined-instrumentation) is the default, users can opt-in to use non-inlined by setting the configuration option to `true`.\n- from 3.0.0 and later: [non-inlined instrumentation](#non-inlined-instrumentation) is the default, users can opt-out to use inlined by setting the configuration option to `false` to restore the previous behavior.\n\nIt is possible to select which instrumentation strategy is used through configuration:\n\n- set it to `true` for non-inlined instrumentation, set it to `false` for inlined instrumentation\n- use `otel.javaagent.experimental.indy` configuration option for auto-configuration, or `distribution.javaagent.indy/development` with declarative configuration",
+          "path": "docs/contributing/writing-instrumentation-module.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a3e7c8996be0212ec10a2e86a9279bd06958069a/docs/contributing/writing-instrumentation-module.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86NSIbc",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a3e7c8996be0212ec10a2e86a9279bd06958069a/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/561b34bfd42ba95fc960f21d8a427f2613e47b48"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Using indy instrumentation has these advantages:\n\n- allows instrumentation to have breakpoints set in them and be debugged using standard debugging techniques.",
+          "path": "docs/contributing/writing-instrumentation-module.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/docs/contributing/writing-instrumentation-module.md"
+        },
+        "reviewed": {
+          "excerpt": "Using indy instrumentation has these advantages:\n\n- allows instrumentations to have breakpoints set in them and be debugged using standard debugging techniques (only once shading is removed)",
+          "path": "docs/contributing/writing-instrumentation-module.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a3e7c8996be0212ec10a2e86a9279bd06958069a/docs/contributing/writing-instrumentation-module.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86NSLOv",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a3e7c8996be0212ec10a2e86a9279bd06958069a/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/internal/AgentDistributionConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a3e7c8996be0212ec10a2e86a9279bd06958069a/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/config/JavaagentDistributionAccessCustomizerProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/internal/AgentDistributionConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/config/JavaagentDistributionAccessCustomizerProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/feb475df3343789acf2d9ce47477b35bfcd35f88"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static AgentDistributionConfig parseConfig(\n      @Nullable DistributionModel distribution, boolean v3Preview) {\n\n    // to be removed for 3.0.0\n    // set 'distribution.javaagent.indy/development' to 'true' for v3 preview\n    if (v3Preview) {\n      // creating distribution.javaagent is required to add indy/development to it\n      DistributionPropertyModel javaagent;\n      if (distribution == null) {\n        distribution = new DistributionModel();\n      }\n      javaagent = distribution.getAdditionalProperties().get(\"javaagent\");\n      if (javaagent == null) {\n        javaagent = new DistributionPropertyModel();\n        distribution.withAdditionalProperty(\"javaagent\", javaagent);\n      }\n      // when v3 preview is enabled, force indy enabled\n      javaagent.withAdditionalProperty(\"indy/development\", true);\n    }",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/config/JavaagentDistributionAccessCustomizerProvider.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/config/JavaagentDistributionAccessCustomizerProvider.java"
+        },
+        "reviewed": {
+          "excerpt": "  @JsonCreator\n  AgentDistributionConfig(\n      @Nullable @JsonProperty(\"indy/development\") Boolean indyEnabled,\n      @Nullable @JsonProperty(\"force_synchronous_agent_listeners/development\")\n          Boolean forceSynchronousAgentListeners,\n      @Nullable @JsonProperty(\"exclude_classes\") List<String> excludeClasses,\n      @Nullable @JsonProperty(\"exclude_class_loaders\") List<String> excludeClassLoaders,\n      @Nullable @JsonProperty(\"thread_details_enabled\") Boolean threadDetailsEnabled,\n      @Nullable @JsonProperty(\"instrumentation\") InstrumentationConfig instrumentation) {\n    this.indyEnabled = indyEnabled != null ? indyEnabled : true;",
+          "path": "javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/internal/AgentDistributionConfig.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a3e7c8996be0212ec10a2e86a9279bd06958069a/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/instrumentation/internal/AgentDistributionConfig.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86NSMfN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/feb475df3343789acf2d9ce47477b35bfcd35f88/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/config/JavaagentDistributionAccessCustomizerProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/config/JavaagentDistributionAccessCustomizerProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e53c92bb3df8a7ad6a642096831f1e8a6965c2ad"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (distribution != null) {\n      DistributionPropertyModel javaagent = distribution.getAdditionalProperties().get(\"javaagent\");\n      if (javaagent != null) {\n        try {\n          return mapper.convertValue(javaagent, AgentDistributionConfig.class);\n        } catch (IllegalArgumentException e) {\n          logger.log(WARNING, \"Failed to parse distribution.javaagent configuration\", e);\n        }\n      }\n    }\n\n    return AgentDistributionConfig.create();",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/config/JavaagentDistributionAccessCustomizerProvider.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/config/JavaagentDistributionAccessCustomizerProvider.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (distribution != null) {\n      DistributionPropertyModel javaagent = distribution.getAdditionalProperties().get(\"javaagent\");\n      try {\n        return mapper.convertValue(javaagent, AgentDistributionConfig.class);\n      } catch (IllegalArgumentException e) {\n        logger.log(WARNING, \"Failed to parse distribution.javaagent configuration\", e);\n      }\n    }\n\n    return AgentDistributionConfig.create();",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/config/JavaagentDistributionAccessCustomizerProvider.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/feb475df3343789acf2d9ce47477b35bfcd35f88/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/config/JavaagentDistributionAccessCustomizerProvider.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86NnsVg",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/feb475df3343789acf2d9ce47477b35bfcd35f88/javaagent-tooling/src/testDistributionConfig/resources/distribution-config.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/javaagent-tooling/src/testDistributionConfig/resources/distribution-config.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/feb475df3343789acf2d9ce47477b35bfcd35f88/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/config/JavaagentDistributionAccessCustomizerProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/config/JavaagentDistributionAccessCustomizerProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e53c92bb3df8a7ad6a642096831f1e8a6965c2ad"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "instrumentation/development:\n  java:\n    common:\n      v3_preview: true\n\ndistribution:\n  javaagent:\n    force_synchronous_agent_listeners/development: false",
+          "path": "javaagent-tooling/src/testDistributionConfig/resources/distribution-config.yaml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/javaagent-tooling/src/testDistributionConfig/resources/distribution-config.yaml"
+        },
+        "reviewed": {
+          "excerpt": "instrumentation/development:\n  java:\n    common:\n      v3_preview: true\n\ndistribution:\n  javaagent:\n    indy/development: true\n    force_synchronous_agent_listeners/development: false",
+          "path": "javaagent-tooling/src/testDistributionConfig/resources/distribution-config.yaml",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/feb475df3343789acf2d9ce47477b35bfcd35f88/javaagent-tooling/src/testDistributionConfig/resources/distribution-config.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86NnsWB",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1c548576d67dd9fcef8571cb2290a3cc47d447e0/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/compare/1c548576d67dd9fcef8571cb2290a3cc47d447e0...c2dfa58e805ac325f20ea55de8cac619953b03ca",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ba59f7ccdf16269f9694d0f28b90723ea6a1b849"
+      ],
+      "id": "PRRT_kwDODJKVX86O4_cw",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1c548576d67dd9fcef8571cb2290a3cc47d447e0/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5cac3bfbe2ec1c02f68b1417c46b47460b277d07"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- inlined instrumentation, where advice classes method body bytecode is copied into the instrumented class files",
+          "path": "docs/contributing/writing-instrumentation-module.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/docs/contributing/writing-instrumentation-module.md"
+        },
+        "reviewed": {
+          "excerpt": "- inlined instrumentation, where advice classes content is copied into the instrumented class files",
+          "path": "docs/contributing/writing-instrumentation-module.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1c548576d67dd9fcef8571cb2290a3cc47d447e0/docs/contributing/writing-instrumentation-module.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86O5BqC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1c548576d67dd9fcef8571cb2290a3cc47d447e0/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5cac3bfbe2ec1c02f68b1417c46b47460b277d07"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- non-inlined instrumentation, where advice classes are loaded as regular class files.",
+          "path": "docs/contributing/writing-instrumentation-module.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/docs/contributing/writing-instrumentation-module.md"
+        },
+        "reviewed": {
+          "excerpt": "- non-inlined instrumentation, where advice classes are not copied into the instrumented class files but loaded in a dedicated classloader.",
+          "path": "docs/contributing/writing-instrumentation-module.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1c548576d67dd9fcef8571cb2290a3cc47d447e0/docs/contributing/writing-instrumentation-module.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86O5Fm1",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1c548576d67dd9fcef8571cb2290a3cc47d447e0/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5cac3bfbe2ec1c02f68b1417c46b47460b277d07"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "## Inlined instrumentation",
+          "path": "docs/contributing/writing-instrumentation-module.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/docs/contributing/writing-instrumentation-module.md"
+        },
+        "reviewed": {
+          "excerpt": "## inlined instrumentation",
+          "path": "docs/contributing/writing-instrumentation-module.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1c548576d67dd9fcef8571cb2290a3cc47d447e0/docs/contributing/writing-instrumentation-module.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86O5GX_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86O5Iqz",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86NSBTu",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86O5J4O",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86NSLOv",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1c548576d67dd9fcef8571cb2290a3cc47d447e0/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5cac3bfbe2ec1c02f68b1417c46b47460b277d07"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- provides clean isolation of instrumentation advice from the application and other instrumentations\n- allows advice classes to contain static fields and methods which can be accessed from the advice entry points - in fact generally good development practices are enabled (whereas inlined advices are [restricted in how they can be implemented](#inlined-instrumentation))\n- advice classes have access to agent code so communicating between advice and agent does not need an api in boot loader\n- advice classes code does not require to be compatible with instrumented class, for example we can call a static interface method in advice when instrumented class is compiled for Java 7 or older.\n\n### Shared classes and common classloader",
+          "path": "docs/contributing/writing-instrumentation-module.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/docs/contributing/writing-instrumentation-module.md"
+        },
+        "reviewed": {
+          "excerpt": "- provides clean isolation of instrumentation advice from the application and other instrumentations\n- allows advice classes to contain static fields and methods which can be accessed from the advice entry points - in fact generally good development practices are enabled (whereas inlined advices are [restricted in how they can be implemented](#inlined-instrumentation))\n\n### Shared classes and common classloader",
+          "path": "docs/contributing/writing-instrumentation-module.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1c548576d67dd9fcef8571cb2290a3cc47d447e0/docs/contributing/writing-instrumentation-module.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86O51TE",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1c548576d67dd9fcef8571cb2290a3cc47d447e0/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e740c08eab37b6399f6456f40990eb5086c225fd"
+      ],
+      "id": "PRRT_kwDODJKVX86O55ZC",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1c548576d67dd9fcef8571cb2290a3cc47d447e0/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/config/JavaagentDistributionAccessCustomizerProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/config/JavaagentDistributionAccessCustomizerProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1c548576d67dd9fcef8571cb2290a3cc47d447e0/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/InstrumentationModuleInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/InstrumentationModuleInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1822d316a9aed17af87f83fc0dadae6780620910"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      // when v3 preview is enabled, force indy enabled\n      javaagent.withAdditionalProperty(\"indy/development\", true);",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/config/JavaagentDistributionAccessCustomizerProvider.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/config/JavaagentDistributionAccessCustomizerProvider.java"
+        },
+        "reviewed": {
+          "excerpt": "      // when v3 preview is enabled we enable indy by default when not explicitly set\n      if (javaagent.getAdditionalProperties().get(\"indy/development\") == null) {\n        javaagent.withAdditionalProperty(\"indy/development\", true);\n      }",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/config/JavaagentDistributionAccessCustomizerProvider.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1c548576d67dd9fcef8571cb2290a3cc47d447e0/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/config/JavaagentDistributionAccessCustomizerProvider.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86O58z2",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86P1j0g",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f2cd4b0f0b51127454cb2d8619611978c7e447e1/javaagent-tooling/src/testDistributionConfig/resources/distribution-config.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/javaagent-tooling/src/testDistributionConfig/resources/distribution-config.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/config/JavaagentDistributionAccessCustomizerProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c2dfa58e805ac325f20ea55de8cac619953b03ca"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      v3_preview: true\n\ndistribution:\n  javaagent:\n    force_synchronous_agent_listeners/development: false",
+          "path": "javaagent-tooling/src/testDistributionConfig/resources/distribution-config.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/javaagent-tooling/src/testDistributionConfig/resources/distribution-config.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      v3_preview: true\n\ndistribution:\n  javaagent:\n    # enabling v3_preview should enable this\n    # indy/development: true\n    force_synchronous_agent_listeners/development: false",
+          "path": "javaagent-tooling/src/testDistributionConfig/resources/distribution-config.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f2cd4b0f0b51127454cb2d8619611978c7e447e1/javaagent-tooling/src/testDistributionConfig/resources/distribution-config.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86P7s0h",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f2cd4b0f0b51127454cb2d8619611978c7e447e1/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/config/JavaagentDistributionAccessCustomizerProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/config/JavaagentDistributionAccessCustomizerProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1822d316a9aed17af87f83fc0dadae6780620910"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      // when v3 preview is enabled, force indy enabled\n      javaagent.withAdditionalProperty(\"indy/development\", true);",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/config/JavaagentDistributionAccessCustomizerProvider.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/config/JavaagentDistributionAccessCustomizerProvider.java"
+        },
+        "reviewed": {
+          "excerpt": "      // when v3 preview is enabled we enable indy by default when not explicitly set\n      if (javaagent.getAdditionalProperties().get(\"indy/development\") == null) {\n        javaagent.withAdditionalProperty(\"indy/development\", true);\n      }",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/config/JavaagentDistributionAccessCustomizerProvider.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f2cd4b0f0b51127454cb2d8619611978c7e447e1/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/config/JavaagentDistributionAccessCustomizerProvider.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86P7uH3",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f2cd4b0f0b51127454cb2d8619611978c7e447e1/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/docs/contributing/writing-instrumentation-module.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f2cd4b0f0b51127454cb2d8619611978c7e447e1/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/InstrumentationModuleInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ba59f7ccdf16269f9694d0f28b90723ea6a1b849/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/InstrumentationModuleInstaller.java"
+      ],
+      "id": "PRRT_kwDODJKVX86P74wL",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    }
+  ]
+}

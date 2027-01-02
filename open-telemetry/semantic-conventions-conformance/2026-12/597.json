@@ -1,0 +1,199 @@
+{
+  "head": "97994ed896fd2a82d1d4c0a18973d16a8db2fa6c",
+  "merge": "c49c5f81d819e7f8c5e04ad0028ffa0aec22f599",
+  "merged": "2026-12-12T17:23:34Z",
+  "missing_roots": 0,
+  "number": 597,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The suite omits server_tool_calling, although the pinned adapter supports hosted web search through openaiText and webSearchTool ([example](https://github.com/TanStack/ai/blob/54a949389edafb4e0bb393c1432b9c1a6a817d47/docs/adapters/openai.md#L324-L329), from the default branch whose ai-openai version matches 1.3.0). scenarios/gen-ai/README.md:102–107 requires every supported class, including gaps in instrumentation. Add the shared workload and native entry/configuration, update the README, and regenerate data.json so hosted tool calls/results are measured too.",
+      "created": "2026-12-10T03:21:36Z",
+      "hunk": "@@ -0,0 +1,37 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+runner: genai-conformance\n+instrumented_library: \"@tanstack/ai\"\n+instrumentation_library: \"@tanstack/ai\"\n+\n+setup: otel-conformance-js install\n+\n+server:\n+  run: genai-mock-server --port ${PORT}\n+\n+env:\n+  OPENAI_BASE_URL: ${MOCK_SERVER_URL}/v1\n+  OPENAI_API_KEY: test_openai_api_key\n+\n+scenarios:\n+  inference:\n+    run: node inference.js\n+\n+  streaming:\n+    run: node streaming.js\n+\n+  tool_calling:\n+    run: node tool_calling.js\n+\n+  multimodal:\n+    run: node multimodal.js\n+\n+  structured_output:\n+    run: node structured_output.js\n+\n+  embeddings:\n+    run: node embeddings.js\n+\n+  automatic_tool_calling:\n+    run: node automatic_tool_calling.js",
+      "id": "PRRT_kwDOTuzK5c7CHvW8",
+      "opened": "2026-12-10T03:21:36Z",
+      "path": "scenarios/gen-ai/js/tanstack-ai/native/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-10T14:36:30Z",
+          "body": "Good question — I checked adding `server_tool_calling` with `webSearchTool`, and it currently hits a mock-server constraint: `@tanstack/ai-openai` (`openaiText`) always sends `stream: true` on `/v1/responses` even when `chat({ stream: false })` is passed, while `genai-mock-server` (`tools/gen-ai/mock-server/src/genai_mock_server/openai.py` / `test_web_search_streaming_is_explicitly_unsupported`) explicitly returns HTTP 400 (`\"Mock web search streaming is not supported.\"`).\r\n\r\nIn `da22688`, I documented this in the `tanstack-ai` row of `scenarios/gen-ai/README.md` so the omission is clear. Happy to add `server_tool_calling` as a follow-up if mock-server adds streaming `web_search` support.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/597#discussion_r4873987240"
+        }
+      ],
+      "reviewed": "4d30a0ba1852bb0be097f1b457f3ceca1fff12a2",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/597#discussion_r4867012905"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The adapter client already [reads `OPENAI_BASE_URL` natively](https://github.com/TanStack/ai/blob/54a949389edafb4e0bb393c1432b9c1a6a817d47/packages/openai-base/src/client/client.ts#L739-L745) (upstream default branch), so passing it explicitly bypasses the native configuration path required for shared GenAI workloads. Remove the options object and retain the existing `conformance.yaml` environment mapping. The same change applies to `responsesAdapter` and `embeddingAdapter` below.",
+      "created": "2026-12-10T03:21:36Z",
+      "hunk": "@@ -0,0 +1,67 @@\n+// Copyright The OpenTelemetry Authors\n+// SPDX-License-Identifier: Apache-2.0\n+\n+\"use strict\";\n+\n+module.exports = {\n+  chatCompletionsAdapter: async (model = \"gpt-4o-mini\") => {\n+    const { openaiChatCompletions } = await import(\"@tanstack/ai-openai\");\n+    return openaiChatCompletions(model, {\n+      baseURL: process.env.OPENAI_BASE_URL,\n+    });\n+  },\n+  responsesAdapter: async (model = \"gpt-4o-mini\") => {\n+    const { openaiText } = await import(\"@tanstack/ai-openai\");\n+    return openaiText(model, {\n+      baseURL: process.env.OPENAI_BASE_URL,\n+    });\n+  },\n+  embeddingAdapter: async (model = \"text-embedding-3-small\") => {\n+    const { openaiEmbedding } = await import(\"@tanstack/ai-openai\");\n+    return openaiEmbedding(model, {\n+      baseURL: process.env.OPENAI_BASE_URL,\n+    });",
+      "id": "PRRT_kwDOTuzK5c7CHvXi",
+      "opened": "2026-12-10T03:21:36Z",
+      "path": "scenarios/gen-ai/js/tanstack-ai/scenarios/common.js",
+      "replies": [
+        {
+          "at": "2026-12-10T14:36:48Z",
+          "body": "Updated in `da22688` — removed the explicit `baseURL` options from `scenarios/gen-ai/js/tanstack-ai/scenarios/common.js` and re-verified `otel-conformance scenarios/gen-ai/js/tanstack-ai/native --report-only`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/597#discussion_r4873991933"
+        }
+      ],
+      "reviewed": "4d30a0ba1852bb0be097f1b457f3ceca1fff12a2",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/597#discussion_r4867012962"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This workload stops after the image exchange, although the [chat-completions adapter also accepts audio](https://github.com/TanStack/ai/blob/9f1b8701d83e8b533c35faed174d247958313513/packages/ai-openai/src/adapters/text-chat-completions.ts#L50-L56) (matching-version upstream default branch). The multimodal contract in `scenarios/gen-ai/README.md:87` requires one call per supported non-text kind; the Vercel workload also exercises audio separately. Please add an audio request using an audio-capable model and regenerate the report so audio message handling is exercised too.",
+      "created": "2026-12-10T14:42:04Z",
+      "hunk": "@@ -0,0 +1,33 @@\n+// Copyright The OpenTelemetry Authors\n+// SPDX-License-Identifier: Apache-2.0\n+\n+\"use strict\";\n+\n+const { chatCompletionsAdapter, request } = require(\"./common\");\n+\n+module.exports = async (middleware) => {\n+  const { chat } = await import(\"@tanstack/ai\");\n+  const req = request();\n+  await chat({\n+    ...req,\n+    adapter: await chatCompletionsAdapter(),\n+    messages: [\n+      {\n+        role: \"user\",\n+        content: [\n+          { type: \"text\", content: \"What is in this image?\" },\n+          {\n+            type: \"image\",\n+            source: {\n+              type: \"data\",\n+              value:\n+                \"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==\",\n+              mimeType: \"image/png\",\n+            },\n+          },\n+        ],\n+      },\n+    ],\n+    ...(middleware ? { middleware: [middleware] } : {}),\n+  });\n+};",
+      "id": "PRRT_kwDOTuzK5c7CYIOi",
+      "opened": "2026-12-10T14:42:05Z",
+      "path": "scenarios/gen-ai/js/tanstack-ai/scenarios/multimodal.js",
+      "replies": [
+        {
+          "at": "2026-12-10T15:07:40Z",
+          "body": "Added in `592a46d` — updated `multimodal.js` to also send an `audio/wav` input using `responsesAdapter(\"gpt-4o-audio-preview\")` (`openaiText` handles `audio` content parts via `input_file`, whereas `openaiChatCompletions` throws on `audio` at runtime) and regenerated `data.json`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/597#discussion_r4874463771"
+        }
+      ],
+      "reviewed": "da22688c1d17d235642629073ccfd2d94c812dd9",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/597#discussion_r4874076979"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "TanStack streams report failures as `RUN_ERROR` chunks; the SDK's [non-streaming consumer explicitly throws on them](https://github.com/TanStack/ai/blob/9f1b8701d83e8b533c35faed174d247958313513/packages/ai/src/stream-to-response.ts#L67-L74) (matching-version upstream default branch). This loop discards those events, so a failed request resolves successfully and `runScenario` exits successfully. Please throw when a `RUN_ERROR` arrives while continuing to consume successful streams fully.",
+      "created": "2026-12-10T14:42:05Z",
+      "hunk": "@@ -0,0 +1,24 @@\n+// Copyright The OpenTelemetry Authors\n+// SPDX-License-Identifier: Apache-2.0\n+\n+\"use strict\";\n+\n+const { chatCompletionsAdapter, request, sampling } = require(\"./common\");\n+\n+module.exports = async (middleware) => {\n+  const { chat } = await import(\"@tanstack/ai\");\n+  const req = request();\n+  const stream = chat({\n+    ...req,\n+    adapter: await chatCompletionsAdapter(),\n+    modelOptions: {\n+      ...req.modelOptions,\n+      ...sampling,\n+    },\n+    stream: true,\n+    ...(middleware ? { middleware: [middleware] } : {}),\n+  });\n+  for await (const _chunk of stream) {\n+    // Consume the entire stream so final usage and finish reasons are emitted.\n+  }",
+      "id": "PRRT_kwDOTuzK5c7CYIPm",
+      "opened": "2026-12-10T14:42:05Z",
+      "path": "scenarios/gen-ai/js/tanstack-ai/scenarios/streaming.js",
+      "replies": [
+        {
+          "at": "2026-12-10T15:07:35Z",
+          "body": "Updated in `592a46d` — the streaming loop now throws `new Error(chunk.message || \"Stream run failed\")` on `RUN_ERROR` chunks while continuing to drain normal streams.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/597#discussion_r4874462454"
+        }
+      ],
+      "reviewed": "da22688c1d17d235642629073ccfd2d94c812dd9",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/597#discussion_r4874077096"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The audio call inherits `modelOptions.max_tokens` from `request()`, but the Responses API requires `max_output_tokens`. The adapter [forwards these options unchanged](https://github.com/TanStack/ai/blob/d5cc9d308f717379238278da482c1c57fb3b8bf9/packages/openai-base/src/adapters/responses-text.ts#L3250-L3256) (upstream default branch), leaving the intended token limit unexercised even though the mock accepts the request. Override `modelOptions` for this call with the Responses parameter name.",
+      "created": "2026-12-10T15:14:51Z",
+      "hunk": "@@ -0,0 +1,58 @@\n+// Copyright The OpenTelemetry Authors\n+// SPDX-License-Identifier: Apache-2.0\n+\n+\"use strict\";\n+\n+const {\n+  chatCompletionsAdapter,\n+  responsesAdapter,\n+  request,\n+} = require(\"./common\");\n+\n+module.exports = async (middleware) => {\n+  const { chat } = await import(\"@tanstack/ai\");\n+  const req = request();\n+  await chat({\n+    ...req,\n+    adapter: await chatCompletionsAdapter(),\n+    messages: [\n+      {\n+        role: \"user\",\n+        content: [\n+          { type: \"text\", content: \"What is in this image?\" },\n+          {\n+            type: \"image\",\n+            source: {\n+              type: \"data\",\n+              value:\n+                \"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==\",\n+              mimeType: \"image/png\",\n+            },\n+          },\n+        ],\n+      },\n+    ],\n+    ...(middleware ? { middleware: [middleware] } : {}),\n+  });\n+  await chat({\n+    ...req,\n+    adapter: await responsesAdapter(\"gpt-4o-audio-preview\"),",
+      "id": "PRRT_kwDOTuzK5c7CZRZR",
+      "opened": "2026-12-10T15:14:52Z",
+      "path": "scenarios/gen-ai/js/tanstack-ai/scenarios/multimodal.js",
+      "replies": [
+        {
+          "at": "2026-12-10T17:19:22Z",
+          "body": "Updated in `fccf8cf` — overridden `modelOptions` on the `responsesAdapter(\"gpt-4o-audio-preview\")` call to pass `max_output_tokens` instead of inheriting `max_tokens`, and re-verified `otel-conformance scenarios/gen-ai/js/tanstack-ai/native --report-only` (all 7 scenarios pass; `data.json` unchanged).",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/597#discussion_r4876230023"
+        }
+      ],
+      "reviewed": "592a46d994ee9e04796d77fa8704c9fe71d47d83",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/597#discussion_r4874573186"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "psx95"
+      },
+      "body": "**nit:** Here we manually reassemble tool calls from `first.chunks` and fall back to hardcoded defaults (`\"get_current_weather\"`, `\"{}\"`, `{ location: \"Seattle\" }`, `\"Seattle\"`) without checking `calls.length > 0`.\n\nBecause `otel-conformance` only checks the process exit code (and `data.json` unions attributes across all scenarios, including `automatic_tool_calling`), if a future `@tanstack/ai` bump changes the `TOOL_CALL_*` chunk shape or fails to emit tool-call chunks, this scenario would still exit `0` — either skipping the `role: \"tool\"` message on turn 2 (`toolCalls: []`) or fabricating `\"Seattle\"`.\n\nSuggest failing fast if the first turn didn't return a complete tool call:\n\n```js\nif (calls.length === 0) {\n  throw new Error(\"Expected at least one tool call in the first turn\");\n}\n```\n\nAnd dropping the hardcoded `\"get_current_weather\"` / `\"{}\"` / `\"Seattle\"` fallbacks (e.g. requiring `call.name`, `arguments`, and `parsed.location`, matching the `openai` / `vercel-ai` scenarios which fail naturally if tool-call arguments are missing).",
+      "created": "2026-12-10T21:52:09Z",
+      "hunk": "@@ -0,0 +1,80 @@\n+// Copyright The OpenTelemetry Authors\n+// SPDX-License-Identifier: Apache-2.0\n+\n+\"use strict\";\n+\n+const {\n+  chatCompletionsAdapter,\n+  request,\n+  weatherToolConfig,\n+} = require(\"./common\");\n+\n+module.exports = async (middleware) => {\n+  const { chat, toolDefinition } = await import(\"@tanstack/ai\");\n+  const getCurrentWeather = toolDefinition(weatherToolConfig);\n+  const adapter = await chatCompletionsAdapter();\n+  const req = request();\n+  const messages = [\n+    { role: \"user\", content: \"What's the weather in Seattle today?\" },\n+  ];\n+\n+  const first = await chat({\n+    ...req,\n+    adapter,\n+    messages,\n+    tools: [getCurrentWeather],\n+    ...(middleware ? { middleware: [middleware] } : {}),\n+  });\n+\n+  const callsById = new Map();\n+  for (const chunk of first.chunks) {",
+      "id": "PRRT_kwDOTuzK5c7ClRki",
+      "opened": "2026-12-11T00:00:14Z",
+      "path": "scenarios/gen-ai/js/tanstack-ai/scenarios/tool_calling.js",
+      "replies": [
+        {
+          "at": "2026-12-11T06:35:46Z",
+          "body": "Good catch — removed the fallback defaults in 0c5c3c6 and added explicit checks to throw if calls.length === 0, tool name/arguments are missing, or parsed.location is missing",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/597#discussion_r4884107233"
+        }
+      ],
+      "reviewed": "fccf8cf5c00ae5e0a73055fa1ddbf82dfae24f00",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/597#discussion_r4879797213"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "psx95"
+      },
+      "body": "*This is an AI finding:*\nSmall suggestion on the audio call here (not a blocker, just for consistency with the rest of the repo):\n\nSince `openaiChatCompletions` doesn't support audio inputs, switching just this one call to `responsesAdapter(\"gpt-4o-audio-preview\")` sends a request to `/v1/responses` that only passes because the mock server doesn't validate it (`gpt-4o-audio-preview` isn't supported on OpenAI's Responses API, and the mock's `/v1/responses` endpoint doesn't return `audio_tokens` anyway). It also pulls `/v1/responses`-specific telemetry (`cache_read` / `reasoning` tokens and `gen_ai.system=\"openai\"`) into a suite where every other chat scenario uses `/v1/chat/completions` (`gen_ai.system=\"openai-chat\"`).\n\nTo keep this consistent with the rest of the repo, we can keep `multimodal.js` image-only on `chatCompletionsAdapter` with a short comment noting that `openaiChatCompletions` doesn't support audio — which is what the Python suite already does in `scenarios/gen-ai/python/openai/opentelemetry-langchain-openai/scenarios/multimodal.py`.",
+      "created": "2026-12-10T22:57:38Z",
+      "hunk": "@@ -0,0 +1,62 @@\n+// Copyright The OpenTelemetry Authors\n+// SPDX-License-Identifier: Apache-2.0\n+\n+\"use strict\";\n+\n+const {\n+  chatCompletionsAdapter,\n+  responsesAdapter,\n+  request,\n+} = require(\"./common\");\n+\n+module.exports = async (middleware) => {\n+  const { chat } = await import(\"@tanstack/ai\");\n+  const req = request();\n+  await chat({\n+    ...req,\n+    adapter: await chatCompletionsAdapter(),\n+    messages: [\n+      {\n+        role: \"user\",\n+        content: [\n+          { type: \"text\", content: \"What is in this image?\" },\n+          {\n+            type: \"image\",\n+            source: {\n+              type: \"data\",\n+              value:\n+                \"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==\",\n+              mimeType: \"image/png\",\n+            },\n+          },\n+        ],\n+      },\n+    ],\n+    ...(middleware ? { middleware: [middleware] } : {}),\n+  });\n+  await chat({",
+      "id": "PRRT_kwDOTuzK5c7Cm9EP",
+      "opened": "2026-12-11T00:00:14Z",
+      "path": "scenarios/gen-ai/js/tanstack-ai/scenarios/multimodal.js",
+      "replies": [
+        {
+          "at": "2026-12-11T06:36:00Z",
+          "body": "Makes sense! Updated multimodal.js in 0c5c3c6 to be image-only on chatCompletionsAdapter with a short comment, and regenerated data.json",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/597#discussion_r4884109054"
+        }
+      ],
+      "reviewed": "fccf8cf5c00ae5e0a73055fa1ddbf82dfae24f00",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/597#discussion_r4880533667"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "psx95"
+      },
+      "body": "Could we also include `service_tier: \"default\"` in `sampling` here?\n\nPer the repo's GenAI scenario guidelines ([`scenarios/gen-ai/AGENTS.md`](https://github.com/open-telemetry/semantic-conventions-conformance/blob/main/scenarios/gen-ai/AGENTS.md#L99-L101) and [`.github/instructions/gen-ai-scenarios.instructions.md`](https://github.com/open-telemetry/semantic-conventions-conformance/blob/main/.github/instructions/gen-ai-scenarios.instructions.md#L19)), `inference` and `streaming` should pass every request option that maps to a GenAI semantic convention attribute whenever the SDK supports it, so any missing attribute in `data.json` reflects an instrumentation gap rather than an unsent input.\n\nThe other OpenAI-backed JS scenarios ([`js/openai`](https://github.com/open-telemetry/semantic-conventions-conformance/blob/main/scenarios/gen-ai/js/openai/scenarios/common.js#L22) and [`js/vercel-ai`](https://github.com/open-telemetry/semantic-conventions-conformance/blob/main/scenarios/gen-ai/js/vercel-ai/scenarios/common.js#L27)) already pass it. Since `@tanstack/ai-openai` accepts `service_tier` in `modelOptions`, adding it keeps the scenarios consistent and ensures `data.json` picks it up automatically once `@tanstack/ai` starts recording `gen_ai.request.service_tier`.",
+      "created": "2026-12-10T23:06:09Z",
+      "hunk": "@@ -0,0 +1,61 @@\n+// Copyright The OpenTelemetry Authors\n+// SPDX-License-Identifier: Apache-2.0\n+\n+\"use strict\";\n+\n+module.exports = {\n+  chatCompletionsAdapter: async (model = \"gpt-4o-mini\") => {\n+    const { openaiChatCompletions } = await import(\"@tanstack/ai-openai\");\n+    return openaiChatCompletions(model);\n+  },\n+  responsesAdapter: async (model = \"gpt-4o-mini\") => {\n+    const { openaiText } = await import(\"@tanstack/ai-openai\");\n+    return openaiText(model);\n+  },\n+  embeddingAdapter: async (model = \"text-embedding-3-small\") => {\n+    const { openaiEmbedding } = await import(\"@tanstack/ai-openai\");\n+    return openaiEmbedding(model);\n+  },\n+  request: () => ({\n+    threadId: \"thread-1\",\n+    systemPrompts: [\"You are a helpful assistant.\"],\n+    messages: [{ role: \"user\", content: \"Say this is a test\" }],\n+    modelOptions: {\n+      max_tokens: 100,\n+      temperature: 0.5,\n+    },\n+    stream: false,\n+  }),\n+  sampling: {",
+      "id": "PRRT_kwDOTuzK5c7CnJof",
+      "opened": "2026-12-11T00:00:14Z",
+      "path": "scenarios/gen-ai/js/tanstack-ai/scenarios/common.js",
+      "replies": [
+        {
+          "at": "2026-12-11T06:36:12Z",
+          "body": "Added service_tier: \"default\" to sampling in 0c5c3c6.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/597#discussion_r4884110573"
+        }
+      ],
+      "reviewed": "fccf8cf5c00ae5e0a73055fa1ddbf82dfae24f00",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/597#discussion_r4880618846"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This image-only workload reintroduces the audio coverage gap fixed earlier: the previous reply confirmed a working audio exchange through `openaiText`, despite Chat Completions rejecting audio. The multimodal contract requires one call per supported non-text kind. Restore the Responses adapter helper and separate audio request using `max_output_tokens`, then regenerate `data.json`.",
+      "created": "2026-12-11T06:41:28Z",
+      "hunk": "@@ -0,0 +1,35 @@\n+// Copyright The OpenTelemetry Authors\n+// SPDX-License-Identifier: Apache-2.0\n+\n+\"use strict\";\n+\n+const { chatCompletionsAdapter, request } = require(\"./common\");\n+\n+// Only the image exchange is here: openaiChatCompletions does not support\n+// audio input content blocks in chat messages.",
+      "id": "PRRT_kwDOTuzK5c7CvPXL",
+      "opened": "2026-12-11T06:41:28Z",
+      "path": "scenarios/gen-ai/js/tanstack-ai/scenarios/multimodal.js",
+      "replies": [
+        {
+          "at": "2026-12-11T06:53:08Z",
+          "body": "Per @psx95's review suggestion (https://github.com/open-telemetry/semantic-conventions-conformance/pull/597#discussion_r4880533667), keeping `multimodal.js` image-only on `chatCompletionsAdapter` is intentional so the suite stays consistent with `/v1/chat/completions` and the Python scenarios.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/597#discussion_r4884236841"
+        }
+      ],
+      "reviewed": "0c5c3c6e68a45e66fe20b4c2251da42fbb1499fc",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/597#discussion_r4884149204"
+    }
+  ]
+}

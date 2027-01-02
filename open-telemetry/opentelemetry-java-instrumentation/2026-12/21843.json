@@ -1,0 +1,76 @@
+{
+  "head": "ffd476e068281ec6fbd7b05959b2610c951be8ae",
+  "merge": "d69bfe9cab774b02495c44b6f55c0623e3ba4b9e",
+  "merged": "2026-12-15T10:38:35Z",
+  "missing_roots": 0,
+  "number": 21843,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The `isDone()` check races with caller-driven `complete()` or `completeExceptionally()`. If the caller completes the wrapper after this check but before SDK cancellation succeeds, `cancel()` returns `true` even though the returned future is not cancelled. Coordinate these terminal transitions so successful cancellation guarantees the wrapper is cancelled, and add a latch-controlled regression test for this interleaving.",
+      "created": "2026-12-03T08:14:06Z",
+      "hunk": "@@ -14,7 +14,17 @@ public class CompletableFutureWrapper {\n   private CompletableFutureWrapper() {}\n \n   public static <T> CompletableFuture<T> wrap(CompletableFuture<T> future) {\n-    CompletableFuture<T> result = new CompletableFuture<>();\n+    CompletableFuture<T> result =\n+        new CompletableFuture<T>() {\n+          @Override\n+          public boolean cancel(boolean mayInterruptIfRunning) {\n+            if (isDone()) {\n+              return false;\n+            }\n+            // Let the SDK decide cancellation; its completion callback updates this future.\n+            return future.cancel(mayInterruptIfRunning);",
+      "id": "PRRT_kwDODJKVX86_CmaH",
+      "opened": "2026-12-03T08:14:06Z",
+      "path": "instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/CompletableFutureWrapper.java",
+      "replies": [],
+      "reviewed": "9bc30e52ad454e3bdc9827f4a009409ad7d4c35f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21843#discussion_r4781717653"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "With two concurrent cancellations, one thread can start the wrapper's completion callback while the successful SDK cancellation returns on the other thread ([converter implementation, default branch](https://github.com/lukas-krecan/future-converter/blob/60f8e83e1c256992cafa7b4666a525eb23869eae/java8-common/src/main/java/net/javacrumbs/futureconverter/java8common/Java8FutureUtils.java#L61-L71)). If that callback has not yet updated the wrapper, `isCancelled()` is false, so both callers can report cancellation failure despite successful SDK cancellation. After SDK cancellation succeeds, also cancel the wrapper under the captured caller context, and add a latch-controlled regression test for this interleaving.",
+      "created": "2026-12-03T09:49:20Z",
+      "hunk": "@@ -14,7 +14,17 @@ public class CompletableFutureWrapper {\n   private CompletableFutureWrapper() {}\n \n   public static <T> CompletableFuture<T> wrap(CompletableFuture<T> future) {\n-    CompletableFuture<T> result = new CompletableFuture<>();\n+    CompletableFuture<T> result =\n+        new CompletableFuture<T>() {\n+          @Override\n+          public boolean cancel(boolean mayInterruptIfRunning) {\n+            if (isDone()) {\n+              return false;\n+            }\n+            // Let the SDK decide cancellation; its completion callback updates this future.\n+            return future.cancel(mayInterruptIfRunning) && isCancelled();\n+          }\n+        };\n     Context context = Context.current();",
+      "id": "PRRT_kwDODJKVX86_FHMc",
+      "opened": "2026-12-03T09:49:21Z",
+      "path": "instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/CompletableFutureWrapper.java",
+      "replies": [],
+      "reviewed": "8d7484712455a8ad1b2eec63a24eb9a9b297c043",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21843#discussion_r4782799366"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "Curious why would you activate the scope around cancelling the original future? For result future we do this so that the spans create in stages user has appended would get added to the trace.",
+      "created": "2026-12-10T13:51:12Z",
+      "hunk": "@@ -14,8 +14,22 @@ public class CompletableFutureWrapper {\n   private CompletableFutureWrapper() {}\n \n   public static <T> CompletableFuture<T> wrap(CompletableFuture<T> future) {\n-    CompletableFuture<T> result = new CompletableFuture<>();\n     Context context = Context.current();\n+    CompletableFuture<T> result =\n+        new CompletableFuture<T>() {\n+          @Override\n+          public boolean cancel(boolean mayInterruptIfRunning) {\n+            if (isDone()) {\n+              return false;\n+            }\n+            if (!future.cancel(mayInterruptIfRunning)) {\n+              return false;\n+            }\n+            try (Scope ignored = context.makeCurrent()) {",
+      "id": "PRRT_kwDODJKVX87CWarT",
+      "opened": "2026-12-10T13:51:12Z",
+      "path": "instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/CompletableFutureWrapper.java",
+      "replies": [
+        {
+          "at": "2026-12-10T14:05:04Z",
+          "body": "misread, it is actually cancelling the returned future",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21843#discussion_r4873526837"
+        }
+      ],
+      "reviewed": "ffd476e068281ec6fbd7b05959b2610c951be8ae",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21843#discussion_r4873336641"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "I think this isn't really necessary. If the future is already completed `cancel` will return `false` anyway. Though keeping it is also fine.",
+      "created": "2026-12-10T14:13:19Z",
+      "hunk": "@@ -14,8 +14,22 @@ public class CompletableFutureWrapper {\n   private CompletableFutureWrapper() {}\n \n   public static <T> CompletableFuture<T> wrap(CompletableFuture<T> future) {\n-    CompletableFuture<T> result = new CompletableFuture<>();\n     Context context = Context.current();\n+    CompletableFuture<T> result =\n+        new CompletableFuture<T>() {\n+          @Override\n+          public boolean cancel(boolean mayInterruptIfRunning) {\n+            if (isDone()) {\n+              return false;\n+            }",
+      "id": "PRRT_kwDODJKVX87CXHs_",
+      "opened": "2026-12-10T14:13:19Z",
+      "path": "instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/CompletableFutureWrapper.java",
+      "replies": [],
+      "reviewed": "ffd476e068281ec6fbd7b05959b2610c951be8ae",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21843#discussion_r4873640138"
+    }
+  ]
+}

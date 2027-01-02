@@ -1,0 +1,41 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "223958473d71a49867d6918bcf0fa2f7ba243021073dfe0596e7841854503bc8",
+  "input_digest": "7b96d6f0121d169fa78c25bcabd3899b622ce694b6b193de8d0882770f259a6f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e2626039ae4aa21ac5d44ade0c233b4741ceeab0/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/HttpConstants.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/182a168ab5c537fd4a7bf73626c11e560bfee1c9/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/HttpConstants.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e2626039ae4aa21ac5d44ade0c233b4741ceeab0/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpClientAttributesExtractorBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/182a168ab5c537fd4a7bf73626c11e560bfee1c9/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpClientAttributesExtractorBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e2626039ae4aa21ac5d44ade0c233b4741ceeab0/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpServerRouteBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/182a168ab5c537fd4a7bf73626c11e560bfee1c9/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpServerRouteBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e2626039ae4aa21ac5d44ade0c233b4741ceeab0/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpSpanNameExtractorBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/182a168ab5c537fd4a7bf73626c11e560bfee1c9/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpSpanNameExtractorBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/82e862971fe217a7ddda99a00c08449c66e33e22"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "   * <p>By default, this extractor defines \"known\" methods as the ones listed in <a\n   * href=\"https://www.rfc-editor.org/rfc/rfc9110.html#name-methods\">RFC9110</a>, the PATCH method\n   * defined in <a href=\"https://www.rfc-editor.org/rfc/rfc5789.html\">RFC5789</a> and the QUERY\n   * method defined in <a href=\"https://www.rfc-editor.org/rfc/rfc10008.html\">RFC10008</a>. If an",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpSpanNameExtractorBuilder.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/182a168ab5c537fd4a7bf73626c11e560bfee1c9/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpSpanNameExtractorBuilder.java"
+        },
+        "reviewed": {
+          "excerpt": "   * <p>By default, this extractor defines \"known\" methods as the ones listed in <a\n   * href=\"https://www.rfc-editor.org/rfc/rfc9110.html#name-methods\">RFC9110</a> and the PATCH\n   * method defined in <a href=\"https://www.rfc-editor.org/rfc/rfc5789.html\">RFC5789</a>. If an",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpSpanNameExtractorBuilder.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e2626039ae4aa21ac5d44ade0c233b4741ceeab0/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpSpanNameExtractorBuilder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX865PThj",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

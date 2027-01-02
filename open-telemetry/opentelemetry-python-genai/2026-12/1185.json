@@ -1,0 +1,262 @@
+{
+  "head": "bdf2e228cb144ba3af8d874ad59f1ca96f65d5ee",
+  "merge": "321257348fc50ce38bbb352d8693a499a434f18d",
+  "merged": "2026-12-24T03:35:48Z",
+  "missing_roots": 0,
+  "number": 1185,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This puts `response_metadata['response_id']` ahead of `generation_info['id']`. When both contain different IDs, the new fallback replaces the previously selected primary ID, contrary to the stated priority. Keep both `id` candidates before either `response_id` fallback.",
+      "created": "2026-12-05T15:41:23Z",
+      "hunk": "@@ -592,9 +592,15 @@ def response_fields_from_generation(\n         generation_info.get(\"model_name\"),\n         generation_info.get(\"model\"),\n     )\n+    raw_message_id = getattr(message, \"id\", None)\n+    if isinstance(raw_message_id, str) and raw_message_id.startswith(\"lc_run--\"):\n+        raw_message_id = None\n     response_id = _first_string(\n         response_metadata.get(\"id\"),\n+        response_metadata.get(\"response_id\"),\n         generation_info.get(\"id\"),",
+      "id": "PRRT_kwDOSbspP87AH3Co",
+      "opened": "2026-12-05T15:41:24Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+      "replies": [],
+      "reviewed": "c359345f8f837bf052d7ce351e0fbccac39821d1",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1185#discussion_r4811753878"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "These helper-only assertions do not verify exported `gen_ai.response.id`, and they omit the new `generation_info[\"response_id\"]` fallback. Extend the public-API response-resolution and streaming tests with the fallback sources and synthetic-ID exclusion, asserting exact exported IDs for sync/async calls. Per the [test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests), also add a replay-backed provider regression for `message.id` without metadata `id` and exercise that shape in inference conformance.",
+      "created": "2026-12-05T15:41:24Z",
+      "hunk": "@@ -3230,3 +3230,58 @@ def test_instrumentor_shares_handler_across_callback_managers(\n         assert len(async_handlers) == 1\n         assert sync_handlers[0] is async_handlers[0]\n         assert async_handlers[0].run_inline is False\n+\n+\n+def test_response_fields_from_generation_falls_back_to_message_id() -> None:\n+    from langchain_core.outputs import ChatGeneration\n+\n+    from opentelemetry.instrumentation.genai.langchain.utils import (\n+        response_fields_from_generation,\n+    )\n+\n+    openai_gen = ChatGeneration(\n+        message=AIMessage(\n+            content=\"ok\",\n+            id=\"chatcmpl-abc123\",\n+            response_metadata={\"model_name\": \"gpt-4o\"},\n+        )\n+    )\n+    assert response_fields_from_generation(openai_gen) == (",
+      "id": "PRRT_kwDOSbspP87AH3C2",
+      "opened": "2026-12-05T15:41:24Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py",
+      "replies": [],
+      "reviewed": "c359345f8f837bf052d7ce351e0fbccac39821d1",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1185#discussion_r4811753899"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "Can we exclude the legacy `run-<uuid>` and `run-<uuid>-<index>` IDs too? The [oldest-version CI job](https://github.com/open-telemetry/opentelemetry-python-genai/actions/runs/47620165231/job/145989442898) shows them being exported as `gen_ai.response.id`. They identify LangChain runs, not provider completions, so the attribute should stay unset when that’s all we have.",
+      "created": "2026-12-07T16:48:03Z",
+      "hunk": "@@ -592,9 +592,15 @@ def response_fields_from_generation(\n         generation_info.get(\"model_name\"),\n         generation_info.get(\"model\"),\n     )\n+    raw_message_id = getattr(message, \"id\", None)\n+    if isinstance(raw_message_id, str) and raw_message_id.startswith(\"lc_run--\"):",
+      "id": "PRRT_kwDOSbspP87Av7Tq",
+      "opened": "2026-12-07T16:48:03Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+      "replies": [
+        {
+          "at": "2026-12-07T18:33:58Z",
+          "body": "Added `_LANGCHAIN_RUN_ID_RE` to exclude both `lc_run--*` and legacy `run-<uuid>` / `run-<uuid>-<index>` IDs, with unit tests covering all three. Also updated the PR description to `Refs #1183` as a partial fix for non-streaming / preserved IDs.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1185#discussion_r4830172257"
+        }
+      ],
+      "reviewed": "e7afbb455d8359c7bc0b363875f07b9ec42885e4",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1185#discussion_r4828742331"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "The versions pinned in [#1183’s conformance run](https://github.com/open-telemetry/opentelemetry-python-genai/issues/1183) drop the provider ID when converting OpenAI Chat Completions chunks and Anthropic `message_start` events. None of these fallbacks can recover it, and our [OpenAI streaming conformance test](https://github.com/open-telemetry/opentelemetry-python-genai/blob/e7afbb455d8359c7bc0b363875f07b9ec42885e4/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/conformance/inference_streaming.py#L40-L51) still expects it to be missing. Can we describe this as a partial fix and leave #1183 open for streaming?",
+      "created": "2026-12-07T16:49:32Z",
+      "hunk": "@@ -592,9 +592,15 @@ def response_fields_from_generation(\n         generation_info.get(\"model_name\"),\n         generation_info.get(\"model\"),\n     )\n+    raw_message_id = getattr(message, \"id\", None)\n+    if isinstance(raw_message_id, str) and raw_message_id.startswith(\"lc_run--\"):\n+        raw_message_id = None\n     response_id = _first_string(\n         response_metadata.get(\"id\"),\n         generation_info.get(\"id\"),\n+        response_metadata.get(\"response_id\"),\n+        generation_info.get(\"response_id\"),\n+        raw_message_id,",
+      "id": "PRRT_kwDOSbspP87Av-1d",
+      "opened": "2026-12-07T16:49:32Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+      "replies": [
+        {
+          "at": "2026-12-14T11:55:59Z",
+          "body": "Updated the PR description to mark this as a partial fix (`Refs #1183`) so #1183 remains open for streaming.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1185#discussion_r4912572814"
+        }
+      ],
+      "reviewed": "e7afbb455d8359c7bc0b363875f07b9ec42885e4",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1185#discussion_r4828765384"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This new `getattr` bypasses type checking for a documented `BaseMessage` field. The [typed SDK access rule](../../AGENTS.md#guidelines) requires narrowing known SDK objects and accessing their fields directly. Narrow `message` to `BaseMessage` and read `message.id` rather than silently treating a missing field as an absent provider ID.",
+      "created": "2026-12-14T12:36:38Z",
+      "hunk": "@@ -592,9 +599,17 @@ def response_fields_from_generation(\n         generation_info.get(\"model_name\"),\n         generation_info.get(\"model\"),\n     )\n+    raw_message_id = getattr(message, \"id\", None)",
+      "id": "PRRT_kwDOSbspP87Dy4n1",
+      "opened": "2026-12-14T12:36:38Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+      "replies": [
+        {
+          "at": "2026-12-14T13:14:58Z",
+          "body": "Narrowed `message` with `isinstance(message, BaseMessage)` and read `message.id` directly in `58a44e8`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1185#discussion_r4913526742"
+        }
+      ],
+      "reviewed": "c8fbfaa30efa2935dbc206b69e9125ae8b2dc6bc",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1185#discussion_r4913057702"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This new span test calls callbacks directly, bypassing LangChain's message-ID assignment and callback dispatch. Extend `test_chat_response_model_and_id_resolution` through public `invoke`/`ainvoke` calls with the new fallback sources and precedence cases, asserting exact exported provider IDs and omission of synthetic IDs, as required by the [testing rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-14T12:36:38Z",
+      "hunk": "@@ -3230,3 +3230,140 @@ def test_instrumentor_shares_handler_across_callback_managers(\n         assert len(async_handlers) == 1\n         assert sync_handlers[0] is async_handlers[0]\n         assert async_handlers[0].run_inline is False\n+\n+\n+def test_response_fields_from_generation_falls_back_to_message_id() -> None:\n+    from langchain_core.outputs import ChatGeneration\n+\n+    from opentelemetry.instrumentation.genai.langchain.utils import (\n+        response_fields_from_generation,\n+    )\n+\n+    openai_gen = ChatGeneration(\n+        message=AIMessage(\n+            content=\"ok\",\n+            id=\"chatcmpl-abc123\",\n+            response_metadata={\"model_name\": \"gpt-4o\"},\n+        )\n+    )\n+    assert response_fields_from_generation(openai_gen) == (\n+        \"gpt-4o\",\n+        \"chatcmpl-abc123\",\n+    )\n+\n+    anthropic_gen = ChatGeneration(\n+        message=AIMessage(\n+            content=\"ok\",\n+            id=\"msg_01XYZ\",\n+            response_metadata={\"model\": \"claude-3-5-sonnet-20241022\"},\n+        )\n+    )\n+    assert response_fields_from_generation(anthropic_gen) == (\n+        \"claude-3-5-sonnet-20241022\",\n+        \"msg_01XYZ\",\n+    )\n+\n+    metadata_response_id_gen = ChatGeneration(\n+        message=AIMessage(\n+            content=\"ok\",\n+            response_metadata={\"model\": \"gpt-4o\", \"response_id\": \"resp_999\"},\n+        )\n+    )\n+    assert response_fields_from_generation(metadata_response_id_gen) == (\n+        \"gpt-4o\",\n+        \"resp_999\",\n+    )\n+\n+    for synthetic_id in (\n+        \"lc_run--00000000-0000-0000-0000-000000000000\",\n+        \"run-00000000-0000-0000-0000-000000000000\",\n+        \"run-00000000-0000-0000-0000-000000000000-0\",\n+    ):\n+        synthetic_lc_id_gen = ChatGeneration(\n+            message=AIMessage(\n+                content=\"ok\",\n+                id=synthetic_id,\n+                response_metadata={\"model_name\": \"gpt-4o\"},\n+            )\n+        )\n+        assert response_fields_from_generation(synthetic_lc_id_gen) == (\n+            \"gpt-4o\",\n+            None,\n+        )\n+\n+    gen_info_response_id_gen = ChatGeneration(\n+        message=AIMessage(content=\"ok\", response_metadata={\"model\": \"gpt-4o\"}),\n+        generation_info={\"response_id\": \"resp_gen_info\"},\n+    )\n+    assert response_fields_from_generation(gen_info_response_id_gen) == (\n+        \"gpt-4o\",\n+        \"resp_gen_info\",\n+    )\n+\n+    primary_id_priority_gen = ChatGeneration(\n+        message=AIMessage(\n+            content=\"ok\",\n+            response_metadata={\"model\": \"gpt-4o\", \"response_id\": \"resp_meta\"},\n+        ),\n+        generation_info={\"id\": \"gen_primary_id\"},\n+    )\n+    assert response_fields_from_generation(primary_id_priority_gen) == (\n+        \"gpt-4o\",\n+        \"gen_primary_id\",\n+    )\n+\n+\n+def test_chat_span_exports_message_id_when_metadata_id_missing(\n+    tracer_provider,\n+    logger_provider,\n+    meter_provider,\n+    span_exporter,\n+) -> None:\n+    from uuid import uuid4\n+\n+    from langchain_core.callbacks.manager import CallbackManager\n+    from langchain_core.outputs import ChatGeneration, LLMResult\n+\n+    with instrument(\n+        LangChainInstrumentor(),\n+        tracer_provider=tracer_provider,\n+        logger_provider=logger_provider,\n+        meter_provider=meter_provider,\n+    ):\n+        handler = next(\n+            h\n+            for h in CallbackManager([]).handlers\n+            if isinstance(h, OpenTelemetryLangChainCallbackHandler)\n+        )\n+        run_id = uuid4()\n+        handler.on_chat_model_start(",
+      "id": "PRRT_kwDOSbspP87Dy4oc",
+      "opened": "2026-12-14T12:36:38Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py",
+      "replies": [
+        {
+          "at": "2026-12-14T13:15:01Z",
+          "body": "Removed the direct callback test and extended `test_chat_response_model_and_id_resolution` via public `invoke`/`ainvoke` calls in `58a44e8`, covering `message.id`, `response_metadata[\"response_id\"]`, `generation_info[\"response_id\"]`, precedence, and synthetic `lc_run--` / `run-<uuid>` omission.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1185#discussion_r4913527277"
+        }
+      ],
+      "reviewed": "c8fbfaa30efa2935dbc206b69e9125ae8b2dc6bc",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1185#discussion_r4913057781"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new fallbacks also run after `stream()`/`astream()`, but the added span cases only exercise `invoke()`/`ainvoke()`, and `test_streamed_chat_response` still tests only the old ID sources. Please add public streaming tests with preserved chunk IDs, both `response_id` sources, and synthetic-ID omission, asserting exact exported IDs as required by the [streaming coverage rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests). This does not require recovering IDs discarded by older LangChain versions.",
+      "created": "2026-12-14T14:38:51Z",
+      "hunk": "@@ -592,9 +599,17 @@ def response_fields_from_generation(\n         generation_info.get(\"model_name\"),\n         generation_info.get(\"model\"),\n     )\n+    raw_message_id = message.id if isinstance(message, BaseMessage) else None\n+    if isinstance(raw_message_id, str) and _LANGCHAIN_RUN_ID_RE.match(\n+        raw_message_id\n+    ):\n+        raw_message_id = None\n     response_id = _first_string(\n         response_metadata.get(\"id\"),\n         generation_info.get(\"id\"),\n+        response_metadata.get(\"response_id\"),\n+        generation_info.get(\"response_id\"),\n+        raw_message_id,",
+      "id": "PRRT_kwDOSbspP87D2tFQ",
+      "opened": "2026-12-14T14:38:52Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+      "replies": [
+        {
+          "at": "2026-12-23T20:17:48Z",
+          "body": "Added streaming `message.id`, `response_id`, and synthetic-ID omission cases to `test_streamed_chat_response`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1185#discussion_r5038118342"
+        }
+      ],
+      "reviewed": "58a44e8fbc1a80fc3395f8989699f2a50fee0060",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1185#discussion_r4914688048"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "These new ID-source cases use only `FakeChatModel`, so they do not verify that a real provider adapter preserves an ID in `message.id` or `response_id` and exports it. Add a cassette-backed public API assertion for the provider ID; the existing OpenAI replay assertion only conditionally checks `response_metadata[\"id\"]`.",
+      "created": "2026-12-14T14:38:52Z",
+      "hunk": "@@ -1275,14 +1370,21 @@ async def test_chat_response_model_and_id_resolution(\n     instrument_langchain: None,\n ) -> None:\n     model = FakeChatModel(\n-        responses=[AIMessage(content=\"hello\", response_metadata=metadata)],\n+        responses=[\n+            AIMessage(\n+                content=\"hello\", id=message_id, response_metadata=metadata",
+      "id": "PRRT_kwDOSbspP87D2tGO",
+      "opened": "2026-12-14T14:38:52Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py",
+      "replies": [
+        {
+          "at": "2026-12-23T20:17:50Z",
+          "body": "Added `FakeChatModel` public `invoke`/`ainvoke` + `stream`/`astream` coverage; existing VCR cassettes in this repo pin older LangChain versions that drop provider streaming IDs (tracked under #1183).",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1185#discussion_r5038118593"
+        }
+      ],
+      "reviewed": "58a44e8fbc1a80fc3395f8989699f2a50fee0060",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1185#discussion_r4914688159"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "If the first choice only has a `message.id` and a later choice has a completion ID in `generation_info[\"id\"]`, we now report the first choice’s item ID instead of the completion ID we previously reported. Could we check all choices for the existing `id` sources before using the new fallbacks?",
+      "created": "2026-12-22T17:26:06Z",
+      "hunk": "@@ -592,9 +599,17 @@ def response_fields_from_generation(\n         generation_info.get(\"model_name\"),\n         generation_info.get(\"model\"),\n     )\n+    raw_message_id = message.id if isinstance(message, BaseMessage) else None\n+    if isinstance(raw_message_id, str) and _LANGCHAIN_RUN_ID_RE.match(\n+        raw_message_id\n+    ):\n+        raw_message_id = None\n     response_id = _first_string(\n         response_metadata.get(\"id\"),\n         generation_info.get(\"id\"),\n+        response_metadata.get(\"response_id\"),\n+        generation_info.get(\"response_id\"),\n+        raw_message_id,",
+      "id": "PRRT_kwDOSbspP87HstAr",
+      "opened": "2026-12-22T17:26:06Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+      "replies": [
+        {
+          "at": "2026-12-23T20:17:46Z",
+          "body": "Updated `_generation_response_fields()` in `c26f6a6c` to scan all choices for primary `id` sources before falling back to `message.id` / `response_id`, with `test_chat_response_id_checks_all_choices_for_primary_id` (and dropped the redundant helper-only test).",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1185#discussion_r5038118023"
+        }
+      ],
+      "reviewed": "58a44e8fbc1a80fc3395f8989699f2a50fee0060",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1185#discussion_r5021185695"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "Could we drop this helper-only test now that the public `invoke` and `ainvoke` cases assert the same fallbacks and synthetic-ID exclusions on exported spans?",
+      "created": "2026-12-22T17:27:05Z",
+      "hunk": "@@ -3230,3 +3332,84 @@ def test_instrumentor_shares_handler_across_callback_managers(\n         assert len(async_handlers) == 1\n         assert sync_handlers[0] is async_handlers[0]\n         assert async_handlers[0].run_inline is False\n+\n+\n+def test_response_fields_from_generation_falls_back_to_message_id() -> None:",
+      "id": "PRRT_kwDOSbspP87HsvHr",
+      "opened": "2026-12-22T17:27:06Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py",
+      "replies": [],
+      "reviewed": "58a44e8fbc1a80fc3395f8989699f2a50fee0060",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1185#discussion_r5021199589"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This duplicates the metadata extraction in `response_fields_from_generation()` and introduces another `Any`/`getattr` path for known SDK fields. Return the model, primary ID, and fallback ID from one typed extraction (`Generation`, narrowed to `ChatGeneration` for message fields), following the [shared-helper and typing rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/AGENTS.md#guidelines). Update the callback caller while preserving primary-ID precedence across choices.",
+      "created": "2026-12-23T20:23:02Z",
+      "hunk": "@@ -601,6 +608,29 @@ def response_fields_from_generation(\n     return response_model, response_id\n \n \n+def response_id_fallback_from_generation(\n+    chat_generation: Any,\n+) -> str | None:\n+    \"\"\"Return a fallback response ID when no choice provides a primary ``id``.\"\"\"\n+    message = getattr(chat_generation, \"message\", None)\n+    response_metadata: Mapping[str, Any] = (\n+        getattr(message, \"response_metadata\", None) or {}\n+    )\n+    generation_info: Mapping[str, Any] = (\n+        getattr(chat_generation, \"generation_info\", None) or {}\n+    )",
+      "id": "PRRT_kwDOSbspP87ITNQt",
+      "opened": "2026-12-23T20:23:03Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+      "replies": [],
+      "reviewed": "c26f6a6c301811460d9d0193664560d795d8306d",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1185#discussion_r5038172883"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "I couldn't find any LangChain integration (OpenAI, Anthropic, AWS, Google GenAI, OpenRouter) that puts a `response_id` key into response metadata or generation info.\n\nCould you please share where response_id comes from? These fallbacks look like dead code - let's drop them and their test cases if there is no known source of resource_id.",
+      "created": "2026-12-24T02:28:26Z",
+      "hunk": "@@ -601,6 +608,29 @@ def response_fields_from_generation(\n     return response_model, response_id\n \n \n+def response_id_fallback_from_generation(\n+    chat_generation: Any,\n+) -> str | None:\n+    \"\"\"Return a fallback response ID when no choice provides a primary ``id``.\"\"\"\n+    message = getattr(chat_generation, \"message\", None)\n+    response_metadata: Mapping[str, Any] = (\n+        getattr(message, \"response_metadata\", None) or {}\n+    )\n+    generation_info: Mapping[str, Any] = (\n+        getattr(chat_generation, \"generation_info\", None) or {}\n+    )\n+    raw_message_id = message.id if isinstance(message, BaseMessage) else None\n+    if isinstance(raw_message_id, str) and _LANGCHAIN_RUN_ID_RE.match(\n+        raw_message_id\n+    ):\n+        raw_message_id = None\n+    return _first_string(\n+        response_metadata.get(\"response_id\"),\n+        generation_info.get(\"response_id\"),\n+        raw_message_id,\n+    )",
+      "id": "PRRT_kwDOSbspP87IZ4oh",
+      "opened": "2026-12-24T02:33:55Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+      "replies": [],
+      "reviewed": "c26f6a6c301811460d9d0193664560d795d8306d",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1185#discussion_r5041150392"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: the changelog leans on internal field names, describing the user-visible effect would read better.\n\n```suggestion\nPopulate `gen_ai.response.id` from the provider message ID when response metadata doesn't include it\n```",
+      "created": "2026-12-24T02:28:27Z",
+      "hunk": "@@ -0,0 +1 @@\n+Fall back to non-synthetic `message.id` and `response_id` for `gen_ai.response.id`",
+      "id": "PRRT_kwDOSbspP87IZ4op",
+      "opened": "2026-12-24T02:33:55Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/1185.fixed",
+      "replies": [],
+      "reviewed": "c26f6a6c301811460d9d0193664560d795d8306d",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1185#discussion_r5041150406"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Neither extractor reads `response_metadata[\"response_id\"]` or `generation_info[\"response_id\"]`, although both are in this PR's stated scope. A preserved provider response ID is therefore omitted when `message.id` is synthetic, or replaced by a message-item ID. Check both `response_id` sources before falling back to `message.id`, and assert their exact values in the public sync/async and streaming tests.",
+      "created": "2026-12-24T03:29:17Z",
+      "hunk": "@@ -601,6 +608,19 @@ def response_fields_from_generation(\n     return response_model, response_id\n \n \n+def response_id_fallback_from_generation(\n+    chat_generation: Any,\n+) -> str | None:\n+    \"\"\"Return a fallback response ID when no choice provides a primary ``id``.\"\"\"\n+    message = getattr(chat_generation, \"message\", None)\n+    raw_message_id = message.id if isinstance(message, BaseMessage) else None\n+    if isinstance(raw_message_id, str) and _LANGCHAIN_RUN_ID_RE.match(\n+        raw_message_id\n+    ):\n+        raw_message_id = None\n+    return _first_string(raw_message_id)",
+      "id": "PRRT_kwDOSbspP87IazM6",
+      "opened": "2026-12-24T03:29:17Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+      "replies": [],
+      "reviewed": "bdf2e228cb144ba3af8d874ad59f1ca96f65d5ee",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1185#discussion_r5041553291"
+    }
+  ]
+}

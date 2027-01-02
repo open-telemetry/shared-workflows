@@ -1,0 +1,25 @@
+{
+  "head": "61000a92c3fa7c9f16e3ed59bcabe3f6d2fe756f",
+  "merge": "863ab186359dec90bd0d42bde67506f10f438dc0",
+  "merged": "2026-12-18T02:50:50Z",
+  "missing_roots": 0,
+  "number": 702,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Request `ScenarioLifecycle.exitAfterFlush()` before terminating the actor system, as the Pekko client does. `AkkaHttpServerScenario.java:49–60` documents that Akka shutdown can leave non-daemon threads alive. If this wait times out or fails, the shared launcher flushes and rethrows but does not exit without that request, leaving the client process hanging until the runner kills it.",
+      "created": "2026-12-18T02:25:08Z",
+      "hunk": "@@ -0,0 +1,56 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+package io.opentelemetry.conformance.http.akkahttp;\n+\n+import akka.actor.ActorSystem;\n+import akka.http.javadsl.Http;\n+import akka.http.javadsl.model.ContentTypes;\n+import akka.http.javadsl.model.HttpMethods;\n+import akka.http.javadsl.model.HttpRequest;\n+import akka.http.javadsl.model.headers.UserAgent;\n+import akka.http.javadsl.unmarshalling.Unmarshaller;\n+import io.opentelemetry.conformance.http.HttpClientWorkload;\n+import io.opentelemetry.conformance.http.HttpContract;\n+import io.opentelemetry.conformance.scenario.ScenarioEnvironment;\n+import java.util.concurrent.TimeUnit;\n+\n+/** Runs the shared request contract through the Akka HTTP client. */\n+public final class AkkaHttpClientScenario {\n+  private AkkaHttpClientScenario() {}\n+\n+  public static void main(String[] args) throws Exception {\n+    String baseUrl = ScenarioEnvironment.require(\"MOCK_SERVER_URL\");\n+    ActorSystem system = ActorSystem.create(\"http-conformance\");\n+    try {\n+      Http client = Http.get(system);\n+      HttpClientWorkload.drive(\n+          baseUrl,\n+          (method, url, body) -> {\n+            HttpRequest request =\n+                HttpRequest.create(url)\n+                    .withMethod(HttpMethods.lookup(method).orElseThrow())\n+                    .addHeader(UserAgent.create(HttpContract.USER_AGENT));\n+            if (body != null) {\n+              request = request.withEntity(ContentTypes.APPLICATION_JSON, body);\n+            }\n+            return client\n+                .singleRequest(request)\n+                .thenCompose(response ->\n+                    Unmarshaller.entityToString()\n+                        .unmarshal(response.entity(), system)\n+                        .thenApply(content ->\n+                            new HttpContract.Response(response.status().intValue(), content)))\n+                .toCompletableFuture()\n+                .get(HttpClientWorkload.REQUEST_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);\n+          });\n+    } finally {\n+      system.terminate();",
+      "id": "PRRT_kwDOTuzK5c7F6mhK",
+      "opened": "2026-12-18T02:25:08Z",
+      "path": "scenarios/http/java/akka-http/scenarios/src/main/java/io/opentelemetry/conformance/http/akkahttp/AkkaHttpClientScenario.java",
+      "replies": [],
+      "reviewed": "61000a92c3fa7c9f16e3ed59bcabe3f6d2fe756f",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/702#discussion_r4972077570"
+    }
+  ]
+}

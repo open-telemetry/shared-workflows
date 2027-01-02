@@ -1,0 +1,86 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "cb519e5ce532430d61bceaa9d4fc6a8bf5738efda1b7453dbade53891dbb1fa2",
+  "input_digest": "86f9cf91f71bd3fe0cfb29e5942bea95fdaa2e284d0362f81962192d52aeb8e8",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/185a266ea22df5d6611083e42dc06d292e6fd0eb/reference/scenarios/openai/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e91f7fe6b43bcde0f9868364c644f3452a064b09/reference/scenarios/openai/conformance.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - match:\n          attributes:\n            gen_ai.operation.name: fetch_response\n            gen_ai.response.id: resp-mock-6a65787bea8b814c\n            gen_ai.response.status: in_progress\n          kind: client\n          type: gen_ai.fetch_response.client\n        expect:\n          count: 1",
+          "path": "reference/scenarios/openai/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e91f7fe6b43bcde0f9868364c644f3452a064b09/reference/scenarios/openai/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - match:\n          attributes:\n            gen_ai.operation.name: fetch_response\n            gen_ai.response.id: resp-mock-782423c55233622f\n            gen_ai.response.status: in_progress\n          kind: client\n          type: gen_ai.fetch_response.client\n        expect:\n          count: 1",
+          "path": "reference/scenarios/openai/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/185a266ea22df5d6611083e42dc06d292e6fd0eb/reference/scenarios/openai/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7Hr0FD",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/185a266ea22df5d6611083e42dc06d292e6fd0eb/reference/scenarios/litellm/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e91f7fe6b43bcde0f9868364c644f3452a064b09/reference/scenarios/litellm/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/185a266ea22df5d6611083e42dc06d292e6fd0eb/reference/scenarios/litellm/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e91f7fe6b43bcde0f9868364c644f3452a064b09/reference/scenarios/litellm/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            span_attributes = {\n                **metric_attributes,\n                \"gen_ai.request.stream\": True,\n                \"openai.api.type\": \"chat_completions\",\n            }\n            start_time = time.perf_counter()\n            with _reference_tracer.start_as_current_span(\n                \"chat gpt-4o-mini\", kind=SpanKind.CLIENT, attributes=span_attributes\n            ) as span:",
+          "path": "reference/scenarios/litellm/scenario.py",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e91f7fe6b43bcde0f9868364c644f3452a064b09/reference/scenarios/litellm/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "            span_attributes = {**metric_attributes, \"gen_ai.request.stream\": True}\n            start_time = time.perf_counter()\n            with _reference_tracer.start_as_current_span(\n                \"chat gpt-4o-mini\", kind=SpanKind.CLIENT, attributes=span_attributes\n            ) as span:",
+          "path": "reference/scenarios/litellm/scenario.py",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/185a266ea22df5d6611083e42dc06d292e6fd0eb/reference/scenarios/litellm/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7Hr0GO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e864dd12d1cb079e366aa97721fb74de799952af/reference/scenarios/openai/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e91f7fe6b43bcde0f9868364c644f3452a064b09/reference/scenarios/openai/conformance.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - match:\n          attributes:\n            gen_ai.operation.name: fetch_response\n            gen_ai.response.id: resp-mock-6a65787bea8b814c\n            gen_ai.response.status: completed\n          kind: client\n          type: gen_ai.fetch_response.client\n        expect:\n          count: 2\n          attributes:\n            gen_ai.usage.input_tokens: 25\n            gen_ai.usage.output_tokens: 12\n            gen_ai.usage.cache_read.input_tokens: 5\n            gen_ai.usage.cache_write.input_tokens: 8\n            gen_ai.usage.reasoning.output_tokens: 3",
+          "path": "reference/scenarios/openai/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e91f7fe6b43bcde0f9868364c644f3452a064b09/reference/scenarios/openai/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - match:\n          attributes:\n            gen_ai.operation.name: fetch_response\n            gen_ai.response.status: completed\n          kind: client\n          type: gen_ai.fetch_response.client\n        expect:\n          count: 2\n          attributes:\n            gen_ai.usage.input_tokens:\n              present: true\n            gen_ai.usage.output_tokens:\n              present: true",
+          "path": "reference/scenarios/openai/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e864dd12d1cb079e366aa97721fb74de799952af/reference/scenarios/openai/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7HvFa1",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

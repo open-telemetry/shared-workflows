@@ -1,0 +1,31 @@
+{
+  "head": "bee7b1138b4f1e10831f7cdaf6a004e105c57dde",
+  "merge": "9e79c6b8a1d72ccb1d02f5f9f44495da8083cb77",
+  "merged": "2026-12-08T04:52:08Z",
+  "missing_roots": 0,
+  "number": 558,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The HTTP scenario module replaces `tools/go` locally, so these upgrades select v1.48.0 exporters while its `go.mod` still records v1.47.0 and its `go.sum` lacks the new checksums. This leaves the module files stale and breaks the `Build Go` step's `go vet`/`go test` commands, which do not receive the scenario job's relock patch. Run `otel-conformance-go relock` and commit the regenerated `scenarios/http/go/go.mod` and `go.sum` alongside these changes.",
+      "created": "2026-12-08T00:36:45Z",
+      "hunk": "@@ -3,31 +3,32 @@ module github.com/open-telemetry/semantic-conventions-conformance/tools/go\n go 1.26.0\n \n require (\n-\tgo.opentelemetry.io/otel v1.47.0\n-\tgo.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc v1.47.0\n-\tgo.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc v1.47.0\n-\tgo.opentelemetry.io/otel/sdk v1.47.0\n-\tgo.opentelemetry.io/otel/sdk/metric v1.47.0\n+\tgo.opentelemetry.io/otel v1.48.0\n+\tgo.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc v1.48.0\n+\tgo.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc v1.48.0",
+      "id": "PRRT_kwDOTuzK5c7A8WdB",
+      "opened": "2026-12-08T00:36:46Z",
+      "path": "tools/go/go.mod",
+      "replies": [
+        {
+          "at": "2026-12-08T04:42:21Z",
+          "body": "The relock commit `89f8b70` updates `scenarios/http/go/go.mod` and `go.sum` with the OpenTelemetry v1.48.0 versions and checksums. Both the Go relock and HTTP Go scenario checks passed on the current head.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/558#discussion_r4836043552"
+        }
+      ],
+      "reviewed": "dca012ca90ad3c20827d9538f51e50ba9c581664",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/558#discussion_r4834190722"
+    }
+  ]
+}

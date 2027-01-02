@@ -1,0 +1,126 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "22ddb5e89867aec3ed0bce967037035bd2fca957b1ef218d1a9745452b0b5ca7",
+  "input_digest": "2d8428f80b24959683307e13b026808e4110cb8255a2023f9558be9f416e9933",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/14994e9eefeb2c88a1cf5988c12663aab29de45a/util/opentelemetry-util-genai/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8fd0a356aa065b3ffc983df502beed6c251cba3d/util/opentelemetry-util-genai/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/0c187b8a568df3a180f28bf100eb920699f1689d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Deprecate all `start_` factories; update all `invocation` factories to return\n  objects that can be used as context managers.",
+          "path": "util/opentelemetry-util-genai/CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8fd0a356aa065b3ffc983df502beed6c251cba3d/util/opentelemetry-util-genai/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- deprecate all `start_` factories, update all `invocation` factories to return\n  objects that can be used as ContextManager's",
+          "path": "util/opentelemetry-util-genai/CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/14994e9eefeb2c88a1cf5988c12663aab29de45a/util/opentelemetry-util-genai/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86Pbi18",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/14994e9eefeb2c88a1cf5988c12663aab29de45a/util/opentelemetry-util-genai/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/14994e9eefeb2c88a1cf5988c12663aab29de45a/.github/workflows/changelog.yml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8fd0a356aa065b3ffc983df502beed6c251cba3d/util/opentelemetry-util-genai/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8fd0a356aa065b3ffc983df502beed6c251cba3d/.github/workflows/changelog.yml"
+      ],
+      "id": "PRRT_kwDOSbspP86Pbi1S",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/14994e9eefeb2c88a1cf5988c12663aab29de45a/instrumentation/opentelemetry-instrumentation-google-genai/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8fd0a356aa065b3ffc983df502beed6c251cba3d/instrumentation/opentelemetry-instrumentation-google-genai/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/0c187b8a568df3a180f28bf100eb920699f1689d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Relax version constraint of `google-genai` to allow v2 of that library to be\n  used with the instrumentation library.",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8fd0a356aa065b3ffc983df502beed6c251cba3d/instrumentation/opentelemetry-instrumentation-google-genai/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- Relax version constraing of `google-genai` to allow v2 of that library to be\n  used with the instrumentation library.",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/14994e9eefeb2c88a1cf5988c12663aab29de45a/instrumentation/opentelemetry-instrumentation-google-genai/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86Pbi1f",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/14994e9eefeb2c88a1cf5988c12663aab29de45a/instrumentation/opentelemetry-instrumentation-google-genai/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8fd0a356aa065b3ffc983df502beed6c251cba3d/instrumentation/opentelemetry-instrumentation-google-genai/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/0c187b8a568df3a180f28bf100eb920699f1689d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  attribute which was missing has been added, its value is `vertex_ai`. The",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8fd0a356aa065b3ffc983df502beed6c251cba3d/instrumentation/opentelemetry-instrumentation-google-genai/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "  attribute which was missing has been added, it's value is `vertex_ai`. The",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/14994e9eefeb2c88a1cf5988c12663aab29de45a/instrumentation/opentelemetry-instrumentation-google-genai/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86Pbi1w",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/14994e9eefeb2c88a1cf5988c12663aab29de45a/instrumentation/opentelemetry-instrumentation-genai-langchain/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8fd0a356aa065b3ffc983df502beed6c251cba3d/instrumentation/opentelemetry-instrumentation-genai-langchain/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/0c187b8a568df3a180f28bf100eb920699f1689d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Added span support for GenAI LangChain LLM invocation.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8fd0a356aa065b3ffc983df502beed6c251cba3d/instrumentation/opentelemetry-instrumentation-genai-langchain/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- Added span support for genAI langchain llm invocation.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/14994e9eefeb2c88a1cf5988c12663aab29de45a/instrumentation/opentelemetry-instrumentation-genai-langchain/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86Pbi2O",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "039fb85346427643d9f3226fa1148c84b0fdccfa3184b2ef0d1a1493d068c6ca",
+  "input_digest": "71712b9ca241ea866a20c95f4fcfdadedad7a58bd5c94c73da25e654f28bb139",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/85912595306916ca2f9e5b5aacdbbf8d6af2118b/instrumentation/ktor/ktor-common-2.0/library/src/main/kotlin/io/opentelemetry/instrumentation/ktor/common/v2_0/internal/KtorServerTelemetryUtil.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/84164577e803dd8b54f36c17a5e0b5237a072d78/instrumentation/ktor/ktor-common-2.0/library/src/main/kotlin/io/opentelemetry/instrumentation/ktor/common/v2_0/internal/KtorServerTelemetryUtil.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0e53b3ede9ea134d570e37f41be6158fcbe5286a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "object KtorServerTelemetryUtil {\n  // A no-op ContinuationInterceptor. There seems to be a bug in Ktor where when propagate otel\n  // context by using withContext(context.asContextElement()) updateThreadContext, that activates\n  // the otel scope, gets called in\n  // https://github.com/open-telemetry/opentelemetry-java/blob/main/extensions/kotlin/src/main/java/io/opentelemetry/extension/kotlin/KotlinContextElement.java\n  // but the restoreThreadContext is not always called, which causes the otel context to leak across\n  // requests. This issue can be worked around by adding -Dio.ktor.internal.disable.sfg=true to jvm\n  // arguments. Adding this no-op interceptor seems to also work around the issue.\n  // See https://github.com/open-telemetry/opentelemetry-java-instrumentation/issues/16430\n  val emptyInterceptor = object : ContinuationInterceptor {",
+          "path": "instrumentation/ktor/ktor-common-2.0/library/src/main/kotlin/io/opentelemetry/instrumentation/ktor/common/v2_0/internal/KtorServerTelemetryUtil.kt",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/84164577e803dd8b54f36c17a5e0b5237a072d78/instrumentation/ktor/ktor-common-2.0/library/src/main/kotlin/io/opentelemetry/instrumentation/ktor/common/v2_0/internal/KtorServerTelemetryUtil.kt"
+        },
+        "reviewed": {
+          "excerpt": "object KtorServerTelemetryUtil {\n  val emptyInterceptor = object : ContinuationInterceptor {",
+          "path": "instrumentation/ktor/ktor-common-2.0/library/src/main/kotlin/io/opentelemetry/instrumentation/ktor/common/v2_0/internal/KtorServerTelemetryUtil.kt",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/85912595306916ca2f9e5b5aacdbbf8d6af2118b/instrumentation/ktor/ktor-common-2.0/library/src/main/kotlin/io/opentelemetry/instrumentation/ktor/common/v2_0/internal/KtorServerTelemetryUtil.kt"
+        }
+      },
+      "id": "PRRT_kwDODJKVX850eNoM",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

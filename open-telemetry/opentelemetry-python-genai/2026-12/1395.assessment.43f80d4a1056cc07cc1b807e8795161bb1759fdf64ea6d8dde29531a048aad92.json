@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "aaed3fe2f4f11e3d2d2cfed4aea0783504ea467bb07c2fcb1a26e0e696f73279",
+  "input_digest": "43f80d4a1056cc07cc1b807e8795161bb1759fdf64ea6d8dde29531a048aad92",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/35fd339bec8d57ed9a6c6c3b63f295b2a1dc2a75/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a334725f361306697f995e78197a4038f9c55cd2/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/9c030fccff07dd11178a42aa9636e8cbe930106d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@pytest.mark.parametrize(\"stream\", [False, True])\n@pytest.mark.parametrize(\"content\", _CONTENT_WITHOUT_TEXT)\n@pytest.mark.parametrize(\"method\", [\"create\", \"get\"])\ndef test_sync_interactions_output_without_text(\n    otel_mocker: OTelMocker,\n    capture_content: None,\n    method: str,\n    content: dict[str, str],\n    stream: bool,\n) -> None:\n    with (\n        httpx.Client(\n            transport=_output_transport(content, stream)\n        ) as transport,\n        Client(\n            api_key=_FAKE_API_KEY,\n            vertexai=False,\n            http_options=HttpOptions(httpx_client=transport),\n        ) as client,\n    ):\n        if method == \"create\":\n            response = client.interactions.create(\n                model=_STREAM_MODEL, input=\"Hello\", stream=stream\n            )\n        else:\n            response = client.interactions.get(\"interaction-1\", stream=stream)\n        if stream:\n            [event] = response\n            response = event.interaction\n\n    assert response.id == \"interaction-1\"\n    _assert_no_output_messages(otel_mocker)",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a334725f361306697f995e78197a4038f9c55cd2/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py"
+        },
+        "reviewed": {
+          "excerpt": "@pytest.mark.parametrize(\"content\", _CONTENT_WITHOUT_TEXT)\n@pytest.mark.parametrize(\"method\", [\"create\", \"get\"])\ndef test_sync_interactions_output_without_text(\n    otel_mocker: OTelMocker,\n    capture_content: None,\n    method: str,\n    content: dict[str, str],\n) -> None:\n    with (\n        httpx.Client(transport=_output_transport(content)) as transport,\n        Client(\n            api_key=_FAKE_API_KEY,\n            vertexai=False,\n            http_options=HttpOptions(httpx_client=transport),\n        ) as client,\n    ):\n        if method == \"create\":\n            response = client.interactions.create(\n                model=_STREAM_MODEL, input=\"Hello\"\n            )\n        else:\n            response = client.interactions.get(\"interaction-1\")\n\n    assert response.id == \"interaction-1\"\n    _assert_no_output_messages(otel_mocker)",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/35fd339bec8d57ed9a6c6c3b63f295b2a1dc2a75/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87JWAwj",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

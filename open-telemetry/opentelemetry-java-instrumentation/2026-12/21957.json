@@ -1,0 +1,405 @@
+{
+  "head": "bd545c8513f8704560652e75a6b2dfc28f5c7047",
+  "merge": "b4e2c1cf9a2f9ed9cf1ba8adbaee547783c61d31",
+  "merged": "2026-12-15T15:29:26Z",
+  "missing_roots": 0,
+  "number": 21957,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Fix the CI compilation failures caused by the SDK 1.69.0 bump in this PR. Update this PR directly at open-telemetry/opentelemetry-java-instrumentation branch `otelbot/update-opentelemetry-sdk-main-to-1.69.0`, targeting `main`. Do not open a follow-up PR as a workaround. Keep the branch GitHub assigns to the coding session, including any platform-assigned follow-up branch if GitHub creates one; do not rename it or create a replacement branch.\n\nThe representative build log is https://github.com/open-telemetry/opentelemetry-java-instrumentation/actions/runs/48829676331/job/150140455072. The first failures are in `sdk-autoconfigure-support`, `declarative-config-bridge`, and `instrumentation-api`. SDK 1.69.0 changes `ConfigProvider.getInstrumentationConfig()` to return `io.opentelemetry.api.config.DeclarativeConfigProperties`, not the old incubator type. The SDK declarative-config artifact also no longer supplies the incubator artifact transitively, so `ThreadDetailsComponentProvider` cannot compile. See upstream changes https://github.com/open-telemetry/opentelemetry-java/pull/8981 and https://github.com/open-telemetry/opentelemetry-java/pull/9038.\n\nMigrate the affected declarative config consumers, bridge, and component providers and their service registrations to the supported 1.69.0 APIs. Check directly affected Gradle dependencies, callers, and tests for additional failures after the first compile errors are fixed. Use the current main branch implementations rather than copying the maintenance branch bridge. Keep SDK 1.69.0, preserve existing configuration behavior and supported API contracts, and avoid unrelated changes. Run the relevant focused compilation and tests for changed modules and report results or blockers.",
+      "created": "2026-12-11T21:10:46Z",
+      "hunk": "@@ -5,7 +5,7 @@ plugins {\n data class DependencySet(val group: String, val version: String, val modules: List<String>)\n \n // this line is managed by .github/scripts/update-sdk-version.sh\n-val otelSdkVersion = \"1.68.0\"\n+val otelSdkVersion = \"1.69.0\"",
+      "id": "PRRT_kwDODJKVX87DF587",
+      "opened": "2026-12-11T21:10:46Z",
+      "path": "dependencyManagement/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-11T21:31:04Z",
+          "body": "Fixed in `2f13d3b5`. Migrated configuration consumers and component provider service registrations to the SDK 1.69 APIs, and removed the now-unused incubator dependency. All-source `compileJava`, focused tests, and `spotlessCheck` pass. CodeQL analysis was skipped because the database exceeded its size limit.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4894188508"
+        }
+      ],
+      "reviewed": "7d342d2d6b8d2f1f627379cb4ce1cc0685c7e352",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4893952465"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Fix the remaining CI failures from the OpenTelemetry SDK 1.69.0 migration on this PR. Update this PR directly at open-telemetry/opentelemetry-java-instrumentation branch `otelbot/update-opentelemetry-sdk-main-to-1.69.0`. Do not open a follow-up PR as a workaround. Keep any branch GitHub assigns to the coding session, including a platform-assigned follow-up branch if GitHub creates one. Do not rename it or create a replacement branch.\n\nFix the `opentelemetry-api-1.56` bridge and its tests without dropping older application API compatibility or bumping the pinned baseline to hide the issue. `src/test/.../ExtendedOpenTelemetryTest.java` compiles against `opentelemetry-api:1.56.0` and `opentelemetry-api-incubator:1.56.0-alpha`, so it needs the old `io.opentelemetry.api.incubator.config.DeclarativeConfigProperties`. Keep the old application-side return type in the bridge while adapting to the agent's new `io.opentelemetry.api.config.DeclarativeConfigProperties`. Investigate the generated Muzzle reference that incorrectly expects the new return descriptor on the legacy `ConfigProvider#getInstrumentationConfig()` in `ApplicationOpenTelemetry156Incubator`. Resolve the linkage mismatch rather than suppressing Muzzle. Check the separate `incubatorTest` suite's actual dependency and preserve its coverage. Evidence: https://github.com/open-telemetry/opentelemetry-java-instrumentation/actions/runs/48879943523/job/150318781641 and https://github.com/open-telemetry/opentelemetry-java-instrumentation/actions/runs/48879943523/job/150318781511.\n\nRestore agent startup with `OTEL_CONFIG_FILE`. SDK 1.69 `DeclarativeConfigProviderLoader` uses `DeclarativeConfigProperties.class.getClassLoader()` for both SPI lookups. The shaded API is defined by the bootstrap loader, while the SnakeYAML Engine 2 parser and Jackson 2 mapper are runtime dependencies packaged in the isolated agent loader under `inst/`. The first failure is `No DeclarativeConfigurationYamlParser provider is available`; ensure the fix makes both providers discoverable without moving agent implementation dependencies onto the application classpath. Preserve existing flat and declarative configuration behavior and keep SDK 1.69.0. Evidence: https://github.com/open-telemetry/opentelemetry-java-instrumentation/actions/runs/48879943523/job/150318781956. Prefer a narrow compatible fix and report any upstream blocker you cannot address safely.\n\nRun focused verification for the 1.56 default and incubator suites, at least one representative agent test that failed the shared Muzzle assertion, and a packaged-agent declarative smoke test. Report exact results or blockers. Keep changes scoped to these failures.",
+      "created": "2026-12-12T00:29:56Z",
+      "hunk": "@@ -9,8 +9,8 @@\n \n import io.opentelemetry.api.GlobalOpenTelemetry;\n import io.opentelemetry.api.OpenTelemetry;\n+import io.opentelemetry.api.config.DeclarativeConfigProperties;",
+      "id": "PRRT_kwDODJKVX87DJ1v_",
+      "opened": "2026-12-12T00:29:56Z",
+      "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.56/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_56/incubator/ExtendedOpenTelemetryTest.java",
+      "replies": [
+        {
+          "at": "2026-12-12T01:22:01Z",
+          "body": "Pushed the compatibility and provider-loading changes in `047e93cc`. The most recent combined 1.56 run was before the final test adjustment and still showed the Muzzle descriptor mismatch; I did not rerun the suites or packaged-agent smoke test after that adjustment. CodeQL was skipped because the database exceeded its size limit.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4895979125"
+        }
+      ],
+      "reviewed": "2f13d3b501d3da4c4a346e64708705807da69de3",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4895686956"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This primes the SDK's mapper/parser caches using a loader that cannot see agent extensions. Providers registered through `otel.javaagent.extensions` are therefore omitted before SDK initialization, even though `OpenTelemetryInstaller` uses `extensionClassLoader` for service discovery. Initialize these providers with that same extension-aware loader so extension-supplied mapper/parser implementations are considered.",
+      "created": "2026-12-12T01:28:50Z",
+      "hunk": "@@ -147,6 +154,7 @@ private static void installBytebuddyAgent(\n     }\n \n     installEarlyInstrumentation(agentBuilder, inst);\n+    initializeDeclarativeConfigProviders(AgentInstaller.class.getClassLoader());",
+      "id": "PRRT_kwDODJKVX87DKl_k",
+      "opened": "2026-12-12T01:28:50Z",
+      "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/AgentInstaller.java",
+      "replies": [
+        {
+          "at": "2026-12-12T02:13:02Z",
+          "body": "Fixed in `047e93cc` and verified with the packaged declarative smoke test. Provider caches are initialized with the extension-aware loader only when declarative configuration is requested.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4896232948"
+        }
+      ],
+      "reviewed": "047e93cc1f56772543f957519e4542150c2a4f5d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4896015819"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "These reflective calls bypass compile-time access to the newer public configuration API in this versioned test. Add that API as a compile-only dependency for `incubatorTest` and call its methods directly, keeping the suite's runtime dependency unchanged.",
+      "created": "2026-12-12T01:28:50Z",
+      "hunk": "@@ -20,18 +20,28 @@ class ExtendedOpenTelemetryTest {\n   static final AgentInstrumentationExtension testing = AgentInstrumentationExtension.create();\n \n   @Test\n-  void configTypePredicates() {\n+  void configTypePredicates() throws Exception {\n     OpenTelemetry openTelemetry = GlobalOpenTelemetry.get();\n     assertThat(openTelemetry).isInstanceOf(ExtendedOpenTelemetry.class);\n-    DeclarativeConfigProperties instrumentationConfig =\n-        ((ExtendedOpenTelemetry) openTelemetry).getConfigProvider().getInstrumentationConfig();\n-    DeclarativeConfigProperties foo =\n-        instrumentationConfig.getStructured(\"java\").getStructured(\"foo\");\n+    Object configProvider = ((ExtendedOpenTelemetry) openTelemetry).getConfigProvider();\n+    Object instrumentationConfig = invoke(configProvider, \"getInstrumentationConfig\");\n+    Object javaConfig = invoke(instrumentationConfig, \"getStructured\", \"java\");\n+    Object foo = invoke(javaConfig, \"getStructured\", \"foo\");\n \n-    assertThat(foo.isString(\"bar\")).isTrue();\n-    assertThat(foo.isBoolean(\"bool\")).isTrue();\n-    assertThat(foo.isInt(\"int\")).isTrue();\n-    assertThat(foo.isLong(\"long\")).isTrue();\n-    assertThat(foo.isDouble(\"double\")).isTrue();\n+    assertThat(invoke(foo, \"isString\", \"bar\")).isEqualTo(true);\n+    assertThat(invoke(foo, \"isBoolean\", \"bool\")).isEqualTo(true);\n+    assertThat(invoke(foo, \"isInt\", \"int\")).isEqualTo(true);\n+    assertThat(invoke(foo, \"isLong\", \"long\")).isEqualTo(true);\n+    assertThat(invoke(foo, \"isDouble\", \"double\")).isEqualTo(true);\n+  }\n+\n+  private static Object invoke(Object target, String methodName, Object... arguments)\n+      throws Exception {\n+    Class<?>[] parameterTypes = new Class<?>[arguments.length];\n+    for (int i = 0; i < arguments.length; i++) {\n+      parameterTypes[i] = String.class;\n+    }\n+    Method method = target.getClass().getMethod(methodName, parameterTypes);\n+    return method.invoke(target, arguments);",
+      "id": "PRRT_kwDODJKVX87DKl_z",
+      "opened": "2026-12-12T01:28:50Z",
+      "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.56/javaagent/src/incubatorTest/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_56/incubator/ExtendedOpenTelemetryTest.java",
+      "replies": [
+        {
+          "at": "2026-12-12T02:13:02Z",
+          "body": "Fixed in `ac4b6ed3`: the incubator test suite resolves `opentelemetry-api-incubator` to `1.67.0-alpha` at compile and runtime, and uses typed calls. Both 1.56 suites passed again at the final revision.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4896232968"
+        },
+        {
+          "at": "2026-12-12T02:19:03Z",
+          "body": "Verified on `0457fc26`: `incubatorTest` pins the incubator API to `1.67.0-alpha` on both classpaths and calls its typed configuration methods directly. The separate 1.56 baseline remains pinned.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4896259393"
+        }
+      ],
+      "reviewed": "047e93cc1f56772543f957519e4542150c2a4f5d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4896015850"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Finish the SDK 1.69.0 CI fixes on this PR. Update open-telemetry/opentelemetry-java-instrumentation branch `otelbot/update-opentelemetry-sdk-main-to-1.69.0` directly; do not open another PR as a workaround. Keep any branch GitHub assigns to the session, including a platform-assigned follow-up branch if GitHub creates one. Do not rename it or create a replacement branch.\n\nAddress the reviewed provider-discovery regression in `javaagent-tooling/.../AgentInstaller.java`. At 047e93cc, the SDK parser/mapper caches are primed with the parent agent loader, which cannot see configured agent extensions. Use the same extension-aware loader that is passed to `OpenTelemetryInstaller`, so the built-in SnakeYAML Engine 2 / Jackson 2 providers and an extension-supplied provider can be discovered. Preserve SDK provider selection and existing flat startup; avoid making flat-only installs depend on eager provider initialization if there is a safe way to defer it. Keep the SDK at 1.69.0. Review: https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4896015819.\n\nReplace `target.getClass().getMethod(...).invoke(...)` in the `opentelemetry-api-1.56` `incubatorTest` with typed calls against the public API actually present in that suite. Reflecting on implementation classes can fail access checks for non-public implementations. The declared incubator dependency is 1.67.0-alpha, whose incubator `DeclarativeConfigProperties` already has the asserted type predicates. Verify resolved compile and runtime versions and use matching API signatures. Do not add only the stable 1.69 API to compilation if runtime still provides the older `ConfigProvider` return descriptor. Preserve the 1.56 baseline and the separate incubator coverage. Review: https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4896015850.\n\nThe last reported 1.56 run still had the Muzzle descriptor mismatch and neither suite nor the packaged smoke test was rerun after the last edit. Run both 1.56 suites at the final revision, a representative regular agent test that previously failed the shared Muzzle assertion, and a packaged-agent declarative smoke test. Cover extension provider discovery if feasible with an existing agent test fixture. If Muzzle still rejects `ConfigProvider#getInstrumentationConfig`, correct the shaded agent/application reference without suppressing Muzzle or raising the legacy version floor. Run focused `spotlessApply` before verification. Report exact test results or concrete blockers, and keep changes scoped to fixing the two original CI failure paths.",
+      "created": "2026-12-12T01:32:24Z",
+      "hunk": "@@ -147,6 +154,7 @@ private static void installBytebuddyAgent(\n     }\n \n     installEarlyInstrumentation(agentBuilder, inst);\n+    initializeDeclarativeConfigProviders(AgentInstaller.class.getClassLoader());",
+      "id": "PRRT_kwDODJKVX87DKoe0",
+      "opened": "2026-12-12T01:32:24Z",
+      "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/AgentInstaller.java",
+      "replies": [
+        {
+          "at": "2026-12-12T02:13:02Z",
+          "body": "Fixed in `0457fc26`. The bridge keeps the legacy application-side return type and adapts stable SDK properties through version-aware proxies; the Muzzle mismatch is resolved. Both 1.56 suites, `SpringJpaTest`, the packaged declarative smoke test, and focused `spotlessCheck` passed. No existing extension parser/mapper fixture was available for separate coverage. CodeQL was skipped because the database exceeded its size limit.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4896232950"
+        }
+      ],
+      "reviewed": "047e93cc1f56772543f957519e4542150c2a4f5d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4896033653"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This force keeps `incubatorTest` on 1.67 even in latest-dependency mode, hiding the application-side configuration API change in 1.69. `ApplicationConfigProvider156Incubator` still returns the old application-side incubator `DeclarativeConfigProperties`, so it does not implement 1.69's method returning the stable type and cannot bridge configuration for those applications. Preserve legacy coverage, add a compatible application-side adapter, and exercise 1.69 and latest-dependency mode with the installed agent.",
+      "created": "2026-12-12T01:52:41Z",
+      "hunk": "@@ -25,6 +25,11 @@ configurations.configureEach {\n       force(\"io.opentelemetry:opentelemetry-api-incubator:1.56.0-alpha\")\n     }\n   }\n+  if (name == \"incubatorTestRuntimeClasspath\" || name == \"incubatorTestCompileClasspath\") {\n+    resolutionStrategy {\n+      force(\"io.opentelemetry:opentelemetry-api-incubator:1.67.0-alpha\")",
+      "id": "PRRT_kwDODJKVX87DK38Y",
+      "opened": "2026-12-12T01:52:41Z",
+      "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.56/javaagent/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-12T02:41:28Z",
+          "body": "Addressed in b4358cd8 with a separate stable-API suite; its baseline and latest-dependency installed-agent runs passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4896370372"
+        },
+        {
+          "at": "2026-12-12T02:46:04Z",
+          "body": "Verified in `b4358cd8`: a separate installed-agent suite compiles against the stable `DeclarativeConfigProperties` interface and exercises the runtime proxy in both the 1.69 baseline and latest-dependency modes. The pinned 1.56 and typed 1.67 suites remain in place.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4896398143"
+        }
+      ],
+      "reviewed": "ac4b6ed3b713cdbb2a16373366ba8f408a05ce1f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4896139430"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The existing bridge tests cover a scalar getter and type predicates, but never exercise this structured-list conversion. Since list elements must now be proxied across the agent/application API boundary, add an installed-agent test with a nonempty structured list and read a nested value through the application's interface; also check an absent list returns null.",
+      "created": "2026-12-12T02:20:17Z",
+      "hunk": "@@ -7,138 +7,84 @@\n \n import static java.util.stream.Collectors.toList;\n \n-import io.opentelemetry.api.incubator.config.DeclarativeConfigProperties;\n+import java.lang.reflect.InvocationHandler;\n+import java.lang.reflect.InvocationTargetException;\n+import java.lang.reflect.Method;\n+import java.lang.reflect.Proxy;\n import java.util.List;\n-import java.util.Set;\n-import javax.annotation.Nullable;\n \n-class ApplicationDeclarativeConfigProperties156Incubator\n-    implements application.io.opentelemetry.api.incubator.config.DeclarativeConfigProperties {\n-  private final DeclarativeConfigProperties instrumentationConfig;\n-\n-  ApplicationDeclarativeConfigProperties156Incubator(\n-      DeclarativeConfigProperties instrumentationConfig) {\n-    this.instrumentationConfig = instrumentationConfig;\n-  }\n-\n-  @Nullable\n-  @Override\n-  public String getString(String name) {\n-    return instrumentationConfig.getString(name);\n-  }\n-\n-  @Override\n-  public String getString(String name, String defaultValue) {\n-    return instrumentationConfig.getString(name, defaultValue);\n-  }\n-\n-  @Nullable\n-  @Override\n-  public Boolean getBoolean(String name) {\n-    return instrumentationConfig.getBoolean(name);\n-  }\n-\n-  @Override\n-  public boolean getBoolean(String name, boolean defaultValue) {\n-    return instrumentationConfig.getBoolean(name, defaultValue);\n-  }\n-\n-  @Nullable\n-  @Override\n-  public Integer getInt(String name) {\n-    return instrumentationConfig.getInt(name);\n-  }\n-\n-  @Override\n-  public int getInt(String name, int defaultValue) {\n-    return instrumentationConfig.getInt(name, defaultValue);\n-  }\n-\n-  @Nullable\n-  @Override\n-  public Long getLong(String name) {\n-    return instrumentationConfig.getLong(name);\n-  }\n-\n-  @Override\n-  public long getLong(String name, long defaultValue) {\n-    return instrumentationConfig.getLong(name, defaultValue);\n-  }\n-\n-  @Nullable\n-  @Override\n-  public Double getDouble(String name) {\n-    return instrumentationConfig.getDouble(name);\n-  }\n-\n-  @Override\n-  public double getDouble(String name, double defaultValue) {\n-    return instrumentationConfig.getDouble(name, defaultValue);\n-  }\n-\n-  public boolean isString(String name) {\n-    return instrumentationConfig.isString(name);\n-  }\n-\n-  public boolean isBoolean(String name) {\n-    return instrumentationConfig.isBoolean(name);\n-  }\n-\n-  public boolean isInt(String name) {\n-    return instrumentationConfig.isInt(name);\n-  }\n-\n-  public boolean isLong(String name) {\n-    return instrumentationConfig.isLong(name);\n-  }\n-\n-  public boolean isDouble(String name) {\n-    return instrumentationConfig.isDouble(name);\n-  }\n-\n-  @Nullable\n-  @Override\n-  public <T> List<T> getScalarList(String name, Class<T> scalarType) {\n-    return instrumentationConfig.getScalarList(name, scalarType);\n-  }\n-\n-  @Override\n-  public <T> List<T> getScalarList(String name, Class<T> scalarType, List<T> defaultValue) {\n-    return instrumentationConfig.getScalarList(name, scalarType, defaultValue);\n-  }\n-\n-  @Nullable\n-  @Override\n-  public application.io.opentelemetry.api.incubator.config.DeclarativeConfigProperties\n-      getStructured(String name) {\n-    DeclarativeConfigProperties config = instrumentationConfig.getStructured(name);\n-    return config == null ? null : new ApplicationDeclarativeConfigProperties156Incubator(config);\n-  }\n-\n-  @Nullable\n-  @Override\n-  public List<application.io.opentelemetry.api.incubator.config.DeclarativeConfigProperties>\n-      getStructuredList(String name) {\n-    List<DeclarativeConfigProperties> structuredList =\n-        instrumentationConfig.getStructuredList(name);\n-    if (structuredList == null) {\n-      return null;\n+final class ApplicationDeclarativeConfigProperties156Incubator {\n+\n+  private ApplicationDeclarativeConfigProperties156Incubator() {}\n+\n+  static Object create(\n+      Object instrumentationConfig,\n+      Class<?> applicationConfigPropertiesType,\n+      Class<?> agentConfigPropertiesType) {\n+    return Proxy.newProxyInstance(\n+        applicationConfigPropertiesType.getClassLoader(),\n+        new Class<?>[] {applicationConfigPropertiesType},\n+        new ConfigPropertiesInvocationHandler(\n+            instrumentationConfig, applicationConfigPropertiesType, agentConfigPropertiesType));\n+  }\n+\n+  private static final class ConfigPropertiesInvocationHandler implements InvocationHandler {\n+    private final Object instrumentationConfig;\n+    private final Class<?> applicationConfigPropertiesType;\n+    private final Class<?> agentConfigPropertiesType;\n+\n+    private ConfigPropertiesInvocationHandler(\n+        Object instrumentationConfig,\n+        Class<?> applicationConfigPropertiesType,\n+        Class<?> agentConfigPropertiesType) {\n+      this.instrumentationConfig = instrumentationConfig;\n+      this.applicationConfigPropertiesType = applicationConfigPropertiesType;\n+      this.agentConfigPropertiesType = agentConfigPropertiesType;\n     }\n \n-    return structuredList.stream()\n-        .map(e -> new ApplicationDeclarativeConfigProperties156Incubator(e))\n-        .collect(toList());\n-  }\n-\n-  @Override\n-  public Set<String> getPropertyKeys() {\n-    return instrumentationConfig.getPropertyKeys();\n-  }\n-\n-  @Override\n-  public application.io.opentelemetry.common.ComponentLoader getComponentLoader() {\n-    throw new application.io.opentelemetry.api.incubator.config.DeclarativeConfigException(\n-        \"getComponentLoader is not supported in application code. \"\n-            + \"It is only used to set up the OpenTelemetry SDK in the agent.\");\n+    @Override\n+    public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {\n+      if (method.getDeclaringClass() == Object.class) {\n+        switch (method.getName()) {\n+          case \"equals\":\n+            return proxy == args[0];\n+          case \"hashCode\":\n+            return System.identityHashCode(proxy);\n+          case \"toString\":\n+            return \"DeclarativeConfigProperties\";\n+          default:\n+            throw new IllegalStateException(\"Unexpected Object method: \" + method);\n+        }\n+      }\n+      if (method.getName().equals(\"getComponentLoader\")) {\n+        throw new application.io.opentelemetry.api.incubator.config.DeclarativeConfigException(\n+            \"getComponentLoader is not supported in application code. \"\n+                + \"It is only used to set up the OpenTelemetry SDK in the agent.\");\n+      }\n+      try {\n+        Method agentMethod =\n+            agentConfigPropertiesType.getMethod(method.getName(), method.getParameterTypes());\n+        Object result = agentMethod.invoke(instrumentationConfig, args);\n+        if (result == null) {\n+          return null;\n+        }\n+        if (method.getName().equals(\"getStructuredList\")) {\n+          return ((List<?>) result)\n+              .stream()\n+                  .map(config ->\n+                      create(config, applicationConfigPropertiesType, agentConfigPropertiesType))",
+      "id": "PRRT_kwDODJKVX87DLKC6",
+      "opened": "2026-12-12T02:20:17Z",
+      "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.56/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_56/incubator/config/ApplicationDeclarativeConfigProperties156Incubator.java",
+      "replies": [
+        {
+          "at": "2026-12-12T02:41:28Z",
+          "body": "Fixed in b4358cd8; installed-agent tests cover nonempty and absent lists and both structured default overloads.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4896370358"
+        },
+        {
+          "at": "2026-12-12T02:46:04Z",
+          "body": "Verified in `b4358cd8`: the installed-agent tests read a nested value from a nonempty list through the application API and check that a missing list returns `null`. They also verify that the structured defaults are returned unchanged for missing keys.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4896398140"
+        }
+      ],
+      "reviewed": "0457fc26ee37bf674dbe939c6ad45cfff0fc928f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4896265159"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Finish the remaining SDK 1.69 configuration bridge review findings on this PR. Update open-telemetry/opentelemetry-java-instrumentation branch `otelbot/update-opentelemetry-sdk-main-to-1.69.0` directly, without opening a follow-up PR as a workaround. Keep any branch GitHub assigns to the session, including a platform-assigned follow-up branch if GitHub creates one. Do not rename it or create a replacement branch.\n\nAdd installed-agent coverage to the OpenTelemetry API 1.56 module for a configured nonempty structured list, reading a nested value through the actual application-side interface, and for an absent list returning null. Also cover both default-value overloads using a nonempty application-side default list and an application-side default properties instance. The current `ConfigPropertiesInvocationHandler` looks up `getStructured(String, DeclarativeConfigProperties)` using application-class parameter types from the `Method`, so that lookup can fail against the agent interface. The erased `getStructuredList(String, List)` overload can pass an application-side default into the agent and then wrap its elements as agent-side objects. Preserve the application's default value and use the same adapted values for present keys, for example by applying the defaults around the corresponding one-argument application proxy calls. Keep the fix focused on this bridge. Review: https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4896265159.\n\nKeep the pinned 1.56 and typed 1.67 coverage. Add a separate installed-agent suite or equivalent genuinely version-specific coverage for an application running the 1.69 stable `DeclarativeConfigProperties` return descriptor; ensure latest-dependency mode exercises the current supported application API rather than only the forced 1.67 classpath. Verify both compile and runtime classpaths. The older finding predates `0457fc26`: the proxy now derives the application return type from the runtime interface, so reuse it if it actually works and change production code only for demonstrated gaps. Review: https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4896139430.\n\nRun focused Spotless formatting and the legacy/current installed-agent suites including the latest-dependency case, and report exact results or blockers. Preserve the prior provider-discovery and Muzzle fixes and keep SDK 1.69.0.",
+      "created": "2026-12-12T02:24:39Z",
+      "hunk": "@@ -25,6 +25,11 @@ configurations.configureEach {\n       force(\"io.opentelemetry:opentelemetry-api-incubator:1.56.0-alpha\")\n     }\n   }\n+  if (name == \"incubatorTestRuntimeClasspath\" || name == \"incubatorTestCompileClasspath\") {\n+    resolutionStrategy {\n+      force(\"io.opentelemetry:opentelemetry-api-incubator:1.67.0-alpha\")",
+      "id": "PRRT_kwDODJKVX87DLMza",
+      "opened": "2026-12-12T02:24:39Z",
+      "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.56/javaagent/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-12T02:41:28Z",
+          "body": "Fixed in b4358cd8. Focused Spotless and all three installed-agent suites passed, including an explicit latest-dependency rerun. Compile and runtime resolve 1.67.0-alpha for the legacy suite and 1.69.0-alpha for the current suite. CodeQL was skipped because its database exceeded the size limit.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4896370359"
+        }
+      ],
+      "reviewed": "0457fc26ee37bf674dbe939c6ad45cfff0fc928f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4896284436"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "An extension can [supply declarative configuration through `DeclarativeConfigurationProvider`](https://github.com/open-telemetry/opentelemetry-java/blob/e71782bcfd322ad0e55086aae92bd22723206471/sdk-extensions/autoconfigure/src/main/java/io/opentelemetry/sdk/autoconfigure/DeclarativeConfigUtil.java#L51-L57) without setting `otel.config.file`, so this guard skips initialization for that supported path. In the packaged agent, mapper discovery then uses the bootstrap loader and fails with `No DeclarativeConfigurationMapper provider is available`, preventing SDK initialization. Initialize providers for extension-driven declarative startup too, preserve lazy initialization for flat-only configuration, and cover this with a packaged-agent test without either file setting.",
+      "created": "2026-12-12T02:53:38Z",
+      "hunk": "@@ -147,6 +154,10 @@ private static void installBytebuddyAgent(\n     }\n \n     installEarlyInstrumentation(agentBuilder, inst);\n+    if (System.getProperty(\"otel.config.file\") != null\n+        || System.getenv(\"OTEL_CONFIG_FILE\") != null) {\n+      initializeDeclarativeConfigProviders(extensionClassLoader);",
+      "id": "PRRT_kwDODJKVX87DLkGb",
+      "opened": "2026-12-12T02:53:38Z",
+      "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/AgentInstaller.java",
+      "replies": [
+        {
+          "at": "2026-12-12T03:14:47Z",
+          "body": "Fixed in `352d9088`; the packaged extension-provider regression and file-based declarative smoke tests passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4896529275"
+        },
+        {
+          "at": "2026-12-12T03:18:26Z",
+          "body": "Verified in `352d9088`: the extension-aware loader initializes the parser and mapper before constructing a declarative configuration provider. The packaged test runs without a config file and checks that the extension model enables instrumentation that the flat settings would leave disabled.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4896548146"
+        }
+      ],
+      "reviewed": "b4358cd831f254bdc2b8d4ad69498f11ac07bce2",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4896430647"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Fix extension-driven declarative startup for SDK 1.69 on this PR. Update open-telemetry/opentelemetry-java-instrumentation branch `otelbot/update-opentelemetry-sdk-main-to-1.69.0` directly, without opening a follow-up PR as a workaround. Keep any branch GitHub assigns to the session, including a platform-assigned follow-up branch if GitHub creates one. Do not rename it or create a replacement branch.\n\n`AgentInstaller` primes the SDK mapper and YAML parser with `extensionClassLoader` only if `otel.config.file` or `OTEL_CONFIG_FILE` is present. SDK 1.69 autoconfigure first loads `DeclarativeConfigurationProvider` from its configured component loader and creates the SDK from the first non-null model, even without either file setting. The packaged agent's SDK defaults provider discovery to the bootstrap-loaded `DeclarativeConfigProperties` loader, which cannot find the bundled mapper and parser in `inst/`. Initialize the providers through the extension-aware loader on this path before extension code or model creation needs them. Preserve SDK ordering and fallback semantics, avoid constructing or executing the same configuration provider twice, and keep plain flat startup from eagerly resolving the declarative mapper/parser. Preserve file-based startup and extension-supplied mapper/parser discovery. Finding: https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4896430647.\n\nAdd a packaged-agent regression with an actual agent extension registering `DeclarativeConfigurationProvider` and neither file setting present. Verify the supplied model takes effect, not just that the process starts. Run that regression and the existing packaged file-based declarative smoke test, plus focused Spotless formatting; report exact commands, results, and any blockers. Keep SDK 1.69.0 and leave the verified application configuration bridge changes intact.",
+      "created": "2026-12-12T02:57:13Z",
+      "hunk": "@@ -147,6 +154,10 @@ private static void installBytebuddyAgent(\n     }\n \n     installEarlyInstrumentation(agentBuilder, inst);\n+    if (System.getProperty(\"otel.config.file\") != null",
+      "id": "PRRT_kwDODJKVX87DLmTh",
+      "opened": "2026-12-12T02:57:13Z",
+      "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/AgentInstaller.java",
+      "replies": [
+        {
+          "at": "2026-12-12T03:14:47Z",
+          "body": "Fixed in `352d9088`.\n\nPassed: `./gradlew :smoke-tests:test --tests 'io.opentelemetry.smoketest.ExtensionsSmokeTest' --tests 'io.opentelemetry.smoketest.DeclarativeConfigurationSmokeTest' :javaagent-tooling:spotlessApply :smoke-tests:spotlessApply :smoke-tests:extensions:test-extension:spotlessApply` (8 tests), and `./gradlew :javaagent-tooling:spotlessCheck :smoke-tests:spotlessCheck :smoke-tests:extensions:test-extension:spotlessCheck`. CodeQL was skipped because its database exceeded the size limit. CI triage bundle download was blocked by `gh pr checkout 21957` not recognizing the configured GitHub host.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4896529257"
+        }
+      ],
+      "reviewed": "b4358cd831f254bdc2b8d4ad69498f11ac07bce2",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4896445288"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Fix the remaining hosted CI failure from SDK 1.69 on this PR. Update open-telemetry/opentelemetry-java-instrumentation branch `otelbot/update-opentelemetry-sdk-main-to-1.69.0` directly; do not open another PR as a workaround. Keep any branch GitHub assigns to the session, including a platform-assigned follow-up branch if GitHub creates one. Do not rename it or create a replacement branch.\n\nThe deterministic CI bundle for head `352d9088` groups all eight failed build jobs under two families, and both representatives fail the same Gradle task with 102 failures in `ValueAttributeTest`: `:instrumentation:opentelemetry-api:opentelemetry-api-1.59:javaagent:test`. `InstrumenterBuilder.getSpanSuppressionStrategy` throws `NoClassDefFoundError: io/opentelemetry/api/config/DeclarativeConfigProperties`. The suite intentionally forces application API 1.59.0 and incubator 1.59.0-alpha; its test helper `testing.runWithSpan` brings the current instrumenter onto that old application classpath. Logs: https://github.com/open-telemetry/opentelemetry-java-instrumentation/actions/runs/48923939931/job/150469923882 and https://github.com/open-telemetry/opentelemetry-java-instrumentation/actions/runs/48923939931/job/150469922905.\n\nKeep the 1.59 pin and actual application-to-agent coverage, including all VALUE attribute assertions. Prefer replacing the incompatible test helper at those call sites with a small local helper that starts a real span via the pinned application API's global tracer, scopes it and ends it in finally, if that addresses all relevant call paths. Do not change published production behavior solely to accommodate an unsupported dependency pairing in test helpers. Preserve the prior legacy configuration bridge and packaged declarative startup fixes. Apply focused Spotless formatting, run the complete 1.59 suite in ordinary and latest-dependency mode, confirm the resolved application versions and report exact results. If checkout-based CI tooling fails, use the checked-out session branch and the linked evidence instead.",
+      "created": "2026-12-12T16:32:51Z",
+      "hunk": "@@ -5,14 +5,14 @@\n \n package io.opentelemetry.instrumentation.api.instrumenter;\n \n-import static io.opentelemetry.api.incubator.config.DeclarativeConfigProperties.empty;\n+import static io.opentelemetry.api.config.DeclarativeConfigProperties.empty;",
+      "id": "PRRT_kwDODJKVX87DSxLi",
+      "opened": "2026-12-12T16:32:51Z",
+      "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterBuilder.java",
+      "replies": [
+        {
+          "at": "2026-12-12T16:45:09Z",
+          "body": "Fixed in `0b42b83c`. Both `./gradlew :instrumentation:opentelemetry-api:opentelemetry-api-1.59:javaagent:test` and `./gradlew -PtestLatestDeps=true :instrumentation:opentelemetry-api:opentelemetry-api-1.59:javaagent:test` pass. Dependency insight confirms `opentelemetry-api:1.59.0` on both compile and runtime classpaths in latest-dependency mode. Focused `spotlessCheck` also passes.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4899499392"
+        }
+      ],
+      "reviewed": "352d90885f7db7644a5daf2080e2997b1926923f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4899451683"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Make only the following two cleanups on this existing PR in open-telemetry/opentelemetry-java-instrumentation. Update the existing head branch `otelbot/update-opentelemetry-sdk-main-to-1.69.0` directly; do not open another PR as a workaround. Keep any branch GitHub assigns to this coding session, including a platform-assigned follow-up branch if GitHub creates one. Do not rename it or create a replacement branch.\n\n1. In `instrumentation/opentelemetry-api/opentelemetry-api-1.56/javaagent/build.gradle.kts`, use plain `.orLatest()` instead of `.orLatest(\"1.+\")` for `opentelemetry-api` and `opentelemetry-api-incubator` in both the `stableConfigTest` dependency declarations and its compile/runtime classpath forces. There is no intended OpenTelemetry API 2.x release to guard against. Keep the regular 1.69.0 / 1.69.0-alpha baseline. Refresh the two relevant unconstrained `#+` pins in `.github/config/latest-dep-versions.json` using the repository's pin generation mechanism and remove both now-unused `#1.+` entries. The current `opentelemetry-api#+` entry is already 1.69.0 after merging main, but the matching `opentelemetry-api-incubator#+` entry is missing. Keep unrelated pin changes out. Verify that pinned latest-dependency mode resolves a matching, current API/incubator pair on both `stableConfigTest` classpaths.\n\n2. Restore exactly `instrumentation/opentelemetry-api/opentelemetry-api-1.56/javaagent/src/incubatorTest/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_56/incubator/ExtendedOpenTelemetryTest.java` to its PR base content. The only net change there inlines the `instrumentationConfig` variable without changing calls or assertions. Confirm the file disappears from the PR diff. Keep the separate 1.67.0-alpha incubator dependency pin and existing 1.56 and stable-config coverage.\n\nDo not touch the agent startup workaround, other sources or tests, or the SDK version. Apply focused Spotless formatting and run the relevant 1.56 module suites, including pinned latest-dependency coverage for the stable-config suite. Report the resolved classpath versions and any validation blockers.",
+      "created": "2026-12-12T18:59:41Z",
+      "hunk": "@@ -25,6 +25,17 @@ configurations.configureEach {\n       force(\"io.opentelemetry:opentelemetry-api-incubator:1.56.0-alpha\")\n     }\n   }\n+  if (name == \"incubatorTestRuntimeClasspath\" || name == \"incubatorTestCompileClasspath\") {\n+    resolutionStrategy {\n+      force(\"io.opentelemetry:opentelemetry-api-incubator:1.67.0-alpha\")\n+    }\n+  }\n+  if (name == \"stableConfigTestRuntimeClasspath\" || name == \"stableConfigTestCompileClasspath\") {\n+    resolutionStrategy {\n+      force(\"io.opentelemetry:opentelemetry-api:${baseVersion(\"1.69.0\").orLatest(\"1.+\")}\")",
+      "id": "PRRT_kwDODJKVX87DUQcn",
+      "opened": "2026-12-12T18:59:41Z",
+      "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.56/javaagent/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-12T19:14:54Z",
+          "body": "Restored the test to the PR base in `5a67d6ca`; its base diff is empty. The three baseline 1.56 suites and focused `spotlessApply` passed.\n\nThe selector cleanup is blocked: with plain `.orLatest()` in the forces, `./gradlew -PtestLatestDeps=true :instrumentation:opentelemetry-api:opentelemetry-api-1.56:javaagent:stableConfigTest` fails resolving transitive `opentelemetry-api-incubator:latest.release`, which excludes the alpha releases. Dependency insight shows the direct pin at 1.69.0-alpha but unresolved transitive requests on both classpaths; `opentelemetry-api` resolves to 1.69.0. The generator also skips the unresolved incubator selector (a temporary `+` selector generated 1.69.0-alpha). I reverted the selector and pin changes rather than push a broken build. May I adjust the force/pinning mechanism to handle the alpha dependency?",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4900134491"
+        }
+      ],
+      "reviewed": "0ac7c76e7fcb6fa5d0297d69df800716bcb74a6b",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4900076404"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Finish only the remaining latest-dependency selector cleanup on this existing PR in open-telemetry/opentelemetry-java-instrumentation. Update `otelbot/update-opentelemetry-sdk-main-to-1.69.0` directly; do not open another PR as a workaround. Keep any branch GitHub assigns to this coding session, including a platform-assigned follow-up branch if GitHub creates one. Do not rename it or create a replacement branch.\n\nRemove the unnecessary `1.+` cap from the 1.56 javaagent module's `stableConfigTest` dependency declarations and compile/runtime classpath forces. Use `.orLatest()` for `opentelemetry-api` and `.orLatest(\"+\")` for `opentelemetry-api-incubator`. Your first attempt established that plain `.orLatest()` selects `latest.release`, which excludes all alpha incubator builds, and that a temporary `+` selector generated 1.69.0-alpha. The explicit unconstrained `+` keeps alpha versions eligible without a major-version cap. This spelling already has precedent in `instrumentation/ktor/ktor-3.0/javaagent/build.gradle.kts`. Do not alter shared prerelease filtering or dependency conventions.\n\nRegenerate and retain only the relevant unconstrained `#+` pins in `.github/config/latest-dep-versions.json`, dropping the two `#1.+` entries now unused by this suite. Preserve the 1.69.0 and 1.69.0-alpha baseline versions and verify the stable-config test suite resolves a matching API/incubator pair on both `stableConfigTestCompileClasspath` and `stableConfigTestRuntimeClasspath` in pinned latest-dependency mode, including transitive requests affected by `force`. Verify the pin-generation mode can resolve the relevant selectors and keep unrelated generated changes out. Apply focused Spotless formatting, run `stableConfigTest` in ordinary mode and pinned latest-dependency mode, and report the classpath evidence or a concrete blocker. The incubator test restoration has already landed; leave it, the 1.56/1.67 pins, other suites, SDK version, and agent startup code untouched.",
+      "created": "2026-12-12T19:27:45Z",
+      "hunk": "@@ -25,6 +25,17 @@ configurations.configureEach {\n       force(\"io.opentelemetry:opentelemetry-api-incubator:1.56.0-alpha\")\n     }\n   }\n+  if (name == \"incubatorTestRuntimeClasspath\" || name == \"incubatorTestCompileClasspath\") {\n+    resolutionStrategy {\n+      force(\"io.opentelemetry:opentelemetry-api-incubator:1.67.0-alpha\")\n+    }\n+  }\n+  if (name == \"stableConfigTestRuntimeClasspath\" || name == \"stableConfigTestCompileClasspath\") {\n+    resolutionStrategy {\n+      force(\"io.opentelemetry:opentelemetry-api:${baseVersion(\"1.69.0\").orLatest(\"1.+\")}\")\n+      force(\"io.opentelemetry:opentelemetry-api-incubator:${baseVersion(\"1.69.0-alpha\").orLatest(\"1.+\")}\")",
+      "id": "PRRT_kwDODJKVX87DUgl0",
+      "opened": "2026-12-12T19:27:45Z",
+      "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.56/javaagent/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-12T19:43:04Z",
+          "body": "Fixed in `b82cf74d`.\n\nPassed `./gradlew resolveLatestDepVersions -PtestLatestDeps=true -PresolveLatestDeps=true`, `./gradlew :instrumentation:opentelemetry-api:opentelemetry-api-1.56:javaagent:spotlessApply :instrumentation:opentelemetry-api:opentelemetry-api-1.56:javaagent:stableConfigTest`, and `./gradlew -PtestLatestDeps=true :instrumentation:opentelemetry-api:opentelemetry-api-1.56:javaagent:stableConfigTest`.\n\n`dependencyInsight` confirms both pinned stable-config classpaths force API `1.69.0` and incubator `1.69.0-alpha`, including transitive requests. Generation-mode runtime resolution confirms `latest.release` and `+` resolve to the same pair.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4900251067"
+        }
+      ],
+      "reviewed": "5a67d6ca8025f1854b0d64c4ffac9f8b30d6c246",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4900183809"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** Priming both adapters here makes the optional YAML parser mandatory even when a configuration provider supplies a model directly or returns null to use flat configuration. A custom distribution without the SnakeYAML adapter now fails agent startup before that provider can run; preserve lazy missing-adapter failures for operations that actually need them.\n\n**Why:** SDK 1.69's [SPI configuration path](https://github.com/open-telemetry/opentelemetry-java/blob/v1.69.0/sdk-extensions/autoconfigure/src/main/java/io/opentelemetry/sdk/autoconfigure/DeclarativeConfigUtil.java#L50-L66) passes the supplied model to create without parsing YAML. [Provider resolution](https://github.com/open-telemetry/opentelemetry-java/blob/v1.69.0/sdk-extensions/declarative-config/src/main/java/io/opentelemetry/sdk/autoconfigure/declarativeconfig/internal/DeclarativeConfigProviderLoader.java#L86-L95) throws when no adapter is registered, and the propagated exception reaches the [agent startup-failure branch](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0b42b83c4cdebb96387c899bcf464ae69ada4e28/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/AgentStarterImpl.java#L98-L114).",
+      "created": "2026-12-12T19:55:15Z",
+      "hunk": "@@ -295,6 +308,97 @@ private static void installEarlyInstrumentation(\n     agentBuilder.installOn(instrumentation);\n   }\n \n+  private static void initializeDeclarativeConfigProviders(ClassLoader extensionClassLoader) {\n+    try {\n+      Class<?> providerLoader =\n+          Class.forName(\n+              \"io.opentelemetry.sdk.autoconfigure.declarativeconfig.internal.DeclarativeConfigProviderLoader\",\n+              true,\n+              extensionClassLoader);\n+      Method resolveProvider =\n+          providerLoader.getDeclaredMethod(\n+              \"resolveProvider\",\n+              AtomicReference.class,\n+              Class.class,\n+              ComponentLoader.class,\n+              String.class);\n+      resolveProvider.setAccessible(true);\n+      ComponentLoader componentLoader = ComponentLoader.forClassLoader(extensionClassLoader);\n+      initializeDeclarativeConfigProvider(\n+          providerLoader,\n+          resolveProvider,\n+          \"MAPPER\",\n+          DeclarativeConfigurationMapper.class,\n+          componentLoader,\n+          \"No DeclarativeConfigurationMapper provider is available. Add the optional opentelemetry-sdk-extension-declarative-config-jackson2 artifact or register a custom mapper provider.\");\n+      initializeDeclarativeConfigProvider(\n+          providerLoader,\n+          resolveProvider,\n+          \"YAML_PARSER\",\n+          DeclarativeConfigurationYamlParser.class,\n+          componentLoader,\n+          \"No DeclarativeConfigurationYamlParser provider is available. Add the optional opentelemetry-sdk-extension-declarative-config-snakeyaml-engine2 artifact or register a custom parser provider.\");\n+    } catch (ReflectiveOperationException e) {\n+      throw new IllegalStateException(\n+          \"Unable to initialize declarative configuration providers\", e);\n+    }\n+  }\n+\n+  private static ComponentLoader declarativeConfigComponentLoader(\n+      ClassLoader extensionClassLoader) {\n+    ComponentLoader delegate = ComponentLoader.forClassLoader(extensionClassLoader);\n+    return new ComponentLoader() {\n+      @Override\n+      public <T> Iterable<T> load(Class<T> spiClass) {\n+        Iterable<T> providers = delegate.load(spiClass);\n+        if (spiClass != DeclarativeConfigurationProvider.class) {\n+          return providers;\n+        }\n+        return () -> {\n+          Iterator<T> iterator = providers.iterator();\n+          return new Iterator<T>() {\n+            @Override\n+            public boolean hasNext() {\n+              return iterator.hasNext();\n+            }\n+\n+            @Override\n+            public T next() {\n+              // Initialize before constructing extension providers, which may parse configuration.\n+              initializeDeclarativeConfigProviders(extensionClassLoader);",
+      "id": "PRRT_kwDODJKVX87DU21e",
+      "opened": "2026-12-12T19:55:14Z",
+      "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/AgentInstaller.java",
+      "replies": [],
+      "reviewed": "0b42b83c4cdebb96387c899bcf464ae69ada4e28",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4900332101"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Restore the direct ExtendedOpenTelemetry check and getConfigProvider() call, retaining reflection only for application-side adaptation. This removes readConfigProvider() and its lookup/exception-handling machinery; add the ExtendedOpenTelemetry import and delete the helper and both reflection imports.\n\n**Why:** These unprefixed types belong to the agent's fixed SDK: the agent [bundles api-incubator](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0b42b83c4cdebb96387c899bcf464ae69ada4e28/javaagent/build.gradle.kts#L57-L63) and [relocates its API separately from application references](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0b42b83c4cdebb96387c899bcf464ae69ada4e28/conventions/src/main/kotlin/io.opentelemetry.instrumentation.javaagent-shadowing.gradle.kts#L39-L54). The [SDK 1.69 getter](https://github.com/open-telemetry/opentelemetry-java/blob/v1.69.0/api/incubator/src/main/java/io/opentelemetry/api/incubator/ExtendedOpenTelemetry.java#L13-L16) is directly accessible, so application-version differences do not require reflective access here.\n\n```suggestion\n    if (openTelemetry instanceof ExtendedOpenTelemetry) {\n      return new ApplicationOpenTelemetry156Incubator(\n          ((ExtendedOpenTelemetry) openTelemetry).getConfigProvider());\n```",
+      "created": "2026-12-12T19:55:15Z",
+      "hunk": "@@ -26,15 +26,46 @@ public class ApplicationOpenTelemetry156Incubator extends ApplicationOpenTelemet\n   @Nullable\n   private static ApplicationOpenTelemetry156Incubator create() {\n     OpenTelemetry openTelemetry = GlobalOpenTelemetry.get();\n-    if (openTelemetry instanceof ExtendedOpenTelemetry) {\n-      return new ApplicationOpenTelemetry156Incubator(\n-          ((ExtendedOpenTelemetry) openTelemetry).getConfigProvider());\n+    Object configProvider = readConfigProvider(openTelemetry);\n+    if (configProvider != null) {\n+      return new ApplicationOpenTelemetry156Incubator(configProvider);",
+      "id": "PRRT_kwDODJKVX87DU21h",
+      "opened": "2026-12-12T19:55:14Z",
+      "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.56/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_56/incubator/ApplicationOpenTelemetry156Incubator.java",
+      "replies": [],
+      "reviewed": "0b42b83c4cdebb96387c899bcf464ae69ada4e28",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4900332104"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Apply the following two agent-only changes to this existing PR in open-telemetry/opentelemetry-java-instrumentation. Update the existing head `otelbot/update-opentelemetry-sdk-main-to-1.69.0` targeting `main` directly; do not open a follow-up PR as a workaround. Keep the branch GitHub assigns to this coding session, including any platform-assigned follow-up branch if GitHub creates one. Do not rename it or create a replacement branch.\n\n1. In `instrumentation/opentelemetry-api/opentelemetry-api-1.56/javaagent`, restore direct calls to the shaded agent-side `ExtendedOpenTelemetry#getConfigProvider()` and `ConfigProvider` reads. Keep runtime adaptation only at the application-side boundary where `getInstrumentationConfig()` has the legacy incubator or stable return type. Preserve nested configuration, structured-list and default-value behavior, and the 1.56, 1.67, and stable/latest installed-agent coverage.\n\n2. In `javaagent-tooling`, replace `AgentInstaller`'s file-setting probe and `DeclarativeConfigurationProvider` iterator wrapper with one temporary agent-side shim for SDK 1.69.0. Before SDK autoconfigure, install lazy delegates for the bundled parser and mapper in the SDK's existing caches, without replacing an already resolved provider. Resolve the real adapters on first use via the SDK's defining class loader, not the bootstrap API loader or an extension-only loader. Reuse SDK resolution behavior rather than duplicating provider selection and error handling. Leave config-source precedence and the regular extension loader for `DeclarativeConfigurationProvider` and `ComponentProvider` unchanged. An extension that parses its own YAML must still work without `otel.config.file`. A provider that returns a model directly needs the mapper, not the parser; ordinary flat startup should need neither. Do not add support for parser or mapper implementations visible only from agent extension JARs.\n\nKeep the SDK pinned at 1.69.0. Do not patch SDK source or bytecode, pull in unreleased SDK changes, or make changes in the SDK repository. Keep the changes limited to these two pieces and their coverage. Run the targeted installed-agent API matrix and packaged-agent declarative and extension smoke tests, including flat, file-based, and extension-driven YAML startup. Add a focused regression check that a provider returning a model directly does not load the YAML parser. Apply the narrowest `spotlessApply` before validation, and report any relevant check you could not run.",
+      "created": "2026-12-12T20:36:07Z",
+      "hunk": "@@ -147,9 +156,13 @@ private static void installBytebuddyAgent(\n     }\n \n     installEarlyInstrumentation(agentBuilder, inst);\n+    if (System.getProperty(\"otel.config.file\") != null\n+        || System.getenv(\"OTEL_CONFIG_FILE\") != null) {\n+      initializeDeclarativeConfigProviders(extensionClassLoader);\n+    }\n \n     AutoConfiguredOpenTelemetrySdk autoConfiguredSdk =\n-        installOpenTelemetrySdk(extensionClassLoader);\n+        installOpenTelemetrySdk(declarativeConfigComponentLoader(extensionClassLoader));",
+      "id": "PRRT_kwDODJKVX87DVQUU",
+      "opened": "2026-12-12T20:36:07Z",
+      "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/AgentInstaller.java",
+      "replies": [
+        {
+          "at": "2026-12-12T21:00:48Z",
+          "body": "Implemented in `b8601ab8`.\n\nPassed:\n- `./gradlew :instrumentation:opentelemetry-api:opentelemetry-api-1.56:javaagent:test :instrumentation:opentelemetry-api:opentelemetry-api-1.56:javaagent:incubatorTest :instrumentation:opentelemetry-api:opentelemetry-api-1.56:javaagent:stableConfigTest`\n- `./gradlew -PtestLatestDeps=true :instrumentation:opentelemetry-api:opentelemetry-api-1.56:javaagent:stableConfigTest`\n- `./gradlew :smoke-tests:spotlessApply :smoke-tests:test --tests 'io.opentelemetry.smoketest.ExtensionsSmokeTest' --tests 'io.opentelemetry.smoketest.DeclarativeConfigurationSmokeTest'` (9 tests)\n- Focused `spotlessApply` for the API module, tooling, smoke tests, and test extension.\n\nCodeQL skipped Java analysis because its database exceeded the size limit.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4900605085"
+        }
+      ],
+      "reviewed": "b82cf74d0a84ec83ceaf746f84d481199345a096",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4900501720"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new shim reintroduces the extension-provider discovery issue: the SDK's defining loader cannot see mapper/parser providers in the child loaders for `otel.javaagent.extensions`. Declarative startup therefore ignores those extension implementations and uses the bundled providers. Pass `extensionClassLoader` from `AgentInstaller` into `install()` and use it for both lazy resolvers, with a packaged regression test supplying a mapper/parser provider.",
+      "created": "2026-12-12T21:14:06Z",
+      "hunk": "@@ -0,0 +1,141 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.tooling;\n+\n+import io.opentelemetry.common.ComponentLoader;\n+import io.opentelemetry.sdk.autoconfigure.declarativeconfig.internal.DeclarativeConfigProviderLoader;\n+import io.opentelemetry.sdk.autoconfigure.spi.internal.DeclarativeConfigurationMapper;\n+import io.opentelemetry.sdk.autoconfigure.spi.internal.DeclarativeConfigurationYamlParser;\n+import java.io.InputStream;\n+import java.lang.reflect.Field;\n+import java.lang.reflect.InvocationTargetException;\n+import java.lang.reflect.Method;\n+import java.util.Map;\n+import java.util.concurrent.atomic.AtomicReference;\n+import javax.annotation.Nullable;\n+\n+// SDK 1.69.0 uses the bootstrap API loader to discover providers bundled in the agent.\n+final class DeclarativeConfigProviderShim {\n+\n+  static void install() {\n+    try {\n+      Method resolve =\n+          DeclarativeConfigProviderLoader.class.getDeclaredMethod(\n+              \"resolveProvider\",\n+              AtomicReference.class,\n+              Class.class,\n+              ComponentLoader.class,\n+              String.class);\n+      resolve.setAccessible(true);\n+      ComponentLoader loader =\n+          ComponentLoader.forClassLoader(DeclarativeConfigProviderLoader.class.getClassLoader());",
+      "id": "PRRT_kwDODJKVX87DVolh",
+      "opened": "2026-12-12T21:14:07Z",
+      "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/DeclarativeConfigProviderShim.java",
+      "replies": [
+        {
+          "at": "2026-12-12T21:19:54Z",
+          "body": "The loader choice is intentional. SDK 1.68 used SnakeYAML and Jackson directly, so replacing either one through `otel.javaagent.extensions` was not supported by the released agent. `DeclarativeConfigurationProvider` and `ComponentProvider` still use the extension loader. An extension that calls `DeclarativeConfiguration.parse` uses the bundled adapters, as covered by `inlinedExtensionWithDeclarativeConfiguration`. Discovering replacement adapters in extension JARs would add a new capability rather than fix a regression.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4900693266"
+        }
+      ],
+      "reviewed": "b8601ab805cf51a6eb78b6524657cd71878382b7",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4900661956"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n// SDK 1.69.0 looks up the YAML parser and model mapper using the API's class loader.\n// In the agent, the API is bootstrap-loaded, so that lookup cannot see the bundled providers.\n// Remove this workaround once the agent uses an SDK release containing the fix:\n// https://github.com/open-telemetry/opentelemetry-java/pull/9134\n```",
+      "created": "2026-12-12T21:23:06Z",
+      "hunk": "@@ -0,0 +1,141 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.tooling;\n+\n+import io.opentelemetry.common.ComponentLoader;\n+import io.opentelemetry.sdk.autoconfigure.declarativeconfig.internal.DeclarativeConfigProviderLoader;\n+import io.opentelemetry.sdk.autoconfigure.spi.internal.DeclarativeConfigurationMapper;\n+import io.opentelemetry.sdk.autoconfigure.spi.internal.DeclarativeConfigurationYamlParser;\n+import java.io.InputStream;\n+import java.lang.reflect.Field;\n+import java.lang.reflect.InvocationTargetException;\n+import java.lang.reflect.Method;\n+import java.util.Map;\n+import java.util.concurrent.atomic.AtomicReference;\n+import javax.annotation.Nullable;\n+\n+// SDK 1.69.0 uses the bootstrap API loader to discover providers bundled in the agent.",
+      "id": "PRRT_kwDODJKVX87DVvzf",
+      "opened": "2026-12-12T21:23:06Z",
+      "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/DeclarativeConfigProviderShim.java",
+      "replies": [],
+      "reviewed": "b8601ab805cf51a6eb78b6524657cd71878382b7",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4900709046"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n\n    AutoConfiguredOpenTelemetrySdk autoConfiguredSdk =\n```",
+      "created": "2026-12-12T21:29:31Z",
+      "hunk": "@@ -28,11 +29,10 @@ public final class OpenTelemetryInstaller {\n    */\n   public static AutoConfiguredOpenTelemetrySdk installOpenTelemetrySdk(\n       ClassLoader extensionClassLoader) {\n-\n     AutoConfiguredOpenTelemetrySdk autoConfiguredSdk =",
+      "id": "PRRT_kwDODJKVX87DVzVN",
+      "opened": "2026-12-12T21:29:31Z",
+      "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/OpenTelemetryInstaller.java",
+      "replies": [],
+      "reviewed": "7598364253efbec8c01d00a8547fef54c31124f1",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21957#discussion_r4900732309"
+    }
+  ]
+}

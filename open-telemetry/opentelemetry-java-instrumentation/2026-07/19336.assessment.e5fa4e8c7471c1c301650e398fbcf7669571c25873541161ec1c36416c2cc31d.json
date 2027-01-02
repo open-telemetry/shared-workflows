@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c43add14932525df34939c1dc3aadd6ed2c7ddbc20f3163ed6938ad4f748e33c",
+  "input_digest": "e5fa4e8c7471c1c301650e398fbcf7669571c25873541161ec1c36416c2cc31d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5104ce02d7cf37302229b38911eab3e6b565d638/instrumentation/vaadin-14.2/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/834919e04ae58048fd30bf337f8396dee3ef7683/instrumentation/vaadin-14.2/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/63c8bd4c1d71a8ee63d31c6c14f9305b81f664dd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "tasks {\n  withType<Test>().configureEach {\n    usesService(gradle.sharedServices.registrations[\"testcontainersBuildService\"].service)\n    usesService(vaadinBuildService)",
+          "path": "instrumentation/vaadin-14.2/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/834919e04ae58048fd30bf337f8396dee3ef7683/instrumentation/vaadin-14.2/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "tasks {\n  withType<Test>().configureEach {\n    usesService(vaadinBuildService)",
+          "path": "instrumentation/vaadin-14.2/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5104ce02d7cf37302229b38911eab3e6b565d638/instrumentation/vaadin-14.2/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U48PL",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

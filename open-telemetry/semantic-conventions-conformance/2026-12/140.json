@@ -1,0 +1,256 @@
+{
+  "head": "043ee49e4fe0ba39baaf75230fc02a7b161f2aaf",
+  "merge": "e9237913cd3283b8e63fb10eb898851471a6ebb3",
+  "merged": "2026-12-11T22:38:53Z",
+  "missing_roots": 0,
+  "number": 140,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This path names the parent directory, but the binary crate and `conformance.yaml` are under `tower/opentelemetry-instrumentation-tower/server/`. As written, the directory map is inconsistent with the other binary entries and points to a directory without the package manifest.",
+      "created": "2026-08-29T21:56:12Z",
+      "hunk": "@@ -9,16 +9,19 @@ actix-web/scenarios/                           plain Actix Web server workload\n actix-web/opentelemetry-actix-web/server/     traced and measured server binary\n awc/scenarios/                                 plain awc client workload\n awc/opentelemetry-actix-web/client/            traced client binary\n+tower/scenarios/                               plain Axum/Tower server workload\n+tower/opentelemetry-instrumentation-tower/     traced and measured server binary",
+      "id": "PRRT_kwDOTuzK5c6dc8t_",
+      "opened": "2026-08-29T21:56:12Z",
+      "path": "scenarios/http/rust/README.md",
+      "replies": [],
+      "reviewed": "4c74d2e792be16f579783e88d758725c0587c7af",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/140#discussion_r3887782554"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The shared contract sends `/users/123?fields=name&verbose=true`, but this coverage has no `url.query`; because this list is the union of observed span attributes, none of the server spans recorded it. HTTP server semantic conventions mark `url.query` conditionally required whenever a query is received, yet the findings array also omits that violation, so this scenario silently underreports an instrumentation gap. Extend the HTTP validation to check this contract-specific condition, regenerate this file, and include the gap in the scenario documentation.",
+      "created": "2026-08-30T01:20:35Z",
+      "hunk": "@@ -0,0 +1,191 @@\n+{\n+  \"spans\": {\n+    \"http.server\": [\n+      \"http.request.method\",\n+      \"http.response.status_code\",\n+      \"http.route\",\n+      \"url.path\",",
+      "id": "PRRT_kwDOTuzK5c6dd6HM",
+      "opened": "2026-08-30T01:20:35Z",
+      "path": "scenarios/http/rust/tower/opentelemetry-instrumentation-tower/server/data.json",
+      "replies": [
+        {
+          "at": "2026-08-30T01:40:35Z",
+          "body": "Addressed in 26cd6e87dc62ed6d2353a84dc8f28e4b1f917909.\n\nAnalysis: The policy could not distinguish the query request from the query-free request after instrumentation omitted `url.query`, because both requests used `/users/123`. The contract now uses `/users/456` for the query exchange. The policy can identify that request by `url.path` and report the missing conditionally required attribute. The regenerated Tower coverage and Rust scenario documentation record the gap.\n\nUpsides: Coverage now reports a real Tower instrumentation gap. The distinct request path avoids false positives on conforming server spans that receive no query string. Tests cover both missing and present `url.query` cases.\n\nDownsides: The shared query exchange now uses user ID 456, so each language's contract test expectation changes with it.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/140#discussion_r3888185448"
+        }
+      ],
+      "reviewed": "456cfe1bc22cb69c57c2b6bdc1c72d528a463a90",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/140#discussion_r3888153787"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Changing this request to `/users/456` creates additional signal names for route-less servers, but their committed coverage was not regenerated. The ASGI snapshot currently contains only `GET /users/123` and its receive/send child findings (`scenarios/http/python/asgi/opentelemetry-asgi/server/data.json:153-179`), and WSGI likewise only contains `GET /users/123` (`scenarios/http/python/wsgi/opentelemetry-wsgi/server/data.json:86-94`). The Python scenario CI reruns every package and rejects coverage diffs, so these snapshots will change when the query request is emitted as `/users/456`. Please regenerate and commit the affected existing server `data.json` files.",
+      "created": "2026-08-30T01:43:43Z",
+      "hunk": "@@ -19,9 +19,9 @@\n     {\n       \"description\": \"A query string, which is its own attribute (`url.query`) and must not leak into `http.route`, `url.path` or the span name.\",\n       \"method\": \"GET\",\n-      \"path\": \"/users/123?fields=name&verbose=true\",\n+      \"path\": \"/users/456?fields=name&verbose=true\",",
+      "id": "PRRT_kwDOTuzK5c6deAN5",
+      "opened": "2026-08-30T01:43:43Z",
+      "path": "tools/http/test-client/contract.json",
+      "replies": [
+        {
+          "at": "2026-08-30T01:52:43Z",
+          "body": "Addressed in 3abcb456d8ac23062d9c5ba42247423623b98ebe.\n\nAnalysis: ASGI and WSGI omit `http.route`, so their span names use each concrete request path. The distinct query path adds `GET /users/456` findings while preserving the findings for the query-free `/users/123` request. Regenerating both scenarios records the additional server and ASGI child-span findings.\n\nUpsides: The committed coverage now matches the shared contract for every route-less server scenario. Python scenario CI no longer finds stale snapshots.\n\nDownsides: The coverage files contain more findings because each concrete user path remains a separate unbounded-cardinality span name until those instrumentations emit `http.route`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/140#discussion_r3888204885"
+        }
+      ],
+      "reviewed": "26cd6e87dc62ed6d2353a84dc8f28e4b1f917909",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/140#discussion_r3888190434"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "This exact match makes the rule a no-op for the other thing the query request exists to catch: an instrumentation that leaks the query into `url.path` fails the equality, so no finding is reported and nothing else checks `url.path`. Matching on the path before any `?` would report the missing attribute and let you flag the leak too.",
+      "created": "2026-08-30T16:48:56Z",
+      "hunk": "@@ -69,6 +69,23 @@ deny contains _http_span_finding(\n \tnot _http_has_attr(input.sample.span, attr_name)\n }\n \n+# The contract gives its query request a distinct path so this policy can\n+# identify that request after an instrumentation omits `url.query`.\n+deny contains _http_span_finding(\n+\t\"required_attribute_not_present\",\n+\t\"violation\",\n+\tinput.sample.span,\n+\t{\"attribute_key\": \"url.query\", \"kind\": \"server\"},\n+\tsprintf(\n+\t\t\"Span '%v' is missing required attribute 'url.query' for contract request '/users/456?fields=name&verbose=true'\",\n+\t\t[input.sample.span.name],\n+\t),\n+) if {\n+\t_http_span_kind(input.sample.span) == \"server\"\n+\t_http_attr_value(input.sample.span, \"url.path\") == \"/users/456\"",
+      "id": "PRRT_kwDOTuzK5c6dijDS",
+      "opened": "2026-09-06T04:34:43Z",
+      "path": "tools/http/runner/src/http_conformance/policies/http_span_validation.rego",
+      "replies": [
+        {
+          "at": "2026-09-09T22:24:31Z",
+          "body": "a60d35a1af1c47374d25a923d41397ba968b3e4d",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/140#discussion_r3973545935"
+        }
+      ],
+      "reviewed": "165255fcbb1f12eb7c31b92bac55a989185e4268",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/140#discussion_r3889950380"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: when the send fails the server task has already ended with the real error, and that error is dropped in favor of a generic BrokenPipe. Await `server` in that branch and return its error instead.",
+      "created": "2026-08-30T16:48:56Z",
+      "hunk": "@@ -0,0 +1,47 @@\n+// Copyright The OpenTelemetry Authors\n+// SPDX-License-Identifier: Apache-2.0\n+\n+use std::error::Error;\n+use std::io;\n+\n+use opentelemetry_instrumentation_tower::HTTPLayer;\n+use otel_conformance_scenario_sdk::ScenarioSdk;\n+use tokio::sync::oneshot;\n+\n+type BoxError = Box<dyn Error>;\n+\n+#[tokio::main]\n+async fn main() -> Result<(), BoxError> {\n+    let sdk = ScenarioSdk::initialize()?;\n+    let result = run().await;\n+    let shutdown = tokio::task::spawn_blocking(move || sdk.shutdown()).await?;\n+    result?;\n+    shutdown?;\n+    Ok(())\n+}\n+\n+async fn run() -> Result<(), BoxError> {\n+    let port = otel_conformance_http::scenario_port()?;\n+    let app = tower_scenarios::router().layer(HTTPLayer::new());\n+    let listener = tokio::net::TcpListener::bind((\"127.0.0.1\", port)).await?;\n+    let (shutdown_sender, shutdown_receiver) = oneshot::channel();\n+    let server = tokio::spawn(async move {\n+        axum::serve(listener, app)\n+            .with_graceful_shutdown(async move {\n+                shutdown_receiver.await.ok();\n+            })\n+            .await\n+    });\n+\n+    let wait = tokio::task::spawn_blocking(otel_conformance_scenario::wait_for_eof).await?;\n+    shutdown_sender.send(()).map_err(|()| {",
+      "id": "PRRT_kwDOTuzK5c6dijDU",
+      "opened": "2026-09-06T04:34:43Z",
+      "path": "scenarios/http/rust/tower/opentelemetry-instrumentation-tower/server/src/main.rs",
+      "replies": [
+        {
+          "at": "2026-09-09T22:24:32Z",
+          "body": "8168d0edaa612ad511582eb5c4dc8d81588e9157",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/140#discussion_r3973545941"
+        }
+      ],
+      "reviewed": "165255fcbb1f12eb7c31b92bac55a989185e4268",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/140#discussion_r3889950383"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "kamphaus"
+      },
+      "body": "This changes the measured traffic for every server scenario. On `main` there are server scenarios this branch doesn't have yet (PHP cakephp/codeigniter/laravel/psr15/symfony/wordpress/yii, Go `obi`), and their `data.json` doesn't include this request or the new `url.query` finding. wordpress, whose spans don't record `http.route`, will probably also get a new `GET /users/456` span-name finding. Could they be regenerated once this is rebased? Or, if the contract/policy change becomes its own PR, could they be regenerated there?",
+      "created": "2026-11-08T17:02:29Z",
+      "hunk": "@@ -38,14 +38,15 @@ scenarios:\n                 present: true\n       events: []\n \n+  # The distinct user path identifies this request even when url.query is missing.\n   - description: Sends a request with a query string.\n     action:\n       request:\n         method: GET\n-        path: /users/123?fields=name&verbose=true\n+        path: /users/456?fields=name&verbose=true",
+      "id": "PRRT_kwDOTuzK5c61CkQR",
+      "opened": "2026-11-08T17:03:43Z",
+      "path": "tools/http/test-client/contract.yaml",
+      "replies": [
+        {
+          "at": "2026-12-05T21:20:34Z",
+          "body": "The shared contract and policy changes moved to #479, which targets `main`. The Go and PHP runs there confirmed the committed coverage is current, including an updated WordPress snapshot. This PR keeps the original contract.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/140#discussion_r4813392651"
+        }
+      ],
+      "reviewed": "94e18b8b0dea71f5a9d3afff753cc416639610dc",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/140#discussion_r4507027485"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "kamphaus"
+      },
+      "body": "`url.query` is Conditionally Required in semconv, but this reuses the rule id `required_attribute_not_present`, which is also used for unconditionally required attributes like `url.path` and `url.scheme`. Readers of the report then can't tell \"missing a required attribute\" apart from \"missing an attribute that's required only because the request had a query\". What about a distinct id, for example `conditionally_required_attribute_not_present`?",
+      "created": "2026-11-08T17:02:29Z",
+      "hunk": "@@ -69,6 +69,41 @@ deny contains _http_span_finding(\n \tnot _http_has_attr(input.sample.span, attr_name)\n }\n \n+# The contract gives its query request a distinct path so this policy can\n+# identify that request after an instrumentation omits `url.query`.\n+deny contains _http_span_finding(\n+\t\"required_attribute_not_present\",",
+      "id": "PRRT_kwDOTuzK5c61CkQV",
+      "opened": "2026-11-08T17:03:43Z",
+      "path": "tools/http/runner/src/http_conformance/policies/http_span_validation.rego",
+      "replies": [
+        {
+          "at": "2026-12-05T21:20:35Z",
+          "body": "A separate ID would make the conditional requirement easier to distinguish in the report. The `url.query` rule moved to #479, so the rule ID is a decision for that PR. There is no query policy change left here.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/140#discussion_r4813392673"
+        }
+      ],
+      "reviewed": "94e18b8b0dea71f5a9d3afff753cc416639610dc",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/140#discussion_r4507027490"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "kamphaus"
+      },
+      "body": "Keying the rule on one hard-coded path, plus the hard-coded request string in the message, ties the shared policy to a single contract entry. If the path changes or another query request is added, this check silently stops firing. Could the expectation live in the contract instead? The query scenario already has an `expect` block, so it could state that SERVER spans must carry `url.query`, and the policy could check that generically.",
+      "created": "2026-11-08T17:02:29Z",
+      "hunk": "@@ -69,6 +69,41 @@ deny contains _http_span_finding(\n \tnot _http_has_attr(input.sample.span, attr_name)\n }\n \n+# The contract gives its query request a distinct path so this policy can\n+# identify that request after an instrumentation omits `url.query`.\n+deny contains _http_span_finding(\n+\t\"required_attribute_not_present\",\n+\t\"violation\",\n+\tinput.sample.span,\n+\t{\"attribute_key\": \"url.query\", \"kind\": \"server\"},\n+\tsprintf(\n+\t\t\"Span '%v' is missing required attribute 'url.query' for contract request '/users/456?fields=name&verbose=true'\",\n+\t\t[input.sample.span.name],\n+\t),\n+) if {\n+\t_http_span_kind(input.sample.span) == \"server\"\n+\tpath := _http_attr_value(input.sample.span, \"url.path\")\n+\tis_string(path)\n+\tsplit(path, \"?\")[0] == \"/users/456\"",
+      "id": "PRRT_kwDOTuzK5c61CkQY",
+      "opened": "2026-11-08T17:03:43Z",
+      "path": "tools/http/runner/src/http_conformance/policies/http_span_validation.rego",
+      "replies": [
+        {
+          "at": "2026-12-05T21:20:34Z",
+          "body": "This rule moved to #479. Its policy test reads the query request from the contract, so a path mismatch or a second query case fails the test rather than silently skipping validation. If we need more query cases, I'd use the contract expectations rather than hard-code more paths.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/140#discussion_r4813392652"
+        }
+      ],
+      "reviewed": "94e18b8b0dea71f5a9d3afff753cc416639610dc",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/140#discussion_r4507027494"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "kamphaus"
+      },
+      "body": "With both lookups now on `/users/456`, and no `/users/456` entry without a query in the contract, `plain` and `withQuery` resolve to the same exchange, so this assertion can't fail. Before, it compared the `/users/123` exchange with the query exchange, which is what the test name describes. The same applies to `aQueryStringDoesNotChangeWhichExchangeAnswers` in `HttpContractTest.java` and to `answers the same exchange with or without a query string` in `contract.test.js`. Maybe compare `/users/123` against `/users/123?...` (an unknown-query fallback), or rewrite the test around what it should now guarantee?",
+      "created": "2026-11-08T17:02:29Z",
+      "hunk": "@@ -59,9 +59,9 @@ public void AScenarioIndexThatIsNotSetSaysSo()\n     [Fact]\n     public void AQueryStringDoesNotChangeWhichExchangeAnswers()\n     {\n-        var plain = Assert.IsType<HttpContract.Exchange>(HttpContract.Find(\"GET\", \"/users/123\"));\n+        var plain = Assert.IsType<HttpContract.Exchange>(HttpContract.Find(\"GET\", \"/users/456\"));",
+      "id": "PRRT_kwDOTuzK5c61CkQa",
+      "opened": "2026-11-08T17:03:43Z",
+      "path": "tools/http/test-client/dotnet/OpenTelemetry.Conformance.Http.Tests/HttpContractTests.cs",
+      "replies": [
+        {
+          "at": "2026-12-05T21:20:35Z",
+          "body": "These comparisons no longer prove exact-query lookup because the plain request can fall back to the same exchange. The test changes moved to #479. That's where the .NET, Java, and JS tests can cover exact matches and unknown-query fallback separately, as Go does.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/140#discussion_r4813392667"
+        }
+      ],
+      "reviewed": "94e18b8b0dea71f5a9d3afff753cc416639610dc",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/140#discussion_r4507027496"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "kamphaus"
+      },
+      "body": "Question: the routes and `http.route` here come from Axum's router (via `MatchedPath`), and Tower only provides the middleware layer. Should this be `axum`, or is `tower` the intended label for reporting purposes? A plain Tower service without an Axum router wouldn't produce the `http.route` and templated span names recorded here.",
+      "created": "2026-11-08T17:02:29Z",
+      "hunk": "@@ -0,0 +1,15 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+runner: http-conformance\n+instrumented_library: tower",
+      "id": "PRRT_kwDOTuzK5c61CkQd",
+      "opened": "2026-11-08T17:03:43Z",
+      "path": "scenarios/http/rust/tower/opentelemetry-instrumentation-tower/server/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-05T21:30:03Z",
+          "body": "`tower` is intentional. In [0515df2d](https://github.com/open-telemetry/semantic-conventions-conformance/commit/0515df2d4e8de2caf7cc6e6a1ab0ea8daa93e900) I switched to a plain Tower service and use Hyper only for HTTP/1 transport. Without the Axum router, the spans have method-only names and omit `http.route`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/140#discussion_r4813430344"
+        }
+      ],
+      "reviewed": "94e18b8b0dea71f5a9d3afff753cc416639610dc",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/140#discussion_r4507027500"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "kamphaus"
+      },
+      "body": "If `run()` fails (for example, the bind fails) and the SDK shutdown task then panics, the `?` here returns the `JoinError` and the original `run()` error is lost. Would it be worth reporting `result` first? Also, the Actix binary checks these in the opposite order. It would be nice if both binaries behaved the same way.",
+      "created": "2026-11-08T17:02:29Z",
+      "hunk": "@@ -0,0 +1,160 @@\n+// Copyright The OpenTelemetry Authors\n+// SPDX-License-Identifier: Apache-2.0\n+\n+use std::error::Error;\n+use std::io;\n+\n+use opentelemetry_instrumentation_tower::HTTPLayer;\n+use otel_conformance_scenario_sdk::ScenarioSdk;\n+use tokio::sync::oneshot;\n+\n+type BoxError = Box<dyn Error>;\n+\n+#[tokio::main]\n+async fn main() -> Result<(), BoxError> {\n+    let sdk = ScenarioSdk::initialize()?;\n+    let result = run().await;\n+    let shutdown = tokio::task::spawn_blocking(move || sdk.shutdown()).await?;",
+      "id": "PRRT_kwDOTuzK5c61CkQg",
+      "opened": "2026-11-08T17:03:43Z",
+      "path": "scenarios/http/rust/tower/opentelemetry-instrumentation-tower/server/src/main.rs",
+      "replies": [
+        {
+          "at": "2026-12-05T21:30:03Z",
+          "body": "Fixed in [645391cb](https://github.com/open-telemetry/semantic-conventions-conformance/commit/645391cb8fbfc1b7ac807b615818feee3e1aa64c). Both Tower and Actix still wait for SDK shutdown so telemetry can flush, but report the `run()` error before either a join error or an SDK shutdown error.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/140#discussion_r4813430338"
+        }
+      ],
+      "reviewed": "94e18b8b0dea71f5a9d3afff753cc416639610dc",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/140#discussion_r4507027503"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "kamphaus"
+      },
+      "body": "Minor: when the server has already exited, this branch ignores `wait`. When it hasn't, `wait` is checked before the server result. So a stdin error is reported or dropped depending on timing. More broadly, this start/wait-for-EOF/graceful-stop logic duplicates the Actix binary's, and the two already order errors differently. Could it move into `tools/rust/scenario` so fixes like \"Propagate Actix server task failures during shutdown\" apply to both?",
+      "created": "2026-11-08T17:02:29Z",
+      "hunk": "@@ -0,0 +1,160 @@\n+// Copyright The OpenTelemetry Authors\n+// SPDX-License-Identifier: Apache-2.0\n+\n+use std::error::Error;\n+use std::io;\n+\n+use opentelemetry_instrumentation_tower::HTTPLayer;\n+use otel_conformance_scenario_sdk::ScenarioSdk;\n+use tokio::sync::oneshot;\n+\n+type BoxError = Box<dyn Error>;\n+\n+#[tokio::main]\n+async fn main() -> Result<(), BoxError> {\n+    let sdk = ScenarioSdk::initialize()?;\n+    let result = run().await;\n+    let shutdown = tokio::task::spawn_blocking(move || sdk.shutdown()).await?;\n+    result?;\n+    shutdown?;\n+    Ok(())\n+}\n+\n+async fn run() -> Result<(), BoxError> {\n+    let port = otel_conformance_http::scenario_port()?;\n+    let app = tower_scenarios::router().layer(HTTPLayer::new());\n+    let listener = tokio::net::TcpListener::bind((\"127.0.0.1\", port)).await?;\n+    let (shutdown_sender, shutdown_receiver) = oneshot::channel();\n+    let server = tokio::spawn(async move {\n+        axum::serve(listener, app)\n+            .with_graceful_shutdown(async move {\n+                shutdown_receiver.await.ok();\n+            })\n+            .await\n+    });\n+\n+    let wait = tokio::task::spawn_blocking(otel_conformance_scenario::wait_for_eof).await?;\n+    shutdown_server(shutdown_sender, server, wait).await\n+}\n+\n+async fn shutdown_server(\n+    shutdown_sender: oneshot::Sender<()>,\n+    server: tokio::task::JoinHandle<io::Result<()>>,\n+    wait: io::Result<()>,\n+) -> Result<(), BoxError> {\n+    if shutdown_sender.send(()).is_err() {",
+      "id": "PRRT_kwDOTuzK5c61CkQj",
+      "opened": "2026-11-08T17:03:43Z",
+      "path": "scenarios/http/rust/tower/opentelemetry-instrumentation-tower/server/src/main.rs",
+      "replies": [
+        {
+          "at": "2026-12-05T21:30:03Z",
+          "body": "Fixed in [bf943178](https://github.com/open-telemetry/semantic-conventions-conformance/commit/bf943178c956afbbf5e64a24849c3c9f054c9597). Tower now reports server errors before stdin errors whether or not the shutdown signal gets through. Stdin errors still propagate if the server succeeds. I kept the Actix and Hyper shutdown code in their respective launchers rather than extracting a helper in this PR.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/140#discussion_r4813430356"
+        }
+      ],
+      "reviewed": "94e18b8b0dea71f5a9d3afff753cc416639610dc",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/140#discussion_r4507027506"
+    }
+  ]
+}

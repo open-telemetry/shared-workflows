@@ -1,0 +1,287 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "3b25e482920a21d635e84526893fcdf62f717f4f3d77555318c0a2e727d3877c",
+  "input_digest": "05bd73549c973c0a3137e96b9c3b9e122b29c77c55ddeb0a49619b3f823a92cf",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fffa86e104095a19c38bfe28e6fe8140c4daa79f/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_completions_unit.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2d4d4c4b45582ac374643e92eb4d76c70cea9e44/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_completions_unit.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2d4d4c4b45582ac374643e92eb4d76c70cea9e44/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_completions_unit.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assert raised.value is error\n    (span,) = span_exporter.get_finished_spans()\n    assert span.name == \"chat gpt-4\"\n    assert span.status.status_code == StatusCode.ERROR\n    assert span.attributes[ErrorAttributes.ERROR_TYPE] == \"ConnectionError\"\n    if content_mode[1] == \"span_only\":\n        assert_messages_attribute(\n            span.attributes[GenAIAttributes.GEN_AI_INPUT_MESSAGES],\n            _expected_input_messages([\"hi\"]),\n        )\n        assert_messages_attribute(\n            span.attributes[GenAIAttributes.GEN_AI_OUTPUT_MESSAGES],\n            format_simple_expected_output_message(\n                \"hello\", finish_reason=\"error\"\n            ),\n        )\n    else:\n        assert GenAIAttributes.GEN_AI_INPUT_MESSAGES not in span.attributes\n        assert GenAIAttributes.GEN_AI_OUTPUT_MESSAGES not in span.attributes",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_completions_unit.py",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2d4d4c4b45582ac374643e92eb4d76c70cea9e44/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_completions_unit.py"
+        },
+        "reviewed": {
+          "excerpt": "    assert raised.value is error\n    (span,) = span_exporter.get_finished_spans()\n    assert span.name == \"chat gpt-4\"\n    assert span.status.status_code == StatusCode.ERROR\n    assert span.attributes[ErrorAttributes.ERROR_TYPE] == \"ConnectionError\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_completions_unit.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fffa86e104095a19c38bfe28e6fe8140c4daa79f/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_completions_unit.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87AphSS",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fffa86e104095a19c38bfe28e6fe8140c4daa79f/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2d4d4c4b45582ac374643e92eb4d76c70cea9e44/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    async def _advance(self, read: Callable[[], Awaitable[ChunkT]]) -> ChunkT:\n        with self._execution_context():\n            try:\n                with self._reading():\n                    chunk = await read()\n            except StopAsyncIteration:\n                self._finalize_success()\n                raise\n            except BaseException as error:\n                self._finalize_failure(error)\n                raise\n\n            return self._finish_chunk(chunk)",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2d4d4c4b45582ac374643e92eb4d76c70cea9e44/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        },
+        "reviewed": {
+          "excerpt": "    async def _advance(self, read: Callable[[], Awaitable[ChunkT]]) -> ChunkT:\n        with self._execution_context():\n            try:\n                with _reading(self):\n                    chunk = await read()\n            except StopAsyncIteration:\n                self._finalize_success()\n                raise\n            except BaseException as error:\n                self._finalize_failure(error)\n                raise\n\n            invocation = self._self_invocation",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fffa86e104095a19c38bfe28e6fe8140c4daa79f/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87AphTI",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/43269c1b5b01c4c548eb283bc1acad6d9bed5a50/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2d4d4c4b45582ac374643e92eb4d76c70cea9e44/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @contextmanager\n    def _reading(self) -> Iterator[None]:\n        self._self_reader = self._reader()\n        try:\n            yield\n        finally:\n            self._self_reader = None",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2d4d4c4b45582ac374643e92eb4d76c70cea9e44/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        },
+        "reviewed": {
+          "excerpt": "def _reading(stream: object) -> Iterator[_StreamRead]:\n    read = _StreamRead(stream)\n    read.token = _active_reads.set((*_active_reads.get(), read))\n    try:\n        yield read\n    finally:\n        # A task spawned by the SDK can outlive the read and retain its context.\n        _active_reads.reset(read.token)\n        read.token = None\n        read.stream = None",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/43269c1b5b01c4c548eb283bc1acad6d9bed5a50/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87A-TRR",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ebeb6d9e9a57dca530399b3e20dc2edaa7e47a1b/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2d4d4c4b45582ac374643e92eb4d76c70cea9e44/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @contextmanager\n    def _reading(self) -> Iterator[None]:\n        self._self_reader = self._reader()\n        try:\n            yield\n        finally:\n            self._self_reader = None\n\n    def _finalize_success(self) -> None:\n        if self._self_finalized:\n            return\n        # SDK cleanup can close the response inside a read before raising.\n        # A close from another asyncio task or thread ends the stream immediately.\n        reader = self._self_reader\n        if reader is not None and reader == self._reader():\n            self._self_close_requested = True\n            return\n        self._self_finalized = True\n        self._on_stream_end()",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2d4d4c4b45582ac374643e92eb4d76c70cea9e44/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        },
+        "reviewed": {
+          "excerpt": "def _defer_close(stream: object) -> bool:\n    reads = _active_reads.get()\n    for read in reversed(reads):\n        token = read.token\n        if read.stream is not stream or token is None:\n            continue\n        # A copied context inherits the read, but only its original context\n        # can reset the token. Restore the full stack, including nested reads.\n        try:\n            _active_reads.reset(token)\n        except (ValueError, RuntimeError):\n            continue\n        read.token = _active_reads.set(reads)\n        read.close_requested = True\n        return True\n    return False",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ebeb6d9e9a57dca530399b3e20dc2edaa7e47a1b/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87BHekV",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c152c2a81c5b62be959692e730f5e43b89de4857/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2d4d4c4b45582ac374643e92eb4d76c70cea9e44/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @contextmanager\n    def _reading(self) -> Iterator[None]:\n        self._self_reader = self._reader()\n        try:\n            yield\n        finally:\n            self._self_reader = None\n\n    def _finalize_success(self) -> None:\n        if self._self_finalized:\n            return\n        # SDK cleanup can close the response inside a read before raising.\n        # A close from another asyncio task or thread ends the stream immediately.\n        reader = self._self_reader\n        if reader is not None and reader == self._reader():\n            self._self_close_requested = True\n            return\n        self._self_finalized = True\n        self._on_stream_end()",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2d4d4c4b45582ac374643e92eb4d76c70cea9e44/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        },
+        "reviewed": {
+          "excerpt": "@contextmanager\ndef _reading(\n    stream: object, task: asyncio.Task[object] | None = None\n) -> Iterator[_StreamRead]:\n    reads = _active_reads.get()\n    if reads:\n        # A continuation can inherit reads that ended before it started.\n        reads = tuple(active for active in reads if active.stream is not None)\n    read = _StreamRead(stream, task)\n    read.token = _active_reads.set((*reads, read))\n    try:\n        yield read\n    finally:\n        # A task spawned by the SDK can outlive the read and retain its context.\n        _active_reads.reset(read.token)\n        read.token = None\n        read.stream = None\n        read.task = None\n\n\ndef _defer_close(stream: object) -> bool:\n    reads = _active_reads.get()\n    for read in reversed(reads):\n        token = read.token\n        if read.stream is not stream or token is None:\n            continue\n        # Separate tasks can share the exact same Context.\n        if read.task is not None and read.task is not _current_task():\n            continue\n        # A copied context inherits the read, but only its original context\n        # can reset the token. Restore the full stack, including nested reads.\n        try:\n            _active_reads.reset(token)\n        except (ValueError, RuntimeError):\n            continue\n        read.token = _active_reads.set(reads)\n        read.close_requested = True\n        return True\n    return False",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c152c2a81c5b62be959692e730f5e43b89de4857/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Cskrv",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/93493b0cd2e83eb5647774e3b014cf6f38c6fda4/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2d4d4c4b45582ac374643e92eb4d76c70cea9e44/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2d4d4c4b45582ac374643e92eb4d76c70cea9e44/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @contextmanager\n    def _reading(self) -> Iterator[None]:\n        self._self_reader = self._reader()\n        try:\n            yield\n        finally:\n            self._self_reader = None\n\n    def _finalize_success(self) -> None:\n        if self._self_finalized:\n            return\n        # SDK cleanup can close the response inside a read before raising.\n        # A close from another asyncio task or thread ends the stream immediately.\n        reader = self._self_reader\n        if reader is not None and reader == self._reader():\n            self._self_close_requested = True\n            return\n        self._self_finalized = True\n        self._on_stream_end()",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2d4d4c4b45582ac374643e92eb4d76c70cea9e44/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        },
+        "reviewed": {
+          "excerpt": "    read = _StreamRead(stream, task)\n    stack = (*reads, read)\n    read.token = _active_reads.set(stack)\n    try:\n        yield read\n    finally:\n        current = _active_reads.get()\n        if current is stack:\n            _active_reads.reset(read.token)\n        else:\n            # Tasks sharing a Context can finish out of order. Resetting the\n            # token would discard newer reads or restore completed ones.\n            _active_reads.set(\n                tuple(active for active in current if active is not read)\n            )\n        # A task spawned by the SDK can outlive the read and retain its context.\n        read.token = None\n        read.stream = None\n        read.task = None\n\n\ndef _defer_close(stream: object) -> bool:\n    reads = _active_reads.get()\n    for read in reversed(reads):\n        token = read.token\n        if read.stream is not stream or token is None:\n            continue\n        # Separate tasks can share the exact same Context.\n        if read.task is not None and read.task is not _current_task():\n            continue\n        # A copied context inherits the read, but only its original context\n        # can reset the token. Restore the full stack, including nested reads.\n        try:\n            _active_reads.reset(token)\n        except (ValueError, RuntimeError):\n            continue\n        read.token = _active_reads.set(reads)\n        read.close_requested = True\n        return True\n    return False",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/93493b0cd2e83eb5647774e3b014cf6f38c6fda4/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87DKHLq",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e86c884f1dc56a5b9371f4fa6a36656a092b42b5/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2d4d4c4b45582ac374643e92eb4d76c70cea9e44/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+      ],
+      "id": "PRRT_kwDOSbspP87DmnrY",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cbecdcda53f938ab4bfe8f221005d0984c94f3ca/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/_sse_transport.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2d4d4c4b45582ac374643e92eb4d76c70cea9e44/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/_sse_transport.py"
+      ],
+      "id": "PRRT_kwDOSbspP87EL5-5",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cbecdcda53f938ab4bfe8f221005d0984c94f3ca/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2d4d4c4b45582ac374643e92eb4d76c70cea9e44/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    _reader = staticmethod(_async_reader)\n\n    def __init__(\n        self,\n        stream: _AsyncStream[ChunkT],\n        invocation: _StreamInvocation | None = None,\n    ):\n        super().__init__(stream)\n        self._init_telemetry(invocation)\n        self._bind_stream(stream)",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2d4d4c4b45582ac374643e92eb4d76c70cea9e44/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        },
+        "reviewed": {
+          "excerpt": "    def __init__(\n        self,\n        stream: _AsyncStream[ChunkT],\n        invocation: _StreamInvocation | None = None,\n    ):\n        super().__init__(stream)\n        self._self_finalized = False\n        self._self_get_reader = _async_reader\n        self._self_readers = {}\n        self._self_invocation = invocation\n        _mark_streamed(invocation)\n        self._bind_stream(stream)",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cbecdcda53f938ab4bfe8f221005d0984c94f3ca/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87EL5-r",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cbecdcda53f938ab4bfe8f221005d0984c94f3ca/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2d4d4c4b45582ac374643e92eb4d76c70cea9e44/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _finish_chunk(self, chunk: ChunkT) -> ChunkT:\n        invocation = self._self_invocation\n        if isinstance(invocation, InferenceInvocation):",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2d4d4c4b45582ac374643e92eb4d76c70cea9e44/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _finish_chunk(\n        self,\n        chunk: ChunkT,\n        read: _StreamRead,\n        invocation: _StreamInvocation | None,\n    ) -> ChunkT:\n        if isinstance(invocation, InferenceInvocation):",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cbecdcda53f938ab4bfe8f221005d0984c94f3ca/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87EL5-y",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cbecdcda53f938ab4bfe8f221005d0984c94f3ca/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2d4d4c4b45582ac374643e92eb4d76c70cea9e44/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cbecdcda53f938ab4bfe8f221005d0984c94f3ca/util/opentelemetry-util-genai/test-requirements.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2d4d4c4b45582ac374643e92eb4d76c70cea9e44/util/opentelemetry-util-genai/test-requirements.txt"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _async_reader() -> _Reader:\n    try:\n        task = asyncio.current_task()\n    except RuntimeError:\n        task = None\n    return task if task is not None else threading.get_ident()",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2d4d4c4b45582ac374643e92eb4d76c70cea9e44/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        },
+        "reviewed": {
+          "excerpt": "def _async_reader() -> Hashable:\n    try:\n        task = asyncio.current_task()\n    except RuntimeError:\n        task = None\n    if task is not None:\n        return task\n\n    # Trio is optional and may be imported after instrumentation starts.\n    trio = sys.modules.get(\"trio.lowlevel\")\n    if trio is not None:\n        with suppress(RuntimeError):\n            return trio.current_task()\n    return threading.get_ident()",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cbecdcda53f938ab4bfe8f221005d0984c94f3ca/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87EL96f",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cbecdcda53f938ab4bfe8f221005d0984c94f3ca/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2d4d4c4b45582ac374643e92eb4d76c70cea9e44/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cbecdcda53f938ab4bfe8f221005d0984c94f3ca/util/opentelemetry-util-genai/tests/test_stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2d4d4c4b45582ac374643e92eb4d76c70cea9e44/util/opentelemetry-util-genai/tests/test_stream.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    async def _advance(self, read: Callable[[], Awaitable[ChunkT]]) -> ChunkT:\n        with self._execution_context():\n            try:\n                with self._reading():\n                    chunk = await read()\n            except StopAsyncIteration:\n                self._finalize_success()\n                raise\n            except BaseException as error:\n                self._finalize_failure(error)\n                raise\n\n            return self._finish_chunk(chunk)",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2d4d4c4b45582ac374643e92eb4d76c70cea9e44/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        },
+        "reviewed": {
+          "excerpt": "    async def _advance(self, read: Callable[[], Awaitable[ChunkT]]) -> ChunkT:\n        with self._execution_context():\n            try:\n                with self._reading() as active_read:\n                    chunk = await read()\n            except StopAsyncIteration:\n                self._finalize_success()\n                raise\n            except BaseException as error:\n                self._finalize_failure(error)\n                raise\n\n            return self._finish_chunk(\n                chunk, active_read, self._self_invocation\n            )",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cbecdcda53f938ab4bfe8f221005d0984c94f3ca/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87EL_va",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

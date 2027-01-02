@@ -1,0 +1,31 @@
+{
+  "head": "209969b64b740b5152327f8fcd20399b23c9901d",
+  "merge": "5d7a929f7190308914be5a4b4a3e1d252ac55f5e",
+  "merged": "2026-12-17T19:43:42Z",
+  "missing_roots": 0,
+  "number": 690,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "adityareddy-dev"
+      },
+      "body": "Can we keep both `count: 1` checks? I removed the failure span, then duplicated it. Both passed in Armeria and both grpc-java servers.",
+      "created": "2026-12-16T19:16:53Z",
+      "hunk": "@@ -6,14 +6,12 @@ scenarios:\n     spans:\n       - match: {kind: server, name: \"conformance.Echo/Success\"}\n         expect:\n-          count: 1\n           semantic_conventions:\n             rpc.system.name: grpc\n             rpc.method: conformance.Echo/Success\n             rpc.status_code: OK\n       - match: {kind: server, name: \"conformance.Echo/Failure\"}\n         expect:\n-          count: 1",
+      "id": "PRRT_kwDOTuzK5c7FL-1B",
+      "opened": "2026-12-16T19:16:53Z",
+      "path": "scenarios/rpc/java/grpc/contracts/server.yaml",
+      "replies": [
+        {
+          "at": "2026-12-17T16:19:02Z",
+          "body": "makes sense, pushed 209969b64b740b5152327f8fcd20399b23c9901d\n\nalso see https://github.com/open-telemetry/semantic-conventions-conformance/issues/694",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/690#discussion_r4965254954"
+        }
+      ],
+      "reviewed": "b692e45becefd85557d7ae6b6b63f75388b24540",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/690#discussion_r4951737330"
+    }
+  ]
+}

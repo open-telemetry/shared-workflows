@@ -1,0 +1,178 @@
+{
+  "head": "b74ffe5c64bfbbb1d24f87c107af8413495e132b",
+  "merge": "ddc72503adb2c7a580d8543cde176d47f8c3bd97",
+  "merged": "2026-12-15T08:39:26Z",
+  "missing_roots": 0,
+  "number": 21992,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please separate the `traceId` case from the nullable `mdcCopy` lookup instead of directly nesting ternaries. Keeping these decisions separate makes the event-copy versus live-MDC precedence easier to audit.",
+      "created": "2026-12-14T02:38:27Z",
+      "hunk": "@@ -44,25 +46,35 @@ public static class GetMdcAdvice {\n     public static Object onExit(\n         @Advice.This LoggingEvent event,\n         @Advice.Argument(0) String key,\n+        @Advice.FieldValue(\"mdcCopy\") @Nullable Hashtable<?, ?> mdcCopy,\n         @Advice.Return @Nullable Object returnValue) {\n \n-      if (returnValue != null) {\n-        return returnValue;\n-      }\n-      boolean traceId = AgentCommonConfig.get().getTraceIdKey().equals(key);\n+      String traceIdKey = AgentCommonConfig.get().getTraceIdKey();\n+      boolean traceId = traceIdKey.equals(key);\n       boolean spanId = AgentCommonConfig.get().getSpanIdKey().equals(key);\n       boolean traceFlags = AgentCommonConfig.get().getTraceFlagsKey().equals(key);\n \n       if (!traceId && !spanId && !traceFlags) {\n-        return ConfiguredResourceAttributesHolder.getAttributeValue(key);\n+        String resourceValue = ConfiguredResourceAttributesHolder.getAttributeValue(key);\n+        return resourceValue != null ? resourceValue : returnValue;\n+      }\n+\n+      // Match LoggingEvent's original lookup without calling the instrumented getMDC again.\n+      Object originalTraceId =\n+          traceId ? returnValue : mdcCopy == null ? null : mdcCopy.get(traceIdKey);",
+      "id": "PRRT_kwDODJKVX87DmYv1",
+      "opened": "2026-12-14T02:38:28Z",
+      "path": "instrumentation/log4j/log4j-mdc-1.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/log4j/mdc/v1_2/LoggingEventInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-12-14T02:54:26Z",
+          "body": "Fixed in `4855d668b885`. The trace ID lookup uses the original return value for the trace ID key. For the other correlation keys, it checks the event copy before falling back to live MDC.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21992#discussion_r4907838760"
+        }
+      ],
+      "reviewed": "af35c17e26728f88cdecb24d7a383a4596254e1d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21992#discussion_r4907750529"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Rename these immutable configuration constants to `TRACE_ID_KEY`, `SPAN_ID_KEY`, and `TRACE_FLAGS_KEY`, updating their references. Their values are resolved once at class initialization, so they should use the project's uppercase constant naming.",
+      "created": "2026-12-14T02:38:28Z",
+      "hunk": "@@ -24,12 +26,28 @@ class Log4j1MdcTest {\n   private static final InstrumentationExtension testing = AgentInstrumentationExtension.create();\n \n   private static final Logger logger = LogManager.getLogger(\"TestLogger\");\n+  private static final String traceIdKey =\n+      System.getProperty(\"otel.instrumentation.common.logging.trace-id-key\", \"trace_id\");\n+  private static final String spanIdKey =\n+      System.getProperty(\"otel.instrumentation.common.logging.span-id-key\", \"span_id\");\n+  private static final String traceFlagsKey =",
+      "id": "PRRT_kwDODJKVX87DmYwL",
+      "opened": "2026-12-14T02:38:28Z",
+      "path": "instrumentation/log4j/log4j-mdc-1.2/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/log4j/mdc/v1_2/Log4j1MdcTest.java",
+      "replies": [
+        {
+          "at": "2026-12-14T02:54:27Z",
+          "body": "Renamed all three fixed key constants to `SCREAMING_SNAKE_CASE` in `4855d668b885`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21992#discussion_r4907838765"
+        }
+      ],
+      "reviewed": "af35c17e26728f88cdecb24d7a383a4596254e1d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21992#discussion_r4907750563"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Address the two verified review findings in this existing draft PR. In `LoggingEventInstrumentation`, replace the directly nested ternary with clear branches. If looking up the configured trace ID itself, use the original return value. Otherwise look up the trace ID in `mdcCopy` first and fall back to `MDC.get` only when the copy has no value. Do not change enrichment precedence or correlation behavior. In `Log4j1MdcTest`, rename the fixed configured key strings to `TRACE_ID_KEY`, `SPAN_ID_KEY`, and `TRACE_FLAGS_KEY` to follow the immutable value constant convention. Keep the existing coverage and run the relevant Log4j 1.x tests and targeted formatting.\n\nUpdate this PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/open-telemetry-auto-generated-branch`. Keep the GitHub-assigned branch and the existing draft state and base. Do not rename the branch or create a replacement branch or PR. If GitHub creates a follow-up branch itself, keep its assigned name.",
+      "created": "2026-12-14T02:42:38Z",
+      "hunk": "@@ -44,25 +46,35 @@ public static class GetMdcAdvice {\n     public static Object onExit(\n         @Advice.This LoggingEvent event,\n         @Advice.Argument(0) String key,\n+        @Advice.FieldValue(\"mdcCopy\") @Nullable Hashtable<?, ?> mdcCopy,\n         @Advice.Return @Nullable Object returnValue) {\n \n-      if (returnValue != null) {\n-        return returnValue;\n-      }\n-      boolean traceId = AgentCommonConfig.get().getTraceIdKey().equals(key);\n+      String traceIdKey = AgentCommonConfig.get().getTraceIdKey();\n+      boolean traceId = traceIdKey.equals(key);\n       boolean spanId = AgentCommonConfig.get().getSpanIdKey().equals(key);\n       boolean traceFlags = AgentCommonConfig.get().getTraceFlagsKey().equals(key);\n \n       if (!traceId && !spanId && !traceFlags) {\n-        return ConfiguredResourceAttributesHolder.getAttributeValue(key);\n+        String resourceValue = ConfiguredResourceAttributesHolder.getAttributeValue(key);\n+        return resourceValue != null ? resourceValue : returnValue;\n+      }\n+\n+      // Match LoggingEvent's original lookup without calling the instrumented getMDC again.\n+      Object originalTraceId =\n+          traceId ? returnValue : mdcCopy == null ? null : mdcCopy.get(traceIdKey);",
+      "id": "PRRT_kwDODJKVX87DmchD",
+      "opened": "2026-12-14T02:42:38Z",
+      "path": "instrumentation/log4j/log4j-mdc-1.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/log4j/mdc/v1_2/LoggingEventInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-12-14T02:49:19Z",
+          "body": "Addressed in `4855d668`: trace-ID and MDC-copy lookups now use explicit branches, and the test configuration constants use uppercase names. Both Log4j 1.x test executions and the targeted formatting check passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21992#discussion_r4907811661"
+        }
+      ],
+      "reviewed": "af35c17e26728f88cdecb24d7a383a4596254e1d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21992#discussion_r4907774202"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/open-telemetry-auto-generated-branch`. Keep its current base and draft/ready state. Keep any platform-assigned follow-up branch if GitHub creates one; do not rename a branch, create a replacement, or open a separate PR as a workaround.\n\nUse the simplest merge. Do not guarantee, filter, or test a winner for collisions involving baggage or selected resource attributes, even when an enrichment key matches a configured correlation key. Do not add a new merge-order policy. Span stamping is separate: base the decision on the original application context, before enrichment. With an application trace ID, do not stamp any span fields. Otherwise stamp trace ID, span ID, and trace flags together from a valid captured span, replacing orphaned fields. Without a valid span, do not stamp correlation.\n\nIn Log4j 1.x MDC instrumentation, undo the PR's new resource-first lookup for ordinary keys. Return native MDC when non-null, otherwise fall back to the selected resource value. Leave correlation as its own path; do not add special cases for enrichment collisions. Preserve the native snapshot-then-live MDC lookup for the application trace-ID guard and keep support for custom correlation keys, no-span behavior and deferred logging. Replace the resource overwrite fixture with non-colliding resource coverage with and without a span, retain native MDC and correlation tests, and drop configuration variants only if they no longer cover distinct behavior. Revise this PR's Unreleased changelog entry to describe the breaking tuple behavior without resource-precedence claims. Do not add baggage, a bulk accessor, or README text.\n\nKeep the diff scoped to this PR. Apply the narrowest Spotless formatter, then run the relevant focused tests where possible. Do not create or update an Agent assessment.",
+      "created": "2026-12-14T03:56:41Z",
+      "hunk": "@@ -44,25 +46,43 @@ public static class GetMdcAdvice {\n     public static Object onExit(\n         @Advice.This LoggingEvent event,\n         @Advice.Argument(0) String key,\n+        @Advice.FieldValue(\"mdcCopy\") @Nullable Hashtable<?, ?> mdcCopy,\n         @Advice.Return @Nullable Object returnValue) {\n \n-      if (returnValue != null) {\n-        return returnValue;\n-      }\n-      boolean traceId = AgentCommonConfig.get().getTraceIdKey().equals(key);\n+      String traceIdKey = AgentCommonConfig.get().getTraceIdKey();\n+      boolean traceId = traceIdKey.equals(key);\n       boolean spanId = AgentCommonConfig.get().getSpanIdKey().equals(key);\n       boolean traceFlags = AgentCommonConfig.get().getTraceFlagsKey().equals(key);\n \n       if (!traceId && !spanId && !traceFlags) {\n-        return ConfiguredResourceAttributesHolder.getAttributeValue(key);\n+        String resourceValue = ConfiguredResourceAttributesHolder.getAttributeValue(key);",
+      "id": "PRRT_kwDODJKVX87DnXBh",
+      "opened": "2026-12-14T03:56:41Z",
+      "path": "instrumentation/log4j/log4j-mdc-1.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/log4j/mdc/v1_2/LoggingEventInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-12-14T04:04:17Z",
+          "body": "Updated in `dee3a2c3`: ordinary MDC lookups now keep native values before resource fallback, collision assertions were removed, and the correlation-focused coverage and changelog now match the requested tuple behavior.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21992#discussion_r4908200633"
+        }
+      ],
+      "reviewed": "4855d668b8852cb2074451af57c1b143059553ad",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21992#discussion_r4908158643"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing draft PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/open-telemetry-auto-generated-branch`. Keep the cloud-assigned branch and any platform-assigned follow-up branch; do not rename, create a replacement branch or open a separate PR. Preserve the target base and draft state. Do not edit the PR title or description.\n\nMake opted-in Java-agent resource attributes win an application MDC collision on the real Log4j 1.x single-key event lookup. In the non-correlation branch of LoggingEventInstrumentation, prefer the configured resource value when present and otherwise return the original application value. Keep the existing trace correlation tuple policy and the fast path when resource enrichment is off. Do not copy or mutate MDC and do not add baggage support. Extend Log4j1MdcTest with same-key application versus resource values, assert actual getMDC output and that the source application MDC remains untouched, and verify fallback when the resource value is not selected or available. Run focused existing supported Log4j 1.x suites. Update the Unreleased entry per repository policy for the intentional resource precedence change, without changing unrelated entries.",
+      "created": "2026-12-14T18:39:52Z",
+      "hunk": "@@ -44,25 +46,46 @@ public static class GetMdcAdvice {\n     public static Object onExit(\n         @Advice.This LoggingEvent event,\n         @Advice.Argument(0) String key,\n+        @Advice.FieldValue(\"mdcCopy\") @Nullable Hashtable<?, ?> mdcCopy,\n         @Advice.Return @Nullable Object returnValue) {\n \n-      if (returnValue != null) {\n-        return returnValue;\n-      }\n-      boolean traceId = AgentCommonConfig.get().getTraceIdKey().equals(key);\n+      String traceIdKey = AgentCommonConfig.get().getTraceIdKey();\n+      boolean traceId = traceIdKey.equals(key);\n       boolean spanId = AgentCommonConfig.get().getSpanIdKey().equals(key);\n       boolean traceFlags = AgentCommonConfig.get().getTraceFlagsKey().equals(key);\n \n       if (!traceId && !spanId && !traceFlags) {\n-        return ConfiguredResourceAttributesHolder.getAttributeValue(key);\n+        if (returnValue != null) {\n+          return returnValue;\n+        }\n+        String resourceValue = ConfiguredResourceAttributesHolder.getAttributeValue(key);\n+        return resourceValue;",
+      "id": "PRRT_kwDODJKVX87D--TJ",
+      "opened": "2026-12-14T18:39:52Z",
+      "path": "instrumentation/log4j/log4j-mdc-1.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/log4j/mdc/v1_2/LoggingEventInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-12-14T18:48:32Z",
+          "body": "Updated in `ad42ce3d`. Both focused Log4j 1.x test executions and targeted formatting passed. CodeQL analysis was skipped because the database was too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21992#discussion_r4918389618"
+        }
+      ],
+      "reviewed": "dee3a2c3d3a30c99fb9072c88d9a3b2e1d086609",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21992#discussion_r4918273694"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Apply the following trace-correlation readability change directly to #21992 on open-telemetry/opentelemetry-java-instrumentation:copilot/open-telemetry-auto-generated-branch. Keep the assigned branch. Do not rename it or create a replacement branch or a follow-up PR. If GitHub creates a follow-up branch itself, keep its assigned name.\n\nIn the Log4j 1.x `LoggingEventInstrumentation.GetMdcAdvice.onExit`, express the application trace-ID presence decision as a local named `hasExistingTraceCorrelation` and add the exact comment below above the decision. Retain the existing explanation of why the original lookup must not call the instrumented getter. Preserve the trace-ID return-value shortcut and the original snapshot-first, live-MDC-on-miss lookup without adding lookups. Keep the existing guard order, fallback behavior, and resource precedence. No other cleanup or test changes.\n\n```java\n// Without a trace ID, the other correlation fields don't identify a trace.\n// Check only the trace ID to avoid extra lookups on the logging hot path.\n```\n\nRun scoped Spotless apply and the relevant existing tests, and report any checks you could not run.",
+      "created": "2026-12-14T22:28:27Z",
+      "hunk": "@@ -44,25 +46,46 @@ public static class GetMdcAdvice {\n     public static Object onExit(\n         @Advice.This LoggingEvent event,\n         @Advice.Argument(0) String key,\n+        @Advice.FieldValue(\"mdcCopy\") @Nullable Hashtable<?, ?> mdcCopy,\n         @Advice.Return @Nullable Object returnValue) {\n \n-      if (returnValue != null) {\n-        return returnValue;\n-      }\n-      boolean traceId = AgentCommonConfig.get().getTraceIdKey().equals(key);\n+      String traceIdKey = AgentCommonConfig.get().getTraceIdKey();\n+      boolean traceId = traceIdKey.equals(key);\n       boolean spanId = AgentCommonConfig.get().getSpanIdKey().equals(key);\n       boolean traceFlags = AgentCommonConfig.get().getTraceFlagsKey().equals(key);\n \n       if (!traceId && !spanId && !traceFlags) {\n-        return ConfiguredResourceAttributesHolder.getAttributeValue(key);\n+        if (ConfiguredResourceAttributesHolder.getResourceAttributes().isEmpty()) {\n+          return returnValue;\n+        }\n+        String resourceValue = ConfiguredResourceAttributesHolder.getAttributeValue(key);\n+        return resourceValue != null ? resourceValue : returnValue;\n+      }\n+\n+      // Match LoggingEvent's original lookup without calling the instrumented getMDC again.\n+      Object originalTraceId;",
+      "id": "PRRT_kwDODJKVX87EFu5R",
+      "opened": "2026-12-14T22:28:27Z",
+      "path": "instrumentation/log4j/log4j-mdc-1.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/log4j/mdc/v1_2/LoggingEventInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-12-14T22:36:12Z",
+          "body": "Addressed in `e2df92a2`. The trace-ID presence decision now uses `hasExistingTraceCorrelation` with the requested explanation; scoped Spotless and both Log4j 1.x test executions passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21992#discussion_r4921302372"
+        }
+      ],
+      "reviewed": "ad42ce3dee91de88256cda298e2cb49fc0795398",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21992#discussion_r4921216666"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Apply the following test-name cleanup directly to #21992 on open-telemetry/opentelemetry-java-instrumentation:copilot/open-telemetry-auto-generated-branch. Keep the assigned branch. Do not rename it or create a replacement branch or follow-up PR. If GitHub creates a follow-up branch itself, keep its assigned name.\n\n- In `Log4j1MdcTest`, rename `applicationMdcValues` to `returnsOrdinaryApplicationMdcValues`.\n- In `Log4j1MdcTest`, rename `applicationTraceIdPreservesEntireTuple` to `preservesApplicationCorrelationWhenTraceIdIsPresent`.\n\nMake name changes only. Keep assertions, fixtures, scenario data, test configuration and production behavior unchanged. Run scoped Spotless apply and the relevant existing tests; report checks you could not run.",
+      "created": "2026-12-14T23:42:11Z",
+      "hunk": "@@ -81,35 +100,114 @@ void idsWhenSpan() {\n     LoggingEvent secondEvent = events.get(1);\n     LoggingEvent thirdEvent = events.get(2);\n \n-    assertThat(firstEvent.getMDC(\"trace_id\")).isEqualTo(span1.getSpanContext().getTraceId());\n-    assertThat(firstEvent.getMDC(\"span_id\")).isEqualTo(span1.getSpanContext().getSpanId());\n-    assertThat(firstEvent.getMDC(\"trace_flags\"))\n+    assertThat(firstEvent.getMDC(TRACE_ID_KEY)).isEqualTo(span1.getSpanContext().getTraceId());\n+    assertThat(firstEvent.getMDC(SPAN_ID_KEY)).isEqualTo(span1.getSpanContext().getSpanId());\n+    assertThat(firstEvent.getMDC(TRACE_FLAGS_KEY))\n         .isEqualTo(span1.getSpanContext().getTraceFlags().asHex());\n \n-    assertThat(secondEvent.getMDC(\"trace_id\")).isNull();\n-    assertThat(secondEvent.getMDC(\"span_id\")).isNull();\n-    assertThat(secondEvent.getMDC(\"trace_flags\")).isNull();\n+    assertThat(secondEvent.getMDC(TRACE_ID_KEY)).isNull();\n+    assertThat(secondEvent.getMDC(SPAN_ID_KEY)).isNull();\n+    assertThat(secondEvent.getMDC(TRACE_FLAGS_KEY)).isNull();\n \n     // this explicit getMDCCopy() call here is to make sure that whole instrumentation is tested\n     thirdEvent.getMDCCopy();\n-    assertThat(thirdEvent.getMDC(\"trace_id\")).isEqualTo(span2.getSpanContext().getTraceId());\n-    assertThat(thirdEvent.getMDC(\"span_id\")).isEqualTo(span2.getSpanContext().getSpanId());\n-    assertThat(thirdEvent.getMDC(\"trace_flags\"))\n+    assertThat(thirdEvent.getMDC(TRACE_ID_KEY)).isEqualTo(span2.getSpanContext().getTraceId());\n+    assertThat(thirdEvent.getMDC(SPAN_ID_KEY)).isEqualTo(span2.getSpanContext().getSpanId());\n+    assertThat(thirdEvent.getMDC(TRACE_FLAGS_KEY))\n         .isEqualTo(span2.getSpanContext().getTraceFlags().asHex());\n   }\n \n   @Test\n   void resourceAttributes() {\n-    logger.info(\"log message 1\");\n+    MDC.put(\"service.name\", \"application service\");\n+    MDC.put(\"missing.resource\", \"application missing\");\n+    MDC.put(\"unselected.resource\", \"application unselected\");\n+    logger.info(\"without span\");\n+    testing.runWithSpan(\"test\", () -> logger.info(\"with span\"));\n \n     List<LoggingEvent> events = ListAppender.getEvents();\n-    assertThat(events).extracting(LoggingEvent::getMessage).containsExactly(\"log message 1\");\n-\n-    LoggingEvent event = events.get(0);\n-    assertThat(event.getMDC(\"trace_id\")).isNull();\n-    assertThat(event.getMDC(\"span_id\")).isNull();\n-    assertThat(event.getMDC(\"trace_flags\")).isNull();\n-    assertThat(event.getMDC(\"service.name\")).isEqualTo(\"unknown_service:java\");\n-    assertThat(event.getMDC(\"telemetry.sdk.language\")).isEqualTo(\"java\");\n+    assertThat(events)\n+        .extracting(LoggingEvent::getMessage)\n+        .containsExactly(\"without span\", \"with span\");\n+\n+    events.get(1).getMDCCopy();\n+    for (LoggingEvent event : events) {\n+      assertThat(event.getMDC(\"service.name\")).isEqualTo(\"unknown_service:java\");\n+      assertThat(event.getMDC(\"telemetry.sdk.language\")).isEqualTo(\"java\");\n+      assertThat(event.getMDC(\"missing.resource\")).isEqualTo(\"application missing\");\n+      assertThat(event.getMDC(\"unselected.resource\")).isEqualTo(\"application unselected\");\n+    }\n+    assertThat(MDC.get(\"service.name\")).isEqualTo(\"application service\");\n+    assertThat(MDC.get(\"missing.resource\")).isEqualTo(\"application missing\");\n+    assertThat(MDC.get(\"unselected.resource\")).isEqualTo(\"application unselected\");\n+  }\n+\n+  @Test\n+  void applicationMdcValues() {",
+      "id": "PRRT_kwDODJKVX87EHeD1",
+      "opened": "2026-12-14T23:42:11Z",
+      "path": "instrumentation/log4j/log4j-mdc-1.2/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/log4j/mdc/v1_2/Log4j1MdcTest.java",
+      "replies": [
+        {
+          "at": "2026-12-14T23:51:30Z",
+          "body": "Renamed both test methods as requested in `2445aff2`; assertions and fixtures are unchanged. Scoped Spotless and both Log4j 1.x test executions passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21992#discussion_r4922062290"
+        }
+      ],
+      "reviewed": "dfd190bee61a6f972a73c2baa6476f8c94803e64",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21992#discussion_r4921976564"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Drop the `getResourceAttributes().isEmpty()` early return. When no attributes are configured, `getAttributeValue(key)` returns null and the next line already returns `returnValue`, so the guard only adds a branch.\n\n**Why:** `getAttributeValue` is a plain `HashMap.get` on the same map: https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfd190bee61a6f972a73c2baa6476f8c94803e64/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/bootstrap/internal/ConfiguredResourceAttributesHolder.java\n\n```suggestion\n        String resourceValue = ConfiguredResourceAttributesHolder.getAttributeValue(key);\n        return resourceValue != null ? resourceValue : returnValue;\n```",
+      "created": "2026-12-15T00:16:55Z",
+      "hunk": "@@ -44,25 +46,49 @@ public static class GetMdcAdvice {\n     public static Object onExit(\n         @Advice.This LoggingEvent event,\n         @Advice.Argument(0) String key,\n+        @Advice.FieldValue(\"mdcCopy\") @Nullable Hashtable<?, ?> mdcCopy,\n         @Advice.Return @Nullable Object returnValue) {\n \n-      if (returnValue != null) {\n-        return returnValue;\n-      }\n-      boolean traceId = AgentCommonConfig.get().getTraceIdKey().equals(key);\n+      String traceIdKey = AgentCommonConfig.get().getTraceIdKey();\n+      boolean traceId = traceIdKey.equals(key);\n       boolean spanId = AgentCommonConfig.get().getSpanIdKey().equals(key);\n       boolean traceFlags = AgentCommonConfig.get().getTraceFlagsKey().equals(key);\n \n       if (!traceId && !spanId && !traceFlags) {\n-        return ConfiguredResourceAttributesHolder.getAttributeValue(key);\n+        if (ConfiguredResourceAttributesHolder.getResourceAttributes().isEmpty()) {\n+          return returnValue;\n+        }\n+        String resourceValue = ConfiguredResourceAttributesHolder.getAttributeValue(key);\n+        return resourceValue != null ? resourceValue : returnValue;",
+      "id": "PRRT_kwDODJKVX87EIP8i",
+      "opened": "2026-12-15T00:16:55Z",
+      "path": "instrumentation/log4j/log4j-mdc-1.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/log4j/mdc/v1_2/LoggingEventInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-12-15T01:47:32Z",
+          "body": "Kept the guard and added a comment in `996b8313`. MDC resource attribute capture is opt-in, so the selected map is empty by default even when the SDK resource has attributes. The guard skips the lookup in that case.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21992#discussion_r4923048894"
+        }
+      ],
+      "reviewed": "dfd190bee61a6f972a73c2baa6476f8c94803e64",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21992#discussion_r4922314598"
+    }
+  ]
+}

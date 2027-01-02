@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "66b24e3bd39c1d5618d033b0561fccdcb18894123077eb388cd04689cb02242f",
+  "input_digest": "81d2eddc50418380491ebf675d2cbac66efbffb560d50aa85b6d43662a78a666",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/925d98dc85e8abfb26503d67f9762a9f859d1e56/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dba3aae717a1bd2010722ccbe20ad022d22e1129/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/679bcc742e8625ba1e99fb69b0ed5c09ed5c3f8f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static {\n    String value = System.getProperty(\"otel.semconv-stability.opt-in\");\n    if (value == null) {\n      value = System.getenv(\"OTEL_SEMCONV_STABILITY_OPT_IN\");\n    }\n    Set<String> values = value != null ? new HashSet<>(asList(value.split(\",\"))) : emptySet();\n    configure(values);\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dba3aae717a1bd2010722ccbe20ad022d22e1129/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java"
+        },
+        "reviewed": {
+          "excerpt": "  static {\n    String value = System.getProperty(\"otel.semconv-stability.opt-in\");\n    if (value == null) {\n      value = System.getenv(\"OTEL_SEMCONV_STABILITY_OPT_IN\");\n    }\n    if (value != null) {\n      Set<String> values = new HashSet<>(asList(value.split(\",\")));\n      configure(values);\n    }\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/925d98dc85e8abfb26503d67f9762a9f859d1e56/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85zpUjd",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/679bcc742e8625ba1e99fb69b0ed5c09ed5c3f8f/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/OpenTelemetryInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dba3aae717a1bd2010722ccbe20ad022d22e1129/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/OpenTelemetryInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e24a099737470d4971e3d17610ee447760fcc88f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    setForceFlush(sdk);\n    SemconvStability.configure(sdk);\n    GlobalOpenTelemetry.set(sdk);",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/OpenTelemetryInstaller.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dba3aae717a1bd2010722ccbe20ad022d22e1129/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/OpenTelemetryInstaller.java"
+        },
+        "reviewed": {
+          "excerpt": "    setForceFlush(sdk);\n    GlobalOpenTelemetry.set(sdk);\n    SemconvStability.configure(sdk);",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/OpenTelemetryInstaller.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/679bcc742e8625ba1e99fb69b0ed5c09ed5c3f8f/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/OpenTelemetryInstaller.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85zsmDA",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "88fcc95fa06a8398126cc66726c2719edf441802224c963a351f52728fdec944",
+  "input_digest": "8675a5ca0d638be8d6f396d88051499aef563e39f38dc4b9f21f424d17bbce7c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/06334e11b02b4a1bdac06620e8936a44177214be/instrumentation/apache-httpclient/apache-httpclient-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpclient/v2_0/AbstractCommonsHttpClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7824318480bc7f2c71ea818f43c8cb5b4eb79167/instrumentation/apache-httpclient/apache-httpclient-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpclient/v2_0/AbstractCommonsHttpClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0e97fdf4aed379aa06ae5053fdae81b639bab579"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    optionsBuilder.setMaxRedirects(testLatestDeps() ? 1 : 100);",
+          "path": "instrumentation/apache-httpclient/apache-httpclient-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpclient/v2_0/AbstractCommonsHttpClientTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7824318480bc7f2c71ea818f43c8cb5b4eb79167/instrumentation/apache-httpclient/apache-httpclient-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpclient/v2_0/AbstractCommonsHttpClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (!testLatestDeps()) {\n      optionsBuilder.setMaxRedirects(100);\n    } else {\n      optionsBuilder.setMaxRedirects(1);\n    }",
+          "path": "instrumentation/apache-httpclient/apache-httpclient-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpclient/v2_0/AbstractCommonsHttpClientTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/06334e11b02b4a1bdac06620e8936a44177214be/instrumentation/apache-httpclient/apache-httpclient-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/apachehttpclient/v2_0/AbstractCommonsHttpClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87DsvQ3",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

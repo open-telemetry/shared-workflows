@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "8921cefcdf2d564e4c644868b115a3866ed7890b6b37d4a94ffc670797920944",
+  "input_digest": "b3e4cdd281fc8b0d201490e94366c65fab038fc8001b631ba797e9fa6e7b13fb",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2e7be3e5dfa45d12deaf26c848c2854443d9dae2/instrumentation/opentelemetry-instrumentation-genai-openai/examples/embeddings/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/65abfde35bb13fd8cb46e79de6da08931a50c86f/instrumentation/opentelemetry-instrumentation-genai-openai/examples/embeddings/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/fc9a820060c41fbb92a54ad14b20bad2120fdc95"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- ``OTEL_LOGS_EXPORTER=otlp`` to specify exporter type.\n\nSetup\n-----",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/examples/embeddings/README.rst",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/65abfde35bb13fd8cb46e79de6da08931a50c86f/instrumentation/opentelemetry-instrumentation-genai-openai/examples/embeddings/README.rst"
+        },
+        "reviewed": {
+          "excerpt": "- ``OTEL_LOGS_EXPORTER=otlp`` to specify exporter type.\n\nEmbeddings instrumentation does not currently record input content, so\n``OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`` has no effect in this\nexample (see `#541 <https://github.com/open-telemetry/opentelemetry-python-genai/issues/541>`_).\n\nSetup\n-----",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/examples/embeddings/README.rst",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2e7be3e5dfa45d12deaf26c848c2854443d9dae2/instrumentation/opentelemetry-instrumentation-genai-openai/examples/embeddings/README.rst"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86lPlhl",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

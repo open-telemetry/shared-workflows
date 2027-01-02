@@ -1,0 +1,52 @@
+{
+  "head": "43e0a8e736bbbb394047d6250daa58400265d466",
+  "merge": "996e0c0636ad787d200f3057fb7f46f67cb3dc74",
+  "merged": "2026-12-15T13:22:27Z",
+  "missing_roots": 0,
+  "number": 21963,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot remove all the tests from this PR",
+      "created": "2026-12-11T20:56:59Z",
+      "hunk": "",
+      "id": "PRRT_kwDODJKVX87DFkuw",
+      "opened": "2026-12-11T20:56:59Z",
+      "path": "instrumentation/play/play-ws/play-ws-2.1/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/playws/v2_1/AsyncHandlerWrapperTest.java",
+      "replies": [
+        {
+          "at": "2026-12-11T21:05:23Z",
+          "body": "Removed the regression tests and their test-only Gradle wiring across all three versions; the production fixes remain. Commit: `d119ef9b`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21963#discussion_r4893893984"
+        }
+      ],
+      "reviewed": "3ad846c41efead3d2e60dbf4edc383f2b1ca1c0f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21963#discussion_r4893805557"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The existing completion-callback tests do not check context inside the newly scoped status, header, or trailer handlers, leaving this fix unprotected against regression. Add coverage across the 1.0, 2.0, and 2.1 wrappers for status/header callbacks and supported trailers, using callback-created spans to verify caller parentage. Also verify custom context values without a caller span and restoration of an unrelated delivery-thread context after both normal and exceptional exits.",
+      "created": "2026-12-11T22:10:55Z",
+      "hunk": "@@ -44,20 +44,25 @@ public Context getParentContext() {\n   @Override\n   public State onBodyPartReceived(HttpResponseBodyPart content) throws Exception {\n     builder.accumulate(content);\n+    // Skip the caller-context scope for now to avoid potential per-chunk overhead.\n     return delegate.onBodyPartReceived(content);\n   }\n \n   @Override\n   public State onStatusReceived(HttpResponseStatus status) throws Exception {\n     builder.reset();\n     builder.accumulate(status);\n-    return delegate.onStatusReceived(status);\n+    try (Scope ignored = parentContext.makeCurrent()) {\n+      return delegate.onStatusReceived(status);",
+      "id": "PRRT_kwDODJKVX87DHWng",
+      "opened": "2026-12-11T22:10:55Z",
+      "path": "instrumentation/play/play-ws/play-ws-2.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/playws/v2_1/AsyncHandlerWrapper.java",
+      "replies": [
+        {
+          "at": "2026-12-12T00:18:38Z",
+          "body": "These tests don't seem worth it",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21963#discussion_r4895618542"
+        }
+      ],
+      "reviewed": "43e0a8e736bbbb394047d6250daa58400265d466",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21963#discussion_r4894586074"
+    }
+  ]
+}

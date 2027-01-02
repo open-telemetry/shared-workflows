@@ -1,0 +1,114 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "72fdacffb9dafd3c4ce50d2081657414f8ff4ee561d90a42a5be9c4719ca6aec",
+  "input_digest": "efd0912758aa07e0d59992390c5a9ec5fee7e1511ffda2c6f29129047e0dc93a",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/16f95c5e9d51126bd7abdd63dba8a0a47fc7a4c2/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/16f95c5e9d51126bd7abdd63dba8a0a47fc7a4c2/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8c1b98a376e91d422726ccf33bef051fd9ce4b25/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/8c1b98a376e91d422726ccf33bef051fd9ce4b25"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - key: gen_ai.conversation.id\n    type: string\n    brief: The unique identifier for a conversation (session, thread), used to store and correlate messages within this conversation.\n    note: |\n      Instrumentations SHOULD populate conversation id when they have an identifier\n      for the conversation readily available for a given operation, for example:\n\n      - when the client framework being instrumented manages conversation history\n      (see [LlamaIndex chat store](https://docs.llamaindex.ai/en/stable/module_guides/storing/chat_stores/),\n      [LangChain `session_id`](https://reference.langchain.com/python/langchain-core/runnables/history/RunnableWithMessageHistory),\n      and [Google ADK sessions](https://adk.dev/sessions/session))",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8c1b98a376e91d422726ccf33bef051fd9ce4b25/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: gen_ai.conversation.id\n        requirement_level:\n          conditionally_required: When available.\n        note: |\n          Instrumentations SHOULD populate conversation id when they have an identifier\n          for the conversation readily available for a given operation, for example:\n\n          - when client framework being instrumented manages conversation history\n          (see [LlamaIndex chat store](https://docs.llamaindex.ai/en/stable/module_guides/storing/chat_stores/))",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/16f95c5e9d51126bd7abdd63dba8a0a47fc7a4c2/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6U-Eib",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/16f95c5e9d51126bd7abdd63dba8a0a47fc7a4c2/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8c1b98a376e91d422726ccf33bef051fd9ce4b25/model/gen-ai/spans.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: gen_ai.workflow.name\n        requirement_level:\n          conditionally_required: When available.\n      - ref: gen_ai.conversation.id\n        requirement_level:\n          conditionally_required: If and only if the instrumented library has one readily available, or the user application provides one through OpenTelemetry context or library-specific mechanisms.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8c1b98a376e91d422726ccf33bef051fd9ce4b25/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: gen_ai.workflow.name\n        requirement_level:\n          conditionally_required: When available.\n      - ref: gen_ai.conversation.id\n        requirement_level:\n          conditionally_required: When available.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/16f95c5e9d51126bd7abdd63dba8a0a47fc7a4c2/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6U-GkR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/16f95c5e9d51126bd7abdd63dba8a0a47fc7a4c2/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8c1b98a376e91d422726ccf33bef051fd9ce4b25/model/gen-ai/spans.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: gen_ai.conversation.id\n        requirement_level:\n          conditionally_required: If and only if the instrumented library has one readily available, or the user application provides one through OpenTelemetry context or library-specific mechanisms.\n      - ref: gen_ai.input.messages\n        requirement_level: opt_in",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8c1b98a376e91d422726ccf33bef051fd9ce4b25/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: gen_ai.conversation.id\n        requirement_level:\n          conditionally_required: When available.\n        note: |\n          Instrumentations SHOULD populate conversation id when they have an identifier\n          for the conversation readily available for a given operation, for example:",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/16f95c5e9d51126bd7abdd63dba8a0a47fc7a4c2/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6U-Hj7",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/fefba19fbad527b9d3cc2653305ad77cce72df58/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/fefba19fbad527b9d3cc2653305ad77cce72df58/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8c1b98a376e91d422726ccf33bef051fd9ce4b25/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8c1b98a376e91d422726ccf33bef051fd9ce4b25/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8c1b98a376e91d422726ccf33bef051fd9ce4b25/docs/gen-ai/gen-ai-agent-spans.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: gen_ai.conversation.id\n        requirement_level:\n          conditionally_required: If and only if the instrumented library has one readily available, or the user application provides one through OpenTelemetry context or library-specific mechanisms.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8c1b98a376e91d422726ccf33bef051fd9ce4b25/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: gen_ai.conversation.id\n        requirement_level:\n          conditionally_required: When available.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/fefba19fbad527b9d3cc2653305ad77cce72df58/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6WcVcG",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

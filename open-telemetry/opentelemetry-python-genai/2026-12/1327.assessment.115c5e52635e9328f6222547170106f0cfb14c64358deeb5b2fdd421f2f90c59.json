@@ -1,0 +1,52 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "1fa29d30a55b3642deb0c9029265c34afd54843a1fd347935c056a4e1afc4740",
+  "input_digest": "115c5e52635e9328f6222547170106f0cfb14c64358deeb5b2fdd421f2f90c59",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d2148d6c1ddbf6b9a3ca4188c6dd90d236f2f48b/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ebe2eddb837047832a72d95112e9fbeece6dd4aa/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/518552233b386e92d05393dcd11f054cc82b44f2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    applied: list[tuple[_CompletionsClass, str]] = []\n\n    def _apply(\n        cls: type[_CompletionsT],\n        method: str,\n        wrapper: _CompletionsWrapper[_CompletionsT, _ResultT],\n    ) -> None:\n        wrap_function_wrapper(cls, method, wrapper)\n        applied.append((cls, method))\n\n    try:\n        _apply(\n            chat_complete.Completions,\n            \"create\",\n            _sync_completions_create(handler, is_prompt=False),\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ebe2eddb837047832a72d95112e9fbeece6dd4aa/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    targets: list[tuple[_CompletionsClass, str, Callable[..., Any]]] = [\n        (\n            chat_complete.Completions,\n            \"create\",\n            _sync_completions_create(handler, is_prompt=False),\n        ),\n    ]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d2148d6c1ddbf6b9a3ca4188c6dd90d236f2f48b/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87HDsTd",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP87IVJiX",
+      "kind": null,
+      "original": "PRRT_kwDOSbspP87HDsTd",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/518552233b386e92d05393dcd11f054cc82b44f2/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_instrumentor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ebe2eddb837047832a72d95112e9fbeece6dd4aa/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_instrumentor.py"
+      ],
+      "id": "PRRT_kwDOSbspP87IVJi0",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

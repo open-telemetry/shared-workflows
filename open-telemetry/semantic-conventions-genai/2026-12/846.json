@@ -1,0 +1,73 @@
+{
+  "head": "03956c7523e34148c57785574cf9f910e838a51b",
+  "merge": "10c8055afa1945720cfe1c0560ac047d622059fb",
+  "merged": "2026-12-18T02:15:39Z",
+  "missing_roots": 0,
+  "number": 846,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This pin also controls upstream-link regeneration through `SEMCONV_VERSION` in the Makefile, but committed links still use v1.45.0, including `model/mcp/spans.yaml:51`. Running `make generate-all` will rewrite those links, leaving a diff that fails the generated-output check in `.github/workflows/ci.yml:89-93`. Run `make generate-all` and commit the resulting changes with this bump.",
+      "created": "2026-12-14T19:09:52Z",
+      "hunk": "@@ -8,5 +8,5 @@ schema_url: https://opentelemetry.io/schemas/semconv-genai-dev/0.2.0-unreleased\n stability: development\n dependencies:\n   # renovate: datasource=github-tags depName=open-telemetry/semantic-conventions versioning=semver-coerced\n-  - schema_url: https://opentelemetry.io/schemas/1.45.0\n-    registry_path: https://github.com/open-telemetry/semantic-conventions.git@v1.45.0[model]\n+  - schema_url: https://opentelemetry.io/schemas/1.46.0\n+    registry_path: https://github.com/open-telemetry/semantic-conventions.git@v1.46.0[model]",
+      "id": "PRRT_kwDOSUeMrM7D_6Gk",
+      "opened": "2026-12-14T19:09:53Z",
+      "path": "model/manifest.yaml",
+      "replies": [
+        {
+          "at": "2026-12-18T00:35:57Z",
+          "body": "Regenerated, no v1.45.0 links left: https://github.com/open-telemetry/semantic-conventions-genai/commit/dbb10c08219e6fcf5339dc1ff0043a9b76439d59",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/846#discussion_r4971265133"
+        }
+      ],
+      "reviewed": "2a97c1a0ee574b99b003c1952707f63a95287b53",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/846#discussion_r4918678108"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This release renames span and refinement IDs, but `model/a2a/spans.yaml:102` still references the old `rpc.grpc.call.server` refinement. Upgrading without migrating that reference leaves the A2A gRPC refinement unresolved, blocking Weaver validation and generation. Update that parent reference to its v1.46.0 ID as part of this bump.",
+      "created": "2026-12-14T19:09:53Z",
+      "hunk": "@@ -8,5 +8,5 @@ schema_url: https://opentelemetry.io/schemas/semconv-genai-dev/0.2.0-unreleased\n stability: development\n dependencies:\n   # renovate: datasource=github-tags depName=open-telemetry/semantic-conventions versioning=semver-coerced\n-  - schema_url: https://opentelemetry.io/schemas/1.45.0\n-    registry_path: https://github.com/open-telemetry/semantic-conventions.git@v1.45.0[model]\n+  - schema_url: https://opentelemetry.io/schemas/1.46.0\n+    registry_path: https://github.com/open-telemetry/semantic-conventions.git@v1.46.0[model]",
+      "id": "PRRT_kwDOSUeMrM7D_6HG",
+      "opened": "2026-12-14T19:09:53Z",
+      "path": "model/manifest.yaml",
+      "replies": [
+        {
+          "at": "2026-12-18T00:35:58Z",
+          "body": "Updated to `grpc.server.call`: https://github.com/open-telemetry/semantic-conventions-genai/commit/7fef5baaef44b3741cf1cc239e9cd0328932bf1c",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/846#discussion_r4971265331"
+        }
+      ],
+      "reviewed": "2a97c1a0ee574b99b003c1952707f63a95287b53",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/846#discussion_r4918678161"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The v1.46.0 release changes the upstream model's schema URL to `https://opentelemetry.io/schemas/semconv-dev/1.46.0`; `/schemas/1.46.0` remains the separate v1 schema. Since `registry_path` imports the v2 model, this dependency now declares a different identity than its imported manifest. Use the upstream v2 schema URL here.",
+      "created": "2026-12-14T19:09:53Z",
+      "hunk": "@@ -8,5 +8,5 @@ schema_url: https://opentelemetry.io/schemas/semconv-genai-dev/0.2.0-unreleased\n stability: development\n dependencies:\n   # renovate: datasource=github-tags depName=open-telemetry/semantic-conventions versioning=semver-coerced\n-  - schema_url: https://opentelemetry.io/schemas/1.45.0\n-    registry_path: https://github.com/open-telemetry/semantic-conventions.git@v1.45.0[model]\n+  - schema_url: https://opentelemetry.io/schemas/1.46.0",
+      "id": "PRRT_kwDOSUeMrM7D_6Hi",
+      "opened": "2026-12-14T19:09:53Z",
+      "path": "model/manifest.yaml",
+      "replies": [
+        {
+          "at": "2026-12-18T00:35:59Z",
+          "body": "Updated to `https://opentelemetry.io/schemas/semconv-dev/1.46.0-dev`, which matches the upstream v1.46.0 manifest: https://github.com/open-telemetry/semantic-conventions-genai/commit/7fef5baaef44b3741cf1cc239e9cd0328932bf1c",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/846#discussion_r4971265494"
+        }
+      ],
+      "reviewed": "2a97c1a0ee574b99b003c1952707f63a95287b53",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/846#discussion_r4918678214"
+    }
+  ]
+}

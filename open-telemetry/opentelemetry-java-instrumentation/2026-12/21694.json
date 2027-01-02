@@ -1,0 +1,82 @@
+{
+  "head": "eed10838489bb96f9b25a0a6be442509f17525de",
+  "merge": "ad04d7c7fec4743c373adb95342476dac020b79c",
+  "merged": "2026-12-01T00:25:45Z",
+  "missing_roots": 0,
+  "number": 21694,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot revert changes in this file",
+      "created": "2026-11-30T23:35:40Z",
+      "hunk": "",
+      "id": "PRRT_kwDODJKVX869yfuf",
+      "opened": "2026-11-30T23:35:40Z",
+      "path": "instrumentation/java-http-client/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/javahttpclient/JavaHttpClientTest.java",
+      "replies": [
+        {
+          "at": "2026-11-30T23:43:01Z",
+          "body": "Reverted in 8179af71.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21694#discussion_r4747101446"
+        }
+      ],
+      "reviewed": "3bd5f44d6e6bcf88165f18a5c1e5aa226264189c",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21694#discussion_r4747042787"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new entry-failure handling lacks regressions for a null request and an exception during span setup. A leaked call-depth increment would silently suppress later async HTTP spans on the same thread. Add installed-agent tests for both cases, each followed by a valid `sendAsync` on that thread, and assert that the subsequent client span has the expected parent and the caller context is restored.",
+      "created": "2026-11-30T23:47:55Z",
+      "hunk": "@@ -116,50 +116,54 @@ public static void methodExit(\n   public static class SendAsyncAdvice {\n \n     public static class AsyncAdviceScope {\n-      @Nullable private final Context parentContext;\n-      @Nullable private final Context context;\n-      @Nullable private final Scope scope;\n       private final CallDepth callDepth;\n+      private final Context parentContext;\n+      private final Context context;\n+      private final Scope scope;\n       private final HttpRequest request;\n \n+      @Nullable\n+      static AsyncAdviceScope start(@Nullable HttpRequest request) {\n+        if (request == null) {\n+          return null;\n+        }\n+        CallDepth callDepth = CallDepth.forClass(HttpClient.class);\n+        int depth = callDepth.getAndIncrement();\n+        AsyncAdviceScope adviceScope = null;\n+        try {\n+          if (depth > 0) {\n+            return null;\n+          }\n+          Context parentContext = Context.current();\n+          if (!instrumenter().shouldStart(parentContext, request)) {\n+            return null;\n+          }\n+          Context context = instrumenter().start(parentContext, request);\n+          adviceScope = new AsyncAdviceScope(callDepth, parentContext, context, request);\n+          return adviceScope;\n+        } finally {\n+          // Skipped or failed entry leaves no exit state to release the increment.\n+          if (adviceScope == null) {\n+            callDepth.decrementAndGet();",
+      "id": "PRRT_kwDODJKVX869yuLN",
+      "opened": "2026-11-30T23:47:55Z",
+      "path": "instrumentation/java-http-client/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/javahttpclient/HttpClientInstrumentation.java",
+      "replies": [],
+      "reviewed": "8179af71092266867e228ec061dd3481ade1b672",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21694#discussion_r4747141413"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this PR directly with these two reviewability changes. Target the existing head repository open-telemetry/opentelemetry-java-instrumentation and branch otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-237e13b722ac0660b0229bd4b557b627f69a14e834c29f9027a2289ac725da10. Keep the branch assigned by GitHub Copilot cloud agent; do not rename it or create a replacement branch. Keep any platform-assigned follow-up branch if GitHub creates one.\r\n\r\nIn instrumentation/java-http-client/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/javahttpclient/HttpClientInstrumentation.java, replace AsyncAdviceScope.start()'s finally-based success tracking with the repository's existing catch-and-rethrow call-depth rollback pattern. Retain the null-request guard before incrementing. If getAndIncrement() reports a nested call, decrement and return null immediately. Within a try block, read the parent context, decrement and return null when shouldStart is false, start instrumentation, and directly return the new AsyncAdviceScope. On Throwable, decrement call depth and rethrow so the existing advice-level suppression handles the failure. Remove the nullable success-tracking local and finally block. Preserve successful-entry cleanup in end(), async completion, context restoration, and all other behavior.\r\n\r\nRestore constructor-before-static-factory declaration ordering where this PR reversed it, including AsyncAdviceScope in HttpClientInstrumentation.java and ConnectAdvice.AdviceScope in instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceClientInstrumentation.java. The user explicitly requests preserving the original relative order to make the diff easier to review, even if a repository convention prefers factories first. Do not reorder unrelated declarations or change functionality as part of this ordering adjustment.\r\n\r\nKeep the change scoped to these requests, preserve the rest of the PR, and run relevant existing validation.",
+      "created": "2026-11-30T23:49:56Z",
+      "hunk": "@@ -116,50 +116,54 @@ public static void methodExit(\n   public static class SendAsyncAdvice {\n \n     public static class AsyncAdviceScope {\n-      @Nullable private final Context parentContext;\n-      @Nullable private final Context context;\n-      @Nullable private final Scope scope;\n       private final CallDepth callDepth;\n+      private final Context parentContext;\n+      private final Context context;\n+      private final Scope scope;\n       private final HttpRequest request;\n \n+      @Nullable\n+      static AsyncAdviceScope start(@Nullable HttpRequest request) {\n+        if (request == null) {\n+          return null;\n+        }\n+        CallDepth callDepth = CallDepth.forClass(HttpClient.class);\n+        int depth = callDepth.getAndIncrement();\n+        AsyncAdviceScope adviceScope = null;\n+        try {\n+          if (depth > 0) {\n+            return null;\n+          }\n+          Context parentContext = Context.current();\n+          if (!instrumenter().shouldStart(parentContext, request)) {\n+            return null;\n+          }\n+          Context context = instrumenter().start(parentContext, request);\n+          adviceScope = new AsyncAdviceScope(callDepth, parentContext, context, request);\n+          return adviceScope;\n+        } finally {\n+          // Skipped or failed entry leaves no exit state to release the increment.\n+          if (adviceScope == null) {\n+            callDepth.decrementAndGet();\n+          }",
+      "id": "PRRT_kwDODJKVX869ywir",
+      "opened": "2026-11-30T23:49:55Z",
+      "path": "instrumentation/java-http-client/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/javahttpclient/HttpClientInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-11-30T23:57:10Z",
+          "body": "Updated the HTTP call-depth rollback to catch and rethrow, and restored constructor-before-factory ordering in both requested classes. Targeted HTTP client and Lettuce tests pass. Commit: `eed10838`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21694#discussion_r4747223328"
+        }
+      ],
+      "reviewed": "8179af71092266867e228ec061dd3481ade1b672",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21694#discussion_r4747157526"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The existing HTTP client tests do not cover a rejected null request or a span-setup failure followed by another asynchronous request on the same thread. A regression in entry cleanup could therefore leave call depth elevated and silently suppress subsequent client spans. Add focused regressions for both paths, then verify that a valid `sendAsync` emits its client span with the expected parent and restores the caller context.",
+      "created": "2026-12-01T00:01:32Z",
+      "hunk": "@@ -116,50 +116,52 @@ public static void methodExit(\n   public static class SendAsyncAdvice {\n \n     public static class AsyncAdviceScope {\n-      @Nullable private final Context parentContext;\n-      @Nullable private final Context context;\n-      @Nullable private final Scope scope;\n       private final CallDepth callDepth;\n+      private final Context parentContext;\n+      private final Context context;\n+      private final Scope scope;\n       private final HttpRequest request;\n \n       private AsyncAdviceScope(\n-          @Nullable Context parentContext,\n-          @Nullable Context context,\n-          @Nullable Scope scope,\n-          CallDepth callDepth,\n-          HttpRequest request) {\n+          CallDepth callDepth, Context parentContext, Context context, HttpRequest request) {\n+        this.callDepth = callDepth;\n         this.parentContext = parentContext;\n         this.context = context;\n-        this.scope = scope;\n-        this.callDepth = callDepth;\n         this.request = request;\n+        this.scope = context.makeCurrent();\n       }\n \n       @Nullable\n-      public static AsyncAdviceScope start(HttpRequest request) {\n-        CallDepth callDepth = CallDepth.forClass(HttpClient.class);\n-        if (callDepth.getAndIncrement() > 0) {\n-          return new AsyncAdviceScope(null, null, null, callDepth, request);\n+      static AsyncAdviceScope start(@Nullable HttpRequest request) {\n+        if (request == null) {\n+          return null;\n         }\n-        Context parentContext = Context.current();\n-        if (!instrumenter().shouldStart(parentContext, request)) {\n+        CallDepth callDepth = CallDepth.forClass(HttpClient.class);\n+        int depth = callDepth.getAndIncrement();\n+        if (depth > 0) {\n           callDepth.decrementAndGet();\n           return null;\n         }\n-        Context context = instrumenter().start(parentContext, request);\n-        return new AsyncAdviceScope(\n-            parentContext, context, context.makeCurrent(), callDepth, request);\n+        try {\n+          Context parentContext = Context.current();\n+          if (!instrumenter().shouldStart(parentContext, request)) {\n+            callDepth.decrementAndGet();\n+            return null;\n+          }\n+          Context context = instrumenter().start(parentContext, request);\n+          return new AsyncAdviceScope(callDepth, parentContext, context, request);\n+        } catch (Throwable t) {\n+          callDepth.decrementAndGet();\n+          throw t;",
+      "id": "PRRT_kwDODJKVX869zArU",
+      "opened": "2026-12-01T00:01:32Z",
+      "path": "instrumentation/java-http-client/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/javahttpclient/HttpClientInstrumentation.java",
+      "replies": [],
+      "reviewed": "eed10838489bb96f9b25a0a6be442509f17525de",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21694#discussion_r4747266536"
+    }
+  ]
+}

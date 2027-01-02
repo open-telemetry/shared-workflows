@@ -1,0 +1,52 @@
+{
+  "head": "8ca9df148e517d90740297fbd007b69079641bee",
+  "merge": "40f89178a104a348cd20a67f24887e5bb7af9faf",
+  "merged": "2026-12-22T04:55:52Z",
+  "missing_roots": 0,
+  "number": 719,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new-ID normalization still misses the Azure provider refinement renamed by #877. With `gen_ai.client.inference` and `azure.ai.client.inference`, the suffix fallback produces `{\"provider\": \"azure.ai\"}`, but the provider value is `azure.ai.inference`; the Azure refinement therefore never applies and its attributes are skipped. Add the new Azure refinement ID to the special-case provider map and cover it with a regression test.",
+      "created": "2026-12-21T22:01:41Z",
+      "hunk": "@@ -214,9 +244,10 @@ def _refinement_match(refinement: str, base: str) -> dict[str, Any] | None:\n     base's ``gen_ai.`` prefix, and apply when ``gen_ai.provider.name`` is that\n     provider.\n     \"\"\"\n-    if attributes := _REFINEMENT_ATTRIBUTES.get(refinement):\n+    own = refinement.removeprefix(f\"{base}.\")\n+    if attributes := _REFINEMENT_ATTRIBUTES.get(own):",
+      "id": "PRRT_kwDOTuzK5c7HPvOb",
+      "opened": "2026-12-21T22:01:41Z",
+      "path": "tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+      "replies": [
+        {
+          "at": "2026-12-21T22:08:13Z",
+          "body": "Fixed in https://github.com/open-telemetry/semantic-conventions-conformance/commit/5440f2f0a42900cc3162d85fd266a84742c57fbe: the Azure exception is keyed by the id prefix (`azure.ai` → `azure.ai.inference`), so it covers both `azure.ai.gen_ai.client.inference` and `azure.ai.client.inference`. The other renamed refinements in #877 already match: tool refinements by their suffix after the base, providers by the prefix before `client.inference` / `client.response.fetch`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/719#discussion_r5008641565"
+        }
+      ],
+      "reviewed": "196598c0427499157c0cbc719518cb05b7ce40e9",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/719#discussion_r5008568877"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "For the still-supported `gen_ai.execute_tool.internal` base, `gen_ai.execute_tool.command` does not start with the base plus a dot, so this lookup now drops the refinement entirely. A model using those IDs previously selected the command definition; it now checks only the base, skipping command-specific attributes and name validation. Normalize the legacy base alias in both refinement matching and ordering, and add a regression case for it.",
+      "created": "2026-12-21T22:11:28Z",
+      "hunk": "@@ -214,16 +242,16 @@ def _refinement_match(refinement: str, base: str) -> dict[str, Any] | None:\n     base's ``gen_ai.`` prefix, and apply when ``gen_ai.provider.name`` is that\n     provider.\n     \"\"\"\n-    if attributes := _REFINEMENT_ATTRIBUTES.get(refinement):\n+    own = refinement.removeprefix(f\"{base}.\")\n+    if attributes := _REFINEMENT_ATTRIBUTES.get(own):",
+      "id": "PRRT_kwDOTuzK5c7HP-4v",
+      "opened": "2026-12-21T22:11:29Z",
+      "path": "tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+      "replies": [
+        {
+          "at": "2026-12-21T22:14:25Z",
+          "body": "Fixed in https://github.com/open-telemetry/semantic-conventions-conformance/commit/b1bd89aa4d7e604f2856a5e0686ab4906dfdbbb4: the refinement id is read after whichever of the base type's names prefixes it, so `gen_ai.execute_tool.command` matches under `gen_ai.execute_tool.internal` too.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/719#discussion_r5008706418"
+        }
+      ],
+      "reviewed": "5440f2f0a42900cc3162d85fd266a84742c57fbe",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/719#discussion_r5008674816"
+    }
+  ]
+}

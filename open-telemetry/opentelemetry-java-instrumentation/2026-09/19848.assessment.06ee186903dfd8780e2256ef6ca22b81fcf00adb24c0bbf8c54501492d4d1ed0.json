@@ -1,0 +1,163 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "26ced33004231bf1dfce8aac43675606006cc058147dcf26ed6064e0b0eaeda6",
+  "input_digest": "06ee186903dfd8780e2256ef6ca22b81fcf00adb24c0bbf8c54501492d4d1ed0",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/db50f43b569204c35e1a94b981dea400dd2e91fb/instrumentation/couchbase/couchbase-3.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_4/CouchbaseRequestTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cef08677143b268b824876b356f31a4ccdfe5b/instrumentation/couchbase/couchbase-3.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_4/CouchbaseRequestTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cef08677143b268b824876b356f31a4ccdfe5b/instrumentation/couchbase/couchbase-3.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_2/CouchbaseRequestTracer.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @Override\n    public void attribute(String key, String value) {\n      if (emitStableDatabaseSemconv()) {\n        spanName.captureAttribute(key, value);\n        if (!hasCapturedPeer && TracingIdentifiers.ATTR_REMOTE_HOSTNAME.equals(key)) {\n          delegate.setRawAttribute(NETWORK_PEER_ADDRESS.getKey(), value);\n        }\n      }\n      delegate.setAttribute(key, value);\n    }",
+          "path": "instrumentation/couchbase/couchbase-3.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_2/CouchbaseRequestTracer.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cef08677143b268b824876b356f31a4ccdfe5b/instrumentation/couchbase/couchbase-3.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_2/CouchbaseRequestTracer.java"
+        },
+        "reviewed": {
+          "excerpt": "    @Override\n    public void attribute(String key, String value) {\n      if (emitStableDatabaseSemconv()) {\n        String stableKey = stableKey(key);\n        if (stableKey != null) {\n          delegate.attribute(stableKey, value);\n        } else if (captureExperimentalAttribute(key)) {\n          delegate.attribute(key, value);\n        }\n      }\n      if (emitOldDatabaseSemconv() && !isStableNetworkPeerKey(key)) {\n        delegate.attribute(key, value);\n      }\n    }",
+          "path": "instrumentation/couchbase/couchbase-3.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_4/CouchbaseRequestTracer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/db50f43b569204c35e1a94b981dea400dd2e91fb/instrumentation/couchbase/couchbase-3.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_4/CouchbaseRequestTracer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cp9OC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/db50f43b569204c35e1a94b981dea400dd2e91fb/instrumentation/couchbase/couchbase-3.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1/CouchbaseClient31Test.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cef08677143b268b824876b356f31a4ccdfe5b/instrumentation/couchbase/couchbase-3.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1/CouchbaseClient31Test.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                span ->\n                    span.hasName(\"dispatch_to_server\")\n                        .hasAttributesSatisfyingExactly(dispatchAttributes)));",
+          "path": "instrumentation/couchbase/couchbase-3.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1/CouchbaseClient31Test.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cef08677143b268b824876b356f31a4ccdfe5b/instrumentation/couchbase/couchbase-3.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1/CouchbaseClient31Test.java"
+        },
+        "reviewed": {
+          "excerpt": "                span ->\n                    span.hasName(\"dispatch_to_server\")\n                        .hasAttributesSatisfying(\n                            equalTo(NETWORK_PEER_ADDRESS, networkPeerAddress),\n                            equalTo(NETWORK_PEER_PORT, networkPeerPort))));",
+          "path": "instrumentation/couchbase/couchbase-3.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1/CouchbaseClient31Test.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/db50f43b569204c35e1a94b981dea400dd2e91fb/instrumentation/couchbase/couchbase-3.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1/CouchbaseClient31Test.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cp9OP",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/db50f43b569204c35e1a94b981dea400dd2e91fb/instrumentation/couchbase/couchbase-3.1.6/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1_6/CouchbaseClient316Test.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cef08677143b268b824876b356f31a4ccdfe5b/instrumentation/couchbase/couchbase-3.1.6/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1_6/CouchbaseClient316Test.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cef08677143b268b824876b356f31a4ccdfe5b/instrumentation/couchbase/couchbase-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1/CouchbaseInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cef08677143b268b824876b356f31a4ccdfe5b/instrumentation/couchbase/couchbase-3.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1/CouchbaseClient31Test.java"
+      ],
+      "id": "PRRT_kwDODJKVX86cp9Om",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/db50f43b569204c35e1a94b981dea400dd2e91fb/instrumentation/couchbase/couchbase-3.2/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_2/CouchbaseClient32Test.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cef08677143b268b824876b356f31a4ccdfe5b/instrumentation/couchbase/couchbase-3.2/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_2/CouchbaseClient32Test.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                span ->\n                    span.hasName(\"dispatch_to_server\")\n                        .hasAttributesSatisfyingExactly(dispatchAttributes)));",
+          "path": "instrumentation/couchbase/couchbase-3.2/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_2/CouchbaseClient32Test.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cef08677143b268b824876b356f31a4ccdfe5b/instrumentation/couchbase/couchbase-3.2/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_2/CouchbaseClient32Test.java"
+        },
+        "reviewed": {
+          "excerpt": "                span ->\n                    span.hasName(\"dispatch_to_server\")\n                        .hasAttributesSatisfying(\n                            equalTo(NETWORK_PEER_ADDRESS, networkPeerAddress),\n                            equalTo(NETWORK_PEER_PORT, networkPeerPort))));",
+          "path": "instrumentation/couchbase/couchbase-3.2/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_2/CouchbaseClient32Test.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/db50f43b569204c35e1a94b981dea400dd2e91fb/instrumentation/couchbase/couchbase-3.2/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_2/CouchbaseClient32Test.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cp9PD",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/db50f43b569204c35e1a94b981dea400dd2e91fb/instrumentation/couchbase/couchbase-3.4/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_4/CouchbaseClient34Test.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cef08677143b268b824876b356f31a4ccdfe5b/instrumentation/couchbase/couchbase-3.4/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_4/CouchbaseClient34Test.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/db50f43b569204c35e1a94b981dea400dd2e91fb/instrumentation/couchbase/couchbase-3.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1/CouchbaseClient31Test.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cef08677143b268b824876b356f31a4ccdfe5b/instrumentation/couchbase/couchbase-3.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1/CouchbaseClient31Test.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                span ->\n                    span.hasName(\"dispatch_to_server\")\n                        .hasAttributesSatisfyingExactly(dispatchAttributes)));",
+          "path": "instrumentation/couchbase/couchbase-3.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1/CouchbaseClient31Test.java",
+          "source": "merged-lookup-1-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cef08677143b268b824876b356f31a4ccdfe5b/instrumentation/couchbase/couchbase-3.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1/CouchbaseClient31Test.java"
+        },
+        "reviewed": {
+          "excerpt": "                span ->\n                    span.hasName(\"dispatch_to_server\")\n                        .hasAttributesSatisfying(\n                            equalTo(NETWORK_PEER_ADDRESS, networkPeerAddress),\n                            equalTo(NETWORK_PEER_PORT, networkPeerPort))));",
+          "path": "instrumentation/couchbase/couchbase-3.4/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_4/CouchbaseClient34Test.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/db50f43b569204c35e1a94b981dea400dd2e91fb/instrumentation/couchbase/couchbase-3.4/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_4/CouchbaseClient34Test.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cp9Pc",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/db50f43b569204c35e1a94b981dea400dd2e91fb/instrumentation/couchbase/couchbase-common-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/common/v3_1/CouchbaseRequestPeers.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cef08677143b268b824876b356f31a4ccdfe5b/instrumentation/couchbase/couchbase-common-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/common/v3_1/CouchbaseRequestPeers.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  public static RequestPeerScope open(\n      @Nullable RequestSpan parent, @Nullable SocketAddress remoteAddress) {\n    if (!emitStableDatabaseSemconv()\n        || parent == null\n        || !(remoteAddress instanceof InetSocketAddress)) {\n      return null;\n    }\n    InetSocketAddress socketAddress = (InetSocketAddress) remoteAddress;\n    if (socketAddress.isUnresolved()) {\n      return null;\n    }\n    RequestPeerScope scope = new RequestPeerScope(parent, socketAddress);\n    current.set(scope);\n    return scope;\n  }",
+          "path": "instrumentation/couchbase/couchbase-common-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/common/v3_1/CouchbaseRequestPeers.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cef08677143b268b824876b356f31a4ccdfe5b/instrumentation/couchbase/couchbase-common-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/common/v3_1/CouchbaseRequestPeers.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  public static Scope open(@Nullable RequestSpan parent, @Nullable SocketAddress remoteAddress) {\n    if (parent == null || !(remoteAddress instanceof InetSocketAddress)) {\n      return null;\n    }\n    InetSocketAddress socketAddress = (InetSocketAddress) remoteAddress;\n    if (socketAddress.isUnresolved()) {\n      return null;\n    }\n    Scope scope = new Scope(parent, socketAddress);\n    Deque<Scope> scopes = current.get();\n    if (scopes == null) {\n      scopes = new ArrayDeque<>();\n      current.set(scopes);\n    }\n    scopes.push(scope);\n    return scope;\n  }",
+          "path": "instrumentation/couchbase/couchbase-common-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/common/v3_1/CouchbaseRequestPeers.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/db50f43b569204c35e1a94b981dea400dd2e91fb/instrumentation/couchbase/couchbase-common-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/common/v3_1/CouchbaseRequestPeers.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cp9Pv",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b8ee308f076ccb26326152e097ff04802b686dd9/instrumentation/couchbase/couchbase-common-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/common/v3_1/CouchbaseMessageHandlerInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b8ee308f076ccb26326152e097ff04802b686dd9/instrumentation/couchbase/couchbase-common-3.1/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/common/v3_1/CouchbaseMessageHandlerInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cef08677143b268b824876b356f31a4ccdfe5b/instrumentation/couchbase/couchbase-common-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/common/v3_1/CouchbaseMessageHandlerInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cef08677143b268b824876b356f31a4ccdfe5b/instrumentation/couchbase/couchbase-common-3.1/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/common/v3_1/CouchbaseMessageHandlerInstrumentationTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86dpZQn",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    }
+  ]
+}

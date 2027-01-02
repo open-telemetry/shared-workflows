@@ -1,0 +1,130 @@
+{
+  "head": "1aa0cf067eef6c80ad63eefa103881188b65ffd5",
+  "merge": "d0f3c64e01cf5ddf9362c9c1178897c4e904ad3d",
+  "merged": "2026-12-12T01:08:33Z",
+  "missing_roots": 0,
+  "number": 480,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Generate and commit this package's `data.json` alongside the new configuration. A completed scenario run creates the missing file, causing the committed-coverage freshness check in `.github/workflows/runner.yml:762–770` to fail. Without the snapshot, report discovery also skips Axum (`tools/report/src/conformance_report/_discover.py:99–102`).",
+      "created": "2026-11-08T21:49:28Z",
+      "hunk": "@@ -0,0 +1,12 @@\n+runner: http-conformance\n+instrumented_library: axum\n+instrumentation_library: opentelemetry-instrumentation-tower",
+      "id": "PRRT_kwDOTuzK5c61EshE",
+      "opened": "2026-11-08T21:49:28Z",
+      "path": "scenarios/http/rust/axum/opentelemetry-instrumentation-tower/server/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-11-08T22:01:04Z",
+          "body": "The generated snapshot is committed in e1af58c3e3320aa64bbd81b70ecd3e1f537f29ab at `scenarios/http/rust/axum/opentelemetry-instrumentation-tower/server/data.json`. The cloud execution log confirms it came from the repository's `otel-conformance ... --report-only` command using Weaver 0.28.0 and semantic conventions v1.45.0. It records the Axum route attributes and retains the measured instrumentation findings.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/480#discussion_r4507972586"
+        }
+      ],
+      "reviewed": "9fa7edd652931b535e8380b23ea2f8e8aa930027",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/480#discussion_r4507936955"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The workload tests use `Router::oneshot`, so they do not cover the new socket server's graceful shutdown or `shutdown_server` error propagation. Add focused lifecycle tests for draining an in-flight response before SDK shutdown and preserving server-task and EOF failures. The existing Tower server provides equivalent coverage in `tower/opentelemetry-instrumentation-tower/server/src/main.rs:111–265`.",
+      "created": "2026-11-08T21:49:28Z",
+      "hunk": "@@ -0,0 +1,58 @@\n+// Copyright The OpenTelemetry Authors\n+// SPDX-License-Identifier: Apache-2.0\n+\n+use std::error::Error;\n+use std::io;\n+\n+use axum::serve;\n+use opentelemetry_instrumentation_tower::HTTPLayer;\n+use otel_conformance_scenario_sdk::ScenarioSdk;\n+use tokio::sync::oneshot;\n+\n+type BoxError = Box<dyn Error>;\n+\n+#[tokio::main]\n+async fn main() -> Result<(), BoxError> {\n+    let sdk = ScenarioSdk::initialize()?;\n+    let result = run().await;\n+    let shutdown = tokio::task::spawn_blocking(move || sdk.shutdown()).await?;\n+    result?;\n+    shutdown?;\n+    Ok(())\n+}\n+\n+async fn run() -> Result<(), BoxError> {\n+    let port = otel_conformance_http::scenario_port()?;\n+    let app = axum_scenarios::router().layer(HTTPLayer::new());\n+    let listener = tokio::net::TcpListener::bind((\"127.0.0.1\", port)).await?;\n+    let (shutdown_sender, shutdown_receiver) = oneshot::channel();\n+    let server = tokio::spawn(async move {\n+        serve(listener, app)\n+            .with_graceful_shutdown(async move {\n+                shutdown_receiver.await.ok();\n+            })\n+            .await",
+      "id": "PRRT_kwDOTuzK5c61EshM",
+      "opened": "2026-11-08T21:49:28Z",
+      "path": "scenarios/http/rust/axum/opentelemetry-instrumentation-tower/server/src/main.rs",
+      "replies": [
+        {
+          "at": "2026-11-08T23:50:14Z",
+          "body": "Added the socket and shutdown tests in f7b126e2b7ab475febbaf4b247af72a4a713b5d8. `shutdown_finishes_an_inflight_request` exercises the actual instrumented Axum serving path, signals shutdown while a POST body is incomplete, and checks that the complete 201 response is delivered before the server returns. The remaining tests cover successful shutdown, server errors, task panic/cancellation, unexpected early exit, and EOF-error precedence. The SDK still shuts down after `run()` returns.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/480#discussion_r4508328165"
+        }
+      ],
+      "reviewed": "9fa7edd652931b535e8380b23ea2f8e8aa930027",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/480#discussion_r4507936970"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR directly to finish the original Axum scenario acceptance criteria. The verified target is open-telemetry/semantic-conventions-conformance#480, head repository open-telemetry/semantic-conventions-conformance, branch copilot/trask-rust-tower-server, current head e1af58c3e3320aa64bbd81b70ecd3e1f537f29ab. Keep the branch assigned by GitHub Copilot cloud agent; do not rename it or create a replacement branch. Keep any platform-assigned follow-up branch if GitHub creates one. Do not create an additional requested PR as a workaround.\n\nThe user requested a separate Axum conformance layer above Tower-only #140. The current route-aware Axum workload and genuinely generated data.json are correct and should be retained. Current PR #140 remains on head 0515df2d4e8de2caf7cc6e6a1ab0ea8daa93e900. Keep instrumented_library: axum and instrumentation_library: opentelemetry-instrumentation-tower; keep the plain Axum workload free of OpenTelemetry imports and obtain matched routes through the instrumentation rather than injecting attributes.\n\nApply all of these scoped corrections in one attempt:\n\n1. In scenarios/http/rust/Cargo.toml, remove features = [\"axum\"] from the shared opentelemetry-instrumentation-tower workspace dependency. Enable that feature only on the new dependency in scenarios/http/rust/axum/opentelemetry-instrumentation-tower/server/Cargo.toml. The current global feature activation silently opts the existing Tower-only binary into the Axum adapter. Preserve the feature-free Tower baseline. Validate the independently selected Tower and Axum package feature graphs; whole-workspace builds may unify features, which does not prove isolation of the baseline package.\n\n2. Address the verified Copilot finding https://github.com/open-telemetry/semantic-conventions-conformance/pull/480#discussion_r4507936970. Add focused tests for the new Axum socket server and shutdown_server, not only Router::oneshot workload tests. Exercise completion of an in-flight response during graceful shutdown before SDK flush, successful shutdown, and preservation of server-task errors, panics/cancellation, and EOF errors with the intended existing precedence. Reuse the current Tower test patterns where they fit; make only the minimal Axum server wiring/extraction needed to test the actual serving path. Do not redesign lifecycle semantics or address unrelated #140 review decisions.\n\n3. Add the repository-standard copyright/SPDX header to the new Axum conformance.yaml.\n\nKeep all shared HTTP contract/policies and the existing Tower workload/server files and data.json unchanged. The checked-in contract uses /users/123?fields=name&verbose=true with response id 123; do not import standalone #479's request changes. Keep native Axum routing behavior and the recorded instrumentation shortcomings, including empty url.scheme for origin-form targets. Preserve unrelated locked dependency versions/checksums. No native stack metadata, PR state, or unrelated branch changes are requested.\n\nValidate formatting, locked all-target Clippy and the focused/new Rust tests, then run the repository-supported real conformance command for both Axum and Tower packages. Confirm the Axum server retains matched http.route and supported route-bearing metrics, while the independent Tower server remains route-free with method-only span names. Commit actual generated snapshot changes only if the real runs produce them; never manually edit coverage/findings or synthesize route metadata. Do not wait for hosted CI. Do not post replies to human review comments or resolve review threads; the coordinator will handle verified Copilot feedback.",
+      "created": "2026-11-08T23:32:14Z",
+      "hunk": "@@ -0,0 +1,58 @@\n+// Copyright The OpenTelemetry Authors\n+// SPDX-License-Identifier: Apache-2.0\n+\n+use std::error::Error;\n+use std::io;\n+\n+use axum::serve;\n+use opentelemetry_instrumentation_tower::HTTPLayer;\n+use otel_conformance_scenario_sdk::ScenarioSdk;\n+use tokio::sync::oneshot;\n+\n+type BoxError = Box<dyn Error>;\n+\n+#[tokio::main]\n+async fn main() -> Result<(), BoxError> {\n+    let sdk = ScenarioSdk::initialize()?;\n+    let result = run().await;\n+    let shutdown = tokio::task::spawn_blocking(move || sdk.shutdown()).await?;\n+    result?;\n+    shutdown?;\n+    Ok(())\n+}\n+\n+async fn run() -> Result<(), BoxError> {\n+    let port = otel_conformance_http::scenario_port()?;\n+    let app = axum_scenarios::router().layer(HTTPLayer::new());\n+    let listener = tokio::net::TcpListener::bind((\"127.0.0.1\", port)).await?;\n+    let (shutdown_sender, shutdown_receiver) = oneshot::channel();\n+    let server = tokio::spawn(async move {\n+        serve(listener, app)\n+            .with_graceful_shutdown(async move {\n+                shutdown_receiver.await.ok();\n+            })\n+            .await\n+    });\n+\n+    let wait = tokio::task::spawn_blocking(otel_conformance_scenario::wait_for_eof).await?;\n+    shutdown_server(shutdown_sender, server, wait).await\n+}\n+\n+async fn shutdown_server(",
+      "id": "PRRT_kwDOTuzK5c61FdWX",
+      "opened": "2026-11-08T23:32:14Z",
+      "path": "scenarios/http/rust/axum/opentelemetry-instrumentation-tower/server/src/main.rs",
+      "replies": [],
+      "reviewed": "e1af58c3e3320aa64bbd81b70ecd3e1f537f29ab",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/480#discussion_r4508264581"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Read the body with `axum::body::to_bytes`, which the contract test above already uses. The file then reads response bodies one way, and the crate no longer needs `http-body-util`. Separate edits: remove `use http_body_util::BodyExt;` (line 48) and the `http-body-util` dev-dependency from this crate's `Cargo.toml`, then refresh `Cargo.lock`.\n\n```suggestion\n        let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();\n        assert!(!body.is_empty());\n```",
+      "created": "2026-12-05T23:09:50Z",
+      "hunk": "@@ -0,0 +1,109 @@\n+// Copyright The OpenTelemetry Authors\n+// SPDX-License-Identifier: Apache-2.0\n+\n+//! The Axum HTTP server workload, with no OpenTelemetry dependency.\n+\n+use axum::body::{Body, Bytes};\n+use axum::http::{Method, StatusCode, Uri};\n+use axum::response::Response;\n+use axum::routing::{get, post};\n+use axum::Router;\n+use otel_conformance_http::{respond, CONTENT_TYPE};\n+\n+type HandlerError = (StatusCode, String);\n+\n+/// Declares every route through Axum's native router.\n+pub fn router() -> Router {\n+    Router::new()\n+        .route(\"/health\", get(without_body))\n+        .route(\"/users/{user_id}\", get(without_body))\n+        .route(\"/items\", post(with_body))\n+        .route(\"/status/{status}\", get(without_body))\n+}\n+\n+async fn without_body(method: Method, uri: Uri) -> Result<Response, HandlerError> {\n+    answer(&method, &uri, \"\")\n+}\n+\n+async fn with_body(method: Method, uri: Uri, body: Bytes) -> Result<Response, HandlerError> {\n+    let body =\n+        std::str::from_utf8(&body).map_err(|error| (StatusCode::BAD_REQUEST, error.to_string()))?;\n+    answer(&method, &uri, body)\n+}\n+\n+fn answer(method: &Method, uri: &Uri, body: &str) -> Result<Response, HandlerError> {\n+    let response = respond(method.as_str(), uri.path(), body)\n+        .map_err(|error| (StatusCode::INTERNAL_SERVER_ERROR, error.to_string()))?;\n+    Response::builder()\n+        .status(response.status)\n+        .header(\"content-type\", CONTENT_TYPE)\n+        .body(Body::from(response.body))\n+        .map_err(|error| (StatusCode::INTERNAL_SERVER_ERROR, error.to_string()))\n+}\n+\n+#[cfg(test)]\n+mod tests {\n+    use axum::body::{to_bytes, Body, Bytes};\n+    use axum::http::{Request, StatusCode};\n+    use http_body_util::BodyExt;\n+    use otel_conformance_http::{exchanges, verify, Response, CONTENT_TYPE};\n+    use tower::ServiceExt;\n+\n+    use super::router;\n+\n+    #[tokio::test]\n+    async fn native_routes_answer_every_contract_exchange() {\n+        for exchange in exchanges().expect(\"contract should parse\") {\n+            let request = Request::builder()\n+                .method(exchange.method.as_str())\n+                .uri(&exchange.path)\n+                .body(Body::from(exchange.body.clone()))\n+                .unwrap();\n+            let response = router().oneshot(request).await.unwrap();\n+\n+            assert_eq!(response.headers()[\"content-type\"], CONTENT_TYPE);\n+            let status = response.status().as_u16();\n+            let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();\n+            verify(\n+                exchange,\n+                &Response {\n+                    status,\n+                    body: String::from_utf8(body.to_vec()).unwrap(),\n+                },\n+            )\n+            .expect(\"Axum routes should honor the shared contract\");\n+        }\n+    }\n+\n+    #[tokio::test]\n+    async fn unmatched_path_returns_not_found() {\n+        let request = Request::builder()\n+            .uri(\"/nothing/here\")\n+            .body(Body::empty())\n+            .unwrap();\n+\n+        let response = router().oneshot(request).await.unwrap();\n+\n+        assert_eq!(response.status(), StatusCode::NOT_FOUND);\n+    }\n+\n+    #[tokio::test]\n+    async fn invalid_utf8_body_returns_bad_request() {\n+        let request = Request::builder()\n+            .method(\"POST\")\n+            .uri(\"/items\")\n+            .body(Body::from(Bytes::from_static(&[0xff])))\n+            .unwrap();\n+\n+        let response = router().oneshot(request).await.unwrap();\n+\n+        assert_eq!(response.status(), StatusCode::BAD_REQUEST);\n+        assert!(!response\n+            .into_body()\n+            .collect()\n+            .await\n+            .unwrap()\n+            .to_bytes()\n+            .is_empty());",
+      "id": "PRRT_kwDOTuzK5c7AM3y-",
+      "opened": "2026-12-05T23:09:50Z",
+      "path": "scenarios/http/rust/axum/scenarios/src/lib.rs",
+      "replies": [
+        {
+          "at": "2026-12-05T23:27:36Z",
+          "body": "The test now uses Axum's `to_bytes`. I removed the direct `http-body-util` dev dependency from `axum-scenarios` and refreshed the lockfile in `4a363e47`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/480#discussion_r4813959005"
+        }
+      ],
+      "reviewed": "f7b126e2b7ab475febbaf4b247af72a4a713b5d8",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/480#discussion_r4813889189"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Take the body as `String` and let Axum check that it is valid UTF-8. This removes the manual `from_utf8` call and its error mapping. You would also need to change the line 6 import to `use axum::body::Body;`.\n\n**Why:** In Axum 0.8.9, the `String` extractor reads the body and runs `String::from_utf8`. If the bytes are not valid UTF-8, it rejects the request with `InvalidUtf8`. That returns 400 with the body \"Request body didn't contain valid UTF-8\" ([extractor](https://github.com/tokio-rs/axum/blob/axum-v0.8.9/axum-core/src/extract/request_parts.rs#L117-L136), [rejection](https://github.com/tokio-rs/axum/blob/axum-v0.8.9/axum-core/src/extract/rejection.rs#L57-L63)). The status stays 400 and the body is still non-empty, so `invalid_utf8_body_returns_bad_request` still passes. Only the wording of the error message changes.\n\n```suggestion\nasync fn with_body(method: Method, uri: Uri, body: String) -> Result<Response, HandlerError> {\n    answer(&method, &uri, &body)\n}\n```",
+      "created": "2026-12-05T23:09:50Z",
+      "hunk": "@@ -0,0 +1,109 @@\n+// Copyright The OpenTelemetry Authors\n+// SPDX-License-Identifier: Apache-2.0\n+\n+//! The Axum HTTP server workload, with no OpenTelemetry dependency.\n+\n+use axum::body::{Body, Bytes};\n+use axum::http::{Method, StatusCode, Uri};\n+use axum::response::Response;\n+use axum::routing::{get, post};\n+use axum::Router;\n+use otel_conformance_http::{respond, CONTENT_TYPE};\n+\n+type HandlerError = (StatusCode, String);\n+\n+/// Declares every route through Axum's native router.\n+pub fn router() -> Router {\n+    Router::new()\n+        .route(\"/health\", get(without_body))\n+        .route(\"/users/{user_id}\", get(without_body))\n+        .route(\"/items\", post(with_body))\n+        .route(\"/status/{status}\", get(without_body))\n+}\n+\n+async fn without_body(method: Method, uri: Uri) -> Result<Response, HandlerError> {\n+    answer(&method, &uri, \"\")\n+}\n+\n+async fn with_body(method: Method, uri: Uri, body: Bytes) -> Result<Response, HandlerError> {\n+    let body =\n+        std::str::from_utf8(&body).map_err(|error| (StatusCode::BAD_REQUEST, error.to_string()))?;\n+    answer(&method, &uri, body)\n+}",
+      "id": "PRRT_kwDOTuzK5c7AM3y8",
+      "opened": "2026-12-05T23:09:50Z",
+      "path": "scenarios/http/rust/axum/scenarios/src/lib.rs",
+      "replies": [
+        {
+          "at": "2026-12-05T23:27:29Z",
+          "body": "Switched the handler to Axum’s `String` extractor in `bc3ac039`. Invalid UTF-8 still returns HTTP 400 with a non-empty response body.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/480#discussion_r4813958649"
+        }
+      ],
+      "reviewed": "f7b126e2b7ab475febbaf4b247af72a4a713b5d8",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/480#discussion_r4813889185"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: if the SDK shutdown task panics, the `?` on the join returns before `result?`, so a `run()` error gets hidden. The Tower server checks `result` first:\n\n```suggestion\n    let shutdown = tokio::task::spawn_blocking(move || sdk.shutdown()).await;\n    result?;\n    shutdown??;\n    Ok(())\n```",
+      "created": "2026-12-12T00:25:10Z",
+      "hunk": "@@ -0,0 +1,211 @@\n+// Copyright The OpenTelemetry Authors\n+// SPDX-License-Identifier: Apache-2.0\n+\n+use std::error::Error;\n+use std::io;\n+\n+use axum::{serve as axum_serve, Router};\n+use opentelemetry_instrumentation_tower::HTTPLayer;\n+use otel_conformance_scenario_sdk::ScenarioSdk;\n+use tokio::net::TcpListener;\n+use tokio::sync::oneshot;\n+\n+type BoxError = Box<dyn Error>;\n+\n+#[tokio::main]\n+async fn main() -> Result<(), BoxError> {\n+    let sdk = ScenarioSdk::initialize()?;\n+    let result = run().await;\n+    let shutdown = tokio::task::spawn_blocking(move || sdk.shutdown()).await?;\n+    result?;\n+    shutdown?;\n+    Ok(())",
+      "id": "PRRT_kwDOTuzK5c7DJxiL",
+      "opened": "2026-12-12T00:26:16Z",
+      "path": "scenarios/http/rust/axum/opentelemetry-instrumentation-tower/server/src/main.rs",
+      "replies": [
+        {
+          "at": "2026-12-12T00:43:39Z",
+          "body": "1aa0cf067eef6c80ad63eefa103881188b65ffd5",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/480#discussion_r4895768967"
+        }
+      ],
+      "reviewed": "ab537151c5eff9683458c6b419a0a49ddc707ec2",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/480#discussion_r4895658081"
+    }
+  ]
+}

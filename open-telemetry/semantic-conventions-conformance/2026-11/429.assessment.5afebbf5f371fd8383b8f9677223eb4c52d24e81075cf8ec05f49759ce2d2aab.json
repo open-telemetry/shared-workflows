@@ -1,0 +1,37 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "1a0191e56629a6084e5c0c87a43128dec2d793a113a6d27d20d1923cea484e39",
+  "input_digest": "5afebbf5f371fd8383b8f9677223eb4c52d24e81075cf8ec05f49759ce2d2aab",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1c9dec00db10ca139243ab0118b94cd6a00222c1/tools/runner/tests/test_scenario_matrix.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/cc929a0421502b7ccbb44fc70f5f4ad54d9644f4/tools/runner/tests/test_scenario_matrix.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/compare/1c9dec00db10ca139243ab0118b94cd6a00222c1...deaad69bd99846ce638657cc44eb5641c7ceef02",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/cc929a0421502b7ccbb44fc70f5f4ad54d9644f4",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/d85bec43be6272dfd3009c2acdced1a7fde265db"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assert steps[\"Create the generated data patch\"][\"if\"] == (\n        \"${{ !cancelled() && steps.run-scenarios.outcome == 'success' }}\"\n    )\n    assert steps[\"Upload the generated data patch\"][\"if\"] == (\n        \"${{ !cancelled() && steps.data-patch.outputs.exists == 'true' }}\"\n    )",
+          "path": "tools/runner/tests/test_scenario_matrix.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/cc929a0421502b7ccbb44fc70f5f4ad54d9644f4/tools/runner/tests/test_scenario_matrix.py"
+        },
+        "reviewed": {
+          "excerpt": "    assert steps[\"Create the generated data patch\"][\"if\"] == (\n        \"${{ !cancelled() && steps.run-scenarios.outcome == 'success' }}\"\n    )\n    assert steps[\"Upload the generated data patch\"][\"if\"] == (\n        \"${{ !cancelled() && steps.run-scenarios.outcome == 'success' \"\n        \"&& steps.data-patch.outputs.exists == 'true' }}\"\n    )",
+          "path": "tools/runner/tests/test_scenario_matrix.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1c9dec00db10ca139243ab0118b94cd6a00222c1/tools/runner/tests/test_scenario_matrix.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6zACb-",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

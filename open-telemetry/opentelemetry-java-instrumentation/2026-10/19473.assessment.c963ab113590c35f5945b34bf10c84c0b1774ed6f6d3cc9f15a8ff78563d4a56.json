@@ -1,0 +1,1806 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "553d301fd839de7957b661678848660674a735f19accff00b0bcbef21e755383",
+  "input_digest": "c963ab113590c35f5945b34bf10c84c0b1774ed6f6d3cc9f15a8ff78563d4a56",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/467d138d514725003b0be63620fe98959e702af4/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        Usage newUsage = metadata.getUsage();\n        if (newUsage != null && !(newUsage instanceof EmptyUsage)) {\n          usage = newUsage;\n        }\n      }\n\n      List<Generation> generations = response.getResults();\n      for (int position = 0; position < generations.size(); position++) {\n        Generation generation = generations.get(position);\n        int index = SpringAiMessageEvents.choiceIndex(generation, position);\n        GenerationState generationState = this.generations.get(index);\n        if (generationState == null) {\n          generationState = new GenerationState(captureToolCallArguments);\n          this.generations.put(index, generationState);\n        }\n        generationState.add(generation);",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java"
+        },
+        "reviewed": {
+          "excerpt": "    private synchronized void add(ChatResponse response) {\n      lastResponse = response;\n      if (streamedContents == null) {\n        return;\n      }\n      try {\n        List<Generation> generations = response.getResults();\n        while (streamedContents.size() < generations.size()) {\n          streamedContents.add(new StringBuilder());\n        }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/467d138d514725003b0be63620fe98959e702af4/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86XxT2_",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/467d138d514725003b0be63620fe98959e702af4/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiSingletons.java"
+      ],
+      "id": "PRRT_kwDODJKVX86XxT39",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/467d138d514725003b0be63620fe98959e702af4/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/467d138d514725003b0be63620fe98959e702af4/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/ChatModelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/ChatModelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/38ba67dbfc96842ebfa3183ec69b88e111f41b4f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java"
+        },
+        "reviewed": {
+          "excerpt": "        List<Generation> generations = response.getResults();\n        while (streamedContents.size() < generations.size()) {\n          streamedContents.add(new StringBuilder());\n        }\n        for (int index = 0; index < generations.size(); index++) {\n          String content = generations.get(index).getOutput().getText();\n          if (content != null) {\n            streamedContents.get(index).append(content);\n          }\n        }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/467d138d514725003b0be63620fe98959e702af4/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86XxT3U",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/467d138d514725003b0be63620fe98959e702af4/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/38ba67dbfc96842ebfa3183ec69b88e111f41b4f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  @Nullable\n  public String getResponseModel(SpringAiRequest request, @Nullable SpringAiResponse response) {\n    ChatResponseMetadata metadata = metadata(response);\n    String model = metadata == null ? null : metadata.getModel();\n    return model == null || model.isEmpty() ? null : model;\n  }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiAttributesGetter.java",
+          "source": "merged-lookup-0-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  @Nullable\n  public String getResponseModel(SpringAiRequest request, @Nullable ChatResponse response) {\n    ChatResponseMetadata metadata = metadata(response);\n    if (metadata != null && metadata.getModel() != null && !metadata.getModel().isEmpty()) {\n      return metadata.getModel();\n    }\n    return getRequestModel(request);\n  }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/467d138d514725003b0be63620fe98959e702af4/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86XxT3t",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/467d138d514725003b0be63620fe98959e702af4/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/ChatModelTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/ChatModelTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86XxT4P",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/467d138d514725003b0be63620fe98959e702af4/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/ChatModelTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                        .hasAttributesSatisfyingExactly(\n                            equalTo(GEN_AI_PROVIDER_NAME, \"test\"),\n                            equalTo(GEN_AI_OPERATION_NAME, CHAT),\n                            equalTo(GEN_AI_REQUEST_MODEL, MODEL),\n                            equalTo(GEN_AI_REQUEST_FREQUENCY_PENALTY, 0.1),\n                            equalTo(GEN_AI_REQUEST_MAX_TOKENS, 42L),\n                            equalTo(GEN_AI_REQUEST_PRESENCE_PENALTY, 0.2),\n                            equalTo(GEN_AI_REQUEST_STOP_SEQUENCES, singletonList(\"stop-sequence\")),\n                            equalTo(GEN_AI_REQUEST_STREAM, streaming ? true : null),\n                            equalTo(GEN_AI_REQUEST_TEMPERATURE, 0.3),\n                            equalTo(GEN_AI_REQUEST_TOP_K, 4.0),\n                            equalTo(GEN_AI_REQUEST_TOP_P, 0.5),",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelTest.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                        .hasStatus(StatusData.error())\n                        .hasException(error)\n                        .hasAttributesSatisfying(\n                            equalTo(ERROR_TYPE, IllegalStateException.class.getName()))));",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/ChatModelTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/467d138d514725003b0be63620fe98959e702af4/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/ChatModelTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86XxT4m",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/81b5c40da462ead6e2cb05c9d2ab97de9f2c19d4/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/81b5c40da462ead6e2cb05c9d2ab97de9f2c19d4/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiSpanNameExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiSpanNameExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e10aa70a4cadc17790efd91d6fe8a63dcf0bc956"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiSpanNameExtractor.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiSpanNameExtractor.java"
+        },
+        "reviewed": {
+          "excerpt": "final class SpringAiSpanNameExtractor {\n  static String name(SpringAiRequest request) {\n    String model = request.model();\n    return model == null ? \"chat\" : \"chat \" + model;\n  }\n\n  private SpringAiSpanNameExtractor() {}\n}",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiSpanNameExtractor.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/81b5c40da462ead6e2cb05c9d2ab97de9f2c19d4/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiSpanNameExtractor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86X4hUU",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/81b5c40da462ead6e2cb05c9d2ab97de9f2c19d4/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiMessageEvents.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageEvents.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageEvents.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      if (captureMessageContent()) {\n        String content =\n            streamedContents != null && index < streamedContents.size()\n                ? streamedContents.get(index)\n                : generation.getOutput().getText();\n        if (content != null) {\n          message.put(\"content\", Value.of(content));\n        }\n      }\n      addToolCalls(message, generation.getOutput());\n      body.put(\"message\", Value.of(message));\n      newEvent(request, \"gen_ai.choice\").setContext(context).setBody(Value.of(body)).emit();",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageEvents.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageEvents.java"
+        },
+        "reviewed": {
+          "excerpt": "        if (SpringAiSingletons.captureMessageContent()) {\n          String content =\n              streamedContents != null && index < streamedContents.size()\n                  ? streamedContents.get(index)\n                  : generation.getOutput().getText();\n          message.put(\"content\", Value.of(content));\n        }\n        body.put(\"message\", Value.of(message));\n        newEvent(request, \"gen_ai.choice\").setContext(context).setBody(Value.of(body)).emit();",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiMessageEvents.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/81b5c40da462ead6e2cb05c9d2ab97de9f2c19d4/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiMessageEvents.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86X4hUf",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/81b5c40da462ead6e2cb05c9d2ab97de9f2c19d4/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e10aa70a4cadc17790efd91d6fe8a63dcf0bc956"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "dependencies {\n  library(\"org.springframework.ai:spring-ai-model:1.0.0\")",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "dependencies {\n  library(\"org.springframework.ai:spring-ai-model:1.1.2\")",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/81b5c40da462ead6e2cb05c9d2ab97de9f2c19d4/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86X4hU1",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/81b5c40da462ead6e2cb05c9d2ab97de9f2c19d4/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e10aa70a4cadc17790efd91d6fe8a63dcf0bc956"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  private static Usage usage(@Nullable SpringAiResponse response) {\n    ChatResponseMetadata metadata = metadata(response);\n    Usage usage = metadata == null ? null : metadata.getUsage();\n    return usage instanceof EmptyUsage ? null : usage;\n  }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiAttributesGetter.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  private static Usage usage(@Nullable ChatResponse response) {\n    ChatResponseMetadata metadata = metadata(response);\n    return metadata == null ? null : metadata.getUsage();\n  }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/81b5c40da462ead6e2cb05c9d2ab97de9f2c19d4/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86X5PUN",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/81b5c40da462ead6e2cb05c9d2ab97de9f2c19d4/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e10aa70a4cadc17790efd91d6fe8a63dcf0bc956"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        Usage newUsage = metadata.getUsage();\n        if (newUsage != null && !(newUsage instanceof EmptyUsage)) {\n          usage = newUsage;\n        }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java"
+        },
+        "reviewed": {
+          "excerpt": "          if (metadata.getUsage() != null) {\n            usage = metadata.getUsage();\n          }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/81b5c40da462ead6e2cb05c9d2ab97de9f2c19d4/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86X5Plm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/81b5c40da462ead6e2cb05c9d2ab97de9f2c19d4/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/81b5c40da462ead6e2cb05c9d2ab97de9f2c19d4/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/ChatModelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/81b5c40da462ead6e2cb05c9d2ab97de9f2c19d4/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/ChatModelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e10aa70a4cadc17790efd91d6fe8a63dcf0bc956"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  @Nullable\n  public String getResponseId(SpringAiRequest request, @Nullable ChatResponse response) {\n    ChatResponseMetadata metadata = metadata(response);\n    return metadata == null ? null : metadata.getId();\n  }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/81b5c40da462ead6e2cb05c9d2ab97de9f2c19d4/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86X5PzD",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e10aa70a4cadc17790efd91d6fe8a63dcf0bc956/settings.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/settings.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0b780ec1370c6643668bc8d3c4cc0f17f9c5deb2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "include(\":instrumentation:spring:spring-ai-1.0:javaagent\")\ninclude(\":instrumentation:spring:spring-batch-3.0:javaagent\")\ninclude(\":instrumentation:spring:spring-boot-actuator-autoconfigure-2.0:javaagent\")",
+          "path": "settings.gradle.kts",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/settings.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "include(\":instrumentation:spring:spring-batch-3.0:javaagent\")\ninclude(\":instrumentation:spring:spring-boot-actuator-autoconfigure-2.0:javaagent\")\ninclude(\":instrumentation:spring:spring-ai-1.0:javaagent\")",
+          "path": "settings.gradle.kts",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e10aa70a4cadc17790efd91d6fe8a63dcf0bc956/settings.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YXxPW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e10aa70a4cadc17790efd91d6fe8a63dcf0bc956/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiMessageEvents.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiMessageEvents.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0b780ec1370c6643668bc8d3c4cc0f17f9c5deb2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiMessageEvents.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiMessageEvents.java"
+        },
+        "reviewed": {
+          "excerpt": "public final class SpringAiMessageEvents {\n  private static final AttributeKey<String> EVENT_NAME = stringKey(\"event.name\");\n  private static final AttributeKey<String> GEN_AI_PROVIDER_NAME =\n      stringKey(\"gen_ai.provider.name\");",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiMessageEvents.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e10aa70a4cadc17790efd91d6fe8a63dcf0bc956/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiMessageEvents.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YXxPw",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0b780ec1370c6643668bc8d3c4cc0f17f9c5deb2/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0b780ec1370c6643668bc8d3c4cc0f17f9c5deb2/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/ChatModelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/ChatModelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3649e2775497d5be2f164e7f2ac0d243ead1088a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static Flux<ChatResponse> wrap(Flux<ChatResponse> source, SpringAiRequest request) {\n    return Flux.defer(() -> start(source, request));\n  }\n\n  private static Flux<ChatResponse> start(Flux<ChatResponse> source, SpringAiRequest request) {\n    Instrumenter<SpringAiRequest, ChatResponse> instrumenter;\n    Context context;\n    try {\n      instrumenter = SpringAiSingletons.instrumenter();\n      Context parentContext = Context.current();",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0b780ec1370c6643668bc8d3c4cc0f17f9c5deb2/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YcLXX",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/929b789ccefd19340fb1427521166a39fb0751bd/docs/supported-libraries.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/docs/supported-libraries.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f830a5c42755eec6cda683265a06c011bbc01075"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| [Spring AI](https://spring.io/projects/spring-ai)                                                                                           | 1.0+                                               | N/A                                                                                                                                                                                                                                                                                                                                                                                     | [GenAI Client Spans], [GenAI Client Metrics]                                                                                                      |",
+          "path": "docs/supported-libraries.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/docs/supported-libraries.md"
+        },
+        "reviewed": {
+          "excerpt": "| [Spring AI](https://spring.io/projects/spring-ai)                                                                                           | 1.0+                               | [spring-ai-1.0](../instrumentation/spring/spring-ai-1.0/javaagent)                                                                                                                                                                                                                                                                                                                      | [GenAI Client Spans], [GenAI Client Metrics]                                                                                                      |",
+          "path": "docs/supported-libraries.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/929b789ccefd19340fb1427521166a39fb0751bd/docs/supported-libraries.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YkzMm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bc6550f1141486d0f19224d0396c52f175f3047e/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiMessageAttributes.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bc6550f1141486d0f19224d0396c52f175f3047e/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/ChatModelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiMessageAttributes.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/ChatModelInstrumentation.java"
+      ],
+      "id": "PRRT_kwDODJKVX86Y0L4m",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bc6550f1141486d0f19224d0396c52f175f3047e/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiMessageEvents.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageEvents.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/cc8a88e76d61ba34a96239a384aed375ed985f4d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    for (Message message : request.prompt().getInstructions()) {\n      if (message instanceof ToolResponseMessage toolResponseMessage) {\n        emitToolResponseEvents(context, request, toolResponseMessage);\n        continue;\n      }\n      String eventName = eventName(message.getMessageType());\n      if (eventName == null) {\n        continue;\n      }\n      Map<String, Value<?>> body = new LinkedHashMap<>();\n      if (captureMessageContent()) {\n        String content = message.getText();\n        if (content != null && (!content.isEmpty() || !hasToolContent(message))) {\n          body.put(\"content\", Value.of(content));\n        }\n      }\n      addToolCalls(body, message);\n      newEvent(request, eventName).setContext(context).setBody(Value.of(body)).emit();",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageEvents.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageEvents.java"
+        },
+        "reviewed": {
+          "excerpt": "      for (Message message : request.prompt().getInstructions()) {\n        String eventName = eventName(message.getMessageType());\n        if (eventName == null) {\n          continue;\n        }\n        Map<String, Value<?>> body = new HashMap<>();\n        if (SpringAiSingletons.captureMessageContent()) {\n          String content = message.getText();\n          if (content != null) {\n            body.put(\"content\", Value.of(content));\n          }\n        }\n        newEvent(request, eventName).setContext(context).setBody(Value.of(body)).emit();",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiMessageEvents.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bc6550f1141486d0f19224d0396c52f175f3047e/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiMessageEvents.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Y0L4p",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bc6550f1141486d0f19224d0396c52f175f3047e/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/org/springframework/ai/openai/OpenAiChatModel.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bc6550f1141486d0f19224d0396c52f175f3047e/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/ChatModelTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/85dd2e0d2456c7a4778f068a235e81c26e7a78bb",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/OpenAiChatModelTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/test/resources/wiremock/mappings/openai-chat-model-call.json",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4bff06b949668b5e908df40cff85836e615862a6"
+      ],
+      "id": "PRRT_kwDODJKVX86Y0L4s",
+      "kind": "test coverage gap",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5b8470e4cb0c45089f662dccc79e28a10ca14e8a/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java"
+      ],
+      "example": null,
+      "id": "PRRT_kwDODJKVX86ZLUfp",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/78873b23a28a19591b1d8c2f047df6ce4c6b0481/.github/config/latest-dep-versions.json",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/.github/config/latest-dep-versions.json"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    \"org.springframework.ai:spring-ai-model#+\": \"2.0.1\",\n    \"org.springframework.ai:spring-ai-model#1.+\": \"1.1.8\",\n    \"org.springframework.ai:spring-ai-openai#+\": \"2.0.1\",\n    \"org.springframework.ai:spring-ai-openai#1.+\": \"1.1.8\",\n    \"org.springframework.amqp:spring-rabbit#+\": \"4.1.1\",\n    \"org.springframework.batch:spring-batch-core#+\": \"6.0.5\",\n    \"org.springframework.batch:spring-batch-core#4.+\": \"4.3.10\",",
+          "path": ".github/config/latest-dep-versions.json",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/.github/config/latest-dep-versions.json"
+        },
+        "reviewed": {
+          "excerpt": "    \"org.springframework.amqp:spring-rabbit#+\": \"4.1.0\",\n    \"org.springframework.batch:spring-batch-core#+\": \"6.0.4\",\n    \"org.springframework.batch:spring-batch-core#4.+\": \"4.3.10\",\n    \"org.springframework.ai:spring-ai-model#+\": \"1.1.3\",\n    \"org.springframework.ai:spring-ai-openai#+\": \"1.1.3\",",
+          "path": ".github/config/latest-dep-versions.json",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/78873b23a28a19591b1d8c2f047df6ce4c6b0481/.github/config/latest-dep-versions.json"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86a6p_M",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/78873b23a28a19591b1d8c2f047df6ce4c6b0481/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/72e5b93b388d6639b18dd2aa82017d4400ecfb6e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      parentContext =\n          requireNonNull(\n              ContextPropagationOperator.getOpenTelemetryContextFromContextView(\n                  reactorContext, Context.current()));\n      if (!chatInstrumenter.shouldStart(parentContext, request)) {\n        return source;\n      }\n      context = chatInstrumenter.start(parentContext, request);",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java"
+        },
+        "reviewed": {
+          "excerpt": "      Context parentContext =\n          ContextPropagationOperator.getOpenTelemetryContextFromContextView(\n              reactorContext, Context.current());\n      if (shouldSuppressNestedChatModelInstrumentation(parentContext)\n          || !chatInstrumenter.shouldStart(parentContext, request)) {\n        return source;\n      }\n      context =\n          suppressNestedChatModelInstrumentation(chatInstrumenter.start(parentContext, request));",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/78873b23a28a19591b1d8c2f047df6ce4c6b0481/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86a6p_g",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/72e5b93b388d6639b18dd2aa82017d4400ecfb6e/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiErrorAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiErrorAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/36b4c41aeba9ff9195bf60a3967f09d613519ac9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiErrorAttributesExtractor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiErrorAttributesExtractor.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public void onEnd(\n      AttributesBuilder attributes,\n      Context context,\n      SpringAiRequest request,\n      @Nullable ChatResponse response,\n      @Nullable Throwable error) {\n    if (error != null) {\n      attributes.put(ERROR_TYPE, error.getClass().getName());\n    }\n  }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiErrorAttributesExtractor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/72e5b93b388d6639b18dd2aa82017d4400ecfb6e/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiErrorAttributesExtractor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86bRdfN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/72e5b93b388d6639b18dd2aa82017d4400ecfb6e/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiMessageAttributes.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/72e5b93b388d6639b18dd2aa82017d4400ecfb6e/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiMessageEvents.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/72e5b93b388d6639b18dd2aa82017d4400ecfb6e/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiMessageAttributes.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    try {\n      SpringAiMessageEvents.emitResponseEvents(\n          context,\n          request,\n          response == null ? null : response.response(),\n          response == null ? null : response.streamedContents());\n    } catch (Throwable ignored) {\n      // best effort\n    }\n    try {\n      instrumenter.end(context, request, response, error);\n    } catch (Throwable t) {\n      logger.log(FINE, \"Failed to end Spring AI stream instrumentation\", t);\n    }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java"
+        },
+        "reviewed": {
+          "excerpt": "    SpringAiMessageAttributes.setOutputMessages(context, response, streamedContents);\n    SpringAiMessageEvents.emitResponseEvents(context, request, response, streamedContents);\n    try {\n      instrumenter.end(context, request, response, error);\n    } catch (Throwable ignored) {\n      // This callback is outside of Byte Buddy advice suppression.\n    }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/72e5b93b388d6639b18dd2aa82017d4400ecfb6e/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86bRdfR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/72e5b93b388d6639b18dd2aa82017d4400ecfb6e/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiMessageAttributes.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiMessageAttributes.java"
+      ],
+      "id": "PRRT_kwDODJKVX86bRdfT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/72e5b93b388d6639b18dd2aa82017d4400ecfb6e/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiMessageAttributes.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiMessageAttributes.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java"
+      ],
+      "id": "PRRT_kwDODJKVX86bRdfh",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/72e5b93b388d6639b18dd2aa82017d4400ecfb6e/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiMessageAttributes.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiMessageAttributes.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageAttributes.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiSingletons.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiMessageAttributes.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiMessageAttributes.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static void appendJsonString(StringBuilder result, @Nullable String value) {\n    result.append('\"');\n    String text = value == null ? \"\" : value;\n    for (int index = 0; index < text.length(); index++) {\n      char character = text.charAt(index);\n      if (character == '\"' || character == '\\\\') {\n        result.append('\\\\').append(character);\n      } else if (character == '\\b') {\n        result.append(\"\\\\b\");\n      } else if (character == '\\f') {\n        result.append(\"\\\\f\");",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiMessageAttributes.java",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/72e5b93b388d6639b18dd2aa82017d4400ecfb6e/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiMessageAttributes.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86bRdfk",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/72e5b93b388d6639b18dd2aa82017d4400ecfb6e/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/36b4c41aeba9ff9195bf60a3967f09d613519ac9",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/85dd2e0d2456c7a4778f068a235e81c26e7a78bb",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiSingletons.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiSingletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final int messageContentSpanAttributeMaxLength =\n      (int)\n          Math.min(\n              Integer.MAX_VALUE,\n              Math.max(\n                  0,\n                  DeclarativeConfigUtil.getInstrumentationConfig(\n                          GlobalOpenTelemetry.get(), \"spring_ai\")\n                      .get(\"message_content_span_attribute/development\")\n                      .getLong(\"max_length\", DEFAULT_MESSAGE_CONTENT_SPAN_ATTRIBUTE_MAX_LENGTH)));",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiSingletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/72e5b93b388d6639b18dd2aa82017d4400ecfb6e/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiSingletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86bRdfs",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e68764cd8368dc4fe9e9c557a9f2e9cfa0a2901d/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/ChatModelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/ChatModelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java"
+      ],
+      "id": "PRRT_kwDODJKVX86b811k",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e68764cd8368dc4fe9e9c557a9f2e9cfa0a2901d/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/ChatModelTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/ChatModelTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e68764cd8368dc4fe9e9c557a9f2e9cfa0a2901d/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/OpenAiChatModelTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/OpenAiChatModelTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1bce035c81e83051fe17528f39e3cd88ba282a2d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/ChatModelTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/ChatModelTest.java"
+        },
+        "reviewed": {
+          "excerpt": "@SuppressWarnings(\"OtelDeprecatedApiUsage\")\nclass ChatModelTest {",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/ChatModelTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e68764cd8368dc4fe9e9c557a9f2e9cfa0a2901d/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/ChatModelTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86b8115",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e68764cd8368dc4fe9e9c557a9f2e9cfa0a2901d/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/OpenAiChatModelTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1bce035c81e83051fe17528f39e3cd88ba282a2d",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/85dd2e0d2456c7a4778f068a235e81c26e7a78bb",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/OpenAiChatModelTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/OpenAiChatModelTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/OpenAiChatModelTest.java"
+        },
+        "reviewed": {
+          "excerpt": "@SuppressWarnings(\"OtelDeprecatedApiUsage\")\nclass OpenAiChatModelTest {",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/OpenAiChatModelTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e68764cd8368dc4fe9e9c557a9f2e9cfa0a2901d/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/OpenAiChatModelTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86b812V",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1bce035c81e83051fe17528f39e3cd88ba282a2d/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/863e1d9008111664cc63d6f196a258eafd99af3a"
+      ],
+      "id": "PRRT_kwDODJKVX86cFYAL",
+      "kind": "improvement",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1bce035c81e83051fe17528f39e3cd88ba282a2d/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/863e1d9008111664cc63d6f196a258eafd99af3a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    return response.response().getResults().stream()\n        .map(Generation::getMetadata)\n        .filter(metadata -> metadata != null)\n        .map(ChatGenerationMetadata::getFinishReason)\n        .filter(reason -> reason != null && !reason.isEmpty())\n        .collect(toList());",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiAttributesGetter.java",
+          "source": "merged-lookup-0-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "    return response.getResults().stream()\n        .map(Generation::getMetadata)\n        .filter(ChatGenerationMetadata.class::isInstance)\n        .map(ChatGenerationMetadata.class::cast)\n        .map(ChatGenerationMetadata::getFinishReason)\n        .filter(reason -> reason != null)\n        .collect(toList());",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1bce035c81e83051fe17528f39e3cd88ba282a2d/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cFYAS",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/709d422cae3a9c6b788b4ce2508b3c9aacb7e87a/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/709d422cae3a9c6b788b4ce2508b3c9aacb7e87a/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f9e5d4c6109b594765cd663d105c41ff8997b644"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    String errorType = getter.getErrorType(request, response, error);\n    // fall back to exception class name\n    if (errorType == null && error != null) {\n      errorType = error.getClass().getName();\n    }\n    attributes.put(ERROR_TYPE, errorType);",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractor.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (error != null) {\n      attributes.put(ERROR_TYPE, error.getClass().getName());\n    }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/709d422cae3a9c6b788b4ce2508b3c9aacb7e87a/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cUsZA",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/709d422cae3a9c6b788b4ce2508b3c9aacb7e87a/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/709d422cae3a9c6b788b4ce2508b3c9aacb7e87a/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStringUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStringUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f9e5d4c6109b594765cd663d105c41ff8997b644"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "final class SpringAiAttributesGetter\n    implements GenAiAttributesGetter<SpringAiRequest, ChatResponse> {",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/709d422cae3a9c6b788b4ce2508b3c9aacb7e87a/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cUsZD",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f9e5d4c6109b594765cd663d105c41ff8997b644/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f9e5d4c6109b594765cd663d105c41ff8997b644/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractorTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86cVYOe",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf23df9a30765e4254ce2d83cd128f28fc4505eb/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiInstrumentationModule.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "package io.opentelemetry.javaagent.instrumentation.spring.ai.v1_0;",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiInstrumentationModule.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiInstrumentationModule.java"
+        },
+        "reviewed": {
+          "excerpt": "package io.opentelemetry.javaagent.instrumentation.springai.v1_0;",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiInstrumentationModule.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf23df9a30765e4254ce2d83cd128f28fc4505eb/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiInstrumentationModule.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86eoGJI",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf23df9a30765e4254ce2d83cd128f28fc4505eb/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiMessageEvents.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageEvents.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageEvents.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    for (ToolResponseMessage.ToolResponse response : responses) {\n      String id = response.id();\n      if (id == null) {\n        continue;\n      }\n      Map<String, Value<?>> body = new LinkedHashMap<>();\n      body.put(\"id\", Value.of(id));\n      putString(body, \"name\", response.name());\n      if (captureMessageContent()) {\n        putString(body, \"content\", response.responseData());\n      }\n      newEvent(request, \"gen_ai.tool.message\").setContext(context).setBody(Value.of(body)).emit();\n    }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageEvents.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageEvents.java"
+        },
+        "reviewed": {
+          "excerpt": "    List<Value<?>> values = new ArrayList<>(responses.size());\n    for (ToolResponseMessage.ToolResponse response : responses) {\n      values.add(toolResponseEventValue(response));\n    }\n    body.put(\"responses\", Value.of(values));",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiMessageEvents.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf23df9a30765e4254ce2d83cd128f28fc4505eb/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiMessageEvents.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86eoGJP",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf23df9a30765e4254ce2d83cd128f28fc4505eb/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    try {\n      chatInstrumenter = instrumenter();\n      parentContext =\n          requireNonNull(\n              ContextPropagationOperator.getOpenTelemetryContextFromContextView(\n                  reactorContext, Context.current()));\n      if (!chatInstrumenter.shouldStart(parentContext, request)) {\n        return source;\n      }\n      context = chatInstrumenter.start(parentContext, request);\n    } catch (Throwable t) {\n      // This method runs outside of Byte Buddy advice when the publisher is subscribed.\n      logger.log(FINE, \"Failed to start Spring AI stream instrumentation\", t);\n      return source;\n    }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+          "source": "merged-lookup-0-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java"
+        },
+        "reviewed": {
+          "excerpt": "    try {\n      chatInstrumenter = instrumenter();\n      Context parentContext =\n          ContextPropagationOperator.getOpenTelemetryContextFromContextView(\n              reactorContext, Context.current());\n      if (shouldSuppressNestedChatModelInstrumentation(parentContext)\n          || !chatInstrumenter.shouldStart(parentContext, request)) {\n        return source;\n      }\n      context = chatInstrumenter.start(parentContext, request);\n    } catch (Throwable ignored) {\n      // This method runs outside of Byte Buddy advice when the publisher is subscribed.\n      return source;\n    }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java",
+          "source": "reviewed-lookup-0-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf23df9a30765e4254ce2d83cd128f28fc4505eb/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86eoGJT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf23df9a30765e4254ce2d83cd128f28fc4505eb/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    try {\n      SpringAiMessageEvents.emitResponseEvents(\n          context,\n          request,\n          response == null ? null : response.response(),\n          response == null ? null : response.streamedContents());\n    } catch (Throwable ignored) {\n      // best effort\n    }\n    try {\n      instrumenter.end(context, request, response, error);\n    } catch (Throwable t) {\n      logger.log(FINE, \"Failed to end Spring AI stream instrumentation\", t);\n    }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java"
+        },
+        "reviewed": {
+          "excerpt": "    try {\n      SpringAiMessageAttributes.setOutputMessages(context, response, streamedContents);\n      SpringAiMessageEvents.emitResponseEvents(context, request, response, streamedContents);\n    } catch (Throwable ignored) {\n      // best effort\n    }\n    try {\n      instrumenter.end(context, request, response, error);\n    } catch (Throwable ignored) {\n      // This callback is outside of Byte Buddy advice suppression.\n    }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf23df9a30765e4254ce2d83cd128f28fc4505eb/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86eoGJZ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf23df9a30765e4254ce2d83cd128f28fc4505eb/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java"
+      ],
+      "id": "PRRT_kwDODJKVX86eoGJt",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf23df9a30765e4254ce2d83cd128f28fc4505eb/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf23df9a30765e4254ce2d83cd128f28fc4505eb/instrumentation/spring/spring-ai-1.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf23df9a30765e4254ce2d83cd128f28fc4505eb/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/ChatModelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/ChatModelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/85dd2e0d2456c7a4778f068a235e81c26e7a78bb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java"
+        },
+        "reviewed": {
+          "excerpt": "    private void addMedia(AssistantMessage message) {\n      List<Media> newMedia = message.getMedia();\n      if (newMedia == null || newMedia.isEmpty()) {\n        return;\n      }\n      for (Media item : newMedia) {\n        if (!media.contains(item)) {\n          media.add(item);\n        }\n      }\n    }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf23df9a30765e4254ce2d83cd128f28fc4505eb/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/springai/v1_0/SpringAiStreamTracing.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86eoGJw",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/08b51009093d4fd16f93c525f63c15a6e16d2be3/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageAttributes.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d66c6c98d6b8a18d641bb7f36f419368f60f77fd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      public void end(@Nullable ChatResponse response, @Nullable Throwable throwable) {\n        scope.close();\n        try {\n          SpringAiMessageEvents.emitResponseEvents(context, request, response, null);\n        } catch (Throwable t) {\n          logger.log(FINE, \"Failed to emit Spring AI response events\", t);\n        }\n        instrumenter()\n            .end(\n                context,\n                request,\n                response == null ? null : new SpringAiResponse(response, null),\n                throwable);\n      }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      public void end(@Nullable ChatResponse response, @Nullable Throwable throwable) {\n        if (callDepth.decrementAndGet() > 0\n            || scope == null\n            || context == null\n            || request == null) {\n          return;\n        }\n        try {\n          scope.close();\n        } finally {\n          try {\n            SpringAiMessageAttributes.setOutputMessages(context, response, null);\n            SpringAiMessageEvents.emitResponseEvents(context, request, response, null);\n          } finally {\n            instrumenter().end(context, request, response, throwable);\n          }\n        }\n      }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/08b51009093d4fd16f93c525f63c15a6e16d2be3/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ewK8B",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/08b51009093d4fd16f93c525f63c15a6e16d2be3/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d66c6c98d6b8a18d641bb7f36f419368f60f77fd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    private void addInternal(ChatResponse response) {\n      hasResponse = true;\n      ChatResponseMetadata metadata = response.getMetadata();\n      if (metadata != null) {\n        if (metadata.getId() != null && !metadata.getId().isEmpty()) {\n          responseId = metadata.getId();\n        }\n        if (metadata.getModel() != null && !metadata.getModel().isEmpty()) {\n          responseModel = metadata.getModel();\n        }\n        Usage newUsage = metadata.getUsage();\n        if (newUsage != null && !(newUsage instanceof EmptyUsage)) {\n          usage = newUsage;\n        }\n      }\n\n      List<Generation> generations = response.getResults();\n      for (int position = 0; position < generations.size(); position++) {",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java"
+        },
+        "reviewed": {
+          "excerpt": "            String content = generation.getOutput().getText();\n            if (content != null) {\n              contentBuffer.append(content);\n            }\n          }\n        }\n\n        ChatResponseMetadata metadata = response.getMetadata();\n        if (metadata != null) {\n          if (metadata.getId() != null && !metadata.getId().isEmpty()) {\n            responseId = metadata.getId();\n          }\n          if (metadata.getModel() != null && !metadata.getModel().isEmpty()) {\n            responseModel = metadata.getModel();\n          }\n          Usage newUsage = metadata.getUsage();\n          if (newUsage != null && !(newUsage instanceof EmptyUsage)) {\n            usage = newUsage;\n          }\n        }\n      } catch (Throwable ignored) {\n        // Telemetry state must not affect the instrumented publisher.\n      }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/08b51009093d4fd16f93c525f63c15a6e16d2be3/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ewK8Q",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/08b505cd546aed77fada825f870e2f31fb81a645/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a725f9612be46dc333ec97fd3ebf4e2ba4289669"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    } catch (Throwable t) {\n      // This method runs outside of Byte Buddy advice when the publisher is subscribed.\n      logger.log(FINE, \"Failed to start Spring AI stream instrumentation\", t);\n      return source;\n    }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java"
+        },
+        "reviewed": {
+          "excerpt": "    } catch (Throwable error) {\n      // This method runs outside of Byte Buddy advice when the publisher is subscribed.\n      logger.log(FINE, \"Failed to start Spring AI stream instrumentation\", error);\n      return source;\n    }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/08b505cd546aed77fada825f870e2f31fb81a645/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fO_ij",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/96da377b6807d1d63013f1aef1ffde625f5d0016/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/96da377b6807d1d63013f1aef1ffde625f5d0016/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "public final class GenAiAttributesExtractor<REQUEST, RESPONSE>\n    implements AttributesExtractor<REQUEST, RESPONSE>, SpanKeyProvider {",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractor.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractor.java"
+        },
+        "reviewed": {
+          "excerpt": "public final class GenAiAttributesExtractor<REQUEST, RESPONSE>\n    implements AttributesExtractor<REQUEST, RESPONSE> {",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractor.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/96da377b6807d1d63013f1aef1ffde625f5d0016/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86f5fa6",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86f5ial",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/96da377b6807d1d63013f1aef1ffde625f5d0016/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/509327a2997eea99b1d6cbd02d0ce8a17385c80f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        return new AdviceScope(context, request);\n      }\n\n      public void end(@Nullable ChatResponse response, @Nullable Throwable throwable) {\n        scope.close();\n        try {\n          SpringAiMessageEvents.emitResponseEvents(context, request, response, null);\n        } catch (Throwable t) {\n          logger.log(FINE, \"Failed to emit Spring AI response events\", t);\n        }\n        instrumenter()\n            .end(\n                context,\n                request,\n                response == null ? null : new SpringAiResponse(response, null),\n                throwable);\n      }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      private static void cleanupAfterStartFailure(\n          CallDepth callDepth,\n          @Nullable Context context,\n          @Nullable Scope scope,\n          @Nullable SpringAiRequest request) {\n        try {\n          if (scope != null) {\n            scope.close();\n          }\n        } finally {\n          try {\n            if (context != null && request != null) {\n              instrumenter().end(context, request, null, null);\n            }\n          } finally {\n            callDepth.decrementAndGet();\n          }\n        }\n      }\n\n      public void end(@Nullable ChatResponse response, @Nullable Throwable throwable) {\n        if (callDepth.decrementAndGet() > 0\n            || scope == null\n            || context == null\n            || request == null) {\n          return;\n        }\n        try {\n          scope.close();",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/96da377b6807d1d63013f1aef1ffde625f5d0016/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86f5jvM",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/96da377b6807d1d63013f1aef1ffde625f5d0016/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/509327a2997eea99b1d6cbd02d0ce8a17385c80f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      public void end(@Nullable ChatResponse response, @Nullable Throwable throwable) {\n        scope.close();\n        try {\n          SpringAiMessageEvents.emitResponseEvents(context, request, response, null);\n        } catch (Throwable t) {\n          logger.log(FINE, \"Failed to emit Spring AI response events\", t);\n        }\n        instrumenter()\n            .end(\n                context,\n                request,\n                response == null ? null : new SpringAiResponse(response, null),\n                throwable);\n      }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      public void end(@Nullable ChatResponse response, @Nullable Throwable throwable) {\n        if (callDepth.decrementAndGet() > 0\n            || scope == null\n            || context == null\n            || request == null) {\n          return;\n        }\n        try {\n          scope.close();\n        } finally {\n          try {\n            try {\n              SpringAiMessageAttributes.setOutputMessages(context, response, null);\n            } catch (Throwable ignored) {\n              // best effort\n            }\n            try {\n              SpringAiMessageEvents.emitResponseEvents(context, request, response, null);\n            } catch (Throwable ignored) {\n              // best effort\n            }\n          } finally {\n            instrumenter().end(context, request, response, throwable);\n          }\n        }\n      }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/96da377b6807d1d63013f1aef1ffde625f5d0016/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86f5kWj",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/96da377b6807d1d63013f1aef1ffde625f5d0016/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/96da377b6807d1d63013f1aef1ffde625f5d0016/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageAttributes.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageAttributes.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/509327a2997eea99b1d6cbd02d0ce8a17385c80f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        scope.close();\n        try {\n          SpringAiMessageEvents.emitResponseEvents(context, request, response, null);\n        } catch (Throwable t) {\n          logger.log(FINE, \"Failed to emit Spring AI response events\", t);\n        }\n        instrumenter()\n            .end(\n                context,\n                request,\n                response == null ? null : new SpringAiResponse(response, null),\n                throwable);",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "        try {\n          scope.close();\n        } finally {\n          try {\n            try {\n              SpringAiMessageAttributes.setOutputMessages(context, response, null);\n            } catch (Throwable ignored) {\n              // best effort\n            }\n            try {\n              SpringAiMessageEvents.emitResponseEvents(context, request, response, null);\n            } catch (Throwable ignored) {\n              // best effort\n            }\n          } finally {\n            instrumenter().end(context, request, response, throwable);\n          }\n        }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/96da377b6807d1d63013f1aef1ffde625f5d0016/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86f5oM7",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86f5zKo",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/96da377b6807d1d63013f1aef1ffde625f5d0016/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/509327a2997eea99b1d6cbd02d0ce8a17385c80f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "dependencies {\n  library(\"org.springframework.ai:spring-ai-model:1.0.0\")\n  testLibrary(\"org.springframework.ai:spring-ai-openai:1.0.0\")\n\n  implementation(project(\":instrumentation:reactor:reactor-3.1:library\"))\n\n  testInstrumentation(project(\":instrumentation:reactor:reactor-3.1:javaagent\"))\n\n  // current tests don't build with spring-ai 2\n  latestDepTestLibrary(\"org.springframework.ai:spring-ai-model:1.+\") // documented limitation\n  latestDepTestLibrary(\"org.springframework.ai:spring-ai-openai:1.+\") // documented limitation\n}",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "dependencies {\n  library(\"org.springframework.ai:spring-ai-model:1.0.0\")\n  testLibrary(\"org.springframework.ai:spring-ai-openai:1.0.0\")\n  implementation(project(\":instrumentation:reactor:reactor-3.1:library\"))\n\n  testInstrumentation(project(\":instrumentation:reactor:reactor-3.1:javaagent\"))\n}",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/96da377b6807d1d63013f1aef1ffde625f5d0016/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86f523B",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/96da377b6807d1d63013f1aef1ffde625f5d0016/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/96da377b6807d1d63013f1aef1ffde625f5d0016/.github/scripts/instrumentations.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/.github/scripts/instrumentations.sh"
+      ],
+      "id": "PRRT_kwDODJKVX86f56C6",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/96da377b6807d1d63013f1aef1ffde625f5d0016/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/509327a2997eea99b1d6cbd02d0ce8a17385c80f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "tasks {\n  val testCaptureMessageContent = register<Test>(\"testCaptureMessageContent\") {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n\n    systemProperty(\"otel.instrumentation.genai.capture-message-content\", true)\n    systemProperty(\"metadataConfig\", \"otel.instrumentation.genai.capture-message-content=true\")\n  }\n\n  check {\n    dependsOn(testing.suites, testCaptureMessageContent)\n  }\n}",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "      jvmArgs(\n        \"-Dotel.instrumentation.spring-ai.experimental.capture-message-content-as-span-attributes.enabled=true\",\n        \"-Dotel.instrumentation.spring-ai.experimental.message-content-span-attribute.max-length=10\",\n      )\n      systemProperty(\"otel.instrumentation.genai.capture-message-content\", false)\n      systemProperty(\n        \"metadataConfig\",\n        \"otel.instrumentation.spring-ai.experimental.capture-message-content-as-span-attributes.enabled=true,otel.instrumentation.spring-ai.experimental.message-content-span-attribute.max-length=10\",\n      )\n    }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/96da377b6807d1d63013f1aef1ffde625f5d0016/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86f56on",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/509327a2997eea99b1d6cbd02d0ce8a17385c80f/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/509327a2997eea99b1d6cbd02d0ce8a17385c80f/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/SpanSuppressors.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/SpanSuppressors.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesExtractorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ffc4eb92cdf1804e31cc0f1fda304af4a962ce06",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7bac5589936b25a3ac64812f1d4e7f97f266bdbb",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/647e6f13584951fd6e5d7dbc60391d80d1389e67"
+      ],
+      "id": "PRRT_kwDODJKVX86hTzNO",
+      "kind": "bug",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/509327a2997eea99b1d6cbd02d0ce8a17385c80f/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7bac5589936b25a3ac64812f1d4e7f97f266bdbb"
+      ],
+      "id": "PRRT_kwDODJKVX86hTzNa",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86ld5v9",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e4bcd4d5c64aaccd4b4d9c854ba176db0d780d6d/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2f14341d60dc75d2f2fdf1a936c0d93f9e1ca833"
+      ],
+      "id": "PRRT_kwDODJKVX86mgq99",
+      "kind": "bug",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e4bcd4d5c64aaccd4b4d9c854ba176db0d780d6d/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2f14341d60dc75d2f2fdf1a936c0d93f9e1ca833"
+      ],
+      "id": "PRRT_kwDODJKVX86mgq9q",
+      "kind": "bug",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e4bcd4d5c64aaccd4b4d9c854ba176db0d780d6d/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2f14341d60dc75d2f2fdf1a936c0d93f9e1ca833"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  val testCaptureMessageContent = register<Test>(\"testCaptureMessageContent\") {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n\n    systemProperty(\"otel.instrumentation.genai.capture-message-content\", true)\n    systemProperty(\"metadataConfig\", \"otel.instrumentation.genai.capture-message-content=true\")\n  }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  val testExperimentalWithSmallMessageContentLimit =\n    register<Test>(\"testExperimentalWithSmallMessageContentLimit\") {\n      testClassesDirs = sourceSets.test.get().output.classesDirs\n      classpath = sourceSets.test.get().runtimeClasspath\n\n      filter {\n        includeTestsMatching(\"*ChatModelTest.messageSpanAttributeUsesConfiguredMaxLength\")\n        includeTestsMatching(\"*ChatModelTest.streamedMessageSpanAttributeUsesConfiguredMaxLength\")\n        includeTestsMatching(\"*ChatModelTest.streamedToolCallArgumentsUseConfiguredMaxLength\")\n      }\n      jvmArgs(\n        \"-Dotel.instrumentation.spring-ai.experimental.capture-message-content-as-span-attributes.enabled=true\",\n        \"-Dotel.instrumentation.spring-ai.experimental.message-content-span-attribute.max-length=10\",\n      )\n      systemProperty(\"otel.instrumentation.genai.capture-message-content\", false)\n    }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e4bcd4d5c64aaccd4b4d9c854ba176db0d780d6d/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mgq-7",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e4bcd4d5c64aaccd4b4d9c854ba176db0d780d6d/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2f14341d60dc75d2f2fdf1a936c0d93f9e1ca833",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4c818a9f45bafdf3af4cf9f55e960ae36d06631b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  check {\n    dependsOn(testing.suites, testCaptureMessageContent)\n  }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  check {\n    dependsOn(testExperimental, testExperimentalWithSmallMessageContentLimit, testContentDisabled)\n  }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e4bcd4d5c64aaccd4b4d9c854ba176db0d780d6d/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mgq-V",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e4bcd4d5c64aaccd4b4d9c854ba176db0d780d6d/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2f14341d60dc75d2f2fdf1a936c0d93f9e1ca833"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        builderAccessors =\n            new BuilderAccessors(\n                builderMethod,\n                builderClass.getMethod(\"content\", String.class),\n                builderClass.getMethod(\"properties\", Map.class),\n                builderClass.getMethod(\"toolCalls\", List.class),\n                builderClass.getMethod(\"media\", List.class),\n                builderClass.getMethod(\"build\"));\n      } catch (ReflectiveOperationException ignored) {\n        try {\n          messageConstructor =\n              AssistantMessage.class.getConstructor(\n                  String.class, Map.class, List.class, List.class);\n        } catch (ReflectiveOperationException ignoredConstructor) {\n          // No supported reconstruction API is available.\n        }\n      }\n\n      builder = builderAccessors;\n      constructor = messageConstructor;",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static AssistantMessage assistantMessage(\n      AssistantMessage message, List<AssistantMessage.ToolCall> toolCalls, List<Media> media) {\n    try {\n      Object builder = AssistantMessage.class.getMethod(\"builder\").invoke(null);\n      invokeBuilder(builder, \"content\", String.class, message.getText());\n      invokeBuilder(builder, \"properties\", Map.class, metadata(message));\n      invokeBuilder(builder, \"toolCalls\", List.class, toolCalls);\n      invokeBuilder(builder, \"media\", List.class, media);\n      return (AssistantMessage) builder.getClass().getMethod(\"build\").invoke(builder);\n    } catch (NoSuchMethodException e) {\n      return assistantMessageWithConstructor(message, toolCalls, media, e);\n    } catch (ReflectiveOperationException e) {\n      return message;\n    }\n  }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e4bcd4d5c64aaccd4b4d9c854ba176db0d780d6d/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mgq-m",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e4bcd4d5c64aaccd4b4d9c854ba176db0d780d6d/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e4bcd4d5c64aaccd4b4d9c854ba176db0d780d6d/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/OpenAiChatModelTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/OpenAiChatModelTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/80d23905d1f5cdc3cbc62874319d373608331045",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2f14341d60dc75d2f2fdf1a936c0d93f9e1ca833"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    return Value.of(\n        KeyValue.of(\"finish_reason\", Value.of(FINISH_REASON)),\n        KeyValue.of(\"index\", Value.of(0)),\n        KeyValue.of(\"message\", message));\n  }\n}",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/OpenAiChatModelTest.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/OpenAiChatModelTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    return Value.of(\n        KeyValue.of(\"finish_reason\", Value.of(FINISH_REASON)),\n        KeyValue.of(\"index\", Value.of(0)),\n        KeyValue.of(\"message\", message));\n  }\n\n  private static <T> T messageSpanAttribute(T value) {\n    return EXPERIMENTAL_ATTRIBUTES ? value : null;\n  }\n}",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/OpenAiChatModelTest.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e4bcd4d5c64aaccd4b4d9c854ba176db0d780d6d/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/OpenAiChatModelTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mgq_N",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e4bcd4d5c64aaccd4b4d9c854ba176db0d780d6d/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/OpenAiChatModelTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/OpenAiChatModelTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2f14341d60dc75d2f2fdf1a936c0d93f9e1ca833"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        KeyValue.of(\"finish_reason\", Value.of(FINISH_REASON)),\n        KeyValue.of(\"index\", Value.of(0)),\n        KeyValue.of(\"message\", message));\n  }\n}",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/OpenAiChatModelTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/OpenAiChatModelTest.java"
+        },
+        "reviewed": {
+          "excerpt": "        KeyValue.of(\"finish_reason\", Value.of(FINISH_REASON)),\n        KeyValue.of(\"index\", Value.of(0)),\n        KeyValue.of(\"message\", message));\n  }\n\n  private static <T> T messageSpanAttribute(T value) {\n    return EXPERIMENTAL_ATTRIBUTES ? value : null;\n  }\n}",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/OpenAiChatModelTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e4bcd4d5c64aaccd4b4d9c854ba176db0d780d6d/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/OpenAiChatModelTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mgq_e",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9e3a5831910ccfaf0ea520880eff281513179f5/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageAttributes.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9e3a5831910ccfaf0ea520880eff281513179f5/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageAttributes.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a5f8bd01f9aa1f3f6d43ea89a2aa67164bea94c3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageAttributes.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageAttributes.java"
+        },
+        "reviewed": {
+          "excerpt": "      String finishReason = finishReason(generation);\n      appendMessage(\n          result,\n          generation.getOutput(),\n          content,\n          finishReason == null ? \"unknown\" : finishReason,\n          maxContentLength);",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageAttributes.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9e3a5831910ccfaf0ea520880eff281513179f5/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageAttributes.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86nyTxR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a5f8bd01f9aa1f3f6d43ea89a2aa67164bea94c3/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiRequestTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiRequestTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/compare/a5f8bd01f9aa1f3f6d43ea89a2aa67164bea94c3...4018f2cb54d5ee4620ec5a450e2706417c71b5e5",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7bac5589936b25a3ac64812f1d4e7f97f266bdbb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiRequestTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiRequestTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  void mapsProviderName(String className, String expectedProviderName) throws Exception {\n    assertThat(providerNameMethod.invoke(null, className)).isEqualTo(expectedProviderName);\n  }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiRequestTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a5f8bd01f9aa1f3f6d43ea89a2aa67164bea94c3/instrumentation/spring/spring-ai-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiRequestTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86obUkW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a5f8bd01f9aa1f3f6d43ea89a2aa67164bea94c3/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7bac5589936b25a3ac64812f1d4e7f97f266bdbb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @Override\n    public void onNext(ChatResponse response) {\n      try (Scope ignored = parentContext.makeCurrent()) {\n        actual.onNext(response);\n      }\n    }\n\n    @Override\n    public void onError(Throwable t) {\n      try (Scope ignored = parentContext.makeCurrent()) {\n        actual.onError(t);\n      }\n    }\n\n    @Override\n    public void onComplete() {\n      try (Scope ignored = parentContext.makeCurrent()) {\n        actual.onComplete();\n      }\n    }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java"
+        },
+        "reviewed": {
+          "excerpt": "    // Downstream callbacks may start a separate GenAI operation. Propagate the span as their\n    // parent without the source's suppression key and operation-listener state.\n    return ContextPropagationOperator.runWithContext(\n        traced, parentContext.with(Span.fromContext(context)));",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a5f8bd01f9aa1f3f6d43ea89a2aa67164bea94c3/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86obZP3",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a5f8bd01f9aa1f3f6d43ea89a2aa67164bea94c3/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/SpanSuppressors.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a5f8bd01f9aa1f3f6d43ea89a2aa67164bea94c3/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/TracingExecutionInterceptor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/SpanSuppressors.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/internal/TracingExecutionInterceptor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7bac5589936b25a3ac64812f1d4e7f97f266bdbb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @Override\n    public boolean shouldSuppress(Context parentContext, SpanKind spanKind) {\n      for (SpanKey spanKey : spanKeys) {\n        if (spanKey.fromContextOrNull(parentContext) == null) {\n          return false;\n        }\n      }\n      return true;\n    }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/SpanSuppressors.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/SpanSuppressors.java"
+        },
+        "reviewed": {
+          "excerpt": "    @Override\n    public boolean shouldSuppress(Context parentContext, SpanKind spanKind) {\n      // A GenAI operation may also have RPC or HTTP attributes. Its GenAI key alone identifies\n      // an existing operation; lower-level non-GenAI instrumenters retain all-key suppression.\n      if (genAiClient && SpanKey.GEN_AI_CLIENT.fromContextOrNull(parentContext) != null) {\n        return true;\n      }\n      for (SpanKey spanKey : spanKeys) {\n        if (spanKey.fromContextOrNull(parentContext) == null) {\n          return false;\n        }\n      }\n      return true;\n    }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/SpanSuppressors.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a5f8bd01f9aa1f3f6d43ea89a2aa67164bea94c3/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/SpanSuppressors.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86obf5C",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a5f8bd01f9aa1f3f6d43ea89a2aa67164bea94c3/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7bac5589936b25a3ac64812f1d4e7f97f266bdbb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        instrumenter()\n            .end(\n                context,\n                request,\n                response == null ? null : new SpringAiResponse(response, null),\n                throwable);",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "        try {\n          instrumenter()\n              .end(\n                  context,\n                  request,\n                  response == null ? null : new SpringAiResponse(response, null),\n                  throwable);\n        } catch (Throwable t) {\n          Span.fromContext(context).end();\n          logger.log(FINE, \"Failed to end Spring AI call instrumentation\", t);\n        }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a5f8bd01f9aa1f3f6d43ea89a2aa67164bea94c3/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86obo8g",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a5f8bd01f9aa1f3f6d43ea89a2aa67164bea94c3/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7bac5589936b25a3ac64812f1d4e7f97f266bdbb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      if (publisher == null) {\n        return null;\n      }\n      return SpringAiStreamTracing.wrap(publisher, SpringAiRequest.create(prompt, chatModel, true));",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      public static Flux<ChatResponse> wrap(\n          Flux<ChatResponse> publisher, Object chatModel, Prompt prompt) {\n        try {\n          return SpringAiStreamTracing.wrap(\n              publisher, SpringAiRequest.create(prompt, chatModel, true));\n        } catch (Throwable t) {\n          // Request setup calls application-provided getDefaultOptions(), which can fail.\n          logger.log(FINE, \"Failed to wrap Spring AI stream publisher\", t);\n          return publisher;\n        }\n      }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a5f8bd01f9aa1f3f6d43ea89a2aa67164bea94c3/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/ChatModelInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86obtRn",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a5f8bd01f9aa1f3f6d43ea89a2aa67164bea94c3/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7bac5589936b25a3ac64812f1d4e7f97f266bdbb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public String getOperationName(SpringAiRequest request) {\n    return CHAT;\n  }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public String getOperationName(SpringAiRequest request) {\n    return \"chat\";\n  }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a5f8bd01f9aa1f3f6d43ea89a2aa67164bea94c3/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86obuSV",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a5f8bd01f9aa1f3f6d43ea89a2aa67164bea94c3/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7bac5589936b25a3ac64812f1d4e7f97f266bdbb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    private synchronized void add(ChatResponse response) {\n      try {\n        addInternal(response);\n      } catch (Throwable ignored) {\n        // Telemetry state must not affect the instrumented publisher.\n      }\n    }\n\n    private void addInternal(ChatResponse response) {\n      hasResponse = true;\n      ChatResponseMetadata metadata = response.getMetadata();",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java"
+        },
+        "reviewed": {
+          "excerpt": "    private synchronized void add(ChatResponse response) {\n      hasResponse = true;\n      try {\n        List<Generation> generations = response.getResults();\n        for (int position = 0; position < generations.size(); position++) {\n          Generation generation = generations.get(position);\n          int index = SpringAiMessageEvents.choiceIndex(generation, position);\n          GenerationState generationState = this.generations.get(index);",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a5f8bd01f9aa1f3f6d43ea89a2aa67164bea94c3/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ob45B",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/47eecb88912055af0f715970ef132c2e9b286c39/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/80d23905d1f5cdc3cbc62874319d373608331045"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "tasks {\n  val testCaptureMessageContent = register<Test>(\"testCaptureMessageContent\") {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n\n    systemProperty(\"otel.instrumentation.genai.capture-message-content\", true)\n    systemProperty(\"metadataConfig\", \"otel.instrumentation.genai.capture-message-content=true\")\n  }\n\n  check {\n    dependsOn(testing.suites, testCaptureMessageContent)\n  }\n}",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  test {\n    systemProperty(\"otel.instrumentation.genai.capture-message-content\", true)\n    systemProperty(\"metadataConfig\", \"otel.instrumentation.genai.capture-message-content=true\")\n  }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/47eecb88912055af0f715970ef132c2e9b286c39/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86p6mgC",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/47eecb88912055af0f715970ef132c2e9b286c39/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/80d23905d1f5cdc3cbc62874319d373608331045"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "tasks {\n  val testCaptureMessageContent = register<Test>(\"testCaptureMessageContent\") {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n\n    systemProperty(\"otel.instrumentation.genai.capture-message-content\", true)\n    systemProperty(\"metadataConfig\", \"otel.instrumentation.genai.capture-message-content=true\")\n  }\n\n  check {\n    dependsOn(testing.suites, testCaptureMessageContent)\n  }\n}",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "      jvmArgs(\n        \"-Dotel.instrumentation.spring-ai.experimental.capture-message-content-as-span-attributes.enabled=true\",\n        \"-Dotel.instrumentation.spring-ai.experimental.message-content-span-attribute.max-length=10\",\n      )\n      systemProperty(\"otel.instrumentation.genai.capture-message-content\", false)\n      systemProperty(\n        \"metadataConfig\",\n        \"otel.instrumentation.spring-ai.experimental.capture-message-content-as-span-attributes.enabled=true,otel.instrumentation.spring-ai.experimental.message-content-span-attribute.max-length=10\",\n      )\n    }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/47eecb88912055af0f715970ef132c2e9b286c39/instrumentation/spring/spring-ai-1.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86p6pT0",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86p6uay",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86p6mgC",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/47eecb88912055af0f715970ef132c2e9b286c39/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiInstrumentationModule.java"
+      ],
+      "id": "PRRT_kwDODJKVX86p6ucJ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86p63aY",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/47eecb88912055af0f715970ef132c2e9b286c39/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/47eecb88912055af0f715970ef132c2e9b286c39/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageAttributes.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/47eecb88912055af0f715970ef132c2e9b286c39/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageAttributes.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/80d23905d1f5cdc3cbc62874319d373608331045"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    private StreamState(boolean captureMessageContent) {\n      captureToolCallArguments = captureMessageContent;\n      streamedContents = captureMessageContent ? new TreeMap<>() : null;\n    }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java"
+        },
+        "reviewed": {
+          "excerpt": "    private StreamState(\n        boolean captureMessageContent,\n        boolean captureMessageContentAsSpanAttributes,\n        int spanAttributeMaxLength) {\n      if (captureMessageContent) {\n        captureToolCallArguments = true;\n        toolCallArgumentMaxLength = -1;\n      } else if (captureMessageContentAsSpanAttributes) {\n        captureToolCallArguments = true;\n        toolCallArgumentMaxLength = spanAttributeMaxLength;\n      } else {\n        captureToolCallArguments = false;\n        toolCallArgumentMaxLength = 0;\n      }\n      captureMedia = captureMessageContentAsSpanAttributes;\n\n      if (!captureMessageContent && !captureMessageContentAsSpanAttributes) {\n        streamedContents = null;\n        contentMaxLength = 0;\n      } else {\n        streamedContents = new TreeMap<>();\n        contentMaxLength = captureMessageContent ? -1 : spanAttributeMaxLength;\n      }\n    }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/47eecb88912055af0f715970ef132c2e9b286c39/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86p7S8P",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/47eecb88912055af0f715970ef132c2e9b286c39/instrumentation/spring/spring-ai-1.0/javaagent/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/47eecb88912055af0f715970ef132c2e9b286c39/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageAttributes.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/47eecb88912055af0f715970ef132c2e9b286c39/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageAttributes.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/80d23905d1f5cdc3cbc62874319d373608331045"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| `otel.instrumentation.genai.capture-message-content` | Boolean | `false` | Record content of system, user, assistant, and tool messages in log events. |",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/README.md"
+        },
+        "reviewed": {
+          "excerpt": "| `otel.instrumentation.genai.capture-message-content`                                             | Boolean | `false` | Record content of system, user, assistant, and tool messages in log events.                            |\n| `otel.instrumentation.spring-ai.experimental.capture-message-content-as-span-attributes.enabled` | Boolean | `false` | Record system, user, assistant, and tool content in experimental input/output message span attributes. |\n| `otel.instrumentation.spring-ai.experimental.message-content-span-attribute.max-length`          | Integer | `8192`  | Maximum number of characters captured for each message content in a span attribute.                    |",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/47eecb88912055af0f715970ef132c2e9b286c39/instrumentation/spring/spring-ai-1.0/javaagent/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86p7fSC",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/47eecb88912055af0f715970ef132c2e9b286c39/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageAttributes.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageAttributes.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/47eecb88912055af0f715970ef132c2e9b286c39/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/47eecb88912055af0f715970ef132c2e9b286c39/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiStreamTracing.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/80d23905d1f5cdc3cbc62874319d373608331045"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageAttributes.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4c818a9f45bafdf3af4cf9f55e960ae36d06631b/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageAttributes.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final AttributeKey<String> GEN_AI_INPUT_MESSAGES =\n      stringKey(\"gen_ai.input.messages\");\n  private static final AttributeKey<String> GEN_AI_OUTPUT_MESSAGES =\n      stringKey(\"gen_ai.output.messages\");\n\n  @Override\n  public void onStart(\n      AttributesBuilder attributes, Context parentContext, SpringAiRequest request) {\n    if (!captureMessageContentAsSpanAttributes()) {\n      return;\n    }\n    try {\n      attributes.put(\n          GEN_AI_INPUT_MESSAGES,\n          serializeMessages(\n              request.prompt().getInstructions(), messageContentSpanAttributeMaxLength()));",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageAttributes.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/47eecb88912055af0f715970ef132c2e9b286c39/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageAttributes.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86p7jgr",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "head": "f21bc84c7b0f247a6d6bd865195b0d0a5ae6262e",
+  "merge": "798daffd5439259a3ffe34dbb3c163465c34a192",
+  "merged": "2026-12-15T19:30:19Z",
+  "missing_roots": 0,
+  "number": 664,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This `spans` list replaces the shared contract's entire list (`_spec.py::_merge_scenarios`), so the native scenario inherits none of its `semantic_conventions` checks. Missing `db.namespace`, `db.collection.name`, `db.operation.name`, or `server.address` will therefore go unreported by the contract checks. Keep the native span selectors, but reattach the shared semantic requirements to the `upsert` and `get` expectations and regenerate `data.json`.",
+      "created": "2026-12-14T21:30:13Z",
+      "hunk": "@@ -0,0 +1,77 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+runner: database-conformance\n+runner_config:\n+  backend: couchbase\n+instrumented_library: couchbase-java-client\n+instrumentation_library: com.couchbase.client:tracing-opentelemetry\n+scenario_contract: ../../../../contracts/couchbase.yaml\n+\n+env:\n+  OTEL_SEMCONV_STABILITY_OPT_IN: database\n+  OTEL_LOGS_EXPORTER: none\n+\n+weaver:\n+  config: ../../../../../../tools/java/weaver.toml\n+\n+setup: otel-conformance-java prepare shared:couchbase:java-client:native\n+\n+scenarios:\n+  kv:\n+    run: otel-conformance-java run shared:couchbase:java-client:native CouchbaseNativeScenario\n+    spans:",
+      "id": "PRRT_kwDOTuzK5c7EEIG9",
+      "opened": "2026-12-14T21:30:13Z",
+      "path": "scenarios/database/java/couchbase/java-client/native/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-14T21:45:51Z",
+          "body": "Fixed in f21bc84. The native `upsert` and `get` selectors now carry the same stable semantic-convention requirements as the agent contract, and the regenerated snapshot records the gaps without turning them into hard assertions.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/664#discussion_r4920714105"
+        }
+      ],
+      "reviewed": "c9a003ca359087aaeb3e141ca65d7a62b7cb83be",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/664#discussion_r4920517745"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR directly on open-telemetry/semantic-conventions-conformance:copilot/add-native-instrumentation-scenario. Keep the native span selectors for upsert and get and carry over the same stable semantic_conventions expectations used by scenarios/database/contracts/couchbase.yaml for those operations, including db.system.name, db.namespace, db.collection.name, db.operation.name and server.address. Do not turn missing stable keys into hard assertions; keep legacy observed attributes where they identify spans and regenerate data.json with the actual findings. Drop the repeated hard-coded instrumentation scope name expectations, which are not semantic-convention requirements, without suppressing standard scope findings. Remove the unused OTEL_SEMCONV_STABILITY_OPT_IN flag from the native package only: the native adapter forwards the driver-supplied attributes. Move the reusable Couchbase workload and common credential/options setup into a sibling shared:couchbase:java-client:scenarios Gradle project, matching the repository workload/launcher pattern. Both thin launchers should use that project rather than native depending on the Java-agent launcher; only the native launcher installs the request tracer. Preserve the existing KV workload, fixture, pinned client, and agent telemetry. Run the relevant focused validation. Use only the requested first-party instrumentation, with no Micrometer Tracing and no Java agent in the native scenario. Keep any platform-assigned follow-up branch if GitHub creates one; do not rename, create, or request a replacement branch or a new PR.",
+      "created": "2026-12-14T21:33:15Z",
+      "hunk": "@@ -0,0 +1,77 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+runner: database-conformance\n+runner_config:\n+  backend: couchbase\n+instrumented_library: couchbase-java-client\n+instrumentation_library: com.couchbase.client:tracing-opentelemetry\n+scenario_contract: ../../../../contracts/couchbase.yaml\n+\n+env:\n+  OTEL_SEMCONV_STABILITY_OPT_IN: database\n+  OTEL_LOGS_EXPORTER: none\n+\n+weaver:\n+  config: ../../../../../../tools/java/weaver.toml\n+\n+setup: otel-conformance-java prepare shared:couchbase:java-client:native\n+\n+scenarios:\n+  kv:\n+    run: otel-conformance-java run shared:couchbase:java-client:native CouchbaseNativeScenario\n+    spans:",
+      "id": "PRRT_kwDOTuzK5c7EENvf",
+      "opened": "2026-12-14T21:33:15Z",
+      "path": "scenarios/database/java/couchbase/java-client/native/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-14T21:41:50Z",
+          "body": "Addressed in f21bc84. Both live scenarios and focused tests passed; the agent snapshot is unchanged. CodeQL reported no Python alerts but timed out before completing all languages.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/664#discussion_r4920660798"
+        }
+      ],
+      "reviewed": "c9a003ca359087aaeb3e141ca65d7a62b7cb83be",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/664#discussion_r4920555357"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** `db.couchbase.retries: 0` makes a successful KV workload fail after a transient retry. Couchbase 3.13.2 can schedule an `ENDPOINT_NOT_WRITABLE` retry before dispatch, then record a positive retry count on the same operation span. The workload can therefore emit exactly the declared spans while this attribute check produces a hard failure, even with `--report-only`. Remove the zero-retry assertion here and from the `get` expectation at line 74.\n\n**Why:** The pinned SDK increments retryAttempts in RetryOrchestrator.retryWithDuration and exports it in RequestContext.endSpan. bucket.waitUntilReady does not guarantee that subsequent requests encounter no transient backpressure. _check_spans treats attribute mismatches as failures, which --report-only does not downgrade. Removing these two assertions preserves the span counts and fixed workload attributes.\n\n```suggestion\n```",
+      "created": "2026-12-15T19:27:32Z",
+      "hunk": "@@ -0,0 +1,80 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+runner: database-conformance\n+runner_config:\n+  backend: couchbase\n+instrumented_library: couchbase-java-client\n+instrumentation_library: com.couchbase.client:tracing-opentelemetry\n+scenario_contract: ../../../../contracts/couchbase.yaml\n+\n+env:\n+  OTEL_LOGS_EXPORTER: none\n+\n+weaver:\n+  config: ../../../../../../tools/java/weaver.toml\n+\n+setup: otel-conformance-java prepare shared:couchbase:java-client:native\n+\n+scenarios:\n+  kv:\n+    run: otel-conformance-java run shared:couchbase:java-client:native CouchbaseNativeScenario\n+    spans:\n+      - match:\n+          kind: CLIENT\n+          name: request_encoding\n+        expect:\n+          count: 1\n+          attributes:\n+            db.system: couchbase\n+      - match:\n+          kind: CLIENT\n+          name: dispatch_to_server\n+        expect:\n+          count: 2\n+          attributes:\n+            db.system: couchbase\n+            db.name: conformance\n+            db.couchbase.scope: _default\n+            db.couchbase.collection: _default\n+            db.couchbase.document_id: conformance:kv\n+      - match:\n+          kind: CLIENT\n+          name: upsert\n+        expect:\n+          count: 1\n+          attributes:\n+            db.system: couchbase\n+            db.couchbase.service: kv\n+            db.name: conformance\n+            db.couchbase.scope: _default\n+            db.couchbase.collection: _default\n+            db.couchbase.document_id: conformance:kv\n+            db.operation: upsert\n+            db.couchbase.retries: 0",
+      "id": "PRRT_kwDOTuzK5c7EmoOa",
+      "opened": "2026-12-15T19:27:32Z",
+      "path": "scenarios/database/java/couchbase/java-client/native/conformance.yaml",
+      "replies": [],
+      "reviewed": "f21bc84c7b0f247a6d6bd865195b0d0a5ae6262e",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/664#discussion_r4935452364"
+    }
+  ]
+}

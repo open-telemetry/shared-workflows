@@ -1,0 +1,84 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7e95cf551842057a6d1aa19019dcc5e6543882504d3a0b4dd11df6b2c831f1f7",
+  "input_digest": "a88405f9e9ccb95dc67d89542c97d636cc9ee40b52266f44d4e1a112fc728de1",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/88c1c3fcc150e59bc66b96bf0a32553308ed7e8f/instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/__init__.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2cabe194d88cedd8b700f778ade3e8dd8e60cd4f/instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/__init__.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Configuration\n-------------\n\nMessage content capture can be configured by setting the environment variable\n``OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT``. Supported values are\n``NO_CONTENT``, ``SPAN_ONLY``, ``EVENT_ONLY``, and ``SPAN_AND_EVENT``.\n\nCaptured content can be forwarded to external storage with a completion hook.\nSet ``OTEL_INSTRUMENTATION_GENAI_COMPLETION_HOOK=upload`` (with\n``OTEL_INSTRUMENTATION_GENAI_UPLOAD_BASE_PATH``), or pass one programmatically\nvia ``instrument(completion_hook=...)`` which takes precedence over the\nenvironment variable.\n\nAPI\n---",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/__init__.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2cabe194d88cedd8b700f778ade3e8dd8e60cd4f/instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "Configuration\n-------------\n\nMessage content capture can be configured by setting the environment variable\n``OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT``. Supported values are\n``NO_CONTENT``, ``SPAN_ONLY``, ``EVENT_ONLY``, and ``SPAN_AND_EVENT``.\n\nAPI\n---",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/__init__.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/88c1c3fcc150e59bc66b96bf0a32553308ed7e8f/instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86WDi81",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/88c1c3fcc150e59bc66b96bf0a32553308ed7e8f/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/requirements.latest.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2cabe194d88cedd8b700f778ade3e8dd8e60cd4f/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/requirements.latest.txt"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "smolagents\n\n-e util/opentelemetry-util-genai\n-e instrumentation/opentelemetry-instrumentation-genai-smolagents",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/requirements.latest.txt",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2cabe194d88cedd8b700f778ade3e8dd8e60cd4f/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/requirements.latest.txt"
+        },
+        "reviewed": {
+          "excerpt": "smolagents\nwrapt>=2.2.2\n\n-e util/opentelemetry-util-genai\n-e instrumentation/opentelemetry-instrumentation-genai-smolagents",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/requirements.latest.txt",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/88c1c3fcc150e59bc66b96bf0a32553308ed7e8f/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/requirements.latest.txt"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86WDi8W",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/88c1c3fcc150e59bc66b96bf0a32553308ed7e8f/instrumentation/opentelemetry-instrumentation-genai-smolagents/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2cabe194d88cedd8b700f778ade3e8dd8e60cd4f/instrumentation/opentelemetry-instrumentation-genai-smolagents/README.rst"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    export OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=SPAN_AND_EVENT\n\nUploading Content to External Storage\n*************************************\n\nCaptured prompt and completion content can be forwarded to external storage\nthrough a completion hook instead of being recorded inline. Select the built-in\n``upload`` hook and point it at a destination:\n\n::\n\n    export OTEL_INSTRUMENTATION_GENAI_COMPLETION_HOOK=upload\n    export OTEL_INSTRUMENTATION_GENAI_UPLOAD_BASE_PATH=/path/to/prompts  # or gs://my_bucket",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/README.rst",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2cabe194d88cedd8b700f778ade3e8dd8e60cd4f/instrumentation/opentelemetry-instrumentation-genai-smolagents/README.rst"
+        },
+        "reviewed": {
+          "excerpt": "    export OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=SPAN_AND_EVENT\n\nReferences\n----------",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/README.rst",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/88c1c3fcc150e59bc66b96bf0a32553308ed7e8f/instrumentation/opentelemetry-instrumentation-genai-smolagents/README.rst"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86WDi8o",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

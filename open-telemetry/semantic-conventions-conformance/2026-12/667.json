@@ -1,0 +1,31 @@
+{
+  "head": "64f355c427fe32236713d02ea76bcafbbd6f59df",
+  "merge": "c6532f1d5d8a2fcb9a4e04f08dd1e3d0c453c3c4",
+  "merged": "2026-12-15T00:14:49Z",
+  "missing_roots": 0,
+  "number": 667,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This bullet combines independently enforceable requirements: extending existing tests, sharing assertions, and keeping protocol checks provider-specific. Please give each its own top-level bullet so each requirement can be audited and revised independently.",
+      "created": "2026-12-14T23:33:06Z",
+      "hunk": "@@ -6,7 +6,9 @@ applyTo: \"tools/gen-ai/mock-server/**\"\n \n - Mock provider responses are byte-identical for identical stateless requests. Stored OpenAI responses may depend on an earlier create, but replaying the same sequence from the same starting state produces the same bytes.\n \n-- Cover each distinct mock provider response and behavior in `tools/gen-ai/mock-server/tests`. Assert on what clients rely on, including stream framing and, when the request enables incremental content delivery and nonempty content is expected, fragmentation (for text, reconstruct the expected message from decoded events and require non-whitespace text in multiple events). Don't pin incidental details such as exact delta counts. Use inputs or state that make the test fail if the behavior is missing or its trigger is ignored.\n+- Cover each distinct mock provider response and behavior in `tools/gen-ai/mock-server/tests`. Use inputs and assertions that catch a broken behavior, including when the mock ignores a request option or value that should change the response. Check what clients or scenarios rely on, not incidental details such as exact delta counts.\n+\n+- When adding coverage for the same behavior, extend or parametrize an existing test rather than writing a separate one. Reuse shared assertions across providers and keep protocol-specific checks in the provider's test.",
+      "id": "PRRT_kwDOTuzK5c7EHRjj",
+      "opened": "2026-12-14T23:33:06Z",
+      "path": ".github/instructions/gen-ai-mock-server.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-14T23:48:42Z",
+          "body": "Split this into three top-level bullets. Each now states what should be true of the tests instead of what to do when adding coverage.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/667#discussion_r4922035942"
+        }
+      ],
+      "reviewed": "9cda1ffdef82a0d6818ca9be2751e7d446cceff3",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/667#discussion_r4921891170"
+    }
+  ]
+}

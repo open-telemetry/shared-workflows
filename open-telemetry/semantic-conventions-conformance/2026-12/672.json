@@ -1,0 +1,115 @@
+{
+  "head": "29754a5992d4247d5eaed5eb5e39a8d96cfccd2c",
+  "merge": "f7e2e781d1e7660b56576077949ce4ed1fe8e897",
+  "merged": "2026-12-15T04:01:17Z",
+  "missing_roots": 0,
+  "number": 672,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "v1.46.0 renames span/refinement IDs, but `_registry.py` still registers IDs such as `db.postgresql.client` and `db.mysql.client`. `_coverage.classifier()` excludes IDs absent from the resolved model, so affected database spans disappear from coverage. Update the backend mappings, explicit scenario `match.type` selectors, tests, and snapshots to the new IDs alongside this pin.",
+      "created": "2026-12-15T00:26:12Z",
+      "hunk": "@@ -2,4 +2,4 @@\n # through the customManagers block in .github/renovate.json5.\n \n # renovate: datasource=github-releases depName=open-telemetry/semantic-conventions versioning=semver\n-SEMCONV_REF=v1.45.0\n+SEMCONV_REF=v1.46.0",
+      "id": "PRRT_kwDOTuzK5c7EIbjH",
+      "opened": "2026-12-15T00:26:12Z",
+      "path": "tools/database/runner/src/database_conformance/versions.env",
+      "replies": [
+        {
+          "at": "2026-12-15T02:50:26Z",
+          "body": "Updated the backend mappings, affected explicit selectors, and registry tests in 7d35543. The regenerated database snapshots in 29754a5 restore coverage under the v1.46 IDs, including `postgresql.client.operation` and `mysql.client.operation`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/672#discussion_r4923539769"
+        }
+      ],
+      "reviewed": "6c392c714fdbcfb4c981cfbe1942ba3188e7b8c0",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/672#discussion_r4922393030"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Fix the semantic-conventions v1.46.0 upgrade in this PR. Keep the v1.46.0 pins and restore HTTP and database span coverage. Update this PR directly at open-telemetry/semantic-conventions-conformance:renovate/open-telemetry-semantic-conventions-1.x; do not create a follow-up PR as a workaround. Keep the branch GitHub Copilot assigns you, including any platform-assigned follow-up branch if GitHub creates one; do not rename it or create a replacement branch.\n\nv1.46.0 renamed span types and refinements. `tools/http/runner/src/http_conformance/_coverage.py` still emits `http.client` and `http.server` instead of `http.client.request` and `http.server.request`. `tools/database/runner/src/database_conformance/_registry.py` and `_coverage.py` still select old IDs such as `db.client` and `db.cassandra.client`. Migrate these to the actual resolved v1.46.0 span types/refinements, preserving backend attribution and generic fallback where appropriate. Update affected explicit span `match.type` selectors in scenario configs/shared contracts and any related expectations to match the resolved model. Keep the telemetry workloads and their assertions intact; do not bypass the checks or paper over missing coverage.\n\nThe Python 3.15 Runner tests on Ubuntu and Windows each fail 15 checks in `tools/http/runner/tests/test_http_model.py` and `tools/database/runner/tests/test_database_model.py` (run 49430073403). Update affected model/classifier tests; run the focused HTTP and database tests against the pinned registry. Regenerate HTTP and database `data.json` using the runner, not by hand. Verify the 119 HTTP and 31 database snapshots currently emptied by this PR report observed span coverage under the correct IDs again; investigate and explain any remaining difference. Keep legitimate registry-driven changes, such as the browser deprecation findings and OBI `cloud.resource` additions, unless verification shows they are wrong. Keep the changes scoped to the upgrade.",
+      "created": "2026-12-15T01:56:51Z",
+      "hunk": "@@ -3,4 +3,4 @@\n # in tools/runner/src/opentelemetry/conformance/versions.env.\n \n # renovate: datasource=github-releases depName=open-telemetry/semantic-conventions versioning=semver\n-SEMCONV_REF=v1.45.0\n+SEMCONV_REF=v1.46.0",
+      "id": "PRRT_kwDOTuzK5c7EKFmF",
+      "opened": "2026-12-15T01:56:51Z",
+      "path": "tools/http/runner/src/http_conformance/versions.env",
+      "replies": [
+        {
+          "at": "2026-12-15T02:25:45Z",
+          "body": "Partially addressed in 7d35543 and 5be0574: classifier/model tests pass and 47 HTTP plus 3 database snapshots have restored coverage. **Still incomplete:** 72 HTTP and 28 database snapshots remain empty. PHP/Ruby prerequisites, Java tooling, OBI resource differences, and the time needed for the remaining Java/database runs prevented full regeneration; CI regeneration and verification are still needed.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/672#discussion_r4923350548"
+        }
+      ],
+      "reviewed": "cb624fbcb0e6b1ad153f1655986c92f0bc27ac6e",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/672#discussion_r4923120217"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Clearing `spans` drops the MySQL coverage that the updated classifier records as `mysql.client.operation`, so the next scenario run will rewrite this baseline and fail the freshness check. Regenerate the affected database snapshots with the updated runner and contracts. Also refresh the stale `db.redis.client` finding context in `scenarios/database/java/redis/jedis/opentelemetry-javaagent/data.json:67`.",
+      "created": "2026-12-15T02:38:16Z",
+      "hunk": "@@ -1,16 +1,5 @@\n {\n-  \"spans\": {\n-    \"db.mysql.client\": [\n-      \"db.namespace\",\n-      \"db.operation.batch.size\",\n-      \"db.query.summary\",\n-      \"db.query.text\",\n-      \"db.stored_procedure.name\",\n-      \"db.system.name\",\n-      \"server.address\",\n-      \"server.port\"\n-    ]\n-  },\n+  \"spans\": {},",
+      "id": "PRRT_kwDOTuzK5c7EK2YE",
+      "opened": "2026-12-15T02:38:17Z",
+      "path": "scenarios/database/java/mysql/jdbc/opentelemetry-javaagent/data.json",
+      "replies": [
+        {
+          "at": "2026-12-15T02:50:25Z",
+          "body": "Regenerated the affected database snapshots in 29754a5. The Java-agent MySQL snapshot records `mysql.client.operation`, and the Jedis finding now references `redis.client.operation`. All 31 affected database snapshots have span coverage again.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/672#discussion_r4923539752"
+        }
+      ],
+      "reviewed": "5be05744f7c96c368bdf5c9f84d3d29adc5814dd",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/672#discussion_r4923451231"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The updated classifier records this workload's client spans as `http.client.request`, so `{}` drops valid coverage and fails the scenario freshness check. Regenerate the affected HTTP snapshots with the updated classifier and v1.46 registry. The same issue affects other Java, PHP, Ruby, and OBI snapshots.",
+      "created": "2026-12-15T02:38:17Z",
+      "hunk": "@@ -1,15 +1,5 @@\n {\n-  \"spans\": {\n-    \"http.client\": [\n-      \"error.type\",\n-      \"http.request.method\",\n-      \"http.response.status_code\",\n-      \"network.protocol.version\",\n-      \"server.address\",\n-      \"server.port\",\n-      \"url.full\"\n-    ]\n-  },\n+  \"spans\": {},",
+      "id": "PRRT_kwDOTuzK5c7EK2Yh",
+      "opened": "2026-12-15T02:38:17Z",
+      "path": "scenarios/http/java/java-http-client/opentelemetry-library/client/data.json",
+      "replies": [
+        {
+          "at": "2026-12-15T02:50:18Z",
+          "body": "Regenerated the affected HTTP snapshots in 29754a5. The Java HttpClient library snapshot now records `http.client.request`, and all 119 HTTP snapshots affected by the registry update have span coverage again.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/672#discussion_r4923538681"
+        }
+      ],
+      "reviewed": "5be05744f7c96c368bdf5c9f84d3d29adc5814dd",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/672#discussion_r4923451277"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Finish the semantic-conventions v1.46.0 upgrade on this PR. Update open-telemetry/semantic-conventions-conformance:renovate/open-telemetry-semantic-conventions-1.x directly and do not create a follow-up PR as a workaround. Keep the branch GitHub Copilot assigns you, including any platform-assigned follow-up branch if GitHub creates one; do not rename it or create a replacement branch.\n\nThe first pass migrated classifier IDs and restored 50 snapshots, but the live diff still replaces 100 nonempty span blocks with empty ones: 51 Java HTTP, 6 Go OBI HTTP, 13 PHP HTTP, 2 Ruby HTTP, and 28 Java database. Finish regenerating every affected `data.json` using the migrated runner and pinned v1.46 registry. In particular restore `mysql.client.operation` in the Java-agent MySQL snapshot, `http.client.request` in the Java HttpClient library snapshot, and refresh the stale `db.redis.client` finding context in the Jedis snapshot. This addresses review 6343389464 and its outstanding database span mapping concern. Verify explicit scenario `match.type` selectors and backend mappings against the actual registry when a regenerated snapshot is unexpectedly empty. Preserve valid registry-driven changes and workload assertions; do not hand-edit snapshots, drop tests, or loosen freshness checks.\n\nThe first attempt could not run some shards locally because of Java/PHP/Ruby tooling, OBI resource differences, and time for Java/database runs. Use the existing Runner scenario workflow's genuine `renovate-data-*` artifacts for the exact current classifier head `5be05744f7c96c368bdf5c9f84d3d29adc5814dd` where available through your supported access. Verify their run SHA and scenario scope before applying only the relevant generated files, and rerun any uncovered shards with the repo's supported setup. If you change classifier code again, generate with that code, not an earlier artifact. Do not rely on Renovate autofix committing a Copilot-triggered run, change workflow rules, add a workflow, or use stale output to fill gaps. Commit verified generated output and report which shards were covered and which, if any, are blocked, with the specific reason. Completion requires that no previously covered scenario is still empty without a verified registry or instrumentation reason.",
+      "created": "2026-12-15T02:44:09Z",
+      "hunk": "@@ -30,7 +30,7 @@ def classify_span(\n     if attributes.get(_IDENTIFYING_ATTRIBUTE) is None:\n         return set()\n     kind = span_kind.upper().removeprefix(\"SPAN_KIND_\")\n-    return {f\"http.{kind.lower()}\"} if kind in _KINDS else set()\n+    return {f\"http.{kind.lower()}.request\"} if kind in _KINDS else set()",
+      "id": "PRRT_kwDOTuzK5c7EK8iX",
+      "opened": "2026-12-15T02:44:09Z",
+      "path": "tools/http/runner/src/http_conformance/_coverage.py",
+      "replies": [
+        {
+          "at": "2026-12-15T02:48:14Z",
+          "body": "Restored the remaining 72 HTTP and 28 database snapshots from verified `renovate-data-*` artifacts generated by Runner run `49446637353` at the exact classifier SHA. All 100 now report spans; the Java HTTP, OBI HTTP, PHP/Ruby HTTP, and all four Java database shards are covered. The Jedis finding now uses `redis.client.operation`; the MySQL and Java HttpClient snapshots contain `mysql.client.operation` and `http.client.request`. The exact-SHA Ubuntu/Windows checks passed, including both model tests; affected scenario jobs had failed only because these generated snapshots were not yet committed. Changes are in `29754a5`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/672#discussion_r4923523561"
+        }
+      ],
+      "reviewed": "5be05744f7c96c368bdf5c9f84d3d29adc5814dd",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/672#discussion_r4923493467"
+    }
+  ]
+}

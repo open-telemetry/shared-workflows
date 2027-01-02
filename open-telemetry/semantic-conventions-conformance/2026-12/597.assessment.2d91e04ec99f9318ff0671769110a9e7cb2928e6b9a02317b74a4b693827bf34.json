@@ -1,0 +1,199 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7cca8a04d4f8e391e883bf702303c92a3a9b350b6f81a8936af2bd2077fd8e30",
+  "input_digest": "2d91e04ec99f9318ff0671769110a9e7cb2928e6b9a02317b74a4b693827bf34",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4d30a0ba1852bb0be097f1b457f3ceca1fff12a2/scenarios/gen-ai/js/tanstack-ai/native/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c49c5f81d819e7f8c5e04ad0028ffa0aec22f599/scenarios/gen-ai/js/tanstack-ai/native/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c49c5f81d819e7f8c5e04ad0028ffa0aec22f599/scenarios/gen-ai/README.md"
+      ],
+      "id": "PRRT_kwDOTuzK5c7CHvW8",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4d30a0ba1852bb0be097f1b457f3ceca1fff12a2/scenarios/gen-ai/js/tanstack-ai/scenarios/common.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c49c5f81d819e7f8c5e04ad0028ffa0aec22f599/scenarios/gen-ai/js/tanstack-ai/scenarios/common.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/da22688c1d17d235642629073ccfd2d94c812dd9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  chatCompletionsAdapter: async (model = \"gpt-4o-mini\") => {\n    const { openaiChatCompletions } = await import(\"@tanstack/ai-openai\");\n    return openaiChatCompletions(model);\n  },\n  embeddingAdapter: async (model = \"text-embedding-3-small\") => {\n    const { openaiEmbedding } = await import(\"@tanstack/ai-openai\");\n    return openaiEmbedding(model);\n  },",
+          "path": "scenarios/gen-ai/js/tanstack-ai/scenarios/common.js",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c49c5f81d819e7f8c5e04ad0028ffa0aec22f599/scenarios/gen-ai/js/tanstack-ai/scenarios/common.js"
+        },
+        "reviewed": {
+          "excerpt": "  chatCompletionsAdapter: async (model = \"gpt-4o-mini\") => {\n    const { openaiChatCompletions } = await import(\"@tanstack/ai-openai\");\n    return openaiChatCompletions(model, {\n      baseURL: process.env.OPENAI_BASE_URL,\n    });\n  },\n  responsesAdapter: async (model = \"gpt-4o-mini\") => {\n    const { openaiText } = await import(\"@tanstack/ai-openai\");\n    return openaiText(model, {\n      baseURL: process.env.OPENAI_BASE_URL,\n    });\n  },\n  embeddingAdapter: async (model = \"text-embedding-3-small\") => {\n    const { openaiEmbedding } = await import(\"@tanstack/ai-openai\");\n    return openaiEmbedding(model, {\n      baseURL: process.env.OPENAI_BASE_URL,\n    });\n  },",
+          "path": "scenarios/gen-ai/js/tanstack-ai/scenarios/common.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4d30a0ba1852bb0be097f1b457f3ceca1fff12a2/scenarios/gen-ai/js/tanstack-ai/scenarios/common.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7CHvXi",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/da22688c1d17d235642629073ccfd2d94c812dd9/scenarios/gen-ai/js/tanstack-ai/scenarios/multimodal.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c49c5f81d819e7f8c5e04ad0028ffa0aec22f599/scenarios/gen-ai/js/tanstack-ai/scenarios/multimodal.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/592a46d994ee9e04796d77fa8704c9fe71d47d83"
+      ],
+      "id": "PRRT_kwDOTuzK5c7CYIOi",
+      "kind": "test coverage gap",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/da22688c1d17d235642629073ccfd2d94c812dd9/scenarios/gen-ai/js/tanstack-ai/scenarios/streaming.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c49c5f81d819e7f8c5e04ad0028ffa0aec22f599/scenarios/gen-ai/js/tanstack-ai/scenarios/streaming.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/592a46d994ee9e04796d77fa8704c9fe71d47d83"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  for await (const chunk of stream) {\n    if (chunk.type === \"RUN_ERROR\") {\n      throw new Error(chunk.message || \"Stream run failed\");\n    }\n  }",
+          "path": "scenarios/gen-ai/js/tanstack-ai/scenarios/streaming.js",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c49c5f81d819e7f8c5e04ad0028ffa0aec22f599/scenarios/gen-ai/js/tanstack-ai/scenarios/streaming.js"
+        },
+        "reviewed": {
+          "excerpt": "  for await (const _chunk of stream) {\n    // Consume the entire stream so final usage and finish reasons are emitted.\n  }",
+          "path": "scenarios/gen-ai/js/tanstack-ai/scenarios/streaming.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/da22688c1d17d235642629073ccfd2d94c812dd9/scenarios/gen-ai/js/tanstack-ai/scenarios/streaming.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7CYIPm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/592a46d994ee9e04796d77fa8704c9fe71d47d83/scenarios/gen-ai/js/tanstack-ai/scenarios/multimodal.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/592a46d994ee9e04796d77fa8704c9fe71d47d83/scenarios/gen-ai/js/tanstack-ai/scenarios/common.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c49c5f81d819e7f8c5e04ad0028ffa0aec22f599/scenarios/gen-ai/js/tanstack-ai/scenarios/multimodal.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c49c5f81d819e7f8c5e04ad0028ffa0aec22f599/scenarios/gen-ai/js/tanstack-ai/scenarios/common.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/fccf8cf5c00ae5e0a73055fa1ddbf82dfae24f00"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "              mimeType: \"image/png\",\n            },\n          },\n        ],\n      },\n    ],\n    ...(middleware ? { middleware: [middleware] } : {}),\n  });\n};",
+          "path": "scenarios/gen-ai/js/tanstack-ai/scenarios/multimodal.js",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c49c5f81d819e7f8c5e04ad0028ffa0aec22f599/scenarios/gen-ai/js/tanstack-ai/scenarios/multimodal.js"
+        },
+        "reviewed": {
+          "excerpt": "              mimeType: \"image/png\",\n            },\n          },\n        ],\n      },\n    ],\n    ...(middleware ? { middleware: [middleware] } : {}),\n  });\n  await chat({\n    ...req,\n    adapter: await responsesAdapter(\"gpt-4o-audio-preview\"),\n    messages: [\n      {\n        role: \"user\",\n        content: [\n          { type: \"text\", content: \"Repeat what you hear.\" },\n          {\n            type: \"audio\",\n            source: {\n              type: \"data\",\n              value: \"bW9jaw==\",\n              mimeType: \"audio/wav\",\n            },\n          },\n        ],\n      },\n    ],\n    ...(middleware ? { middleware: [middleware] } : {}),\n  });\n};",
+          "path": "scenarios/gen-ai/js/tanstack-ai/scenarios/multimodal.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/592a46d994ee9e04796d77fa8704c9fe71d47d83/scenarios/gen-ai/js/tanstack-ai/scenarios/multimodal.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7CZRZR",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fccf8cf5c00ae5e0a73055fa1ddbf82dfae24f00/scenarios/gen-ai/js/tanstack-ai/scenarios/tool_calling.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c49c5f81d819e7f8c5e04ad0028ffa0aec22f599/scenarios/gen-ai/js/tanstack-ai/scenarios/tool_calling.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/0c5c3c6e68a45e66fe20b4c2251da42fbb1499fc"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  const calls = Array.from(callsById.values());\n  if (calls.length === 0) {\n    throw new Error(\"Expected at least one tool call in the first turn\");\n  }\n\n  const toolCalls = calls.map((call) => {\n    if (!call.name) {\n      throw new Error(`Missing tool name for call ${call.id}`);\n    }\n    const serializedArgs =\n      call.args || (call.input !== undefined ? JSON.stringify(call.input) : \"\");\n    if (!serializedArgs) {\n      throw new Error(`Missing arguments for tool call ${call.name}`);\n    }\n    return {\n      id: call.id,\n      type: \"function\",\n      function: {\n        name: call.name,\n        arguments: serializedArgs,\n      },\n    };\n  });\n\n  messages.push({\n    role: \"assistant\",\n    content: \"\",\n    toolCalls,\n  });\n  for (const call of calls) {\n    const parsed = call.input ?? JSON.parse(call.args);\n    if (!parsed?.location) {\n      throw new Error(`Missing location argument for tool call ${call.name}`);\n    }\n    messages.push({\n      role: \"tool\",\n      toolCallId: call.id,\n      content: `70 degrees and sunny in ${parsed.location}`,\n    });\n  }",
+          "path": "scenarios/gen-ai/js/tanstack-ai/scenarios/tool_calling.js",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c49c5f81d819e7f8c5e04ad0028ffa0aec22f599/scenarios/gen-ai/js/tanstack-ai/scenarios/tool_calling.js"
+        },
+        "reviewed": {
+          "excerpt": "  const calls = Array.from(callsById.values());\n  messages.push({\n    role: \"assistant\",\n    content: \"\",\n    toolCalls: calls.map((call) => ({\n      id: call.id,\n      type: \"function\",\n      function: {\n        name: call.name,\n        arguments:\n          call.args ||\n          (call.input !== undefined ? JSON.stringify(call.input) : \"{}\"),\n      },\n    })),\n  });\n  for (const call of calls) {\n    const parsed =\n      call.input ??\n      (call.args ? JSON.parse(call.args) : { location: \"Seattle\" });\n    messages.push({\n      role: \"tool\",\n      toolCallId: call.id,\n      content: `70 degrees and sunny in ${parsed.location || \"Seattle\"}`,\n    });\n  }",
+          "path": "scenarios/gen-ai/js/tanstack-ai/scenarios/tool_calling.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fccf8cf5c00ae5e0a73055fa1ddbf82dfae24f00/scenarios/gen-ai/js/tanstack-ai/scenarios/tool_calling.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7ClRki",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fccf8cf5c00ae5e0a73055fa1ddbf82dfae24f00/scenarios/gen-ai/js/tanstack-ai/scenarios/multimodal.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c49c5f81d819e7f8c5e04ad0028ffa0aec22f599/scenarios/gen-ai/js/tanstack-ai/scenarios/multimodal.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fccf8cf5c00ae5e0a73055fa1ddbf82dfae24f00/scenarios/gen-ai/js/tanstack-ai/scenarios/common.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c49c5f81d819e7f8c5e04ad0028ffa0aec22f599/scenarios/gen-ai/js/tanstack-ai/scenarios/common.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/0c5c3c6e68a45e66fe20b4c2251da42fbb1499fc"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    ...(middleware ? { middleware: [middleware] } : {}),\n  });\n};",
+          "path": "scenarios/gen-ai/js/tanstack-ai/scenarios/multimodal.js",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c49c5f81d819e7f8c5e04ad0028ffa0aec22f599/scenarios/gen-ai/js/tanstack-ai/scenarios/multimodal.js"
+        },
+        "reviewed": {
+          "excerpt": "    ...(middleware ? { middleware: [middleware] } : {}),\n  });\n  await chat({\n    ...req,\n    adapter: await responsesAdapter(\"gpt-4o-audio-preview\"),\n    modelOptions: {\n      max_output_tokens: req.modelOptions.max_tokens,\n      temperature: req.modelOptions.temperature,\n    },\n    messages: [\n      {\n        role: \"user\",\n        content: [\n          { type: \"text\", content: \"Repeat what you hear.\" },\n          {\n            type: \"audio\",\n            source: {\n              type: \"data\",\n              value: \"bW9jaw==\",\n              mimeType: \"audio/wav\",\n            },\n          },\n        ],\n      },\n    ],\n    ...(middleware ? { middleware: [middleware] } : {}),\n  });\n};",
+          "path": "scenarios/gen-ai/js/tanstack-ai/scenarios/multimodal.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fccf8cf5c00ae5e0a73055fa1ddbf82dfae24f00/scenarios/gen-ai/js/tanstack-ai/scenarios/multimodal.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Cm9EP",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fccf8cf5c00ae5e0a73055fa1ddbf82dfae24f00/scenarios/gen-ai/js/tanstack-ai/scenarios/common.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c49c5f81d819e7f8c5e04ad0028ffa0aec22f599/scenarios/gen-ai/js/tanstack-ai/scenarios/common.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/0c5c3c6e68a45e66fe20b4c2251da42fbb1499fc"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  sampling: {\n    top_p: 0.9,\n    frequency_penalty: 0.1,\n    presence_penalty: 0.2,\n    stop: [\"\\n\\n\"],\n    seed: 42,\n    service_tier: \"default\",\n  },",
+          "path": "scenarios/gen-ai/js/tanstack-ai/scenarios/common.js",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c49c5f81d819e7f8c5e04ad0028ffa0aec22f599/scenarios/gen-ai/js/tanstack-ai/scenarios/common.js"
+        },
+        "reviewed": {
+          "excerpt": "  sampling: {\n    top_p: 0.9,\n    frequency_penalty: 0.1,\n    presence_penalty: 0.2,\n    stop: [\"\\n\\n\"],\n    seed: 42,\n  },",
+          "path": "scenarios/gen-ai/js/tanstack-ai/scenarios/common.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fccf8cf5c00ae5e0a73055fa1ddbf82dfae24f00/scenarios/gen-ai/js/tanstack-ai/scenarios/common.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7CnJof",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c7CvPXL",
+      "kind": null,
+      "original": "PRRT_kwDOTuzK5c7CYIOi",
+      "status": "duplicate"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "head": "e99a6d0277f6c2d31cc9e48ba762e7dc2114cc47",
+  "merge": "6dd2dcd727ece74f808166e8a16872390e10f432",
+  "merged": "2026-12-21T17:01:29Z",
+  "missing_roots": 0,
+  "number": 22164,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please inline these assertion-only keys in their respective `equalTo(stringKey(...), ...)` calls and remove the fields and unused `AttributeKey` import. `.github/instructions/java-tests.instructions.md:312–314` explicitly requires inline keys when no matching semconv constant exists; each field is used only once.",
+      "created": "2026-12-18T19:48:37Z",
+      "hunk": "@@ -83,6 +95,11 @@ public abstract class AbstractResponsesTest extends AbstractOpenAiTest {\n   private static final String TEST_INPUT =\n       \"Answer in up to 3 words: Which ocean contains Bouvet Island?\";\n \n+  private static final AttributeKey<String> GEN_AI_REQUEST_PREVIOUS_RESPONSE_ID =\n+      stringKey(\"gen_ai.request.previous_response.id\");\n+  private static final AttributeKey<String> GEN_AI_REQUEST_REASONING_LEVEL =\n+      stringKey(\"gen_ai.request.reasoning.level\");",
+      "id": "PRRT_kwDODJKVX87GSuca",
+      "opened": "2026-12-18T19:48:38Z",
+      "path": "instrumentation/openai/openai-java-1.1/testing/src/main/java/io/opentelemetry/instrumentation/openai/v1_1/AbstractResponsesTest.java",
+      "replies": [
+        {
+          "at": "2026-12-18T20:23:12Z",
+          "body": "Fixed in f5e0a929: both assertion-only keys are now inline in their `equalTo` calls, and I removed the two fields and the unused `AttributeKey` import.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22164#discussion_r4982846154"
+        }
+      ],
+      "reviewed": "f03df2727e1a114414646fcd3c7b8cb891f32dd0",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22164#discussion_r4982511277"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "Should these be made required? Other getter interfaces have javadoc for methods.",
+      "created": "2026-12-21T14:34:09Z",
+      "hunk": "@@ -23,6 +23,21 @@ public interface GenAiAttributesGetter<REQUEST, RESPONSE> {\n   @Nullable\n   String getRequestModel(REQUEST request);\n \n+  @Nullable\n+  default String getOutputType(REQUEST request) {\n+    return null;\n+  }\n+\n+  @Nullable\n+  default String getRequestPreviousResponseId(REQUEST request) {\n+    return null;\n+  }\n+\n+  @Nullable\n+  default String getRequestReasoningLevel(REQUEST request) {\n+    return null;\n+  }",
+      "id": "PRRT_kwDODJKVX87HCSrn",
+      "opened": "2026-12-21T14:34:09Z",
+      "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesGetter.java",
+      "replies": [],
+      "reviewed": "a7202312d258b121b9857c19302d58f3df1ebd6f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22164#discussion_r5002733908"
+    }
+  ]
+}

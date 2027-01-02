@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "383f994dface50af27814e246dbc5e0dbb6400b8b345482a400c35107e27585c",
+  "input_digest": "a7835127042267cca084781ca6076a4ac1862f9ace0ed42c99d9225942aaf77d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5dbe4e7527ad8e0137a961ef517dc38e1b4f0498/.github/instructions/gen-ai-mock-server.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f50f49abed065cb5beafceb666d060ba094e1bd5/.github/instructions/gen-ai-mock-server.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/801465bf6d41ea27fbf64fa2c11eab8c4dbd897d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Expect the outcome the provider returns for the request. Successful responses must match the provider's format, including structured output, and requests the provider rejects must get an error rather than an invented success.\n\n- Don't add request validation only to reject requests the mock used to accept. Remove the fallback instead.",
+          "path": ".github/instructions/gen-ai-mock-server.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f50f49abed065cb5beafceb666d060ba094e1bd5/.github/instructions/gen-ai-mock-server.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- Expect the outcome the provider returns for the request. Successful responses must match the provider's format, including structured output, and requests the provider rejects must get an error rather than an invented success. Don't add request validation only to reject requests the mock used to accept. Remove the fallback instead.",
+          "path": ".github/instructions/gen-ai-mock-server.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5dbe4e7527ad8e0137a961ef517dc38e1b4f0498/.github/instructions/gen-ai-mock-server.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7AM6aq",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

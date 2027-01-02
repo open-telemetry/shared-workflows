@@ -1,0 +1,82 @@
+{
+  "head": "3a9ca16aeb4be7811b7ddf036bd897064e07f6a1",
+  "merge": "f0c099903ce50e3b53ee88a695ea02432fae1a9c",
+  "merged": "2026-12-22T17:54:03Z",
+  "missing_roots": 0,
+  "number": 1321,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new sync/streamed and content-capture-off checks use a hand-built `agents.Model` mock, so they bypass the real model adapter and streamed-response parsing. Please add cassette-backed coverage for these variants, as required by the [instrumentation testing rules](instrumentation/AGENTS.md#tests); the existing cassette-backed ID assertions cover only non-streaming `Runner.run` with capture enabled.",
+      "created": "2026-12-18T19:40:04Z",
+      "hunk": "@@ -1066,3 +1092,200 @@ def test_function_span_inherits_trace_group_id_as_conversation_id(\n         tool_span.attributes[GenAI.GEN_AI_CONVERSATION_ID] == \"chat-thread-42\"\n     )\n     assert isinstance(tool_span.attributes[GenAI.GEN_AI_CONVERSATION_ID], str)\n+    assert GenAI.GEN_AI_TOOL_CALL_ID not in tool_span.attributes\n+\n+\n+@pytest.mark.parametrize(\"runner\", [\"run\", \"run_sync\", \"run_streamed\"])\n+@pytest.mark.parametrize(\"capture_mode\", [\"NO_CONTENT\", \"SPAN_ONLY\"])\n+def test_runner_records_tool_call_id(\n+    runner: str,\n+    capture_mode: str,\n+    tracer_provider: TracerProvider,\n+    logger_provider: LoggerProvider,\n+    meter_provider: MeterProvider,\n+    span_exporter: InMemorySpanExporter,\n+) -> None:\n+    tool_call = {\n+        \"type\": \"function_call\",\n+        \"id\": \"fc_weather\",\n+        \"call_id\": \"call_weather\",\n+        \"name\": _get_weather.name,\n+        \"arguments\": '{\"city\":\"Barcelona\"}',\n+    }\n+    agent = agents.Agent(\n+        name=\"test_agent\",\n+        model=_mock_model([tool_call], [_FINAL_MESSAGE]),",
+      "id": "PRRT_kwDOSbspP87GSh_R",
+      "opened": "2026-12-18T19:40:05Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py",
+      "replies": [],
+      "reviewed": "5fa6f45427eeecbf7192294cdae1e3c2cfa10c70",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1321#discussion_r4982424874"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please exercise these cases with real SDK spans and assert exported telemetry. The new test uses a hand-built `_Span`, a mocked invocation, and direct callback calls, bypassing the SDK lifecycle and field contracts that the [instrumentation testing rules](instrumentation/AGENTS.md#tests) require tests to cover.",
+      "created": "2026-12-18T19:40:04Z",
+      "hunk": "@@ -306,14 +306,40 @@ def test_function_span_creates_tool_invocation() -> None:\n     # Input and output both get populated on the agents library span_data\n     # while the tool runs, i.e. after on_span_start; our on_span_end reads\n     # them.\n+    processor.on_function_tool_call_id(span, \"call_weather_1\")\n     span.span_data.input = '{\"city\":\"BCN\"}'\n     span.span_data.output = \"sunny\"\n     processor.on_span_end(span)\n+    assert tool_invocation.tool_call_id == \"call_weather_1\"\n     assert tool_invocation.arguments == {\"city\": \"BCN\"}\n     assert tool_invocation.tool_result == \"sunny\"\n     tool_invocation.stop.assert_called_once_with()\n \n \n+def test_on_function_tool_call_id_ignores_unknown_span_and_empty_id() -> None:\n+    handler = _build_handler()\n+    tool_invocation = MagicMock(\n+        spec=ToolInvocation,\n+        metric_attributes={},\n+        should_capture_content=False,\n+        tool_call_id=None,\n+    )\n+    handler.tool.return_value = tool_invocation\n+    processor = GenAITracingProcessor(handler, provider=\"openai\")\n+    known_span = _Span(\n+        FunctionSpanData(name=\"get_weather\", input=None, output=None)\n+    )",
+      "id": "PRRT_kwDOSbspP87GSiAV",
+      "opened": "2026-12-18T19:40:05Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_processor.py",
+      "replies": [],
+      "reviewed": "5fa6f45427eeecbf7192294cdae1e3c2cfa10c70",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1321#discussion_r4982424975"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "For a custom provider without `get_processors`/`_multi_processor`, this returns `()`, so uninstrument calls `set_trace_processors([])` (or restores `()` when export is disabled) and wipes the user's other processors. Maybe return `None` here and skip the reset (debug log) when the list can't be read?\n\nThe test below starts from an empty provider so it doesn't catch it:\n\n```python\nexisting = MagicMock(spec=agents.tracing.TracingProcessor)\nprovider = _MinimalTraceProvider([existing])\n...\nassert provider.processors == [existing]\n```",
+      "created": "2026-12-21T23:07:00Z",
+      "hunk": "@@ -77,6 +89,35 @@\n logger = logging.getLogger(__name__)\n \n \n+def _fallback_get_trace_processors() -> tuple[TracingProcessor, ...]:\n+    trace_provider = get_trace_provider()\n+    current = getattr(\n+        getattr(trace_provider, \"_multi_processor\", None), \"_processors\", ()\n+    )\n+    return tuple(current)",
+      "id": "PRRT_kwDOSbspP87HROFQ",
+      "opened": "2026-12-21T23:17:45Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/__init__.py",
+      "replies": [
+        {
+          "at": "2026-12-22T17:16:16Z",
+          "body": "Ack.. updated to return None when processors cannot be read and skips the reset on uninstrument with a debug log",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1321#discussion_r5021047723"
+        }
+      ],
+      "reviewed": "e9ca5e6a7e88dc4214a9440de9af02c34452935d",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1321#discussion_r5009220529"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: the SDK always passes a non-empty call id here, `call_id and` can go.\n\n```suggestion\n        if isinstance(invocation, ToolInvocation):\n```",
+      "created": "2026-12-21T23:07:00Z",
+      "hunk": "@@ -127,6 +127,13 @@ def on_span_start(self, span: Span[Any]) -> None:\n         # are intentionally ignored. LLM-level spans come from the openai\n         # instrumentation; the rest have no semconv yet.\n \n+    def on_function_tool_call_id(\n+        self, span: Span[FunctionSpanData], call_id: str\n+    ) -> None:\n+        invocation = self._invocations.get(span)\n+        if call_id and isinstance(invocation, ToolInvocation):",
+      "id": "PRRT_kwDOSbspP87HROFX",
+      "opened": "2026-12-21T23:17:45Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/src/opentelemetry/instrumentation/genai/openai_agents/processor.py",
+      "replies": [
+        {
+          "at": "2026-12-22T17:08:14Z",
+          "body": "Ack.. dropped call id",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1321#discussion_r5020940797"
+        }
+      ],
+      "reviewed": "e9ca5e6a7e88dc4214a9440de9af02c34452935d",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1321#discussion_r5009220541"
+    }
+  ]
+}

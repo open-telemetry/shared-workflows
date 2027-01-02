@@ -1,0 +1,92 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c9633f023a47cb305e107b51d748a929dd6ac6dd4c5f012fb94b4fd1ee0c656b",
+  "input_digest": "ffd3d36ad710741eab3164d757a1715567eacbaedeea26311664b08091248621",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d19d7d7c712164d6843d36657129073bcaf3a558/instrumentation/aws-lambda/aws-lambda-events-3.11/library/src/test/java/io/opentelemetry/instrumentation/awslambdaevents/v3_11/AwsLambdaSqsMessageHandlerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9c2faf72adaf9fdc0d2ae2526a3f49f9370cff9/instrumentation/aws-lambda/aws-lambda-events-3.11/library/src/test/java/io/opentelemetry/instrumentation/awslambdaevents/v3_11/AwsLambdaSqsMessageHandlerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a26b7cc5aa87580bf468531fcf48dd63474490c2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    handler.handleRequest(event, context);\n    testing.waitForTraces(1);\n    assertMetrics(testing, TracingSqsEventHandler.INSTRUMENTATION_NAME, \"queue1\", 2, 1, null);\n    testing.clearData();\n\n    handler.handleRequest(event, context);\n    testing.waitAndAssertTraces(\n        trace ->\n            trace.hasSpansSatisfyingExactly(\n                span -> span.hasName(\"my_function\"),\n                span ->\n                    span.hasName(\n                        emitStableMessagingSemconv() ? \"process queue1\" : \"aws:sqs process\"),\n                span ->\n                    span.hasName(\n                        emitStableMessagingSemconv() ? \"process queue1\" : \"aws:sqs process\")));\n    assertMetrics(testing, TracingSqsEventHandler.INSTRUMENTATION_NAME, \"queue1\", 2, 1, null);",
+          "path": "instrumentation/aws-lambda/aws-lambda-events-3.11/library/src/test/java/io/opentelemetry/instrumentation/awslambdaevents/v3_11/AwsLambdaSqsMessageHandlerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9c2faf72adaf9fdc0d2ae2526a3f49f9370cff9/instrumentation/aws-lambda/aws-lambda-events-3.11/library/src/test/java/io/opentelemetry/instrumentation/awslambdaevents/v3_11/AwsLambdaSqsMessageHandlerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    handler.handleRequest(event, context);\n    assertMetrics(testing, TracingSqsEventHandler.INSTRUMENTATION_NAME, \"queue1\", 2, 1, null);\n    testing.clearData();\n\n    handler.handleRequest(event, context);\n    assertMetrics(testing, TracingSqsEventHandler.INSTRUMENTATION_NAME, \"queue1\", 2, 1, null);",
+          "path": "instrumentation/aws-lambda/aws-lambda-events-3.11/library/src/test/java/io/opentelemetry/instrumentation/awslambdaevents/v3_11/AwsLambdaSqsMessageHandlerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d19d7d7c712164d6843d36657129073bcaf3a558/instrumentation/aws-lambda/aws-lambda-events-3.11/library/src/test/java/io/opentelemetry/instrumentation/awslambdaevents/v3_11/AwsLambdaSqsMessageHandlerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86kIKFN",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/06d3771602eb8a99348ba11f9a9229b8835b8fc5/instrumentation/aws-lambda/aws-lambda-events-2.2/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/awslambdaevents/v2_2/AwsLambdaSqsEventHandlerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9c2faf72adaf9fdc0d2ae2526a3f49f9370cff9/instrumentation/aws-lambda/aws-lambda-events-2.2/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/awslambdaevents/v2_2/AwsLambdaSqsEventHandlerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a9a6b33471fab84ce27d57fdf8b84c59dd8bff5d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    return \"io.opentelemetry.aws-lambda-events-2.2\";\n  }\n\n  @Test\n  void sameNestedEventStartsSingleProcessingSpan() {\n    SQSEvent event = new SQSEvent();\n\n    assertNestedProcessingSpanCount(event, event, 1);\n  }\n\n  @Test\n  void distinctNestedEventStartsSeparateProcessingSpans() {\n    assertNestedProcessingSpanCount(new SQSEvent(), new SQSEvent(), 2);\n  }\n\n  private void assertNestedProcessingSpanCount(\n      SQSEvent outerEvent, SQSEvent nestedEvent, long expectedCount) {\n    new NestedRequestHandler(nestedEvent).handleRequest(outerEvent, context());\n\n    long processingSpanCount =\n        testing.waitForTraces(1).stream()\n            .flatMap(trace -> trace.stream())\n            .filter(span -> span.getKind() == SpanKind.CONSUMER)\n            .count();\n    assertThat(processingSpanCount).isEqualTo(expectedCount);\n  }",
+          "path": "instrumentation/aws-lambda/aws-lambda-events-2.2/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/awslambdaevents/v2_2/AwsLambdaSqsEventHandlerTest.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9c2faf72adaf9fdc0d2ae2526a3f49f9370cff9/instrumentation/aws-lambda/aws-lambda-events-2.2/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/awslambdaevents/v2_2/AwsLambdaSqsEventHandlerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    return \"io.opentelemetry.aws-lambda-events-2.2\";\n  }\n\n  private static class TestRequestHandler implements RequestHandler<SQSEvent, Void> {\n    @Override\n    public Void handleRequest(SQSEvent input, Context context) {\n      return null;\n    }\n  }",
+          "path": "instrumentation/aws-lambda/aws-lambda-events-2.2/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/awslambdaevents/v2_2/AwsLambdaSqsEventHandlerTest.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/06d3771602eb8a99348ba11f9a9229b8835b8fc5/instrumentation/aws-lambda/aws-lambda-events-2.2/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/awslambdaevents/v2_2/AwsLambdaSqsEventHandlerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86k46bO",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9145c78887b2f89eeed8a637469d6437a2ec171e/instrumentation/aws-lambda/aws-lambda-events-3.11/library/src/test/java/io/opentelemetry/instrumentation/awslambdaevents/v3_11/AwsLambdaSqsNestedEventHandlerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9c2faf72adaf9fdc0d2ae2526a3f49f9370cff9/instrumentation/aws-lambda/aws-lambda-events-3.11/library/src/test/java/io/opentelemetry/instrumentation/awslambdaevents/v3_11/AwsLambdaSqsNestedEventHandlerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/73924a1bbf008dc13b71ba46fa68660e0ddae7dc"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                        .hasKind(SpanKind.CONSUMER)\n                        .hasParent(trace.getSpan(0)),\n                span ->\n                    span.hasName(\n                            emitStableMessagingSemconv() ? \"process queue1\" : \"aws:sqs process\")\n                        .hasKind(SpanKind.CONSUMER)\n                        .hasParent(trace.getSpan(1))));",
+          "path": "instrumentation/aws-lambda/aws-lambda-events-3.11/library/src/test/java/io/opentelemetry/instrumentation/awslambdaevents/v3_11/AwsLambdaSqsNestedEventHandlerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9c2faf72adaf9fdc0d2ae2526a3f49f9370cff9/instrumentation/aws-lambda/aws-lambda-events-3.11/library/src/test/java/io/opentelemetry/instrumentation/awslambdaevents/v3_11/AwsLambdaSqsNestedEventHandlerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                        .hasKind(SpanKind.CONSUMER)\n                        .hasParentSpanId(trace.getSpan(0).getSpanId()),\n                span ->\n                    span.hasName(\n                            emitStableMessagingSemconv() ? \"process queue1\" : \"aws:sqs process\")\n                        .hasKind(SpanKind.CONSUMER)\n                        .hasParentSpanId(trace.getSpan(1).getSpanId())));",
+          "path": "instrumentation/aws-lambda/aws-lambda-events-3.11/library/src/test/java/io/opentelemetry/instrumentation/awslambdaevents/v3_11/AwsLambdaSqsNestedEventHandlerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9145c78887b2f89eeed8a637469d6437a2ec171e/instrumentation/aws-lambda/aws-lambda-events-3.11/library/src/test/java/io/opentelemetry/instrumentation/awslambdaevents/v3_11/AwsLambdaSqsNestedEventHandlerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86l90R7",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86l-deL",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

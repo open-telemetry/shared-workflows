@@ -1,0 +1,47 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7586510a149ed0dd9c105f311ae7dd25e11c25a83815cc9129dbbc66b07150cf",
+  "input_digest": "83b0b64d95ebc5e99b72a3d717e6cea3c06bcbbc739d56db885af369ad4b8ddb",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "id": "PRRT_kwDODJKVX85rVJHk",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX85rY8Vy",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0eba6fd4fa92a2f86c97d1339daf9f1887169532/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9268602b2b6f6ca1f3cab8d93e237d5e9a382da5/instrumentation-api-incubator/src/main/jflex/SqlSanitizerWithSummary.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0eba6fd4fa92a2f86c97d1339daf9f1887169532/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlStatementSanitizerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9268602b2b6f6ca1f3cab8d93e237d5e9a382da5/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlStatementSanitizerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/214d0130b37de4abd8173c66f8fb8e3604a39574"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        Arguments.of(\n            \"SELECT id, name FROM employees UNION ALL SELECT id, name FROM contractors UNION SELECT id, name FROM vendors\",\n            expect(\"SELECT\", null, \"SELECT employees SELECT contractors SELECT vendors\")),\n        // Parenthesized table with UNION - identifier cancels pending subquery push\n        Arguments.of(\n            \"SELECT * FROM (t UNION SELECT * FROM t2), t3\",\n            expect(\"SELECT\", null, \"SELECT t SELECT t2\")),\n        Arguments.of(\n            \"select id, (select max(foo) from (select foo from foos union all select foo from bars)) as foo from main_table\",\n            expect(\"SELECT\", null, \"SELECT SELECT SELECT foos SELECT bars main_table\")),",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlStatementSanitizerTest.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9268602b2b6f6ca1f3cab8d93e237d5e9a382da5/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlStatementSanitizerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "        Arguments.of(\n            \"SELECT id, name FROM employees UNION ALL SELECT id, name FROM contractors UNION SELECT id, name FROM vendors\",\n            expect(\"SELECT\", null, \"SELECT employees SELECT contractors SELECT vendors\")),\n        Arguments.of(\n            \"select id, (select max(foo) from (select foo from foos union all select foo from bars)) as foo from main_table\",\n            expect(\"SELECT\", null, \"SELECT SELECT SELECT foos SELECT bars main_table\")),",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlStatementSanitizerTest.java",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0eba6fd4fa92a2f86c97d1339daf9f1887169532/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlStatementSanitizerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85r4BaT",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

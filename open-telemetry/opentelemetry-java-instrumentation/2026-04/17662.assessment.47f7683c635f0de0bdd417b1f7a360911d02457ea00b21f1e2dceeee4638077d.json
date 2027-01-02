@@ -1,0 +1,84 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "564907b52cd36fe274e752cad1a94f820a84895de5e8b456ae310cb839e6f54d",
+  "input_digest": "47f7683c635f0de0bdd417b1f7a360911d02457ea00b21f1e2dceeee4638077d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5ebe11e12dd48a2607aadc71e109e3c15ca44d26/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/SqlCommenterUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ebb0b9eca85fc0f0b0dbae278c803b08f5d97316/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/SqlCommenterUtil.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    } catch (UnsupportedEncodingException ignored) {\n      // this exception should never happen as UTF-8 encoding is always available\n    }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/SqlCommenterUtil.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ebb0b9eca85fc0f0b0dbae278c803b08f5d97316/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/SqlCommenterUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "    } catch (UnsupportedEncodingException e) {\n      // this exception should never happen as UTF-8 encoding is always available\n    }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/SqlCommenterUtil.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5ebe11e12dd48a2607aadc71e109e3c15ca44d26/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/SqlCommenterUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX855VRzI",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5ebe11e12dd48a2607aadc71e109e3c15ca44d26/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ebb0b9eca85fc0f0b0dbae278c803b08f5d97316/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerRequest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    } catch (RuntimeException ignored) {\n      // ExceptionHandlingTest uses a Producer that throws exception on every method call\n      return null;\n    }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ebb0b9eca85fc0f0b0dbae278c803b08f5d97316/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "    } catch (RuntimeException e) {\n      // ExceptionHandlingTest uses a Producer that throws exception on every method call\n      return null;\n    }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5ebe11e12dd48a2607aadc71e109e3c15ca44d26/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaProducerRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX855VR0M",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5ebe11e12dd48a2607aadc71e109e3c15ca44d26/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ebb0b9eca85fc0f0b0dbae278c803b08f5d97316/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    } catch (RuntimeException ignored) {\n      // ExceptionHandlingTest uses a Consumer that throws exception on every method call\n      return null;\n    }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ebb0b9eca85fc0f0b0dbae278c803b08f5d97316/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "    } catch (RuntimeException e) {\n      // ExceptionHandlingTest uses a Consumer that throws exception on every method call\n      return null;\n    }",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5ebe11e12dd48a2607aadc71e109e3c15ca44d26/instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/KafkaUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX855VRz0",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

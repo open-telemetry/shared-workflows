@@ -1,0 +1,71 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "628095ac2a1969ab25de9562f4c5fd2dd634a6953d445a54b6331a9432568dc1",
+  "input_digest": "cd30a5db15a184d238541669f7e6bb811dc42e58e9452852790eedd3010baccd",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "id": "PRRT_kwDODJKVX86QXtP1",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4bc28c22b492318ebdd2f9cfb4a67507ac8110dd/mise.toml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e71bd171d5818777cf9f9c017fe12c0864725d65/mise.toml"
+      ],
+      "id": "PRRT_kwDODJKVX86QjVdx",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5880e720e545c7221b30ad0d91092891063ea6df/docs/contributing/style-guide.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e71bd171d5818777cf9f9c017fe12c0864725d65/docs/contributing/style-guide.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "In addition to Google Java Style formatting, spotless applies\n[custom static importing rules](../../conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/StaticImportFormatter.kt)\n(e.g. rewriting `Objects.requireNonNull` to a static import).\n\nMarkdown files are formatted and linted separately through\n[flint](https://github.com/grafana/flint), run via [mise](https://mise.jdx.dev/):\n\n```bash\nmise run lint:fix\n```\n\nflint also checks that links in markdown files resolve.\n\n#### Pre-commit hook",
+          "path": "docs/contributing/style-guide.md",
+          "source": "merged-lookup-0-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e71bd171d5818777cf9f9c017fe12c0864725d65/docs/contributing/style-guide.md"
+        },
+        "reviewed": {
+          "excerpt": "In addition to Google Java Style formatting, spotless applies\n[custom static importing rules](../../conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/StaticImportFormatter.kt)\n(e.g. rewriting `Objects.requireNonNull` to a static import).\n\n#### Pre-commit hook",
+          "path": "docs/contributing/style-guide.md",
+          "source": "reviewed-lookup-0-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5880e720e545c7221b30ad0d91092891063ea6df/docs/contributing/style-guide.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Q3pdR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86RI-F_",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86Q3pdR",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bc9f351695cab2cb23f1a77782bbf5c2d6c6a9f5/mise.toml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e71bd171d5818777cf9f9c017fe12c0864725d65/mise.toml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bc9f351695cab2cb23f1a77782bbf5c2d6c6a9f5/.github/config/lychee.toml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e71bd171d5818777cf9f9c017fe12c0864725d65/.github/config/lychee.toml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bc9f351695cab2cb23f1a77782bbf5c2d6c6a9f5/docs/contributing/style-guide.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e71bd171d5818777cf9f9c017fe12c0864725d65/docs/contributing/style-guide.md"
+      ],
+      "id": "PRRT_kwDODJKVX86RKCDP",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "head": "12245fa5313bdcc0788eefea1402fff5ddfbd147",
+  "merge": "2123252ef315fe520a19730edbcf215af0daadf6",
+  "merged": "2026-12-28T19:43:31Z",
+  "missing_roots": 0,
+  "number": 1394,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Catching around all of `_record_response()` means a message-conversion failure also skips the fallback to buffered output and the remaining system-instruction capture. Please validate fields and catch specific parsing failures at their source, dropping only the affected attribute while preserving the original stream error, as required by the [exception-handling rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#exception-handling).",
+      "created": "2026-12-25T05:55:48Z",
+      "hunk": "@@ -1259,6 +1259,16 @@ def _on_stream_end(self) -> None:\n             return\n         self._self_invocation.stop()\n \n+    def _on_stream_error(self, error: BaseException) -> None:\n+        try:\n+            self._record_response()\n+        except Exception:  # pylint: disable=broad-exception-caught",
+      "id": "PRRT_kwDOSbspP87I1Bk7",
+      "opened": "2026-12-25T05:55:48Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [],
+      "reviewed": "b60df0eae04c7318bf0c763103f327c5591afb56",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1394#discussion_r5052979193"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new regressions use fake SDK streams and do not assert retained service tier, response model on `gen_ai.client.operation.duration`, or captured output after completion followed by failure. These outcomes could regress unnoticed, and the SDK's parsing and cleanup remain untested. Extend the cassette-backed public-client tests in `tests/interactions/test_e2e.py` for sync/async disconnect and abandonment, adding exact assertions for those values and retaining capture-disabled checks, per the [test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-25T05:55:48Z",
+      "hunk": "@@ -748,6 +769,65 @@ def test_mid_stream_error_records_error(self) -> None:\n         )\n         self.assertEqual(span.attributes[\"error.type\"], \"ConnectionError\")\n \n+    @patch.dict(\n+        \"os.environ\",\n+        {\"OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT\": \"NO_CONTENT\"},\n+    )\n+    def test_break_on_completion_keeps_response_attributes(self) -> None:\n+        self.configure_valid_fetch(model_name=\"gemini-2.5-pro\")\n+        self.run_streaming_fetch_dropped_on_completion(\"abc-123\", stream=True)",
+      "id": "PRRT_kwDOSbspP87I1Blb",
+      "opened": "2026-12-25T05:55:48Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/fetch_base.py",
+      "replies": [],
+      "reviewed": "b60df0eae04c7318bf0c763103f327c5591afb56",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1394#discussion_r5052979241"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The existing fetch caller-error tests raise before reading any events, so they cannot detect loss of retained response data during context-manager cleanup. Add cassette-backed sync/async cases that consume `interaction.completed` and then raise inside `with`/`async with`, as required by the [streaming error test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests). Assert exception identity, retained response attributes, the duration metric's model, and output present only when content capture is enabled.",
+      "created": "2026-12-25T06:17:04Z",
+      "hunk": "@@ -1259,6 +1259,10 @@ def _on_stream_end(self) -> None:\n             return\n         self._self_invocation.stop()\n \n+    def _on_stream_error(self, error: BaseException) -> None:\n+        self._record_response()\n+        super()._on_stream_error(error)",
+      "id": "PRRT_kwDOSbspP87I1Q30",
+      "opened": "2026-12-25T06:17:05Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [],
+      "reviewed": "043eb837ff588b173ba4e719814f6e7d302322a8",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1394#discussion_r5053083754"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "038de244b25653ab1755faf3979743488d52d25ede899e782414284983b748d7",
+  "input_digest": "f165f0a9f8997953a53ce49629b5e13ce864b0562ad768f307a73d789b4a0b75",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3327d6ae38157f25fe670acdad82939a88fb33bf/scenarios/gen-ai/python/a2a-sdk/scenarios/common.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cccda4c6e746ec73d6f00ea1942ab59d9285433/scenarios/gen-ai/python/a2a-sdk/scenarios/common.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/955a7456845694c00821e0953cbf9da5032c268c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    serving = asyncio.create_task(server.serve(sockets=[listener]))\n    while not server.started and not serving.done():\n        await asyncio.sleep(0.01)\n    if serving.done():\n        await serving\n        raise RuntimeError(\"stub agent exited before starting\")",
+          "path": "scenarios/gen-ai/python/a2a-sdk/scenarios/common.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cccda4c6e746ec73d6f00ea1942ab59d9285433/scenarios/gen-ai/python/a2a-sdk/scenarios/common.py"
+        },
+        "reviewed": {
+          "excerpt": "    serving = asyncio.create_task(server.serve(sockets=[listener]))\n    while not server.started:\n        await asyncio.sleep(0.01)",
+          "path": "scenarios/gen-ai/python/a2a-sdk/scenarios/common.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3327d6ae38157f25fe670acdad82939a88fb33bf/scenarios/gen-ai/python/a2a-sdk/scenarios/common.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DI62X",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

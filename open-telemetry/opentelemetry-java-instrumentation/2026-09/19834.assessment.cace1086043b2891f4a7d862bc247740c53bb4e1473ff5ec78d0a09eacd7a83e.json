@@ -1,0 +1,224 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "2fbefad8c989ee2b80648d6859b9c040d5f1cdf9a1907803dd79571389981779",
+  "input_digest": "cace1086043b2891f4a7d862bc247740c53bb4e1473ff5ec78d0a09eacd7a83e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02e5f3ec2fa650345f03643facd3b55949401b67/instrumentation/couchbase/couchbase-network-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/network/v2_0/CouchbaseNetworkInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a7621bd10ab7a9a1415c2b1082f130e9504cf0c9/instrumentation/couchbase/couchbase-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/network/CouchbaseNetworkInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      // The core-io versions before 1.6.0 have no reliable, version-stable way to read the node\n      // string the driver considers itself connected to, so this only records the actual peer\n      // connection. The old semantic conventions describe these spans with that node string, so\n      // they are left as they are.",
+          "path": "instrumentation/couchbase/couchbase-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/network/CouchbaseNetworkInstrumentation.java",
+          "source": "merged-lookup-0-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a7621bd10ab7a9a1415c2b1082f130e9504cf0c9/instrumentation/couchbase/couchbase-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/network/CouchbaseNetworkInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "        // core-io before 2.6.0 has no reliable, version-stable way to read the node string the\n        // driver considers itself connected to, so unlike couchbase-2.6 this only records the\n        // actual peer the driver connected to, leaving the old (non-stable) semconv server\n        // address/port fallback unset rather than guessing at an unresolved value.",
+          "path": "instrumentation/couchbase/couchbase-network-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/network/v2_0/CouchbaseNetworkInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02e5f3ec2fa650345f03643facd3b55949401b67/instrumentation/couchbase/couchbase-network-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/network/v2_0/CouchbaseNetworkInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86coFDm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02e5f3ec2fa650345f03643facd3b55949401b67/instrumentation/couchbase/couchbase-network-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/network/v2_0/CouchbaseCoreInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02e5f3ec2fa650345f03643facd3b55949401b67/instrumentation/couchbase/couchbase-network-2.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02e5f3ec2fa650345f03643facd3b55949401b67/instrumentation/couchbase/couchbase-network-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/network/v2_0/CouchbaseInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a7621bd10ab7a9a1415c2b1082f130e9504cf0c9/instrumentation/couchbase/couchbase-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/network/CouchbaseCoreNetworkInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      if (requestInfo != null) {\n        // The scope from the initial RxJava subscribe is not available to the networking layer.\n        // To transfer the request info, it is added to the context store. The core-io versions\n        // before 1.6.0 have no CouchbaseRequest.operationId() to record here.\n        COUCHBASE_REQUEST_INFO.set(request, requestInfo);\n      }",
+          "path": "instrumentation/couchbase/couchbase-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/network/CouchbaseCoreNetworkInstrumentation.java",
+          "source": "merged-lookup-1-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a7621bd10ab7a9a1415c2b1082f130e9504cf0c9/instrumentation/couchbase/couchbase-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/network/CouchbaseCoreNetworkInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      if (requestInfo != null) {\n        // The scope from the initial rxJava subscribe is not available to the networking layer\n        // To transfer the request info it is added to the context store. Unlike couchbase-2.6,\n        // core-io before 2.6.0 has no CouchbaseRequest.operationId() to record here.\n        COUCHBASE_REQUEST_INFO.set(request, requestInfo);\n      }",
+          "path": "instrumentation/couchbase/couchbase-network-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/network/v2_0/CouchbaseCoreInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02e5f3ec2fa650345f03643facd3b55949401b67/instrumentation/couchbase/couchbase-network-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/network/v2_0/CouchbaseCoreInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86coFEB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02e5f3ec2fa650345f03643facd3b55949401b67/instrumentation/couchbase/couchbase-common/testing/src/main/java/io/opentelemetry/instrumentation/couchbase/AbstractCouchbaseTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a7621bd10ab7a9a1415c2b1082f130e9504cf0c9/instrumentation/couchbase/couchbase-common/testing/src/main/java/io/opentelemetry/instrumentation/couchbase/AbstractCouchbaseTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  /**\n   * Override to return false in subclasses that capture the network peer but not the local socket\n   * address, because core-io before 1.6.0 has no field to read it from (e.g., 2.0-2.5). Defaults to\n   * {@link #includesNetworkAttributes()} since every other subclass that has one also has the\n   * other.\n   */\n  protected boolean includesExperimentalLocalAddressAttribute() {\n    return includesNetworkAttributes();\n  }",
+          "path": "instrumentation/couchbase/couchbase-common/testing/src/main/java/io/opentelemetry/instrumentation/couchbase/AbstractCouchbaseTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a7621bd10ab7a9a1415c2b1082f130e9504cf0c9/instrumentation/couchbase/couchbase-common/testing/src/main/java/io/opentelemetry/instrumentation/couchbase/AbstractCouchbaseTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  /**\n   * Override to return false in subclasses that capture the network peer but not the local socket\n   * address, because core-io before 2.6.0 has no field to read it from (e.g., 2.0-2.5). Defaults to\n   * {@link #includesNetworkAttributes()} since every other subclass that has one also has the\n   * other.\n   */\n  protected boolean includesLocalAddressAttribute() {\n    return includesNetworkAttributes();\n  }",
+          "path": "instrumentation/couchbase/couchbase-common/testing/src/main/java/io/opentelemetry/instrumentation/couchbase/AbstractCouchbaseTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02e5f3ec2fa650345f03643facd3b55949401b67/instrumentation/couchbase/couchbase-common/testing/src/main/java/io/opentelemetry/instrumentation/couchbase/AbstractCouchbaseTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86coFEb",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02e5f3ec2fa650345f03643facd3b55949401b67/instrumentation/couchbase/couchbase-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/CouchbaseClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a7621bd10ab7a9a1415c2b1082f130e9504cf0c9/instrumentation/couchbase/couchbase-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/CouchbaseClientTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  protected boolean includesExperimentalLocalAddressAttribute() {\n    // The core-io versions before 1.6.0 have no localSocket field to capture it from.\n    return false;\n  }\n\n  @Override\n  protected boolean includesExperimentalOperationIdAttribute() {\n    // The core-io versions before 1.6.0 have no CouchbaseRequest.operationId() to correlate with.\n    return false;\n  }",
+          "path": "instrumentation/couchbase/couchbase-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/CouchbaseClientTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a7621bd10ab7a9a1415c2b1082f130e9504cf0c9/instrumentation/couchbase/couchbase-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/CouchbaseClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  protected boolean includesLocalAddressAttribute() {\n    // core-io before 2.6.0 has no localSocket field to capture it from.\n    return false;\n  }\n\n  @Override\n  protected boolean includesOperationIdAttribute() {\n    // core-io before 2.6.0 has no CouchbaseRequest.operationId() to correlate with.\n    return false;\n  }",
+          "path": "instrumentation/couchbase/couchbase-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/CouchbaseClientTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02e5f3ec2fa650345f03643facd3b55949401b67/instrumentation/couchbase/couchbase-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/CouchbaseClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86coFEx",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02e5f3ec2fa650345f03643facd3b55949401b67/instrumentation/couchbase/couchbase-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/springdata/CouchbaseSpringRepositoryTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a7621bd10ab7a9a1415c2b1082f130e9504cf0c9/instrumentation/couchbase/couchbase-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/springdata/CouchbaseSpringRepositoryTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  protected boolean includesExperimentalLocalAddressAttribute() {\n    // The core-io versions before 1.6.0 have no localSocket field to capture it from.\n    return false;\n  }\n\n  @Override\n  protected boolean includesExperimentalOperationIdAttribute() {\n    // The core-io versions before 1.6.0 have no CouchbaseRequest.operationId() to correlate with.\n    return false;\n  }",
+          "path": "instrumentation/couchbase/couchbase-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/springdata/CouchbaseSpringRepositoryTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a7621bd10ab7a9a1415c2b1082f130e9504cf0c9/instrumentation/couchbase/couchbase-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/springdata/CouchbaseSpringRepositoryTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  protected boolean includesLocalAddressAttribute() {\n    // core-io before 2.6.0 has no localSocket field to capture it from.\n    return false;\n  }\n\n  @Override\n  protected boolean includesOperationIdAttribute() {\n    // core-io before 2.6.0 has no CouchbaseRequest.operationId() to correlate with.\n    return false;\n  }",
+          "path": "instrumentation/couchbase/couchbase-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/springdata/CouchbaseSpringRepositoryTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02e5f3ec2fa650345f03643facd3b55949401b67/instrumentation/couchbase/couchbase-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/springdata/CouchbaseSpringRepositoryTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86coFF5",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02e5f3ec2fa650345f03643facd3b55949401b67/instrumentation/couchbase/couchbase-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/CouchbaseAsyncClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a7621bd10ab7a9a1415c2b1082f130e9504cf0c9/instrumentation/couchbase/couchbase-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/CouchbaseAsyncClientTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  protected boolean includesExperimentalLocalAddressAttribute() {\n    // The core-io versions before 1.6.0 have no localSocket field to capture it from.\n    return false;\n  }\n\n  @Override\n  protected boolean includesExperimentalOperationIdAttribute() {\n    // The core-io versions before 1.6.0 have no CouchbaseRequest.operationId() to correlate with.\n    return false;\n  }",
+          "path": "instrumentation/couchbase/couchbase-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/CouchbaseAsyncClientTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a7621bd10ab7a9a1415c2b1082f130e9504cf0c9/instrumentation/couchbase/couchbase-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/CouchbaseAsyncClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  protected boolean includesLocalAddressAttribute() {\n    // core-io before 2.6.0 has no localSocket field to capture it from.\n    return false;\n  }\n\n  @Override\n  protected boolean includesOperationIdAttribute() {\n    // core-io before 2.6.0 has no CouchbaseRequest.operationId() to correlate with.\n    return false;\n  }",
+          "path": "instrumentation/couchbase/couchbase-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/CouchbaseAsyncClientTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02e5f3ec2fa650345f03643facd3b55949401b67/instrumentation/couchbase/couchbase-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/CouchbaseAsyncClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86coFFL",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02e5f3ec2fa650345f03643facd3b55949401b67/instrumentation/couchbase/couchbase-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/springdata/CouchbaseSpringTemplateTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a7621bd10ab7a9a1415c2b1082f130e9504cf0c9/instrumentation/couchbase/couchbase-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/springdata/CouchbaseSpringTemplateTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  protected boolean includesExperimentalLocalAddressAttribute() {\n    // The core-io versions before 1.6.0 have no localSocket field to capture it from.\n    return false;\n  }\n\n  @Override\n  protected boolean includesExperimentalOperationIdAttribute() {\n    // The core-io versions before 1.6.0 have no CouchbaseRequest.operationId() to correlate with.\n    return false;\n  }",
+          "path": "instrumentation/couchbase/couchbase-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/springdata/CouchbaseSpringTemplateTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a7621bd10ab7a9a1415c2b1082f130e9504cf0c9/instrumentation/couchbase/couchbase-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/springdata/CouchbaseSpringTemplateTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  protected boolean includesLocalAddressAttribute() {\n    // core-io before 2.6.0 has no localSocket field to capture it from.\n    return false;\n  }\n\n  @Override\n  protected boolean includesOperationIdAttribute() {\n    // core-io before 2.6.0 has no CouchbaseRequest.operationId() to correlate with.\n    return false;\n  }",
+          "path": "instrumentation/couchbase/couchbase-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/springdata/CouchbaseSpringTemplateTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/02e5f3ec2fa650345f03643facd3b55949401b67/instrumentation/couchbase/couchbase-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/springdata/CouchbaseSpringTemplateTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86coFFj",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e6a302e9e858088e1cca8050136046235ce6098a/instrumentation/couchbase/couchbase-network-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/network/v2_0/CouchbaseInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a7621bd10ab7a9a1415c2b1082f130e9504cf0c9/instrumentation/couchbase/couchbase-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/network/CouchbaseNetworkInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a7621bd10ab7a9a1415c2b1082f130e9504cf0c9/instrumentation/couchbase/couchbase-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/network/CouchbaseNetworkInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public CouchbaseNetworkInstrumentationModule() {\n    super(\"couchbase\", \"couchbase-2.0\", \"couchbase-network-2.0\", \"couchbase-2.0-network\");\n  }",
+          "path": "instrumentation/couchbase/couchbase-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/network/CouchbaseNetworkInstrumentationModule.java",
+          "source": "merged-lookup-1-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a7621bd10ab7a9a1415c2b1082f130e9504cf0c9/instrumentation/couchbase/couchbase-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/network/CouchbaseNetworkInstrumentationModule.java"
+        },
+        "reviewed": {
+          "excerpt": "  public CouchbaseInstrumentationModule() {\n    super(\"couchbase-network\", \"couchbase-network-2.0\");\n  }",
+          "path": "instrumentation/couchbase/couchbase-network-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/network/v2_0/CouchbaseInstrumentationModule.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e6a302e9e858088e1cca8050136046235ce6098a/instrumentation/couchbase/couchbase-network-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/network/v2_0/CouchbaseInstrumentationModule.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86coLNj",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cc2268ac7a958e7696c41e0c8176ebafab0f54cf/instrumentation/couchbase/couchbase-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/network/CouchbaseCoreNetworkInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cc2268ac7a958e7696c41e0c8176ebafab0f54cf/instrumentation/couchbase/couchbase-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/network/v2_0/CouchbaseCoreInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a7621bd10ab7a9a1415c2b1082f130e9504cf0c9/instrumentation/couchbase/couchbase-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v2_0/network/CouchbaseCoreNetworkInstrumentation.java"
+      ],
+      "id": "PRRT_kwDODJKVX86dpX-7",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    }
+  ]
+}

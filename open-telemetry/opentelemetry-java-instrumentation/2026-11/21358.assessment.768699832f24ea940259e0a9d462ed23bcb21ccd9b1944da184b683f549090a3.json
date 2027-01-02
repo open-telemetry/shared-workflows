@@ -1,0 +1,186 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a7983d69cc1a5d229ac838bbf819eda7bee7252cfd5ea55d02d09029a9eb5298",
+  "input_digest": "768699832f24ea940259e0a9d462ed23bcb21ccd9b1944da184b683f549090a3",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f8a00aafdb1a1c5fa9972a5eda66bc1866a8cdc3/smoke-tests/images/java-runtime-images.properties",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f8a00aafdb1a1c5fa9972a5eda66bc1866a8cdc3/.github/workflows/reusable-pr-smoke-test-images.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f8a00aafdb1a1c5fa9972a5eda66bc1866a8cdc3/.github/workflows/reusable-publish-smoke-test-images.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f8a00aafdb1a1c5fa9972a5eda66bc1866a8cdc3/smoke-tests/images/quarkus/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d777b28220f23f06fcf011d5c395dda8b0b0e629/.github/workflows/reusable-pr-smoke-test-images.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d777b28220f23f06fcf011d5c395dda8b0b0e629/.github/workflows/reusable-publish-smoke-test-images.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d777b28220f23f06fcf011d5c395dda8b0b0e629/smoke-tests/images/quarkus/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/452c425fc7659f909dd28eb80951af89915d980f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "jib {\n  from.image = \"eclipse-temurin:$targetJDK\"\n  to.image = \"ghcr.io/$repo/smoke-test-quarkus:jdk$targetJDK-$tag\"",
+          "path": "smoke-tests/images/quarkus/build.gradle.kts",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d777b28220f23f06fcf011d5c395dda8b0b0e629/smoke-tests/images/quarkus/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "jib {\n  from.image = Properties().apply {\n    rootProject.file(\"smoke-tests/images/java-runtime-images.properties\").inputStream().use { load(it) }\n  }.getProperty(targetJDK.toString()) ?: error(\"Unsupported targetJDK: $targetJDK\")\n  to.image = \"ghcr.io/$repo/smoke-test-quarkus:jdk$targetJDK-$tag\"",
+          "path": "smoke-tests/images/quarkus/build.gradle.kts",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f8a00aafdb1a1c5fa9972a5eda66bc1866a8cdc3/smoke-tests/images/quarkus/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX865o-Qv",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/452c425fc7659f909dd28eb80951af89915d980f/.github/renovate.json5",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d777b28220f23f06fcf011d5c395dda8b0b0e629/.github/renovate.json5",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6a620cf8ed47bff0d69436c056bc3cfaa1cab394",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/025bea2ab2215d7b18784f01f6d83870467daa2e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      autoReplaceStringTemplate: '\"{{{depName}}}:{{{newValue}}}{{#if newDigest}}@{{{newDigest}}}{{/if}}\"',\n    },\n    {\n      customType: 'regex',\n      datasourceTemplate: 'pypi',\n      managerFilePatterns: [\n        '.github/workflows/**',\n      ],",
+          "path": ".github/renovate.json5",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d777b28220f23f06fcf011d5c395dda8b0b0e629/.github/renovate.json5"
+        },
+        "reviewed": {
+          "excerpt": "      autoReplaceStringTemplate: '\"{{{depName}}}:{{{newValue}}}{{#if newDigest}}@{{{newDigest}}}{{/if}}\"',\n    },\n    {\n      customType: 'regex',\n      datasourceTemplate: 'docker',\n      managerFilePatterns: [\n        'smoke-tests/images/java-runtime-images.properties',\n      ],\n      matchStrings: [\n        '(?<!\\\\d)(?<targetJDK>8|11|17|21|25)=(?<depName>eclipse-temurin):(?<currentValue>\\\\d[\\\\w.-]*)(?:@(?<currentDigest>sha256:[0-9a-f]+))?',\n      ],\n      autoReplaceStringTemplate: '{{{targetJDK}}}={{{depName}}}:{{{newValue}}}{{#if newDigest}}@{{{newDigest}}}{{/if}}',\n    },",
+          "path": ".github/renovate.json5",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/452c425fc7659f909dd28eb80951af89915d980f/.github/renovate.json5"
+        }
+      },
+      "id": "PRRT_kwDODJKVX865paFl",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/452c425fc7659f909dd28eb80951af89915d980f/.github/renovate.json5",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/452c425fc7659f909dd28eb80951af89915d980f/.github/workflows/reusable-pr-smoke-test-images.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/452c425fc7659f909dd28eb80951af89915d980f/.github/workflows/reusable-publish-smoke-test-images.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d777b28220f23f06fcf011d5c395dda8b0b0e629/.github/renovate.json5",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d777b28220f23f06fcf011d5c395dda8b0b0e629/.github/workflows/reusable-pr-smoke-test-images.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d777b28220f23f06fcf011d5c395dda8b0b0e629/.github/workflows/reusable-publish-smoke-test-images.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/025bea2ab2215d7b18784f01f6d83870467daa2e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    env:\n      LATEST_JAVA_VERSION: 27 # renovate(java-version)\n      PROJECT: ${{ inputs.project }}",
+          "path": ".github/workflows/reusable-pr-smoke-test-images.yml",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d777b28220f23f06fcf011d5c395dda8b0b0e629/.github/workflows/reusable-pr-smoke-test-images.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Set latest Java version\n        run: |\n          latest_java_version=$(sed -n 's/^# renovate: latest-java-version=//p' smoke-tests/images/java-runtime-images.properties)\n          [[ \"$latest_java_version\" =~ ^[0-9]+$ ]]\n          echo \"LATEST_JAVA_VERSION=$latest_java_version\" >> \"$GITHUB_ENV\"",
+          "path": ".github/workflows/reusable-pr-smoke-test-images.yml",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/452c425fc7659f909dd28eb80951af89915d980f/.github/workflows/reusable-pr-smoke-test-images.yml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX865pmV4",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/025bea2ab2215d7b18784f01f6d83870467daa2e/smoke-tests/images/java-runtime-images.properties",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/025bea2ab2215d7b18784f01f6d83870467daa2e/gradle.properties",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/025bea2ab2215d7b18784f01f6d83870467daa2e/smoke-tests/images/grpc/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d777b28220f23f06fcf011d5c395dda8b0b0e629/smoke-tests/images/java-runtime-images.properties",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d777b28220f23f06fcf011d5c395dda8b0b0e629/gradle.properties",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d777b28220f23f06fcf011d5c395dda8b0b0e629/smoke-tests/images/grpc/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3d09853953b93e48352e8fd380edea20929abf19"
+      ],
+      "id": "PRRT_kwDODJKVX865qTWy",
+      "kind": "improvement",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/025bea2ab2215d7b18784f01f6d83870467daa2e/smoke-tests/images/grpc/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d777b28220f23f06fcf011d5c395dda8b0b0e629/smoke-tests/images/grpc/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/025bea2ab2215d7b18784f01f6d83870467daa2e/smoke-tests/images/play/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d777b28220f23f06fcf011d5c395dda8b0b0e629/smoke-tests/images/play/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/025bea2ab2215d7b18784f01f6d83870467daa2e/smoke-tests/images/quarkus/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d777b28220f23f06fcf011d5c395dda8b0b0e629/smoke-tests/images/quarkus/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/025bea2ab2215d7b18784f01f6d83870467daa2e/smoke-tests/images/security-manager/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d777b28220f23f06fcf011d5c395dda8b0b0e629/smoke-tests/images/security-manager/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/81e7f4793a3bcd5800cb0b4e011e84bbfccb19e8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "java {\n  // this is needed to avoid jib failing with\n  // \"Your project is using Java 17 but the base image is for Java 8\"\n  // (it seems the jib plugins does not understand toolchains yet)\n  sourceCompatibility = JavaVersion.VERSION_1_8\n  targetCompatibility = JavaVersion.VERSION_1_8\n}\n\nval repo = System.getenv(\"GITHUB_REPOSITORY\") ?: \"open-telemetry/opentelemetry-java-instrumentation\"\n\njib {\n  from.image = \"eclipse-temurin:$targetJDK\"\n  to.image = \"ghcr.io/$repo/smoke-test-grpc:jdk$targetJDK-$tag\"\n}",
+          "path": "smoke-tests/images/grpc/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d777b28220f23f06fcf011d5c395dda8b0b0e629/smoke-tests/images/grpc/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "val latestRuntimeImage = runtimeImages.getProperty(\"latest\")\nval fromImage = runtimeImages.getProperty(targetJDK.toString())\n  ?: latestRuntimeImage?.takeIf {\n    it.substringAfterLast(':').substringBefore('@').takeWhile(Char::isDigit) == targetJDK.toString()\n  }\n  ?: error(\"Unsupported targetJDK: $targetJDK\")\n\njava {\n  // this is needed to avoid jib failing with\n  // \"Your project is using Java 17 but the base image is for Java 8\"\n  // (it seems the jib plugins does not understand toolchains yet)\n  sourceCompatibility = JavaVersion.VERSION_1_8\n  targetCompatibility = JavaVersion.VERSION_1_8\n}\n\nval repo = System.getenv(\"GITHUB_REPOSITORY\") ?: \"open-telemetry/opentelemetry-java-instrumentation\"\n\njib {\n  from.image = fromImage\n  to.image = \"ghcr.io/$repo/smoke-test-grpc:jdk$targetJDK-$tag\"\n}",
+          "path": "smoke-tests/images/grpc/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/025bea2ab2215d7b18784f01f6d83870467daa2e/smoke-tests/images/grpc/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX865qbyB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX865rKp8",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX865qbyB",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDODJKVX865rVA9",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX865qbyB",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/81e7f4793a3bcd5800cb0b4e011e84bbfccb19e8/.github/renovate.json5",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d777b28220f23f06fcf011d5c395dda8b0b0e629/.github/renovate.json5",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/81e7f4793a3bcd5800cb0b4e011e84bbfccb19e8/gradle.properties",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d777b28220f23f06fcf011d5c395dda8b0b0e629/gradle.properties",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d777b28220f23f06fcf011d5c395dda8b0b0e629",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6a620cf8ed47bff0d69436c056bc3cfaa1cab394"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      managerFilePatterns: [\n        '**/build.gradle.kts',\n        '**/*.java',\n      ],\n      matchStrings: [\n        '\"(?<depName>eclipse-temurin|ibm-semeru-runtimes|ibmjava):(?<currentValue>(?:open-)?\\\\d[\\\\w.-]*)(?:@(?<currentDigest>sha256:[0-9a-f]+))?\"',\n      ],\n      autoReplaceStringTemplate: '\"{{{depName}}}:{{{newValue}}}{{#if newDigest}}@{{{newDigest}}}{{/if}}\"',",
+          "path": ".github/renovate.json5",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d777b28220f23f06fcf011d5c395dda8b0b0e629/.github/renovate.json5"
+        },
+        "reviewed": {
+          "excerpt": "      managerFilePatterns: [\n        '**/build.gradle.kts',\n        '**/*.java',\n        '/^gradle\\\\.properties$/',\n      ],\n      // Preserve the fixed property key in the same replacement template as quoted literals.\n      matchStrings: [\n        '\"(?<depName>eclipse-temurin|ibm-semeru-runtimes|ibmjava):(?<currentValue>(?:open-)?\\\\d[\\\\w.-]*)(?:@(?<currentDigest>sha256:[0-9a-f]+))?\"',\n        '(?m)^(?<depType>smokeTestJavaImage(?:8|11|17|21|25))=(?<depName>eclipse-temurin):(?<currentValue>\\\\d[\\\\w.-]*)(?:@(?<currentDigest>sha256:[0-9a-f]+))?$',\n      ],\n      autoReplaceStringTemplate: '{{#if depType}}{{{depType}}}={{else}}\"{{/if}}{{{depName}}}:{{{newValue}}}{{#if newDigest}}@{{{newDigest}}}{{/if}}{{#unless depType}}\"{{/unless}}',",
+          "path": ".github/renovate.json5",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/81e7f4793a3bcd5800cb0b4e011e84bbfccb19e8/.github/renovate.json5"
+        }
+      },
+      "id": "PRRT_kwDODJKVX865sO8y",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

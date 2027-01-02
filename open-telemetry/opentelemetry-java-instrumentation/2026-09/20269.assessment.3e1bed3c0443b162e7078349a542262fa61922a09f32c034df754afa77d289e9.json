@@ -1,0 +1,76 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e3e9f7c0993d21287577d82c1fbc9c27a4c699efc45cefd62e85c4b95f26bd7c",
+  "input_digest": "3e1bed3c0443b162e7078349a542262fa61922a09f32c034df754afa77d289e9",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "id": "PRRT_kwDODJKVX86mW5Tq",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1f635f98a08bf6d3ba4e633c8f98322371a5da06/instrumentation/mongo/mongo-3.1/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10d82092e7be791cf0d3fba5793cbdb59cbb2ab5/instrumentation/mongo/mongo-3.1/javaagent/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  processResources {\n    // To be removed in 3.0\n    // The non-preview 3.7 scope needs its own version resource.\n    from(named(\"generateInstrumentationVersionFile\")) {",
+          "path": "instrumentation/mongo/mongo-3.1/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10d82092e7be791cf0d3fba5793cbdb59cbb2ab5/instrumentation/mongo/mongo-3.1/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  processResources {\n    // The non-preview 3.7 scope needs its own version resource.\n    from(named(\"generateInstrumentationVersionFile\")) {",
+          "path": "instrumentation/mongo/mongo-3.1/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1f635f98a08bf6d3ba4e633c8f98322371a5da06/instrumentation/mongo/mongo-3.1/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mXezI",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/98e1b584b7e739162af05f569140bb7d563dda4d/settings.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10d82092e7be791cf0d3fba5793cbdb59cbb2ab5/settings.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "include(\":instrumentation:akka:akka-actor-2.3:javaagent\")\ninclude(\":instrumentation:akka:akka-http-10.0:javaagent\")",
+          "path": "settings.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10d82092e7be791cf0d3fba5793cbdb59cbb2ab5/settings.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "include(\":instrumentation:akka:akka-actor-2.3:javaagent\")\ninclude(\":instrumentation:akka:akka-actor-2.3:javaagent-unit-tests\")\ninclude(\":instrumentation:akka:akka-http-10.0:javaagent\")",
+          "path": "settings.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/98e1b584b7e739162af05f569140bb7d563dda4d/settings.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86myfxe",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c3fbd0224d5b0ed2c4406410bb6b588af9b49aa/instrumentation/mongo/mongo-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_1/core/v3_7/MongoClientInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10d82092e7be791cf0d3fba5793cbdb59cbb2ab5/instrumentation/mongo/mongo-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_1/core/v3_7/MongoClientInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/10d82092e7be791cf0d3fba5793cbdb59cbb2ab5/instrumentation/mongo/mongo-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mongo/v3_1/MongoClientInstrumentationModule.java"
+      ],
+      "id": "PRRT_kwDODJKVX86nf_HG",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "head": "d5b2a09294414aeac6a26693d3ead7651ac06724",
+  "merge": "ae97d09bcd96ca4ce1379b820bf1e76621d039da",
+  "merged": "2026-12-01T15:02:22Z",
+  "missing_roots": 0,
+  "number": 21762,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "chatgpt-codex-connector"
+      },
+      "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  [Build] Restore metadata collection on the replacement test task**\n\nWhen the nightly Metadata Update workflow runs, `.github/scripts/instrumentations.sh` now selects this replacement library's `test` task, but the new build omits the old `tasks.test { systemProperty(\"collectMetadata\", otelProps.collectMetadata) }` wiring. Both `InstrumentationTestRunner` and `LibraryTestRunner.afterTestClass()` gate collection on that test-JVM property, and the applied conventions do not set it. Consequently, the collection run produces no Restlet `.telemetry` files, and the generated instrumentation list silently loses its emitted span and metric metadata. Preserve the property pass-through in this module.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "created": "2026-12-01T12:07:54Z",
+      "hunk": "@@ -0,0 +1,14 @@\n+plugins {\n+  id(\"otel.library-instrumentation\")\n+}\n+\n+dependencies {\n+  library(\"org.restlet:org.restlet:2.5.0\")\n+\n+  testImplementation(project(\":instrumentation:restlet:restlet-2.5:testing\"))\n+  testLibrary(\"org.restlet:org.restlet.ext.spring:2.5.0\")\n+  if (!otelProps.testLatestDeps) {\n+    // The JDK connector in Restlet 2.5 times out in the shared high-concurrency server tests.\n+    testRuntimeOnly(\"org.restlet:org.restlet.ext.jetty:2.5.0\")\n+  }\n+}",
+      "id": "PRRT_kwDODJKVX86-CRiB",
+      "opened": "2026-12-01T12:07:54Z",
+      "path": "instrumentation/restlet/restlet-2.5/library/build.gradle.kts",
+      "replies": [],
+      "reviewed": "239a1597873b33798d49da0543f241aa1a2da8fb",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21762#discussion_r4753844357"
+    }
+  ]
+}

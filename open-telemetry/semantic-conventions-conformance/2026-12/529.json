@@ -1,0 +1,73 @@
+{
+  "head": "97cb483b6ff0363eab5e682985fa22dee4cd96a8",
+  "merge": "8fd1bf1e4fcf8fa2d8dbd27e32baf15ef8ed50a0",
+  "merged": "2026-12-05T03:33:27Z",
+  "missing_roots": 0,
+  "number": 529,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The consuming scenarios still pin incompatible versions: `scenarios/http/python/requests/opentelemetry-requests/client/pyproject.toml:7-9` requires `==1.45.2`, which cannot satisfy `~=1.46`, so fresh resolution and relocking fail. Existing frozen locks, including the urllib3 client's, instead keep SDK 1.45.2 and the old `~=1.43` metadata. Update the affected scenario pins and regenerate their locks together, or retain compatible minimums here.",
+      "created": "2026-12-04T22:59:39Z",
+      "hunk": "@@ -11,9 +11,9 @@ requires-python = \">=3.10\"\n # measuring a library's own telemetry installs beside the library, so anything\n # more here would be one more thing that could end up in a run.\n dependencies = [\n-  \"opentelemetry-api ~= 1.43\",\n-  \"opentelemetry-sdk ~= 1.43\",\n-  \"opentelemetry-exporter-otlp-proto-grpc ~= 1.43\",\n+  \"opentelemetry-api ~= 1.46\",\n+  \"opentelemetry-sdk ~= 1.46\",\n+  \"opentelemetry-exporter-otlp-proto-grpc ~= 1.46\",",
+      "id": "PRRT_kwDOTuzK5c6_8uIG",
+      "opened": "2026-12-04T22:59:40Z",
+      "path": "tools/python/pyproject.toml",
+      "replies": [
+        {
+          "at": "2026-12-04T23:25:22Z",
+          "body": "addressed in https://github.com/open-telemetry/semantic-conventions-conformance/commit/97cb483b6ff0363eab5e682985fa22dee4cd96a8",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/529#discussion_r4807215359"
+        }
+      ],
+      "reviewed": "8aec3b771ef01804a101c669be71de454ee640a3",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/529#discussion_r4807001898"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This API change leaves an incompatible test double: `test_a_scenario_replaces_only_its_own_report` in `tools/runner/tests/test_session.py:556` still passes `SimpleNamespace(_report={\"run\": \"second\"})`. It has no `to_dict()` method, so the test now raises `AttributeError`. Replace it with `SimpleNamespace(to_dict=lambda: {\"run\": \"second\"})` to match the new interface.",
+      "created": "2026-12-04T22:59:39Z",
+      "hunk": "@@ -370,10 +375,7 @@ def _dump(\n         contract_checks: list[dict[str, object]] | None = None,\n     ) -> None:\n         # Keep runner advice separate from the Weaver samples.\n-        document = stable_signal_names(\n-            report._report,  # noqa: SLF001  # pyright: ignore[reportPrivateUsage]\n-            self._variables,\n-        )\n+        document = stable_signal_names(report.to_dict(), self._variables)",
+      "id": "PRRT_kwDOTuzK5c6_8uIp",
+      "opened": "2026-12-04T22:59:40Z",
+      "path": "tools/runner/src/opentelemetry/conformance/_session.py",
+      "replies": [
+        {
+          "at": "2026-12-04T23:25:24Z",
+          "body": "addressed in https://github.com/open-telemetry/semantic-conventions-conformance/commit/788dcb06c1eb37227688e0ce09cd50ca05005516",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/529#discussion_r4807215572"
+        }
+      ],
+      "reviewed": "8aec3b771ef01804a101c669be71de454ee640a3",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/529#discussion_r4807001952"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The `session()` helper constructs `ConformanceSession` with `WeaverSpec(registry=\"model\")` and never applies `RUNNER_WEAVER_DEFAULTS`. Consequently, the intercepted constructor receives `config=None`, so this assertion checks `Path(\"None\")` and fails whenever test-utils is installed, including CI. Apply the defaults or explicitly configure a file before running this test.",
+      "created": "2026-12-04T22:59:40Z",
+      "hunk": "@@ -278,6 +278,28 @@ def construct(\n             other.bind((\"127.0.0.1\", port))\n \n \n+def test_weaver_gets_startup_timeout_and_config(\n+    directory: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch\n+) -> None:\n+    pytest.importorskip(\"opentelemetry.test.weaver_live_check\")\n+    monkeypatch.setenv(\"OTEL_CONFORMANCE_WEAVER_STARTUP_TIMEOUT\", \"2.5\")\n+    received: dict[str, object] = {}\n+\n+    def construct(**kwargs: object) -> None:\n+        received.update(kwargs)\n+        raise RuntimeError(\"weaver configured\")\n+\n+    monkeypatch.setattr(\n+        \"opentelemetry.test.weaver_live_check.WeaverLiveCheck\", construct\n+    )\n+\n+    with pytest.raises(RuntimeError, match=\"weaver configured\"):\n+        session(directory, tmp_path / \"data.json\").run(\"inference\")",
+      "id": "PRRT_kwDOTuzK5c6_8uI-",
+      "opened": "2026-12-04T22:59:40Z",
+      "path": "tools/runner/tests/test_session.py",
+      "replies": [
+        {
+          "at": "2026-12-04T23:25:26Z",
+          "body": "addressed in https://github.com/open-telemetry/semantic-conventions-conformance/commit/788dcb06c1eb37227688e0ce09cd50ca05005516",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/529#discussion_r4807215844"
+        }
+      ],
+      "reviewed": "8aec3b771ef01804a101c669be71de454ee640a3",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/529#discussion_r4807001985"
+    }
+  ]
+}

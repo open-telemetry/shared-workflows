@@ -1,0 +1,189 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c5307c42af078d18a3e808904d75bc7b564a5f1eca02b31cd368dbbb07cbe2de",
+  "input_digest": "9e1ce3539e2f373f422d9af0ce197c16f1d022f4650284beffccd456e047dcb2",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/474cedbf8613e3fce1e5c8441efdb1a67180f161/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6f9fa94a638e0f831b34099712fe9c27267aca9/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/dfda6518dcfdc2ac183f9c13d25ef350d9e2bb8d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if self._self_parsed is not None:\n            if self._self_parse_returns_awaitable:\n                return self._parsed_as_awaitable()\n            return self._self_parsed\n        parsed = self.__wrapped__.parse(*args, **kwargs)\n        if inspect.isawaitable(parsed):\n            # Only ``AsyncAPIResponse`` (the async ``with_streaming_response``)\n            # has a coroutine ``parse()``.\n            self._self_parse_returns_awaitable = True\n            return self._parse_awaited(parsed)\n        return self._wrap_parsed(parsed)\n\n    async def _parsed_as_awaitable(self) -> object:\n        return self._self_parsed",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6f9fa94a638e0f831b34099712fe9c27267aca9/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py"
+        },
+        "reviewed": {
+          "excerpt": "        if self._self_parsed is not None:\n            return self._self_parsed\n        parsed = self.__wrapped__.parse(*args, **kwargs)\n        if inspect.isawaitable(parsed):\n            # Only ``AsyncAPIResponse`` (the async ``with_streaming_response``)\n            # has a coroutine ``parse()``.\n            return self._parse_awaited(parsed)\n        return self._wrap_parsed(parsed)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/474cedbf8613e3fce1e5c8441efdb1a67180f161/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86fIb1q",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4fd6d45544f8f806af4ea806e24ea5c913deffc/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6f9fa94a638e0f831b34099712fe9c27267aca9/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/5c6b162e1dfefb0fde1fe86d08b2e151c960eff3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _wrap_parsed(self, stream: Any) -> object:\n        if isinstance(stream, (Stream, AsyncStream)):\n            if self._self_finalize is None:\n                # Already ended while parse() was pending, so a wrapper would\n                # collect attributes with nowhere left to record them.\n                return stream\n            wrapper = self._self_wrap_stream(stream)\n            self._self_parsed = wrapper\n            self._self_finalize = wrapper.close\n            return wrapper",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6f9fa94a638e0f831b34099712fe9c27267aca9/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _wrap_parsed(self, stream: Any) -> object:\n        if isinstance(stream, (Stream, AsyncStream)):\n            self._self_parsed = self._self_wrap_stream(stream)\n            return self._self_parsed",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4fd6d45544f8f806af4ea806e24ea5c913deffc/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86fbgwA",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5c6b162e1dfefb0fde1fe86d08b2e151c960eff3/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6f9fa94a638e0f831b34099712fe9c27267aca9/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/43cb3b5bb13683f540349b2e4a249b2b2cffe96c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            finally:\n                await self._afinalize_close_fallback()\n\n        return _aclose\n\n    def _finalize_close_fallback(self) -> None:\n        if inspect.iscoroutinefunction(self._self_finalize):\n            return  # needs an await; ``aclose`` will run it\n        self._finalize_once()\n\n    async def _afinalize_close_fallback(self) -> None:\n        await self._afinalize_once()",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6f9fa94a638e0f831b34099712fe9c27267aca9/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py"
+        },
+        "reviewed": {
+          "excerpt": "            finally:\n                self._finalize_close_fallback()\n\n        return _aclose\n\n    def _finalize_close_fallback(self) -> None:\n        # When ``parse()`` built a stream wrapper, that wrapper owns\n        # finalization; only finalize here for callers that never parsed.\n        if self._self_parsed is None:\n            self._finalize_once()",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5c6b162e1dfefb0fde1fe86d08b2e151c960eff3/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86fea7H",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/43cb3b5bb13683f540349b2e4a249b2b2cffe96c/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6f9fa94a638e0f831b34099712fe9c27267aca9/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/2bf302af7758de44aeac7230e8ac0c5aecc61c7e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if self._self_parsed is not None:\n            if self._self_parse_returns_awaitable:\n                return self._parsed_as_awaitable()\n            return self._self_parsed\n        parsed = self.__wrapped__.parse(*args, **kwargs)\n        if inspect.isawaitable(parsed):\n            # Only ``AsyncAPIResponse`` (the async ``with_streaming_response``)\n            # has a coroutine ``parse()``.\n            self._self_parse_returns_awaitable = True\n            return self._parse_awaited(parsed)\n        return self._wrap_parsed(parsed)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6f9fa94a638e0f831b34099712fe9c27267aca9/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py"
+        },
+        "reviewed": {
+          "excerpt": "        if self._self_parsed is not None:\n            # An awaitable parse() is awaited on every call, memo hits included.\n            if inspect.iscoroutinefunction(self.__wrapped__.parse):\n                return self._parsed_as_awaitable()\n            return self._self_parsed\n        parsed = self.__wrapped__.parse(*args, **kwargs)\n        if inspect.isawaitable(parsed):\n            # Only ``AsyncAPIResponse`` (the async ``with_streaming_response``)\n            # has a coroutine ``parse()``.\n            return self._parse_awaited(parsed)\n        return self._wrap_parsed(parsed)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/43cb3b5bb13683f540349b2e4a249b2b2cffe96c/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86gX33g",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/43cb3b5bb13683f540349b2e4a249b2b2cffe96c/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6f9fa94a638e0f831b34099712fe9c27267aca9/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/2bf302af7758de44aeac7230e8ac0c5aecc61c7e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        wrap_stream: Callable[[AnyStream], object],\n        finalize: Callable[[], Any],\n    ) -> None:",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6f9fa94a638e0f831b34099712fe9c27267aca9/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py"
+        },
+        "reviewed": {
+          "excerpt": "        wrap_stream: Callable[[AnyStream], object],\n        finalize: Callable[[], None],\n    ) -> None:",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/43cb3b5bb13683f540349b2e4a249b2b2cffe96c/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86gX34X",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2bf302af7758de44aeac7230e8ac0c5aecc61c7e/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6f9fa94a638e0f831b34099712fe9c27267aca9/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/cd60c9b516ac36f83c86ba44cb7c81da49172db9"
+      ],
+      "id": "PRRT_kwDOSbspP86h-AnZ",
+      "kind": "bug",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cd60c9b516ac36f83c86ba44cb7c81da49172db9/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6f9fa94a638e0f831b34099712fe9c27267aca9/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/647898fb3bd0eb466762250552a8e5bc81aab352"
+      ],
+      "id": "PRRT_kwDOSbspP86h-ISW",
+      "kind": "bug",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/efd2b188951c062e8b30a4a8db6040379663d824/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6f9fa94a638e0f831b34099712fe9c27267aca9/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/889ef4d86134b8ae3c67b9cd24d5df93a496e814"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        except Exception:  # pylint: disable=broad-exception-caught\n            # The caller already walked away; nobody is left to raise at.\n            _logger.debug(\n                \"error finalizing an abandoned raw response\", exc_info=True\n            )\n\n    async def _afinalize_once(self) -> None:\n        finalize = self._take_finalize()\n        if finalize is None:\n            return\n        try:\n            # ``invocation.stop`` returns None; an async wrapper's ``close``\n            # returns a coroutine.\n            result = finalize()\n            if inspect.isawaitable(result):\n                await result\n        except Exception:  # pylint: disable=broad-exception-caught",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6f9fa94a638e0f831b34099712fe9c27267aca9/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py"
+        },
+        "reviewed": {
+          "excerpt": "        except BaseException:  # pylint: disable=broad-exception-caught\n            # The caller already walked away; nobody is left to raise at.\n            _logger.debug(\n                \"error finalizing an abandoned raw response\", exc_info=True\n            )\n\n    async def _afinalize_once(self) -> None:\n        finalize = self._take_finalize()\n        if finalize is None:\n            return\n        try:\n            # ``invocation.stop`` returns None; an async wrapper's ``close``\n            # returns a coroutine.\n            result = finalize()\n            if inspect.isawaitable(result):\n                await result\n        except BaseException:  # pylint: disable=broad-exception-caught",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/efd2b188951c062e8b30a4a8db6040379663d824/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86imeNA",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

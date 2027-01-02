@@ -1,0 +1,72 @@
+{
+  "head": "7d4bf877d2c407f2adf51ed7f4e370c1b675dada",
+  "merge": "7aff56579fb7f44042b27c5a3ab5b8b00e3f55c4",
+  "merged": "2026-12-01T17:25:05Z",
+  "missing_roots": 0,
+  "number": 21736,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@laurit wdyt?",
+      "created": "2026-12-01T04:37:00Z",
+      "hunk": "@@ -68,9 +67,7 @@ public void transform(TypeTransformer transformer) {\n       SpanKind spanKind = entry.getKey();\n       Collection<String> names = entry.getValue();\n       transformer.applyAdviceToMethod(\n-          // isMethod() ensures this doesn't match constructors\n-          // see https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/13949\n-          isMethod().and(namedOneOf(names.toArray(new String[0]))),\n+          namedOneOf(names.toArray(new String[0])),",
+      "id": "PRRT_kwDODJKVX8693vpf",
+      "opened": "2026-12-01T04:37:00Z",
+      "path": "instrumentation/methods/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/methods/MethodInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-12-01T07:57:02Z",
+          "body": "I'm fine with either way. https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/13949 says that it is not possible to pass constructors here since constructor is represented by an empty name in that is rejected. The intent of the `isMethod` check here is just to make it more obvious that this matcher is only going to match methods, the advice won't apply to constructors.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21736#discussion_r4750881000"
+        },
+        {
+          "at": "2026-12-01T16:54:44Z",
+          "body": "reworked it a bit to keep it",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21736#discussion_r4757732559"
+        }
+      ],
+      "reviewed": "3c1cc6fd3d694b501483f120632d8a6e0d546aa2",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21736#discussion_r4749312660"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this PR directly on open-telemetry/opentelemetry-java-instrumentation head branch `otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-bc98ef77b32d908fedf2930440206f4bf3cf82b95260e487daae3fdec20d30f2`. Do not create another PR as a workaround. Keep the assigned branch; if GitHub assigns a follow-up branch, keep that branch without renaming or replacing it.\n\nKeep `isMethod().and(namedOneOf(...))` and its import in `instrumentation/methods/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/methods/MethodInstrumentation.java`. The matcher receives a plain collection of names; the YAML check in `MethodConfiguration.parseMethodInstrumentation()` and the flat-property filter in `MethodsConfigurationParser.parse()` enforce non-emptiness away from the matcher. Keep the methods-only restriction local so it does not depend on those callers. Preserve behavior and avoid unrelated changes.\n\nIn the existing `isMethod()` bullet under Type and method matching in `.github/instructions/javaagent.instructions.md`, add this narrow exception: “Keep `isMethod()` when names come from configuration and only the upstream parsers enforce non-emptiness.” Preserve the rule for required exact matchers with fixed nonempty names, such as `named(\"execute\")`. Keep the exception and rationale in the same bullet. Verify the final PR diff leaves the methods-only matcher in place and updates the audit rule; run the smallest applicable validation.",
+      "created": "2026-12-01T16:41:15Z",
+      "hunk": "@@ -68,9 +67,7 @@ public void transform(TypeTransformer transformer) {\n       SpanKind spanKind = entry.getKey();\n       Collection<String> names = entry.getValue();\n       transformer.applyAdviceToMethod(\n-          // isMethod() ensures this doesn't match constructors\n-          // see https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/13949\n-          isMethod().and(namedOneOf(names.toArray(new String[0]))),\n+          namedOneOf(names.toArray(new String[0])),",
+      "id": "PRRT_kwDODJKVX86-K4ar",
+      "opened": "2026-12-01T16:41:15Z",
+      "path": "instrumentation/methods/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/methods/MethodInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-12-01T16:49:49Z",
+          "body": "Updated and pushed in `a9c38dfd`: `isMethod().and(namedOneOf(...))` remains, and the instruction now includes the configuration-parsing exception.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21736#discussion_r4757665055"
+        }
+      ],
+      "reviewed": "3c1cc6fd3d694b501483f120632d8a6e0d546aa2",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21736#discussion_r4757543195"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n          // Byte Buddy uses an empty actual name for constructors and class initializers.\n          // Exclude them here without relying on the config parsers to reject empty names.\n          isMethod().and(namedOneOf(names.toArray(new String[0]))),\n```",
+      "created": "2026-12-01T16:54:08Z",
+      "hunk": "@@ -68,8 +68,6 @@ public void transform(TypeTransformer transformer) {\n       SpanKind spanKind = entry.getKey();\n       Collection<String> names = entry.getValue();\n       transformer.applyAdviceToMethod(\n-          // isMethod() ensures this doesn't match constructors\n-          // see https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/13949\n           isMethod().and(namedOneOf(names.toArray(new String[0]))),",
+      "id": "PRRT_kwDODJKVX86-LTW5",
+      "opened": "2026-12-01T16:54:08Z",
+      "path": "instrumentation/methods/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/methods/MethodInstrumentation.java",
+      "replies": [],
+      "reviewed": "a9c38dfdccf2f7a1febcd64b16c86c844a952e7a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21736#discussion_r4757724308"
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d2a41ec9b836aeca492ca077f255d388aecc9e936c015712d74fdfad70081498",
+  "input_digest": "240b468afb785f967c2ad8b8374a192fc43bf5fdec2ca09192074520051b23aa",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a22bf16d75e639c02acff675027a13f1bef366ef/instrumentation/jmx-metrics/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947f80a5e095024927166abe82f7dfbe817868d7/instrumentation/jmx-metrics/library/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      val weblogicEnabled =\n        providers.systemProperty(\"io.opentelemetry.jmx.weblogic.enabled\").orElse(\"false\")\n      inputs.property(\"weblogicEnabled\", weblogicEnabled)\n\n      jvmArgumentProviders += CommandLineArgumentProvider {\n        listOf(\n          \"-Dio.opentelemetry.javaagent.path=${agentJarPath.get()}\",\n          \"-Dio.opentelemetry.javaagent.jmx.path=${jmxInstrumentationJarPath.get()}\",\n          \"-Dio.opentelemetry.testapp.path=${testAppWarPath.get()}\",\n          \"-Dio.opentelemetry.registry.path=$registryDir\",\n          \"-Dio.opentelemetry.cameltestapp.path=${camelTestAppJarPath.get()}\",\n          \"-Dio.opentelemetry.weblogictestapp.path=${weblogicTestAppJarPath.get()}\",\n          \"-Dio.opentelemetry.jmx.weblogic.enabled=${weblogicEnabled.get()}\",\n        )\n      }",
+          "path": "instrumentation/jmx-metrics/library/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947f80a5e095024927166abe82f7dfbe817868d7/instrumentation/jmx-metrics/library/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "      val weblogicEnabled = System.getProperty(\"io.opentelemetry.jmx.weblogic.enabled\", \"false\")\n\n      jvmArgumentProviders += CommandLineArgumentProvider {\n        listOf(\n          \"-Dio.opentelemetry.javaagent.path=${agentJarPath.get()}\",\n          \"-Dio.opentelemetry.javaagent.jmx.path=${jmxInstrumentationJarPath.get()}\",\n          \"-Dio.opentelemetry.testapp.path=${testAppWarPath.get()}\",\n          \"-Dio.opentelemetry.registry.path=$registryDir\",\n          \"-Dio.opentelemetry.cameltestapp.path=${camelTestAppJarPath.get()}\",\n          \"-Dio.opentelemetry.jmx.weblogic.enabled=$weblogicEnabled\",\n        )\n      }",
+          "path": "instrumentation/jmx-metrics/library/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a22bf16d75e639c02acff675027a13f1bef366ef/instrumentation/jmx-metrics/library/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX862H1iK",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a00647df2c53ef83ff482b134d5cfd916b1d548/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/weblogic_unstable.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947f80a5e095024927166abe82f7dfbe817868d7/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/weblogic_unstable.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a00647df2c53ef83ff482b134d5cfd916b1d548/instrumentation/jmx-metrics/library/weblogic.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947f80a5e095024927166abe82f7dfbe817868d7/instrumentation/jmx-metrics/library/weblogic.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a00647df2c53ef83ff482b134d5cfd916b1d548/instrumentation/jmx-metrics/model/weblogic.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947f80a5e095024927166abe82f7dfbe817868d7/instrumentation/jmx-metrics/model/weblogic.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  # Servlet request metrics\n  - bean: com.bea:ServerRuntime=*,ApplicationRuntime=*,WebAppComponentRuntime=*,Name=*,Type=ServletRuntime\n    prefix: weblogic.\n    metricAttribute:\n      weblogic.application: param(ApplicationRuntime)\n      weblogic.context: beanattr(ContextPath)\n      weblogic.servlet: param(Name)",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/weblogic_unstable.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947f80a5e095024927166abe82f7dfbe817868d7/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/weblogic_unstable.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  # Servlet request metrics\n  - bean: com.bea:ServerRuntime=*,ApplicationRuntime=*,WebAppComponentRuntime=*,Name=*,Type=ServletRuntime\n    prefix: weblogic.\n    metricAttribute:\n      weblogic.context: beanattr(ContextPath)\n      weblogic.servlet: param(Name)",
+          "path": "instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/weblogic_unstable.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9a00647df2c53ef83ff482b134d5cfd916b1d548/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/weblogic_unstable.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX862IMzh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/40eda1a485f4cec7c51cb750b3a36306ec1d43e6/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/weblogic_unstable.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947f80a5e095024927166abe82f7dfbe817868d7/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/weblogic_unstable.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c9827e2c63711890880e07562abd8af4f4763f0c"
+      ],
+      "id": "PRRT_kwDODJKVX862j7Tr",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9827e2c63711890880e07562abd8af4f4763f0c/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/containers/WeblogicTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947f80a5e095024927166abe82f7dfbe817868d7/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/containers/WeblogicTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8cc5f9c1cb563f454245b812f2283d76d2ab513a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @ParameterizedTest\n  @ValueSource(booleans = {true, false})\n  void testCollectedMetricsWithSyntheticMBeans(boolean experimentalOptIn) {\n    List<String> yamlFiles = new ArrayList<>();\n    Map<String, String> config;\n    if (experimentalOptIn) {\n      config = otelConfigPropertiesExperimentalOptIn(\"weblogic.*\");\n    } else {\n      yamlFiles.addAll(getAllRulesForSystem(\"weblogic\"));\n      config = otelConfigProperties(yamlFiles);\n    }\n\n    List<String> jvmArgs = new ArrayList<>();\n    jvmArgs.add(javaAgentJvmArgument());\n    jvmArgs.addAll(javaPropertiesToJvmArgs(config));\n\n    GenericContainer<?> target =\n        new GenericContainer<>(\"eclipse-temurin:17.0.18_8-jre\")\n            .withCommand(\n                String.format(\"java %s -jar /weblogic_test.jar\", String.join(\" \", jvmArgs)))",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/containers/WeblogicTest.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947f80a5e095024927166abe82f7dfbe817868d7/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/containers/WeblogicTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @ParameterizedTest\n  @MethodSource(\"weblogicArgs\")\n  void testCollectedMetrics(String dockerImageName, boolean experimentalOptIn) {\n    // Oracle WebLogic images require authenticated Oracle Container Registry login and license\n    // acceptance. Run when the image is available locally or when explicitly opted in via\n    // -Dio.opentelemetry.jmx.weblogic.enabled=true.\n    assumeTrue(\n        Boolean.getBoolean(\"io.opentelemetry.jmx.weblogic.enabled\")\n            || isImageAvailableLocally(dockerImageName),\n        \"Skipping WebLogic container test because \"\n            + dockerImageName\n            + \" is not pulled locally (pull it or pass -Dio.opentelemetry.jmx.weblogic.enabled=true)\");",
+          "path": "instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/containers/WeblogicTest.java",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9827e2c63711890880e07562abd8af4f4763f0c/instrumentation/jmx-metrics/library/src/test/java/io/opentelemetry/instrumentation/jmx/rules/containers/WeblogicTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX862p5EX",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/771f5dd8ffdff8e1069d60129a344824ee7beddd/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/weblogic_unstable.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947f80a5e095024927166abe82f7dfbe817868d7/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/weblogic_unstable.yaml"
+      ],
+      "id": "PRRT_kwDODJKVX863GAdX",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/771f5dd8ffdff8e1069d60129a344824ee7beddd/instrumentation/jmx-metrics/testing-apps/weblogic-testing-app/src/main/java/io/opentelemetry/instrumentation/jmx/weblogictest/WeblogicTestApplication.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947f80a5e095024927166abe82f7dfbe817868d7/instrumentation/jmx-metrics/testing-apps/weblogic-testing-app/src/main/java/io/opentelemetry/instrumentation/jmx/weblogictest/WeblogicTestApplication.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d578188e3ad7fcbb2242f784e06e81522a6abb2b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final MBeanServer server = ManagementFactory.getPlatformMBeanServer();\n\n  @SuppressWarnings(\"SystemOut\")\n  public static void main(String[] args) throws Exception {",
+          "path": "instrumentation/jmx-metrics/testing-apps/weblogic-testing-app/src/main/java/io/opentelemetry/instrumentation/jmx/weblogictest/WeblogicTestApplication.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947f80a5e095024927166abe82f7dfbe817868d7/instrumentation/jmx-metrics/testing-apps/weblogic-testing-app/src/main/java/io/opentelemetry/instrumentation/jmx/weblogictest/WeblogicTestApplication.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final MBeanServer server = ManagementFactory.getPlatformMBeanServer();\n\n  public static void main(String[] args) throws Exception {",
+          "path": "instrumentation/jmx-metrics/testing-apps/weblogic-testing-app/src/main/java/io/opentelemetry/instrumentation/jmx/weblogictest/WeblogicTestApplication.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/771f5dd8ffdff8e1069d60129a344824ee7beddd/instrumentation/jmx-metrics/testing-apps/weblogic-testing-app/src/main/java/io/opentelemetry/instrumentation/jmx/weblogictest/WeblogicTestApplication.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX863GMp4",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX868cAGf",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX863GMp4",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d96c672cf52fdee3c402426628893edda0e9f21e/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/weblogic_unstable.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947f80a5e095024927166abe82f7dfbe817868d7/instrumentation/jmx-metrics/library/src/main/resources/jmx/rules/weblogic_unstable.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d96c672cf52fdee3c402426628893edda0e9f21e/instrumentation/jmx-metrics/model/weblogic.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947f80a5e095024927166abe82f7dfbe817868d7/instrumentation/jmx-metrics/model/weblogic.yaml"
+      ],
+      "id": "PRRT_kwDODJKVX868dPzU",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d96c672cf52fdee3c402426628893edda0e9f21e/instrumentation/jmx-metrics/library/src/test/resources/weblogic/start-wls-test.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947f80a5e095024927166abe82f7dfbe817868d7/instrumentation/jmx-metrics/library/src/test/resources/weblogic/start-wls-test.sh"
+      ],
+      "id": "PRRT_kwDODJKVX868_1S3",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d96c672cf52fdee3c402426628893edda0e9f21e/instrumentation/jmx-metrics/testing-apps/weblogic-testing-app/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947f80a5e095024927166abe82f7dfbe817868d7/instrumentation/jmx-metrics/testing-apps/weblogic-testing-app/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/eb18355a411e3613ef55bea8feba57d043463570"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "tasks {\n  named<Jar>(\"jar\") {\n    manifest {\n      attributes(\n        \"Main-Class\" to\n          \"io.opentelemetry.instrumentation.jmx.weblogictest.WeblogicTestApplication\"\n      )\n    }\n  }\n}\n\nconfigurations.create(\"weblogicTestApp\") {\n  isCanBeConsumed = true\n  isCanBeResolved = false\n}\n\nartifacts {\n  add(\"weblogicTestApp\", tasks.named(\"jar\"))\n}",
+          "path": "instrumentation/jmx-metrics/testing-apps/weblogic-testing-app/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/947f80a5e095024927166abe82f7dfbe817868d7/instrumentation/jmx-metrics/testing-apps/weblogic-testing-app/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "tasks {\n  register<Jar>(\"weblogicTestAppJar\") {\n    archiveClassifier.set(\"\")\n    manifest {\n      attributes(\n        \"Main-Class\" to\n          \"io.opentelemetry.instrumentation.jmx.weblogictest.WeblogicTestApplication\"\n      )\n    }\n    from(sourceSets.main.get().output)\n  }\n}\n\nconfigurations.create(\"weblogicTestApp\") {\n  isCanBeConsumed = true\n  isCanBeResolved = false\n}\n\nartifacts {\n  add(\"weblogicTestApp\", tasks.named(\"weblogicTestAppJar\"))\n}",
+          "path": "instrumentation/jmx-metrics/testing-apps/weblogic-testing-app/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d96c672cf52fdee3c402426628893edda0e9f21e/instrumentation/jmx-metrics/testing-apps/weblogic-testing-app/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX868_1S7",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,484 @@
+{
+  "head": "91b8e63c101738204bdd33e23efbf0cd525bd8da",
+  "merge": "4ea13809d02f3297ae01beb91cdf446e2ce10396",
+  "merged": "2026-12-15T13:59:16Z",
+  "missing_roots": 0,
+  "number": 21910,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/log4j-baggage-update`. Keep that branch name and any branch GitHub assigns for this work. Do not rename branches, create a replacement branch, or open a separate PR yourself.\n\nUnder `instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/`, remove only the newly added paragraph about exposing baggage without a valid span or with an existing trace ID, including the sentence about retaining `baggage.*` entries, from both `javaagent/README.md` and `library-autoconfigure/README.md`. Keep the existing opt-in instructions, examples, and the upgrade warning in `CHANGELOG.md`.\n\nIn the 2.17 `OpenTelemetryContextDataProvider.supplyContextData()`, compute `boolean addTrace = !hasTraceId && spanContext.isValid();` after `hasTraceId`. Replace the second early-return condition with `!addTrace && !addBaggage`, still returning `staticContextData`. Use `if (addTrace)` to guard all three trace-field writes. Leave the first guard and its ordering intact so logging with an invalid span and empty baggage does not initialize `Configuration`. Keep the map copy after the guards rather than making it nullable.\n\nPreserve the current baggage, collision, and resource behavior. Leave the 2.7 injector and existing regression coverage unchanged, and run the focused 2.17 Log4j context-data tests.",
+      "created": "2026-12-07T21:50:45Z",
+      "hunk": "@@ -74,13 +74,13 @@ public Map<String, String> supplyContextData() {\n     }\n \n     ContextDataKeys contextDataKeys = Configuration.contextDataKeys;\n-    if (ThreadContext.containsKey(contextDataKeys.getTraceIdKey())) {\n-      // Assume already instrumented event if traceId is present.\n+    boolean hasTraceId = ThreadContext.containsKey(contextDataKeys.getTraceIdKey());\n+    if (hasTraceId && !addBaggage) {",
+      "id": "PRRT_kwDODJKVX87A4pZw",
+      "opened": "2026-12-07T21:50:45Z",
+      "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/OpenTelemetryContextDataProvider.java",
+      "replies": [
+        {
+          "at": "2026-12-07T21:58:16Z",
+          "body": "Updated in dab96d3a. The focused 2.17 library and javaagent tests passed. CodeQL analysis was skipped because the database was too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4832647027"
+        }
+      ],
+      "reviewed": "06230aa40379ace0df2ae751b67ec92e468e3984",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4832559459"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** This hunk adds a second copy of the existing `capture-mdc-attributes` / `capture-logger-context-attributes` removal entry, this time under the stable \"⚠️ Breaking changes\" heading. The release notes would then list the same removal twice and also file it as a stable breaking change.\n\n**Why:** The PR checkout already has the identical text under \"⚠️ Breaking changes to non-stable APIs\" (https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9c385b29871036c096fee9951b5076e2c5b638f/CHANGELOG.md#L479-L492). Running `diff` on the two blocks shows they are the same. This PR changes only Log4j context-data baggage handling and doesn't touch these properties, so the added block looks like a merge or rebase leftover.\n\n```suggestion\n```",
+      "created": "2026-12-14T00:04:17Z",
+      "hunk": "@@ -4,6 +4,23 @@\n \n ### ⚠️ Breaking changes\n \n+- When Log4j 2 baggage capture is enabled, events with an existing trace ID now expose baggage\n+  that was previously omitted. Review baggage contents for sensitive data before upgrading, or\n+  disable `otel.instrumentation.log4j-context-data.add-baggage`.\n+\n+- Remove deprecated `otel.instrumentation.{log4j-appender,logback-appender}.experimental.capture-mdc-attributes`\n+  in favor of `otel.instrumentation.{log4j-appender,logback-appender}.experimental.mdc-attributes.included`.\n+  Remove deprecated `otel.instrumentation.logback-appender.experimental.capture-logger-context-attributes`\n+  in favor of `otel.instrumentation.logback-appender.experimental.logger-context-attributes.included`;\n+  replace `true` with `*`. In declarative YAML, replace `java.{log4j_appender,logback_appender}.capture_mdc_attributes/development`\n+  with `mdc_attributes/development.included` and `java.logback_appender.capture_logger_context_attributes/development`\n+  with `logger_context_attributes/development.included` under the same module. The replacement MDC\n+  selectors interpret `*` and `?` as glob wildcards, whereas the old setting matched them literally\n+  except for a lone `*`; literal patterns containing these characters cannot be expressed.\n+  In the Spring Boot starter, replace `capture-logger-context-attributes=false` with\n+  `logger-context-attributes.excluded=*` to continue overriding logger context capture configured\n+  in `logback.xml`.\n+",
+      "id": "PRRT_kwDODJKVX87DkpT6",
+      "opened": "2026-12-14T00:04:17Z",
+      "path": "CHANGELOG.md",
+      "replies": [
+        {
+          "at": "2026-12-14T00:46:24Z",
+          "body": "fea9fde540b15554c7c751f0adbac4777babb1c3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4907197226"
+        }
+      ],
+      "reviewed": "e9c385b29871036c096fee9951b5076e2c5b638f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4907012154"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Add a local `addTrace` flag, as `OpenTelemetryContextDataProvider` already does in this PR. The early-return check and the trace-ID block would then read as one named condition, instead of `(hasTraceId || !currentContext.isValid())` followed by its negated form `!hasTraceId && currentContext.isValid()`.\n\n**Why:** The behavior is unchanged: `addTrace` is exactly `!hasTraceId && currentContext.isValid()`, and the early-return condition is its negation combined with `!addBaggage`.\n\n```suggestion\n    boolean addTrace = !hasTraceId && currentContext.isValid();\n    if (!addTrace && !addBaggage) {\n      return staticContextData.isEmpty() ? contextData : newContextData(contextData);\n    }\n\n    StringMap newContextData = newContextData(contextData);\n    if (addTrace) {\n```",
+      "created": "2026-12-14T00:04:18Z",
+      "hunk": "@@ -43,21 +43,20 @@ public SpanDecoratingContextDataInjector(ContextDataInjector delegate) {\n   public StringMap injectContextData(List<Property> list, StringMap stringMap) {\n     StringMap contextData = delegate.injectContextData(list, stringMap);\n \n-    if (contextData.containsKey(TRACE_ID_KEY)) {\n-      // Assume already instrumented event if traceId is present.\n+    boolean hasTraceId = contextData.containsKey(TRACE_ID_KEY);\n+    if (hasTraceId && !BAGGAGE_ENABLED) {\n       return staticContextData.isEmpty() ? contextData : newContextData(contextData);\n     }\n-\n     Context context = Context.current();\n     SpanContext currentContext = Span.fromContext(context).getSpanContext();\n     Baggage baggage = BAGGAGE_ENABLED ? Baggage.fromContext(context) : Baggage.empty();\n     boolean addBaggage = !baggage.isEmpty();\n-    if (!currentContext.isValid() && !addBaggage) {\n+    if ((hasTraceId || !currentContext.isValid()) && !addBaggage) {\n       return staticContextData.isEmpty() ? contextData : newContextData(contextData);\n     }\n \n     StringMap newContextData = newContextData(contextData);\n-    if (currentContext.isValid()) {\n+    if (!hasTraceId && currentContext.isValid()) {",
+      "id": "PRRT_kwDODJKVX87DkpUl",
+      "opened": "2026-12-14T00:04:17Z",
+      "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/log4j/contextdata/v2_7/SpanDecoratingContextDataInjector.java",
+      "replies": [
+        {
+          "at": "2026-12-14T00:46:24Z",
+          "body": "fea9fde540b15554c7c751f0adbac4777babb1c3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4907197294"
+        }
+      ],
+      "reviewed": "e9c385b29871036c096fee9951b5076e2c5b638f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4907012220"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update PR #21910 directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/log4j-baggage-update`. Keep its existing branch and any branch GitHub assigns for this work. Do not rename branches, create a replacement branch, or open a separate PR yourself.\n\nAdd the exact two-line comment below immediately above `boolean hasTraceId` in both Log4j paths: `OpenTelemetryContextDataProvider.supplyContextData()` in `log4j-context-data-2.17/library-autoconfigure` and `SpanDecoratingContextDataInjector.injectContextData()` in `log4j-context-data-2.7/javaagent`.\n\n```java\n// Without a trace ID, the other correlation fields don't identify a trace.\n// Check only the trace ID to avoid extra lookups on the logging hot path.\n```\n\nKeep the wording verbatim and use the surrounding indentation. This is a comment-only change. Leave behavior and all other files unchanged, and verify the diff contains only these two comment insertions.",
+      "created": "2026-12-14T00:22:00Z",
+      "hunk": "@@ -43,21 +43,20 @@ public SpanDecoratingContextDataInjector(ContextDataInjector delegate) {\n   public StringMap injectContextData(List<Property> list, StringMap stringMap) {\n     StringMap contextData = delegate.injectContextData(list, stringMap);\n \n-    if (contextData.containsKey(TRACE_ID_KEY)) {\n-      // Assume already instrumented event if traceId is present.\n+    boolean hasTraceId = contextData.containsKey(TRACE_ID_KEY);",
+      "id": "PRRT_kwDODJKVX87Dk1EF",
+      "opened": "2026-12-14T00:22:00Z",
+      "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/log4j/contextdata/v2_7/SpanDecoratingContextDataInjector.java",
+      "replies": [
+        {
+          "at": "2026-12-14T00:24:45Z",
+          "body": "Added the exact comments above `hasTraceId` in both requested methods, with no other file changes. Commit: `f5a5883d`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4907100918"
+        }
+      ],
+      "reviewed": "e9c385b29871036c096fee9951b5076e2c5b638f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4907089216"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Address both findings from otelbot review 6323118231 in PR #21910 directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/log4j-baggage-update`. Keep its existing branch and any branch GitHub assigns for this work. Do not rename branches, create a replacement branch, or open a separate PR yourself.\n\nIn `CHANGELOG.md`, remove only the duplicate block under the stable `Breaking changes` heading that starts with the removal of `otel.instrumentation.{log4j-appender,logback-appender}.experimental.capture-mdc-attributes` and ends with `in logback.xml.` Keep the identical block under `Breaking changes to non-stable APIs` and keep the new Log4j baggage warning.\n\nIn the Log4j 2.7 javaagent `SpanDecoratingContextDataInjector.injectContextData()`, define `boolean addTrace = !hasTraceId && currentContext.isValid();` next to `addBaggage`. Use `if (!addTrace && !addBaggage)` for the second early return and `if (addTrace)` for the trace correlation writes, matching the 2.17 provider. Keep the first fast path, both existing trace ID rationale comments, and trace, baggage, and resource behavior unchanged.\n\nMake only those two changes. Run the focused Log4j 2.7 context-data tests. Leave review replies, thread resolution, and the new Copilot review request to me.",
+      "created": "2026-12-14T00:35:21Z",
+      "hunk": "@@ -43,21 +43,22 @@ public SpanDecoratingContextDataInjector(ContextDataInjector delegate) {\n   public StringMap injectContextData(List<Property> list, StringMap stringMap) {\n     StringMap contextData = delegate.injectContextData(list, stringMap);\n \n-    if (contextData.containsKey(TRACE_ID_KEY)) {\n-      // Assume already instrumented event if traceId is present.\n+    // Without a trace ID, the other correlation fields don't identify a trace.\n+    // Check only the trace ID to avoid extra lookups on the logging hot path.\n+    boolean hasTraceId = contextData.containsKey(TRACE_ID_KEY);\n+    if (hasTraceId && !BAGGAGE_ENABLED) {\n       return staticContextData.isEmpty() ? contextData : newContextData(contextData);\n     }\n-\n     Context context = Context.current();\n     SpanContext currentContext = Span.fromContext(context).getSpanContext();\n     Baggage baggage = BAGGAGE_ENABLED ? Baggage.fromContext(context) : Baggage.empty();\n     boolean addBaggage = !baggage.isEmpty();\n-    if (!currentContext.isValid() && !addBaggage) {\n+    if ((hasTraceId || !currentContext.isValid()) && !addBaggage) {\n       return staticContextData.isEmpty() ? contextData : newContextData(contextData);\n     }\n \n     StringMap newContextData = newContextData(contextData);\n-    if (currentContext.isValid()) {\n+    if (!hasTraceId && currentContext.isValid()) {",
+      "id": "PRRT_kwDODJKVX87Dk9c2",
+      "opened": "2026-12-14T00:35:21Z",
+      "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/log4j/contextdata/v2_7/SpanDecoratingContextDataInjector.java",
+      "replies": [],
+      "reviewed": "f5a5883d409164fc4aae2a2e43bf2345eaffc395",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4907146053"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/log4j-baggage-update`. Keep its existing branch and any branch GitHub assigns for this work. Do not rename branches, create a replacement branch, or open a separate PR yourself.\n\nIn `instrumentation/log4j/log4j-context-data`, update both the 2.7 javaagent `SpanDecoratingContextDataInjector` and the 2.17 library/SPI `OpenTelemetryContextDataProvider`. Remove the `hasTraceId`-dependent per-key existing-value checks. Enabled baggage directly writes `baggage.*` over matching event context fields whether or not a configured trace ID or valid span is present. Keep the existing resource stamping independent of the span and use the order resource attributes, then baggage. Neither source can write any of the three effective correlation keys, including custom names: filter those keys from the cached resource context once the effective configuration is available, and exclude any matching prefixed baggage names without consulting the application's context per entry. Preserve the 2.17 SPI's lazy configuration behavior when there is no data to add, and do not mutate ThreadContext or change Log4j's downstream context merging.\n\nThe configured trace ID is the only correlation sentinel. If present, leave all three correlation fields alone, including missing members. Otherwise write all three from a valid span together. Update `baggageWithExistingTraceId` for both supported paths to expect the baggage value when enabled and the original value when disabled, without filling missing correlation fields. Cover the reserved-name behavior. Update the existing Unreleased changelog entry to describe overwriting matching non-correlation fields rather than only adding missing ones. Keep scope tight and run the focused context-data tests after formatting.",
+      "created": "2026-12-14T02:18:04Z",
+      "hunk": "@@ -66,7 +68,10 @@ public StringMap injectContextData(List<Property> list, StringMap stringMap) {\n     if (addBaggage) {\n       for (Map.Entry<String, BaggageEntry> entry : baggage.asMap().entrySet()) {\n         // prefix all baggage values to avoid clashes with existing context\n-        newContextData.putValue(\"baggage.\" + entry.getKey(), entry.getValue().getValue());\n+        String key = \"baggage.\" + entry.getKey();\n+        if (!hasTraceId || !newContextData.containsKey(key)) {",
+      "id": "PRRT_kwDODJKVX87DmIrw",
+      "opened": "2026-12-14T02:18:04Z",
+      "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/log4j/contextdata/v2_7/SpanDecoratingContextDataInjector.java",
+      "replies": [
+        {
+          "at": "2026-12-14T02:27:45Z",
+          "body": "The 2.7 and 2.17 javaagent paths can overwrite non-correlation fields, but Log4j 2.17’s `ContextDataProvider` is merged before `ThreadContext`, so the final event still retains an existing application value (confirmed by the focused library test). Making baggage win there requires changing merge precedence or mutating `ThreadContext`, which this request rules out. The attempted patch was reverted; please clarify whether the library SPI should preserve application precedence or whether the merge constraint can be relaxed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4907697904"
+        }
+      ],
+      "reviewed": "0d9d423cdb6f42801fac6b6396e72d015fafeb0a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4907644230"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** With baggage capture enabled and a trace ID in `ThreadContext`, this replaces existing `baggage.*` values supplied by logger `<Property>` entries rather than filling only missing fields. Collision checks need the merged event context, not just `ThreadContext` and this provider's map.\n\n**Why:** A logger property `baggage.existing=application-value` is absent from both maps checked here, so current baggage `existing=from-baggage` passes this guard. Log4j 2.17.0's [default injector](https://github.com/apache/logging-log4j2/blob/rel/2.17.0/log4j-core/src/main/java/org/apache/logging/log4j/core/impl/ThreadContextDataInjector.java#L146-L151) adds properties only when the provider output lacks their keys, while [the copy-on-write path](https://github.com/apache/logging-log4j2/blob/rel/2.17.0/log4j-core/src/main/java/org/apache/logging/log4j/core/impl/ThreadContextDataInjector.java#L255-L259) applies providers after properties. The previous trace-ID early return did not supply baggage in this case and therefore preserved the property.",
+      "created": "2026-12-14T02:30:33Z",
+      "hunk": "@@ -89,7 +92,10 @@ public Map<String, String> supplyContextData() {\n     if (addBaggage) {\n       for (Map.Entry<String, BaggageEntry> entry : baggage.asMap().entrySet()) {\n         // prefix all baggage values to avoid clashes with existing context\n-        contextData.put(\"baggage.\" + entry.getKey(), entry.getValue().getValue());\n+        String key = \"baggage.\" + entry.getKey();\n+        if (!hasTraceId || (!ThreadContext.containsKey(key) && !contextData.containsKey(key))) {",
+      "id": "PRRT_kwDODJKVX87DmS5V",
+      "opened": "2026-12-14T02:30:32Z",
+      "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/OpenTelemetryContextDataProvider.java",
+      "replies": [],
+      "reviewed": "0d9d423cdb6f42801fac6b6396e72d015fafeb0a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4907711545"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Assert the messages with `extracting(...).containsExactly(...)`, then inline the shared context checks with `allSatisfy(...)` and delete `assertBaggageWithExistingTraceId`. Compared with the PR's two callbacks into a separate helper, this keeps all expectations beside the logging scenario while retaining the exact event count and order.\n\n```suggestion\n    List<ListAppender.LoggedEvent> events = ListAppender.get().getEvents();\n    assertThat(events)\n        .extracting(ListAppender.LoggedEvent::getMessage)\n        .containsExactly(\"without span\", \"with span\");\n    assertThat(events)\n        .allSatisfy(\n            event -> {\n              assertThat(event.getContextData())\n                  .containsEntry(getLoggingKey(\"trace_id\"), \"application-trace\")\n                  .containsEntry(\"baggage.existing\", \"application-value\")\n                  .doesNotContainKeys(getLoggingKey(\"span_id\"), getLoggingKey(\"trace_flags\"));\n              assertThat(event.getContextData().get(\"baggage.new\"))\n                  .isEqualTo(expectBaggage() ? \"new-value\" : null);\n            });\n```",
+      "created": "2026-12-14T02:30:33Z",
+      "hunk": "@@ -181,4 +181,35 @@ void testNoOverrideTraceId() {\n               .isEqualTo(\"test_traceFlag\");\n         });\n   }\n+\n+  @Test\n+  void baggageWithExistingTraceId() {\n+    Logger logger = LogManager.getLogger(\"TestLogger\");\n+    Baggage baggage =\n+        Baggage.builder().put(\"existing\", \"from-baggage\").put(\"new\", \"new-value\").build();\n+    ThreadContext.put(getLoggingKey(\"trace_id\"), \"application-trace\");\n+    ThreadContext.put(\"baggage.existing\", \"application-value\");\n+    try (Scope ignored = baggage.makeCurrent()) {\n+      logger.info(\"without span\");\n+      getInstrumentationExtension().runWithSpan(\"test\", () -> logger.info(\"with span\"));\n+      assertThat(ThreadContext.get(\"baggage.new\")).isNull();\n+    } finally {\n+      ThreadContext.clearAll();\n+    }\n+\n+    assertThat(ListAppender.get().getEvents())\n+        .satisfiesExactly(\n+            event -> assertBaggageWithExistingTraceId(event, \"without span\"),\n+            event -> assertBaggageWithExistingTraceId(event, \"with span\"));\n+  }\n+\n+  private void assertBaggageWithExistingTraceId(ListAppender.LoggedEvent event, String message) {\n+    assertThat(event.getMessage()).isEqualTo(message);\n+    assertThat(event.getContextData())\n+        .containsEntry(getLoggingKey(\"trace_id\"), \"application-trace\")\n+        .containsEntry(\"baggage.existing\", \"application-value\")\n+        .doesNotContainKeys(getLoggingKey(\"span_id\"), getLoggingKey(\"trace_flags\"));\n+    assertThat(event.getContextData().get(\"baggage.new\"))\n+        .isEqualTo(expectBaggage() ? \"new-value\" : null);",
+      "id": "PRRT_kwDODJKVX87DmS5X",
+      "opened": "2026-12-14T02:30:32Z",
+      "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-common/testing/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/Log4j2Test.java",
+      "replies": [],
+      "reviewed": "0d9d423cdb6f42801fac6b6396e72d015fafeb0a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4907711547"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/log4j-baggage-update`. Keep its existing branch and any branch GitHub assigns for this work. Do not rename branches, create a replacement branch, or open a separate PR yourself.\n\nThe previous attempt ended without changing the branch and reported that Log4j can merge `ThreadContext` after the standalone 2.17 provider. The user chose to keep Log4j's native merge order in the standalone SPI. Do not make guaranteed final-event overwrite in that SPI a requirement. Supply enabled baggage and configured resources independently of an existing trace ID or valid span through ordinary provider writes; let Log4j decide final-event merge precedence. Do not mutate `ThreadContext`, reorder providers, or add a new integration hook. The 2.7 agent's copied event context should still directly overwrite ordinary collisions, and the 2.17 provider's own output map should write resources first, then baggage, with no per-key application-value checks. Preserve the existing 2.17 agent/SPI merge behavior downstream of that map as well.\n\nKeep the rest of the original request in both paths: only the configured trace ID guards the complete correlation tuple; never stamp matching configured correlation names from baggage or resources, including custom names; filter cached resources once with effective keys available; preserve the 2.17 lazy configuration path when there is no data to add. If the event has no configured trace ID and the span is valid, write the three correlation fields together. Exercise overwrite where OpenTelemetry owns the copy, and verify that the standalone provider supplies baggage even for an existing trace ID while the final event follows native Log4j precedence. Keep disabled behavior and reserved-name coverage. Update the existing Unreleased changelog entry to distinguish stamping from final SPI merge precedence, and run the focused context-data tests after formatting.",
+      "created": "2026-12-14T02:32:33Z",
+      "hunk": "@@ -66,7 +68,10 @@ public StringMap injectContextData(List<Property> list, StringMap stringMap) {\n     if (addBaggage) {\n       for (Map.Entry<String, BaggageEntry> entry : baggage.asMap().entrySet()) {\n         // prefix all baggage values to avoid clashes with existing context\n-        newContextData.putValue(\"baggage.\" + entry.getKey(), entry.getValue().getValue());\n+        String key = \"baggage.\" + entry.getKey();\n+        if (!hasTraceId || !newContextData.containsKey(key)) {",
+      "id": "PRRT_kwDODJKVX87DmUYq",
+      "opened": "2026-12-14T02:32:33Z",
+      "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/log4j/contextdata/v2_7/SpanDecoratingContextDataInjector.java",
+      "replies": [
+        {
+          "at": "2026-12-14T02:45:40Z",
+          "body": "Updated in `4e6f75e5`. Baggage/resource writes now avoid the configured correlation keys; the 2.7 agent overwrites ordinary collisions, while the standalone 2.17 provider supplies baggage and leaves final-event precedence to Log4j. Focused baggage and reserved-key suites pass.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4907788903"
+        }
+      ],
+      "reviewed": "0d9d423cdb6f42801fac6b6396e72d015fafeb0a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4907721512"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This entry belongs to released version 2.31.0, but it now attributes support for existing trace IDs to that release. The linked #19378 only removed the valid-span requirement; the existing-trace-ID early returns remained until this PR. Please restore the historical entry and describe the new behavior only under Unreleased, otherwise users will infer that 2.31.0 already includes this fix.",
+      "created": "2026-12-14T02:53:35Z",
+      "hunk": "@@ -1207,7 +1210,8 @@ for more details.\n   Dubbo requests to unknown services emit server spans even when decoding fails before\n   `DubboProtocol.getInvoker()`, and record the original method in `rpc.method_original`.\n   ([#16668](https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/16668))\n-- Log4j context data now includes `baggage.*` entries even when there is no current span.\n+- Log4j context data now supplies `baggage.*` entries regardless of existing trace IDs or active\n+  spans. In the standalone 2.17 SPI, final event values still follow Log4j's native merge precedence.",
+      "id": "PRRT_kwDODJKVX87Dml0H",
+      "opened": "2026-12-14T02:53:36Z",
+      "path": "CHANGELOG.md",
+      "replies": [
+        {
+          "at": "2026-12-14T03:02:29Z",
+          "body": "Restored the original 2.31.0 bullet in `3ae7fb1bc8bd`. The full PR diff now changes only the Unreleased entry.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4907881183"
+        }
+      ],
+      "reviewed": "4e6f75e54c00d164a9cee3d59b14886cc880cf34",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4907834676"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "“Any missing” implies existing baggage fields are preserved, but the 2.7 injector now overwrites matching event-context values even when a trace ID already exists (as the new baggage.existing assertion confirms). Please document that overwrite behavior so users assessing the breaking change know existing log values can change too.",
+      "created": "2026-12-14T02:53:35Z",
+      "hunk": "@@ -4,6 +4,9 @@\n \n ### ⚠️ Breaking changes\n \n+- With baggage capture enabled, Log4j 2 events whose context data already contains a trace ID field\n+  now get any missing `baggage.*` fields from the current OpenTelemetry context.",
+      "id": "PRRT_kwDODJKVX87Dmlzd",
+      "opened": "2026-12-14T02:53:36Z",
+      "path": "CHANGELOG.md",
+      "replies": [
+        {
+          "at": "2026-12-14T03:02:30Z",
+          "body": "Fixed in `3ae7fb1bc8bd`. The Unreleased entry now says the 2.7 agent overwrites matching non-correlation values and distinguishes the 2.17 provider's native merge.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4907881186"
+        }
+      ],
+      "reviewed": "4e6f75e54c00d164a9cee3d59b14886cc880cf34",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4907834629"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Fix both changelog findings in this existing PR. Restore the Version 2.31.0 bullet linked to #19378 exactly as it is on main: that release added baggage when there is no current span, not when a trace ID already exists. Replace the stale \"any missing\" Unreleased bullet with a concise breaking-change entry: enabled baggage is supplied even when a trace ID exists; in the 2.7 Java agent path it overwrites matching non-correlation event-context values, while the 2.17 provider supplies enrichment and Log4j retains native final-event merge precedence. Mention selected resource overwrite in the 2.7 path if needed to describe the breaking behavior. Leave production code and tests unchanged and verify the full changelog diff only changes Unreleased.\n\nUpdate this PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/log4j-baggage-update`. Preserve its existing ready-for-review state and base. Keep the GitHub-assigned branch without renaming it or creating a replacement branch or PR. If GitHub creates a follow-up branch itself, keep its assigned name.",
+      "created": "2026-12-14T02:55:58Z",
+      "hunk": "@@ -4,6 +4,9 @@\n \n ### ⚠️ Breaking changes\n \n+- With baggage capture enabled, Log4j 2 events whose context data already contains a trace ID field",
+      "id": "PRRT_kwDODJKVX87DmnjI",
+      "opened": "2026-12-14T02:55:58Z",
+      "path": "CHANGELOG.md",
+      "replies": [
+        {
+          "at": "2026-12-14T02:59:03Z",
+          "body": "Updated in 3ae7fb1b. The Unreleased entry now describes the 2.7 overwrite behavior and 2.17 native merge precedence, and the Version 2.31.0 bullet is restored to the historical wording.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4907864418"
+        }
+      ],
+      "reviewed": "4e6f75e54c00d164a9cee3d59b14886cc880cf34",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4907846551"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Fix the shared-map exposure raised in the body of review 6324191103. On the new 2.17 provider path, `supplyContextData()` returns the cached filtered `HashMap` directly when neither correlation nor baggage is added. A caller can insert a reserved correlation key into this cache and affect later calls. Publish the filtered cache as an unmodifiable map once, not a defensive copy on each event. The early no-data return can use `emptyMap()` instead of exposing the potentially mutable resource holder when it is empty; it must still avoid initializing `Configuration`. Fresh per-event maps should stay independent. Keep the existing native merge, lazy configuration, and correlation behavior. Log4j 2.17 reads provider output into its own event context. Add focused regression coverage for mutation isolation on the cached-return path, and run targeted formatting and tests. Leave the changelog and unrelated paths unchanged.\n\nUpdate this PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/log4j-baggage-update`. Preserve its ready-for-review state and base. Keep the GitHub-assigned branch without renaming it or creating a replacement branch or PR. If GitHub creates a follow-up branch itself, keep its assigned name.",
+      "created": "2026-12-14T03:09:28Z",
+      "hunk": "@@ -69,18 +69,21 @@ public Map<String, String> supplyContextData() {\n     Baggage baggage = Baggage.fromContext(context);\n     // checking baggage.isEmpty() first to avoid initializing Configuration when possible\n     boolean addBaggage = !baggage.isEmpty() && Configuration.BAGGAGE_ENABLED;\n-    if (!spanContext.isValid() && !addBaggage) {\n+    if (!spanContext.isValid() && !addBaggage && staticContextData.isEmpty()) {\n       return staticContextData;\n     }\n \n     ContextDataKeys contextDataKeys = Configuration.contextDataKeys;\n-    if (ThreadContext.containsKey(contextDataKeys.getTraceIdKey())) {\n-      // Assume already instrumented event if traceId is present.\n-      return staticContextData;\n+    // Without a trace ID, the other correlation fields don't identify a trace.\n+    // Check only the trace ID to avoid extra lookups on the logging hot path.\n+    boolean hasTraceId = ThreadContext.containsKey(contextDataKeys.getTraceIdKey());\n+    boolean addTrace = !hasTraceId && spanContext.isValid();\n+    if (!addTrace && !addBaggage) {\n+      return Configuration.resourceContextData;",
+      "id": "PRRT_kwDODJKVX87DmyKV",
+      "opened": "2026-12-14T03:09:28Z",
+      "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/OpenTelemetryContextDataProvider.java",
+      "replies": [
+        {
+          "at": "2026-12-14T03:16:49Z",
+          "body": "Fixed in `00086c73`. The filtered cache is now unmodifiable, the no-data path returns `emptyMap()` without initializing `Configuration`, and the focused 2.17 baggage tests pass, including mutation-isolation coverage.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4907953118"
+        }
+      ],
+      "reviewed": "3ae7fb1bc8bdb02cb618fc574fdb4ba19700d8fc",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4907916525"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/log4j-baggage-update`. Keep its current base and draft/ready state. Keep any platform-assigned follow-up branch if GitHub creates one; do not rename a branch, create a replacement, or open a separate PR as a workaround.\n\nUse the simplest merge. Do not guarantee, filter, or test a winner for collisions involving baggage or selected resource attributes, even when an enrichment key matches a configured correlation key. Do not add a new merge-order policy. Span stamping is separate: base the decision on the original application context, before enrichment. With an application trace ID, do not stamp any span fields. Otherwise stamp trace ID, span ID, and trace flags together from a valid captured span, replacing orphaned fields. Without a valid span, do not stamp correlation.\n\nIn Log4j 2.x context-data instrumentation, remove reserved-key filters for baggage and selected resources in the 2.7 injector and 2.17 provider. Preserve native Log4j merge behavior in 2.17, including the standalone provider; do not change provider order, mutate ThreadContext, or add a hook. Preserve lazy configuration and the read-only cached map on the no-dynamic-data path. Do not keep a separate filtered cache; retain the mutation regression test without relying on a correlation-key collision. Remove expectBaggageToOverwriteApplicationValue(), its overrides and winner assertions, and the reserved-key suites and Gradle wiring once any independent coverage is preserved. Keep non-colliding baggage coverage with an existing trace ID, custom-key correlation and other distinct coverage. Update only this PR's Unreleased changelog entry as warranted by the remaining breaking behavior; leave the released 2.31.0 entry unchanged. Do not add README text.\n\nKeep the diff scoped to this PR. Apply the narrowest Spotless formatter, then run the relevant focused tests where possible. Do not create or update an Agent assessment.",
+      "created": "2026-12-14T03:56:41Z",
+      "hunk": "@@ -66,7 +68,10 @@ public StringMap injectContextData(List<Property> list, StringMap stringMap) {\n     if (addBaggage) {\n       for (Map.Entry<String, BaggageEntry> entry : baggage.asMap().entrySet()) {\n         // prefix all baggage values to avoid clashes with existing context\n-        newContextData.putValue(\"baggage.\" + entry.getKey(), entry.getValue().getValue());\n+        String key = \"baggage.\" + entry.getKey();\n+        if (!isCorrelationKey(key)) {",
+      "id": "PRRT_kwDODJKVX87DnXBk",
+      "opened": "2026-12-14T03:56:41Z",
+      "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/log4j/contextdata/v2_7/SpanDecoratingContextDataInjector.java",
+      "replies": [
+        {
+          "at": "2026-12-14T04:07:28Z",
+          "body": "Updated in `c7871375`. Focused formatting and tests passed. CodeQL analysis was skipped because the database was too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4908221041"
+        }
+      ],
+      "reviewed": "00086c73d01b0fcead58674bc0d70bade37d6a8e",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4908158646"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "With `otel.instrumentation.common.logging.trace-id-key=baggage.clientId`, an application trace ID and baggage `clientId=alice`, the baggage loop now overwrites the trace ID despite `addTrace` being false. Skip baggage entries matching configured correlation keys when `hasTraceId` is true. Apply the same guard in `OpenTelemetryContextDataProvider.java:95`, where a configured span-ID key such as `baggage.clientId` can otherwise receive a baggage value alongside the application's trace ID.",
+      "created": "2026-12-14T04:18:12Z",
+      "hunk": "@@ -43,29 +43,30 @@ public SpanDecoratingContextDataInjector(ContextDataInjector delegate) {\n   public StringMap injectContextData(List<Property> list, StringMap stringMap) {\n     StringMap contextData = delegate.injectContextData(list, stringMap);\n \n-    if (contextData.containsKey(TRACE_ID_KEY)) {\n-      // Assume already instrumented event if traceId is present.\n+    // Without a trace ID, the other correlation fields don't identify a trace.\n+    // Check only the trace ID to avoid extra lookups on the logging hot path.\n+    boolean hasTraceId = contextData.containsKey(TRACE_ID_KEY);\n+    if (hasTraceId && !BAGGAGE_ENABLED) {\n       return staticContextData.isEmpty() ? contextData : newContextData(contextData);\n     }\n-\n     Context context = Context.current();\n     SpanContext currentContext = Span.fromContext(context).getSpanContext();\n     Baggage baggage = BAGGAGE_ENABLED ? Baggage.fromContext(context) : Baggage.empty();\n     boolean addBaggage = !baggage.isEmpty();\n-    if (!currentContext.isValid() && !addBaggage) {\n+    boolean addTrace = !hasTraceId && currentContext.isValid();",
+      "id": "PRRT_kwDODJKVX87Dnqd0",
+      "opened": "2026-12-14T04:18:13Z",
+      "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/log4j/contextdata/v2_7/SpanDecoratingContextDataInjector.java",
+      "replies": [
+        {
+          "at": "2026-12-14T04:19:09Z",
+          "body": "The trace-ID guard controls span stamping, not enrichment. If a custom correlation key is `baggage.clientId`, baggage can use that same key. We're deliberately not guaranteeing a winner for that configuration in either Log4j path, per #21994, so neither the injector nor the provider needs a per-entry guard.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4908288347"
+        }
+      ],
+      "reviewed": "c78713758d4a5931f83c58f1fc60af543423d1ae",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4908283446"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot In PR #21910, rename the local variable `hasTraceId` to `hasExistingTraceCorrelation` and update all references in both Log4j 2.x paths: `SpanDecoratingContextDataInjector.injectContextData()` in `log4j-context-data-2.7/javaagent` and `OpenTelemetryContextDataProvider.supplyContextData()` in `log4j-context-data-2.17/library-autoconfigure`.\n\nThis is a rename only. Keep the existing trace-ID-only check, rationale comments, control flow, and baggage, resource, and correlation behavior unchanged. Limit the diff to these two Java files, apply the narrowest Spotless formatter, and run the focused context-data tests where possible.\n\nUpdate this PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/log4j-baggage-update`. Preserve its current base and draft state. Keep its existing branch and any follow-up branch GitHub assigns. Do not rename branches, create a replacement branch, or open a separate PR yourself. Do not create or update an Agent assessment.",
+      "created": "2026-12-14T17:22:04Z",
+      "hunk": "@@ -43,29 +43,30 @@ public SpanDecoratingContextDataInjector(ContextDataInjector delegate) {\n   public StringMap injectContextData(List<Property> list, StringMap stringMap) {\n     StringMap contextData = delegate.injectContextData(list, stringMap);\n \n-    if (contextData.containsKey(TRACE_ID_KEY)) {\n-      // Assume already instrumented event if traceId is present.\n+    // Without a trace ID, the other correlation fields don't identify a trace.\n+    // Check only the trace ID to avoid extra lookups on the logging hot path.\n+    boolean hasTraceId = contextData.containsKey(TRACE_ID_KEY);",
+      "id": "PRRT_kwDODJKVX87D8bQJ",
+      "opened": "2026-12-14T17:22:04Z",
+      "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/log4j/contextdata/v2_7/SpanDecoratingContextDataInjector.java",
+      "replies": [
+        {
+          "at": "2026-12-14T17:29:46Z",
+          "body": "Renamed the local variable and all references in both requested methods only. Focused formatting and tests passed. Commit: `77943907`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4917273995"
+        }
+      ],
+      "reviewed": "c78713758d4a5931f83c58f1fc60af543423d1ae",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4917150997"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Simplify the two Log4j 2.x context-data implementations in PR #21910 to one early return each: the 2.17 library/SPI `OpenTelemetryContextDataProvider.supplyContextData()` and the 2.7 Java agent `SpanDecoratingContextDataInjector.injectContextData()`, under `instrumentation/log4j/log4j-context-data`.\n\nIn both paths, check whether the current span is valid before looking up the configured trace ID in the original application context. The trace ID is the only sentinel. If present, do not stamp any span fields. Otherwise stamp trace ID, span ID, and trace flags together from a valid span. Compute baggage independently, then use one `!addTrace && !addBaggage` guard. Preserve existing behavior for custom key names, enrichment collisions, resources, and Log4j's downstream merge. Do not add a collision policy.\n\nIn 2.17, return the cached read-only `staticContextData` directly from that guard, even when it is empty; keep the cached wrapper over the shared resource map and allocate a new event map only when writing dynamic data. Preserve lazy `Configuration` initialization when there is neither a valid span nor any baggage to inspect. In 2.7, drop the separate fast path for an application-supplied trace ID with baggage disabled. It's fine to read the OpenTelemetry context and span on those uncommon events. Preserve the existing resource-only return behavior and avoid copying the delegate map when there is nothing to add. Do not move an application trace-ID lookup ahead of the span validity check.\n\nKeep this a small, behavior-preserving refactor of the two Java files. Keep the existing coverage, use narrow Spotless formatting, and run the focused context-data tests where possible.\n\nUpdate this PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/log4j-baggage-update`. Preserve its base and draft state. Keep its existing branch and any follow-up branch GitHub assigns. Do not rename branches, create a replacement branch, or open a separate PR yourself. Do not create or update an Agent assessment.",
+      "created": "2026-12-14T17:47:08Z",
+      "hunk": "@@ -69,26 +70,29 @@ public Map<String, String> supplyContextData() {\n     Baggage baggage = Baggage.fromContext(context);\n     // checking baggage.isEmpty() first to avoid initializing Configuration when possible\n     boolean addBaggage = !baggage.isEmpty() && Configuration.BAGGAGE_ENABLED;\n-    if (!spanContext.isValid() && !addBaggage) {\n-      return staticContextData;\n+    if (!spanContext.isValid() && !addBaggage && staticContextData.isEmpty()) {",
+      "id": "PRRT_kwDODJKVX87D9RDI",
+      "opened": "2026-12-14T17:47:08Z",
+      "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/OpenTelemetryContextDataProvider.java",
+      "replies": [],
+      "reviewed": "77943907c8bb8791eb754b2ad539ddf8449be6ce",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4917520736"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing draft PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/log4j-baggage-update`. Keep the cloud-assigned branch and any platform-assigned follow-up branch; do not rename, create a replacement branch or open a separate PR. Preserve the target base and draft state. Do not edit the PR title or description.\n\nAdd installed Java-agent tests asserting actual Log4j event context data for same-key application versus opted-in baggage and resource values, not just provider return values. On 2.7 through 2.16, verify the agent wins when enabled, application values survive when disabled, source ThreadContext is unchanged, and an application-owned trace ID does not suppress enrichment or alter correlation. On 2.17+ exercise the built-in default (thread locals disabled), copy-on-write, and garbage-free paths and verify which value reaches the real event with minimum and latest supported dependency selections where feasible. Expect the agent to win for stock paths; if any stock path differs, provide exact version, mode and observed winner, and stop short of changing provider order, adding a new injector, or blessing a losing outcome as the intended regression contract. Keep passing regression coverage, preserve existing correlation and library-only behavior, and avoid arbitrary custom providers and live lookup semantics. Run the narrow suites and report any inability to cover a requested mode.",
+      "created": "2026-12-14T18:40:05Z",
+      "hunk": "@@ -181,4 +181,32 @@ void testNoOverrideTraceId() {\n               .isEqualTo(\"test_traceFlag\");\n         });\n   }\n+\n+  @Test\n+  void baggageWithExistingTraceId() {",
+      "id": "PRRT_kwDODJKVX87D--tC",
+      "opened": "2026-12-14T18:40:05Z",
+      "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-common/testing/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/Log4j2Test.java",
+      "replies": [
+        {
+          "at": "2026-12-14T18:58:48Z",
+          "body": "Added real-event agent regression coverage and mode-specific 2.17+ executions. The agent’s baggage/resource values win across the tested stock modes at 2.17.0 and 2.26.1; the 2.7–2.16 path also passes, with application context preserved when baggage is disabled. No provider-order or production changes. Commit: `5bcada33`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4918526313"
+        }
+      ],
+      "reviewed": "28b8cf9ecdedd55d18bd5fd0b6983023bd7f05ca",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4918276364"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "These assertions require baggage and resource values to win collisions, although the policy referenced in [#21994](https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21994) leaves that precedence unspecified. Use distinct application and enrichment keys and rename the test, retaining the correlation-preservation and unchanged-ThreadContext checks. Apply the same change in `Log4j27BaggageTest.java:32–58`.",
+      "created": "2026-12-14T19:07:57Z",
+      "hunk": "@@ -0,0 +1,60 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.log4j.contextdata.v2_17;\n+\n+import static org.assertj.core.api.Assertions.assertThat;\n+\n+import io.opentelemetry.api.baggage.Baggage;\n+import io.opentelemetry.context.Scope;\n+import io.opentelemetry.instrumentation.log4j.contextdata.ListAppender;\n+import io.opentelemetry.instrumentation.log4j.contextdata.Log4j2BaggageTest;\n+import io.opentelemetry.instrumentation.testing.junit.AgentInstrumentationExtension;\n+import io.opentelemetry.instrumentation.testing.junit.InstrumentationExtension;\n+import org.apache.logging.log4j.LogManager;\n+import org.apache.logging.log4j.Logger;\n+import org.apache.logging.log4j.ThreadContext;\n+import org.junit.jupiter.api.Test;\n+import org.junit.jupiter.api.extension.RegisterExtension;\n+\n+class AutoLog4jBaggageTest extends Log4j2BaggageTest {\n+  @RegisterExtension\n+  static final InstrumentationExtension testing = AgentInstrumentationExtension.create();\n+\n+  @Override\n+  public InstrumentationExtension getInstrumentationExtension() {\n+    return testing;\n+  }\n+\n+  @Test\n+  void baggageAndResourcesOverwriteApplicationContextWithoutChangingIt() {\n+    Logger logger = LogManager.getLogger(\"TestLogger\");\n+    ThreadContext.put(\"trace_id\", \"application-trace\");\n+    ThreadContext.put(\"span_id\", \"application-span\");\n+    ThreadContext.put(\"trace_flags\", \"application-flags\");\n+    ThreadContext.put(\"baggage.shared\", \"application-baggage\");\n+    ThreadContext.put(\"service.name\", \"application-service\");\n+    Baggage baggage = Baggage.builder().put(\"shared\", \"baggage-value\").build();\n+    try (Scope ignored = baggage.makeCurrent()) {\n+      testing.runWithSpan(\"test\", () -> logger.info(\"with baggage\"));\n+      assertThat(ThreadContext.get(\"trace_id\")).isEqualTo(\"application-trace\");\n+      assertThat(ThreadContext.get(\"span_id\")).isEqualTo(\"application-span\");\n+      assertThat(ThreadContext.get(\"trace_flags\")).isEqualTo(\"application-flags\");\n+      assertThat(ThreadContext.get(\"baggage.shared\")).isEqualTo(\"application-baggage\");\n+      assertThat(ThreadContext.get(\"service.name\")).isEqualTo(\"application-service\");\n+    } finally {\n+      ThreadContext.clearAll();\n+    }\n+\n+    assertThat(ListAppender.get().getEvents())\n+        .satisfiesExactly(event ->\n+            assertThat(event.getContextData())\n+                .containsEntry(\"trace_id\", \"application-trace\")\n+                .containsEntry(\"span_id\", \"application-span\")\n+                .containsEntry(\"trace_flags\", \"application-flags\")\n+                .containsEntry(\"baggage.shared\", \"baggage-value\")\n+                .containsEntry(\"service.name\", \"unknown_service:java\"));",
+      "id": "PRRT_kwDODJKVX87D_2oq",
+      "opened": "2026-12-14T19:07:57Z",
+      "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/log4j/contextdata/v2_17/AutoLog4jBaggageTest.java",
+      "replies": [
+        {
+          "at": "2026-12-14T19:13:03Z",
+          "body": "Keeping the same-key assertions. #21994 was a guidance draft and closed without merging. These tests intentionally verify that opted-in Java-agent enrichment wins in events produced by the built-in injectors, without changing application ThreadContext. They don't make a guarantee about custom providers or live context lookups.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4918720640"
+        }
+      ],
+      "reviewed": "5bcada33bd7bf09e4f8ea68751b5f2f2930a84da",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4918654112"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing draft PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/log4j-baggage-update`. Keep the cloud-assigned branch and any platform-assigned follow-up branch; do not rename, create a replacement branch or open a separate PR. Preserve the target base and draft state. Do not edit the PR title or description.\n\nFinish the Log4j 2.7 through 2.16 opt-out collision coverage in `Log4j27Test.preservesApplicationBaggageWhenDisabled`. It currently logs without competing baggage, so it would still pass if baggage capture were accidentally enabled. Log with a real same-key baggage entry in scope and a valid captured span while baggage capture is disabled, then assert the actual event keeps the distinct application's `baggage.shared` value. Also exercise a real resource attribute not selected for MDC capture: configure a distinct resource value for an unselected key, put a different value for that key in application ThreadContext, and assert the actual event keeps the application value. Keep the existing selected-resource coverage and assert ThreadContext is not mutated. Reuse the default installed-agent suite and run it with the minimum and latest dependency selections for this legacy path. Report the exact versions and results. Keep the existing same-key opt-in winner assertions, including the three tested 2.17+ stock paths, unchanged. No production, provider-order, custom-provider, live-lookup or library behavior changes.",
+      "created": "2026-12-14T19:13:48Z",
+      "hunk": "@@ -43,4 +45,45 @@ void testResourceAttributes() {\n           assertThat(event.getContextData().get(\"telemetry.sdk.language\")).isEqualTo(\"java\");\n         });\n   }\n+\n+  @Test\n+  void preservesApplicationBaggageWhenDisabled() {",
+      "id": "PRRT_kwDODJKVX87EAB2P",
+      "opened": "2026-12-14T19:13:48Z",
+      "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/log4j/contextdata/v2_7/Log4j27Test.java",
+      "replies": [],
+      "reviewed": "5bcada33bd7bf09e4f8ea68751b5f2f2930a84da",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4918730871"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Complete the remaining opt-out regression tests directly on this draft PR's `open-telemetry/opentelemetry-java-instrumentation:copilot/log4j-baggage-update` branch. The prior cloud session hit a GitHub HTTP 500 and did not update the PR. Keep the assigned branch and any platform-assigned follow-up branch. Do not rename, create a replacement branch or open a separate PR. Preserve the base and draft state. Do not edit the title or description.\n\nFor Log4j 2.7 through 2.16, strengthen `Log4j27Test.preservesApplicationBaggageWhenDisabled` so it installs a real conflicting `shared` baggage entry, logs under a valid captured span with baggage capture disabled, and asserts the event retains the distinct application `baggage.shared` value. Also configure a real resource attribute that is not selected for MDC capture, put a different value for that key in application ThreadContext, and assert the logged event retains that application value too. Assert ThreadContext is unchanged and retain selected-resource coverage. Reuse the default installed-agent suite and run it with the minimum and latest dependency selections for this legacy module. Report the exact versions and results. Leave the existing same-key opt-in assertions and Log4j 2.17+ stock mode coverage intact. No production, provider-order, custom-provider, live-lookup or library behavior changes.",
+      "created": "2026-12-14T19:25:29Z",
+      "hunk": "@@ -43,4 +45,45 @@ void testResourceAttributes() {\n           assertThat(event.getContextData().get(\"telemetry.sdk.language\")).isEqualTo(\"java\");\n         });\n   }\n+\n+  @Test\n+  void preservesApplicationBaggageWhenDisabled() {",
+      "id": "PRRT_kwDODJKVX87EAYk1",
+      "opened": "2026-12-14T19:25:29Z",
+      "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/log4j/contextdata/v2_7/Log4j27Test.java",
+      "replies": [
+        {
+          "at": "2026-12-14T19:37:54Z",
+          "body": "Added the opt-out collision coverage and configured the unselected resource attribute in the default agent test JVM. The full default suite passes with Log4j Core 2.7.0 and pinned latest 2.16.0. Commit: `2416f628`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4919045647"
+        }
+      ],
+      "reviewed": "5bcada33bd7bf09e4f8ea68751b5f2f2930a84da",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4918886064"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Move the generated Log4j 2.x correlation writes after baggage writes and simplify duplicated tests on #21910. Update this pull request directly on open-telemetry/opentelemetry-java-instrumentation:copilot/log4j-baggage-update. Keep the assigned branch. Do not rename it or create a replacement branch or a follow-up PR. If GitHub creates a follow-up branch itself, keep its assigned name.\n\nIn `SpanDecoratingContextDataInjector.injectContextData` (2.7-2.16) and `OpenTelemetryContextDataProvider.supplyContextData` (2.17+), move the existing `if (addTrace)` block below the baggage writes. When the instrumentation generates a trace ID, span ID, and trace flags, those entries thus win a collision within the instrumentation's own writes. That reordering is the only production change. Preserve the conditions for emitting enrichment and generating correlation. Do not add reserved-key filters, checks, map copies, special handling for collisions with an application-supplied trace ID, or changes to how Log4j orders or merges providers.\n\nShare the identical `baggageAndResourcesOverwriteApplicationContextWithoutChangingIt` scenario between `Log4j27BaggageTest` and `AutoLog4jBaggageTest` via the existing Log4j 2 common test code. Keep the agent-only resource expectations scoped to installed-agent runs; keep checking actual event values, preservation of application correlation, and unchanged live `ThreadContext`. Run it against the legacy injector and all three existing 2.17+ modes (copy-on-write, no thread locals, and garbage-free). Retain the legacy disabled-baggage and unselected-resource collision regression. Delete the redundant `LibraryLog4j2BaggageTest.providerSuppliesBaggageWhenTraceIdAlreadyExists` unit-style check; inherited `Log4j2Test.baggageWithExistingTraceId` already exercises it via real events in the library fixture with and without a valid span. Keep the other provider tests and supported-version coverage. No new test matrix. Run scoped Spotless apply and the relevant existing agent and library test executions, and report any checks you could not run.",
+      "created": "2026-12-14T21:31:50Z",
+      "hunk": "@@ -43,29 +43,24 @@ public SpanDecoratingContextDataInjector(ContextDataInjector delegate) {\n   public StringMap injectContextData(List<Property> list, StringMap stringMap) {\n     StringMap contextData = delegate.injectContextData(list, stringMap);\n \n-    if (contextData.containsKey(TRACE_ID_KEY)) {\n-      // Assume already instrumented event if traceId is present.\n-      return staticContextData.isEmpty() ? contextData : newContextData(contextData);\n-    }\n-\n     Context context = Context.current();\n     SpanContext currentContext = Span.fromContext(context).getSpanContext();\n+    boolean addTrace = currentContext.isValid() && !contextData.containsKey(TRACE_ID_KEY);\n     Baggage baggage = BAGGAGE_ENABLED ? Baggage.fromContext(context) : Baggage.empty();\n     boolean addBaggage = !baggage.isEmpty();\n-    if (!currentContext.isValid() && !addBaggage) {\n+    if (!addTrace && !addBaggage) {\n       return staticContextData.isEmpty() ? contextData : newContextData(contextData);\n     }\n \n     StringMap newContextData = newContextData(contextData);\n-    if (currentContext.isValid()) {\n+    if (addTrace) {",
+      "id": "PRRT_kwDODJKVX87EELEq",
+      "opened": "2026-12-14T21:31:50Z",
+      "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/log4j/contextdata/v2_7/SpanDecoratingContextDataInjector.java",
+      "replies": [
+        {
+          "at": "2026-12-14T21:40:49Z",
+          "body": "Implemented in `bab55e98`. Generated correlation writes now follow baggage writes in both paths; the real-event scenario is shared, redundant provider assertions are removed, and the legacy opt-out regression remains. Spotless and all five targeted suites passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4920648419"
+        }
+      ],
+      "reviewed": "2416f62869de9647da196fafe759f11dcbf8eaff",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4920537671"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Apply the following trace-correlation readability change directly to #21910 on open-telemetry/opentelemetry-java-instrumentation:copilot/log4j-baggage-update. Keep the assigned branch. Do not rename it or create a replacement branch or a follow-up PR. If GitHub creates a follow-up branch itself, keep its assigned name.\n\nAdd only the exact comment below above `boolean addTrace` in `SpanDecoratingContextDataInjector.injectContextData`, the legacy Java-agent Log4j 2.7 injector. Leave the existing short-circuit expression, the 2.17 provider, write order, and all behavior unchanged. Do not introduce a separate boolean here: the lookup must remain skipped without a valid span. No test or resource-cache coverage changes.\n\n```java\n// Without a trace ID, the other correlation fields don't identify a trace.\n// Check only the trace ID to avoid extra lookups on the logging hot path.\n```\n\nRun scoped Spotless apply and the relevant existing tests, and report any checks you could not run.",
+      "created": "2026-12-14T22:28:28Z",
+      "hunk": "@@ -43,33 +43,28 @@ public SpanDecoratingContextDataInjector(ContextDataInjector delegate) {\n   public StringMap injectContextData(List<Property> list, StringMap stringMap) {\n     StringMap contextData = delegate.injectContextData(list, stringMap);\n \n-    if (contextData.containsKey(TRACE_ID_KEY)) {\n-      // Assume already instrumented event if traceId is present.\n-      return staticContextData.isEmpty() ? contextData : newContextData(contextData);\n-    }\n-\n     Context context = Context.current();\n     SpanContext currentContext = Span.fromContext(context).getSpanContext();\n+    boolean addTrace = currentContext.isValid() && !contextData.containsKey(TRACE_ID_KEY);",
+      "id": "PRRT_kwDODJKVX87EFu5W",
+      "opened": "2026-12-14T22:28:27Z",
+      "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/log4j/contextdata/v2_7/SpanDecoratingContextDataInjector.java",
+      "replies": [
+        {
+          "at": "2026-12-14T22:36:05Z",
+          "body": "Added in `27c13967`. Scoped Spotless and the default, baggage, and custom-key tests passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4921301034"
+        }
+      ],
+      "reviewed": "bab55e98cd9a024a7137ec2a21db2b2715ff97e3",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4921216674"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Apply the following test-name cleanup directly to #21910 on open-telemetry/opentelemetry-java-instrumentation:copilot/log4j-baggage-update. Keep the assigned branch. Do not rename it or create a replacement branch or follow-up PR. If GitHub creates a follow-up branch itself, keep its assigned name.\n\n- In `Log4j27Test`, rename `preservesApplicationBaggageWhenDisabled` to `preservesThreadContextValueWhenBaggageCaptureIsDisabled`.\n- In `Log4j2BaggageTest`, rename `baggageAndResourcesOverwriteApplicationContextWithoutChangingIt` to `baggageAndResourceCollisionsLeaveThreadContextUnchanged`.\n- In `LibraryLog4j2BaggageTest`, rename `cachedContextDataCannotBeMutated` to `emptyContextDataFallbackIsReadOnly`.\n\nKeep the `AutoLog4j*` class names and Gradle selectors as they are. The empty-context rename describes the existing test only; do not change resource-cache coverage.\n\nMake name changes only. Keep assertions, fixtures, scenario data, test configuration and production behavior unchanged. Run scoped Spotless apply and the relevant existing tests; report checks you could not run.",
+      "created": "2026-12-14T23:42:12Z",
+      "hunk": "@@ -43,4 +48,59 @@ void testResourceAttributes() {\n           assertThat(event.getContextData().get(\"telemetry.sdk.language\")).isEqualTo(\"java\");\n         });\n   }\n+\n+  @Test\n+  void preservesApplicationBaggageWhenDisabled() {",
+      "id": "PRRT_kwDODJKVX87EHeEI",
+      "opened": "2026-12-14T23:42:11Z",
+      "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.7/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/log4j/contextdata/v2_7/Log4j27Test.java",
+      "replies": [
+        {
+          "at": "2026-12-14T23:50:14Z",
+          "body": "Done in `e3d7a5cf`. Scoped Spotless and all six relevant test suites passed; CodeQL skipped analysis for the trivial test-name-only change.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4922050586"
+        }
+      ],
+      "reviewed": "6324f6e3cfab435dc5265fa75119f50b0e62ff35",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21910#discussion_r4921976597"
+    }
+  ]
+}

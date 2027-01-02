@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "290a21b09e19428dc7b6b439c542512bc8f7e0bf959fc7560a7f1f26530e7860",
+  "input_digest": "469397361b4cf7358cf132c448805164aa5bd226ee763c2dfbbe57cc5edbd814",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/58e57d116f8dcea6d3df8fdafba4aee432cb0e29/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/1f1ab75dcf4a3cc356734d94738dbf1af28db835/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/5548af34419b6342225f27de0ab9f2d660445cfb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: gen_ai.usage.cache_read.input_tokens\n        note: >\n          Corresponds to `usage.cache_read_input_tokens` in the model response.\n          Anthropic reports this separately from `input_tokens`.\n          This value MUST be added to the Anthropic `input_tokens` to compute `gen_ai.usage.input_tokens`.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/1f1ab75dcf4a3cc356734d94738dbf1af28db835/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: gen_ai.usage.cache_read.input_tokens\n        note: >\n          Anthropic reports this separately from `input_tokens`.\n          This value MUST be added to the Anthropic `input_tokens` to compute `gen_ai.usage.input_tokens`.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/58e57d116f8dcea6d3df8fdafba4aee432cb0e29/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7FL0hY",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

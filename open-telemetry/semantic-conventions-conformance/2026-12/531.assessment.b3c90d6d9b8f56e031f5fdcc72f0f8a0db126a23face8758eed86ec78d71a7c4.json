@@ -1,0 +1,331 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "9a7f6ba5d882335a394a46cf17ec29c20c87171d53722af3b22506e0fa7c7c8e",
+  "input_digest": "b3c90d6d9b8f56e031f5fdcc72f0f8a0db126a23face8758eed86ec78d71a7c4",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2c30bcc05f2bc768cabf80c8b21260e877292013/tools/gen-ai/runner/src/genai_conformance/versions.env",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2c30bcc05f2bc768cabf80c8b21260e877292013/scenarios/gen-ai/python/openai/opentelemetry-openai/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/tools/gen-ai/runner/src/genai_conformance/versions.env",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/scenarios/gen-ai/python/openai/opentelemetry-openai/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/0a37eaee5565c07ac84e3728bf0d81a2eae879a0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    \"gen_ai.client.embeddings\": [\n      \"gen_ai.embeddings.dimension.count\",\n      \"gen_ai.operation.name\",\n      \"gen_ai.provider.name\",\n      \"gen_ai.request.encoding_formats\",\n      \"gen_ai.request.model\",\n      \"gen_ai.response.model\",\n      \"gen_ai.usage.input_tokens\",\n      \"server.address\",\n      \"server.port\"\n    ],",
+          "path": "scenarios/gen-ai/python/openai/opentelemetry-openai/data.json",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/scenarios/gen-ai/python/openai/opentelemetry-openai/data.json"
+        },
+        "reviewed": {
+          "excerpt": "    \"gen_ai.embeddings.client\": [\n      \"gen_ai.embeddings.dimension.count\",\n      \"gen_ai.operation.name\",\n      \"gen_ai.provider.name\",\n      \"gen_ai.request.encoding_formats\",\n      \"gen_ai.request.model\",\n      \"gen_ai.response.model\",\n      \"gen_ai.usage.input_tokens\",\n      \"server.address\",\n      \"server.port\"\n    ]",
+          "path": "scenarios/gen-ai/python/openai/opentelemetry-openai/data.json",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2c30bcc05f2bc768cabf80c8b21260e877292013/scenarios/gen-ai/python/openai/opentelemetry-openai/data.json"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6_8-Y1",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2c30bcc05f2bc768cabf80c8b21260e877292013/tools/gen-ai/runner/tests/test_genai_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/tools/gen-ai/runner/tests/test_genai_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/0a37eaee5565c07ac84e3728bf0d81a2eae879a0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def test_span_kind_tells_the_two_invoke_agent_types_apart(\n    classify_span,\n) -> None:\n    attributes = {\"gen_ai.operation.name\": \"invoke_agent\"}\n\n    assert classify_span(\"\", \"client\", attributes) == {\n        \"gen_ai.client.invoke_agent\"\n    }\n    assert classify_span(\"\", \"internal\", attributes) == {\n        \"gen_ai.invoke_agent.internal\"\n    }",
+          "path": "tools/gen-ai/runner/tests/test_genai_coverage.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/tools/gen-ai/runner/tests/test_genai_coverage.py"
+        },
+        "reviewed": {
+          "excerpt": "def test_span_kind_tells_the_two_invoke_agent_types_apart(\n    classify_span,\n) -> None:\n    attributes = {\"gen_ai.operation.name\": \"invoke_agent\"}\n\n    assert classify_span(\"\", \"client\", attributes) == {\n        \"gen_ai.invoke_agent.client\"\n    }\n    assert classify_span(\"\", \"internal\", attributes) == {\n        \"gen_ai.invoke_agent.internal\"\n    }",
+          "path": "tools/gen-ai/runner/tests/test_genai_coverage.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2c30bcc05f2bc768cabf80c8b21260e877292013/tools/gen-ai/runner/tests/test_genai_coverage.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6_8-ZQ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2c30bcc05f2bc768cabf80c8b21260e877292013/tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2c30bcc05f2bc768cabf80c8b21260e877292013/tools/gen-ai/runner/tests/test_genai_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/tools/gen-ai/runner/tests/test_genai_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/59e009ca1ae0b3340020b25cc30f9208a93015c9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        matched = {\n            t if t in spans else _FOLDED_INTO.get(t, t) for t in matched\n        }\n        matched = {t for t in matched if t in spans} or matched\n\n        # Span kind separates otherwise identical types, e.g. an agent invoked\n        # over the wire (client) from one running in-process (internal).\n        of_this_kind = {\n            span_type\n            for span_type in matched\n            if spans.get(span_type, {}).get(\"kind\") == kind\n        }\n        return of_this_kind or matched",
+          "path": "tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/tools/gen-ai/runner/src/genai_conformance/_coverage.py"
+        },
+        "reviewed": {
+          "excerpt": "        matched = {t for t in matched if t in spans} or matched\n\n        # Span kind separates otherwise identical types, e.g. an agent invoked\n        # over the wire (client) from one running in-process (internal).\n        of_this_kind = {\n            span_type\n            for span_type in matched\n            if spans.get(span_type, {}).get(\"kind\") == span_kind.lower()\n        }\n        return of_this_kind or matched",
+          "path": "tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2c30bcc05f2bc768cabf80c8b21260e877292013/tools/gen-ai/runner/src/genai_conformance/_coverage.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6_8-Zy",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/59e009ca1ae0b3340020b25cc30f9208a93015c9/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/tools/gen-ai/runner/tests/test_genai_policy.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/fa11bf39829f003fb719bdcb0f7ba27efa0e4ec3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "_invoke_agent_conditionally_expected := {\n\t\"gen_ai.response.finish_reasons\",\n\t\"gen_ai.usage.input_tokens\",\n\t\"gen_ai.usage.output_tokens\",\n}\n\n_conditionally_expected(op, span_type, level, attr) if {\n\top in _invoke_agent_ops\n\tspan_type == \"gen_ai.invoke_agent.internal\"\n\tlevel == \"recommended_conditional\"\n\tattr in _invoke_agent_conditionally_expected\n}\n\n_attr_expected(_, _, level, attr) if _level_expected(level, attr)\n\n_attr_expected(op, span_type, level, attr) if {\n\t_conditionally_expected(op, span_type, level, attr)\n}\n\n_expected_for_op(op, kind) := expected if {\n\tdata[\"coverage-model\"].spans\n\tsome span_type\n\t_matching_span_type(op, kind, span_type)\n\tattrs := data[\"coverage-model\"].spans[span_type].attributes\n\texpected := { attr |\n\t\tsome attr, level in attrs",
+          "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego"
+        },
+        "reviewed": {
+          "excerpt": "_level_expected(level, _) if {\n\tlevel == \"required\"\n}\n\n_level_expected(level, attr) if {\n\tlevel == \"recommended\"\n\tnot _excluded_recommended[attr]\n}\n\n_expected_for_op(op, kind) := expected if {\n\tdata[\"coverage-model\"].spans\n\tsome span_type\n\t_matching_span_type(op, kind, span_type)\n\tattrs := data[\"coverage-model\"].spans[span_type].attributes\n\texpected := { attr |\n\t\tsome attr, level in attrs\n\t\t_level_expected(level, attr)\n\t}\n}",
+          "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/59e009ca1ae0b3340020b25cc30f9208a93015c9/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6_9Ww-",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_at_or_before_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/59e009ca1ae0b3340020b25cc30f9208a93015c9/tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/59e009ca1ae0b3340020b25cc30f9208a93015c9/scenarios/gen-ai/python/openai/opentelemetry-langchain-openai/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/tools/gen-ai/runner/src/genai_conformance/_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/scenarios/gen-ai/python/openai/opentelemetry-langchain-openai/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/3887e6a949f0969d83143d4865a38435e9d5a2e6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      \"gen_ai.usage.input_tokens\",\n      \"gen_ai.usage.output_tokens\",\n      \"gen_ai.usage.reasoning.output_tokens\"\n    ],\n    \"gen_ai.invoke_agent.internal\": [\n      \"gen_ai.operation.name\"\n    ]\n  },\n  \"events\": {",
+          "path": "scenarios/gen-ai/python/openai/opentelemetry-langchain-openai/data.json",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/scenarios/gen-ai/python/openai/opentelemetry-langchain-openai/data.json"
+        },
+        "reviewed": {
+          "excerpt": "      \"gen_ai.usage.input_tokens\",\n      \"gen_ai.usage.output_tokens\",\n      \"gen_ai.usage.reasoning.output_tokens\"\n    ]\n  },\n  \"events\": {",
+          "path": "scenarios/gen-ai/python/openai/opentelemetry-langchain-openai/data.json",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/59e009ca1ae0b3340020b25cc30f9208a93015c9/scenarios/gen-ai/python/openai/opentelemetry-langchain-openai/data.json"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6_9Wwi",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/59e009ca1ae0b3340020b25cc30f9208a93015c9/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/tools/gen-ai/runner/tests/test_genai_policy.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "_matching_span_type(op, kind, span_type) if {\n\tnot op in _inference_ops\n\tspan_type in {\n\t\tsprintf(\"gen_ai.%v\", [op]),\n\t\tsprintf(\"gen_ai.%v.%v\", [op, kind]),\n\t\tsprintf(\"gen_ai.%v.%v\", [kind, op]),\n\t}\n\tdata[\"coverage-model\"].spans[span_type].kind == kind\n}",
+          "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego"
+        },
+        "reviewed": {
+          "excerpt": "_matching_span_type(op, kind, span_type) if {\n\tnot op in {\"chat\", \"generate_content\", \"text_completion\"}\n\tdata[\"coverage-model\"].spans[span_type]\n\tstartswith(span_type, sprintf(\"gen_ai.%v\", [op]))\n\tendswith(span_type, sprintf(\".%v\", [kind]))\n}",
+          "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/59e009ca1ae0b3340020b25cc30f9208a93015c9/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6_9WxZ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fa11bf39829f003fb719bdcb0f7ba27efa0e4ec3/scenarios/gen-ai/python/pydantic-ai/native/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/scenarios/gen-ai/python/pydantic-ai/native/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/4011cb349412d6d8f81bf6a6a6544e8170dc0d38"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      \"context\": {\n        \"attribute_key\": \"pydantic_ai.all_messages\"\n      }\n    },\n    {\n      \"id\": \"genai_expected_attribute_missing\",\n      \"message\": \"Span 'invoke_agent weather_assistant' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'\",\n      \"signal_type\": \"span\",\n      \"signal_name\": \"invoke_agent weather_assistant\",\n      \"context\": {\n        \"missing_attribute\": \"gen_ai.response.finish_reasons\",\n        \"operation\": \"invoke_agent\"\n      }\n    },",
+          "path": "scenarios/gen-ai/python/pydantic-ai/native/data.json",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/scenarios/gen-ai/python/pydantic-ai/native/data.json"
+        },
+        "reviewed": {
+          "excerpt": "      \"context\": {\n        \"attribute_key\": \"pydantic_ai.all_messages\"\n      }\n    }\n  ]\n}",
+          "path": "scenarios/gen-ai/python/pydantic-ai/native/data.json",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fa11bf39829f003fb719bdcb0f7ba27efa0e4ec3/scenarios/gen-ai/python/pydantic-ai/native/data.json"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6_-CTV",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fa11bf39829f003fb719bdcb0f7ba27efa0e4ec3/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/4aa26daf6ae301386a75fad844be77b57ea4d810"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "_invoke_agent_conditionally_expected := {\n\t\"gen_ai.response.finish_reasons\",\n\t\"gen_ai.usage.input_tokens\",\n\t\"gen_ai.usage.output_tokens\",\n}\n\n_conditionally_expected(op, span_type, level, attr) if {\n\top in _invoke_agent_ops\n\tspan_type == \"gen_ai.invoke_agent.internal\"\n\tlevel == \"recommended_conditional\"\n\tattr in _invoke_agent_conditionally_expected\n}",
+          "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego"
+        },
+        "reviewed": {
+          "excerpt": "_conditionally_expected(op, span_type, level, attr) if {\n\top in _invoke_agent_ops\n\tspan_type == \"gen_ai.invoke_agent.internal\"\n\tlevel == \"recommended_conditional\"\n\tnot _excluded_recommended[attr]\n}",
+          "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fa11bf39829f003fb719bdcb0f7ba27efa0e4ec3/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6_-CUD",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4aa26daf6ae301386a75fad844be77b57ea4d810/scenarios/gen-ai/python/pydantic-ai/native/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/scenarios/gen-ai/python/pydantic-ai/native/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/ac5951999ecdcd1a688a1476d14592cc20d00b95"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        \"attribute_key\": \"pydantic_ai.all_messages\"\n      }\n    },\n    {\n      \"id\": \"genai_expected_attribute_missing\",\n      \"message\": \"Span 'invoke_agent weather_assistant' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'\",",
+          "path": "scenarios/gen-ai/python/pydantic-ai/native/data.json",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/scenarios/gen-ai/python/pydantic-ai/native/data.json"
+        },
+        "reviewed": {
+          "excerpt": "        \"attribute_key\": \"pydantic_ai.all_messages\"\n      }\n    },\n    {\n      \"id\": \"genai_expected_attribute_missing\",\n      \"message\": \"Span 'invoke_agent weather_assistant' (operation 'invoke_agent') is missing expected attribute 'gen_ai.request.model'\",\n      \"signal_type\": \"span\",\n      \"signal_name\": \"invoke_agent weather_assistant\",\n      \"context\": {\n        \"missing_attribute\": \"gen_ai.request.model\",\n        \"operation\": \"invoke_agent\"\n      }\n    },\n    {\n      \"id\": \"genai_expected_attribute_missing\",\n      \"message\": \"Span 'invoke_agent weather_assistant' (operation 'invoke_agent') is missing expected attribute 'gen_ai.response.finish_reasons'\",",
+          "path": "scenarios/gen-ai/python/pydantic-ai/native/data.json",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4aa26daf6ae301386a75fad844be77b57ea4d810/scenarios/gen-ai/python/pydantic-ai/native/data.json"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6_-T_S",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4aa26daf6ae301386a75fad844be77b57ea4d810/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/49c51802a7fda3d1f54df31e25dbb33c1888866f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "_span_name_keyed_attr[\"retrieval\"]         := \"gen_ai.data_source.id\"\n\n# Internal retrieval spans are named `{op}` only, so they key on no attribute.\n_span_name_key(op, kind) := \"\" if _unkeyed_span_name(op, kind)\n\n_span_name_key(op, kind) := _span_name_keyed_attr[op] if {\n\tnot _unkeyed_span_name(op, kind)\n}\n\n_unkeyed_span_name(op, kind) if {\n\top == \"retrieval\"\n\tkind == \"internal\"\n}",
+          "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego"
+        },
+        "reviewed": {
+          "excerpt": "_span_name_keyed_attr[\"retrieval\"]         := \"gen_ai.data_source.id\"\n\n# Span name SHOULD be `{op}` (when the keyed attribute is absent) or\n# `{op} {value}` (when present). Mirrors the \"SHOULD append when known\"\n# guidance in semconv.",
+          "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4aa26daf6ae301386a75fad844be77b57ea4d810/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6_-T_l",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4aa26daf6ae301386a75fad844be77b57ea4d810/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/tools/gen-ai/runner/tests/test_genai_policy.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/49c51802a7fda3d1f54df31e25dbb33c1888866f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "_span_name_keyed_attr[\"invoke_workflow\"]   := \"gen_ai.agent.name\"",
+          "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego"
+        },
+        "reviewed": {
+          "excerpt": "_span_name_keyed_attr[\"invoke_workflow\"]   := \"gen_ai.workflow.name\"",
+          "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4aa26daf6ae301386a75fad844be77b57ea4d810/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6_-T_x",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/49c51802a7fda3d1f54df31e25dbb33c1888866f/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/49c51802a7fda3d1f54df31e25dbb33c1888866f/scenarios/gen-ai/python/openai/opentelemetry-langchain-openai/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/scenarios/gen-ai/python/openai/opentelemetry-langchain-openai/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/324cb74be0b18789d338fdb5fdcbd7d16249b93c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    {\n      \"id\": \"missing_attribute\",\n      \"message\": \"Attribute 'gen_ai.workflow.name' does not exist in the registry.\",\n      \"signal_type\": \"span\",\n      \"signal_name\": \"invoke_workflow RunnableSequence\",\n      \"context\": {\n        \"attribute_key\": \"gen_ai.workflow.name\"\n      }\n    },\n    {\n      \"id\": \"genai_span_name_format\",\n      \"message\": \"invoke_workflow span name should be 'invoke_workflow', got 'invoke_workflow RunnableSequence'\",\n      \"signal_type\": \"span\",\n      \"signal_name\": \"invoke_workflow RunnableSequence\",\n      \"context\": {\n        \"expected_form\": \"invoke_workflow\",\n        \"keyed_attr\": \"gen_ai.agent.name\",\n        \"operation\": \"invoke_workflow\"\n      }\n    }\n  ]\n}",
+          "path": "scenarios/gen-ai/python/openai/opentelemetry-langchain-openai/data.json",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d607f64bfb16284edaaf768fa2e3b1058c78e339/scenarios/gen-ai/python/openai/opentelemetry-langchain-openai/data.json"
+        },
+        "reviewed": {
+          "excerpt": "    {\n      \"id\": \"missing_attribute\",\n      \"message\": \"Attribute 'gen_ai.workflow.name' does not exist in the registry.\",\n      \"signal_type\": \"span\",\n      \"signal_name\": \"invoke_workflow RunnableSequence\",\n      \"context\": {\n        \"attribute_key\": \"gen_ai.workflow.name\"\n      }\n    }\n  ]\n}",
+          "path": "scenarios/gen-ai/python/openai/opentelemetry-langchain-openai/data.json",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/49c51802a7fda3d1f54df31e25dbb33c1888866f/scenarios/gen-ai/python/openai/opentelemetry-langchain-openai/data.json"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6_-soR",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

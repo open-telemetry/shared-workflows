@@ -1,0 +1,31 @@
+{
+  "head": "af5e4a564d36d9755d20bb5fb07efbe34eb3af81",
+  "merge": "a9b614ac9ccc179de7521fd9d220a18743e6f2ac",
+  "merged": "2026-12-01T19:03:31Z",
+  "missing_roots": 0,
+  "number": 21775,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR directly on its current `open-telemetry/opentelemetry-java-instrumentation` head branch `otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-2b184021b51531b6dd7bbad9728e396216b75ed255a29654595785071524e871`. Do not create a follow-up PR as a workaround. Keep the existing branch and any branch GitHub assigns you; do not rename a branch or create a replacement branch.\n\nIn `instrumentation/finatra-2.9/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/finatra/v2_9/FinatraServerTest.scala`, change `@RegisterExtension val _: InstrumentationExtension` to `@RegisterExtension val extension: InstrumentationExtension`, matching `FinatraServerLatestTest`. Keep the annotation, type, initializer, and test lifecycle unchanged.\n\nIn the Scala registration bullet in `.github/instructions/java-tests.instructions.md`, require a named instance `@RegisterExtension` val on a `PER_CLASS` test class for extensions that need class-level callbacks. Remove the compiler-specific wildcard field verification caveat. Keep the existing examples and the explanation that JUnit does not scan companion-object fields. This is a consistency and portability change, not a bug fix for Finatra's current compiler. Keep the diff limited to these two files and run the relevant Finatra test if feasible.",
+      "created": "2026-12-01T18:24:38Z",
+      "hunk": "@@ -192,7 +192,9 @@ The remaining sections apply to test code and shared testing modules.\n \n - In Scala, register an extension that needs class-level callbacks, such as `InstrumentationExtension`\n   or an `AutoCleanupExtension` used with `deferAfterAll`, as an instance `@RegisterExtension val` on a\n-  `PER_CLASS` test class. JUnit does not scan the companion object's fields for registration.\n+  `PER_CLASS` test class. For `val _`, check that the suite's Scala compiler emits an",
+      "id": "PRRT_kwDODJKVX86-OAhb",
+      "opened": "2026-12-01T18:24:38Z",
+      "path": ".github/instructions/java-tests.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-01T18:32:07Z",
+          "body": "Updated in af5e4a56. The targeted Finatra test passed (22 tests, 2 skipped).",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21775#discussion_r4758993802"
+        }
+      ],
+      "reviewed": "990367f856a443a57eabb6552a677c86b876d551",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21775#discussion_r4758895443"
+    }
+  ]
+}

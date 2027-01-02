@@ -1,0 +1,502 @@
+{
+  "head": "2084c1ac56e566f24ea9732e0597ee246e50ab13",
+  "merge": "e89cf238ca45554924e8cff3f2961acdd096ec9d",
+  "merged": "2026-12-22T17:58:06Z",
+  "missing_roots": 0,
+  "number": 1274,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`GenerateContentScenario` still sends only `top_k`, so conformance never exercises the new request-tier extraction; the Vertex `traffic_type` fallback is also covered only by mocked responses. Add cassette-backed scenarios that assert the exact exported tier values and string types for both paths, as required by the [conformance rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md).",
+      "created": "2026-12-15T21:47:46Z",
+      "hunk": "@@ -340,6 +340,10 @@ def _apply_request_attributes(\n     invocation.frequency_penalty = config.frequency_penalty\n     invocation.presence_penalty = config.presence_penalty\n     invocation.seed = config.seed\n+    # Not present on GenerateContentConfig in older supported SDK versions.\n+    service_tier = getattr(config, \"service_tier\", None)\n+    if service_tier is not None:\n+        invocation.request_service_tier = service_tier.value",
+      "id": "PRRT_kwDOSbspP87Eq6p5",
+      "opened": "2026-12-15T21:47:48Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:28:32Z",
+          "body": "Addressed in [ca021876a](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274/commits/ca021876a1d7ecfa64491c309d3a5c010c969ec9).",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4956359508"
+        }
+      ],
+      "reviewed": "d81a17b4add6d57472e985d524220af2935fdb99",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4937336233"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`InferenceScenario` uses `create_request_parameters()`, which never includes `service_tier`, so conformance exercises the response tier from its cassette but not this new request attribute. Please extend an interactions scenario and its cassette to send a tier and assert the exact exported request tier and string type. The [instrumentation review rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md) require new attributes to be exercised by a scenario.",
+      "created": "2026-12-15T21:47:46Z",
+      "hunk": "@@ -1479,6 +1496,11 @@ def _apply_interaction_request_attributes(\n     previous_interaction_id = _get_field(request, \"previous_interaction_id\")\n     if isinstance(previous_interaction_id, str) and previous_interaction_id:\n         invocation.previous_response_id = previous_interaction_id\n+    service_tier = _get_field(request, \"service_tier\")\n+    if isinstance(invocation, InferenceInvocation) and isinstance(\n+        service_tier, str\n+    ):\n+        invocation.request_service_tier = service_tier",
+      "id": "PRRT_kwDOSbspP87Eq6q6",
+      "opened": "2026-12-15T21:47:48Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:28:33Z",
+          "body": "Addressed in [ca021876a](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274/commits/ca021876a1d7ecfa64491c309d3a5c010c969ec9).",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4956359703"
+        }
+      ],
+      "reviewed": "d81a17b4add6d57472e985d524220af2935fdb99",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4937336334"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new generate-content tier tests cover successful calls but do not assert request-tier retention on provider failure or response-tier retention after interrupted or early-closed streams. Add cassette-backed sync/async public-client tests for these cases, including content capture disabled, so finalization regressions cannot silently drop the tier. See the [instrumentation test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md).",
+      "created": "2026-12-15T21:47:47Z",
+      "hunk": "@@ -844,3 +850,66 @@ def test_output_token_metric_includes_reasoning_tokens(self):\n         ]\n         self.assertEqual(len(output_points), 1)\n         self.assertEqual(output_points[0].sum, 456 + 17)\n+\n+    @unittest.skipUnless(_HAS_SERVICE_TIER, \"SDK predates service_tier\")\n+    def test_records_request_service_tier(self):\n+        self.set_instrumentor_constructor_kwarg(\n+            \"generate_content_config_key_allowlist\", AllowList(includes=[\"*\"])\n+        )\n+        self.configure_valid_response()",
+      "id": "PRRT_kwDOSbspP87Eq6rl",
+      "opened": "2026-12-15T21:47:48Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/nonstreaming_base.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:28:35Z",
+          "body": "Skipping async/error/early-close tests since tier reading is the same everywhere.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4956359866"
+        }
+      ],
+      "reviewed": "d81a17b4add6d57472e985d524220af2935fdb99",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4937336408"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The unrestricted `MagicMock` event and patched `interactions.create` bypass SDK parsing, so this test cannot detect service-tier field mismatches. Replace this setup with cassette-backed sync/async client streams while retaining the span and timing-metric assertions. Include interrupted and early-closed streams with both content-capture modes to cover tier retention during finalization, following the [instrumentation test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-15T21:47:47Z",
+      "hunk": "@@ -826,3 +830,118 @@ async def test_absent_or_invalid_previous_interaction_id_is_not_recorded(\n     (span,) = span_exporter.get_finished_spans()\n     assert span.attributes is not None\n     assert \"gen_ai.request.previous_response.id\" not in span.attributes\n+\n+\n+@pytest.mark.parametrize(\"asynchronous\", [False, True])\n+@pytest.mark.parametrize(\"streaming\", [False, True])\n+@pytest.mark.parametrize(\"shape\", [\"kwargs\", \"request-dict\", \"request-model\"])\n+@pytest.mark.asyncio\n+async def test_service_tier(\n+    instrumented: None,\n+    sdk: _SDK,\n+    span_exporter: InMemorySpanExporter,\n+    metric_reader: InMemoryMetricReader,\n+    asynchronous: bool,\n+    streaming: bool,\n+    shape: str,\n+) -> None:\n+    sdk.response.service_tier = \"standard\"\n+    params = _request(\n+        {\n+            \"model\": \"gemini-2.5-flash\",\n+            \"input\": \"hello\",\n+            \"service_tier\": \"flex\",\n+            \"stream\": streaming,\n+        },\n+        shape,\n+    )\n+    client = Client(api_key=\"test-key\", vertexai=False)\n+    result = (\n+        await client.aio.interactions.create(**params)\n+        if asynchronous\n+        else client.interactions.create(**params)\n+    )\n+    if streaming:\n+        if asynchronous:\n+            _ = [chunk async for chunk in result]\n+        else:\n+            _ = list(result)\n+    (span,) = span_exporter.get_finished_spans()\n+    assert span.attributes is not None\n+    assert span.attributes[\"gen_ai.request.service_tier\"] == \"flex\"\n+    assert span.attributes[\"gen_ai.response.service_tier\"] == \"standard\"\n+    assert _metric_service_tiers(\n+        metric_reader, \"gen_ai.client.token.usage\"\n+    ) == {\"standard\"}\n+\n+\n+@pytest.mark.parametrize(\"asynchronous\", [False, True])\n+@pytest.mark.asyncio\n+async def test_service_tier_is_not_recorded_when_absent(\n+    instrumented: None,\n+    sdk: _SDK,\n+    span_exporter: InMemorySpanExporter,\n+    asynchronous: bool,\n+) -> None:\n+    sdk.response.service_tier = None\n+    params = {\"model\": \"gemini-2.5-flash\", \"input\": \"hello\"}\n+    client = Client(api_key=\"test-key\", vertexai=False)\n+    if asynchronous:\n+        await client.aio.interactions.create(**params)\n+    else:\n+        client.interactions.create(**params)\n+    (span,) = span_exporter.get_finished_spans()\n+    assert span.attributes is not None\n+    assert \"gen_ai.request.service_tier\" not in span.attributes\n+    assert \"gen_ai.response.service_tier\" not in span.attributes\n+\n+\n+@pytest.mark.parametrize(\"asynchronous\", [False, True])\n+@pytest.mark.asyncio\n+async def test_stream_records_service_tier_from_created_event(\n+    instrumented: None,\n+    sdk: _SDK,\n+    span_exporter: InMemorySpanExporter,\n+    metric_reader: InMemoryMetricReader,\n+    asynchronous: bool,\n+) -> None:\n+    created = MagicMock()\n+    created.event_type = \"interaction.created\"\n+    created.interaction.service_tier = \"priority\"",
+      "id": "PRRT_kwDOSbspP87Eq6s3",
+      "opened": "2026-12-15T21:47:48Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_request_parameters.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:28:38Z",
+          "body": "Addressed in [ca021876a](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274/commits/ca021876a1d7ecfa64491c309d3a5c010c969ec9).",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4956360195"
+        }
+      ],
+      "reviewed": "d81a17b4add6d57472e985d524220af2935fdb99",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4937336565"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This only asserts the tier for non-streaming get, although the changed extraction helper also serves streaming fetches. Existing stream/error tests never assert a service tier, so losing it during streaming finalization would pass. Please add cassette-backed sync/async streaming-fetch assertions, plus interrupted/early-close and capture-disabled cases, as required by the [instrumentation test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md).",
+      "created": "2026-12-15T21:47:47Z",
+      "hunk": "@@ -487,6 +487,15 @@ def test_response_model_and_status_recorded(self) -> None:\n             span.attributes[\"gen_ai.response.finish_reasons\"], (\"stop\",)\n         )\n \n+    def test_response_service_tier_recorded(self) -> None:\n+        self.configure_valid_fetch()\n+        self._interaction.service_tier = \"flex\"\n+        self.run_fetch(\"abc-123\")",
+      "id": "PRRT_kwDOSbspP87Eq6sU",
+      "opened": "2026-12-15T21:47:48Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/fetch_base.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:28:36Z",
+          "body": "Skipping async/error/early-close tests since tier reading is the same everywhere.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4956360045"
+        }
+      ],
+      "reviewed": "d81a17b4add6d57472e985d524220af2935fdb99",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4937336485"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new tests do not assert service tiers on provider failures, interrupted or early-closed streams, or streaming fetches, so regressions on those paths would go undetected. Add sync/async assertions for request-tier retention on failure and response-tier retention when a tier was received before interruption or closure, plus streaming-fetch coverage (`fetch_base.py:490–497`). These cases are required by the [instrumentation test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-16T23:59:37Z",
+      "hunk": "@@ -826,3 +830,118 @@ async def test_absent_or_invalid_previous_interaction_id_is_not_recorded(\n     (span,) = span_exporter.get_finished_spans()\n     assert span.attributes is not None\n     assert \"gen_ai.request.previous_response.id\" not in span.attributes\n+\n+\n+@pytest.mark.parametrize(\"asynchronous\", [False, True])\n+@pytest.mark.parametrize(\"streaming\", [False, True])\n+@pytest.mark.parametrize(\"shape\", [\"kwargs\", \"request-dict\", \"request-model\"])\n+@pytest.mark.asyncio\n+async def test_service_tier(",
+      "id": "PRRT_kwDOSbspP87FToab",
+      "opened": "2026-12-16T23:59:38Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_request_parameters.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:28:41Z",
+          "body": "Skipping async/error/early-close tests since tier reading is the same everywhere.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4956360466"
+        }
+      ],
+      "reviewed": "5dc35077995171f96f94d34248169a95d53ace09",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4955099129"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This removes `gcp.gen_ai.operation.config.service_tier` even when users explicitly allowlist it, but the package README's configuration-recording section is unchanged. Please document the replacement `gen_ai.request.service_tier` attribute, its independence from the allowlist, and the SDK-version limitations, as required by the [package documentation rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#package-documentation-readmerst).",
+      "created": "2026-12-17T00:15:42Z",
+      "hunk": "@@ -364,6 +368,7 @@ def _apply_request_attributes(\n             f\"{GCP_GENAI_OPERATION_CONFIG}.presence_penalty\",\n             f\"{GCP_GENAI_OPERATION_CONFIG}.seed\",\n             f\"{GCP_GENAI_OPERATION_CONFIG}.response_mime_type\",\n+            f\"{GCP_GENAI_OPERATION_CONFIG}.service_tier\",",
+      "id": "PRRT_kwDOSbspP87FT8sE",
+      "opened": "2026-12-17T00:15:43Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:28:44Z",
+          "body": "README does not list attributes; the removal of `gcp.gen_ai.operation.config.service_tier` is in the changelog.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4956360823"
+        }
+      ],
+      "reviewed": "b2dce3f2c2ed3aacb16651a753601366ac044401",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4955239716"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The metric lookup and tier-assertion loop duplicates `nonstreaming_base.py:909–916`; only the metric names differ. This leaves two copies of the same assertion logic to maintain. Move it into the shared `generate_content/base.py` test case and pass the expected tier and metric names from each variant, following the [duplication rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/copilot-instructions.md).",
+      "created": "2026-12-17T00:15:43Z",
+      "hunk": "@@ -368,3 +372,61 @@ def test_log_has_extra_genai_attributes(self):\n             )\n         finally:\n             context_api.detach(tok)\n+\n+    @unittest.skipUnless(\n+        _HAS_RESPONSE_SERVICE_TIER, \"SDK predates usage_metadata.service_tier\"\n+    )\n+    def test_records_request_and_response_service_tier(self):\n+        self.configure_valid_response(\n+            usage_metadata=GenerateContentResponseUsageMetadata(\n+                service_tier=\"flex\"\n+            )\n+        )\n+        self.configure_valid_response(text=\"Second response\")\n+\n+        self.generate_content(\n+            model=\"gemini-2.0-flash\",\n+            contents=\"Some input\",\n+            config={\"service_tier\": \"flex\"},\n+        )\n+\n+        span = self.otel.get_span_named(\"generate_content gemini-2.0-flash\")\n+        self.assertEqual(\n+            span.attributes[\"gen_ai.request.service_tier\"], \"flex\"\n+        )\n+        self.assertEqual(\n+            span.attributes[\"gen_ai.response.service_tier\"], \"flex\"\n+        )\n+        self._assert_metrics_response_service_tier(\"flex\")\n+\n+    def test_records_traffic_type_from_first_chunk_on_timing_metrics(self):\n+        self.configure_valid_response(\n+            usage_metadata=GenerateContentResponseUsageMetadata(\n+                traffic_type=\"PROVISIONED_THROUGHPUT\"\n+            )\n+        )\n+        self.configure_valid_response(text=\"Second response\")\n+\n+        self.generate_content(model=\"gemini-2.0-flash\", contents=\"Some input\")\n+\n+        span = self.otel.get_span_named(\"generate_content gemini-2.0-flash\")\n+        self.assertEqual(\n+            span.attributes[\"gen_ai.response.service_tier\"],\n+            \"PROVISIONED_THROUGHPUT\",\n+        )\n+        self._assert_metrics_response_service_tier(\"PROVISIONED_THROUGHPUT\")\n+\n+    def _assert_metrics_response_service_tier(self, expected):\n+        for name in (\n+            \"gen_ai.client.inference.duration\",\n+            \"gen_ai.client.inference.time_to_first_chunk\",\n+            \"gen_ai.client.inference.time_per_output_chunk\",\n+        ):\n+            metrics = self.otel.get_metrics_data_named(name)\n+            self.assertTrue(metrics)\n+            for metric in metrics:\n+                for point in metric.data.data_points:\n+                    self.assertEqual(",
+      "id": "PRRT_kwDOSbspP87FT8sq",
+      "opened": "2026-12-17T00:15:43Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/streaming_base.py",
+      "replies": [],
+      "reviewed": "b2dce3f2c2ed3aacb16651a753601366ac044401",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4955239779"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The conformance scenarios do not assert tiers for streaming generate-content, the Vertex `traffic_type` fallback, or interaction fetches. These modes therefore lack validation of the new attributes against the semantic conventions. Add exact tier assertions for these scenarios, including the first-chunk timing-tier behavior for streaming inference, per the [conformance requirements](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md#top-checks).",
+      "created": "2026-12-17T01:06:03Z",
+      "hunk": "@@ -79,3 +83,4 @@ def validate(self, report: LiveCheckReport) -> None:\n         assert [(attr[\"value\"], attr[\"type\"]) for attr in top_k] == [\n             (40, \"int\")\n         ], f\"Expected gen_ai.request.top_k [(40, 'int')] but saw {top_k}\"\n+        assert_service_tier(report, request=\"flex\", response=\"flex\")",
+      "id": "PRRT_kwDOSbspP87FVAYC",
+      "opened": "2026-12-17T01:06:04Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/conformance/generate_content.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:28:46Z",
+          "body": "generate_content and interactions conformance are addressed in [ca021876a](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274/commits/ca021876a1d7ecfa64491c309d3a5c010c969ec9); Vertex `traffic_type` and `interactions.get` are covered in unit/e2e tests.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4956361025"
+        }
+      ],
+      "reviewed": "a8ef1521db06f02491a88aaebe786ef82ac9d70e",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4955723986"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "For non-streaming calls, this only requires at least one timing metric to be absent. A call incorrectly emitting `time_to_first_chunk` alone still passes this check and the subsequent tier check when the tier is `None`. Check each metric's presence against `streaming` so both must be absent for non-streaming calls.",
+      "created": "2026-12-17T01:06:04Z",
+      "hunk": "@@ -0,0 +1,399 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+from __future__ import annotations\n+\n+import json\n+from collections.abc import Callable, Iterator\n+\n+try:\n+    import httpx\n+except ImportError:\n+    import httpx2 as httpx\n+import pytest\n+from google.genai import Client, types\n+\n+from opentelemetry.instrumentation.google_genai import (\n+    GoogleGenAiSdkInstrumentor,\n+)\n+from opentelemetry.instrumentation.google_genai.allowlist_util import AllowList\n+from opentelemetry.instrumentation.google_genai.interactions import (\n+    _HAS_INTERACTIONS,\n+)\n+from opentelemetry.sdk.logs import LoggerProvider\n+from opentelemetry.sdk.metrics import MeterProvider\n+from opentelemetry.sdk.metrics.export import InMemoryMetricReader\n+from opentelemetry.sdk.trace import TracerProvider\n+from opentelemetry.sdk.trace.export.in_memory_span_exporter import (\n+    InMemorySpanExporter,\n+)\n+from opentelemetry.test_util_genai.instrumentor import instrument\n+\n+if \"httpx_client\" not in types.HttpOptions.model_fields:\n+    pytest.skip(\n+        \"This SDK can't take an httpx client\", allow_module_level=True\n+    )\n+\n+_HAS_GEMINI_SERVICE_TIER = (\n+    \"service_tier\" in types.GenerateContentResponseUsageMetadata.model_fields\n+)\n+_TIMING_METRICS = (\n+    \"gen_ai.client.inference.time_to_first_chunk\",\n+    \"gen_ai.client.inference.time_per_output_chunk\",\n+)\n+_MODEL = \"gemini-2.5-flash\"\n+\n+# (tier on each streamed chunk, tier on timing metrics, tier on span and\n+# other metrics); the span keeps the last reported tier.\n+_STREAM_CASES = [\n+    pytest.param((\"flex\", \"flex\", \"flex\"), \"flex\", \"flex\", id=\"first-chunk\"),\n+    pytest.param(\n+        (\"flex\", \"priority\", \"priority\"), \"flex\", \"priority\", id=\"changes\"\n+    ),\n+    pytest.param((None, None, \"flex\"), None, \"flex\", id=\"late\"),\n+]\n+\n+_Handler = Callable[[httpx.Request], httpx.Response]\n+\n+\n+@pytest.fixture\n+def requests() -> list[dict[str, object]]:\n+    return []\n+\n+\n+@pytest.fixture\n+def instrumented(\n+    tracer_provider: TracerProvider,\n+    meter_provider: MeterProvider,\n+    logger_provider: LoggerProvider,\n+) -> Iterator[None]:\n+    with instrument(\n+        GoogleGenAiSdkInstrumentor(\n+            generate_content_config_key_allowlist=AllowList(includes=[\"*\"])\n+        ),\n+        tracer_provider=tracer_provider,\n+        meter_provider=meter_provider,\n+        logger_provider=logger_provider,\n+        content_capture=\"NO_CONTENT\",\n+    ):\n+        yield\n+\n+\n+def _client(\n+    requests: list[dict[str, object]],\n+    body: dict[str, object] | list[dict[str, object]],\n+    *,\n+    vertexai: bool = False,\n+) -> Client:\n+    def respond(request: httpx.Request) -> httpx.Response:\n+        requests.append(json.loads(request.content))\n+        if isinstance(body, dict):\n+            return httpx.Response(200, json=body)\n+        return httpx.Response(\n+            200,\n+            headers={\"content-type\": \"text/event-stream\"},\n+            content=_sse(body),\n+        )\n+\n+    return Client(\n+        api_key=\"test-key\",\n+        vertexai=vertexai,\n+        http_options=types.HttpOptions(\n+            httpx_client=httpx.Client(transport=httpx.MockTransport(respond))\n+        ),\n+    )\n+\n+\n+def _sse(events: list[dict[str, object]]) -> bytes:\n+    lines = []\n+    for event in events:\n+        event_type = event.get(\"event_type\")\n+        if isinstance(event_type, str):\n+            lines.append(f\"event: {event_type}\")\n+        lines.append(f\"data: {json.dumps(event)}\\n\")\n+    if lines[0].startswith(\"event: \"):\n+        lines.append(\"event: done\\ndata: [DONE]\\n\")\n+    return \"\\n\".join(lines).encode() + b\"\\n\"\n+\n+\n+def _span_tiers(\n+    span_exporter: InMemorySpanExporter,\n+) -> tuple[object, object]:\n+    (span,) = span_exporter.get_finished_spans()\n+    assert span.attributes is not None\n+    return (\n+        span.attributes.get(\"gen_ai.request.service_tier\"),\n+        span.attributes.get(\"gen_ai.response.service_tier\"),\n+    )\n+\n+\n+def _metric_tiers(metric_reader: InMemoryMetricReader) -> dict[str, set[object]]:\n+    metrics_data = metric_reader.get_metrics_data()\n+    assert metrics_data is not None\n+    return {\n+        metric.name: {\n+            (point.attributes or {}).get(\"gen_ai.response.service_tier\")\n+            for point in metric.data.data_points\n+        }\n+        for resource_metrics in metrics_data.resource_metrics\n+        for scope_metrics in resource_metrics.scope_metrics\n+        for metric in scope_metrics.metrics\n+    }\n+\n+\n+def _assert_metric_tiers(\n+    metric_reader: InMemoryMetricReader,\n+    *,\n+    tier: str | None,\n+    timing_tier: str | None = None,\n+    streaming: bool = False,\n+) -> None:\n+    tiers = _metric_tiers(metric_reader)\n+    assert \"gen_ai.client.inference.duration\" in tiers\n+    assert \"gen_ai.client.inference.operation.input_tokens\" in tiers\n+    assert all(name in tiers for name in _TIMING_METRICS) is streaming",
+      "id": "PRRT_kwDOSbspP87FVAY_",
+      "opened": "2026-12-17T01:06:04Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/test_service_tier.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:28:50Z",
+          "body": "Acknowledged, leaving as-is.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4956361491"
+        }
+      ],
+      "reviewed": "a8ef1521db06f02491a88aaebe786ef82ac9d70e",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4955724085"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Tier assertions cover successful synchronous calls, but not async generate-content/create/get calls or provider-error, interrupted-stream, and early-close paths. Those paths could lose the new attributes without failing existing tests. Add public-client tests asserting the request tier and any response tier received before finalization, as required by the [instrumentation test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-17T01:06:04Z",
+      "hunk": "@@ -0,0 +1,399 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+from __future__ import annotations\n+\n+import json\n+from collections.abc import Callable, Iterator\n+\n+try:\n+    import httpx\n+except ImportError:\n+    import httpx2 as httpx\n+import pytest\n+from google.genai import Client, types\n+\n+from opentelemetry.instrumentation.google_genai import (\n+    GoogleGenAiSdkInstrumentor,\n+)\n+from opentelemetry.instrumentation.google_genai.allowlist_util import AllowList\n+from opentelemetry.instrumentation.google_genai.interactions import (\n+    _HAS_INTERACTIONS,\n+)\n+from opentelemetry.sdk.logs import LoggerProvider\n+from opentelemetry.sdk.metrics import MeterProvider\n+from opentelemetry.sdk.metrics.export import InMemoryMetricReader\n+from opentelemetry.sdk.trace import TracerProvider\n+from opentelemetry.sdk.trace.export.in_memory_span_exporter import (\n+    InMemorySpanExporter,\n+)\n+from opentelemetry.test_util_genai.instrumentor import instrument\n+\n+if \"httpx_client\" not in types.HttpOptions.model_fields:\n+    pytest.skip(\n+        \"This SDK can't take an httpx client\", allow_module_level=True\n+    )\n+\n+_HAS_GEMINI_SERVICE_TIER = (\n+    \"service_tier\" in types.GenerateContentResponseUsageMetadata.model_fields\n+)\n+_TIMING_METRICS = (\n+    \"gen_ai.client.inference.time_to_first_chunk\",\n+    \"gen_ai.client.inference.time_per_output_chunk\",\n+)\n+_MODEL = \"gemini-2.5-flash\"\n+\n+# (tier on each streamed chunk, tier on timing metrics, tier on span and\n+# other metrics); the span keeps the last reported tier.\n+_STREAM_CASES = [\n+    pytest.param((\"flex\", \"flex\", \"flex\"), \"flex\", \"flex\", id=\"first-chunk\"),\n+    pytest.param(\n+        (\"flex\", \"priority\", \"priority\"), \"flex\", \"priority\", id=\"changes\"\n+    ),\n+    pytest.param((None, None, \"flex\"), None, \"flex\", id=\"late\"),\n+]\n+\n+_Handler = Callable[[httpx.Request], httpx.Response]\n+\n+\n+@pytest.fixture\n+def requests() -> list[dict[str, object]]:\n+    return []\n+\n+\n+@pytest.fixture\n+def instrumented(\n+    tracer_provider: TracerProvider,\n+    meter_provider: MeterProvider,\n+    logger_provider: LoggerProvider,\n+) -> Iterator[None]:\n+    with instrument(\n+        GoogleGenAiSdkInstrumentor(\n+            generate_content_config_key_allowlist=AllowList(includes=[\"*\"])\n+        ),\n+        tracer_provider=tracer_provider,\n+        meter_provider=meter_provider,\n+        logger_provider=logger_provider,\n+        content_capture=\"NO_CONTENT\",\n+    ):\n+        yield\n+\n+\n+def _client(\n+    requests: list[dict[str, object]],\n+    body: dict[str, object] | list[dict[str, object]],\n+    *,\n+    vertexai: bool = False,\n+) -> Client:\n+    def respond(request: httpx.Request) -> httpx.Response:\n+        requests.append(json.loads(request.content))\n+        if isinstance(body, dict):\n+            return httpx.Response(200, json=body)\n+        return httpx.Response(\n+            200,\n+            headers={\"content-type\": \"text/event-stream\"},\n+            content=_sse(body),\n+        )\n+\n+    return Client(\n+        api_key=\"test-key\",\n+        vertexai=vertexai,\n+        http_options=types.HttpOptions(\n+            httpx_client=httpx.Client(transport=httpx.MockTransport(respond))\n+        ),",
+      "id": "PRRT_kwDOSbspP87FVAYk",
+      "opened": "2026-12-17T01:06:04Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/test_service_tier.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:28:48Z",
+          "body": "Skipping async/error/early-close tests since tier reading is the same everywhere.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4956361293"
+        }
+      ],
+      "reviewed": "a8ef1521db06f02491a88aaebe786ef82ac9d70e",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4955724040"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Interaction tier assertions cover synchronous success only; async create/get, streaming fetch, provider errors, and interrupted or early-closed streams could lose tiers without failing these assertions. Add exact tier checks for those paths and a conformance case with a tier on the first `interaction.created` event to verify the eager timing-metric assignment. See the [test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests) and [conformance rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#conformance-tests).",
+      "created": "2026-12-17T01:16:47Z",
+      "hunk": "@@ -313,6 +313,16 @@ def _apply_response_identity(\n         invocation.response_model_name = interaction.model\n         if interaction.id:\n             invocation.response_id = interaction.id\n+        _apply_response_service_tier(invocation, interaction)\n+\n+\n+def _apply_response_service_tier(\n+    invocation: InferenceInvocation | FetchResponseInvocation,\n+    interaction: Interaction,\n+) -> None:\n+    service_tier = _get_field(interaction, \"service_tier\")\n+    if isinstance(service_tier, str):\n+        invocation.response_service_tier = service_tier",
+      "id": "PRRT_kwDOSbspP87FVMU8",
+      "opened": "2026-12-17T01:16:48Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:28:54Z",
+          "body": "Skipping async/error/early-close tests since tier reading is the same everywhere.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4956361944"
+        }
+      ],
+      "reviewed": "a6b5b0155064a1314539d61e42eb0bedaa4b3a51",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4955807278"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new generate-content tier tests cover successful synchronous calls only, leaving tier propagation during async calls, provider errors, interrupted streams, and early closure unchecked. Add exact tier assertions for those paths and a streaming conformance scenario with a tier on the first chunk, so lost tiers and incorrect timing-metric labels are caught. See the [test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests) and [conformance rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#conformance-tests).",
+      "created": "2026-12-17T01:16:47Z",
+      "hunk": "@@ -465,6 +470,13 @@ def _apply_response_attributes(\n         )\n         invocation.output_tokens = candidates_tokens + thinking_tokens\n     if response.usage_metadata is not None:\n+        # service_tier is reported by the Gemini API (missing in older\n+        # supported SDK versions), traffic_type by Vertex AI.\n+        service_tier = getattr(response.usage_metadata, \"service_tier\", None)\n+        if service_tier is None:\n+            service_tier = response.usage_metadata.traffic_type\n+        if service_tier is not None:\n+            invocation.response_service_tier = service_tier.value",
+      "id": "PRRT_kwDOSbspP87FVMUF",
+      "opened": "2026-12-17T01:16:48Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:28:52Z",
+          "body": "Skipping async/error/early-close tests since tier reading is the same everywhere.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4956361716"
+        }
+      ],
+      "reviewed": "a6b5b0155064a1314539d61e42eb0bedaa4b3a51",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4955807197"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Service-tier tests cover only synchronous, successful `generate_content` calls and fully drained streams, leaving async and error/early-close behavior unverified. Add async streaming/non-streaming coverage and assert that request tiers survive provider errors and received response tiers survive interrupted or closed streams. See the [test requirements](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-17T01:57:58Z",
+      "hunk": "@@ -340,6 +340,10 @@ def _apply_request_attributes(\n     invocation.frequency_penalty = config.frequency_penalty\n     invocation.presence_penalty = config.presence_penalty\n     invocation.seed = config.seed\n+    # Not present on GenerateContentConfig in older supported SDK versions.\n+    service_tier = getattr(config, \"service_tier\", None)\n+    if service_tier is not None:\n+        invocation.request_service_tier = service_tier.value",
+      "id": "PRRT_kwDOSbspP87FV68c",
+      "opened": "2026-12-17T01:57:59Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:28:56Z",
+          "body": "Skipping async/error/early-close tests since tier reading is the same everywhere.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4956362131"
+        }
+      ],
+      "reviewed": "ca021876a1d7ecfa64491c309d3a5c010c969ec9",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4956126880"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Only synchronous, non-streaming `interactions.get` asserts the new response tier, so losing it on async or streamed fetches would go undetected. Add exact tier assertions for those variants and fetch conformance, plus absence assertions when the response omits the tier or remains unparsed. See the [test requirements](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-17T01:57:59Z",
+      "hunk": "@@ -746,6 +756,7 @@ def _apply_fetched_interaction_attributes(\n             interaction itself carries no content.\n     \"\"\"\n     invocation.response_model_name = _get_field(response, \"model\")\n+    _apply_response_service_tier(invocation, response)",
+      "id": "PRRT_kwDOSbspP87FV69A",
+      "opened": "2026-12-17T01:57:59Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:28:59Z",
+          "body": "Skipping async/error/early-close tests since tier reading is the same everywhere.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4956362460"
+        }
+      ],
+      "reviewed": "ca021876a1d7ecfa64491c309d3a5c010c969ec9",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4956126936"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Service-tier assertions for `interactions.create` cover only synchronous success paths, leaving async calls and failure/early-close finalization unverified. Add async streaming/non-streaming coverage, request-tier assertions on provider errors, and response/timing-tier assertions when a stream ends after `interaction.created` but before completion. Also exercise a tier on `interaction.created` in conformance; the continuation cassette only supplies it on completion (see the [test requirements](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests)).",
+      "created": "2026-12-17T01:57:59Z",
+      "hunk": "@@ -874,6 +885,12 @@ def _process_other_event(self, chunk: InteractionSSEEvent) -> None:\n         # hop ever completing.\n         if _get_field(chunk, \"event_type\") == \"interaction.created\":\n             self._close_hop(None)\n+            # Set eagerly so the streaming timing metrics carry\n+            # gen_ai.response.service_tier.\n+            if isinstance(self._self_invocation, InferenceInvocation):\n+                _apply_response_service_tier(\n+                    self._self_invocation, _get_field(chunk, \"interaction\")\n+                )",
+      "id": "PRRT_kwDOSbspP87FV69d",
+      "opened": "2026-12-17T01:57:59Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [
+        {
+          "at": "2026-12-17T02:29:00Z",
+          "body": "Skipping async/error/early-close tests since tier reading is the same everywhere.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4956362682"
+        }
+      ],
+      "reviewed": "ca021876a1d7ecfa64491c309d3a5c010c969ec9",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4956126978"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "Could we honor `HttpOptions.extra_body` here? I verified that with `service_tier=\"priority\"` and `extra_body={\"serviceTier\": \"flex\"}`, the SDK sends `flex` but the span records `priority`.",
+      "created": "2026-12-18T17:15:57Z",
+      "hunk": "@@ -340,6 +340,10 @@ def _apply_request_attributes(\n     invocation.frequency_penalty = config.frequency_penalty\n     invocation.presence_penalty = config.presence_penalty\n     invocation.seed = config.seed\n+    # Not present on GenerateContentConfig in older supported SDK versions.\n+    service_tier = getattr(config, \"service_tier\", None)\n+    if service_tier is not None:\n+        invocation.request_service_tier = service_tier.value",
+      "id": "PRRT_kwDOSbspP87GOx0n",
+      "opened": "2026-12-18T17:15:57Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py",
+      "replies": [
+        {
+          "at": "2026-12-22T17:07:16Z",
+          "body": "Done in [dfbecf8](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274/commits/dfbecf84de586d7cedd6162df98cc2c3b36dd139) - request tier now honors `extra_body` (config-level, then client-level) over `service_tier`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r5020928156"
+        }
+      ],
+      "reviewed": "ca021876a1d7ecfa64491c309d3a5c010c969ec9",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4980784898"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "Could we read Gemini’s `x-gemini-service-tier` response header too? An [unchanged recording](https://github.com/open-telemetry/opentelemetry-python-genai/blob/ca021876a1d7ecfa64491c309d3a5c010c969ec9/instrumentation/opentelemetry-instrumentation-google-genai/tests/cassettes/generate_content_server_tool_calling_conformance.yaml#L130-L131) has it, and SDK 1.32 and 2.8 expose the header even though they don’t parse the body’s tier. The SDK also exposes headers on streamed chunks, so we don’t have to wait for usage metadata when the header is present.",
+      "created": "2026-12-18T17:16:35Z",
+      "hunk": "@@ -465,6 +470,13 @@ def _apply_response_attributes(\n         )\n         invocation.output_tokens = candidates_tokens + thinking_tokens\n     if response.usage_metadata is not None:\n+        # service_tier is reported by the Gemini API (missing in older\n+        # supported SDK versions), traffic_type by Vertex AI.\n+        service_tier = getattr(response.usage_metadata, \"service_tier\", None)",
+      "id": "PRRT_kwDOSbspP87GOy6f",
+      "opened": "2026-12-18T17:16:35Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py",
+      "replies": [
+        {
+          "at": "2026-12-22T17:07:17Z",
+          "body": "Done in [dfbecf8](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274/commits/dfbecf84de586d7cedd6162df98cc2c3b36dd139) - response tier falls back to the `x-gemini-service-tier` header, including on streamed chunks.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r5020928512"
+        }
+      ],
+      "reviewed": "ca021876a1d7ecfa64491c309d3a5c010c969ec9",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4980792417"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "An explicit extra-body override such as `serviceTier: null` replaces a configured `flex` tier in the outgoing request, but this string-only check falls through and records `flex` anyway. Distinguish an absent key from a present non-string value so the request-tier attribute reflects the actual request rather than the overridden configuration.",
+      "created": "2026-12-19T01:49:39Z",
+      "hunk": "@@ -325,10 +334,66 @@ async def _to_tool_definition_async(\n     return _to_tool_definition_common(tool)\n \n \n+def _get_client_http_options(\n+    models: Models | AsyncModels,\n+) -> HttpOptions | None:\n+    # Private SDK fields with no public accessor; tolerate their removal.\n+    http_options = getattr(\n+        getattr(models, \"_api_client\", None), \"_http_options\", None\n+    )\n+    return http_options if isinstance(http_options, HttpOptions) else None\n+\n+\n+def _get_request_service_tier(\n+    config: GenerateContentConfig, client_http_options: HttpOptions | None\n+) -> str | None:\n+    # The SDK merges extra_body over the request body last, and a config-level\n+    # extra_body replaces the client-level one instead of merging with it.\n+    extra_body = (\n+        config.http_options.extra_body\n+        if config.http_options is not None\n+        else None\n+    )\n+    if extra_body is None and client_http_options is not None:\n+        extra_body = client_http_options.extra_body\n+    if extra_body is not None:\n+        for key in (\"serviceTier\", \"service_tier\"):\n+            tier = extra_body.get(key)\n+            if isinstance(tier, str):\n+                return tier",
+      "id": "PRRT_kwDOSbspP87GZuO1",
+      "opened": "2026-12-19T01:49:39Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/generate_content.py",
+      "replies": [],
+      "reviewed": "dfbecf84de586d7cedd6162df98cc2c3b36dd139",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r4985540864"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "eternalcuriouslearner"
+      },
+      "body": "suggestion (non-blocking): _process_other_event passes _get_field(chunk, \"interaction\"), which can be None, while this parameter is annotated interaction: Interaction. Making it Interaction |  None (and guarding and service_tier here and at L1500 to match previous_interaction_id right above) keeps the type contract honest and avoids recording empty strings.                                  \n                                                                                                                                                                                                           ",
+      "created": "2026-12-22T04:08:47Z",
+      "hunk": "@@ -313,6 +313,16 @@ def _apply_response_identity(\n         invocation.response_model_name = interaction.model\n         if interaction.id:\n             invocation.response_id = interaction.id\n+        _apply_response_service_tier(invocation, interaction)\n+\n+\n+def _apply_response_service_tier(\n+    invocation: InferenceInvocation | FetchResponseInvocation,\n+    interaction: Interaction,\n+) -> None:",
+      "id": "PRRT_kwDOSbspP87HWjw2",
+      "opened": "2026-12-22T04:13:03Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [
+        {
+          "at": "2026-12-22T16:48:47Z",
+          "body": "Done in [db58be4](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274/commits/db58be4e57aa8e48443628def8087d90d79c00c4) - `interaction` is now `Interaction | None` and empty request/response tiers are skipped.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r5020668820"
+        }
+      ],
+      "reviewed": "5efd14bd23013ec5794839a5b0f23a9e66a292a5",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r5011574398"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This private type alias is never referenced; `Callable` is imported only to define it. Remove both the alias and that import, following the [dead-code guidance](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/AGENTS.md#guidelines).",
+      "created": "2026-12-22T16:24:24Z",
+      "hunk": "@@ -0,0 +1,597 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+from __future__ import annotations\n+\n+import json\n+from collections.abc import Callable, Iterator\n+\n+try:\n+    import httpx\n+except ImportError:\n+    import httpx2 as httpx\n+import pytest\n+from google.genai import Client, types\n+\n+from opentelemetry.instrumentation.google_genai import (\n+    GoogleGenAiSdkInstrumentor,\n+)\n+from opentelemetry.instrumentation.google_genai.allowlist_util import AllowList\n+from opentelemetry.instrumentation.google_genai.generate_content import (\n+    _get_client_http_options,\n+    _get_request_service_tier,\n+)\n+from opentelemetry.instrumentation.google_genai.interactions import (\n+    _HAS_INTERACTIONS,\n+)\n+from opentelemetry.sdk.logs import LoggerProvider\n+from opentelemetry.sdk.metrics import MeterProvider\n+from opentelemetry.sdk.metrics.export import InMemoryMetricReader\n+from opentelemetry.sdk.trace import TracerProvider\n+from opentelemetry.sdk.trace.export.in_memory_span_exporter import (\n+    InMemorySpanExporter,\n+)\n+from opentelemetry.test_util_genai.instrumentor import instrument\n+\n+if \"httpx_client\" not in types.HttpOptions.model_fields:\n+    pytest.skip(\"This SDK can't take an httpx client\", allow_module_level=True)\n+\n+_HAS_GEMINI_SERVICE_TIER = (\n+    \"service_tier\" in types.GenerateContentResponseUsageMetadata.model_fields\n+)\n+_TIMING_METRICS = (\n+    \"gen_ai.client.inference.time_to_first_chunk\",\n+    \"gen_ai.client.inference.time_per_output_chunk\",\n+)\n+_MODEL = \"gemini-2.5-flash\"\n+\n+# (tier on each streamed chunk, tier on timing metrics, tier on span and\n+# other metrics).\n+_STREAM_CASES = [\n+    pytest.param((\"flex\", \"flex\", \"flex\"), \"flex\", \"flex\", id=\"first-chunk\"),\n+    pytest.param((None, None, \"flex\"), None, \"flex\", id=\"late\"),\n+]\n+\n+_Handler = Callable[[httpx.Request], httpx.Response]",
+      "id": "PRRT_kwDOSbspP87Hqw0p",
+      "opened": "2026-12-22T16:24:26Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/test_service_tier.py",
+      "replies": [
+        {
+          "at": "2026-12-22T16:48:48Z",
+          "body": "Removed in [3b035f7](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274/commits/3b035f7bc7a5e16f4f59e0a890a514b6d167716e).",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r5020669137"
+        }
+      ],
+      "reviewed": "010bee366a13c036c4b192445af25489bcdd245e",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r5020336833"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This metric traversal is duplicated in `tests/test_service_tier_vcr.py:58–68`, although `opentelemetry.test_util_genai.metrics.collect_metric_attributes` already collects data-point attributes by metric name. Use that shared helper in both files and retain only the tier-specific projection locally, avoiding parallel implementations of metric collection.",
+      "created": "2026-12-22T16:24:25Z",
+      "hunk": "@@ -0,0 +1,597 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+from __future__ import annotations\n+\n+import json\n+from collections.abc import Callable, Iterator\n+\n+try:\n+    import httpx\n+except ImportError:\n+    import httpx2 as httpx\n+import pytest\n+from google.genai import Client, types\n+\n+from opentelemetry.instrumentation.google_genai import (\n+    GoogleGenAiSdkInstrumentor,\n+)\n+from opentelemetry.instrumentation.google_genai.allowlist_util import AllowList\n+from opentelemetry.instrumentation.google_genai.generate_content import (\n+    _get_client_http_options,\n+    _get_request_service_tier,\n+)\n+from opentelemetry.instrumentation.google_genai.interactions import (\n+    _HAS_INTERACTIONS,\n+)\n+from opentelemetry.sdk.logs import LoggerProvider\n+from opentelemetry.sdk.metrics import MeterProvider\n+from opentelemetry.sdk.metrics.export import InMemoryMetricReader\n+from opentelemetry.sdk.trace import TracerProvider\n+from opentelemetry.sdk.trace.export.in_memory_span_exporter import (\n+    InMemorySpanExporter,\n+)\n+from opentelemetry.test_util_genai.instrumentor import instrument\n+\n+if \"httpx_client\" not in types.HttpOptions.model_fields:\n+    pytest.skip(\"This SDK can't take an httpx client\", allow_module_level=True)\n+\n+_HAS_GEMINI_SERVICE_TIER = (\n+    \"service_tier\" in types.GenerateContentResponseUsageMetadata.model_fields\n+)\n+_TIMING_METRICS = (\n+    \"gen_ai.client.inference.time_to_first_chunk\",\n+    \"gen_ai.client.inference.time_per_output_chunk\",\n+)\n+_MODEL = \"gemini-2.5-flash\"\n+\n+# (tier on each streamed chunk, tier on timing metrics, tier on span and\n+# other metrics).\n+_STREAM_CASES = [\n+    pytest.param((\"flex\", \"flex\", \"flex\"), \"flex\", \"flex\", id=\"first-chunk\"),\n+    pytest.param((None, None, \"flex\"), None, \"flex\", id=\"late\"),\n+]\n+\n+_Handler = Callable[[httpx.Request], httpx.Response]\n+\n+\n+@pytest.fixture\n+def requests() -> list[dict[str, object]]:\n+    return []\n+\n+\n+@pytest.fixture\n+def instrumented(\n+    tracer_provider: TracerProvider,\n+    meter_provider: MeterProvider,\n+    logger_provider: LoggerProvider,\n+) -> Iterator[None]:\n+    with instrument(\n+        GoogleGenAiSdkInstrumentor(\n+            generate_content_config_key_allowlist=AllowList(includes=[\"*\"])\n+        ),\n+        tracer_provider=tracer_provider,\n+        meter_provider=meter_provider,\n+        logger_provider=logger_provider,\n+        content_capture=\"NO_CONTENT\",\n+    ):\n+        yield\n+\n+\n+def _client(\n+    requests: list[dict[str, object]],\n+    body: dict[str, object] | list[dict[str, object]],\n+    *,\n+    vertexai: bool = False,\n+    headers: dict[str, str] | None = None,\n+    extra_body: dict[str, object] | None = None,\n+) -> Client:\n+    def respond(request: httpx.Request) -> httpx.Response:\n+        requests.append(json.loads(request.content))\n+        if isinstance(body, dict):\n+            return httpx.Response(200, headers=headers, json=body)\n+        return httpx.Response(\n+            200,\n+            headers={\"content-type\": \"text/event-stream\", **(headers or {})},\n+            content=_sse(body),\n+        )\n+\n+    return Client(\n+        api_key=\"test-key\",\n+        vertexai=vertexai,\n+        http_options=types.HttpOptions(\n+            httpx_client=httpx.Client(transport=httpx.MockTransport(respond)),\n+            extra_body=extra_body,\n+        ),\n+    )\n+\n+\n+def _sse(events: list[dict[str, object]]) -> bytes:\n+    lines = []\n+    for event in events:\n+        event_type = event.get(\"event_type\")\n+        if isinstance(event_type, str):\n+            lines.append(f\"event: {event_type}\")\n+        lines.append(f\"data: {json.dumps(event)}\\n\")\n+    if lines[0].startswith(\"event: \"):\n+        lines.append(\"event: done\\ndata: [DONE]\\n\")\n+    return \"\\n\".join(lines).encode() + b\"\\n\"\n+\n+\n+def _span_tiers(\n+    span_exporter: InMemorySpanExporter,\n+) -> tuple[object, object]:\n+    (span,) = span_exporter.get_finished_spans()\n+    assert span.attributes is not None\n+    return (\n+        span.attributes.get(\"gen_ai.request.service_tier\"),\n+        span.attributes.get(\"gen_ai.response.service_tier\"),\n+    )\n+\n+\n+def _metric_tiers(\n+    metric_reader: InMemoryMetricReader,\n+) -> dict[str, set[object]]:\n+    metrics_data = metric_reader.get_metrics_data()\n+    assert metrics_data is not None\n+    return {\n+        metric.name: {\n+            (point.attributes or {}).get(\"gen_ai.response.service_tier\")\n+            for point in metric.data.data_points\n+        }\n+        for resource_metrics in metrics_data.resource_metrics\n+        for scope_metrics in resource_metrics.scope_metrics\n+        for metric in scope_metrics.metrics",
+      "id": "PRRT_kwDOSbspP87Hqw2A",
+      "opened": "2026-12-22T16:24:26Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/test_service_tier.py",
+      "replies": [
+        {
+          "at": "2026-12-22T16:48:50Z",
+          "body": "Both files use `collect_metric_attributes` now ([3b035f7](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274/commits/3b035f7bc7a5e16f4f59e0a890a514b6d167716e)).",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r5020669401"
+        }
+      ],
+      "reviewed": "010bee366a13c036c4b192445af25489bcdd245e",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r5020336957"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This deletes SDK internals and calls private extraction helpers rather than exercising an instrumented client, contrary to the [public-API test rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests). It verifies a synthetic state rather than supported-client behavior; remove this test and its private-helper imports, retaining the cassette-backed extra-body coverage.",
+      "created": "2026-12-22T16:24:25Z",
+      "hunk": "@@ -0,0 +1,597 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+from __future__ import annotations\n+\n+import json\n+from collections.abc import Callable, Iterator\n+\n+try:\n+    import httpx\n+except ImportError:\n+    import httpx2 as httpx\n+import pytest\n+from google.genai import Client, types\n+\n+from opentelemetry.instrumentation.google_genai import (\n+    GoogleGenAiSdkInstrumentor,\n+)\n+from opentelemetry.instrumentation.google_genai.allowlist_util import AllowList\n+from opentelemetry.instrumentation.google_genai.generate_content import (\n+    _get_client_http_options,\n+    _get_request_service_tier,\n+)\n+from opentelemetry.instrumentation.google_genai.interactions import (\n+    _HAS_INTERACTIONS,\n+)\n+from opentelemetry.sdk.logs import LoggerProvider\n+from opentelemetry.sdk.metrics import MeterProvider\n+from opentelemetry.sdk.metrics.export import InMemoryMetricReader\n+from opentelemetry.sdk.trace import TracerProvider\n+from opentelemetry.sdk.trace.export.in_memory_span_exporter import (\n+    InMemorySpanExporter,\n+)\n+from opentelemetry.test_util_genai.instrumentor import instrument\n+\n+if \"httpx_client\" not in types.HttpOptions.model_fields:\n+    pytest.skip(\"This SDK can't take an httpx client\", allow_module_level=True)\n+\n+_HAS_GEMINI_SERVICE_TIER = (\n+    \"service_tier\" in types.GenerateContentResponseUsageMetadata.model_fields\n+)\n+_TIMING_METRICS = (\n+    \"gen_ai.client.inference.time_to_first_chunk\",\n+    \"gen_ai.client.inference.time_per_output_chunk\",\n+)\n+_MODEL = \"gemini-2.5-flash\"\n+\n+# (tier on each streamed chunk, tier on timing metrics, tier on span and\n+# other metrics).\n+_STREAM_CASES = [\n+    pytest.param((\"flex\", \"flex\", \"flex\"), \"flex\", \"flex\", id=\"first-chunk\"),\n+    pytest.param((None, None, \"flex\"), None, \"flex\", id=\"late\"),\n+]\n+\n+_Handler = Callable[[httpx.Request], httpx.Response]\n+\n+\n+@pytest.fixture\n+def requests() -> list[dict[str, object]]:\n+    return []\n+\n+\n+@pytest.fixture\n+def instrumented(\n+    tracer_provider: TracerProvider,\n+    meter_provider: MeterProvider,\n+    logger_provider: LoggerProvider,\n+) -> Iterator[None]:\n+    with instrument(\n+        GoogleGenAiSdkInstrumentor(\n+            generate_content_config_key_allowlist=AllowList(includes=[\"*\"])\n+        ),\n+        tracer_provider=tracer_provider,\n+        meter_provider=meter_provider,\n+        logger_provider=logger_provider,\n+        content_capture=\"NO_CONTENT\",\n+    ):\n+        yield\n+\n+\n+def _client(\n+    requests: list[dict[str, object]],\n+    body: dict[str, object] | list[dict[str, object]],\n+    *,\n+    vertexai: bool = False,\n+    headers: dict[str, str] | None = None,\n+    extra_body: dict[str, object] | None = None,\n+) -> Client:\n+    def respond(request: httpx.Request) -> httpx.Response:\n+        requests.append(json.loads(request.content))\n+        if isinstance(body, dict):\n+            return httpx.Response(200, headers=headers, json=body)\n+        return httpx.Response(\n+            200,\n+            headers={\"content-type\": \"text/event-stream\", **(headers or {})},\n+            content=_sse(body),\n+        )\n+\n+    return Client(\n+        api_key=\"test-key\",\n+        vertexai=vertexai,\n+        http_options=types.HttpOptions(\n+            httpx_client=httpx.Client(transport=httpx.MockTransport(respond)),\n+            extra_body=extra_body,\n+        ),\n+    )\n+\n+\n+def _sse(events: list[dict[str, object]]) -> bytes:\n+    lines = []\n+    for event in events:\n+        event_type = event.get(\"event_type\")\n+        if isinstance(event_type, str):\n+            lines.append(f\"event: {event_type}\")\n+        lines.append(f\"data: {json.dumps(event)}\\n\")\n+    if lines[0].startswith(\"event: \"):\n+        lines.append(\"event: done\\ndata: [DONE]\\n\")\n+    return \"\\n\".join(lines).encode() + b\"\\n\"\n+\n+\n+def _span_tiers(\n+    span_exporter: InMemorySpanExporter,\n+) -> tuple[object, object]:\n+    (span,) = span_exporter.get_finished_spans()\n+    assert span.attributes is not None\n+    return (\n+        span.attributes.get(\"gen_ai.request.service_tier\"),\n+        span.attributes.get(\"gen_ai.response.service_tier\"),\n+    )\n+\n+\n+def _metric_tiers(\n+    metric_reader: InMemoryMetricReader,\n+) -> dict[str, set[object]]:\n+    metrics_data = metric_reader.get_metrics_data()\n+    assert metrics_data is not None\n+    return {\n+        metric.name: {\n+            (point.attributes or {}).get(\"gen_ai.response.service_tier\")\n+            for point in metric.data.data_points\n+        }\n+        for resource_metrics in metrics_data.resource_metrics\n+        for scope_metrics in resource_metrics.scope_metrics\n+        for metric in scope_metrics.metrics\n+    }\n+\n+\n+def _assert_metric_tiers(\n+    metric_reader: InMemoryMetricReader,\n+    *,\n+    tier: str | None,\n+    timing_tier: str | None = None,\n+    streaming: bool = False,\n+) -> None:\n+    tiers = _metric_tiers(metric_reader)\n+    assert \"gen_ai.client.inference.duration\" in tiers\n+    assert \"gen_ai.client.inference.operation.input_tokens\" in tiers\n+    assert all(name in tiers for name in _TIMING_METRICS) is streaming\n+    for name, values in tiers.items():\n+        expected = timing_tier if name in _TIMING_METRICS else tier\n+        assert values == {expected}, name\n+\n+\n+def _gemini_usage(tier: str | None) -> dict[str, object]:\n+    usage: dict[str, object] = {\n+        \"promptTokenCount\": 6,\n+        \"candidatesTokenCount\": 5,\n+        \"totalTokenCount\": 11,\n+    }\n+    if tier is not None:\n+        usage[\"serviceTier\"] = tier\n+    return usage\n+\n+\n+def _gemini_response(\n+    text: str,\n+    usage: dict[str, object],\n+    finish_reason: str | None = \"STOP\",\n+) -> dict[str, object]:\n+    candidate: dict[str, object] = {\n+        \"content\": {\"parts\": [{\"text\": text}], \"role\": \"model\"},\n+        \"index\": 0,\n+    }\n+    if finish_reason is not None:\n+        candidate[\"finishReason\"] = finish_reason\n+    return {\n+        \"candidates\": [candidate],\n+        \"usageMetadata\": usage,\n+        \"modelVersion\": _MODEL,\n+        \"responseId\": \"Ibo-aoj4EpSy1MkPsezpqQE\",\n+    }\n+\n+\n+@pytest.mark.skipif(\n+    not _HAS_GEMINI_SERVICE_TIER, reason=\"SDK predates service_tier\"\n+)\n+def test_generate_content_service_tier(\n+    instrumented: None,\n+    requests: list[dict[str, object]],\n+    span_exporter: InMemorySpanExporter,\n+    metric_reader: InMemoryMetricReader,\n+) -> None:\n+    client = _client(\n+        requests, _gemini_response(\"This is a test.\", _gemini_usage(\"flex\"))\n+    )\n+    client.models.generate_content(\n+        model=_MODEL,\n+        contents=\"Say this is a test\",\n+        config=types.GenerateContentConfig(service_tier=\"flex\"),\n+    )\n+\n+    assert requests[0][\"serviceTier\"] == \"flex\"\n+    assert _span_tiers(span_exporter) == (\"flex\", \"flex\")\n+    (span,) = span_exporter.get_finished_spans()\n+    assert span.attributes is not None\n+    assert \"gcp.gen_ai.operation.config.service_tier\" not in span.attributes\n+    _assert_metric_tiers(metric_reader, tier=\"flex\")\n+\n+\n+def test_generate_content_without_service_tier(\n+    instrumented: None,\n+    requests: list[dict[str, object]],\n+    span_exporter: InMemorySpanExporter,\n+    metric_reader: InMemoryMetricReader,\n+) -> None:\n+    client = _client(\n+        requests, _gemini_response(\"This is a test.\", _gemini_usage(None))\n+    )\n+    client.models.generate_content(model=_MODEL, contents=\"Say this is a test\")\n+\n+    assert _span_tiers(span_exporter) == (None, None)\n+    _assert_metric_tiers(metric_reader, tier=None)\n+\n+\n+def test_generate_content_vertex_traffic_type(\n+    instrumented: None,\n+    requests: list[dict[str, object]],\n+    span_exporter: InMemorySpanExporter,\n+    metric_reader: InMemoryMetricReader,\n+) -> None:\n+    usage = {**_gemini_usage(None), \"trafficType\": \"ON_DEMAND\"}\n+    client = _client(\n+        requests, _gemini_response(\"This is a test.\", usage), vertexai=True\n+    )\n+    client.models.generate_content(model=_MODEL, contents=\"Say this is a test\")\n+\n+    assert _span_tiers(span_exporter) == (None, \"ON_DEMAND\")\n+    _assert_metric_tiers(metric_reader, tier=\"ON_DEMAND\")\n+\n+\n+def test_generate_content_vertex_unspecified_traffic_type(\n+    instrumented: None,\n+    requests: list[dict[str, object]],\n+    span_exporter: InMemorySpanExporter,\n+) -> None:\n+    usage = {**_gemini_usage(None), \"trafficType\": \"TRAFFIC_TYPE_UNSPECIFIED\"}\n+    client = _client(\n+        requests, _gemini_response(\"This is a test.\", usage), vertexai=True\n+    )\n+    client.models.generate_content(model=_MODEL, contents=\"Say this is a test\")\n+\n+    assert _span_tiers(span_exporter) == (None, None)\n+\n+\n+_EXTRA_BODY_CASES = [\n+    pytest.param(\n+        None, None, {\"serviceTier\": \"priority\"}, \"priority\", id=\"client\"\n+    ),\n+    pytest.param(\n+        None,\n+        types.HttpOptions(extra_body={\"service_tier\": \"priority\"}),\n+        None,\n+        \"priority\",\n+        id=\"config-snake-case\",\n+    ),\n+    pytest.param(\n+        None,\n+        types.HttpOptions(extra_body={\"serviceTier\": \"standard\"}),\n+        {\"serviceTier\": \"priority\"},\n+        \"standard\",\n+        id=\"config-replaces-client\",\n+    ),\n+    pytest.param(\n+        None,\n+        types.HttpOptions(headers={\"x-test\": \"1\"}),\n+        {\"serviceTier\": \"priority\"},\n+        \"priority\",\n+        id=\"config-without-extra-body\",\n+    ),\n+    pytest.param(\n+        None,\n+        types.HttpOptions(extra_body={\"thinking\": True}),\n+        {\"serviceTier\": \"priority\"},\n+        None,\n+        id=\"config-extra-body-drops-client\",\n+    ),\n+]\n+if \"service_tier\" in types.GenerateContentConfig.model_fields:\n+    _EXTRA_BODY_CASES += [\n+        pytest.param(\n+            \"flex\",\n+            None,\n+            {\"serviceTier\": \"priority\"},\n+            \"priority\",\n+            id=\"client-overrides-config-tier\",\n+        ),\n+        pytest.param(\n+            \"flex\",\n+            types.HttpOptions(extra_body={\"service_tier\": \"priority\"}),\n+            None,\n+            \"priority\",\n+            id=\"config-extra-body-overrides-config-tier\",\n+        ),\n+        pytest.param(\n+            \"flex\",\n+            types.HttpOptions(extra_body={\"serviceTier\": None}),\n+            None,\n+            None,\n+            id=\"config-extra-body-null-overrides-config-tier\",\n+        ),\n+    ]\n+\n+\n+@pytest.mark.parametrize(\n+    \"config_tier,config_http_options,client_extra_body,expected\",\n+    _EXTRA_BODY_CASES,\n+)\n+def test_generate_content_extra_body_service_tier(\n+    instrumented: None,\n+    requests: list[dict[str, object]],\n+    span_exporter: InMemorySpanExporter,\n+    config_tier: str | None,\n+    config_http_options: types.HttpOptions | None,\n+    client_extra_body: dict[str, object] | None,\n+    expected: str | None,\n+) -> None:\n+    client = _client(\n+        requests,\n+        _gemini_response(\"This is a test.\", _gemini_usage(None)),\n+        extra_body=client_extra_body,\n+    )\n+    config: dict[str, object] = {\"http_options\": config_http_options}\n+    if config_tier is not None:\n+        config[\"service_tier\"] = config_tier\n+    client.models.generate_content(\n+        model=_MODEL,\n+        contents=\"Say this is a test\",\n+        config=types.GenerateContentConfig.model_validate(config),\n+    )\n+\n+    sent = requests[0].get(\"serviceTier\", requests[0].get(\"service_tier\"))\n+    assert sent == expected\n+    assert _span_tiers(span_exporter) == (expected, None)\n+\n+\n+def test_client_http_options_tolerates_missing_private_fields() -> None:\n+    client = Client(api_key=\"test\")\n+    del client.models._api_client._http_options\n+    assert _get_client_http_options(client.models) is None",
+      "id": "PRRT_kwDOSbspP87Hqw2l",
+      "opened": "2026-12-22T16:24:26Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/test_service_tier.py",
+      "replies": [
+        {
+          "at": "2026-12-22T16:48:51Z",
+          "body": "Removed in [3b035f7](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274/commits/3b035f7bc7a5e16f4f59e0a890a514b6d167716e).",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r5020669731"
+        }
+      ],
+      "reviewed": "010bee366a13c036c4b192445af25489bcdd245e",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r5020337025"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`interactions.create(..., service_tier=\"standard\", extra_body={\"service_tier\": \"flex\"})` sends `flex` but records `standard`; an extra-body-only tier is omitted. Resolve the tier using the SDK's override precedence, including explicit null, and preserve outer `extra_body` overrides when normalizing `request=...` calls.",
+      "created": "2026-12-22T17:16:28Z",
+      "hunk": "@@ -1490,6 +1507,13 @@ def _apply_interaction_request_attributes(\n     previous_interaction_id = _get_field(request, \"previous_interaction_id\")\n     if isinstance(previous_interaction_id, str) and previous_interaction_id:\n         invocation.previous_response_id = previous_interaction_id\n+    service_tier = _get_field(request, \"service_tier\")",
+      "id": "PRRT_kwDOSbspP87HsZD7",
+      "opened": "2026-12-22T17:16:29Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [
+        {
+          "at": "2026-12-22T17:31:44Z",
+          "body": "Fixed in [2084c1a](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274/commits/2084c1ac56e566f24ea9732e0597ee246e50ab13) - the request tier now takes `extra_body[\"service_tier\"]` over `service_tier` (explicit null records none), also when the call passes `request=...`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r5021259873"
+        }
+      ],
+      "reviewed": "23a77919ac6c879ca8357e5610a8e8f05cc8250c",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1274#discussion_r5021050712"
+    }
+  ]
+}

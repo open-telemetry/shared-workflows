@@ -1,0 +1,87 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a589a27012f08153d71f948ec2b5fb944dbbbff8146a5fcc06f4c41699cef939",
+  "input_digest": "4b602182ccd45da1adaa31aecc90e5605c766de2a94b58ac77e3b418dba6f75f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a2e1581fcac4179a5905500bca430b9dac3097e7/.github/workflows/release-dev.yml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/65746289be1d8193c87c82b69de40eb4e6036434/.github/workflows/release-dev.yml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/de8defa254e949f6d4e89c20f1b97599bd3bdf39"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        run: |\n          info=$(gh release view \"$TAG\" --json isDraft 2>/dev/null || true)",
+          "path": ".github/workflows/release-dev.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/65746289be1d8193c87c82b69de40eb4e6036434/.github/workflows/release-dev.yml"
+        },
+        "reviewed": {
+          "excerpt": "        run: |\n          info=$(gh release view \"$TAG\" --json databaseId,isDraft 2>/dev/null || true)",
+          "path": ".github/workflows/release-dev.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/a2e1581fcac4179a5905500bca430b9dac3097e7/.github/workflows/release-dev.yml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6BQ5qs",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a2e1581fcac4179a5905500bca430b9dac3097e7/.github/workflows/release-dev.yml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/65746289be1d8193c87c82b69de40eb4e6036434/.github/workflows/release-dev.yml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/de8defa254e949f6d4e89c20f1b97599bd3bdf39"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          is_draft=$(echo \"$info\" | jq -r .isDraft)\n          if [ \"$is_draft\" != \"true\" ]; then\n            echo \"Release '${TAG}' is already published; refusing to re-release.\"\n            exit 1\n          fi\n          echo \"Draft release '${TAG}' matches model/manifest.yaml schema_url.\"",
+          "path": ".github/workflows/release-dev.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/65746289be1d8193c87c82b69de40eb4e6036434/.github/workflows/release-dev.yml"
+        },
+        "reviewed": {
+          "excerpt": "          is_draft=$(echo \"$info\" | jq -r .isDraft)\n          if [ \"$is_draft\" != \"true\" ]; then\n            echo \"Release '${TAG}' is already published; refusing to re-release.\"\n            exit 1\n          fi\n          echo \"release_id=$(echo \"$info\" | jq -r .databaseId)\" >> \"$GITHUB_OUTPUT\"\n          echo \"Draft release '${TAG}' matches model/manifest.yaml schema_url.\"",
+          "path": ".github/workflows/release-dev.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/a2e1581fcac4179a5905500bca430b9dac3097e7/.github/workflows/release-dev.yml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6BQ5q4",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a2e1581fcac4179a5905500bca430b9dac3097e7/.github/workflows/release-dev.yml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/65746289be1d8193c87c82b69de40eb4e6036434/.github/workflows/release-dev.yml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/de8defa254e949f6d4e89c20f1b97599bd3bdf39"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: Publish release\n        env:\n          GH_TOKEN: ${{ github.token }}\n          TAG: ${{ steps.tag.outputs.tag }}\n        run: |\n          gh release edit \"$TAG\" \\\n            --draft=false \\\n            --target \"${{ github.sha }}\"",
+          "path": ".github/workflows/release-dev.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/65746289be1d8193c87c82b69de40eb4e6036434/.github/workflows/release-dev.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Publish release\n        env:\n          GH_TOKEN: ${{ github.token }}\n          RELEASE_ID: ${{ steps.draft.outputs.release_id }}\n        run: |\n          gh api \\\n            --method PATCH \\\n            \"/repos/${{ github.repository }}/releases/${RELEASE_ID}\" \\\n            -F draft=false \\\n            -F target_commitish=\"${{ github.sha }}\"",
+          "path": ".github/workflows/release-dev.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/a2e1581fcac4179a5905500bca430b9dac3097e7/.github/workflows/release-dev.yml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6BQ5q8",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

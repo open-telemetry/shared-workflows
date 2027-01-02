@@ -1,0 +1,108 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "8b31bf29afbcf8857509299061aa7e60a18749512e20f75cf584e916baa067e8",
+  "input_digest": "d9529e5df6ac5db786092f91a09e76e34c07c2eef0ce45df2e64128fded3fad9",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/501ea492e9a605f50ec585b08e73e56d73d5843e/scenarios/gen-ai/js/beeai-framework/scenarios/multimodal.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/67bfeca7997397c480e4db5eacef1ef231c79a56/scenarios/gen-ai/js/beeai-framework/scenarios/multimodal.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/6a52992b0f948399f8b3cc628b0b7885fe72b641"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  await chatModel(\n    { maxTokens: 100, temperature: 0.5 },\n    \"gpt-4o-audio-preview\",\n  ).create({\n    messages: [\n      new SystemMessage(\"You are a helpful assistant.\"),\n      new UserMessage([\n        { type: \"text\", text: \"Repeat what you hear.\" },\n        {\n          type: \"file\",\n          data: \"bW9jaw==\",\n          mimeType: \"audio/wav\",\n        },\n      ]),\n    ],\n  });\n  await chatModel({ maxTokens: 100, temperature: 0.5 }).create({\n    messages: [\n      new SystemMessage(\"You are a helpful assistant.\"),\n      new UserMessage([\n        { type: \"text\", text: \"Summarize this document.\" },\n        {\n          type: \"file\",\n          data: Buffer.from(\"%PDF-1.4\\nconformance\").toString(\"base64\"),\n          mimeType: \"application/pdf\",\n        },\n      ]),\n    ],\n  });\n};",
+          "path": "scenarios/gen-ai/js/beeai-framework/scenarios/multimodal.js",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/67bfeca7997397c480e4db5eacef1ef231c79a56/scenarios/gen-ai/js/beeai-framework/scenarios/multimodal.js"
+        },
+        "reviewed": {
+          "excerpt": "  await chatModel(\n    { maxTokens: 100, temperature: 0.5 },\n    \"gpt-4o-audio-preview\",\n  ).create({\n    messages: [\n      new SystemMessage(\"You are a helpful assistant.\"),\n      new UserMessage([\n        { type: \"text\", text: \"Repeat what you hear.\" },\n        {\n          type: \"file\",\n          data: \"bW9jaw==\",\n          mimeType: \"audio/wav\",\n        },\n      ]),\n    ],\n  });\n};",
+          "path": "scenarios/gen-ai/js/beeai-framework/scenarios/multimodal.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/501ea492e9a605f50ec585b08e73e56d73d5843e/scenarios/gen-ai/js/beeai-framework/scenarios/multimodal.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7JvLxl",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6a52992b0f948399f8b3cc628b0b7885fe72b641/scenarios/gen-ai/js/beeai-framework/scenarios/invoke_agent.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6a52992b0f948399f8b3cc628b0b7885fe72b641/scenarios/gen-ai/js/beeai-framework/scenarios/automatic_tool_calling.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/67bfeca7997397c480e4db5eacef1ef231c79a56/scenarios/gen-ai/js/beeai-framework/scenarios/invoke_agent.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/67bfeca7997397c480e4db5eacef1ef231c79a56/scenarios/gen-ai/js/beeai-framework/scenarios/automatic_tool_calling.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/3c9c8c5e7799661cdfaccc64b2215db638ad1421"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "module.exports = async () => {\n  const memory = new UnconstrainedMemory();\n  const agent = new ToolCallingAgent({\n    llm: chatModel({ maxTokens: 100, temperature: 0.5 }),\n    memory,",
+          "path": "scenarios/gen-ai/js/beeai-framework/scenarios/invoke_agent.js",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/67bfeca7997397c480e4db5eacef1ef231c79a56/scenarios/gen-ai/js/beeai-framework/scenarios/invoke_agent.js"
+        },
+        "reviewed": {
+          "excerpt": "module.exports = async () => {\n  const memory = new UnconstrainedMemory();\n  await memory.add(new SystemMessage(\"You are a helpful assistant.\"));\n  const agent = new ToolCallingAgent({\n    llm: chatModel({ maxTokens: 100, temperature: 0.5 }),\n    memory,",
+          "path": "scenarios/gen-ai/js/beeai-framework/scenarios/invoke_agent.js",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6a52992b0f948399f8b3cc628b0b7885fe72b641/scenarios/gen-ai/js/beeai-framework/scenarios/invoke_agent.js"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Jw3T0",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c7KMOoT",
+      "kind": null,
+      "original": "PRRT_kwDOTuzK5c7Jw3T0",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8261757154d24a1c5e30c77cd4786121f68052ea/scenarios/gen-ai/js/beeai-framework/scenarios/invoke_agent.js",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/67bfeca7997397c480e4db5eacef1ef231c79a56/scenarios/gen-ai/js/beeai-framework/scenarios/invoke_agent.js"
+      ],
+      "id": "PRRT_kwDOTuzK5c7Ki2Vd",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8261757154d24a1c5e30c77cd4786121f68052ea/.github/renovate.json5",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/67bfeca7997397c480e4db5eacef1ef231c79a56/.github/renovate.json5",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8261757154d24a1c5e30c77cd4786121f68052ea/scenarios/gen-ai/js/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/67bfeca7997397c480e4db5eacef1ef231c79a56/scenarios/gen-ai/js/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/1f0fbe18b7078d66c420667bda6b7e710d93ac14"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        \"opentelemetry-distro\"\n      ],\n      \"enabled\": false\n    }\n  ],\n  \"customManagers\": [",
+          "path": ".github/renovate.json5",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/67bfeca7997397c480e4db5eacef1ef231c79a56/.github/renovate.json5"
+        },
+        "reviewed": {
+          "excerpt": "        \"opentelemetry-distro\"\n      ],\n      \"enabled\": false\n    },\n    {\n      // @opentelemetry/instrumentation-beeai 0.2.0 supports beeai-framework\n      // >=0.1.9 <0.1.14, so keep beeai-framework below 0.1.14 for now. Once a\n      // newer instrumentation release supporting beeai-framework >=0.1.33 is\n      // published on npm, bump beeai-framework alongside it and update or\n      // remove this hold.\n      \"matchFileNames\": [\n        \"scenarios/gen-ai/js/beeai-framework/**\"\n      ],\n      \"matchPackageNames\": [\n        \"beeai-framework\"\n      ],\n      \"allowedVersions\": \"<0.1.14\"\n    }\n  ],\n  \"customManagers\": [",
+          "path": ".github/renovate.json5",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8261757154d24a1c5e30c77cd4786121f68052ea/.github/renovate.json5"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7KkQgw",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

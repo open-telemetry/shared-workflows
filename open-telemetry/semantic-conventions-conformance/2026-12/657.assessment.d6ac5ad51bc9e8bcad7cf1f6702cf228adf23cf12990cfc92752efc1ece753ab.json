@@ -1,0 +1,37 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7212abfd6003180db70774555aa32619befbe895f42ed463af43ed1be598ed91",
+  "input_digest": "d6ac5ad51bc9e8bcad7cf1f6702cf228adf23cf12990cfc92752efc1ece753ab",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/439aedbac29fbd6fee4530d722726516690ed6a2/scenarios/gen-ai/python/ag2/scenarios/invoke_agent.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/439aedbac29fbd6fee4530d722726516690ed6a2/scenarios/gen-ai/python/ag2/scenarios/automatic_tool_calling.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/394a784da7117c58295ce20c47c3ea10326da318/scenarios/gen-ai/python/ag2/scenarios/invoke_agent.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/394a784da7117c58295ce20c47c3ea10326da318/scenarios/gen-ai/python/ag2/scenarios/automatic_tool_calling.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/502a3fef3494b62ba5d37c8b866469bb5fedf6ed"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "from ag2 import Agent\nfrom ag2.config import OpenAICompletionsConfig\nfrom ag2.middleware.base import MiddlewareFactory\n\nAGENT_NAME = \"weather_assistant\"\n\n\ndef run(middleware: Iterable[MiddlewareFactory] = ()) -> None:\n    agent = Agent(\n        AGENT_NAME,\n        prompt=\"You are a helpful assistant.\",\n        config=OpenAICompletionsConfig(\n            model=\"gpt-4o-mini\", max_tokens=100, temperature=0.5\n        ),",
+          "path": "scenarios/gen-ai/python/ag2/scenarios/invoke_agent.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/394a784da7117c58295ce20c47c3ea10326da318/scenarios/gen-ai/python/ag2/scenarios/invoke_agent.py"
+        },
+        "reviewed": {
+          "excerpt": "from ag2 import Agent\nfrom ag2.config import OpenAIConfig\nfrom ag2.middleware.base import MiddlewareFactory\n\nAGENT_NAME = \"weather_assistant\"\n\n\ndef run(middleware: Iterable[MiddlewareFactory] = ()) -> None:\n    agent = Agent(\n        AGENT_NAME,\n        prompt=\"You are a helpful assistant.\",\n        config=OpenAIConfig(\n            model=\"gpt-4o-mini\", max_tokens=100, temperature=0.5\n        ),",
+          "path": "scenarios/gen-ai/python/ag2/scenarios/invoke_agent.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/439aedbac29fbd6fee4530d722726516690ed6a2/scenarios/gen-ai/python/ag2/scenarios/invoke_agent.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Emboq",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

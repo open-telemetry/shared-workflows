@@ -1,0 +1,71 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "cb421811f23686facd577479ab46490276c00bcbf41acc1e3a351f372101753c",
+  "input_digest": "33706f04ec4af290acc6d38809f452d940e07875be7e4d2c13134dd116adcc6b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/eeac7ec74c496083435d0ef1b148d4db317b60df/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/40ddedbcb6994fa367ebf07378d3744ff16fb2ab/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f7c8c0830ea7f916fc1e0eff70641dbb8608f6a4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    register(\"AddBaggage\") {\n      filter {\n        includeTestsMatching(\"AutoLog4jBaggageTest\")\n      }\n      jvmArgs(\"-Dotel.instrumentation.log4j-context-data.baggage.included=tenant.*,new,shared,request.?\")\n      jvmArgs(\"-Dotel.instrumentation.log4j-context-data.baggage.excluded=request.x\")\n      jvmArgs(\"-Dlog4j2.enable.threadlocals=true\")\n    }\n\n    register(\"AddBaggageDisableThreadLocals\") {\n      filter {\n        includeTestsMatching(\"AutoLog4jBaggageTest\")\n      }\n      jvmArgs(\"-Dotel.instrumentation.log4j-context-data.baggage.included=tenant.*,new,shared,request.?\")\n      jvmArgs(\"-Dotel.instrumentation.log4j-context-data.baggage.excluded=request.x\")\n      jvmArgs(\"-Dlog4j2.enable.threadlocals=false\")\n    }",
+          "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/40ddedbcb6994fa367ebf07378d3744ff16fb2ab/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "    register(\"AddBaggage\") {\n      filter {\n        includeTestsMatching(\"AutoLog4jBaggageTest\")\n      }\n      jvmArgs(baggageProperties)\n      jvmArgs(\"-Dlog4j2.enable.threadlocals=true\")\n    }\n\n    register(\"AddBaggageDisableThreadLocals\") {\n      filter {\n        includeTestsMatching(\"AutoLog4jBaggageTest\")\n      }\n      jvmArgs(baggageProperties)\n      jvmArgs(\"-Dlog4j2.enable.threadlocals=false\")\n    }",
+          "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/eeac7ec74c496083435d0ef1b148d4db317b60df/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87FNPmC",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX87FNQLM",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX87FNREU",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/eeac7ec74c496083435d0ef1b148d4db317b60df/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/40ddedbcb6994fa367ebf07378d3744ff16fb2ab/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f7c8c0830ea7f916fc1e0eff70641dbb8608f6a4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      jvmArgs(\"-Dotel.instrumentation.log4j-context-data.baggage.included=tenant.*,new,shared,request.?\")\n      jvmArgs(\"-Dotel.instrumentation.log4j-context-data.baggage.excluded=request.x\")",
+          "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/40ddedbcb6994fa367ebf07378d3744ff16fb2ab/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "      jvmArgs(\"-Dotel.instrumentation.log4j-context-data.baggage.included=baggage_*,new,shared,request.?\")\n      jvmArgs(\"-Dotel.instrumentation.log4j-context-data.baggage.excluded=request.x\")",
+          "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/eeac7ec74c496083435d0ef1b148d4db317b60df/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87FNT9K",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

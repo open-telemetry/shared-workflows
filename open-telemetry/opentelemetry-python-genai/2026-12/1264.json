@@ -1,0 +1,25 @@
+{
+  "head": "9e80b988595fd366f21c1159852569c453969aa6",
+  "merge": "7489dcf23304bba19ee07c59d3c90b86113d3a2f",
+  "merged": "2026-12-15T20:44:53Z",
+  "missing_roots": 0,
+  "number": 1264,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please declare this `missing_metric` gap in the embeddings scenarios' `expected_violations` instead of filtering it globally. The filter bypasses `_check_violations`' stale-gap detection, so updating the registry pin leaves conformance green without requiring this suppression to be removed. Scenario declarations preserve the [conformance rule](instrumentation/AGENTS.md#conformance-tests) that resolved gaps fail loudly.",
+      "created": "2026-12-15T18:37:27Z",
+      "hunk": "@@ -17,3 +17,10 @@ exclude_samples = [\n [[live-check.finding_filters]]\n sample_names = [\"gen_ai.agent.invocation.root\"]\n exclude = [\"missing_attribute\"]\n+\n+# Added in open-telemetry/semantic-conventions-genai#578 after the pinned\n+# SEMCONV_GENAI_REF (94f432d7). Remove once SEMCONV_GENAI_REF includes #578.\n+[[live-check.finding_filters]]\n+signal_type = \"metric\"\n+sample_names = [\"gen_ai.client.embeddings.duration\"]\n+exclude = [\"missing_metric\"]",
+      "id": "PRRT_kwDOSbspP87ElCrK",
+      "opened": "2026-12-15T18:37:27Z",
+      "path": ".weaver.toml",
+      "replies": [],
+      "reviewed": "613393c0ce00706832f01d0a1e57bfd9ee79cabd",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1264#discussion_r4934761664"
+    }
+  ]
+}

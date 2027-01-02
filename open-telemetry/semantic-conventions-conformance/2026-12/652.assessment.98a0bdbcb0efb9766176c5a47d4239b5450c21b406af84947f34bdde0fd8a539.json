@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ed4bfed6ed66482983c46b08024c1ecabd8f3bcbceb68e0bde8215ee784d916e",
+  "input_digest": "98a0bdbcb0efb9766176c5a47d4239b5450c21b406af84947f34bdde0fd8a539",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/920587e453f26addbb4536e8ce753261ae0e4474/.github/instructions/readme.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f30d25078ad8299c63a68e5830af75b146d70c2a/.github/instructions/readme.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/d172e6beeb82b73651df97379b94d4aa376992d6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Use the language or workspace README to explain how to run the workloads.\n\n- State scenario-specific prerequisites that readers must meet and package\n  choices beside the relevant command or comparison, without repeating them\n  in background prose.",
+          "path": ".github/instructions/readme.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f30d25078ad8299c63a68e5830af75b146d70c2a/.github/instructions/readme.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- Use the language or workspace README to explain how to run the workloads.\n\n- Document the common run command once. Show a package-specific command only\n  when the package needs different setup, flags, or arguments other than its path.\n\n- State scenario-specific prerequisites that readers must meet and package\n  choices beside the relevant command or comparison, without repeating them\n  in background prose.",
+          "path": ".github/instructions/readme.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/920587e453f26addbb4536e8ce753261ae0e4474/.github/instructions/readme.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Dlt5D",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

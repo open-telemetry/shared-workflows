@@ -1,0 +1,41 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "0983dd6b82c9bef89bd1a2709d77fcde581b757b6d1824262474d6cf452d97d1",
+  "input_digest": "64eb7ae488e7ee9732fb44487828ebe285fb38dd83c5450dc0fca07fc7e2038c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b2915b8ebcb3463ccfccbf5e0f47678723750193/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/conformance.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b2915b8ebcb3463ccfccbf5e0f47678723750193/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/inference.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b2915b8ebcb3463ccfccbf5e0f47678723750193/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/inference_streaming.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b2915b8ebcb3463ccfccbf5e0f47678723750193/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/tool_calling.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/370a477e66fc85a708fe8041060a1a69e53816b3/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/conformance.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/370a477e66fc85a708fe8041060a1a69e53816b3/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/inference.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/370a477e66fc85a708fe8041060a1a69e53816b3/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/inference_streaming.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/370a477e66fc85a708fe8041060a1a69e53816b3/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/tool_calling.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/07e6672666fb0d85af5e654807470690db08f962"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  inference:\n    run: opentelemetry-instrument python inference.py\n    env:\n      PORTKEY_PROXY: ${MOCK_SERVER_URL}/cassettes/inference_conformance/v1",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/370a477e66fc85a708fe8041060a1a69e53816b3/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  inference:\n    run: opentelemetry-instrument python inference.py\n    env:\n      PORTKEY_BASE_URL: ${MOCK_SERVER_URL}/cassettes/inference_conformance/v1",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b2915b8ebcb3463ccfccbf5e0f47678723750193/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Kk35A",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

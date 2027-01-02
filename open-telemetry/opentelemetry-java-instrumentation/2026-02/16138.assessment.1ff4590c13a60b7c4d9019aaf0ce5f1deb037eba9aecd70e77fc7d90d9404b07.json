@@ -1,0 +1,46 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ea4ddf0ba63420c84c500670aaa1a3fc6cbadabd6670bed2f39c87cbe623ed44",
+  "input_digest": "1ff4590c13a60b7c4d9019aaf0ce5f1deb037eba9aecd70e77fc7d90d9404b07",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1c01826f36b69bd5708e7e6f6f043e8747d788ab/instrumentation/servlet/servlet-common/bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/servlet/AppServerBridge.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7f4d6a0216495d7afeb5b99cf0837c64fd7a3e2b/instrumentation/servlet/servlet-common/bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/servlet/AppServerBridge.java"
+      ],
+      "id": "PRRT_kwDODJKVX85uIByb",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1c01826f36b69bd5708e7e6f6f043e8747d788ab/instrumentation/servlet/servlet-common/bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/servlet/AppServerBridge.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7f4d6a0216495d7afeb5b99cf0837c64fd7a3e2b/instrumentation/servlet/servlet-common/bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/servlet/AppServerBridge.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/49f3bbfff2fc441d3856c309f0a46b1d8beaebfc"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "   * @param error exception that happened during server span, may be null. If this parameter is not\n   *     null, it will be returned by this method. If it is null, then the exception recorded by\n   *     servlet will be returned.\n   * @return exception that happened during servlet invocation",
+          "path": "instrumentation/servlet/servlet-common/bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/servlet/AppServerBridge.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7f4d6a0216495d7afeb5b99cf0837c64fd7a3e2b/instrumentation/servlet/servlet-common/bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/servlet/AppServerBridge.java"
+        },
+        "reviewed": {
+          "excerpt": "   * @param error exception that happened during server span, may be null. If this parameter is not\n   *     null, it will be returned by this method. If it is null, then exception recorded by servlet\n   * @return exception that happened during servlet invocation",
+          "path": "instrumentation/servlet/servlet-common/bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/servlet/AppServerBridge.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1c01826f36b69bd5708e7e6f6f043e8747d788ab/instrumentation/servlet/servlet-common/bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/servlet/AppServerBridge.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85ug5E4",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

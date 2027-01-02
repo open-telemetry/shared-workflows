@@ -1,0 +1,116 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "043f131edf1a5fadd4ce03c81fe6583e696db1369facbfb9b00c0198435220f3",
+  "input_digest": "dadea39cf739cb2e18a9b7f9feb920d7cb2d637a23d422cbb0c204b1f274e57f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c8a838ba41b0f0fc96cb04aa84c4cd4f37c0fca1/instrumentation/opentelemetry-instrumentation-genai-openai/tests/conformance/conformance.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c8a838ba41b0f0fc96cb04aa84c4cd4f37c0fca1/instrumentation/opentelemetry-instrumentation-genai-openai/tests/cassettes/custom_tool_calling_conformance.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d64e8ab70a0baa9457db794576944019e3de61ad/instrumentation/opentelemetry-instrumentation-genai-openai/tests/conformance/conformance.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d64e8ab70a0baa9457db794576944019e3de61ad/instrumentation/opentelemetry-instrumentation-genai-openai/tests/cassettes/custom_tool_calling_conformance.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  custom_tool_calling:\n    run: opentelemetry-instrument python custom_tool_calling.py\n    env:\n      OPENAI_BASE_URL: ${MOCK_SERVER_URL}/cassettes/custom_tool_calling_conformance/v1\n    expected_violations:\n      - *chat_api_type\n    spans:\n      - match:\n          attributes:\n            gen_ai.operation.name: chat\n        expect:\n          count: 2\n    metrics:\n      - gen_ai.client.inference.duration\n      - gen_ai.client.inference.operation.input_tokens\n      - gen_ai.client.inference.operation.output_tokens\n      - gen_ai.client.inference.usage.input_tokens\n      - gen_ai.client.inference.usage.output_tokens\n    events:\n      - gen_ai.client.inference.operation.details",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/conformance/conformance.yaml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d64e8ab70a0baa9457db794576944019e3de61ad/instrumentation/opentelemetry-instrumentation-genai-openai/tests/conformance/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": null,
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/conformance/conformance.yaml",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c8a838ba41b0f0fc96cb04aa84c4cd4f37c0fca1/instrumentation/opentelemetry-instrumentation-genai-openai/tests/conformance/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87IXP8-",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c8a838ba41b0f0fc96cb04aa84c4cd4f37c0fca1/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_completions_unit.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c8a838ba41b0f0fc96cb04aa84c4cd4f37c0fca1/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_completions_unit.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d64e8ab70a0baa9457db794576944019e3de61ad/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_completions_unit.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d64e8ab70a0baa9457db794576944019e3de61ad/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_completions_unit.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@pytest.mark.asyncio()\n@pytest.mark.parametrize(\"asynchronous\", [False, True], ids=[\"sync\", \"async\"])\n@pytest.mark.parametrize(\n    \"content_mode\",\n    [(True, \"no_content\"), (True, \"span_only\")],\n    indirect=True,\n    ids=[\"without-content\", \"with-content\"],\n)\n@pytest.mark.parametrize(\n    \"path\", [\"response\", \"stream\", \"early_close\", \"error\"]\n)\nasync def test_chat_custom_tool_calls(\n    span_exporter: InMemorySpanExporter,\n    instrument_with_content: OpenAIInstrumentor,\n    content_mode: tuple[bool, str],\n    asynchronous: bool,\n    path: str,\n) -> None:\n    def assistant_message(call_id: str, text: str) -> dict:\n        return {\n            \"role\": \"assistant\",\n            \"tool_calls\": [\n                {\n                    \"type\": \"custom\",\n                    \"id\": call_id,\n                    \"custom\": {\"name\": \"code_exec\", \"input\": text},\n                }\n            ],\n        }\n\n    streaming = path in (\"stream\", \"early_close\")\n    if streaming:\n        handler = _sse_handler(\n            [\n                {\n                    **_CHAT_ANSWER,\n                    \"object\": \"chat.completion.chunk\",\n                    \"choices\": [\n                        {\"index\": 0, \"delta\": delta, \"finish_reason\": reason}\n                    ],\n                }\n                for delta, reason in [({\"content\": \"ok\"}, None), ({}, \"stop\")]\n            ]\n        )\n    elif path == \"error\":\n        handler = _json_handler(\n            {\"error\": {\"message\": \"Not found\"}}, status=404\n        )\n    else:\n        choice = {\n            \"index\": 0,\n            \"finish_reason\": \"tool_calls\",\n            \"message\": assistant_message(\"call_2\", \"print(42)\"),\n        }\n        handler = _json_handler({**_CHAT_ANSWER, \"choices\": [choice]})",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_completions_unit.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d64e8ab70a0baa9457db794576944019e3de61ad/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_completions_unit.py"
+        },
+        "reviewed": {
+          "excerpt": "@pytest.mark.asyncio()\n@pytest.mark.parametrize(\"asynchronous\", [False, True], ids=[\"sync\", \"async\"])\n@pytest.mark.parametrize(\n    \"content_mode\",\n    [(True, \"no_content\"), (True, \"span_only\")],\n    indirect=True,\n    ids=[\"without-content\", \"with-content\"],\n)\nasync def test_chat_custom_tool_calls(\n    span_exporter: InMemorySpanExporter,\n    instrument_with_content: OpenAIInstrumentor,\n    content_mode: tuple[bool, str],\n    asynchronous: bool,\n) -> None:\n    def assistant_message(call_id: str, text: str) -> dict:\n        return {\n            \"role\": \"assistant\",\n            \"tool_calls\": [\n                {\n                    \"type\": \"custom\",\n                    \"id\": call_id,\n                    \"custom\": {\"name\": \"code_exec\", \"input\": text},\n                }\n            ],\n        }\n\n    choice = {\n        \"index\": 0,\n        \"finish_reason\": \"tool_calls\",\n        \"message\": assistant_message(\"call_2\", \"print(42)\"),\n    }\n    handler = _json_handler({**_CHAT_ANSWER, \"choices\": [choice]})",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_completions_unit.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c8a838ba41b0f0fc96cb04aa84c4cd4f37c0fca1/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_completions_unit.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87IXP9h",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/024af7f94340180c87551113ba351ff33e1f3c3d/instrumentation/opentelemetry-instrumentation-genai-openai/tests/conformance/tool_calling.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d64e8ab70a0baa9457db794576944019e3de61ad/instrumentation/opentelemetry-instrumentation-genai-openai/tests/conformance/tool_calling.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d64e8ab70a0baa9457db794576944019e3de61ad/instrumentation/opentelemetry-instrumentation-genai-openai/tests/conformance/conformance.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d64e8ab70a0baa9457db794576944019e3de61ad/instrumentation/opentelemetry-instrumentation-genai-openai/tests/conformance/custom_tool_calling.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  custom_tool_calling:\n    run: opentelemetry-instrument python custom_tool_calling.py\n    env:\n      OPENAI_BASE_URL: ${MOCK_SERVER_URL}/cassettes/custom_tool_calling_conformance/v1\n    expected_violations:\n      - *chat_api_type\n    spans:\n      - match:\n          attributes:\n            gen_ai.operation.name: chat\n        expect:\n          count: 2\n    metrics:\n      - gen_ai.client.inference.duration\n      - gen_ai.client.inference.operation.input_tokens\n      - gen_ai.client.inference.operation.output_tokens\n      - gen_ai.client.inference.usage.input_tokens\n      - gen_ai.client.inference.usage.output_tokens\n    events:\n      - gen_ai.client.inference.operation.details",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/conformance/conformance.yaml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d64e8ab70a0baa9457db794576944019e3de61ad/instrumentation/opentelemetry-instrumentation-genai-openai/tests/conformance/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    def validate(self, report: LiveCheckReport) -> None:\n        super().validate(report)\n        for key in (\"gen_ai.output.messages\", \"gen_ai.input.messages\"):\n            assert any(\n                part[\"type\"] == \"tool_call\"\n                and isinstance(part.get(\"arguments\"), str)\n                for entry in report[\"samples\"]\n                if \"span\" in entry\n                for attr in entry[\"span\"][\"attributes\"]\n                if attr[\"name\"] == key\n                for message in attr[\"value\"]\n                for part in message[\"parts\"]\n            ), f\"Missing custom tool call with string arguments in {key}\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/conformance/tool_calling.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/024af7f94340180c87551113ba351ff33e1f3c3d/instrumentation/opentelemetry-instrumentation-genai-openai/tests/conformance/tool_calling.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87JttvF",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7d46957b42e73d1100d79be3958d9e659a87bf9e/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1365.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d64e8ab70a0baa9457db794576944019e3de61ad/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1365.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/c735d2a0e47e336351d61a64a05ffe3a5ead6189"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Preserve custom tool names and free-form inputs when capturing OpenAI Chat Completions request history and non-streaming responses.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1365.fixed",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d64e8ab70a0baa9457db794576944019e3de61ad/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1365.fixed"
+        },
+        "reviewed": {
+          "excerpt": "Preserve custom tool names and free-form inputs in captured OpenAI Chat Completions messages.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1365.fixed",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7d46957b42e73d1100d79be3958d9e659a87bf9e/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1365.fixed"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Jzuio",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

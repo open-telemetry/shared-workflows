@@ -1,0 +1,394 @@
+{
+  "head": "cb8f65375a0ba778492982fb19053527f0599a0b",
+  "merge": "b9c740c656628d26c3ee58016831f257783ca237",
+  "merged": "2026-12-28T19:26:21Z",
+  "missing_roots": 0,
+  "number": 1237,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This changelog says that only finish reasons and usage remain recorded, but the implementation also preserves response id, model, and service tier. Please mention response metadata so the published behavior description is accurate.",
+      "created": "2026-12-12T05:10:32Z",
+      "hunk": "@@ -0,0 +1 @@\n+Do not buffer streamed chat response text, refusals or tool-call arguments when content capture is off; only finish reasons and usage are still recorded.",
+      "id": "PRRT_kwDOSbspP87DM5R7",
+      "opened": "2026-12-12T05:10:33Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1236.fixed",
+      "replies": [],
+      "reviewed": "71a0c9220dc59a1763bc7ff85ad9bca35e15b7e5",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r4896991508"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This comment is inaccurate: response id, model, and service tier are also collected while streaming, and usage is assigned after `_build_streaming_response`, not above. Please describe the preserved metadata accurately so readers do not infer that those fields are dropped.",
+      "created": "2026-12-12T05:10:33Z",
+      "hunk": "@@ -115,6 +115,13 @@ def _build_streaming_response(self, chunk: ChatCompletionChunk) -> None:\n                     choice.index\n                 ].finish_reason = choice.finish_reason\n \n+            if not self._self_capture_content:\n+                # Nothing reads the text, refusal or tool-call arguments when\n+                # content capture is off, and buffering them would make the\n+                # instrumentation's memory grow with the whole stream. Only\n+                # the finish reason and usage above are still reported.",
+      "id": "PRRT_kwDOSbspP87DM5SC",
+      "opened": "2026-12-12T05:10:33Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py",
+      "replies": [],
+      "reviewed": "71a0c9220dc59a1763bc7ff85ad9bca35e15b7e5",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r4896991529"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new regression test covers only the synchronous wrapper and constructs it directly, then inspects private buffers. `_ChatStreamMixin` is shared with `AsyncChatStreamWrapper`, and this does not verify the instrumentor's public-client wiring, so an async or wiring regression could pass unnoticed. Add a capture-off case through the async/public API (or retain this unit check alongside one).",
+      "created": "2026-12-12T05:10:33Z",
+      "hunk": "@@ -0,0 +1,101 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+from __future__ import annotations\n+\n+from collections.abc import Iterator\n+\n+import pytest\n+from openai.types.chat import ChatCompletionChunk\n+\n+from opentelemetry.instrumentation.genai.openai.chat_wrappers import (\n+    ChatStreamWrapper,\n+)\n+from opentelemetry.util.genai.handler import TelemetryHandler\n+\n+\n+@pytest.fixture(scope=\"module\", autouse=True)\n+def fixture_vcr() -> None:\n+    \"\"\"These tests build chunks in memory, so no cassette is involved.\"\"\"\n+    return\n+\n+\n+def _chunk(\n+    delta: dict, finish_reason: str | None = None\n+) -> ChatCompletionChunk:\n+    return ChatCompletionChunk.model_validate(\n+        {\n+            \"id\": \"chatcmpl-1\",\n+            \"object\": \"chat.completion.chunk\",\n+            \"created\": 1,\n+            \"model\": \"gpt-4o\",\n+            \"choices\": [\n+                {\"index\": 0, \"delta\": delta, \"finish_reason\": finish_reason}\n+            ],\n+        }\n+    )\n+\n+\n+_CHUNKS = [\n+    _chunk({\"role\": \"assistant\", \"content\": \"\"}),\n+    _chunk({\"content\": \"a long streamed answer\"}),\n+    _chunk({\"refusal\": \"I can't help with that.\"}),\n+    _chunk(\n+        {\n+            \"tool_calls\": [\n+                {\n+                    \"index\": 0,\n+                    \"id\": \"call_1\",\n+                    \"type\": \"function\",\n+                    \"function\": {\"name\": \"lookup\", \"arguments\": '{\"q\": \"x\"}'},\n+                }\n+            ]\n+        }\n+    ),\n+    _chunk({}, finish_reason=\"stop\"),\n+]\n+\n+\n+def _drain(tracer_provider, capture_content: bool) -> ChatStreamWrapper:\n+    invocation = TelemetryHandler(tracer_provider=tracer_provider).inference(\n+        \"openai\", request_model=\"gpt-4o\"\n+    )\n+\n+    def produce() -> Iterator[ChatCompletionChunk]:\n+        yield from _CHUNKS\n+\n+    stream = ChatStreamWrapper(produce(), invocation, capture_content)",
+      "id": "PRRT_kwDOSbspP87DM5SN",
+      "opened": "2026-12-12T05:10:33Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py",
+      "replies": [],
+      "reviewed": "71a0c9220dc59a1763bc7ff85ad9bca35e15b7e5",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r4896991546"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "chatgpt-codex-connector"
+      },
+      "body": "**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Drive buffering regressions through the instrumented client**\n\nBoth new tests synthesize chunks and instantiate `ChatStreamWrapper` directly, so the instrumented `chat.completions.create(stream=True)` path never runs. They therefore stay green if that path passes the wrong capture flag, reintroducing full-stream retention for real callers. Drive the public sync/async client under the shared capture/instrumentation fixtures, then check buffering and exported telemetry, as required by `instrumentation/AGENTS.md`.\n\nAGENTS.md reference: [instrumentation/AGENTS.md:L309-L310](https://github.com/open-telemetry/opentelemetry-python-genai/blob/71a0c9220dc59a1763bc7ff85ad9bca35e15b7e5/instrumentation/AGENTS.md#L309-L310)\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "created": "2026-12-12T05:15:44Z",
+      "hunk": "@@ -0,0 +1,101 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+from __future__ import annotations\n+\n+from collections.abc import Iterator\n+\n+import pytest\n+from openai.types.chat import ChatCompletionChunk\n+\n+from opentelemetry.instrumentation.genai.openai.chat_wrappers import (\n+    ChatStreamWrapper,\n+)\n+from opentelemetry.util.genai.handler import TelemetryHandler\n+\n+\n+@pytest.fixture(scope=\"module\", autouse=True)\n+def fixture_vcr() -> None:\n+    \"\"\"These tests build chunks in memory, so no cassette is involved.\"\"\"\n+    return\n+\n+\n+def _chunk(\n+    delta: dict, finish_reason: str | None = None\n+) -> ChatCompletionChunk:\n+    return ChatCompletionChunk.model_validate(\n+        {\n+            \"id\": \"chatcmpl-1\",\n+            \"object\": \"chat.completion.chunk\",\n+            \"created\": 1,\n+            \"model\": \"gpt-4o\",\n+            \"choices\": [\n+                {\"index\": 0, \"delta\": delta, \"finish_reason\": finish_reason}\n+            ],\n+        }\n+    )\n+\n+\n+_CHUNKS = [\n+    _chunk({\"role\": \"assistant\", \"content\": \"\"}),\n+    _chunk({\"content\": \"a long streamed answer\"}),\n+    _chunk({\"refusal\": \"I can't help with that.\"}),\n+    _chunk(\n+        {\n+            \"tool_calls\": [\n+                {\n+                    \"index\": 0,\n+                    \"id\": \"call_1\",\n+                    \"type\": \"function\",\n+                    \"function\": {\"name\": \"lookup\", \"arguments\": '{\"q\": \"x\"}'},\n+                }\n+            ]\n+        }\n+    ),\n+    _chunk({}, finish_reason=\"stop\"),\n+]\n+\n+\n+def _drain(tracer_provider, capture_content: bool) -> ChatStreamWrapper:\n+    invocation = TelemetryHandler(tracer_provider=tracer_provider).inference(\n+        \"openai\", request_model=\"gpt-4o\"\n+    )\n+\n+    def produce() -> Iterator[ChatCompletionChunk]:\n+        yield from _CHUNKS\n+\n+    stream = ChatStreamWrapper(produce(), invocation, capture_content)",
+      "id": "PRRT_kwDOSbspP87DM8Cp",
+      "opened": "2026-12-12T05:15:44Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py",
+      "replies": [
+        {
+          "at": "2026-12-16T09:14:07Z",
+          "body": "Addressed on the current head `a94829fc`. The file now has public-client regression tests for both sync and async paths: `test_public_stream_capture_off_does_not_buffer_content` uses `openai_client` and `test_async_public_stream_capture_off_does_not_buffer_content` uses `async_openai_client`, both under `instrument_no_content` with the shared VCR fixture and the existing streaming cassettes. Each drains the real streamed response, checks choice buffers are empty, and asserts the exported telemetry (metadata, usage, finish reasons, and no `gen_ai.output.messages`). The two direct-wrapper unit tests are kept alongside them. `pytest tests/test_chat_stream_buffering.py`: 4 passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r4943304352"
+        }
+      ],
+      "reviewed": "71a0c9220dc59a1763bc7ff85ad9bca35e15b7e5",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r4897009627"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "chatgpt-codex-connector"
+      },
+      "body": "**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Correct the capture-off telemetry claim**\n\nWith content capture disabled, `_process_chunk()` still collects response id, model, and service tier, and `_cleanup()` still exports that metadata. Saying that “only finish reasons and usage are still recorded” incorrectly documents the removal of existing telemetry. Remove that qualification from the fragment and matching inline comment; the change reduces content-buffering memory without removing response metadata. This also satisfies `AGENTS.md`'s accuracy requirement for changelog fragments.\n\nAGENTS.md reference: [AGENTS.md:L197-L201](https://github.com/open-telemetry/opentelemetry-python-genai/blob/71a0c9220dc59a1763bc7ff85ad9bca35e15b7e5/AGENTS.md#L197-L201)\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "created": "2026-12-12T05:15:44Z",
+      "hunk": "@@ -0,0 +1 @@\n+Do not buffer streamed chat response text, refusals or tool-call arguments when content capture is off; only finish reasons and usage are still recorded.",
+      "id": "PRRT_kwDOSbspP87DM8Cq",
+      "opened": "2026-12-12T05:15:44Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1236.fixed",
+      "replies": [],
+      "reviewed": "71a0c9220dc59a1763bc7ff85ad9bca35e15b7e5",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r4897009629"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "Could you rename this to `1237.fixed`? The changelog check expects the PR number, not the issue number.",
+      "created": "2026-12-14T20:22:45Z",
+      "hunk": "@@ -0,0 +1 @@\n+Do not buffer streamed chat response text, refusals or tool-call arguments when content capture is off; only finish reasons and usage are still recorded.",
+      "id": "PRRT_kwDOSbspP87ECLeB",
+      "opened": "2026-12-14T20:22:45Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1236.fixed",
+      "replies": [],
+      "reviewed": "71a0c9220dc59a1763bc7ff85ad9bca35e15b7e5",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r4919667527"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This module now contains cassette-backed tests at lines 117 and 159, so this no-op `fixture_vcr` is misleading and shadows the shared `opentelemetry.test_util_genai.vcr.fixture_vcr` registered by `tests/conftest.py`. The public tests therefore skip the repository's standard VCR serializer setup; move the in-memory tests to a cassette-free module or remove this override for the cassette-backed tests.",
+      "created": "2026-12-16T00:56:57Z",
+      "hunk": "@@ -0,0 +1,191 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+from __future__ import annotations\n+\n+from collections.abc import Iterator\n+\n+import pytest\n+from openai.types.chat import ChatCompletionChunk\n+\n+from opentelemetry.instrumentation.genai.openai.chat_wrappers import (\n+    ChatStreamWrapper,\n+)\n+from opentelemetry.util.genai.handler import TelemetryHandler\n+from opentelemetry.util.genai.utils import is_experimental_mode\n+\n+from .test_utils import (\n+    DEFAULT_MODEL,\n+    USER_ONLY_PROMPT,\n+    assert_all_attributes,\n+)\n+\n+\n+@pytest.fixture(scope=\"module\", autouse=True)\n+def fixture_vcr() -> None:\n+    \"\"\"These tests build chunks in memory, so no cassette is involved.\"\"\"\n+    return",
+      "id": "PRRT_kwDOSbspP87EvN0N",
+      "opened": "2026-12-16T00:56:58Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py",
+      "replies": [],
+      "reviewed": "deaaba887c89f33b531730cef533d78d2f8bc461",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r4939224256"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This fragment is named `1237.fixed`, but the PR and issue are #1236 and the description explicitly calls for `.changelog/1236.fixed`. Since fragment filenames are keyed by PR number, this will associate the fix with the wrong change (or fail the changelog validation); please rename the file to `1236.fixed`.",
+      "created": "2026-12-16T00:56:57Z",
+      "hunk": "@@ -0,0 +1 @@\n+Do not buffer streamed chat response text, refusals or tool-call arguments when content capture is off; response metadata (id, model, service tier, finish reasons and usage) is still recorded.",
+      "id": "PRRT_kwDOSbspP87EvN1B",
+      "opened": "2026-12-16T00:56:58Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1237.fixed",
+      "replies": [
+        {
+          "at": "2026-12-16T09:14:09Z",
+          "body": "Keeping `1237.fixed`: this repo's AGENTS.md says the fragment name is `<PR_NUMBER>.<type>`, and this PR is #1237 (it fixes issue #1236). The maintainer asked for `1237.fixed` in the earlier thread, so 1236 would fail the changelog convention. I updated the PR description to say `.changelog/1237.fixed` so it matches the file.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r4943304759"
+        }
+      ],
+      "reviewed": "deaaba887c89f33b531730cef533d78d2f8bc461",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r4939224326"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`_drain()` creates a fresh `TelemetryHandler` with the default `NO_CONTENT` mode, so passing `capture_content=True` only enables the wrapper buffers; it does not enable exporting `gen_ai.output.messages` on this invocation. The capture-on test therefore cannot satisfy its assertion that the output attribute is present. Configure this handler with an explicit content-capturing mode (or exercise the instrumented client) before asserting exported content.",
+      "created": "2026-12-16T01:41:31Z",
+      "hunk": "@@ -0,0 +1,185 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+from __future__ import annotations\n+\n+from collections.abc import Iterator\n+\n+import pytest\n+from openai.types.chat import ChatCompletionChunk\n+\n+from opentelemetry.instrumentation.genai.openai.chat_wrappers import (\n+    ChatStreamWrapper,\n+)\n+from opentelemetry.util.genai.handler import TelemetryHandler\n+from opentelemetry.util.genai.utils import is_experimental_mode\n+\n+from .test_utils import (\n+    DEFAULT_MODEL,\n+    USER_ONLY_PROMPT,\n+    assert_all_attributes,\n+)\n+\n+\n+def _chunk(\n+    delta: dict, finish_reason: str | None = None\n+) -> ChatCompletionChunk:\n+    return ChatCompletionChunk.model_validate(\n+        {\n+            \"id\": \"chatcmpl-1\",\n+            \"object\": \"chat.completion.chunk\",\n+            \"created\": 1,\n+            \"model\": \"gpt-4o\",\n+            \"choices\": [\n+                {\"index\": 0, \"delta\": delta, \"finish_reason\": finish_reason}\n+            ],\n+        }\n+    )\n+\n+\n+_CHUNKS = [\n+    _chunk({\"role\": \"assistant\", \"content\": \"\"}),\n+    _chunk({\"content\": \"a long streamed answer\"}),\n+    _chunk({\"refusal\": \"I can't help with that.\"}),\n+    _chunk(\n+        {\n+            \"tool_calls\": [\n+                {\n+                    \"index\": 0,\n+                    \"id\": \"call_1\",\n+                    \"type\": \"function\",\n+                    \"function\": {\"name\": \"lookup\", \"arguments\": '{\"q\": \"x\"}'},\n+                }\n+            ]\n+        }\n+    ),\n+    _chunk({}, finish_reason=\"stop\"),\n+]\n+\n+\n+def _drain(tracer_provider, capture_content: bool) -> ChatStreamWrapper:\n+    invocation = TelemetryHandler(tracer_provider=tracer_provider).inference(\n+        \"openai\", request_model=\"gpt-4o\"\n+    )",
+      "id": "PRRT_kwDOSbspP87EwBPD",
+      "opened": "2026-12-16T01:41:32Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py",
+      "replies": [],
+      "reviewed": "96b120568f205db70434ee55ae41778a35fe5851",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r4939577712"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: the comment restates the code and what is kept elsewhere, the early skip reads fine on its own.\n\n```suggestion\n            if not self._self_capture_content:\n                continue\n```",
+      "created": "2026-12-24T02:37:50Z",
+      "hunk": "@@ -115,6 +115,14 @@ def _build_streaming_response(self, chunk: ChatCompletionChunk) -> None:\n                     choice.index\n                 ].finish_reason = choice.finish_reason\n \n+            if not self._self_capture_content:\n+                # Nothing reads the text, refusal or tool-call arguments when\n+                # content capture is off, and buffering them would make the\n+                # instrumentation's memory grow with the whole stream. The\n+                # finish reason above, response metadata (id, model, service\n+                # tier) and usage are still recorded.\n+                continue",
+      "id": "PRRT_kwDOSbspP87IaBN9",
+      "opened": "2026-12-24T02:51:53Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py",
+      "replies": [
+        {
+          "at": "2026-12-24T07:05:52Z",
+          "body": "Applied in d21a429c: the early skip is now exactly the suggested two lines, without the comment.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r5043303625"
+        }
+      ],
+      "reviewed": "e09d6092f1c37f9b20fefcc78564bd679a0d4cf8",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r5041211455"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "These tests hand-build SDK chunks and drive the wrapper directly, which the repo test rules ask to avoid, and the capture-on case is already covered by the existing streaming content tests, so pls drop them.\n\nhttps://github.com/open-telemetry/opentelemetry-python-genai/blob/44a06c372429fe54ca674ceaa0f71df3765b339a/instrumentation/AGENTS.md#L326-L327",
+      "created": "2026-12-24T02:37:50Z",
+      "hunk": "@@ -0,0 +1,191 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+from __future__ import annotations\n+\n+from collections.abc import Iterator\n+\n+import pytest\n+from openai.types.chat import ChatCompletionChunk\n+\n+from opentelemetry.instrumentation.genai.openai.chat_wrappers import (\n+    ChatStreamWrapper,\n+)\n+from opentelemetry.util.genai.handler import TelemetryHandler\n+from opentelemetry.util.genai.types import ContentCapturingMode\n+from opentelemetry.util.genai.utils import is_experimental_mode\n+\n+from .test_utils import (\n+    DEFAULT_MODEL,\n+    USER_ONLY_PROMPT,\n+    assert_all_attributes,\n+)\n+\n+\n+def _chunk(\n+    delta: dict, finish_reason: str | None = None\n+) -> ChatCompletionChunk:\n+    return ChatCompletionChunk.model_validate(\n+        {\n+            \"id\": \"chatcmpl-1\",\n+            \"object\": \"chat.completion.chunk\",\n+            \"created\": 1,\n+            \"model\": \"gpt-4o\",\n+            \"choices\": [\n+                {\"index\": 0, \"delta\": delta, \"finish_reason\": finish_reason}\n+            ],\n+        }\n+    )\n+\n+\n+_CHUNKS = [\n+    _chunk({\"role\": \"assistant\", \"content\": \"\"}),\n+    _chunk({\"content\": \"a long streamed answer\"}),\n+    _chunk({\"refusal\": \"I can't help with that.\"}),\n+    _chunk(\n+        {\n+            \"tool_calls\": [\n+                {\n+                    \"index\": 0,\n+                    \"id\": \"call_1\",\n+                    \"type\": \"function\",\n+                    \"function\": {\"name\": \"lookup\", \"arguments\": '{\"q\": \"x\"}'},\n+                }\n+            ]\n+        }\n+    ),\n+    _chunk({}, finish_reason=\"stop\"),\n+]\n+\n+\n+def _drain(tracer_provider, capture_content: bool) -> ChatStreamWrapper:\n+    capturing_mode = (\n+        ContentCapturingMode.SPAN_ONLY\n+        if capture_content\n+        else ContentCapturingMode.NO_CONTENT\n+    )\n+    invocation = TelemetryHandler(\n+        tracer_provider=tracer_provider,\n+        content_capturing_mode=capturing_mode,\n+    ).inference(\"openai\", request_model=\"gpt-4o\")\n+\n+    def produce() -> Iterator[ChatCompletionChunk]:\n+        yield from _CHUNKS\n+\n+    stream = ChatStreamWrapper(produce(), invocation, capture_content)\n+    assert len(list(stream)) == len(_CHUNKS)\n+    return stream\n+\n+\n+def test_streamed_content_is_not_buffered_when_capture_is_off(\n+    tracer_provider, span_exporter\n+) -> None:\n+    \"\"\"#1236: no content capture means no content in memory.\"\"\"\n+    stream = _drain(tracer_provider, capture_content=False)\n+\n+    (choice,) = stream._self_choice_buffers\n+    assert choice.text_content == []\n+    assert choice.refusal == []\n+    assert choice.tool_calls_buffers == []\n+\n+    # Everything that is still reported must stay accurate.\n+    (span,) = span_exporter.get_finished_spans()\n+    assert span.attributes[\"gen_ai.response.finish_reasons\"] == (\"stop\",)\n+    assert \"gen_ai.output.messages\" not in span.attributes\n+\n+\n+def test_streamed_content_is_still_buffered_when_capture_is_on(\n+    tracer_provider, span_exporter\n+) -> None:\n+    stream = _drain(tracer_provider, capture_content=True)\n+\n+    (choice,) = stream._self_choice_buffers\n+    assert \"\".join(choice.text_content) == \"a long streamed answer\"\n+    assert \"\".join(choice.refusal) == \"I can't help with that.\"\n+\n+    (span,) = span_exporter.get_finished_spans()\n+    assert span.attributes[\"gen_ai.response.finish_reasons\"] == (\"stop\",)\n+    assert \"gen_ai.output.messages\" in span.attributes",
+      "id": "PRRT_kwDOSbspP87IaBNq",
+      "opened": "2026-12-24T02:51:53Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py",
+      "replies": [],
+      "reviewed": "e09d6092f1c37f9b20fefcc78564bd679a0d4cf8",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r5041211429"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "The replayed cassette has no tool calls or refusals, so those buffer checks pass even without the fix; adding the empty-buffer assert to the existing multi-tool streaming no-content tests would cover tool-call arguments and avoid a new file that repeats the telemetry asserts.\n\nhttps://github.com/open-telemetry/opentelemetry-python-genai/blob/44a06c372429fe54ca674ceaa0f71df3765b339a/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py#L2015-L2021\n\n```python\n    if not expect_content:\n        (choice,) = response._self_choice_buffers\n        assert choice.text_content == []\n        assert choice.tool_calls_buffers == []\n```",
+      "created": "2026-12-24T02:37:50Z",
+      "hunk": "@@ -0,0 +1,191 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+from __future__ import annotations\n+\n+from collections.abc import Iterator\n+\n+import pytest\n+from openai.types.chat import ChatCompletionChunk\n+\n+from opentelemetry.instrumentation.genai.openai.chat_wrappers import (\n+    ChatStreamWrapper,\n+)\n+from opentelemetry.util.genai.handler import TelemetryHandler\n+from opentelemetry.util.genai.types import ContentCapturingMode\n+from opentelemetry.util.genai.utils import is_experimental_mode\n+\n+from .test_utils import (\n+    DEFAULT_MODEL,\n+    USER_ONLY_PROMPT,\n+    assert_all_attributes,\n+)\n+\n+\n+def _chunk(\n+    delta: dict, finish_reason: str | None = None\n+) -> ChatCompletionChunk:\n+    return ChatCompletionChunk.model_validate(\n+        {\n+            \"id\": \"chatcmpl-1\",\n+            \"object\": \"chat.completion.chunk\",\n+            \"created\": 1,\n+            \"model\": \"gpt-4o\",\n+            \"choices\": [\n+                {\"index\": 0, \"delta\": delta, \"finish_reason\": finish_reason}\n+            ],\n+        }\n+    )\n+\n+\n+_CHUNKS = [\n+    _chunk({\"role\": \"assistant\", \"content\": \"\"}),\n+    _chunk({\"content\": \"a long streamed answer\"}),\n+    _chunk({\"refusal\": \"I can't help with that.\"}),\n+    _chunk(\n+        {\n+            \"tool_calls\": [\n+                {\n+                    \"index\": 0,\n+                    \"id\": \"call_1\",\n+                    \"type\": \"function\",\n+                    \"function\": {\"name\": \"lookup\", \"arguments\": '{\"q\": \"x\"}'},\n+                }\n+            ]\n+        }\n+    ),\n+    _chunk({}, finish_reason=\"stop\"),\n+]\n+\n+\n+def _drain(tracer_provider, capture_content: bool) -> ChatStreamWrapper:\n+    capturing_mode = (\n+        ContentCapturingMode.SPAN_ONLY\n+        if capture_content\n+        else ContentCapturingMode.NO_CONTENT\n+    )\n+    invocation = TelemetryHandler(\n+        tracer_provider=tracer_provider,\n+        content_capturing_mode=capturing_mode,\n+    ).inference(\"openai\", request_model=\"gpt-4o\")\n+\n+    def produce() -> Iterator[ChatCompletionChunk]:\n+        yield from _CHUNKS\n+\n+    stream = ChatStreamWrapper(produce(), invocation, capture_content)\n+    assert len(list(stream)) == len(_CHUNKS)\n+    return stream\n+\n+\n+def test_streamed_content_is_not_buffered_when_capture_is_off(\n+    tracer_provider, span_exporter\n+) -> None:\n+    \"\"\"#1236: no content capture means no content in memory.\"\"\"\n+    stream = _drain(tracer_provider, capture_content=False)\n+\n+    (choice,) = stream._self_choice_buffers\n+    assert choice.text_content == []\n+    assert choice.refusal == []\n+    assert choice.tool_calls_buffers == []\n+\n+    # Everything that is still reported must stay accurate.\n+    (span,) = span_exporter.get_finished_spans()\n+    assert span.attributes[\"gen_ai.response.finish_reasons\"] == (\"stop\",)\n+    assert \"gen_ai.output.messages\" not in span.attributes\n+\n+\n+def test_streamed_content_is_still_buffered_when_capture_is_on(\n+    tracer_provider, span_exporter\n+) -> None:\n+    stream = _drain(tracer_provider, capture_content=True)\n+\n+    (choice,) = stream._self_choice_buffers\n+    assert \"\".join(choice.text_content) == \"a long streamed answer\"\n+    assert \"\".join(choice.refusal) == \"I can't help with that.\"\n+\n+    (span,) = span_exporter.get_finished_spans()\n+    assert span.attributes[\"gen_ai.response.finish_reasons\"] == (\"stop\",)\n+    assert \"gen_ai.output.messages\" in span.attributes\n+\n+\n+def test_public_stream_capture_off_does_not_buffer_content(\n+    span_exporter, openai_client, instrument_no_content, vcr\n+) -> None:\n+    \"\"\"#1236: the instrumented sync client carries capture off end to end.\"\"\"\n+    response_id = response_model = None\n+    usage = None\n+    with vcr.use_cassette(\"test_chat_completion_streaming.yaml\"):\n+        stream = openai_client.chat.completions.create(\n+            model=DEFAULT_MODEL,\n+            messages=USER_ONLY_PROMPT,\n+            stream=True,\n+            stream_options={\"include_usage\": True},\n+        )\n+        for chunk in stream:\n+            if chunk.id:\n+                response_id = chunk.id\n+            if chunk.model:\n+                response_model = chunk.model\n+            if chunk.usage is not None:\n+                usage = chunk.usage\n+\n+    (choice,) = stream._self_choice_buffers\n+    assert choice.text_content == []\n+    assert choice.refusal == []\n+    assert choice.tool_calls_buffers == []",
+      "id": "PRRT_kwDOSbspP87IaBNy",
+      "opened": "2026-12-24T02:51:53Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py",
+      "replies": [],
+      "reviewed": "e09d6092f1c37f9b20fefcc78564bd679a0d4cf8",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r5041211441"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: pls keep it to the user-visible effect.\n\n```suggestion\nReduce memory use of streamed chat completions when content capture is disabled.\n```",
+      "created": "2026-12-24T02:37:50Z",
+      "hunk": "@@ -0,0 +1 @@\n+Do not buffer streamed chat response text, refusals or tool-call arguments when content capture is off; response metadata (id, model, service tier, finish reasons and usage) is still recorded.",
+      "id": "PRRT_kwDOSbspP87IaBOG",
+      "opened": "2026-12-24T02:51:53Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1237.fixed",
+      "replies": [],
+      "reviewed": "e09d6092f1c37f9b20fefcc78564bd679a0d4cf8",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r5041211469"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "chatgpt-codex-connector"
+      },
+      "body": "**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Exercise nonempty text and refusal in the buffering tests**\n\nBoth no-content tool-stream cassettes have only null or absent `content` and no `refusal` deltas, so these two assertions are already true before the fix. Accumulating text or refusals again while leaving tool-call buffering disabled would therefore pass both sync/async regression tests, leaving long-answer retention unprotected. Add public-client capture-off cases that actually stream nonempty text and refusal, with corresponding capture-on checks, rather than relying on these tool-only recordings.\n\nAGENTS.md reference: [instrumentation/AGENTS.md:L307-L310](https://github.com/open-telemetry/opentelemetry-python-genai/blob/d21a429c3d9cc854f2cc7adad38ba3fe48fb9080/instrumentation/AGENTS.md#L307-L310)\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "created": "2026-12-24T03:43:10Z",
+      "hunk": "@@ -2047,6 +2047,13 @@ def chat_completion_multiple_tools_streaming(\n     # sanity check\n     assert \"tool_calls\" == finish_reason\n \n+    if not expect_content:\n+        # #1236: no content capture means no content in memory.\n+        (choice,) = response._self_choice_buffers\n+        assert choice.text_content == []\n+        assert choice.refusal == []",
+      "id": "PRRT_kwDOSbspP87IbAGh",
+      "opened": "2026-12-24T03:43:10Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+      "replies": [
+        {
+          "at": "2026-12-24T07:05:54Z",
+          "body": "Agreed, the tool-only cassettes cannot catch that. Added `test_streamed_text_and_refusal_are_buffered_only_when_capturing` in 2f02263d (`tests/test_chat_stream_refusal.py`, sync and async, capture off and on). The stream carries nonempty text and a refusal; with capture off both buffers stay empty, with capture on they hold the text and the refusal. With the early skip removed, the two capture-off cases fail; with it, all four pass. It uses hand-built chunks like the existing refusal test in that file, since there is no recorded cassette with a streamed refusal.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r5043303973"
+        }
+      ],
+      "reviewed": "d21a429c3d9cc854f2cc7adad38ba3fe48fb9080",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r5041643170"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This regression test constructs `ChatStreamWrapper`/`AsyncChatStreamWrapper` directly and asserts the private `_self_choice_buffers`, so it bypasses the instrumented client API and can miss wiring regressions in the actual streaming path. Please move this assertion into the existing public-client streaming tests (or otherwise exercise the instrumented client while retaining a focused internal test only if the buffer invariant cannot be observed publicly).",
+      "created": "2026-12-24T07:10:06Z",
+      "hunk": "@@ -77,3 +77,52 @@ async def aproduce() -> AsyncIterator[ChatCompletionChunk]:\n             \"finish_reason\": \"stop\",\n         },\n     )\n+\n+\n+_TEXT_AND_REFUSAL_CHUNKS = [\n+    _chunk({\"role\": \"assistant\", \"content\": \"Hello, \", \"refusal\": None}),\n+    _chunk({\"content\": \"world\"}),\n+    _chunk({\"refusal\": \"I can't help with that.\"}),\n+    _chunk({}, finish_reason=\"stop\"),\n+]\n+\n+\n+@pytest.mark.asyncio\n+@pytest.mark.parametrize(\"asynchronous\", [False, True])\n+@pytest.mark.parametrize(\"capture_content\", [False, True])\n+async def test_streamed_text_and_refusal_are_buffered_only_when_capturing(\n+    tracer_provider,\n+    instrument_with_content,\n+    asynchronous: bool,\n+    capture_content: bool,\n+) -> None:\n+    invocation = TelemetryHandler(tracer_provider=tracer_provider).inference(\n+        \"openai\", request_model=\"gpt-4o\"\n+    )\n+\n+    def produce() -> Iterator[ChatCompletionChunk]:\n+        yield from _TEXT_AND_REFUSAL_CHUNKS\n+\n+    async def aproduce() -> AsyncIterator[ChatCompletionChunk]:\n+        for chunk in _TEXT_AND_REFUSAL_CHUNKS:\n+            await asyncio.sleep(0)\n+            yield chunk\n+\n+    if asynchronous:\n+        stream = AsyncChatStreamWrapper(\n+            aproduce(), invocation, capture_content\n+        )\n+        assert len([chunk async for chunk in stream]) == len(\n+            _TEXT_AND_REFUSAL_CHUNKS\n+        )\n+    else:\n+        stream = ChatStreamWrapper(produce(), invocation, capture_content)\n+        assert len(list(stream)) == len(_TEXT_AND_REFUSAL_CHUNKS)\n+\n+    (choice,) = stream._self_choice_buffers",
+      "id": "PRRT_kwDOSbspP87Ie_U9",
+      "opened": "2026-12-24T07:10:07Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_refusal.py",
+      "replies": [],
+      "reviewed": "2f02263dac62397f8b362fde539ab05da9ab6acd",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r5043337282"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The PR description says the two buffering tests are in a new `tests/test_chat_stream_buffering.py`, but this diff adds them to `test_chat_stream_refusal.py` and also modifies the two integration test files. Please update the description to match the files and coverage actually introduced.",
+      "created": "2026-12-24T07:10:06Z",
+      "hunk": "@@ -77,3 +77,52 @@ async def aproduce() -> AsyncIterator[ChatCompletionChunk]:\n             \"finish_reason\": \"stop\",\n         },\n     )\n+\n+\n+_TEXT_AND_REFUSAL_CHUNKS = [\n+    _chunk({\"role\": \"assistant\", \"content\": \"Hello, \", \"refusal\": None}),\n+    _chunk({\"content\": \"world\"}),\n+    _chunk({\"refusal\": \"I can't help with that.\"}),\n+    _chunk({}, finish_reason=\"stop\"),\n+]\n+\n+\n+@pytest.mark.asyncio\n+@pytest.mark.parametrize(\"asynchronous\", [False, True])\n+@pytest.mark.parametrize(\"capture_content\", [False, True])\n+async def test_streamed_text_and_refusal_are_buffered_only_when_capturing(",
+      "id": "PRRT_kwDOSbspP87Ie_Ud",
+      "opened": "2026-12-24T07:10:07Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_refusal.py",
+      "replies": [],
+      "reviewed": "2f02263dac62397f8b362fde539ab05da9ab6acd",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r5043337236"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "chatgpt-codex-connector"
+      },
+      "body": "**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Use public clients for the new text/refusal regression**\n\nUnlike the migrated public-client tool tests, the newly added text/refusal regression constructs the stream wrappers directly. In its `capture_content=False` cases, `instrument_with_content` still enables capture in the handler, and the test injects `False` into the wrapper without making a public request or checking exported telemetry. This proves that the accumulator honors a supplied boolean, but leaves actual capture-off text/refusal requests outside the public-client buffering regressions. Drive these nonempty deltas through the sync/async public clients using the shared capture-on/off fixtures, then assert buffering and exported telemetry, as required by `instrumentation/AGENTS.md`.\n\nAGENTS.md reference: [instrumentation/AGENTS.md:L309-L310](https://github.com/open-telemetry/opentelemetry-python-genai/blob/2f02263dac62397f8b362fde539ab05da9ab6acd/instrumentation/AGENTS.md#L309-L310)\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "created": "2026-12-24T07:11:15Z",
+      "hunk": "@@ -77,3 +77,52 @@ async def aproduce() -> AsyncIterator[ChatCompletionChunk]:\n             \"finish_reason\": \"stop\",\n         },\n     )\n+\n+\n+_TEXT_AND_REFUSAL_CHUNKS = [\n+    _chunk({\"role\": \"assistant\", \"content\": \"Hello, \", \"refusal\": None}),\n+    _chunk({\"content\": \"world\"}),\n+    _chunk({\"refusal\": \"I can't help with that.\"}),\n+    _chunk({}, finish_reason=\"stop\"),\n+]\n+\n+\n+@pytest.mark.asyncio\n+@pytest.mark.parametrize(\"asynchronous\", [False, True])\n+@pytest.mark.parametrize(\"capture_content\", [False, True])\n+async def test_streamed_text_and_refusal_are_buffered_only_when_capturing(\n+    tracer_provider,\n+    instrument_with_content,\n+    asynchronous: bool,\n+    capture_content: bool,\n+) -> None:\n+    invocation = TelemetryHandler(tracer_provider=tracer_provider).inference(\n+        \"openai\", request_model=\"gpt-4o\"\n+    )\n+\n+    def produce() -> Iterator[ChatCompletionChunk]:\n+        yield from _TEXT_AND_REFUSAL_CHUNKS\n+\n+    async def aproduce() -> AsyncIterator[ChatCompletionChunk]:\n+        for chunk in _TEXT_AND_REFUSAL_CHUNKS:\n+            await asyncio.sleep(0)\n+            yield chunk\n+\n+    if asynchronous:\n+        stream = AsyncChatStreamWrapper(\n+            aproduce(), invocation, capture_content\n+        )",
+      "id": "PRRT_kwDOSbspP87IfAhd",
+      "opened": "2026-12-24T07:11:15Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_refusal.py",
+      "replies": [],
+      "reviewed": "2f02263dac62397f8b362fde539ab05da9ab6acd",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r5043345437"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "chatgpt-codex-connector"
+      },
+      "body": "**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Handle refusal deltas supported by the oldest OpenAI SDK**\n\nWith the declared OpenAI 1.26.0 floor used by `py311-test-instrumentation-genai-openai-oldest`, `ChoiceDelta` does not define a `refusal` field. Although that SDK preserves explicitly supplied refusal values as extra fields, the terminal event in `test_chat_completion_streaming_refusal.yaml` has `delta: {}`, so this unconditional access raises `AttributeError`. The same read appears in all four new sync/async capture-on/off refusal loops. Handle deltas that do not expose `refusal` so these regressions remain runnable at the supported floor, as required by `AGENTS.md`.\n\nAGENTS.md reference: [AGENTS.md:L171-L172](https://github.com/open-telemetry/opentelemetry-python-genai/blob/779b3c98d0fe70c8782c8cbcbc3687a145cd43e9/AGENTS.md#L171-L172)\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "created": "2026-12-24T07:45:38Z",
+      "hunk": "@@ -1382,6 +1382,73 @@ def test_chat_completion_streaming(\n         )\n \n \n+def test_chat_completion_streaming_capture_off_drops_text_and_refusal(\n+    span_exporter, openai_client, instrument_no_content, vcr\n+):\n+    with vcr.use_cassette(\"test_chat_completion_streaming.yaml\"):\n+        response = openai_client.chat.completions.create(\n+            model=DEFAULT_MODEL,\n+            messages=USER_ONLY_PROMPT,\n+            stream=True,\n+            stream_options={\"include_usage\": True},\n+        )\n+        streamed_text = \"\"\n+        for chunk in response:\n+            if chunk.choices:\n+                streamed_text += chunk.choices[0].delta.content or \"\"\n+\n+    assert streamed_text\n+    (choice,) = response._self_choice_buffers\n+    assert choice.text_content == []\n+    assert choice.refusal == []\n+    assert choice.tool_calls_buffers == []\n+    (span,) = span_exporter.get_finished_spans()\n+    assert \"gen_ai.output.messages\" not in span.attributes\n+\n+    with vcr.use_cassette(\"test_chat_completion_streaming_refusal.yaml\"):\n+        response = openai_client.chat.completions.create(\n+            messages=REFUSAL_PROMPT,\n+            model=DEFAULT_MODEL,\n+            stream=True,\n+            stream_options={\"include_usage\": True},\n+        )\n+        streamed_refusal = \"\"\n+        for chunk in response:\n+            if chunk.choices:\n+                streamed_refusal += chunk.choices[0].delta.refusal or \"\"",
+      "id": "PRRT_kwDOSbspP87Ifpm6",
+      "opened": "2026-12-24T07:45:38Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+      "replies": [
+        {
+          "at": "2026-12-24T10:27:15Z",
+          "body": "Fixed in c6d20c03: the refusal loops now use `getattr(delta, \"refusal\", None)`, so an SDK like the 1.26.0 floor that has no `refusal` field does not raise on `delta: {}`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r5045092473"
+        }
+      ],
+      "reviewed": "779b3c98d0fe70c8782c8cbcbc3687a145cd43e9",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r5043625185"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "chatgpt-codex-connector"
+      },
+      "body": "**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Mark the synthesized refusal cassette for re-recording**\n\nThis new cassette contains a synthesized refusal stream (`chatcmpl-refusalstream`) while reusing the response headers and request ID from `test_chat_completion_streaming.yaml` verbatim, but it has no generated-data marker. Add the leading `# TODO: this is generated by AI, re-record` required by `instrumentation/AGENTS.md`; otherwise maintainers cannot distinguish this invented provider payload from a real recording and lose the explicit reminder to validate its chunk shape against the provider.\n\nAGENTS.md reference: [instrumentation/AGENTS.md:L364-L366](https://github.com/open-telemetry/opentelemetry-python-genai/blob/779b3c98d0fe70c8782c8cbcbc3687a145cd43e9/instrumentation/AGENTS.md#L364-L366)\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "created": "2026-12-24T07:45:38Z",
+      "hunk": "@@ -0,0 +1,109 @@\n+interactions:",
+      "id": "PRRT_kwDOSbspP87Ifpm_",
+      "opened": "2026-12-24T07:45:38Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/cassettes/test_chat_completion_streaming_refusal.yaml",
+      "replies": [
+        {
+          "at": "2026-12-24T10:27:17Z",
+          "body": "Fixed in c6d20c03: added the `# TODO: this is generated by AI, re-record` header to the synthesized refusal cassette.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r5045092762"
+        }
+      ],
+      "reviewed": "779b3c98d0fe70c8782c8cbcbc3687a145cd43e9",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r5043625192"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "chatgpt-codex-connector"
+      },
+      "body": "**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Remove the issue-specific restatement above the assertions**\n\nThis comment repeats the immediately following empty-buffer assertions and references the issue motivating their addition rather than documenting a non-obvious protocol or ordering gotcha. `AGENTS.md` explicitly prohibits comments that restate code or justify a change. Remove it here and the identical comment in the async helper to follow that documented convention.\n\nAGENTS.md reference: [AGENTS.md:L189-L192](https://github.com/open-telemetry/opentelemetry-python-genai/blob/779b3c98d0fe70c8782c8cbcbc3687a145cd43e9/AGENTS.md#L189-L192)\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "created": "2026-12-24T07:45:38Z",
+      "hunk": "@@ -2047,6 +2114,13 @@ def chat_completion_multiple_tools_streaming(\n     # sanity check\n     assert \"tool_calls\" == finish_reason\n \n+    if not expect_content:\n+        # #1236: no content capture means no content in memory.",
+      "id": "PRRT_kwDOSbspP87IfpnG",
+      "opened": "2026-12-24T07:45:38Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+      "replies": [
+        {
+          "at": "2026-12-24T10:27:18Z",
+          "body": "Fixed in c6d20c03: removed the issue-specific comments above the empty-buffer assertions in both sync and async tool-streaming helpers.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r5045093021"
+        }
+      ],
+      "reviewed": "779b3c98d0fe70c8782c8cbcbc3687a145cd43e9",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r5043625200"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: this runs two unrelated requests back to back in one test, parametrizing over cassette and prompt would keep the cases isolated and avoid picking the last span (same for the async one).\n\n```python\n@pytest.mark.parametrize(\n    \"cassette, prompt\",\n    [\n        (\"test_chat_completion_streaming.yaml\", USER_ONLY_PROMPT),\n        (\"test_chat_completion_streaming_refusal.yaml\", REFUSAL_PROMPT),\n    ],\n)\ndef test_chat_completion_streaming_capture_off_does_not_buffer_content(\n    span_exporter, openai_client, instrument_no_content, vcr, cassette, prompt\n):\n    with vcr.use_cassette(cassette):\n        response = openai_client.chat.completions.create(\n            model=DEFAULT_MODEL,\n            messages=prompt,\n            stream=True,\n            stream_options={\"include_usage\": True},\n        )\n        streamed = \"\"\n        for chunk in response:\n            if chunk.choices:\n                delta = chunk.choices[0].delta\n                streamed += (delta.content or \"\") + (\n                    getattr(delta, \"refusal\", None) or \"\"\n                )\n\n    assert streamed\n    (choice,) = response._self_choice_buffers\n    assert choice.text_content == []\n    assert choice.refusal == []\n    assert choice.tool_calls_buffers == []\n    (span,) = span_exporter.get_finished_spans()\n    assert \"gen_ai.output.messages\" not in span.attributes\n```",
+      "created": "2026-12-24T18:55:55Z",
+      "hunk": "@@ -1382,6 +1382,77 @@ def test_chat_completion_streaming(\n         )\n \n \n+def test_chat_completion_streaming_capture_off_drops_text_and_refusal(\n+    span_exporter, openai_client, instrument_no_content, vcr\n+):",
+      "id": "PRRT_kwDOSbspP87Isz7D",
+      "opened": "2026-12-24T18:56:58Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+      "replies": [
+        {
+          "at": "2026-12-24T20:23:11Z",
+          "body": "Done in `c600e69`: the sync and async capture-off tests are now each parametrized over cassette/prompt and assert the single finished span per case.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r5049941020"
+        }
+      ],
+      "reviewed": "c6d20c033cf4db5c3eee0b3271e70adb1878dbe8",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r5049362759"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: this public-client test now covers the same streamed refusal capture as the hand-built wrapper test, so the old one can be dropped.\n\nhttps://github.com/open-telemetry/opentelemetry-python-genai/blob/c6d20c033cf4db5c3eee0b3271e70adb1878dbe8/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_refusal.py#L43-L80",
+      "created": "2026-12-24T18:55:55Z",
+      "hunk": "@@ -1382,6 +1382,77 @@ def test_chat_completion_streaming(\n         )\n \n \n+def test_chat_completion_streaming_capture_off_drops_text_and_refusal(\n+    span_exporter, openai_client, instrument_no_content, vcr\n+):\n+    with vcr.use_cassette(\"test_chat_completion_streaming.yaml\"):\n+        response = openai_client.chat.completions.create(\n+            model=DEFAULT_MODEL,\n+            messages=USER_ONLY_PROMPT,\n+            stream=True,\n+            stream_options={\"include_usage\": True},\n+        )\n+        streamed_text = \"\"\n+        for chunk in response:\n+            if chunk.choices:\n+                streamed_text += chunk.choices[0].delta.content or \"\"\n+\n+    assert streamed_text\n+    (choice,) = response._self_choice_buffers\n+    assert choice.text_content == []\n+    assert choice.refusal == []\n+    assert choice.tool_calls_buffers == []\n+    (span,) = span_exporter.get_finished_spans()\n+    assert \"gen_ai.output.messages\" not in span.attributes\n+\n+    with vcr.use_cassette(\"test_chat_completion_streaming_refusal.yaml\"):\n+        response = openai_client.chat.completions.create(\n+            messages=REFUSAL_PROMPT,\n+            model=DEFAULT_MODEL,\n+            stream=True,\n+            stream_options={\"include_usage\": True},\n+        )\n+        streamed_refusal = \"\"\n+        for chunk in response:\n+            if chunk.choices:\n+                streamed_refusal += (\n+                    getattr(chunk.choices[0].delta, \"refusal\", None) or \"\"\n+                )\n+\n+    assert streamed_refusal == REFUSAL_TEXT\n+    (choice,) = response._self_choice_buffers\n+    assert choice.text_content == []\n+    assert choice.refusal == []\n+    assert choice.tool_calls_buffers == []\n+    spans = span_exporter.get_finished_spans()\n+    assert \"gen_ai.output.messages\" not in spans[-1].attributes\n+\n+\n+def test_chat_completion_streaming_captures_refusal(\n+    span_exporter, openai_client, instrument_with_content, vcr\n+):",
+      "id": "PRRT_kwDOSbspP87Isz7J",
+      "opened": "2026-12-24T18:56:58Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+      "replies": [
+        {
+          "at": "2026-12-24T20:23:13Z",
+          "body": "Done in `c600e69`: removed the hand-built `test_chat_stream_refusal.py` wrapper test now covered by the public-client sync and async refusal streaming tests. Targeted sync and async tests (3 + 3) pass; ruff clean.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r5049941180"
+        }
+      ],
+      "reviewed": "c6d20c033cf4db5c3eee0b3271e70adb1878dbe8",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1237#discussion_r5049362769"
+    }
+  ]
+}

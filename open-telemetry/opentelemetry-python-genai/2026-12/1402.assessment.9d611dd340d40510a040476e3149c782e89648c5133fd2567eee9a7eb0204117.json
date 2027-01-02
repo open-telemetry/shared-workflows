@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b7411f47f5974df7966787a3c5b0e429a169bc22be038d7c2289ab36eae511a4",
+  "input_digest": "9d611dd340d40510a040476e3149c782e89648c5133fd2567eee9a7eb0204117",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4776b946bcd4f587eef486c5e9730e432ecc78a0/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ad40e68fba274245013e69707be10d611b8a476/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/684e20e2381db529b2136b2644d75a83bd613275"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@pytest.mark.parametrize(\"runner\", [\"run\", \"run_sync\", \"run_streamed\"])\ndef test_invalid_run_hooks_fail_as_they_do_uninstrumented(\n    hooks: Any,\n    runner: str,\n    tracer_provider: TracerProvider,\n    logger_provider: Any,\n    meter_provider: Any,\n) -> None:\n    def run() -> Exception:\n        agent = agents.Agent(\n            name=\"test_agent\", model=_mock_model([_FINAL_MESSAGE])\n        )\n\n        async def run_async() -> None:\n            if runner == \"run\":\n                await agents.Runner.run(agent, \"hello\", hooks=hooks)\n            else:\n                result = agents.Runner.run_streamed(\n                    agent, \"hello\", hooks=hooks\n                )\n                async for _ in result.stream_events():\n                    pass\n\n        with pytest.raises(Exception) as error:\n            if runner == \"run_sync\":\n                agents.Runner.run_sync(agent, \"hello\", hooks=hooks)\n            else:\n                asyncio.run(run_async())\n        return error.value",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ad40e68fba274245013e69707be10d611b8a476/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py"
+        },
+        "reviewed": {
+          "excerpt": "def test_invalid_run_hooks_fail_as_they_do_uninstrumented(\n    hooks: Any,\n    tracer_provider: TracerProvider,\n    logger_provider: Any,\n    meter_provider: Any,\n) -> None:\n    def run() -> Exception:\n        agent = agents.Agent(\n            name=\"test_agent\", model=_mock_model([_FINAL_MESSAGE])\n        )\n        with pytest.raises(Exception) as error:\n            agents.Runner.run_sync(agent, \"hello\", hooks=hooks)\n        return error.value",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4776b946bcd4f587eef486c5e9730e432ecc78a0/instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_instrumentor.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87JDMii",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/684e20e2381db529b2136b2644d75a83bd613275/instrumentation/opentelemetry-instrumentation-genai-openai-agents/.changelog/1402.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ad40e68fba274245013e69707be10d611b8a476/instrumentation/opentelemetry-instrumentation-genai-openai-agents/.changelog/1402.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/223304e4cc57721fb0439e3efc231666b1290eab"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Fix invalid ``hooks`` passed to ``Runner`` failing with an ``AttributeError`` instead of the SDK's ``TypeError`` when instrumented.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/.changelog/1402.fixed",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9ad40e68fba274245013e69707be10d611b8a476/instrumentation/opentelemetry-instrumentation-genai-openai-agents/.changelog/1402.fixed"
+        },
+        "reviewed": {
+          "excerpt": "Fix invalid ``hooks`` passed to ``Runner`` being wrapped, which replaced the SDK's ``TypeError`` with a later ``AttributeError``.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/.changelog/1402.fixed",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/684e20e2381db529b2136b2644d75a83bd613275/instrumentation/opentelemetry-instrumentation-genai-openai-agents/.changelog/1402.fixed"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87JNN5y",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

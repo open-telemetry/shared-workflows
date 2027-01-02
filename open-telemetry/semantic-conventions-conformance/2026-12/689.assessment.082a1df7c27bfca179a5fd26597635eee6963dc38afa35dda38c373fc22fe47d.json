@@ -1,0 +1,48 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ab85cfb46f67b9d4df050a036c36fcad94c7d7f1ee45741e124e914092fbf3e1",
+  "input_digest": "082a1df7c27bfca179a5fd26597635eee6963dc38afa35dda38c373fc22fe47d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3fd8cba183cf44b2768976221f8572eb846d221b/.github/instructions/conformance-scenarios.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/753393b120b5801b5258a10ed6b3cd1aef3d665c/.github/instructions/conformance-scenarios.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/97d4354c60af12d18a18cd55f6b5cc86d132546c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Skip defensive checks for conditions the runner or fixture already guarantees. Only assert attributes that verify the workload ran as intended or check a specific semantic convention requirement. Assert exact values only when the scenario determines them; otherwise use `{present: true}` if the attribute must be emitted.",
+          "path": ".github/instructions/conformance-scenarios.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/753393b120b5801b5258a10ed6b3cd1aef3d665c/.github/instructions/conformance-scenarios.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- Skip defensive checks for conditions the runner or fixture already guarantees. Only assert attributes that verify the workload ran as intended or check a specific semantic convention requirement. Assert exact values only when the scenario determines them.",
+          "path": ".github/instructions/conformance-scenarios.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3fd8cba183cf44b2768976221f8572eb846d221b/.github/instructions/conformance-scenarios.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Gmn-6",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/97d4354c60af12d18a18cd55f6b5cc86d132546c/.github/instructions/conformance-scenarios.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/97d4354c60af12d18a18cd55f6b5cc86d132546c/.github/instructions/instruction-authoring.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/753393b120b5801b5258a10ed6b3cd1aef3d665c/.github/instructions/conformance-scenarios.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/753393b120b5801b5258a10ed6b3cd1aef3d665c/.github/instructions/instruction-authoring.instructions.md"
+      ],
+      "id": "PRRT_kwDOTuzK5c7HWIKD",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

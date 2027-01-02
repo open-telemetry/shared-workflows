@@ -1,0 +1,511 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "61eea0b629f3ffc1ca689e76f53527b5eb458fed5c29e5364abd44fad44af6f0",
+  "input_digest": "015cdfe9e28665f9a7ed9187fce27fb70943ce5ed6896f9e1918b9eef34c01e7",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/be5873c80edea38b419c4b3a02e9fce2e6f2430f/tools/go/src/otel_conformance_go/__init__.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/tools/go/src/otel_conformance_go/__init__.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if arguments.command == RUN:\n        command = run_command(directory, scenario_arguments)\n    else:\n        binary(directory).parent.mkdir(parents=True, exist_ok=True)\n        command = build_command(directory)\n\n    return subprocess.call(command)  # noqa: S603",
+          "path": "tools/go/src/otel_conformance_go/__init__.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/tools/go/src/otel_conformance_go/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "    if arguments.command == \"build\":\n        command = build_command(directory)\n    else:\n        command = run_command(directory, arguments.arguments)\n\n    return subprocess.call(command)  # noqa: S603",
+          "path": "tools/go/src/otel_conformance_go/__init__.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/be5873c80edea38b419c4b3a02e9fce2e6f2430f/tools/go/src/otel_conformance_go/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6Zky0N",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/be5873c80edea38b419c4b3a02e9fce2e6f2430f/tools/go/tests/test_scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/tools/go/tests/test_go_scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class TestBuilding:\n    def test_it_builds_the_package_in_the_scenario_directory(\n        self, root: Path\n    ) -> None:\n        assert build_command(root)[-1] == \".\"",
+          "path": "tools/go/tests/test_go_scenario.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/tools/go/tests/test_go_scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "class TestBuilding:\n    def test_it_builds_the_scenario_directorys_own_package(\n        self, root: Path\n    ) -> None:\n        \"\"\"A scenario's package is its directory, so there is nothing to name.\"\"\"\n        assert build_command(root)[-1] == \".\"",
+          "path": "tools/go/tests/test_scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/be5873c80edea38b419c4b3a02e9fce2e6f2430f/tools/go/tests/test_scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6Zky0R",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/be5873c80edea38b419c4b3a02e9fce2e6f2430f/scenarios/http/go/net-http/scenarios/server.go",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/scenarios/http/go/net-http/scenarios/server.go"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "\tserved := make(chan error, 1)\n\tgo func() { served <- server.Serve(listener) }()\n\n\tvar stopped error\n\tselect {\n\tcase err := <-served:\n\t\t// Return immediately if Serve fails; waiting for a stop signal would\n\t\t// leave the process hung until the driver's timeout. Serve always\n\t\t// returns a non-nil error, so there is nothing else this can be.\n\t\treturn err\n\tcase stopped = <-stopping:\n\t}",
+          "path": "scenarios/http/go/net-http/scenarios/server.go",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/scenarios/http/go/net-http/scenarios/server.go"
+        },
+        "reviewed": {
+          "excerpt": "\tserved := make(chan error, 1)\n\tgo func() { served <- server.Serve(listener) }()\n\n\tstopped := scenario.WaitForEOF()\n\tif err := server.Shutdown(context.Background()); err != nil {\n\t\tstopped = errors.Join(stopped, err)\n\t}\n\tif err := <-served; err != nil && !errors.Is(err, http.ErrServerClosed) {\n\t\tstopped = errors.Join(stopped, err)\n\t}\n\treturn stopped",
+          "path": "scenarios/http/go/net-http/scenarios/server.go",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/be5873c80edea38b419c4b3a02e9fce2e6f2430f/scenarios/http/go/net-http/scenarios/server.go"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6Zky0V",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/03038c170d52b1ab86c62453bebeeed87b1f8fff/tools/go/go.mod",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/tools/go/go.mod"
+      ],
+      "id": "PRRT_kwDOTuzK5c6Zr7kn",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/03038c170d52b1ab86c62453bebeeed87b1f8fff/scenarios/http/go/go.mod",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/scenarios/http/go/go.mod"
+      ],
+      "id": "PRRT_kwDOTuzK5c6Zr7k8",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/03038c170d52b1ab86c62453bebeeed87b1f8fff/tools/http/test-client/go/go.mod",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/tools/http/test-client/go/go.mod"
+      ],
+      "id": "PRRT_kwDOTuzK5c6Zr7lY",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6bzh6v",
+      "kind": null,
+      "original": "PRRT_kwDOTuzK5c6Zky0N",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6bzh7L",
+      "kind": null,
+      "original": "PRRT_kwDOTuzK5c6Zky0N",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6bz9RN",
+      "kind": null,
+      "original": "PRRT_kwDOTuzK5c6Zr7kn",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/eeaa872fe843e94ba96586e43236620512ee173c/tools/http/test-client/go/client.go",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/tools/http/test-client/go/client.go"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "\tbaseURL = strings.TrimRight(baseURL, \"/\")\n\texchange, err := ScenarioRequest()\n\tif err != nil {\n\t\treturn err\n\t}\n\tresponse, err := send(exchange.Method, baseURL+exchange.Path, exchange.Body)",
+          "path": "tools/http/test-client/go/client.go",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/tools/http/test-client/go/client.go"
+        },
+        "reviewed": {
+          "excerpt": "func Drive(baseURL string, send Sender) error {\n\tif strings.TrimSpace(baseURL) == \"\" {\n\t\treturn contractError(\"base URL must not be blank\")\n\t}\n\trequests, err := Requests()\n\tif err != nil {\n\t\treturn err\n\t}\n\tfor _, exchange := range requests {\n\t\tresponse, err := send(exchange.Method, baseURL+exchange.Path, exchange.Body)",
+          "path": "tools/http/test-client/go/client.go",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/eeaa872fe843e94ba96586e43236620512ee173c/tools/http/test-client/go/client.go"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6bz9Rn",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/eeaa872fe843e94ba96586e43236620512ee173c/tools/http/test-client/go/client.go",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/tools/http/test-client/go/client.go"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "\tif _, err := fmt.Fprintf(output, \"%s %s -> %d %s\\n\",\n\t\texchange.Method, exchange.Path, response.StatusCode, abbreviate(response.Body)); err != nil {\n\t\treturn fmt.Errorf(\"writing result for %s %s: %w\",\n\t\t\texchange.Method, exchange.Path, err)\n\t}",
+          "path": "tools/http/test-client/go/client.go",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/tools/http/test-client/go/client.go"
+        },
+        "reviewed": {
+          "excerpt": "\t\tfmt.Printf(\"%s %s -> %d %s\\n\",\n\t\t\texchange.Method, exchange.Path, response.StatusCode, abbreviate(response.Body))",
+          "path": "tools/http/test-client/go/client.go",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/eeaa872fe843e94ba96586e43236620512ee173c/tools/http/test-client/go/client.go"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6bz9Ry",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/eeaa872fe843e94ba96586e43236620512ee173c/tools/http/test-client/go/contract_test.go",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/tools/http/test-client/go/contract_test.go"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "\tif _, err := Respond(\"GET\", \"/users/123\", \"\"); !errors.Is(err, want) {\n\t\tt.Errorf(\"Respond() returned %v, want %v\", err, want)\n\t}\n}\n\nfunc TestADeclaredContractOverridesDiscovery(t *testing.T) {\n\tdeclared := filepath.Join(t.TempDir(), \"declared.yaml\")\n\tt.Setenv(PathVariable, declared)\n\n\tpath, err := locate()\n\n\tif err != nil || path != declared {\n\t\tt.Errorf(\"locate() = %q, %v, want %q\", path, err, declared)\n\t}\n}",
+          "path": "tools/http/test-client/go/contract_test.go",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/tools/http/test-client/go/contract_test.go"
+        },
+        "reviewed": {
+          "excerpt": "\tif _, err := Respond(\"GET\", \"/users/123\", \"\"); !errors.Is(err, want) {\n\t\tt.Errorf(\"Respond() returned %v, want %v\", err, want)\n\t}\n}\n\nfunc TestABlankBaseURLIsRefusedBeforeAnythingIsSent(t *testing.T) {",
+          "path": "tools/http/test-client/go/contract_test.go",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/eeaa872fe843e94ba96586e43236620512ee173c/tools/http/test-client/go/contract_test.go"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6bz9SH",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6b0iTQ",
+      "kind": null,
+      "original": "PRRT_kwDOTuzK5c6Zr7kn",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6b0iTz",
+      "kind": null,
+      "original": "PRRT_kwDOTuzK5c6Zr7lY",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6b0iUC",
+      "kind": null,
+      "original": "PRRT_kwDOTuzK5c6Zr7k8",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b7a3b77cd9830a01172270b3906374fc4eceb1b7/scenarios/http/go/net-http/scenarios/server.go",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/scenarios/http/go/net-http/scenarios/server.go",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/scenarios/http/go/net-http/scenarios/server_test.go",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/tools/http/test-client/go/contract.go"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "\t\tresponse, err := httpcontract.Respond(request.Method, requestTarget(request), string(body))\n\t\tif err != nil {\n\t\t\thttp.Error(writer, err.Error(), http.StatusInternalServerError)\n\t\t\treturn\n\t\t}\n\t\twriter.Header().Set(\"Content-Type\", httpcontract.ContentType)\n\t\twriter.WriteHeader(response.StatusCode)\n\t\tif _, err := io.WriteString(writer, response.Body); err != nil {\n\t\t\tlog.Printf(\"writing response body: %v\", err)\n\t\t}\n\t})\n}\n\nfunc requestTarget(request *http.Request) string {\n\treturn request.URL.RequestURI()\n}",
+          "path": "scenarios/http/go/net-http/scenarios/server.go",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/scenarios/http/go/net-http/scenarios/server.go"
+        },
+        "reviewed": {
+          "excerpt": "\t\tresponse, err := httpcontract.Respond(request.Method, request.URL.Path, string(body))\n\t\tif err != nil {\n\t\t\thttp.Error(writer, err.Error(), http.StatusInternalServerError)\n\t\t\treturn\n\t\t}\n\t\twriter.Header().Set(\"Content-Type\", httpcontract.ContentType)\n\t\twriter.WriteHeader(response.StatusCode)\n\t\t_, _ = io.WriteString(writer, response.Body)\n\t})\n}",
+          "path": "scenarios/http/go/net-http/scenarios/server.go",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b7a3b77cd9830a01172270b3906374fc4eceb1b7/scenarios/http/go/net-http/scenarios/server.go"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6b0iUW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b7a3b77cd9830a01172270b3906374fc4eceb1b7/tools/http/test-client/go/contract.go",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/tools/http/test-client/go/contract.go"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "func parse(body string) (any, error) {\n\tvar parsed any\n\tif err := json.Unmarshal([]byte(body), &parsed); err != nil {\n\t\treturn nil, &Error{\n\t\t\tmessage: fmt.Sprintf(\"not JSON: %s: %v\", abbreviate(body), err),\n\t\t\tcause:   err,\n\t\t}\n\t}\n\treturn parsed, nil\n}",
+          "path": "tools/http/test-client/go/contract.go",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/tools/http/test-client/go/contract.go"
+        },
+        "reviewed": {
+          "excerpt": "func parse(body string) (any, error) {\n\tvar parsed any\n\tif err := json.Unmarshal([]byte(body), &parsed); err != nil {\n\t\treturn nil, contractError(\"not JSON: %s\", body)\n\t}\n\treturn parsed, nil\n}",
+          "path": "tools/http/test-client/go/contract.go",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b7a3b77cd9830a01172270b3906374fc4eceb1b7/tools/http/test-client/go/contract.go"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6b0iUq",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/798919660522a133fcc4b400c1717c43f7bb91a2/scenarios/http/go/net-http/scenarios/server.go",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/scenarios/http/go/net-http/scenarios/server.go"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "\t\twriter.WriteHeader(response.StatusCode)\n\t\tif _, err := io.WriteString(writer, response.Body); err != nil {\n\t\t\tlog.Printf(\"writing response body: %v\", err)\n\t\t}",
+          "path": "scenarios/http/go/net-http/scenarios/server.go",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/scenarios/http/go/net-http/scenarios/server.go"
+        },
+        "reviewed": {
+          "excerpt": "\t\twriter.WriteHeader(response.StatusCode)\n\t\t_, _ = io.WriteString(writer, response.Body)",
+          "path": "scenarios/http/go/net-http/scenarios/server.go",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/798919660522a133fcc4b400c1717c43f7bb91a2/scenarios/http/go/net-http/scenarios/server.go"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6cM1-A",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/798919660522a133fcc4b400c1717c43f7bb91a2/scenarios/http/go/go.mod",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/798919660522a133fcc4b400c1717c43f7bb91a2/scenarios/http/go/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/scenarios/http/go/go.mod",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/scenarios/http/go/README.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "they belong to this repository: a scenario should measure the helper in the\ncheckout it was built from, not a release of it.\n\nAll Go modules in this repository require Go 1.25. Their current OpenTelemetry\ndependencies require the same version, and CI selects the toolchain from this\ndirectory's `go.mod`.\n\n`net-http/scenarios/` is the workload, and it imports no OpenTelemetry at all.",
+          "path": "scenarios/http/go/README.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/scenarios/http/go/README.md"
+        },
+        "reviewed": {
+          "excerpt": "they belong to this repository: a scenario should measure the helper in the\ncheckout it was built from, not a release of it.\n\n`net-http/scenarios/` is the workload, and it imports no OpenTelemetry at all.",
+          "path": "scenarios/http/go/README.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/798919660522a133fcc4b400c1717c43f7bb91a2/scenarios/http/go/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6cM1-h",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5550e86c2dccef2a6ee34829bc71846256e57077/tools/http/test-client/go/client.go",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/tools/http/test-client/go/client.go"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "func abbreviate(value string) string {\n\tsingleLine := strings.NewReplacer(\"\\r\", \" \", \"\\n\", \" \").Replace(value)\n\tif len(singleLine) <= progressBodyLimit {\n\t\treturn singleLine\n\t}\n\trunes := []rune(singleLine)\n\tif len(runes) <= progressBodyLimit {\n\t\treturn singleLine\n\t}\n\treturn string(runes[:progressBodyLimit])\n}",
+          "path": "tools/http/test-client/go/client.go",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/tools/http/test-client/go/client.go"
+        },
+        "reviewed": {
+          "excerpt": "func abbreviate(value string) string {\n\tsingleLine := strings.NewReplacer(\"\\r\", \" \", \"\\n\", \" \").Replace(value)\n\tif len(singleLine) <= 60 {\n\t\treturn singleLine\n\t}\n\treturn singleLine[:60]\n}",
+          "path": "tools/http/test-client/go/client.go",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5550e86c2dccef2a6ee34829bc71846256e57077/tools/http/test-client/go/client.go"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6cNs5W",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5550e86c2dccef2a6ee34829bc71846256e57077/tools/go/scenario/scenario.go",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/tools/go/scenario/scenario.go",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/tools/go/scenario/scenario_test.go"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "func WaitForEOF(input io.Reader) error {\n\tif _, err := io.Copy(io.Discard, input); err != nil {\n\t\treturn fmt.Errorf(\"reading stop input: %w\", err)\n\t}\n\treturn nil\n}",
+          "path": "tools/go/scenario/scenario.go",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/tools/go/scenario/scenario.go"
+        },
+        "reviewed": {
+          "excerpt": "func WaitForEOF() error {\n\tif _, err := io.Copy(io.Discard, os.Stdin); err != nil {\n\t\treturn fmt.Errorf(\"reading standard input: %w\", err)\n\t}\n\treturn nil\n}",
+          "path": "tools/go/scenario/scenario.go",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5550e86c2dccef2a6ee34829bc71846256e57077/tools/go/scenario/scenario.go"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6cNs6D",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5550e86c2dccef2a6ee34829bc71846256e57077/scenarios/http/go/net-http/scenarios/server.go",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/scenarios/http/go/net-http/scenarios/server.go"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "\tserved := make(chan error, 1)\n\tgo func() { served <- server.Serve(listener) }()\n\n\tvar stopped error\n\tselect {\n\tcase err := <-served:\n\t\t// Return immediately if Serve fails; waiting for a stop signal would\n\t\t// leave the process hung until the driver's timeout. Serve always\n\t\t// returns a non-nil error, so there is nothing else this can be.\n\t\treturn err\n\tcase stopped = <-stopping:\n\t}",
+          "path": "scenarios/http/go/net-http/scenarios/server.go",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/scenarios/http/go/net-http/scenarios/server.go"
+        },
+        "reviewed": {
+          "excerpt": "\tserved := make(chan error, 1)\n\tgo func() { served <- server.Serve(listener) }()\n\n\tstopping := make(chan error, 1)\n\tgo func() { stopping <- scenario.WaitForEOF() }()\n\n\tvar stopped error\n\tselect {\n\tcase err := <-served:\n\t\t// Return immediately if Serve fails; waiting for stdin would leave the\n\t\t// process hung until the driver's timeout.\n\t\tif err == nil {\n\t\t\terr = errors.New(\"the server stopped accepting connections\")\n\t\t}\n\t\treturn err\n\tcase stopped = <-stopping:\n\t}",
+          "path": "scenarios/http/go/net-http/scenarios/server.go",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5550e86c2dccef2a6ee34829bc71846256e57077/scenarios/http/go/net-http/scenarios/server.go"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6cNs6m",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6c2ede8baeb3efa27fa3edc1f0c48b3b953919a6/tools/http/test-client/go/contract.go",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/tools/http/test-client/go/contract.go"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "func Lookup(method, path string) (Exchange, bool, error) {\n\texchanges, err := Exchanges()\n\tif err != nil {\n\t\treturn Exchange{}, false, err\n\t}\n\tfor _, exchange := range exchanges {\n\t\tif exchange.Method == method && exchange.Path == path {\n\t\t\treturn exchange, true, nil\n\t\t}\n\t}\n\tpathWithoutQuery := withoutQuery(path)\n\tfor _, exchange := range exchanges {\n\t\tif exchange.Method == method && withoutQuery(exchange.Path) == pathWithoutQuery {\n\t\t\treturn exchange, true, nil\n\t\t}\n\t}\n\treturn Exchange{}, false, nil\n}",
+          "path": "tools/http/test-client/go/contract.go",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/tools/http/test-client/go/contract.go"
+        },
+        "reviewed": {
+          "excerpt": "func Lookup(method, path string) (Exchange, bool, error) {\n\texchanges, err := Exchanges()\n\tif err != nil {\n\t\treturn Exchange{}, false, err\n\t}\n\tpath = withoutQuery(path)\n\tfor _, exchange := range exchanges {\n\t\tif exchange.Method == method && withoutQuery(exchange.Path) == path {\n\t\t\treturn exchange, true, nil\n\t\t}\n\t}\n\treturn Exchange{}, false, nil\n}",
+          "path": "tools/http/test-client/go/contract.go",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6c2ede8baeb3efa27fa3edc1f0c48b3b953919a6/tools/http/test-client/go/contract.go"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6deMaA",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e72100a12c62063e9c49f88f1fd783ca08a923bb/tools/http/test-client/go/client.go",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/tools/http/test-client/go/client.go",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/a126a3a9443c906017dfbbb815689a20241bd1ec"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "\twant, err := parse(exchange.RenderResponseBody(exchange.Body))\n\tif err != nil {\n\t\treturn fmt.Errorf(\"%s %s: %w\", exchange.Method, exchange.Path, err)\n\t}",
+          "path": "tools/http/test-client/go/client.go",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/tools/http/test-client/go/client.go"
+        },
+        "reviewed": {
+          "excerpt": "\twant, err := parse(exchange.RenderResponseBody(exchange.Body))\n\tif err != nil {\n\t\treturn err\n\t}",
+          "path": "tools/http/test-client/go/client.go",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/e72100a12c62063e9c49f88f1fd783ca08a923bb/tools/http/test-client/go/client.go"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dl6bU",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fe50359d6d73143a5c52b6023221a0067ff758bd/tools/go/scenariosdk/scenariosdk_test.go",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/tools/go/scenariosdk/scenariosdk_test.go",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fe50359d6d73143a5c52b6023221a0067ff758bd/tools/go/scenario/scenario_test.go",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/tools/go/scenario/scenario_test.go"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "func TestInitializeRequiresAnExporterEndpoint(t *testing.T) {\n\trestoreGlobals(t)\n\tt.Setenv(EndpointVariable, \"\")\n\tif err := os.Unsetenv(EndpointVariable); err != nil {\n\t\tt.Fatal(err)\n\t}\n\n\t_, err := Initialize(context.Background())\n\n\tif err == nil || !strings.Contains(err.Error(), EndpointVariable) {\n\t\tt.Errorf(\"Initialize() returned %v, want an error naming %s\", err, EndpointVariable)\n\t}\n}",
+          "path": "tools/go/scenariosdk/scenariosdk_test.go",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/tools/go/scenariosdk/scenariosdk_test.go"
+        },
+        "reviewed": {
+          "excerpt": null,
+          "path": "tools/go/scenariosdk/scenariosdk_test.go",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fe50359d6d73143a5c52b6023221a0067ff758bd/tools/go/scenariosdk/scenariosdk_test.go"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dikyd",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fe50359d6d73143a5c52b6023221a0067ff758bd/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/.github/workflows/runner.yml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: Build Go\n        run: |\n          unformatted=\"$(find tools/go tools/http/test-client/go scenarios/http/go \\\n            -type f -name '*.go' -exec gofmt -l {} +)\"\n          if [ -n \"$unformatted\" ]; then\n            echo \"The following Go files need gofmt:\"\n            printf '%s\\n' \"$unformatted\"\n            exit 1\n          fi\n          for module in tools/go tools/http/test-client/go scenarios/http/go; do\n            (cd \"$module\" && go vet ./... && go test ./...)\n          done",
+          "path": ".github/workflows/runner.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cf01ef68147a543d4e3022fd1d4edb1753e65de/.github/workflows/runner.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Build Go\n        run: |\n          for module in tools/go tools/http/test-client/go scenarios/http/go; do\n            (cd \"$module\" && go vet ./... && go test ./...)\n          done",
+          "path": ".github/workflows/runner.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fe50359d6d73143a5c52b6023221a0067ff758bd/.github/workflows/runner.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dikye",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

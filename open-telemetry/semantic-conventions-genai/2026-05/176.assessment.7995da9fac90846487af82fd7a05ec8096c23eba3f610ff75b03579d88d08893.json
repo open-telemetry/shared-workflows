@@ -1,0 +1,67 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ed825e579d2888e5f73c96fac4bf64b3b045a6d50d85236d9b1b28c6d7b4edb7",
+  "input_digest": "7995da9fac90846487af82fd7a05ec8096c23eba3f610ff75b03579d88d08893",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/59362e99ab3420bf9a15c3aca9a1aaa1eeb508ad/.github/scripts/pull-request-dashboard/WEBHOOK_SETUP.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/243e57bb0718f1ae2515c2814203613f2e5524cb/.github/scripts/pull-request-dashboard/WEBHOOK_SETUP.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/0a593b45d3aa78d925507c9ef47b22113f4e13a6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Disable Deploy Previews. PR preview deploys are unused and only add noise to\nPRs. In Netlify, go to **Project configuration** → **Build & deploy** →\n**Continuous Deployment** → **Branches and deploy contexts**, select\n**Configure**, and disable Deploy Previews.",
+          "path": ".github/scripts/pull-request-dashboard/WEBHOOK_SETUP.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/243e57bb0718f1ae2515c2814203613f2e5524cb/.github/scripts/pull-request-dashboard/WEBHOOK_SETUP.md"
+        },
+        "reviewed": {
+          "excerpt": "Disable Deploy Previews and related PR comment notifications. PR preview\ndeploys are unused and only add noise to PRs.",
+          "path": ".github/scripts/pull-request-dashboard/WEBHOOK_SETUP.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/59362e99ab3420bf9a15c3aca9a1aaa1eeb508ad/.github/scripts/pull-request-dashboard/WEBHOOK_SETUP.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6DShZc",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6DjcPw",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM6DShZc",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8b2de5c0e614b82e919af468ec914242e33701d1/.github/scripts/pull-request-dashboard/WEBHOOK_SETUP.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/243e57bb0718f1ae2515c2814203613f2e5524cb/.github/scripts/pull-request-dashboard/WEBHOOK_SETUP.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/0a593b45d3aa78d925507c9ef47b22113f4e13a6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Disable Deploy Previews. PR preview deploys are unused and only add noise to\nPRs. In Netlify, go to **Project configuration** → **Build & deploy** →\n**Continuous Deployment** → **Branches and deploy contexts**, select\n**Configure**, and disable Deploy Previews.",
+          "path": ".github/scripts/pull-request-dashboard/WEBHOOK_SETUP.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/243e57bb0718f1ae2515c2814203613f2e5524cb/.github/scripts/pull-request-dashboard/WEBHOOK_SETUP.md"
+        },
+        "reviewed": {
+          "excerpt": "Disable Deploy Previews and related PR comment notifications. PR preview\ndeploys are unused and only add noise to PRs. In Netlify,\nopen the site and go to **Site configuration** (or **Site settings**) →\n**Build & deploy** → **Deploy contexts** → **Deploy Previews**, then disable\nDeploy Previews for the site.",
+          "path": ".github/scripts/pull-request-dashboard/WEBHOOK_SETUP.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8b2de5c0e614b82e919af468ec914242e33701d1/.github/scripts/pull-request-dashboard/WEBHOOK_SETUP.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6DjeQP",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

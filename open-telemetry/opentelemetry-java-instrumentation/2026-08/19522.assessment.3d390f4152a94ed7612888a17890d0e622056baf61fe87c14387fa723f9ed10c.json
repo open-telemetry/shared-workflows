@@ -1,0 +1,110 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ebb6fa760cdc6b3434d76dd81c60b95946c199df294ee5d7b03b49e47163c8e7",
+  "input_digest": "3d390f4152a94ed7612888a17890d0e622056baf61fe87c14387fa723f9ed10c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e0cab13a351e6f81ba3e46b892d99476818e3da6/instrumentation/servlet/servlet-common/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/servlet/common/ServletConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d43deb05f4c5eb3f3b53038818af46b6178be411/instrumentation/servlet/servlet-common/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/servlet/common/ServletConfig.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class ServletConfig {",
+          "path": "instrumentation/servlet/servlet-common/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/servlet/common/ServletConfig.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d43deb05f4c5eb3f3b53038818af46b6178be411/instrumentation/servlet/servlet-common/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/servlet/common/ServletConfig.java"
+        },
+        "reviewed": {
+          "excerpt": "public final class ServletConfig {",
+          "path": "instrumentation/servlet/servlet-common/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/servlet/common/ServletConfig.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e0cab13a351e6f81ba3e46b892d99476818e3da6/instrumentation/servlet/servlet-common/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/servlet/common/ServletConfig.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YaulC",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e0cab13a351e6f81ba3e46b892d99476818e3da6/instrumentation/servlet/servlet-3.0/library/src/test/java/io/opentelemetry/instrumentation/servlet/v3_0/ServletTestUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d43deb05f4c5eb3f3b53038818af46b6178be411/instrumentation/servlet/servlet-3.0/library/src/test/java/io/opentelemetry/instrumentation/servlet/v3_0/ServletTestUtil.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    Experimental.setCaptureRequestParameters(builder, singletonList(\"test-parameter\"));\n    Experimental.setTraceIdRequestAttributeEnabled(builder, true);\n    return builder.build().createFilter();",
+          "path": "instrumentation/servlet/servlet-3.0/library/src/test/java/io/opentelemetry/instrumentation/servlet/v3_0/ServletTestUtil.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d43deb05f4c5eb3f3b53038818af46b6178be411/instrumentation/servlet/servlet-3.0/library/src/test/java/io/opentelemetry/instrumentation/servlet/v3_0/ServletTestUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "    Experimental.setRequestParameters(\n        builder, IncludeExclude.builder().setIncluded(singletonList(\"test-parameter\")).build());\n    Experimental.setTraceIdRequestAttributeEnabled(builder, true);\n    return builder.build().createFilter();",
+          "path": "instrumentation/servlet/servlet-3.0/library/src/test/java/io/opentelemetry/instrumentation/servlet/v3_0/ServletTestUtil.java",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e0cab13a351e6f81ba3e46b892d99476818e3da6/instrumentation/servlet/servlet-3.0/library/src/test/java/io/opentelemetry/instrumentation/servlet/v3_0/ServletTestUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YaulZ",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e0cab13a351e6f81ba3e46b892d99476818e3da6/instrumentation/servlet/servlet-5.0/library/src/test/java/io/opentelemetry/instrumentation/servlet/v5_0/tomcat/ServletTestUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d43deb05f4c5eb3f3b53038818af46b6178be411/instrumentation/servlet/servlet-5.0/library/src/test/java/io/opentelemetry/instrumentation/servlet/v5_0/tomcat/ServletTestUtil.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @SuppressWarnings(\"deprecation\") // testing deprecated setter\n  static Filter newFilter(OpenTelemetry openTelemetry) {\n    ServletTelemetryBuilder builder =\n        ServletTelemetry.builder(openTelemetry)\n            .setCapturedRequestHeaders(singletonList(AbstractHttpServerTest.TEST_REQUEST_HEADER))\n            .setCapturedResponseHeaders(singletonList(AbstractHttpServerTest.TEST_RESPONSE_HEADER));\n    Experimental.setCaptureRequestParameters(builder, singletonList(\"test-parameter\"));\n    Experimental.setTraceIdRequestAttributeEnabled(builder, true);\n    return builder.build().createFilter();\n  }",
+          "path": "instrumentation/servlet/servlet-5.0/library/src/test/java/io/opentelemetry/instrumentation/servlet/v5_0/tomcat/ServletTestUtil.java",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d43deb05f4c5eb3f3b53038818af46b6178be411/instrumentation/servlet/servlet-5.0/library/src/test/java/io/opentelemetry/instrumentation/servlet/v5_0/tomcat/ServletTestUtil.java"
+        },
+        "reviewed": {
+          "excerpt": "  static Filter newFilter(OpenTelemetry openTelemetry) {\n    ServletTelemetryBuilder builder =\n        ServletTelemetry.builder(openTelemetry)\n            .setCapturedRequestHeaders(singletonList(AbstractHttpServerTest.TEST_REQUEST_HEADER))\n            .setCapturedResponseHeaders(singletonList(AbstractHttpServerTest.TEST_RESPONSE_HEADER));\n    Experimental.setRequestParameters(\n        builder, IncludeExclude.builder().setIncluded(singletonList(\"test-parameter\")).build());\n    Experimental.setTraceIdRequestAttributeEnabled(builder, true);\n    return builder.build().createFilter();\n  }",
+          "path": "instrumentation/servlet/servlet-5.0/library/src/test/java/io/opentelemetry/instrumentation/servlet/v5_0/tomcat/ServletTestUtil.java",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e0cab13a351e6f81ba3e46b892d99476818e3da6/instrumentation/servlet/servlet-5.0/library/src/test/java/io/opentelemetry/instrumentation/servlet/v5_0/tomcat/ServletTestUtil.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Yaulo",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9bd7a667684909759357f92884ff1d31eebdc527/instrumentation/servlet/servlet-3.0/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d43deb05f4c5eb3f3b53038818af46b6178be411/instrumentation/servlet/servlet-3.0/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a7d9e0301e6a8bbc1c67eceaa7a78cca71719f5c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    IncludeExclude.builder()\n        .setIncluded(\"user-*\", \"search-?\")\n        .setExcluded(\"password\", \"*-token\")\n        .build());",
+          "path": "instrumentation/servlet/servlet-3.0/library/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d43deb05f4c5eb3f3b53038818af46b6178be411/instrumentation/servlet/servlet-3.0/library/README.md"
+        },
+        "reviewed": {
+          "excerpt": "    IncludeExclude.builder()\n        .setIncluded(Arrays.asList(\"user-*\", \"search-?\"))\n        .setExcluded(Arrays.asList(\"password\", \"*-token\"))\n        .build());",
+          "path": "instrumentation/servlet/servlet-3.0/library/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9bd7a667684909759357f92884ff1d31eebdc527/instrumentation/servlet/servlet-3.0/library/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Y2NLG",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

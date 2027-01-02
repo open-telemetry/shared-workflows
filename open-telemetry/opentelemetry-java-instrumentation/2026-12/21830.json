@@ -1,0 +1,25 @@
+{
+  "head": "2453dec3eba0e237e0bfdebc8c59e09ecbc4ed01",
+  "merge": "3698b07cedf196b8b6c7f328a91cbea16a9b9512",
+  "merged": "2026-12-03T06:28:07Z",
+  "missing_roots": 0,
+  "number": 21830,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n        // The cancellation callback reads the volatile context first. Publishing it last\n        // ensures the callback can see the request it needs to end the span.\n```",
+      "created": "2026-12-02T20:00:36Z",
+      "hunk": "@@ -152,8 +152,9 @@ public DelegatingRequestChannel(\n     public void sendRequest(HttpRequest request, EntityDetails entityDetails, HttpContext context)\n         throws HttpException, IOException {\n       if (instrumenter().shouldStart(parentContext, request)) {\n-        wrappedFutureCallback.context = instrumenter().start(parentContext, request);\n+        // Publish the request before the context read by the callback.",
+      "id": "PRRT_kwDODJKVX86-zpzh",
+      "opened": "2026-12-02T20:00:35Z",
+      "path": "instrumentation/apache-httpclient/apache-httpclient-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpclient/v5_0/ApacheHttpAsyncClientInstrumentation.java",
+      "replies": [],
+      "reviewed": "743147e0cbd83aafadc7e5a60b70e82d264ce8c6",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21830#discussion_r4775218600"
+    }
+  ]
+}

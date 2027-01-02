@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "96698bfd52080dba669fb54cd2e1375896a66ff0737d794544444f9de62c0c6b",
+  "input_digest": "e9d14561707f8c91f4c6ba9c8f66bdc7c844ed0a1d32d39c1d8962b4c54a4a5f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bd9bafa0ebe952ebdcd00d91f7cf57e09cdd6a50/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/requirements.oldest.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8ed589c0ae5c6dfd7c5ef871055418947b9dcfd3/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/requirements.oldest.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/86ae8c6b2867a13f666afe66b107ba21068d68cf"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# There is no test-only dependency to pin: portkey-ai has none that isn't already provided by a\n# declared bound or by the shared test fixtures. The editable install below is not a pin.\n\n# Drop this once opentelemetry-util-genai 1.2b0 is published.\n-e util/opentelemetry-util-genai",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/requirements.oldest.txt",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8ed589c0ae5c6dfd7c5ef871055418947b9dcfd3/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/requirements.oldest.txt"
+        },
+        "reviewed": {
+          "excerpt": "# There is currently nothing to pin: portkey-ai has no test-only dependency that isn't already\n# provided by a declared bound or by the shared test fixtures.\n\n# Drop this once opentelemetry-util-genai 1.2b0 is published.\n-e util/opentelemetry-util-genai",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/requirements.oldest.txt",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bd9bafa0ebe952ebdcd00d91f7cf57e09cdd6a50/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/requirements.oldest.txt"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86etoIJ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/86ae8c6b2867a13f666afe66b107ba21068d68cf/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8ed589c0ae5c6dfd7c5ef871055418947b9dcfd3/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/ff27573e4297584320129bbc27a10b9770f117ff"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    for msg in reversed(messages):\n        try:\n            role = _field_value(msg, \"role\") or Role.ASSISTANT.value\n            function_call = _field_value(msg, \"function_call\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8ed589c0ae5c6dfd7c5ef871055418947b9dcfd3/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/utils.py"
+        },
+        "reviewed": {
+          "excerpt": "    for msg in reversed(messages):\n        try:\n            role = _field_value(msg, \"role\") or \"assistant\"\n            function_call = _field_value(msg, \"function_call\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/86ae8c6b2867a13f666afe66b107ba21068d68cf/instrumentation/opentelemetry-instrumentation-genai-qwen-agent/src/opentelemetry/instrumentation/genai/qwen_agent/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86euSN1",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

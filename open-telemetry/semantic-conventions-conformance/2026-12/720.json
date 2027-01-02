@@ -1,0 +1,25 @@
+{
+  "head": "0a289d2ceccf425ec9b1f46149f49f1b570c182e",
+  "merge": "eb5252af36b7d33e96b3d6c385f9e6876681f566",
+  "merged": "2026-12-22T18:34:33Z",
+  "missing_roots": 0,
+  "number": 720,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "v1.46.0 moves the RPC span IDs to `rpc.client.call` and `rpc.server.call`, but `_coverage.py` still emits `rpc.call.client` and `rpc.call.server`. The coverage reducer drops IDs the registry doesn’t declare, so RPC spans disappear from the coverage snapshots, and `test_registry_declares_rpc_call` looks up a key that no longer exists. Update the classifier and tests to use the new IDs, then regenerate the RPC scenario snapshots in this PR.",
+      "created": "2026-12-22T03:49:35Z",
+      "hunk": "@@ -1,4 +1,4 @@\n # Registry pin for RPC conformance runs.\n \n # renovate: datasource=github-releases depName=open-telemetry/semantic-conventions versioning=semver\n-SEMCONV_REF=v1.45.0\n+SEMCONV_REF=v1.46.0",
+      "id": "PRRT_kwDOTuzK5c7HWOPI",
+      "opened": "2026-12-22T03:49:36Z",
+      "path": "tools/rpc/runner/src/rpc_conformance/versions.env",
+      "replies": [],
+      "reviewed": "7accb2d8f592e31b94e1c773dcd33dd61722946a",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/720#discussion_r5011427226"
+    }
+  ]
+}

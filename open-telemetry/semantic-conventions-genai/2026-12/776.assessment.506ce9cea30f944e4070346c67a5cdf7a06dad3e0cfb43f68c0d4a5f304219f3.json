@@ -1,0 +1,46 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "2a481613a2291e4f4da6540b0dbe63eca26e4d74663c46ca0d56eae110d977a6",
+  "input_digest": "506ce9cea30f944e4070346c67a5cdf7a06dad3e0cfb43f68c0d4a5f304219f3",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f3bbac876fd4261878f1fe1a2dc6caafbe17b1e2/changelog.d/776.breaking.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/71139cbd951b9d1c11fe1eda92b4c2c02fd7f1d4/changelog.d/776.breaking.md"
+      ],
+      "id": "PRRT_kwDOSUeMrM6_RgkO",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f3bbac876fd4261878f1fe1a2dc6caafbe17b1e2/changelog.d/776.breaking.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/71139cbd951b9d1c11fe1eda92b4c2c02fd7f1d4/changelog.d/776.breaking.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/3ac4ca0a5de733ad8d60eb6e2fd88c19a020cf1f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Stop allowing `INTERNAL` span kind on the `gen_ai.client.inference` span: it SHOULD be `CLIENT`. Conventions for models running in the same process are tracked in [#231](https://github.com/open-telemetry/semantic-conventions-genai/issues/231).",
+          "path": "changelog.d/776.breaking.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/71139cbd951b9d1c11fe1eda92b4c2c02fd7f1d4/changelog.d/776.breaking.md"
+        },
+        "reviewed": {
+          "excerpt": "Stop allowing `INTERNAL` span kind on the `gen_ai.client.inference` span: it is always `CLIENT`. Conventions for models running in the same process are tracked in [#231](https://github.com/open-telemetry/semantic-conventions-genai/issues/231).",
+          "path": "changelog.d/776.breaking.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f3bbac876fd4261878f1fe1a2dc6caafbe17b1e2/changelog.d/776.breaking.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6_RgkR",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "556dbc392d95dc0b81fadf2db5ef13f0719247c829cf041f38e842e2723e76a6",
+  "input_digest": "00585753e2519d5443c02e435705df01258611962fb7b153588c70dd13bf1c87",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/db828b702b97fa2667490c862aefc17f7bcb78f0/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3393af5afe26cc8a2ebcedffe6ffbfd9d8a62e84/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/5c5f32ff6fc40a64718b23abd30e233e554607f6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    output_type: str | None = None\n    tools: Sequence[ToolParam] | None = None\n    top_p: float | None = None",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3393af5afe26cc8a2ebcedffe6ffbfd9d8a62e84/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py"
+        },
+        "reviewed": {
+          "excerpt": "    output_type: str | None = None\n    tools: Sequence[object] | None = None\n    top_p: float | None = None",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/db828b702b97fa2667490c862aefc17f7bcb78f0/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86fa8Jk",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a0f286b3953afd231930caaa0e5698324007c7c5/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3393af5afe26cc8a2ebcedffe6ffbfd9d8a62e84/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3393af5afe26cc8a2ebcedffe6ffbfd9d8a62e84/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        temperature=_get_float(temperature),\n        output_type=_extract_output_type_from_value(text),\n        tools=_get_tools(tools),\n        top_p=_get_float(top_p),",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3393af5afe26cc8a2ebcedffe6ffbfd9d8a62e84/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py"
+        },
+        "reviewed": {
+          "excerpt": "        temperature=_get_float(temperature),\n        output_type=_extract_output_type_from_value(text),\n        tools=_get_sequence(tools) or None,\n        top_p=_get_float(top_p),",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a0f286b3953afd231930caaa0e5698324007c7c5/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86fbrCM",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "head": "6ac915a7f5d81756a6f303284dcdfa447e79e5ec",
+  "merge": "9c5a44c47a2b3fdb8f268c38dbf0d2c854486bae",
+  "merged": "2026-12-22T22:55:52Z",
+  "missing_roots": 0,
+  "number": 1312,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Python ignores the exit result when a `with` block succeeds, but this unconditional `bool()` can run user code or raise on an otherwise clean exit. Call the exit method unconditionally and test its result only when `exc_type is not None`. Apply the same change to `__aexit__` at lines 466–468.",
+      "created": "2026-12-17T23:39:23Z",
+      "hunk": "@@ -285,32 +295,41 @@ def _set_stream(self, stream: _SyncStream[ChunkT]) -> None:\n         self._bind_stream(stream)\n \n     def __enter__(self):\n+        # Only offer ``with`` when the stream does, so instrumentation doesn't\n+        # change what the caller's code can do with it.\n+        stream_enter = getattr(self._self_stream, \"__enter__\", None)\n+        if stream_enter is None or not hasattr(self._self_stream, \"__exit__\"):\n+            raise TypeError(\n+                f\"{type(self._self_stream).__name__!r} object does not \"\n+                \"support the context manager protocol\"\n+            )\n+        with self._execution_context():\n+            try:\n+                stream_enter()\n+            except BaseException as error:\n+                self._finalize_failure(error)\n+                raise\n         return self\n \n     def __exit__(\n         self,\n         exc_type: type[BaseException] | None,\n         exc_val: BaseException | None,\n         exc_tb: TracebackType | None,\n-    ) -> Literal[False]:\n+    ) -> bool:\n         with self._execution_context():\n-            if exc_val is not None:\n-                self._finalize_failure(exc_val)\n+            # Called directly on a stream that isn't a context manager, this\n+            # only finalizes: closing the stream is the caller's decision.\n+            stream_exit = getattr(self._self_stream, \"__exit__\", None)\n+            suppressed = False\n+            if stream_exit is not None:\n                 try:\n-                    self._self_stream.close()\n-                except Exception:  # pylint: disable=broad-exception-caught\n-                    # A stream that isn't a context manager (e.g. a generator)\n-                    # would never be closed here without instrumentation.\n-                    if hasattr(self._self_stream, \"__exit__\"):\n-                        raise\n-                    _logger.debug(\n-                        \"GenAI stream close error after user exception\",\n-                        exc_info=True,\n-                    )\n-                return False\n-\n-            self.close()\n-            return False\n+                    suppressed = bool(stream_exit(exc_type, exc_val, exc_tb))",
+      "id": "PRRT_kwDOSbspP87F3sIN",
+      "opened": "2026-12-17T23:39:24Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+      "replies": [
+        {
+          "at": "2026-12-17T23:58:38Z",
+          "body": "Done: the exit result is only checked when there's an exception, in both `__exit__` and `__aexit__`, with tests.\n\nhttps://github.com/open-telemetry/opentelemetry-python-genai/commit/316e6c8f2ae82cfed6898e348daa84680d856405",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1312#discussion_r4970965609"
+        }
+      ],
+      "reviewed": "97c3aa8b234a0bc0a3f1cac2979835b7b98f1098",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1312#discussion_r4970800278"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "A caller exception can implement `__bool__`, so `exc_val or error` can replace the SDK's cleanup exception if that truth test raises, or select the wrong telemetry failure if it returns false. Select the fallback only when `exc_val is None`. Apply the same change in `__aexit__` at line 470.",
+      "created": "2026-12-17T23:39:24Z",
+      "hunk": "@@ -285,32 +295,41 @@ def _set_stream(self, stream: _SyncStream[ChunkT]) -> None:\n         self._bind_stream(stream)\n \n     def __enter__(self):\n+        # Only offer ``with`` when the stream does, so instrumentation doesn't\n+        # change what the caller's code can do with it.\n+        stream_enter = getattr(self._self_stream, \"__enter__\", None)\n+        if stream_enter is None or not hasattr(self._self_stream, \"__exit__\"):\n+            raise TypeError(\n+                f\"{type(self._self_stream).__name__!r} object does not \"\n+                \"support the context manager protocol\"\n+            )\n+        with self._execution_context():\n+            try:\n+                stream_enter()\n+            except BaseException as error:\n+                self._finalize_failure(error)\n+                raise\n         return self\n \n     def __exit__(\n         self,\n         exc_type: type[BaseException] | None,\n         exc_val: BaseException | None,\n         exc_tb: TracebackType | None,\n-    ) -> Literal[False]:\n+    ) -> bool:\n         with self._execution_context():\n-            if exc_val is not None:\n-                self._finalize_failure(exc_val)\n+            # Called directly on a stream that isn't a context manager, this\n+            # only finalizes: closing the stream is the caller's decision.\n+            stream_exit = getattr(self._self_stream, \"__exit__\", None)\n+            suppressed = False\n+            if stream_exit is not None:\n                 try:\n-                    self._self_stream.close()\n-                except Exception:  # pylint: disable=broad-exception-caught\n-                    # A stream that isn't a context manager (e.g. a generator)\n-                    # would never be closed here without instrumentation.\n-                    if hasattr(self._self_stream, \"__exit__\"):\n-                        raise\n-                    _logger.debug(\n-                        \"GenAI stream close error after user exception\",\n-                        exc_info=True,\n-                    )\n-                return False\n-\n-            self.close()\n-            return False\n+                    suppressed = bool(stream_exit(exc_type, exc_val, exc_tb))\n+                except BaseException as error:\n+                    self._finalize_failure(exc_val or error)",
+      "id": "PRRT_kwDOSbspP87F3sIe",
+      "opened": "2026-12-17T23:39:24Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+      "replies": [
+        {
+          "at": "2026-12-17T23:58:39Z",
+          "body": "Done: the caller's error is used whenever it's not `None`, in both `__exit__` and `__aexit__`, with tests.\n\nhttps://github.com/open-telemetry/opentelemetry-python-genai/commit/316e6c8f2ae82cfed6898e348daa84680d856405",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1312#discussion_r4970965785"
+        }
+      ],
+      "reviewed": "97c3aa8b234a0bc0a3f1cac2979835b7b98f1098",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1312#discussion_r4970800312"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The async tests would still pass without `await stream_enter()`, and neither stream wrapper tests delegated entry failure. Under the [util test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/util/opentelemetry-util-genai/AGENTS.md#7-tests), assert that async entry runs once and add sync/async entry failure cases, including cancellation, checking exception identity, one failed finalization, no exit call, and restored caller context. The sync path is at lines 307–311.",
+      "created": "2026-12-17T23:39:24Z",
+      "hunk": "@@ -417,31 +436,41 @@ def _set_stream(self, stream: _AsyncStream[ChunkT]) -> None:\n         self._bind_stream(stream)\n \n     async def __aenter__(self):\n+        # See SyncStreamWrapper.__enter__.\n+        stream_enter = getattr(self._self_stream, \"__aenter__\", None)\n+        if stream_enter is None or not hasattr(self._self_stream, \"__aexit__\"):\n+            raise TypeError(\n+                f\"{type(self._self_stream).__name__!r} object does not \"\n+                \"support the asynchronous context manager protocol\"\n+            )\n+        with self._execution_context():\n+            try:\n+                await stream_enter()\n+            except BaseException as error:\n+                self._finalize_failure(error)",
+      "id": "PRRT_kwDOSbspP87F3sIu",
+      "opened": "2026-12-17T23:39:24Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+      "replies": [
+        {
+          "at": "2026-12-17T23:58:40Z",
+          "body": "Done: added a test that async entry runs once, and sync/async entry-failure tests (including cancellation) checking exception identity, a single failed finalization, no exit call, and restored caller context.\n\nhttps://github.com/open-telemetry/opentelemetry-python-genai/commit/316e6c8f2ae82cfed6898e348daa84680d856405",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1312#discussion_r4970965960"
+        }
+      ],
+      "reviewed": "97c3aa8b234a0bc0a3f1cac2979835b7b98f1098",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1312#discussion_r4970800352"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "On an outer stream error, this finishes the inner invocation before `inner.close()` can activate it, so generator cleanup runs under the caller's span instead of the model span. Enter the inner execution context before finalizing and keep it active through `close()`.",
+      "created": "2026-12-18T01:00:34Z",
+      "hunk": "@@ -642,7 +642,11 @@ def _on_stream_end(self) -> None:\n     def _on_stream_error(self, error: BaseException) -> None:\n         inner = self._self_inner_stream\n         if inner is not None and not inner._self_finalized:\n-            inner.__exit__(type(error), error, error.__traceback__)\n+            super()._on_stream_error(error)\n+            # The outer generator won't resume the inner one, and this wrapper\n+            # keeps it alive, so close it here.\n+            with contextlib.suppress(Exception):\n+                inner.close()",
+      "id": "PRRT_kwDOSbspP87F5MJu",
+      "opened": "2026-12-18T01:00:35Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+      "replies": [
+        {
+          "at": "2026-12-18T06:06:10Z",
+          "body": "Done: the inner stream is now closed inside its execution context, before the span is failed, so the generator's cleanup runs under the model span. The test checks the cleanup span. The same change is in #1310.\n\nhttps://github.com/open-telemetry/opentelemetry-python-genai/commit/688fcb35132bf9e310669b4863ba3ed7331dc3bc",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1312#discussion_r4973563455"
+        }
+      ],
+      "reviewed": "316e6c8f2ae82cfed6898e348daa84680d856405",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1312#discussion_r4971457985"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "If an exit result's `__bool__` raises while handling a body exception, it bypasses the wrapper's failure hook, potentially ending the invocation without its accumulated telemetry. Move the truth test inside the existing `try`, preserving the clean-exit short circuit and re-raising unchanged. Apply the same fix in `__aexit__` at line 476.",
+      "created": "2026-12-18T01:00:35Z",
+      "hunk": "@@ -285,32 +295,45 @@ def _set_stream(self, stream: _SyncStream[ChunkT]) -> None:\n         self._bind_stream(stream)\n \n     def __enter__(self):\n+        # Only offer ``with`` when the stream does, so instrumentation doesn't\n+        # change what the caller's code can do with it.\n+        stream_enter = getattr(self._self_stream, \"__enter__\", None)\n+        if stream_enter is None or not hasattr(self._self_stream, \"__exit__\"):\n+            raise TypeError(\n+                f\"{type(self._self_stream).__name__!r} object does not \"\n+                \"support the context manager protocol\"\n+            )\n+        with self._execution_context():\n+            try:\n+                stream_enter()\n+            except BaseException as error:\n+                self._finalize_failure(error)\n+                raise\n         return self\n \n     def __exit__(\n         self,\n         exc_type: type[BaseException] | None,\n         exc_val: BaseException | None,\n         exc_tb: TracebackType | None,\n-    ) -> Literal[False]:\n+    ) -> bool:\n         with self._execution_context():\n-            if exc_val is not None:\n-                self._finalize_failure(exc_val)\n+            # Called directly on a stream that isn't a context manager, this\n+            # only finalizes: closing the stream is the caller's decision.\n+            stream_exit = getattr(self._self_stream, \"__exit__\", None)\n+            suppressed = False\n+            if stream_exit is not None:\n                 try:\n-                    self._self_stream.close()\n-                except Exception:  # pylint: disable=broad-exception-caught\n-                    # A stream that isn't a context manager (e.g. a generator)\n-                    # would never be closed here without instrumentation.\n-                    if hasattr(self._self_stream, \"__exit__\"):\n-                        raise\n-                    _logger.debug(\n-                        \"GenAI stream close error after user exception\",\n-                        exc_info=True,\n+                    result = stream_exit(exc_type, exc_val, exc_tb)\n+                except BaseException as error:\n+                    self._finalize_failure(\n+                        exc_val if exc_val is not None else error\n                     )\n-                return False\n-\n-            self.close()\n-            return False\n+                    raise\n+                # Python ignores the result on a clean exit.\n+                suppressed = exc_type is not None and bool(result)",
+      "id": "PRRT_kwDOSbspP87F5MKF",
+      "opened": "2026-12-18T01:00:35Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+      "replies": [
+        {
+          "at": "2026-12-18T06:06:11Z",
+          "body": "Done: the truth test is inside the `try` in both `__exit__` and `__aexit__`, with tests.\n\nhttps://github.com/open-telemetry/opentelemetry-python-genai/commit/4c4c56164330899d21f7d78a0d9295c917ad2886",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1312#discussion_r4973563599"
+        }
+      ],
+      "reviewed": "316e6c8f2ae82cfed6898e348daa84680d856405",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1312#discussion_r4971458038"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "If the inner generator's cleanup raises a `BaseException` such as `CancelledError` or `KeyboardInterrupt`, the finalization hook below is skipped. This bypasses `_finalize_telemetry()`, losing accumulated usage, messages, and finish reasons and leaving the inner wrapper unfinalized. Run the superclass error hook in `finally`, while the inner execution context is still active.",
+      "created": "2026-12-18T06:14:00Z",
+      "hunk": "@@ -642,7 +642,12 @@ def _on_stream_end(self) -> None:\n     def _on_stream_error(self, error: BaseException) -> None:\n         inner = self._self_inner_stream\n         if inner is not None and not inner._self_finalized:\n-            inner.__exit__(type(error), error, error.__traceback__)\n+            # The outer generator won't resume the inner one, and this wrapper\n+            # keeps it alive, so close it here, while its span is still active.\n+            with inner._execution_context():\n+                with contextlib.suppress(Exception):\n+                    inner.__wrapped__.close()\n+                super()._on_stream_error(error)",
+      "id": "PRRT_kwDOSbspP87F-NFY",
+      "opened": "2026-12-18T06:14:01Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+      "replies": [
+        {
+          "at": "2026-12-18T17:41:40Z",
+          "body": "Done: the inner span is now finalized before the stream is closed, so a `BaseException` from cleanup can no longer skip finalization. Same change as in #1310.\n\nhttps://github.com/open-telemetry/opentelemetry-python-genai/commit/c4369016d8b7a84f9bad260e36411c8207a7b4dd",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1312#discussion_r4981085739"
+        }
+      ],
+      "reviewed": "4c4c56164330899d21f7d78a0d9295c917ad2886",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1312#discussion_r4973628910"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "eternalcuriouslearner"
+      },
+      "body": "question (non-blocking): Should capability detection also match the underlying stream? A wrapped generator still passes isinstance(wrapper, AbstractContextManager) and hasattr(wrapper, \"__enter__\"), even though entering it raises TypeError.\n\nApplications that use these checks to decide how to consume streams could still behave differently under instrumentation. Would it make sense to expose context-manager methods only when the underlying stream supports them?",
+      "created": "2026-12-22T03:38:13Z",
+      "hunk": "@@ -285,32 +295,45 @@ def _set_stream(self, stream: _SyncStream[ChunkT]) -> None:\n         self._bind_stream(stream)\n \n     def __enter__(self):\n+        # Only offer ``with`` when the stream does, so instrumentation doesn't\n+        # change what the caller's code can do with it.\n+        stream_enter = getattr(self._self_stream, \"__enter__\", None)\n+        if stream_enter is None or not hasattr(self._self_stream, \"__exit__\"):",
+      "id": "PRRT_kwDOSbspP87HWCLq",
+      "opened": "2026-12-22T03:43:20Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+      "replies": [
+        {
+          "at": "2026-12-22T20:47:19Z",
+          "body": "wrapt's proxy base classes define these methods too, so this needs a separate design. Filed #1354.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1312#discussion_r5023694453"
+        }
+      ],
+      "reviewed": "c4369016d8b7a84f9bad260e36411c8207a7b4dd",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1312#discussion_r5011344281"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "eternalcuriouslearner"
+      },
+      "body": "suggestion (non-blocking): Could we align SyncStreamManagerWrapper and AsyncStreamManagerWrapper with the updated exit semantics?\n\nWhen the caller raises and the SDK manager's exit also raises, the manager wrappers record the cleanup error while the updated stream wrappers preserve the original caller error. Sharing the finalization logic could help keep these behaviors consistent.",
+      "created": "2026-12-22T03:40:11Z",
+      "hunk": "@@ -285,32 +295,45 @@ def _set_stream(self, stream: _SyncStream[ChunkT]) -> None:\n         self._bind_stream(stream)\n \n     def __enter__(self):\n+        # Only offer ``with`` when the stream does, so instrumentation doesn't\n+        # change what the caller's code can do with it.\n+        stream_enter = getattr(self._self_stream, \"__enter__\", None)\n+        if stream_enter is None or not hasattr(self._self_stream, \"__exit__\"):\n+            raise TypeError(\n+                f\"{type(self._self_stream).__name__!r} object does not \"\n+                \"support the context manager protocol\"\n+            )\n+        with self._execution_context():\n+            try:\n+                stream_enter()\n+            except BaseException as error:\n+                self._finalize_failure(error)\n+                raise\n         return self\n \n     def __exit__(\n         self,\n         exc_type: type[BaseException] | None,\n         exc_val: BaseException | None,\n         exc_tb: TracebackType | None,\n-    ) -> Literal[False]:\n+    ) -> bool:\n         with self._execution_context():\n-            if exc_val is not None:\n-                self._finalize_failure(exc_val)\n+            # Called directly on a stream that isn't a context manager, this\n+            # only finalizes: closing the stream is the caller's decision.\n+            stream_exit = getattr(self._self_stream, \"__exit__\", None)\n+            suppressed = False\n+            if stream_exit is not None:\n                 try:\n-                    self._self_stream.close()\n-                except Exception:  # pylint: disable=broad-exception-caught\n-                    # A stream that isn't a context manager (e.g. a generator)\n-                    # would never be closed here without instrumentation.\n-                    if hasattr(self._self_stream, \"__exit__\"):\n-                        raise\n-                    _logger.debug(\n-                        \"GenAI stream close error after user exception\",\n-                        exc_info=True,\n+                    result = stream_exit(exc_type, exc_val, exc_tb)\n+                    # Python ignores the result on a clean exit.\n+                    suppressed = exc_type is not None and bool(result)\n+                except BaseException as error:\n+                    self._finalize_failure(\n+                        exc_val if exc_val is not None else error",
+      "id": "PRRT_kwDOSbspP87HWERH",
+      "opened": "2026-12-22T03:43:20Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+      "replies": [
+        {
+          "at": "2026-12-22T20:47:20Z",
+          "body": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1312/commits/69ec89caf8ad327f448763a93cbc06d91f6ee7d7",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1312#discussion_r5023694711"
+        }
+      ],
+      "reviewed": "c4369016d8b7a84f9bad260e36411c8207a7b4dd",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1312#discussion_r5011358654"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "eternalcuriouslearner"
+      },
+      "body": "nit: AsyncResponseStreamWrapper.__aenter__ (https://github.com/open-telemetry/opentelemetry-python-genai/blob/c4369016/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py#L401) still returns self directly, bypassing the new entry delegation, while its __aexit__ delegates to the base implementation.\n\nCan we remove both overrides and inherit the updated behavior?",
+      "created": "2026-12-22T03:41:25Z",
+      "hunk": "@@ -417,31 +440,42 @@ def _set_stream(self, stream: _AsyncStream[ChunkT]) -> None:\n         self._bind_stream(stream)\n \n     async def __aenter__(self):\n+        # See SyncStreamWrapper.__enter__.\n+        stream_enter = getattr(self._self_stream, \"__aenter__\", None)",
+      "id": "PRRT_kwDOSbspP87HWFmN",
+      "opened": "2026-12-22T03:43:20Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+      "replies": [
+        {
+          "at": "2026-12-22T20:47:22Z",
+          "body": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1312/commits/ba21060192c9b564bf52c77a93f5446ec8f98d12",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1312#discussion_r5023695015"
+        }
+      ],
+      "reviewed": "c4369016d8b7a84f9bad260e36411c8207a7b4dd",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1312#discussion_r5011367503"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Dropping an unfinished stream records `error.type` `_OTHER` through the abandonment finalizer, as the updated tests assert. Including dropping here while requiring no `error.type` gives contributors incorrect test guidance. Distinguish successful explicit close from abandonment.",
+      "created": "2026-12-22T20:53:19Z",
+      "hunk": "@@ -303,9 +309,15 @@ Instrumentation runs on every call of the instrumented library.\n - For every public API instrumented, cover sync/async variants when both exist.\n - Cover happy path and error scenarios.\n - For streamed responses, cover two exception paths — a stream-side error raised by the SDK\n-  mid-iteration (e.g. an injected `ConnectionError`) and a caller-side error raised inside the\n-  `with …stream(…) as stream:` block before the stream is drained. Assert both re-raise unchanged\n-  and still finalize the span with the matching `error.type`.\n+  mid-iteration (e.g. an injected `ConnectionError`) and a caller-side error raised before the\n+  stream is drained. Assert both re-raise unchanged.\n+  - If the SDK stream supports `with`, raise the caller error inside `with …stream(…) as stream:`\n+    and assert the span gets its `error.type`.\n+  - If it doesn't (generators, botocore event streams), use the patterns an uninstrumented caller\n+    would: `contextlib.closing` / `aclosing`, `close()`, or dropping the stream. The wrapper can't\n+    see the caller's error there, so the span ends without `error.type`.",
+      "id": "PRRT_kwDOSbspP87HyfzK",
+      "opened": "2026-12-22T20:53:19Z",
+      "path": "instrumentation/AGENTS.md",
+      "replies": [
+        {
+          "at": "2026-12-22T21:25:52Z",
+          "body": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1312/commits/6375e8b1cf9024eb921a2beb03b48dc5a3a3a212",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1312#discussion_r5024133202"
+        }
+      ],
+      "reviewed": "69ec89caf8ad327f448763a93cbc06d91f6ee7d7",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1312#discussion_r5023764073"
+    }
+  ]
+}

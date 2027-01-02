@@ -1,0 +1,142 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "8afaa77056e5c17253d19f813354c866509b013c476a423ddf813fe4291916e1",
+  "input_digest": "10673921faa7496cb0e8c04c58724074b27320e462486ed77835cd12201d2e6b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7d721a17bb93340578cba777472de8d5d619db9/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/version.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4675601c7bc98c0f911b2366e9f864f8674770c5/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/version.py"
+      ],
+      "id": "PRRT_kwDOSbspP86b0acL",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7d721a17bb93340578cba777472de8d5d619db9/instrumentation/opentelemetry-instrumentation-genai-portkey/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4675601c7bc98c0f911b2366e9f864f8674770c5/instrumentation/opentelemetry-instrumentation-genai-portkey/pyproject.toml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "dependencies = [\n  \"opentelemetry-api ~= 1.43\",\n  \"opentelemetry-instrumentation >= 0.64b0, <1\",\n  \"opentelemetry-semantic-conventions >= 0.64b0, <1\",\n  \"opentelemetry-util-genai >= 1.1b0.dev, <2\",\n  \"wrapt >= 1.14.0, < 3.0.0\",\n]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/pyproject.toml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4675601c7bc98c0f911b2366e9f864f8674770c5/instrumentation/opentelemetry-instrumentation-genai-portkey/pyproject.toml"
+        },
+        "reviewed": {
+          "excerpt": "dependencies = [\n  \"opentelemetry-api ~= 1.43\",\n  \"opentelemetry-instrumentation >= 0.64b0, <1\",\n  \"opentelemetry-semantic-conventions >= 0.64b0, <1\",\n  \"opentelemetry-util-genai >= 1.1b0.dev, <2\",\n]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/pyproject.toml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7d721a17bb93340578cba777472de8d5d619db9/instrumentation/opentelemetry-instrumentation-genai-portkey/pyproject.toml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86b0acy",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7d721a17bb93340578cba777472de8d5d619db9/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4675601c7bc98c0f911b2366e9f864f8674770c5/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP86b0adB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7d721a17bb93340578cba777472de8d5d619db9/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_instrumentor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4675601c7bc98c0f911b2366e9f864f8674770c5/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_instrumentor.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        cls = getattr(mod, cls_name, None)\n        if cls is not None and hasattr(cls, \"create\"):\n            targets.append((cls, cls.create))\n\n    assert len(targets) >= 2\n\n    instrumentor = PortkeyInstrumentor()\n    instrumentor.instrument(\n        tracer_provider=tracer_provider,\n        logger_provider=logger_provider,\n        meter_provider=meter_provider,\n    )\n\n    for cls, original_create in targets:\n        assert cls.create is not original_create\n        assert getattr(cls.create, \"__wrapped__\", None) == original_create\n\n    instrumentor.uninstrument()\n\n    for cls, original_create in targets:\n        assert cls.create is original_create",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_instrumentor.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4675601c7bc98c0f911b2366e9f864f8674770c5/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_instrumentor.py"
+        },
+        "reviewed": {
+          "excerpt": "        cls = getattr(mod, cls_name, None)\n        if cls is not None and hasattr(cls, \"create\"):\n            targets.append(cls)\n\n    assert len(targets) >= 2\n    for cls in targets:\n        assert not hasattr(cls.create, \"__wrapped__\")\n\n    instrumentor = PortkeyInstrumentor()\n    instrumentor.instrument(\n        tracer_provider=tracer_provider,\n        logger_provider=logger_provider,\n        meter_provider=meter_provider,\n    )\n\n    for cls in targets:\n        assert hasattr(cls.create, \"__wrapped__\")\n\n    instrumentor.uninstrument()\n\n    for cls in targets:\n        assert not hasattr(cls.create, \"__wrapped__\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_instrumentor.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7d721a17bb93340578cba777472de8d5d619db9/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_instrumentor.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86b0adY",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7d721a17bb93340578cba777472de8d5d619db9/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_instrumentor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4675601c7bc98c0f911b2366e9f864f8674770c5/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_instrumentor.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if cls is not None and hasattr(cls, \"create\"):\n            targets.append((cls, cls.create))\n\n    assert len(targets) >= 2\n\n    instrumentor = PortkeyInstrumentor()\n    instrumentor.instrument(\n        tracer_provider=tracer_provider,\n        logger_provider=logger_provider,\n        meter_provider=meter_provider,\n    )\n\n    for cls, original_create in targets:\n        assert cls.create is not original_create\n        assert getattr(cls.create, \"__wrapped__\", None) == original_create\n\n    instrumentor.uninstrument()\n\n    for cls, original_create in targets:\n        assert cls.create is original_create",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_instrumentor.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4675601c7bc98c0f911b2366e9f864f8674770c5/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_instrumentor.py"
+        },
+        "reviewed": {
+          "excerpt": "        if cls is not None and hasattr(cls, \"create\"):\n            targets.append(cls)\n\n    assert len(targets) >= 2\n    for cls in targets:\n        assert not hasattr(cls.create, \"__wrapped__\")\n\n    instrumentor = PortkeyInstrumentor()\n    instrumentor.instrument(\n        tracer_provider=tracer_provider,\n        logger_provider=logger_provider,\n        meter_provider=meter_provider,\n    )\n\n    for cls in targets:\n        assert hasattr(cls.create, \"__wrapped__\")\n\n    instrumentor.uninstrument()\n\n    for cls in targets:\n        assert not hasattr(cls.create, \"__wrapped__\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_instrumentor.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7d721a17bb93340578cba777472de8d5d619db9/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_instrumentor.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86b0ad-",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7d721a17bb93340578cba777472de8d5d619db9/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_instrumentor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4675601c7bc98c0f911b2366e9f864f8674770c5/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_instrumentor.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if cls is not None and hasattr(cls, \"create\"):\n            targets.append((cls, cls.create))\n\n    assert len(targets) >= 2\n\n    instrumentor = PortkeyInstrumentor()\n    instrumentor.instrument(\n        tracer_provider=tracer_provider,\n        logger_provider=logger_provider,\n        meter_provider=meter_provider,\n    )\n\n    for cls, original_create in targets:\n        assert cls.create is not original_create\n        assert getattr(cls.create, \"__wrapped__\", None) == original_create\n\n    instrumentor.uninstrument()\n\n    for cls, original_create in targets:\n        assert cls.create is original_create",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_instrumentor.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4675601c7bc98c0f911b2366e9f864f8674770c5/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_instrumentor.py"
+        },
+        "reviewed": {
+          "excerpt": "        if cls is not None and hasattr(cls, \"create\"):\n            targets.append(cls)\n\n    assert len(targets) >= 2\n    for cls in targets:\n        assert not hasattr(cls.create, \"__wrapped__\")\n\n    instrumentor = PortkeyInstrumentor()\n    instrumentor.instrument(\n        tracer_provider=tracer_provider,\n        logger_provider=logger_provider,\n        meter_provider=meter_provider,\n    )\n\n    for cls in targets:\n        assert hasattr(cls.create, \"__wrapped__\")\n\n    instrumentor.uninstrument()\n\n    for cls in targets:\n        assert not hasattr(cls.create, \"__wrapped__\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_instrumentor.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7d721a17bb93340578cba777472de8d5d619db9/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_instrumentor.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86b0adt",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7d721a17bb93340578cba777472de8d5d619db9/tox.ini",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4675601c7bc98c0f911b2366e9f864f8674770c5/tox.ini"
+      ],
+      "id": "PRRT_kwDOSbspP86b0aeG",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

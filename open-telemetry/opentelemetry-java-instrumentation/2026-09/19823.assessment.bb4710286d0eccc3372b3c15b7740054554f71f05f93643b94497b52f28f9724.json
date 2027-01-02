@@ -1,0 +1,443 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "0bf39102ba8e55a5d8445e50cb57cdc03195e60d575fcb7847761e7355651311",
+  "input_digest": "bb4710286d0eccc3372b3c15b7740054554f71f05f93643b94497b52f28f9724",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a6631b7ef6f8576b84099f964cfdd137fd729961/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/OutboundEnvelopeInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/artery/OutboundEnvelopeInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public void transform(TypeTransformer transformer) {\n    transformer.applyAdviceToMethod(\n        named(\"init\").and(takesArguments(3)), getClass().getName() + \"$InitAdvice\");\n    transformer.applyAdviceToMethod(\n        named(\"copy\").and(takesArguments(0)), getClass().getName() + \"$CopyAdvice\");\n    transformer.applyAdviceToMethod(\n        named(\"clear\").and(takesArguments(0)), getClass().getName() + \"$ClearAdvice\");\n  }",
+          "path": "instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/artery/OutboundEnvelopeInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/artery/OutboundEnvelopeInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "  public void transform(TypeTransformer transformer) {\n    transformer.applyAdviceToMethod(\n        named(\"init\").and(takesArguments(3)), getClass().getName() + \"$InitAdvice\");\n    transformer.applyAdviceToMethod(\n        named(\"clear\").and(takesArguments(0)), getClass().getName() + \"$ClearAdvice\");\n  }",
+          "path": "instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/OutboundEnvelopeInstrumentation.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a6631b7ef6f8576b84099f964cfdd137fd729961/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/OutboundEnvelopeInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cZXE4",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a34a6d20013422ec01bc5f4a9eb7d7012efaaeff/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ContextMetadata.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ContextMetadata.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    } catch (BufferOverflowException ignored) {\n      buffer.position(startPosition);\n    }",
+          "path": "instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ContextMetadata.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ContextMetadata.java"
+        },
+        "reviewed": {
+          "excerpt": "    } catch (BufferOverflowException exception) {\n      buffer.position(startPosition);\n    }",
+          "path": "instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ContextMetadata.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a34a6d20013422ec01bc5f4a9eb7d7012efaaeff/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ContextMetadata.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86cgqx1",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a34a6d20013422ec01bc5f4a9eb7d7012efaaeff/docs/supported-libraries.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/docs/supported-libraries.md"
+      ],
+      "example": null,
+      "id": "PRRT_kwDODJKVX86cgqxv",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86cq5Di",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0d8b125b64075ea5eacb372630e9a9e7d0b84c13/instrumentation/pekko/pekko-remote-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/AbstractPekkoRemoteTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/AbstractPekkoRemoteTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private ActorSystem senderSystem;\n  private ActorSystem receiverSystem;\n  private String receiverPath;\n  private final AtomicReference<CountDownLatch> received = new AtomicReference<>();\n\n  /** Configuration that sets up the transport under test. */\n  protected abstract Config remoteConfig();\n\n  @BeforeAll\n  void setUp() {\n    senderSystem = ActorSystem.create(\"sender\", remoteConfig());\n    receiverSystem = ActorSystem.create(\"receiver\", remoteConfig());\n    receiverSystem.actorOf(Props.create(EchoActor.class, received), \"echo\");",
+          "path": "instrumentation/pekko/pekko-remote-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/AbstractPekkoRemoteTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/AbstractPekkoRemoteTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static ActorSystem senderSystem;\n  private static ActorSystem receiverSystem;\n  private static String receiverPath;\n\n  /** Configuration that sets up the transport under test. */\n  protected abstract Config remoteConfig();\n\n  @BeforeAll\n  void setUp() {\n    senderSystem = ActorSystem.create(\"sender\", remoteConfig());\n    receiverSystem = ActorSystem.create(\"receiver\", remoteConfig());\n    receiverSystem.actorOf(Props.create(EchoActor.class), \"echo\");",
+          "path": "instrumentation/pekko/pekko-remote-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/AbstractPekkoRemoteTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0d8b125b64075ea5eacb372630e9a9e7d0b84c13/instrumentation/pekko/pekko-remote-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/AbstractPekkoRemoteTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86c3BNV",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ac38b7c8d768621a258ab62cb13d6c8cef34f9d5/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/classic/PduCodecInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/classic/PduCodecInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/classic/ClassicInstrumentations.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/classic/ClassicPayloadLimit.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      byte[] message = pdu.toArrayUnsafe();\n      // a message that no longer fits is discarded rather than truncated, so it is sent without a\n      // context rather than not sent at all\n      if (!ClassicPayloadLimit.fits(message.length + field.length)) {\n        return pdu;\n      }\n      byte[] result = new byte[message.length + field.length];\n      System.arraycopy(message, 0, result, 0, message.length);\n      System.arraycopy(field, 0, result, message.length, field.length);\n      return ByteString.fromArrayUnsafe(result);",
+          "path": "instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/classic/PduCodecInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/classic/PduCodecInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      byte[] message = pdu.toArrayUnsafe();\n      byte[] result = new byte[message.length + field.length];\n      System.arraycopy(message, 0, result, 0, message.length);\n      System.arraycopy(field, 0, result, message.length, field.length);\n      return ByteString.fromArrayUnsafe(result);",
+          "path": "instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/classic/PduCodecInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ac38b7c8d768621a258ab62cb13d6c8cef34f9d5/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/classic/PduCodecInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86c-N7u",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1860db48441174080c8d2f9e542b219e4d4770e4/instrumentation/pekko/pekko-remote-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/build.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    register<JvmTestSuite>(\"scala3Test\") {\n      dependencies {\n        implementation(\"org.scala-lang:scala3-library_3:3.3.6\")\n        implementation(\"org.apache.pekko:pekko-remote_3:${baseVersion(\"1.0.1\").orLatest()}\")\n        if (otelProps.testLatestDeps) {\n          implementation(\"io.netty:netty-transport:4.2.17.Final\")\n          implementation(\"io.netty:netty-handler:4.2.17.Final\")\n        } else {\n          implementation(\"io.netty:netty:3.10.6.Final\")\n        }\n      }\n    }\n  }\n}\n\n// the scala 3 suite runs the same tests as the scala 2 suite, against the _3 artifacts\nsourceSets.named(\"scala3Test\") {\n  java.srcDir(\"src/test/java\")\n  resources.srcDir(\"src/test/resources\")\n}\n\ntasks {\n  check {\n    dependsOn(testing.suites)\n  }\n}\n\nif (otelProps.testLatestDeps) {\n  configurations {",
+          "path": "instrumentation/pekko/pekko-remote-1.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  latestDepTestLibrary(\"org.apache.pekko:pekko-remote_2.13:latest.release\")\n}\n\nif (otelProps.testLatestDeps) {\n  configurations {",
+          "path": "instrumentation/pekko/pekko-remote-1.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1860db48441174080c8d2f9e542b219e4d4770e4/instrumentation/pekko/pekko-remote-1.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dSyRh",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1860db48441174080c8d2f9e542b219e4d4770e4/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/classic/PduCodecInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/classic/PduCodecInstrumentation.java"
+      ],
+      "id": "PRRT_kwDODJKVX86dSyRm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1860db48441174080c8d2f9e542b219e4d4770e4/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ProtobufContext.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ProtobufContext.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static int readVarInt(ByteBuffer buffer) {\n    int result = 0;\n    for (int index = 0; index < MAX_VAR_INT_BYTES; index++) {\n      byte current = buffer.get();\n      if (index < 5) {\n        result |= (current & 0x7F) << (index * 7);\n      }\n      if ((current & 0x80) == 0) {\n        return result;\n      }\n    }\n    throw new IllegalStateException(\"malformed varint\");\n  }",
+          "path": "instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ProtobufContext.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ProtobufContext.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static int readVarInt(ByteBuffer buffer) {\n    int result = 0;\n    for (int shift = 0; shift < 32; shift += 7) {\n      byte current = buffer.get();\n      result |= (current & 0x7F) << shift;\n      if ((current & 0x80) == 0) {\n        return result;\n      }\n    }\n    throw new IllegalStateException(\"malformed varint\");\n  }",
+          "path": "instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ProtobufContext.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1860db48441174080c8d2f9e542b219e4d4770e4/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ProtobufContext.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dSyRp",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1860db48441174080c8d2f9e542b219e4d4770e4/instrumentation/pekko/pekko-remote-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/PekkoClassicRemoteTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/PekkoClassicRemoteTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      assertThat(low).isGreaterThan(0);\n\n      // the same size, this time with a context that the codec would want to append\n      int justFits = low;\n      AtomicReference<Boolean> delivered = new AtomicReference<>();\n      testing.runWithSpan(\"parent\", () -> delivered.set(delivers(sender, path, justFits, 30_000)));\n      assertThat(delivered.get()).isTrue();",
+          "path": "instrumentation/pekko/pekko-remote-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/PekkoClassicRemoteTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/PekkoClassicRemoteTest.java"
+        },
+        "reviewed": {
+          "excerpt": "      assertThat(low)\n          .describedAs(\"no message size was delivered, the limit could not be measured\")\n          .isGreaterThan(0);\n\n      // the same size, this time with a context that the codec would want to append\n      int justFits = low;\n      AtomicReference<Boolean> delivered = new AtomicReference<>();\n      testing.runWithSpan(\n          \"parent\", () -> delivered.set(delivers(sender, path, received, justFits, 30_000)));\n      assertThat(delivered.get())\n          .describedAs(\n              \"a message of %s bytes was delivered without a context but not with one\", justFits)\n          .isTrue();",
+          "path": "instrumentation/pekko/pekko-remote-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/PekkoClassicRemoteTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1860db48441174080c8d2f9e542b219e4d4770e4/instrumentation/pekko/pekko-remote-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/PekkoClassicRemoteTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dSyRt",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1860db48441174080c8d2f9e542b219e4d4770e4/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ContextMetadata.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ContextMetadata.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1860db48441174080c8d2f9e542b219e4d4770e4/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/classic/ClassicPayloadLimit.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/classic/ClassicPayloadLimit.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1860db48441174080c8d2f9e542b219e4d4770e4/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/RemoteMessageState.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/RemoteMessageState.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final TextMapSetter<Map<String, String>> setter = ContextMetadata::put;\n  private static final TextMapGetter<Map<String, String>> getter =\n      new TextMapGetter<Map<String, String>>() {",
+          "path": "instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ContextMetadata.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ContextMetadata.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final TextMapSetter<Map<String, String>> SETTER = Map::put;\n  private static final TextMapGetter<Map<String, String>> GETTER =\n      new TextMapGetter<Map<String, String>>() {",
+          "path": "instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ContextMetadata.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1860db48441174080c8d2f9e542b219e4d4770e4/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ContextMetadata.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dSyR7",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1860db48441174080c8d2f9e542b219e4d4770e4/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/artery/OtelRemoteInstrument.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/artery/OtelRemoteInstrument.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public void remoteWriteMetadata(\n      @Nullable ActorRef recipient, Object message, @Nullable ActorRef sender, ByteBuffer buffer) {",
+          "path": "instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/artery/OtelRemoteInstrument.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/artery/OtelRemoteInstrument.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public void remoteWriteMetadata(\n      ActorRef recipient, Object message, ActorRef sender, ByteBuffer buffer) {",
+          "path": "instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/artery/OtelRemoteInstrument.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1860db48441174080c8d2f9e542b219e4d4770e4/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/artery/OtelRemoteInstrument.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dSySA",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1860db48441174080c8d2f9e542b219e4d4770e4/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ContextMetadata.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ContextMetadata.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final TextMapSetter<Map<String, String>> setter = ContextMetadata::put;\n  private static final TextMapGetter<Map<String, String>> getter =\n      new TextMapGetter<Map<String, String>>() {\n        @Override\n        public Iterable<String> keys(Map<String, String> carrier) {\n          return carrier.keySet();\n        }\n\n        @Override\n        @Nullable\n        public String get(@Nullable Map<String, String> carrier, String key) {\n          return carrier == null ? null : carrier.get(key);\n        }\n      };\n\n  private static void put(@Nullable Map<String, String> carrier, String key, String value) {\n    if (carrier != null) {\n      carrier.put(key, value);\n    }\n  }",
+          "path": "instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ContextMetadata.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ContextMetadata.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final TextMapSetter<Map<String, String>> SETTER = Map::put;\n  private static final TextMapGetter<Map<String, String>> GETTER =\n      new TextMapGetter<Map<String, String>>() {\n        @Override\n        public Iterable<String> keys(Map<String, String> carrier) {\n          return carrier.keySet();\n        }\n\n        @Override\n        @Nullable\n        public String get(@Nullable Map<String, String> carrier, String key) {\n          return carrier == null ? null : carrier.get(key);\n        }\n      };",
+          "path": "instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ContextMetadata.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1860db48441174080c8d2f9e542b219e4d4770e4/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ContextMetadata.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dSySE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7e21785c6342276a8375680629c73a02359e24f4/instrumentation/pekko/pekko-remote-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/PekkoClassicRemoteTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/PekkoClassicRemoteTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @Override\n    public Receive createReceive() {\n      return receiveBuilder().match(String.class, this::countDown).build();\n    }\n\n    private void countDown(String message) {\n      int idEnd = message.indexOf(':');\n      if (idEnd < 0) {\n        return;\n      }\n      CountDownLatch latch = received.get(message.substring(0, idEnd + 1));\n      if (latch != null) {\n        latch.countDown();\n      }\n    }",
+          "path": "instrumentation/pekko/pekko-remote-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/PekkoClassicRemoteTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/PekkoClassicRemoteTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    @Override\n    public Receive createReceive() {\n      return receiveBuilder().match(String.class, message -> received.get().countDown()).build();\n    }",
+          "path": "instrumentation/pekko/pekko-remote-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/PekkoClassicRemoteTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7e21785c6342276a8375680629c73a02359e24f4/instrumentation/pekko/pekko-remote-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/PekkoClassicRemoteTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dbCnd",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7e21785c6342276a8375680629c73a02359e24f4/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/PekkoRemoteInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/PekkoRemoteInstrumentationModule.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "/**\n * Propagates context with remote messages sent between Pekko cluster nodes. Artery uses the {@code\n * RemoteInstrument} SPI, while classic remoting appends an unknown protobuf field. The received\n * context is restored before dispatch so Pekko actor instrumentation can carry it to the receiving\n * actor.\n */",
+          "path": "instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/PekkoRemoteInstrumentationModule.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/PekkoRemoteInstrumentationModule.java"
+        },
+        "reviewed": {
+          "excerpt": "/**\n * Propagates context to the messages that pekko sends to the other nodes of a cluster. Pekko\n * serializes remote messages in the artery outbound stream, the context is attached to the message\n * with the {@code RemoteInstrument} spi and restored before the message is delivered to the\n * receiving actor.\n */",
+          "path": "instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/PekkoRemoteInstrumentationModule.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7e21785c6342276a8375680629c73a02359e24f4/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/PekkoRemoteInstrumentationModule.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86dbCnf",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7e21785c6342276a8375680629c73a02359e24f4/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ContextMetadata.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ContextMetadata.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (count <= 0) {\n      return null;\n    }\n    if (count > MAX_CONTEXT_ENTRIES) {\n      logger.log(\n          FINE,\n          \"Ignoring context metadata, {0} entries exceeds the maximum of {1}\",\n          new Object[] {count, MAX_CONTEXT_ENTRIES});\n      return null;\n    }\n    int size = 0;\n    Map<String, String> fields = new HashMap<>();\n    for (int i = 0; i < count; i++) {\n      String key = readString(buffer);\n      String value = key == null ? null : readString(buffer);\n      if (key == null || value == null) {\n        return null;\n      }\n      size += key.length() + value.length();\n      if (size > MAX_CONTEXT_SIZE) {\n        logger.log(\n            FINE,\n            \"Ignoring context metadata larger than the maximum of {0} characters\",\n            MAX_CONTEXT_SIZE);\n        return null;\n      }\n      fields.put(key, value);\n    }",
+          "path": "instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ContextMetadata.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ContextMetadata.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (count <= 0) {\n      return null;\n    }\n    Map<String, String> fields = new HashMap<>();\n    for (int i = 0; i < count; i++) {\n      String key = readString(buffer);\n      fields.put(key, readString(buffer));\n    }",
+          "path": "instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ContextMetadata.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7e21785c6342276a8375680629c73a02359e24f4/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ContextMetadata.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86eGCOO",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7e21785c6342276a8375680629c73a02359e24f4/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/PekkoRemoteInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/PekkoRemoteInstrumentationModule.java"
+      ],
+      "id": "PRRT_kwDODJKVX86eGSJR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8e3f320fd95baa6c619c39f72c0824539fce1bf8/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ContextMetadata.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ContextMetadata.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8e3f320fd95baa6c619c39f72c0824539fce1bf8/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/artery/ArteryInstrumentations.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/artery/ArteryInstrumentations.java"
+      ],
+      "id": "PRRT_kwDODJKVX86eHa0F",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8e3f320fd95baa6c619c39f72c0824539fce1bf8/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ProtobufContext.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ProtobufContext.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    } catch (BufferUnderflowException | IllegalArgumentException | IllegalStateException ignored) {\n      return null;\n    }",
+          "path": "instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ProtobufContext.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ProtobufContext.java"
+        },
+        "reviewed": {
+          "excerpt": "    } catch (BufferUnderflowException | IllegalArgumentException | IllegalStateException e) {\n      return null;\n    }",
+          "path": "instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ProtobufContext.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8e3f320fd95baa6c619c39f72c0824539fce1bf8/instrumentation/pekko/pekko-remote-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/ProtobufContext.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86eHa0m",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ca81be6b7b91f1c140ffc23ed7f699994d23eac8/instrumentation/pekko/pekko-remote-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/PekkoClassicRemoteTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/PekkoClassicRemoteTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/64118fdd9f8a553df0e9710f35c913e67a2c4107"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      String path =\n          ((ExtendedActorSystem) receiver).provider().getDefaultAddress() + \"/user/counter\";\n\n      assertThat(delivers(sender, path, 1, 30_000)).isTrue();\n\n      // the largest message that is delivered with no context to write, which is the limit the\n      // agent must not lower\n      int low = 0;\n      int high = MAXIMUM_FRAME_SIZE;\n      while (low < high) {\n        int size = (low + high + 1) / 2;\n        if (delivers(sender, path, size, 2000)) {",
+          "path": "instrumentation/pekko/pekko-remote-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/PekkoClassicRemoteTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3eafaa0539f1e38aae788d7c7fc60c74ad0d7290/instrumentation/pekko/pekko-remote-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/PekkoClassicRemoteTest.java"
+        },
+        "reviewed": {
+          "excerpt": "      String path =\n          ((ExtendedActorSystem) receiver).provider().getDefaultAddress() + \"/user/counter\";\n\n      // the largest message that is delivered with no context to write, which is the limit the\n      // agent must not lower\n      int low = 0;\n      int high = MAXIMUM_FRAME_SIZE;\n      while (low < high) {\n        int size = (low + high + 1) / 2;\n        if (delivers(sender, path, size, 2000)) {",
+          "path": "instrumentation/pekko/pekko-remote-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/PekkoClassicRemoteTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ca81be6b7b91f1c140ffc23ed7f699994d23eac8/instrumentation/pekko/pekko-remote-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/pekkoremote/v1_0/PekkoClassicRemoteTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86eIsL0",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,1271 @@
+{
+  "assessment_version": "b125ab435e1a3ad3546cdfb38f9d035a482f782453edb36fea88c1f02c5bb226",
+  "evidence_digest": "43d6c5fe86a5e249152550937511de954d4dfccc5f93686207c7c0a569c85e54",
+  "input_digest": "caa4e929ebf648273f5286f911b0ce6bf4c89a12dd5f39821ae1327b8d529cf7",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a79a909b13e6bd326237dcca57740bb03ab7bd30/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP86ky44v",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a79a909b13e6bd326237dcca57740bb03ab7bd30/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a79a909b13e6bd326237dcca57740bb03ab7bd30/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py"
+      ],
+      "id": "PRRT_kwDOSbspP86ky45j",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a79a909b13e6bd326237dcca57740bb03ab7bd30/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP86ky46F",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a79a909b13e6bd326237dcca57740bb03ab7bd30/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_conformance.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_conformance.py"
+      ],
+      "id": "PRRT_kwDOSbspP86ky46p",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a79a909b13e6bd326237dcca57740bb03ab7bd30/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py"
+      ],
+      "id": "PRRT_kwDOSbspP86ky47P",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a79a909b13e6bd326237dcca57740bb03ab7bd30/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py"
+      ],
+      "id": "PRRT_kwDOSbspP86ky47t",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/70a0cb72df00005464c2fd3e58635f6e62ca343f/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP86xAAwh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/70a0cb72df00005464c2fd3e58635f6e62ca343f/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/70a0cb72df00005464c2fd3e58635f6e62ca343f/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py"
+      ],
+      "id": "PRRT_kwDOSbspP86xAAw2",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/70a0cb72df00005464c2fd3e58635f6e62ca343f/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/70a0cb72df00005464c2fd3e58635f6e62ca343f/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP86xAAw7",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/af4ea4db28350ea6d226a09bd6460d6bbc642f6d/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/af4ea4db28350ea6d226a09bd6460d6bbc642f6d/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP86y-6k1",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/af4ea4db28350ea6d226a09bd6460d6bbc642f6d/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/af4ea4db28350ea6d226a09bd6460d6bbc642f6d/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py"
+      ],
+      "id": "PRRT_kwDOSbspP86y-6kv",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/af4ea4db28350ea6d226a09bd6460d6bbc642f6d/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP86y-6k3",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/320ab5eb5729052244a7467e8b956ef2d72ed8e3/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP860XN10",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/320ab5eb5729052244a7467e8b956ef2d72ed8e3/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP860XN16",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/320ab5eb5729052244a7467e8b956ef2d72ed8e3/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP860XN2C",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/320ab5eb5729052244a7467e8b956ef2d72ed8e3/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/320ab5eb5729052244a7467e8b956ef2d72ed8e3/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/320ab5eb5729052244a7467e8b956ef2d72ed8e3/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe"
+      ],
+      "id": "PRRT_kwDOSbspP860XRel",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7ebb070623aabf29be4f95a61773740d21a98295/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py"
+      ],
+      "id": "PRRT_kwDOSbspP860uAuk",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7ebb070623aabf29be4f95a61773740d21a98295/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP860uAuq",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7ebb070623aabf29be4f95a61773740d21a98295/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe"
+      ],
+      "id": "PRRT_kwDOSbspP860uAut",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7ebb070623aabf29be4f95a61773740d21a98295/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+      ],
+      "id": "PRRT_kwDOSbspP860uD8A",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7c71a902488fedf5469de863179adb90d3577554/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7c71a902488fedf5469de863179adb90d3577554/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP862VKL0",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7c71a902488fedf5469de863179adb90d3577554/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP862VKMV",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7c71a902488fedf5469de863179adb90d3577554/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py"
+      ],
+      "id": "PRRT_kwDOSbspP862VKM3",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7c71a902488fedf5469de863179adb90d3577554/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7c71a902488fedf5469de863179adb90d3577554/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP862VKNV",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7c71a902488fedf5469de863179adb90d3577554/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe"
+      ],
+      "id": "PRRT_kwDOSbspP862VKNq",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7c71a902488fedf5469de863179adb90d3577554/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7c71a902488fedf5469de863179adb90d3577554/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP862VKOB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7c71a902488fedf5469de863179adb90d3577554/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP862VKOO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7c71a902488fedf5469de863179adb90d3577554/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP862VKOi",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7c71a902488fedf5469de863179adb90d3577554/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP862VKO3",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7c71a902488fedf5469de863179adb90d3577554/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7c71a902488fedf5469de863179adb90d3577554/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py"
+      ],
+      "id": "PRRT_kwDOSbspP862VKPT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7c71a902488fedf5469de863179adb90d3577554/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py"
+      ],
+      "id": "PRRT_kwDOSbspP862VKPt",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7c71a902488fedf5469de863179adb90d3577554/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py"
+      ],
+      "id": "PRRT_kwDOSbspP862VKQL",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6f29b7becdad8231092a4266142e6ceda00637c/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP862uIE0",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6f29b7becdad8231092a4266142e6ceda00637c/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP862uIFy",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6f29b7becdad8231092a4266142e6ceda00637c/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP862uIGY",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6f29b7becdad8231092a4266142e6ceda00637c/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6f29b7becdad8231092a4266142e6ceda00637c/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6f29b7becdad8231092a4266142e6ceda00637c/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py"
+      ],
+      "id": "PRRT_kwDOSbspP862uIHN",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6f29b7becdad8231092a4266142e6ceda00637c/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py"
+      ],
+      "id": "PRRT_kwDOSbspP862uIID",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f6f29b7becdad8231092a4266142e6ceda00637c/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py"
+      ],
+      "id": "PRRT_kwDOSbspP862uIIq",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f7d48017838fc273cf998e70be3298b99166aba3/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP863Rmfa",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f7d48017838fc273cf998e70be3298b99166aba3/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP863RmgF",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f7d48017838fc273cf998e70be3298b99166aba3/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f7d48017838fc273cf998e70be3298b99166aba3/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py"
+      ],
+      "id": "PRRT_kwDOSbspP863Rmgm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f7d48017838fc273cf998e70be3298b99166aba3/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f7d48017838fc273cf998e70be3298b99166aba3/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe"
+      ],
+      "id": "PRRT_kwDOSbspP863RmhJ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f7d48017838fc273cf998e70be3298b99166aba3/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP863RmhZ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f7d48017838fc273cf998e70be3298b99166aba3/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py"
+      ],
+      "id": "PRRT_kwDOSbspP863Rmh5",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f7d48017838fc273cf998e70be3298b99166aba3/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f7d48017838fc273cf998e70be3298b99166aba3/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py"
+      ],
+      "id": "PRRT_kwDOSbspP863Rmim",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/28d714cc37658fc2bdfcf1ff8b0f8b690938392f/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP863Si0o",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/28d714cc37658fc2bdfcf1ff8b0f8b690938392f/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP863Si1O",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/823b71fdcecb2bed9f2a2f8829040a21cf342765/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP864BXWB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/823b71fdcecb2bed9f2a2f8829040a21cf342765/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py"
+      ],
+      "id": "PRRT_kwDOSbspP864BXXF",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/823b71fdcecb2bed9f2a2f8829040a21cf342765/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe"
+      ],
+      "id": "PRRT_kwDOSbspP864BXXw",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/823b71fdcecb2bed9f2a2f8829040a21cf342765/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP864BXYk",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/823b71fdcecb2bed9f2a2f8829040a21cf342765/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/823b71fdcecb2bed9f2a2f8829040a21cf342765/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py"
+      ],
+      "id": "PRRT_kwDOSbspP864BXZM",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0193973e903cd201ed37fc7c31fe652646fab940/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py"
+      ],
+      "id": "PRRT_kwDOSbspP864C1t6",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/5f0e0c5f9f01ee6000182b12ead7bd81798ebae3/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py"
+      ],
+      "id": "PRRT_kwDOSbspP864FQga",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/93088f12b606505f7604df1a82cce3a1104f1358/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py"
+      ],
+      "id": "PRRT_kwDOSbspP864IVVG",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a655f24a4ca88abf2e0ee0c951885b5eaa4dcd00/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py"
+      ],
+      "id": "PRRT_kwDOSbspP864I8El",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/30102b0a8a0aba73f5d728b2594d6923d6d45223/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP864eXc3",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/30102b0a8a0aba73f5d728b2594d6923d6d45223/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP864eXcP",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/30102b0a8a0aba73f5d728b2594d6923d6d45223/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/30102b0a8a0aba73f5d728b2594d6923d6d45223/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py"
+      ],
+      "id": "PRRT_kwDOSbspP864eXdW",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8fad65847fe9ee11f04b7302669bfef91cf296ad/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe"
+      ],
+      "id": "PRRT_kwDOSbspP864fU06",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a5a0d0bffa6aa6b1d279a8fec73f0b5ec83e245c/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP864i9_m",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/675377f0ba76c6e23eade046704adedce117c8c2/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py"
+      ],
+      "id": "PRRT_kwDOSbspP864j6t8",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/133eacfe10be2bc8ff087a2d0edd27ae1c5dbb82/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py"
+      ],
+      "id": "PRRT_kwDOSbspP864owpG",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/133eacfe10be2bc8ff087a2d0edd27ae1c5dbb82/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py"
+      ],
+      "id": "PRRT_kwDOSbspP864owqE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/133eacfe10be2bc8ff087a2d0edd27ae1c5dbb82/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/133eacfe10be2bc8ff087a2d0edd27ae1c5dbb82/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py"
+      ],
+      "id": "PRRT_kwDOSbspP864owqw",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/133eacfe10be2bc8ff087a2d0edd27ae1c5dbb82/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP864owrq",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/133eacfe10be2bc8ff087a2d0edd27ae1c5dbb82/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP864owsg",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/133eacfe10be2bc8ff087a2d0edd27ae1c5dbb82/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py"
+      ],
+      "id": "PRRT_kwDOSbspP864owtt",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/90ef9497aef5dbd3b11ed6c6b8729b47dbf4ea1a/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP865nq8Z",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/90ef9497aef5dbd3b11ed6c6b8729b47dbf4ea1a/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/cassettes/openai_chat_streaming_reasoning.yaml"
+      ],
+      "id": "PRRT_kwDOSbspP865nq-F",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/90ef9497aef5dbd3b11ed6c6b8729b47dbf4ea1a/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py"
+      ],
+      "id": "PRRT_kwDOSbspP865nq82",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/90ef9497aef5dbd3b11ed6c6b8729b47dbf4ea1a/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/90ef9497aef5dbd3b11ed6c6b8729b47dbf4ea1a/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+      ],
+      "id": "PRRT_kwDOSbspP865nq9e",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/90ef9497aef5dbd3b11ed6c6b8729b47dbf4ea1a/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py"
+      ],
+      "id": "PRRT_kwDOSbspP865nq-r",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7f1c521842924e3f1b0ad75afde3b679bae84c16/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP865q4BC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7f1c521842924e3f1b0ad75afde3b679bae84c16/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7f1c521842924e3f1b0ad75afde3b679bae84c16/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7f1c521842924e3f1b0ad75afde3b679bae84c16/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py"
+      ],
+      "id": "PRRT_kwDOSbspP865q4C4",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7f1c521842924e3f1b0ad75afde3b679bae84c16/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP865q4CC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f5d4e5db3f18999c6d6546570ca02e9c276c5cdb/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP865rspV",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f5d4e5db3f18999c6d6546570ca02e9c276c5cdb/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP865rsq1",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f5d4e5db3f18999c6d6546570ca02e9c276c5cdb/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py"
+      ],
+      "id": "PRRT_kwDOSbspP865rsqM",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f5d4e5db3f18999c6d6546570ca02e9c276c5cdb/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py"
+      ],
+      "id": "PRRT_kwDOSbspP865rsrU",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f5d4e5db3f18999c6d6546570ca02e9c276c5cdb/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py"
+      ],
+      "id": "PRRT_kwDOSbspP865rsr-",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d441a77a3761d1ae1ad1d48979448325ad60ed3f/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP866HnPf",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d441a77a3761d1ae1ad1d48979448325ad60ed3f/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/compare/d441a77a3761d1ae1ad1d48979448325ad60ed3f...954692b55d61930fd61fbb1d857fbda1a8b94046"
+      ],
+      "id": "PRRT_kwDOSbspP866HnQK",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d441a77a3761d1ae1ad1d48979448325ad60ed3f/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d441a77a3761d1ae1ad1d48979448325ad60ed3f/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py"
+      ],
+      "id": "PRRT_kwDOSbspP866HnQk",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d441a77a3761d1ae1ad1d48979448325ad60ed3f/instrumentation/opentelemetry-instrumentation-genai-agno/tests/requirements.latest.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/requirements.latest.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d441a77a3761d1ae1ad1d48979448325ad60ed3f/uv.lock",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/uv.lock"
+      ],
+      "id": "PRRT_kwDOSbspP866HnRB",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fa27cb68e09f68198354e1716d489c5616755b6f/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP866IgmA",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fa27cb68e09f68198354e1716d489c5616755b6f/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP866Igmx",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fa27cb68e09f68198354e1716d489c5616755b6f/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py"
+      ],
+      "id": "PRRT_kwDOSbspP866Ign-",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/fa27cb68e09f68198354e1716d489c5616755b6f/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_conformance.py"
+      ],
+      "id": "PRRT_kwDOSbspP866IgnP",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/41026dad1cb69578628d5c0801c7a75b59c20371/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP866Jbfk",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/41026dad1cb69578628d5c0801c7a75b59c20371/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py"
+      ],
+      "id": "PRRT_kwDOSbspP866JbgQ",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cdac6bfb2ce92ab698f9eab0af956b595afd8fab/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+      ],
+      "id": "PRRT_kwDOSbspP866Mklc",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cdac6bfb2ce92ab698f9eab0af956b595afd8fab/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP866Mklk",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cdac6bfb2ce92ab698f9eab0af956b595afd8fab/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py"
+      ],
+      "id": "PRRT_kwDOSbspP866NKAv",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/45e164f5b4fef83f6bfd310bb8babe84fea6584b/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/45e164f5b4fef83f6bfd310bb8babe84fea6584b/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP867kLzU",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/45e164f5b4fef83f6bfd310bb8babe84fea6584b/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP867kL0P",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/45e164f5b4fef83f6bfd310bb8babe84fea6584b/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/45e164f5b4fef83f6bfd310bb8babe84fea6584b/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py"
+      ],
+      "id": "PRRT_kwDOSbspP867kL0k",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/45e164f5b4fef83f6bfd310bb8babe84fea6584b/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/tests/conformance/chat.py"
+      ],
+      "id": "PRRT_kwDOSbspP867kL1E",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/45e164f5b4fef83f6bfd310bb8babe84fea6584b/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe"
+      ],
+      "id": "PRRT_kwDOSbspP867kLz0",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cb08cb11fea642e02f6c06c30fd495684153e517/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP868CW73",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cb08cb11fea642e02f6c06c30fd495684153e517/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe"
+      ],
+      "id": "PRRT_kwDOSbspP868CW8s",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cb08cb11fea642e02f6c06c30fd495684153e517/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cb08cb11fea642e02f6c06c30fd495684153e517/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/cb08cb11fea642e02f6c06c30fd495684153e517/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP868CW9Q",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1206ef1518572a87ef2d69d4d80f4b6ee0ef0dd5/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1206ef1518572a87ef2d69d4d80f4b6ee0ef0dd5/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP868H4OC",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1206ef1518572a87ef2d69d4d80f4b6ee0ef0dd5/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe"
+      ],
+      "id": "PRRT_kwDOSbspP868H4Ow",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1206ef1518572a87ef2d69d4d80f4b6ee0ef0dd5/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe"
+      ],
+      "id": "PRRT_kwDOSbspP868JeBA",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1206ef1518572a87ef2d69d4d80f4b6ee0ef0dd5/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/1206ef1518572a87ef2d69d4d80f4b6ee0ef0dd5/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0bf8e825045505e94bbfaf97f2a2225b8de3f4fe/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/patch.py"
+      ],
+      "id": "PRRT_kwDOSbspP868JeBJ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "54d6973c86fb5f7458259ec7260fecf69539c780fa2c96b33d7492689c0a792b",
+  "input_digest": "384578a2d508981e02d0dca89e2d45e56890eac2c902b05c39ad2045b8b7ac1f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/08dda12c74d1c0e7419199cc7c39b1cbe0ae1bca/tools/java/scenario-sdk/gradle/wrapper/gradle-wrapper.properties",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/48e70a6c028966949ae7a666e58799f5c13ed990/tools/java/scenario-sdk/gradle/wrapper/gradle-wrapper.properties",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/08dda12c74d1c0e7419199cc7c39b1cbe0ae1bca/tools/java/scenario-sdk/gradle/wrapper/gradle-wrapper.jar",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/48e70a6c028966949ae7a666e58799f5c13ed990/tools/java/scenario-sdk/gradle/wrapper/gradle-wrapper.jar",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/08dda12c74d1c0e7419199cc7c39b1cbe0ae1bca/tools/java/scenario-support/gradle/wrapper/gradle-wrapper.properties",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/48e70a6c028966949ae7a666e58799f5c13ed990/tools/java/scenario-support/gradle/wrapper/gradle-wrapper.properties",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/08dda12c74d1c0e7419199cc7c39b1cbe0ae1bca/tools/java/scenario-sdk/gradlew",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/48e70a6c028966949ae7a666e58799f5c13ed990/tools/java/scenario-sdk/gradlew",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/08dda12c74d1c0e7419199cc7c39b1cbe0ae1bca/tools/java/scenario-support/gradlew",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/48e70a6c028966949ae7a666e58799f5c13ed990/tools/java/scenario-support/gradlew",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/8246ab34d365abfa219a4a456a7d53dbb036cc8e"
+      ],
+      "id": "PRRT_kwDOTuzK5c7DKbhg",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8246ab34d365abfa219a4a456a7d53dbb036cc8e/scenarios/http/java/apache-httpclient/opentelemetry-javaagent/async-client/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8246ab34d365abfa219a4a456a7d53dbb036cc8e/scenarios/http/java/apache-httpclient/opentelemetry-javaagent/async-client/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/8246ab34d365abfa219a4a456a7d53dbb036cc8e/tools/report/src/conformance_report/_discover.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/48e70a6c028966949ae7a666e58799f5c13ed990/scenarios/http/java/apache-httpclient/opentelemetry-javaagent/async-client/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/48e70a6c028966949ae7a666e58799f5c13ed990/scenarios/http/java/apache-httpclient/opentelemetry-javaagent/async-client/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/48e70a6c028966949ae7a666e58799f5c13ed990/scenarios/http/java/apache-httpclient/opentelemetry-javaagent-async/client/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/48e70a6c028966949ae7a666e58799f5c13ed990/scenarios/http/java/apache-httpclient/opentelemetry-javaagent-async/client/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/48e70a6c028966949ae7a666e58799f5c13ed990/tools/report/src/conformance_report/_discover.py"
+      ],
+      "example": null,
+      "id": "PRRT_kwDOTuzK5c7DKmc5",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c7DKpLm",
+      "kind": null,
+      "original": "PRRT_kwDOTuzK5c7DKmc5",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4f580a2cfaa18353e669c39e58307d9aee34d61a/scenarios/http/java/apache-httpclient/opentelemetry-javaagent/src/main/java/ApacheHttpClientJavaagentAsyncClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4f580a2cfaa18353e669c39e58307d9aee34d61a/scenarios/http/java/apache-httpclient/opentelemetry-javaagent-async/client/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4f580a2cfaa18353e669c39e58307d9aee34d61a/scenarios/http/java/apache-httpclient/scenarios/src/main/java/io/opentelemetry/conformance/http/apachehttpclient/ApacheHttpClientAsyncClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/48e70a6c028966949ae7a666e58799f5c13ed990/scenarios/http/java/apache-httpclient/opentelemetry-javaagent/src/main/java/ApacheHttpClientJavaagentAsyncClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/48e70a6c028966949ae7a666e58799f5c13ed990/scenarios/http/java/apache-httpclient/opentelemetry-javaagent-async/client/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/48e70a6c028966949ae7a666e58799f5c13ed990/scenarios/http/java/apache-httpclient/scenarios/src/main/java/io/opentelemetry/conformance/http/apachehttpclient/ApacheHttpClientAsyncClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/3e11b3825ca823047213f7a8b7a4019a8f1647d4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "scenario_run: otel-conformance-java run apache-httpclient:opentelemetry-javaagent io.opentelemetry.conformance.http.apachehttpclient.ApacheHttpClientAsyncClientScenario",
+          "path": "scenarios/http/java/apache-httpclient/opentelemetry-javaagent-async/client/conformance.yaml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/48e70a6c028966949ae7a666e58799f5c13ed990/scenarios/http/java/apache-httpclient/opentelemetry-javaagent-async/client/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "scenario_run: otel-conformance-java run apache-httpclient:opentelemetry-javaagent ApacheHttpClientJavaagentAsyncClientScenario",
+          "path": "scenarios/http/java/apache-httpclient/opentelemetry-javaagent-async/client/conformance.yaml",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4f580a2cfaa18353e669c39e58307d9aee34d61a/scenarios/http/java/apache-httpclient/opentelemetry-javaagent-async/client/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DLEo0",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e11b3825ca823047213f7a8b7a4019a8f1647d4/scenarios/http/java/gradle/libs.versions.toml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/48e70a6c028966949ae7a666e58799f5c13ed990/scenarios/http/java/gradle/libs.versions.toml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/a52b916ffa81b719e025293b33f7bf92855f8fd5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "httpasyncclient = \"4.1.5\"\nhttpclient5 = \"5.6.5\"\njackson = \"2.23.0\"",
+          "path": "scenarios/http/java/gradle/libs.versions.toml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/48e70a6c028966949ae7a666e58799f5c13ed990/scenarios/http/java/gradle/libs.versions.toml"
+        },
+        "reviewed": {
+          "excerpt": "httpasyncclient = \"4.1.5\"\nhttpclient5 = \"5.6.6\"\njackson = \"2.23.0\"",
+          "path": "scenarios/http/java/gradle/libs.versions.toml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/3e11b3825ca823047213f7a8b7a4019a8f1647d4/scenarios/http/java/gradle/libs.versions.toml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DLLBG",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/421b2c172e3797acc371a10677cf74dd0919bbe6/scenarios/http/java/apache-httpclient/opentelemetry-javaagent-async/client/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/421b2c172e3797acc371a10677cf74dd0919bbe6/tools/http/runner/src/http_conformance/_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/48e70a6c028966949ae7a666e58799f5c13ed990/scenarios/http/java/apache-httpclient/opentelemetry-javaagent-async/client/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/48e70a6c028966949ae7a666e58799f5c13ed990/tools/http/runner/src/http_conformance/_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/2109efcaf5101668e44ccbed53d09665215bae70"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"spans\": {\n    \"http.client.request\": [\n      \"error.type\",",
+          "path": "scenarios/http/java/apache-httpclient/opentelemetry-javaagent-async/client/data.json",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/48e70a6c028966949ae7a666e58799f5c13ed990/scenarios/http/java/apache-httpclient/opentelemetry-javaagent-async/client/data.json"
+        },
+        "reviewed": {
+          "excerpt": "  \"spans\": {\n    \"http.client\": [\n      \"error.type\",",
+          "path": "scenarios/http/java/apache-httpclient/opentelemetry-javaagent-async/client/data.json",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/421b2c172e3797acc371a10677cf74dd0919bbe6/scenarios/http/java/apache-httpclient/opentelemetry-javaagent-async/client/data.json"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7EjW-x",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

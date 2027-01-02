@@ -1,0 +1,25 @@
+{
+  "head": "808ade35b512e9c067c16a1331235ea346fe9663",
+  "merge": "93f6ad9ff6ea289d243af919e224bac011847b5c",
+  "merged": "2026-12-29T00:00:15Z",
+  "missing_roots": 0,
+  "number": 1418,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Towncrier already appends the PR reference from the fragment filename (`scripts/changelog_template.j2:18`), so the explicit link duplicates #1418 in the published changelog. Keep a single user-facing sentence and omit the callback/metadata implementation details.",
+      "created": "2026-12-28T14:13:25Z",
+      "hunk": "@@ -0,0 +1,2 @@\n+﻿Drop `gen_ai.provider.name` from LangChain retrieval spans (`on_retriever_start`) instead of populating it with `ls_vector_store_provider`\n+([#1418](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1418))",
+      "id": "PRRT_kwDOSbspP87Jnhi_",
+      "opened": "2026-12-28T14:13:25Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/.changelog/1418.fixed",
+      "replies": [],
+      "reviewed": "fd9d61d843db653c79f7e6b4be5bb187b68bbf69",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1418#discussion_r5074876340"
+    }
+  ]
+}

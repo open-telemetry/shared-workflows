@@ -1,0 +1,103 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "f900c6603b66b83ea9e71934590519e27da8e44af178d0317446c6fbfd5cdbdd",
+  "input_digest": "24b8306ae718f6682d0fb115b4d5b24afd1d9d72b6e3e2954008f88796201881",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/dc28101400940510337e565b058189fad48ffeb7/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5f5ae69e52464c56eea4389fb793c2690caaea78/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5f5ae69e52464c56eea4389fb793c2690caaea78/changelog.d/469.breaking.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/ec82158983603884565be2175f2e59b65f61d33d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: gen_ai.usage.output_tokens\n        requirement_level: recommended\n\n  - id: attributes.gen_ai.usage.breakdown\n    visibility: internal\n    attributes:\n      - ref: gen_ai.usage.text.input_tokens",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/5f5ae69e52464c56eea4389fb793c2690caaea78/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: gen_ai.usage.output_tokens\n        requirement_level: recommended\n\n  # Kept out of `attributes.gen_ai.usage`: an internal agent span reports the\n  # usage its own call tree accumulated, and summing cache and modality\n  # breakdowns across that tree would count the same tokens more than once.\n  - id: attributes.gen_ai.usage.cache\n    visibility: internal\n    attributes:\n      - ref: gen_ai.usage.cache_read.input_tokens\n        requirement_level:\n          recommended: When applicable.\n      - ref: gen_ai.usage.cache_write.input_tokens\n        requirement_level:\n          recommended: When applicable.\n\n  - id: attributes.gen_ai.usage.breakdown\n    visibility: internal\n    attributes:\n      - ref: gen_ai.usage.text.input_tokens",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/dc28101400940510337e565b058189fad48ffeb7/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6bhlyf",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/dc28101400940510337e565b058189fad48ffeb7/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/dc28101400940510337e565b058189fad48ffeb7/docs/gen-ai/gen-ai-agent-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5f5ae69e52464c56eea4389fb793c2690caaea78/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5f5ae69e52464c56eea4389fb793c2690caaea78/docs/gen-ai/gen-ai-agent-spans.md"
+      ],
+      "id": "PRRT_kwDOSUeMrM6bhlyl",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/dc28101400940510337e565b058189fad48ffeb7/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5f5ae69e52464c56eea4389fb793c2690caaea78/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/dc28101400940510337e565b058189fad48ffeb7/docs/gen-ai/gen-ai-agent-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5f5ae69e52464c56eea4389fb793c2690caaea78/docs/gen-ai/gen-ai-agent-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/ec82158983603884565be2175f2e59b65f61d33d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    note: |\n      The `gen_ai.operation.name` SHOULD be `invoke_agent`.\n\n      Examples: LangChain agents, CrewAI agents.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/5f5ae69e52464c56eea4389fb793c2690caaea78/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    note: |\n      The `gen_ai.operation.name` SHOULD be `invoke_agent`.\n\n      Token usage attributes on this span report the usage accumulated by the\n      agent call tree, which may span multiple models and inference calls.\n      Cache and modality token breakdowns are not reported on this span - they\n      are only meaningful per inference call and SHOULD be aggregated by the\n      consumer from the `gen_ai.inference.client` spans in the tree.\n\n      Examples: LangChain agents, CrewAI agents.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/dc28101400940510337e565b058189fad48ffeb7/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6bhlyv",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ec82158983603884565be2175f2e59b65f61d33d/changelog.d/469.breaking.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5f5ae69e52464c56eea4389fb793c2690caaea78/changelog.d/469.breaking.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/07884e6cb8f5ba03af25d1f0fd2765602b069071"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Remove `gen_ai.usage.cache_read.input_tokens` and `gen_ai.usage.cache_write.input_tokens` from the internal `invoke_agent` span. Cache breakdowns on that span aggregate across models and inference calls, which makes them misleading; consumers should aggregate them from `gen_ai.inference.client` spans instead.",
+          "path": "changelog.d/469.breaking.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/5f5ae69e52464c56eea4389fb793c2690caaea78/changelog.d/469.breaking.md"
+        },
+        "reviewed": {
+          "excerpt": "Remove `gen_ai.usage.cache_read.input_tokens` and `gen_ai.usage.cache_write.input_tokens` from the internal `invoke_agent` span. Cache breakdowns aggregate across models and inference calls, which makes them misleading on agent spans; consumers should aggregate them from `gen_ai.inference.client` spans instead.",
+          "path": "changelog.d/469.breaking.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ec82158983603884565be2175f2e59b65f61d33d/changelog.d/469.breaking.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6cLgii",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

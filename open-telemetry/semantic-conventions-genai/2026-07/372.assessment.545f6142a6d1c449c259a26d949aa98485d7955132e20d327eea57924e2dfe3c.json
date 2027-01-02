@@ -1,0 +1,175 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "68b2776b709f49594fff9c268db1e4bb392177f609d72451bb8c3725c734bb00",
+  "input_digest": "545f6142a6d1c449c259a26d949aa98485d7955132e20d327eea57924e2dfe3c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/aead397e20074f7016cfe554a412f6a98fa16399/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/712c94fe6f6a165ee0b93d9687286357eb335c7e/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/712c94fe6f6a165ee0b93d9687286357eb335c7e/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/50f242eb476ac5349c322a3f0949d13c275fe771"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    initial_response = client.responses.create(\n        model=request_model,\n        input=initial_conversation,\n    )\n    previous_response_id = initial_response.id",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/712c94fe6f6a165ee0b93d9687286357eb335c7e/reference/scenarios/openai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    previous_response_id = \"resp_previous123\"",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/aead397e20074f7016cfe554a412f6a98fa16399/reference/scenarios/openai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6P8Yh3",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/aead397e20074f7016cfe554a412f6a98fa16399/reference/scenarios/google-genai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/712c94fe6f6a165ee0b93d9687286357eb335c7e/reference/scenarios/google-genai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/50f242eb476ac5349c322a3f0949d13c275fe771"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    initial_interaction = client.interactions.create(\n        model=request_model,\n        input=\"Initial prompt.\",\n    )\n    previous_interaction_id = initial_interaction.id\n\n    prompt_text = \"Follow up prompt.\"\n    span_attributes = {\n        \"gen_ai.operation.name\": \"invoke_agent\",\n        \"gen_ai.provider.name\": \"gcp.gemini\",\n        \"gen_ai.request.model\": request_model,\n        \"gen_ai.agent.name\": \"interactions_agent\",\n        \"gen_ai.request.previous_response.id\": previous_interaction_id,\n    }\n    with _reference_tracer.start_as_current_span(\n        \"invoke_agent interactions_agent\", kind=SpanKind.CLIENT, attributes=span_attributes\n    ) as span:\n        interaction = client.interactions.create(\n            model=request_model,\n            previous_interaction_id=previous_interaction_id,\n            input=prompt_text,\n        )",
+          "path": "reference/scenarios/google-genai/scenario.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/712c94fe6f6a165ee0b93d9687286357eb335c7e/reference/scenarios/google-genai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    previous_interaction_id = \"interaction-prev-123\"\n    span_attributes = {\n        \"gen_ai.operation.name\": \"chat\",\n        \"gen_ai.provider.name\": \"gcp.gemini\",\n        \"gen_ai.request.model\": request_model,\n        \"gen_ai.request.previous_response_id\": previous_interaction_id,\n    }\n    with _reference_tracer.start_as_current_span(\"chat gemini-2.0-flash\", attributes=span_attributes) as span:\n        prompt_text = \"Follow up.\"\n        response = client.models.generate_content(\n            model=request_model,\n            contents=prompt_text,\n        )",
+          "path": "reference/scenarios/google-genai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/aead397e20074f7016cfe554a412f6a98fa16399/reference/scenarios/google-genai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6P8Yia",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/aead397e20074f7016cfe554a412f6a98fa16399/reference/scenarios/google-genai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/712c94fe6f6a165ee0b93d9687286357eb335c7e/reference/scenarios/google-genai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/50f242eb476ac5349c322a3f0949d13c275fe771"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    initial_interaction = client.interactions.create(\n        model=request_model,\n        input=\"Initial prompt.\",\n    )\n    previous_interaction_id = initial_interaction.id\n\n    prompt_text = \"Follow up prompt.\"\n    span_attributes = {\n        \"gen_ai.operation.name\": \"invoke_agent\",\n        \"gen_ai.provider.name\": \"gcp.gemini\",\n        \"gen_ai.request.model\": request_model,\n        \"gen_ai.agent.name\": \"interactions_agent\",\n        \"gen_ai.request.previous_response.id\": previous_interaction_id,\n    }\n    with _reference_tracer.start_as_current_span(\n        \"invoke_agent interactions_agent\", kind=SpanKind.CLIENT, attributes=span_attributes\n    ) as span:\n        interaction = client.interactions.create(\n            model=request_model,\n            previous_interaction_id=previous_interaction_id,\n            input=prompt_text,\n        )",
+          "path": "reference/scenarios/google-genai/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/712c94fe6f6a165ee0b93d9687286357eb335c7e/reference/scenarios/google-genai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    previous_interaction_id = \"interaction-prev-123\"\n    span_attributes = {\n        \"gen_ai.operation.name\": \"chat\",\n        \"gen_ai.provider.name\": \"gcp.gemini\",\n        \"gen_ai.request.model\": request_model,\n        \"gen_ai.request.previous_response_id\": previous_interaction_id,\n    }\n    with _reference_tracer.start_as_current_span(\"chat gemini-2.0-flash\", attributes=span_attributes) as span:\n        prompt_text = \"Follow up.\"\n        response = client.models.generate_content(\n            model=request_model,\n            contents=prompt_text,\n        )",
+          "path": "reference/scenarios/google-genai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/aead397e20074f7016cfe554a412f6a98fa16399/reference/scenarios/google-genai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6P8Yir",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/276677edda8be4209e3dff611b5cd96604122c45/changelog.d/372.enhancement.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/712c94fe6f6a165ee0b93d9687286357eb335c7e/changelog.d/372.enhancement.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/712c94fe6f6a165ee0b93d9687286357eb335c7e/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/7b32827974eca7a85fc0f5c3c1459b01df3866f8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Add `gen_ai.request.previous_response.id` attribute to reference a previous response or interaction ID when passing continuation context in multi-turn or follow-up operations.",
+          "path": "changelog.d/372.enhancement.md",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/712c94fe6f6a165ee0b93d9687286357eb335c7e/changelog.d/372.enhancement.md"
+        },
+        "reviewed": {
+          "excerpt": "Add `gen_ai.request.previous_response_id` attribute to reference a previous response or interaction ID when passing continuation context in multi-turn or follow-up operations.",
+          "path": "changelog.d/372.enhancement.md",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/276677edda8be4209e3dff611b5cd96604122c45/changelog.d/372.enhancement.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6QkuJu",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e0319037e2d076add3bdb81db8ea08627abbf3b2/reference/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/712c94fe6f6a165ee0b93d9687286357eb335c7e/reference/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/712c94fe6f6a165ee0b93d9687286357eb335c7e/reference/scenarios/google-genai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e0319037e2d076add3bdb81db8ea08627abbf3b2/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/712c94fe6f6a165ee0b93d9687286357eb335c7e/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/aa1186bdbaa59049ab1b7aa5348965104d1784f0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| [Invoke Agent Client](reports/invoke-agent-client-span.md) | aws-bedrock-agent, azure-ai-foundry, google-genai, openai-assistants |",
+          "path": "reference/README.md",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/712c94fe6f6a165ee0b93d9687286357eb335c7e/reference/README.md"
+        },
+        "reviewed": {
+          "excerpt": "| [Invoke Agent Client](reports/invoke-agent-client-span.md) | aws-bedrock-agent, azure-ai-foundry, openai-assistants |",
+          "path": "reference/README.md",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e0319037e2d076add3bdb81db8ea08627abbf3b2/reference/README.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6Sr7JA",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6Sr861",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/779e1cb5e83588b4965ebfa7a070a37971c75da6/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/712c94fe6f6a165ee0b93d9687286357eb335c7e/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/aa1186bdbaa59049ab1b7aa5348965104d1784f0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: gen_ai.output.type\n        requirement_level:\n          conditionally_required: When applicable and if the request includes an output format.\n      - ref: gen_ai.response.finish_reasons\n        requirement_level: recommended",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/712c94fe6f6a165ee0b93d9687286357eb335c7e/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: gen_ai.output.type\n        requirement_level:\n          conditionally_required: When applicable and if the request includes an output format.\n      - ref: gen_ai.request.previous_response.id\n        requirement_level:\n          recommended: When available and if the request references a previous response.\n      - ref: gen_ai.response.finish_reasons\n        requirement_level: recommended",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/779e1cb5e83588b4965ebfa7a070a37971c75da6/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6SuaDU",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

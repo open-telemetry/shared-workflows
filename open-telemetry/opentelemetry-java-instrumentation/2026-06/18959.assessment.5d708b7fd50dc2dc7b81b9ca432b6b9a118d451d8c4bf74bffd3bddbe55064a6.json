@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "25d69ef56ab4d7dfc808f410fc1fac146cf39ef66d7b36a19d7ec12f66aa2352",
+  "input_digest": "5d708b7fd50dc2dc7b81b9ca432b6b9a118d451d8c4bf74bffd3bddbe55064a6",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9e84f8e800e53e4d3cac3e5b45068b64f2c1abf5/instrumentation/opentelemetry-api/opentelemetry-api-1.50/javaagent/src/incubatorTest/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_50/incubator/logs/LoggerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/001ca8b6255fe08273e606365b7f55cc804c8256/instrumentation/opentelemetry-api/opentelemetry-api-1.50/javaagent/src/incubatorTest/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_50/incubator/logs/LoggerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/44e745687292434d93ae83ea3c19e23ba5d0eb73"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                          assertThat(logRecordData).isInstanceOf(ExtendedLogRecordData.class);\n                          ExtendedLogRecordData extendedLogRecordData =\n                              (ExtendedLogRecordData) logRecordData;\n                          assertThat(extendedLogRecordData.getExtendedAttributes())\n                              .isEqualTo(",
+          "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.50/javaagent/src/incubatorTest/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_50/incubator/logs/LoggerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/001ca8b6255fe08273e606365b7f55cc804c8256/instrumentation/opentelemetry-api/opentelemetry-api-1.50/javaagent/src/incubatorTest/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_50/incubator/logs/LoggerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                          assertThat(\n                                  ((ExtendedLogRecordData) logRecordData).getExtendedAttributes())\n                              .isEqualTo(",
+          "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.50/javaagent/src/incubatorTest/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_50/incubator/logs/LoggerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9e84f8e800e53e4d3cac3e5b45068b64f2c1abf5/instrumentation/opentelemetry-api/opentelemetry-api-1.50/javaagent/src/incubatorTest/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_50/incubator/logs/LoggerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86IobYo",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9e84f8e800e53e4d3cac3e5b45068b64f2c1abf5/instrumentation/opentelemetry-api/opentelemetry-api-1.47/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_47/incubator/logs/LoggerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/001ca8b6255fe08273e606365b7f55cc804c8256/instrumentation/opentelemetry-api/opentelemetry-api-1.47/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_47/incubator/logs/LoggerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c5f689b26d4ecfc1c46e8ca3cd22ec3b00195e03"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                          assertThat(logRecordData).isInstanceOf(ExtendedLogRecordData.class);\n                          ExtendedLogRecordData extendedLogRecordData =\n                              (ExtendedLogRecordData) logRecordData;\n                          assertThat(extendedLogRecordData.getEventName()).isEqualTo(\"eventName\");",
+          "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.47/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_47/incubator/logs/LoggerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/001ca8b6255fe08273e606365b7f55cc804c8256/instrumentation/opentelemetry-api/opentelemetry-api-1.47/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_47/incubator/logs/LoggerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                          assertThat(((ExtendedLogRecordData) logRecordData).getEventName())\n                              .isEqualTo(\"eventName\");",
+          "path": "instrumentation/opentelemetry-api/opentelemetry-api-1.47/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_47/incubator/logs/LoggerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9e84f8e800e53e4d3cac3e5b45068b64f2c1abf5/instrumentation/opentelemetry-api/opentelemetry-api-1.47/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_47/incubator/logs/LoggerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86IobY8",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

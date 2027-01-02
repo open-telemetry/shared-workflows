@@ -1,0 +1,46 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e3f128a3396a11d472be89be73bb2c06581df81a60f0c2ec75b5f27a442034c2",
+  "input_digest": "1c95c158138eee37fd99baeb985db514dec7a04c0a29c964cb62b3e8c1295ccf",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7fa240aa68bbe4758b34d703f6681b6ab07ec15e/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageEvents.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a911fa75d626d76d3544ca6321c7e5f7ffacca7/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageEvents.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/48af1d8075374ffec824e1fb37c1dd4cfb4653c3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static Value<?> promptMessageBody(Message message) {\n    Map<String, Value<?>> body = new LinkedHashMap<>();\n    List<AssistantMessage.ToolCall> toolCalls = toolCalls(message);\n    if (captureMessageContent()) {\n      String content = message.getText();\n      if (content != null && (!content.isEmpty() || toolCalls.isEmpty())) {\n        body.put(\"content\", Value.of(content));\n      }\n    }\n    addToolCalls(body, toolCalls);\n    return Value.of(body);\n  }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageEvents.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a911fa75d626d76d3544ca6321c7e5f7ffacca7/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageEvents.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static Value<?> promptMessageBody(Message message, boolean captureContent) {\n    Map<String, Value<?>> body = new LinkedHashMap<>();\n    List<AssistantMessage.ToolCall> toolCalls = toolCalls(message);\n    if (captureContent) {\n      String content = message.getText();\n      if (content != null && (!content.isEmpty() || toolCalls.isEmpty())) {\n        body.put(\"content\", Value.of(content));\n      }\n    }\n    addToolCalls(body, toolCalls, captureContent);\n    return Value.of(body);\n  }",
+          "path": "instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageEvents.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7fa240aa68bbe4758b34d703f6681b6ab07ec15e/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageEvents.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87F8QJ0",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7fa240aa68bbe4758b34d703f6681b6ab07ec15e/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageEvents.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5a911fa75d626d76d3544ca6321c7e5f7ffacca7/instrumentation/spring/spring-ai-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/ai/v1_0/SpringAiMessageEvents.java"
+      ],
+      "id": "PRRT_kwDODJKVX87F8QJw",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

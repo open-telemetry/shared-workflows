@@ -1,0 +1,73 @@
+{
+  "head": "7b9d17d33112ad6a6595b293e65360b01959fa41",
+  "merge": "c11772a5ce15294176faa21f3eb7e5bef2c5176d",
+  "merged": "2026-12-18T08:13:44Z",
+  "missing_roots": 0,
+  "number": 22111,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The added `Mono.never()` test exercises only cancellation, so it does not detect duplicate duration recordings when cancellation overlaps a response or error. Add a shared regression test that cancels inside a successful downstream `onNext` and asserts exactly one duration point with count 1, status 200, and no `cancelled` series. Also cover error/cancellation overlap, asserting a single measurement for the outcome that wins.",
+      "created": "2026-12-18T00:12:34Z",
+      "hunk": "@@ -62,15 +64,19 @@ public void onSubscribe(Subscription subscription) {\n \n   @Override\n   public void onNext(ClientResponse response) {\n-    instrumenter.end(otelClientContext, request, response, null);\n+    if (ended.compareAndSet(false, true)) {\n+      instrumenter.end(otelClientContext, request, response, null);",
+      "id": "PRRT_kwDODJKVX87F4VJt",
+      "opened": "2026-12-18T00:12:35Z",
+      "path": "instrumentation/spring/spring-webflux/spring-webflux-5.3/library/src/main/java/io/opentelemetry/instrumentation/spring/webflux/v5_3/internal/TraceWebClientSubscriber.java",
+      "replies": [
+        {
+          "at": "2026-12-18T01:20:44Z",
+          "body": "Added a shared regression in decb936c73f57d7aa34789c70037e9c19838b887. An application filter uses `flux().next()` to cancel upstream inside `onNext`. Without the guard, this produced both a 200 point and a `cancelled` point. With the guard, it records one 200 point with count 1 and no `error.type`. I left out a separate error/cancellation race because `onError` uses the same guard and `next()` doesn't trigger cancellation on error.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22111#discussion_r4971602300"
+        }
+      ],
+      "reviewed": "009695343c7c1b44027ba9c941bf2e297ec8f0cc",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22111#discussion_r4971080158"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** This network test returns without waiting for its server span, allowing a delayed export to contaminate the following test after its telemetry reset. Assert the complete client/server trace before returning, not just the client duration metric.\n\n**Why:** The client helper [waits only for the response object](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/decb936c73f57d7aa34789c70037e9c19838b887/instrumentation/spring/spring-webflux/spring-webflux-5.3/testing/src/main/java/io/opentelemetry/instrumentation/spring/webflux/client/AbstractSpringWebfluxClientInstrumentationTest.java#L410-L417), while the server [ends its span asynchronously when request logging completes](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/decb936c73f57d7aa34789c70037e9c19838b887/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/HttpClientTestServer.java#L156-L166). The next test [resets the shared exporters](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/decb936c73f57d7aa34789c70037e9c19838b887/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/InstrumentationExtension.java#L70-L73); an export crossing that reset can fail the suite's [unfiltered no-span assertion](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/decb936c73f57d7aa34789c70037e9c19838b887/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpClientTest.java#L288-L300).\n\n```suggestion\n    assertThat(status).isEqualTo(200);\n\n    testing.waitAndAssertTraces(trace ->\n        trace.hasSpansSatisfyingExactly(\n            span -> span.hasName(\"GET\").hasKind(CLIENT).hasNoParent(),\n            span ->\n                span.hasName(\"test-http-server\")\n                    .hasKind(SpanKind.SERVER)\n                    .hasParent(trace.getSpan(0))));\n```",
+      "created": "2026-12-18T02:33:02Z",
+      "hunk": "@@ -477,6 +480,73 @@ private static int getStatusCode(ClientResponse response) {\n     }\n   }\n \n+  @Test\n+  void shouldReportCancellation() {\n+    String url = \"http://localhost:8080/cancelled\";\n+    WebClient client =\n+        instrument(WebClient.builder().exchangeFunction(request -> Mono.never())).build();\n+\n+    client.get().uri(url).retrieve().bodyToMono(String.class).subscribe().dispose();\n+\n+    testing.waitAndAssertTraces(trace ->\n+        trace.hasSpansSatisfyingExactly(span ->\n+            span.hasName(\"GET\")\n+                .hasKind(SpanKind.CLIENT)\n+                .hasNoParent()\n+                .hasStatus(StatusData.unset())\n+                .hasException(null)\n+                .hasAttributesSatisfyingExactly(\n+                    equalTo(HTTP_REQUEST_METHOD, \"GET\"),\n+                    equalTo(URL_FULL, url),\n+                    equalTo(SERVER_ADDRESS, \"localhost\"),\n+                    equalTo(SERVER_PORT, 8080),\n+                    equalTo(SERVER_SERVICE_NAME, expectedMappedServiceName()),\n+                    equalTo(ERROR_TYPE, \"cancelled\"))));\n+    testing.waitAndAssertMetrics(\n+        instrumentationScopeName(),\n+        metric ->\n+            metric\n+                .hasName(\"http.client.request.duration\")\n+                .hasHistogramPointsSatisfying(point ->\n+                    point\n+                        .hasCount(1)\n+                        .hasAttributesSatisfyingExactly(\n+                            equalTo(HTTP_REQUEST_METHOD, \"GET\"),\n+                            equalTo(SERVER_ADDRESS, \"localhost\"),\n+                            equalTo(SERVER_PORT, 8080),\n+                            equalTo(ERROR_TYPE, \"cancelled\"))));\n+  }\n+\n+  @Test\n+  void shouldRecordSuccessfulResponseOnceWhenCancelledInOnNext() {\n+    URI uri = resolveAddress(\"/success\");\n+    WebClient client =\n+        instrument(\n+                WebClient.builder()\n+                    .clientConnector(ClientHttpConnectorFactory.create())\n+                    // Flux.next() cancels upstream as soon as it receives the response.\n+                    .filter((request, next) -> next.exchange(request).flux().next()))\n+            .build();\n+\n+    int status = sendRequest(client.method(HttpMethod.GET).uri(uri), \"GET\", uri, emptyMap());\n+    assertThat(status).isEqualTo(200);",
+      "id": "PRRT_kwDODJKVX87F6uFE",
+      "opened": "2026-12-18T02:33:01Z",
+      "path": "instrumentation/spring/spring-webflux/spring-webflux-5.3/testing/src/main/java/io/opentelemetry/instrumentation/spring/webflux/client/AbstractSpringWebfluxClientInstrumentationTest.java",
+      "replies": [
+        {
+          "at": "2026-12-18T03:59:49Z",
+          "body": "Fixed in 7b9d17d33112ad6a6595b293e65360b01959fa41. The test now waits for the full two-span trace and checks that the server span is a child of the client span before checking the metric.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22111#discussion_r4972725763"
+        }
+      ],
+      "reviewed": "decb936c73f57d7aa34789c70037e9c19838b887",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22111#discussion_r4972129140"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Use the existing attribute-assertion DSL for both the status code and absent error type. Compared with the current mixed assertion chain, this groups the response expectations together and removes the nested lambda and manual attribute lookup while preserving partial matching.\n\n```suggestion\n                                .hasAttributesSatisfying(\n                                    equalTo(HTTP_RESPONSE_STATUS_CODE, 200),\n                                    equalTo(ERROR_TYPE, null)))));\n```",
+      "created": "2026-12-18T02:33:02Z",
+      "hunk": "@@ -477,6 +480,73 @@ private static int getStatusCode(ClientResponse response) {\n     }\n   }\n \n+  @Test\n+  void shouldReportCancellation() {\n+    String url = \"http://localhost:8080/cancelled\";\n+    WebClient client =\n+        instrument(WebClient.builder().exchangeFunction(request -> Mono.never())).build();\n+\n+    client.get().uri(url).retrieve().bodyToMono(String.class).subscribe().dispose();\n+\n+    testing.waitAndAssertTraces(trace ->\n+        trace.hasSpansSatisfyingExactly(span ->\n+            span.hasName(\"GET\")\n+                .hasKind(SpanKind.CLIENT)\n+                .hasNoParent()\n+                .hasStatus(StatusData.unset())\n+                .hasException(null)\n+                .hasAttributesSatisfyingExactly(\n+                    equalTo(HTTP_REQUEST_METHOD, \"GET\"),\n+                    equalTo(URL_FULL, url),\n+                    equalTo(SERVER_ADDRESS, \"localhost\"),\n+                    equalTo(SERVER_PORT, 8080),\n+                    equalTo(SERVER_SERVICE_NAME, expectedMappedServiceName()),\n+                    equalTo(ERROR_TYPE, \"cancelled\"))));\n+    testing.waitAndAssertMetrics(\n+        instrumentationScopeName(),\n+        metric ->\n+            metric\n+                .hasName(\"http.client.request.duration\")\n+                .hasHistogramPointsSatisfying(point ->\n+                    point\n+                        .hasCount(1)\n+                        .hasAttributesSatisfyingExactly(\n+                            equalTo(HTTP_REQUEST_METHOD, \"GET\"),\n+                            equalTo(SERVER_ADDRESS, \"localhost\"),\n+                            equalTo(SERVER_PORT, 8080),\n+                            equalTo(ERROR_TYPE, \"cancelled\"))));\n+  }\n+\n+  @Test\n+  void shouldRecordSuccessfulResponseOnceWhenCancelledInOnNext() {\n+    URI uri = resolveAddress(\"/success\");\n+    WebClient client =\n+        instrument(\n+                WebClient.builder()\n+                    .clientConnector(ClientHttpConnectorFactory.create())\n+                    // Flux.next() cancels upstream as soon as it receives the response.\n+                    .filter((request, next) -> next.exchange(request).flux().next()))\n+            .build();\n+\n+    int status = sendRequest(client.method(HttpMethod.GET).uri(uri), \"GET\", uri, emptyMap());\n+    assertThat(status).isEqualTo(200);\n+\n+    testing.waitAndAssertMetrics(\n+        instrumentationScopeName(),\n+        \"http.client.request.duration\",\n+        metrics ->\n+            metrics\n+                .singleElement()\n+                .satisfies(metric ->\n+                    assertThat(metric)\n+                        .hasHistogramPointsSatisfying(point ->\n+                            point\n+                                .hasCount(1)\n+                                .hasAttribute(HTTP_RESPONSE_STATUS_CODE, 200L)\n+                                .hasAttributesSatisfying(attributes ->\n+                                    assertThat(attributes.get(ERROR_TYPE)).isNull()))));",
+      "id": "PRRT_kwDODJKVX87F6uFK",
+      "opened": "2026-12-18T02:33:01Z",
+      "path": "instrumentation/spring/spring-webflux/spring-webflux-5.3/testing/src/main/java/io/opentelemetry/instrumentation/spring/webflux/client/AbstractSpringWebfluxClientInstrumentationTest.java",
+      "replies": [
+        {
+          "at": "2026-12-18T03:59:54Z",
+          "body": "Updated in 7b9d17d33112ad6a6595b293e65360b01959fa41. The metric assertion now uses `hasAttributesSatisfying` to check HTTP 200 and the absence of `error.type` without restricting other attributes.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22111#discussion_r4972726310"
+        }
+      ],
+      "reviewed": "decb936c73f57d7aa34789c70037e9c19838b887",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22111#discussion_r4972129152"
+    }
+  ]
+}

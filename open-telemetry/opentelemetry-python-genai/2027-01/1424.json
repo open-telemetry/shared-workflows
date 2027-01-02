@@ -1,0 +1,88 @@
+{
+  "head": "4c19903907eac94188358ddbd48a84f3d119ba17",
+  "merge": "bdf50835d5c1faa2d8aec31e8d0897f896a6bc3d",
+  "merged": "2027-01-01T23:21:50Z",
+  "missing_roots": 0,
+  "number": 1424,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Scenario programs shouldn't depend on pytest, please fake the vllm modules here with `unittest.mock` (or a small helper in the test utils that doesn't need a monkeypatch fixture) instead.",
+      "created": "2026-12-29T21:24:41Z",
+      "hunk": "@@ -5,92 +5,39 @@\n \n from __future__ import annotations\n \n-from typing import Any\n+import pathlib\n+import sys\n \n import pytest\n \n-from opentelemetry.instrumentation.genai.smolagents import (\n-    SmolagentsInstrumentor,\n-)\n-from opentelemetry.sdk.logs import LoggerProvider\n-from opentelemetry.sdk.metrics import MeterProvider\n-from opentelemetry.sdk.trace import TracerProvider\n-from opentelemetry.test.weaver_live_check import LiveCheckReport\n-from opentelemetry.test_util_genai.conformance import Scenario\n-from opentelemetry.test_util_genai.instrumentor import instrument\n+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n \n-from ..test_utils import vllm_model\n-from ._helpers import attr, chat_spans, part_fields\n-from .inference import IN_PROCESS_GAPS\n+from test_utils import vllm_model\n \n _IMAGE_URL = (\n     \"https://fastly.picsum.photos/id/237/200/300.jpg\"\n     \"?hmac=TmmQSbShHz9CdQm0NkEjx1Dyh_Y984R9LpNrpvH2D_U\"\n )\n \n-\n-class MultimodalScenario(Scenario):\n-    \"\"\"A vision-capable ``VLLMModel`` taking an image alongside the text.\n-\n-    A VLM keeps the message content as parts instead of flattening it to text,\n-    which is what puts an image part on the span.\n-    \"\"\"\n-\n-    expected_spans = {\"chat\": 1}\n-    expected_metrics = (\n-        \"gen_ai.client.inference.duration\",\n-        \"gen_ai.client.inference.operation.input_tokens\",\n-        \"gen_ai.client.inference.operation.output_tokens\",\n-        \"gen_ai.client.inference.usage.input_tokens\",\n-        \"gen_ai.client.inference.usage.output_tokens\",\n+# vllm_model fakes the vllm modules for the duration of the call.\n+with pytest.MonkeyPatch.context() as monkeypatch:",
+      "id": "PRRT_kwDOSbspP87KNQr_",
+      "opened": "2026-12-29T21:31:57Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/conformance/multimodal.py",
+      "replies": [
+        {
+          "at": "2026-12-29T23:10:45Z",
+          "body": "@lmolkova Replaced the pytest fixture with a `unittest.mock` helper in 8fd29fcb.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1424#discussion_r5092194326"
+        }
+      ],
+      "reviewed": "54855be4a1d517b61c5d315fc527141040036c4d",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1424#discussion_r5091305411"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Please split this into one program per scenario (and the `--stream` flag in the agent scenario too), so each yaml entry maps to its own file like in openai and the other migrated packages.",
+      "created": "2026-12-29T21:24:41Z",
+      "hunk": "@@ -1,156 +1,26 @@\n # Copyright The OpenTelemetry Authors\n # SPDX-License-Identifier: Apache-2.0\n \n-\"\"\"Conformance scenarios for the ``chat`` operation (plain, streamed, and with\n-tool definitions).\n-\n-Every scenario drives an in-process runtime over the stubs in ``test_utils``,\n-since those are the only instrumented model classes.\n-\"\"\"\n+\"\"\"Conformance scenarios for in-process smolagents ``chat`` operations.\"\"\"\n \n from __future__ import annotations\n \n-from typing import Any\n-\n-from opentelemetry.instrumentation.genai.smolagents import (\n-    SmolagentsInstrumentor,\n-)\n-from opentelemetry.sdk.logs import LoggerProvider\n-from opentelemetry.sdk.metrics import MeterProvider\n-from opentelemetry.sdk.trace import TracerProvider\n-from opentelemetry.test.weaver_live_check import LiveCheckReport\n-from opentelemetry.test_util_genai.conformance import (\n-    ExpectedViolation,\n-    Scenario,\n-)\n-from opentelemetry.test_util_genai.instrumentor import instrument\n-\n-from ..test_utils import (\n-    MESSAGES,\n-    GetWeatherTool,\n-    transformers_model,\n-)\n-from ._helpers import attr, chat_spans\n-\n-# An in-process runtime returns only the generated text: no request id, no\n-# resolved model name, no stop reason. It also listens on no socket. semconv\n-# expects those four attributes on a chat span, so every scenario here carries\n-# the same gaps.\n-IN_PROCESS_GAPS = tuple(\n-    ExpectedViolation(\n-        advice_id=\"genai_expected_attribute_missing\",\n-        message_substring=attribute,\n-    )\n-    for attribute in (\n-        \"server.address\",\n-        \"gen_ai.response.id\",\n-        \"gen_ai.response.model\",\n-        \"gen_ai.response.finish_reasons\",\n-    )\n-)\n-\n-\n-class ChatScenario(Scenario):\n-    expected_spans = {\"chat\": 1}\n-    expected_metrics = (\n-        \"gen_ai.client.inference.duration\",\n-        \"gen_ai.client.inference.operation.input_tokens\",\n-        \"gen_ai.client.inference.operation.output_tokens\",\n-        \"gen_ai.client.inference.usage.input_tokens\",\n-        \"gen_ai.client.inference.usage.output_tokens\",\n-    )\n-    expected_violations = IN_PROCESS_GAPS\n+import pathlib\n+import sys\n \n-    def run(\n-        self,\n-        *,\n-        tracer_provider: TracerProvider,\n-        meter_provider: MeterProvider,\n-        logger_provider: LoggerProvider,\n-        vcr: Any,\n-    ) -> None:\n-        with instrument(\n-            SmolagentsInstrumentor(),\n-            tracer_provider=tracer_provider,\n-            logger_provider=logger_provider,\n-            meter_provider=meter_provider,\n-            content_capture=\"SPAN_ONLY\",\n-        ):\n-            transformers_model().generate(messages=MESSAGES)\n+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n \n+from test_utils import MESSAGES, GetWeatherTool, transformers_model\n \n-class StreamedChatScenario(Scenario):\n-    expected_spans = {\"chat\": 1}\n-    expected_metrics = (\n-        \"gen_ai.client.inference.duration\",\n-        \"gen_ai.client.inference.operation.input_tokens\",\n-        \"gen_ai.client.inference.operation.output_tokens\",\n-        \"gen_ai.client.inference.usage.input_tokens\",\n-        \"gen_ai.client.inference.usage.output_tokens\",\n-        \"gen_ai.client.inference.time_to_first_chunk\",\n-        \"gen_ai.client.inference.time_per_output_chunk\",\n+mode = sys.argv[1] if len(sys.argv) > 1 else \"chat\"",
+      "id": "PRRT_kwDOSbspP87KNQrz",
+      "opened": "2026-12-29T21:31:57Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/conformance/inference.py",
+      "replies": [
+        {
+          "at": "2026-12-29T23:10:45Z",
+          "body": "@lmolkova Split inference and the agent `--stream` mode into one file per scenario in 8fd29fcb.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1424#discussion_r5092194336"
+        }
+      ],
+      "reviewed": "54855be4a1d517b61c5d315fc527141040036c4d",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1424#discussion_r5091305396"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The model/agent setup and image request are duplicated from `agent.py`, whereas the old scenarios shared that setup. Only streaming and draining differ, so future request or cassette changes must now be synchronized manually. Please extract a shared setup/run helper while retaining the two standalone entry scripts, following the [duplication rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/copilot-instructions.md#top-checks-all-prs).",
+      "created": "2026-12-29T22:56:16Z",
+      "hunk": "@@ -0,0 +1,29 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Conformance scenario: a streamed ToolCallingAgent run with an image input.\"\"\"\n+\n+from __future__ import annotations\n+\n+import os\n+import pathlib\n+\n+from PIL import Image\n+from smolagents import OpenAIModel, ToolCallingAgent\n+\n+image_path = (\n+    pathlib.Path(__file__).resolve().parent.parent / \"fixtures\" / \"img.png\"\n+)\n+\n+model = OpenAIModel(\n+    model_id=\"gpt-4o\",\n+    api_base=os.environ[\"OPENAI_BASE_URL\"],\n+)\n+agent = ToolCallingAgent(tools=[], model=model, max_steps=3)",
+      "id": "PRRT_kwDOSbspP87KPCXK",
+      "opened": "2026-12-29T22:56:16Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/conformance/streamed_agent.py",
+      "replies": [],
+      "reviewed": "8fd29fcb373f466fbdb59f95e08731b6dad7fe0b",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1424#discussion_r5092086912"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: there are now two ways to fake vllm and the model helper silently skips faking when no monkeypatch is passed, so it'd be simpler to drop the optional monkeypatch param and have the unit tests use the new context manager too (e.g. via a small fixture).",
+      "created": "2026-12-30T18:33:02Z",
+      "hunk": "@@ -257,16 +281,9 @@ def vllm_model(\n     \"\"\"\n     from smolagents.models import VLLMModel\n \n-    def fake_params(**kwargs: Any) -> SimpleNamespace:\n-        return SimpleNamespace(**kwargs)\n-\n-    vllm = ModuleType(\"vllm\")\n-    sampling_params = ModuleType(\"vllm.sampling_params\")\n-    setattr(vllm, \"SamplingParams\", fake_params)\n-    setattr(sampling_params, \"StructuredOutputsParams\", fake_params)\n-    setattr(vllm, \"sampling_params\", sampling_params)\n-    monkeypatch.setitem(sys.modules, \"vllm\", vllm)\n-    monkeypatch.setitem(sys.modules, \"vllm.sampling_params\", sampling_params)\n+    if monkeypatch is not None:\n+        for name, module in _fake_vllm_modules().items():\n+            monkeypatch.setitem(sys.modules, name, module)",
+      "id": "PRRT_kwDOSbspP87Kk-Hu",
+      "opened": "2026-12-30T18:39:18Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/test_utils.py",
+      "replies": [
+        {
+          "at": "2026-12-30T19:40:45Z",
+          "body": "@lmolkova Dropped `monkeypatch` from `vllm_model` and added a `fake_vllm` fixture wrapping `fake_vllm_modules()` in 4c199039.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1424#discussion_r5102298833"
+        }
+      ],
+      "reviewed": "8fd29fcb373f466fbdb59f95e08731b6dad7fe0b",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1424#discussion_r5101660054"
+    }
+  ]
+}

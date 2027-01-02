@@ -1,0 +1,91 @@
+{
+  "head": "1f0fbe18b7078d66c420667bda6b7e710d93ac14",
+  "merge": "67bfeca7997397c480e4db5eacef1ef231c79a56",
+  "merged": "2026-12-30T20:05:44Z",
+  "missing_roots": 0,
+  "number": 770,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The `multimodal` workload stops after image and audio, leaving supported PDF input unexercised despite the shared contract requiring one call per supported non-text content kind. BeeAI 0.1.13 forwards file parts to `@ai-sdk/openai` 1.3.24, which supports `application/pdf`. Add a document request using a vision-capable model, then regenerate the implementation's results.",
+      "created": "2026-12-28T19:57:11Z",
+      "hunk": "@@ -0,0 +1,43 @@\n+// Copyright The OpenTelemetry Authors\n+// SPDX-License-Identifier: Apache-2.0\n+\n+\"use strict\";\n+\n+const {\n+  SystemMessage,\n+  UserMessage,\n+} = require(\"beeai-framework/backend/message\");\n+const { chatModel } = require(\"./common\");\n+\n+module.exports = async () => {\n+  await chatModel({ maxTokens: 100, temperature: 0.5 }).create({\n+    messages: [\n+      new SystemMessage(\"You are a helpful assistant.\"),\n+      new UserMessage([\n+        { type: \"text\", text: \"What is in this image?\" },\n+        {\n+          type: \"image\",\n+          image:\n+            \"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==\",\n+          mimeType: \"image/png\",\n+        },\n+      ]),\n+    ],\n+  });\n+  await chatModel(\n+    { maxTokens: 100, temperature: 0.5 },\n+    \"gpt-4o-audio-preview\",\n+  ).create({\n+    messages: [\n+      new SystemMessage(\"You are a helpful assistant.\"),\n+      new UserMessage([\n+        { type: \"text\", text: \"Repeat what you hear.\" },\n+        {\n+          type: \"file\",\n+          data: \"bW9jaw==\",\n+          mimeType: \"audio/wav\",\n+        },\n+      ]),\n+    ],\n+  });\n+};",
+      "id": "PRRT_kwDOTuzK5c7JvLxl",
+      "opened": "2026-12-28T19:57:11Z",
+      "path": "scenarios/gen-ai/js/beeai-framework/scenarios/multimodal.js",
+      "replies": [],
+      "reviewed": "501ea492e9a605f50ec585b08e73e56d73d5843e",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/770#discussion_r5078205509"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`ToolCallingAgent` prepends its own system message before copying memory, so seeding memory here produces two system instructions instead of the one required by `scenarios/gen-ai/README.md:72` (see the [upstream implementation](https://github.com/i-am-bee/beeai-framework/blob/fdc2e57a357aa12cd511e6f77bcd3814a00d3732/typescript/src/agents/toolCalling/agent.ts#L111-L119)). Start with empty memory and remove the unused `SystemMessage` import. Apply the same change in `scenarios/gen-ai/js/beeai-framework/scenarios/automatic_tool_calling.js:17`.",
+      "created": "2026-12-28T21:14:21Z",
+      "hunk": "@@ -0,0 +1,28 @@\n+// Copyright The OpenTelemetry Authors\n+// SPDX-License-Identifier: Apache-2.0\n+\n+\"use strict\";\n+\n+const {\n+  ToolCallingAgent,\n+} = require(\"beeai-framework/agents/toolCalling/agent\");\n+const { SystemMessage } = require(\"beeai-framework/backend/message\");\n+const {\n+  UnconstrainedMemory,\n+} = require(\"beeai-framework/memory/unconstrainedMemory\");\n+const { chatModel } = require(\"./common\");\n+\n+module.exports = async () => {\n+  const memory = new UnconstrainedMemory();\n+  await memory.add(new SystemMessage(\"You are a helpful assistant.\"));",
+      "id": "PRRT_kwDOTuzK5c7Jw3T0",
+      "opened": "2026-12-28T21:14:21Z",
+      "path": "scenarios/gen-ai/js/beeai-framework/scenarios/invoke_agent.js",
+      "replies": [],
+      "reviewed": "6a52992b0f948399f8b3cc628b0b7885fe72b641",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/770#discussion_r5078926003"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "adityareddy-dev"
+      },
+      "body": "I think we can remove this memory.add as ToolCallingAgent is already adding a system instruction.\n\nAt this commit, I see that all three requests have two system messages before the user prompt.",
+      "created": "2026-12-29T20:36:44Z",
+      "hunk": "@@ -0,0 +1,28 @@\n+// Copyright The OpenTelemetry Authors\n+// SPDX-License-Identifier: Apache-2.0\n+\n+\"use strict\";\n+\n+const {\n+  ToolCallingAgent,\n+} = require(\"beeai-framework/agents/toolCalling/agent\");\n+const { SystemMessage } = require(\"beeai-framework/backend/message\");\n+const {\n+  UnconstrainedMemory,\n+} = require(\"beeai-framework/memory/unconstrainedMemory\");\n+const { chatModel, weatherTool } = require(\"./common\");\n+\n+module.exports = async () => {\n+  const memory = new UnconstrainedMemory();\n+  await memory.add(new SystemMessage(\"You are a helpful assistant.\"));",
+      "id": "PRRT_kwDOTuzK5c7KMOoT",
+      "opened": "2026-12-29T20:36:44Z",
+      "path": "scenarios/gen-ai/js/beeai-framework/scenarios/automatic_tool_calling.js",
+      "replies": [
+        {
+          "at": "2026-12-30T16:52:51Z",
+          "body": "Done. ",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/770#discussion_r5100676065"
+        }
+      ],
+      "reviewed": "90f881f1484935a7405820d8849b806544486e44",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/770#discussion_r5090852330"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`tools: []` does not make `ToolCallingAgent` tool-free: the [pinned 0.1.13 implementation](https://github.com/i-am-bee/beeai-framework/blob/8636a528c3c81962ff70d2a7ed2a17990d8ac1dd/typescript/src/agents/toolCalling/agent.ts) adds and executes a `final_answer` tool to finish the run. This exercises tool execution rather than the tool-free `invoke_agent` exchange defined in `scenarios/gen-ai/README.md:110`. Use an agent path that can finish without invoking a tool, adding any required response-format support to the mock server.",
+      "created": "2026-12-30T16:57:55Z",
+      "hunk": "@@ -0,0 +1,26 @@\n+// Copyright The OpenTelemetry Authors\n+// SPDX-License-Identifier: Apache-2.0\n+\n+\"use strict\";\n+\n+const {\n+  ToolCallingAgent,\n+} = require(\"beeai-framework/agents/toolCalling/agent\");\n+const {\n+  UnconstrainedMemory,\n+} = require(\"beeai-framework/memory/unconstrainedMemory\");\n+const { chatModel } = require(\"./common\");\n+\n+module.exports = async () => {\n+  const memory = new UnconstrainedMemory();\n+  const agent = new ToolCallingAgent({\n+    llm: chatModel({ maxTokens: 100, temperature: 0.5 }),\n+    memory,\n+    tools: [],",
+      "id": "PRRT_kwDOTuzK5c7Ki2Vd",
+      "opened": "2026-12-30T16:57:55Z",
+      "path": "scenarios/gen-ai/js/beeai-framework/scenarios/invoke_agent.js",
+      "replies": [],
+      "reviewed": "8261757154d24a1c5e30c77cd4786121f68052ea",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/770#discussion_r5100725016"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "The repo doesn't hold libraries back waiting on instrumentation support (Renovate PRs just stay open until the instrumentation catches up), so please drop this rule and the matching note in the JS README.\n",
+      "created": "2026-12-30T18:03:43Z",
+      "hunk": "@@ -181,6 +181,20 @@\n         \"opentelemetry-distro\"\n       ],\n       \"enabled\": false\n+    },\n+    {\n+      // @opentelemetry/instrumentation-beeai 0.2.0 supports beeai-framework\n+      // >=0.1.9 <0.1.14, so keep beeai-framework below 0.1.14 for now. Once a\n+      // newer instrumentation release supporting beeai-framework >=0.1.33 is\n+      // published on npm, bump beeai-framework alongside it and update or\n+      // remove this hold.\n+      \"matchFileNames\": [\n+        \"scenarios/gen-ai/js/beeai-framework/**\"\n+      ],\n+      \"matchPackageNames\": [\n+        \"beeai-framework\"\n+      ],\n+      \"allowedVersions\": \"<0.1.14\"\n     }",
+      "id": "PRRT_kwDOTuzK5c7KkQgw",
+      "opened": "2026-12-30T18:07:12Z",
+      "path": ".github/renovate.json5",
+      "replies": [],
+      "reviewed": "8261757154d24a1c5e30c77cd4786121f68052ea",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/770#discussion_r5101346986"
+    }
+  ]
+}

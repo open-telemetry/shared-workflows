@@ -1,0 +1,109 @@
+{
+  "head": "ef9738adc6da3f8e2801fee10c829f85bc5d2446",
+  "merge": "62e8e4138c2c880118838ba3cb14b1b73ad913ed",
+  "merged": "2026-12-15T17:08:21Z",
+  "missing_roots": 0,
+  "number": 726,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The caller-close path never sets `inv.finish_reasons`, so the reference records partial output and usage without an outcome for the interrupted generation. `model/gen-ai/registry.yaml:221-222` recommends `interrupted` when no provider interruption reason is available. Set that reason before breaking, while leaving partial usage and `error.type` handling unchanged.",
+      "created": "2026-11-18T21:06:33Z",
+      "hunk": "@@ -203,6 +203,60 @@ def run_chat(handler):\n         print(f\"    -> {first_block.type}\")\n \n \n+def run_chat_streaming_closed_early(handler):\n+    \"\"\"Scenario: streamed chat that the caller closes before the final usage event.\"\"\"\n+    print(\"  [chat_streaming] streamed chat closed early (util-genai handler)\")\n+    request_model = \"claude-sonnet-4-20250514\"\n+    request_max_tokens = 100\n+    messages = [{\"role\": \"user\", \"content\": \"Say hello.\"}]\n+    client = anthropic.Anthropic(base_url=MOCK_BASE_URL, api_key=\"mock-key\")\n+\n+    host, port = mock_server_host_port(MOCK_BASE_URL)\n+    with handler.inference(\n+        provider=\"anthropic\",\n+        request_model=request_model,\n+        server_address=host,\n+        server_port=port,\n+    ) as inv:\n+        inv.max_tokens = request_max_tokens  # -> gen_ai.request.max_tokens\n+        inv.attributes[\"gen_ai.request.stream\"] = True  # -> gen_ai.request.stream\n+\n+        text = \"\"\n+        with client.messages.create(\n+            model=request_model,\n+            max_tokens=request_max_tokens,\n+            messages=messages,\n+            stream=True,\n+        ) as stream:\n+            for event in stream:\n+                if event.type == \"message_start\":\n+                    inv.response_model_name = event.message.model  # -> gen_ai.response.model\n+                    inv.response_id = event.message.id  # -> gen_ai.response.id\n+                    usage = event.message.usage\n+                    cache_creation = usage.cache_creation_input_tokens or 0\n+                    cache_read = usage.cache_read_input_tokens or 0\n+                    inv.input_tokens = usage.input_tokens + cache_creation + cache_read  # -> gen_ai.usage.input_tokens\n+                    inv.output_tokens = usage.output_tokens  # -> gen_ai.usage.output_tokens\n+                    if cache_creation:\n+                        inv.attributes[\"gen_ai.usage.cache_write.input_tokens\"] = (\n+                            cache_creation  # -> gen_ai.usage.cache_write.input_tokens\n+                        )\n+                    if cache_read:\n+                        inv.cache_read_input_tokens = cache_read  # -> gen_ai.usage.cache_read.input_tokens\n+                elif event.type == \"content_block_delta\" and event.delta.type == \"text_delta\":\n+                    text = event.delta.text\n+                    # The caller stops reading here, before `message_delta` reports the final output usage.\n+                    break",
+      "id": "PRRT_kwDOSUeMrM65M3dO",
+      "opened": "2026-11-18T21:06:33Z",
+      "path": "reference/scenarios/anthropic/scenario.py",
+      "replies": [
+        {
+          "at": "2026-11-24T23:11:01Z",
+          "body": "Addressed in 129f4694. Removed the duplicate scenario and reused the caller-close scenario merged in #678. It sets `interrupted` through `ObservedStream` and checks that the span and token metrics retain the usage reported before closure. The Anthropic CI scenarios pass.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/726#discussion_r4687807132"
+        }
+      ],
+      "reviewed": "0afe9fd4f1408126595fbafdcf5277d99d8beed3",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/726#discussion_r4620862061"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "The loop deliberately stops before the terminal event, but `inv.finish_reasons` is never set. According to `gen_ai.response.finish_reasons` in `model/gen-ai/registry.yaml`, when a finish reason was expected but not received (including when \"a stream ended before the final event\"), instrumentations SHOULD report `error` instead of leaving it out. Without that, the reference shows truncated output with no finish-reason signal, even though this scenario exists to demonstrate the early-close case.\n\n```suggestion\n        inv.finish_reasons = [\"error\"]  # -> gen_ai.response.finish_reasons (stream closed before message_delta)\n        record_inference_usage(inv, request_model, host, port)\n```",
+      "created": "2026-11-23T21:12:37Z",
+      "hunk": "@@ -203,6 +203,60 @@ def run_chat(handler):\n         print(f\"    -> {first_block.type}\")\n \n \n+def run_chat_streaming_closed_early(handler):\n+    \"\"\"Scenario: streamed chat that the caller closes before the final usage event.\"\"\"\n+    print(\"  [chat_streaming] streamed chat closed early (util-genai handler)\")\n+    request_model = \"claude-sonnet-4-20250514\"\n+    request_max_tokens = 100\n+    messages = [{\"role\": \"user\", \"content\": \"Say hello.\"}]\n+    client = anthropic.Anthropic(base_url=MOCK_BASE_URL, api_key=\"mock-key\")\n+\n+    host, port = mock_server_host_port(MOCK_BASE_URL)\n+    with handler.inference(\n+        provider=\"anthropic\",\n+        request_model=request_model,\n+        server_address=host,\n+        server_port=port,\n+    ) as inv:\n+        inv.max_tokens = request_max_tokens  # -> gen_ai.request.max_tokens\n+        inv.attributes[\"gen_ai.request.stream\"] = True  # -> gen_ai.request.stream\n+\n+        text = \"\"\n+        with client.messages.create(\n+            model=request_model,\n+            max_tokens=request_max_tokens,\n+            messages=messages,\n+            stream=True,\n+        ) as stream:\n+            for event in stream:\n+                if event.type == \"message_start\":\n+                    inv.response_model_name = event.message.model  # -> gen_ai.response.model\n+                    inv.response_id = event.message.id  # -> gen_ai.response.id\n+                    usage = event.message.usage\n+                    cache_creation = usage.cache_creation_input_tokens or 0\n+                    cache_read = usage.cache_read_input_tokens or 0\n+                    inv.input_tokens = usage.input_tokens + cache_creation + cache_read  # -> gen_ai.usage.input_tokens\n+                    inv.output_tokens = usage.output_tokens  # -> gen_ai.usage.output_tokens\n+                    if cache_creation:\n+                        inv.attributes[\"gen_ai.usage.cache_write.input_tokens\"] = (\n+                            cache_creation  # -> gen_ai.usage.cache_write.input_tokens\n+                        )\n+                    if cache_read:\n+                        inv.cache_read_input_tokens = cache_read  # -> gen_ai.usage.cache_read.input_tokens\n+                elif event.type == \"content_block_delta\" and event.delta.type == \"text_delta\":\n+                    text = event.delta.text\n+                    # The caller stops reading here, before `message_delta` reports the final output usage.\n+                    break\n+\n+        if text:\n+            inv.output_messages = [  # -> gen_ai.output.messages\n+                OutputMessage(role=\"assistant\", parts=[Text(content=text)])\n+            ]\n+        record_inference_usage(inv, request_model, host, port)",
+      "id": "PRRT_kwDOSUeMrM67EdZ7",
+      "opened": "2026-11-23T21:12:37Z",
+      "path": "reference/scenarios/anthropic/scenario.py",
+      "replies": [
+        {
+          "at": "2026-11-24T23:11:01Z",
+          "body": "The missing finish reason is addressed in 129f4694 by reusing the scenario merged in #678. The current convention specifies `interrupted` when the caller closes the stream without an error, reserving `error` for failures or unexpected stream endings. The scenario now records and checks `interrupted` while retaining partial usage. Anthropic CI passes.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/726#discussion_r4687807117"
+        }
+      ],
+      "reviewed": "f902baf6501777afea8e5349219e6696a162b5cc",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/726#discussion_r4672090611"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "This scenario now emits `gen_ai.request.stream`, but the committed `reference/scenarios/anthropic/data.json` doesn't list that attribute. CI reruns the scenario with `run-scenario anthropic --strict` and then runs `git diff --exit-code` on the data file in the \"Check data file is up to date\" step, so that step will fail. Please regenerate and commit `data.json`, plus any `reference/README.md` and `reports/` changes that `update-reports` produces.",
+      "created": "2026-11-23T21:12:37Z",
+      "hunk": "@@ -203,6 +203,60 @@ def run_chat(handler):\n         print(f\"    -> {first_block.type}\")\n \n \n+def run_chat_streaming_closed_early(handler):\n+    \"\"\"Scenario: streamed chat that the caller closes before the final usage event.\"\"\"\n+    print(\"  [chat_streaming] streamed chat closed early (util-genai handler)\")\n+    request_model = \"claude-sonnet-4-20250514\"\n+    request_max_tokens = 100\n+    messages = [{\"role\": \"user\", \"content\": \"Say hello.\"}]\n+    client = anthropic.Anthropic(base_url=MOCK_BASE_URL, api_key=\"mock-key\")\n+\n+    host, port = mock_server_host_port(MOCK_BASE_URL)\n+    with handler.inference(\n+        provider=\"anthropic\",\n+        request_model=request_model,\n+        server_address=host,\n+        server_port=port,\n+    ) as inv:\n+        inv.max_tokens = request_max_tokens  # -> gen_ai.request.max_tokens\n+        inv.attributes[\"gen_ai.request.stream\"] = True  # -> gen_ai.request.stream",
+      "id": "PRRT_kwDOSUeMrM67EdZz",
+      "opened": "2026-11-23T21:12:37Z",
+      "path": "reference/scenarios/anthropic/scenario.py",
+      "replies": [
+        {
+          "at": "2026-11-24T23:11:01Z",
+          "body": "Addressed in 129f4694 by merging main and reusing the scenario and generated coverage from #678. The committed `data.json` includes `gen_ai.request.stream`. Anthropic strict conformance, the data-file freshness check, and reference report generation all pass in CI.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/726#discussion_r4687807094"
+        }
+      ],
+      "reviewed": "f902baf6501777afea8e5349219e6696a162b5cc",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/726#discussion_r4672090597"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "i don't know why AIs want to describe scenarios here in details even though we don't describe them here at all 🤷 \n\n\n```suggestion\n```",
+      "created": "2026-11-25T03:28:39Z",
+      "hunk": "@@ -11,6 +11,10 @@ input messages, output messages, and tool definitions.\n The scenario publishes inference durations from `opentelemetry-util-genai`\n under `gen_ai.client.inference.duration` using an OTel SDK view.\n \n+The `caller_close` scenario closes the stream after the first text and keeps the\n+token usage reported in `message_start`. Its streaming checks assert that the span,\n+per-operation histograms, and usage counters retain those counts.",
+      "id": "PRRT_kwDOSUeMrM67t1mP",
+      "opened": "2026-11-25T19:59:28Z",
+      "path": "reference/scenarios/anthropic/README.md",
+      "replies": [],
+      "reviewed": "129f4694cca96b3fcf899213e15e883f5fa473e9",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/726#discussion_r4690021281"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "> not as stream updates arrive\n\nwe have a trade-off here\n\n- report error.type on counters, but wait for operation to end (so tokens for abandoned streams and mid-stream crashes are not reported at all, even though we have the info)\n- report as soon as usage arrives, but then we can't report error.type \n\nlet's talk through it in the call (I didn't have enough time to think about it and form an opinion)",
+      "created": "2026-11-25T19:59:19Z",
+      "hunk": "@@ -891,7 +891,7 @@ Reports the usage of cached input tokens following the common [gen_ai.client.inf\n | `gen_ai.client.inference.usage.cache_read.input_tokens` | Counter | `{token}` | OpenAI-specific extension to `gen_ai.client.inference.usage.cache_read.input_tokens`. Adds `openai.response.system_fingerprint` when the provider is `openai`. [1] | ![Development](https://img.shields.io/badge/-development-blue) | |\n \n **[1]:** This value is a subset of `gen_ai.client.inference.usage.input_tokens`.\n-Instrumentation SHOULD record contributions from successful and failed inference operations. Each measurement MUST be a known, strictly positive modality contribution.\n+Instrumentation SHOULD record contributions from successful and failed inference operations when each operation ends, not as stream updates arrive. Each measurement MUST be a known, strictly positive modality contribution.",
+      "id": "PRRT_kwDOSUeMrM68FWb3",
+      "opened": "2026-11-25T19:59:28Z",
+      "path": "docs/gen-ai/openai.md",
+      "replies": [
+        {
+          "at": "2026-11-25T20:40:00Z",
+          "body": "discussed on the call:\n\n- abandoned streams would have a lot of problems, we should not optimize for them \n- for crashes - reporting usage as it comes would improve things a bit, but still not a silver bullet\n- depending on the aggregation mechanism, number of time counter was called may be interensting\n- we can improve streaming observability by per-chunk events / metrics",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/726#discussion_r4700605993"
+        }
+      ],
+      "reviewed": "129f4694cca96b3fcf899213e15e883f5fa473e9",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/726#discussion_r4700166566"
+    }
+  ]
+}

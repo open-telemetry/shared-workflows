@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e9893db05cb2f02c2e6a96501cec32f35f232d95dd100b2701f85b242f3c566d",
+  "input_digest": "c3131fb2d51af2f65ecc96ab0d1431f8d2c6f14a713fa2b97cb18d36383cfc85",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a8a84b485f70b9549bd496e39c9a5347083b38f2/instrumentation/pulsar/pulsar-2.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/telemetry/PulsarRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5945b1db180ac5ed04105e746a40acc63538b1e0/instrumentation/pulsar/pulsar-2.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/telemetry/PulsarRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6e5206b6aa5d3d0034a15f9acc86fce26f8eaf38"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private PulsarRequest(Message<?> message, String destination, @Nullable UrlData urlData) {\n    super(destination, urlData);\n    this.message = message;\n    // for producer spans message id is not available when the PulsarRequest is created, so we will\n    // try to get it later when it's available\n    MessageId id = message.getMessageId();\n    this.messageId = id != null ? id.toString() : null;\n  }\n\n  public Message<?> getMessage() {\n    return message;\n  }\n\n  @Nullable\n  public String getMessageId() {\n    if (messageId != null) {\n      return messageId;\n    }\n    MessageId id = message.getMessageId();\n    return id != null ? id.toString() : null;\n  }",
+          "path": "instrumentation/pulsar/pulsar-2.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/telemetry/PulsarRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5945b1db180ac5ed04105e746a40acc63538b1e0/instrumentation/pulsar/pulsar-2.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/telemetry/PulsarRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private PulsarRequest(Message<?> message, String destination, @Nullable UrlData urlData) {\n    super(destination, urlData);\n    this.message = message;\n    // for producer spans message id is not available when the PulsarRequest is created, so we will\n    // try to get it later when it's available\n    this.messageId = message.getMessageId() != null ? message.getMessageId().toString() : null;\n  }\n\n  public Message<?> getMessage() {\n    return message;\n  }\n\n  @Nullable\n  public String getMessageId() {\n    if (messageId != null) {\n      return messageId;\n    }\n    return message.getMessageId() != null ? message.getMessageId().toString() : null;\n  }",
+          "path": "instrumentation/pulsar/pulsar-2.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/telemetry/PulsarRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a8a84b485f70b9549bd496e39c9a5347083b38f2/instrumentation/pulsar/pulsar-2.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/telemetry/PulsarRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86DKRJx",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

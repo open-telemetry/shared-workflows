@@ -1,0 +1,73 @@
+{
+  "head": "69a4fcc5bb91b2e7e55d10bf95f942cddfe656f5",
+  "merge": "0493cad26e12cc1cfc41b3ad45262b0464c005ae",
+  "merged": "2026-12-17T05:19:55Z",
+  "missing_roots": 0,
+  "number": 22067,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Issue #20800 explicitly calls for shared baseline/drift verification rather than module-specific version assertions. This hard-coded manifest assertion introduces the approach the issue excludes. Please remove it and handle version verification in the shared audit tooling, while retaining the 3.1 dependency and telemetry test.",
+      "created": "2026-12-16T23:32:36Z",
+      "hunk": "@@ -0,0 +1,90 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.spring.webmvc.v3_1;\n+\n+import static io.opentelemetry.instrumentation.testing.util.InstrumentationScopeAssertions.hasScopeName;\n+import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.assertThat;\n+import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.equalTo;\n+import static io.opentelemetry.semconv.HttpAttributes.HTTP_ROUTE;\n+\n+import io.opentelemetry.api.trace.SpanKind;\n+import io.opentelemetry.instrumentation.testing.internal.AutoCleanupExtension;\n+import io.opentelemetry.instrumentation.testing.junit.AgentInstrumentationExtension;\n+import io.opentelemetry.instrumentation.testing.junit.InstrumentationExtension;\n+import io.opentelemetry.testing.internal.armeria.client.WebClient;\n+import io.opentelemetry.testing.internal.armeria.common.AggregatedHttpResponse;\n+import io.opentelemetry.testing.internal.armeria.common.HttpStatus;\n+import java.nio.file.Path;\n+import org.apache.catalina.Context;\n+import org.apache.catalina.Wrapper;\n+import org.apache.catalina.connector.Connector;\n+import org.apache.catalina.startup.Tomcat;\n+import org.junit.jupiter.api.Test;\n+import org.junit.jupiter.api.extension.RegisterExtension;\n+import org.junit.jupiter.api.io.TempDir;\n+import org.springframework.stereotype.Controller;\n+import org.springframework.web.bind.annotation.PathVariable;\n+import org.springframework.web.bind.annotation.RequestMapping;\n+import org.springframework.web.bind.annotation.RequestMethod;\n+import org.springframework.web.bind.annotation.ResponseBody;\n+import org.springframework.web.servlet.DispatcherServlet;\n+\n+class SpringWebMvcTest {\n+  @RegisterExtension\n+  private static final InstrumentationExtension testing = AgentInstrumentationExtension.create();\n+\n+  @RegisterExtension private final AutoCleanupExtension cleanup = AutoCleanupExtension.create();\n+\n+  @Test\n+  void namesServerSpanAndTracesController(@TempDir Path baseDir) throws Exception {\n+    assertThat(DispatcherServlet.class.getPackage().getImplementationVersion())\n+        .isEqualTo(\"3.1.0.RELEASE\");\n+",
+      "id": "PRRT_kwDODJKVX87FTEQp",
+      "opened": "2026-12-16T23:32:36Z",
+      "path": "instrumentation/spring/spring-webmvc/spring-webmvc-3.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/webmvc/v3_1/SpringWebMvcTest.java",
+      "replies": [
+        {
+          "at": "2026-12-17T02:30:26Z",
+          "body": "Removed the manifest assertion in f7affa6. Gradle's `dependencyInsight` confirmed that `testRuntimeClasspath` resolves `spring-webmvc` to `3.1.0.RELEASE`. Shared drift detection stays with #20800.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22067#discussion_r4956372115"
+        }
+      ],
+      "reviewed": "7fa39a9d128f7c33419f2c1d1f97d7ffc44a0be0",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22067#discussion_r4954854055"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This partial assertion silently accepts unexpected server-span attributes. The span-assertion convention in `.github/instructions/java-tests.instructions.md:296-298` calls for exact assertions to catch those regressions. Please use `hasAttributesSatisfyingExactly(...)` with the complete expected server attributes, including the route and dynamic port values.",
+      "created": "2026-12-16T23:32:36Z",
+      "hunk": "@@ -0,0 +1,90 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.spring.webmvc.v3_1;\n+\n+import static io.opentelemetry.instrumentation.testing.util.InstrumentationScopeAssertions.hasScopeName;\n+import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.assertThat;\n+import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.equalTo;\n+import static io.opentelemetry.semconv.HttpAttributes.HTTP_ROUTE;\n+\n+import io.opentelemetry.api.trace.SpanKind;\n+import io.opentelemetry.instrumentation.testing.internal.AutoCleanupExtension;\n+import io.opentelemetry.instrumentation.testing.junit.AgentInstrumentationExtension;\n+import io.opentelemetry.instrumentation.testing.junit.InstrumentationExtension;\n+import io.opentelemetry.testing.internal.armeria.client.WebClient;\n+import io.opentelemetry.testing.internal.armeria.common.AggregatedHttpResponse;\n+import io.opentelemetry.testing.internal.armeria.common.HttpStatus;\n+import java.nio.file.Path;\n+import org.apache.catalina.Context;\n+import org.apache.catalina.Wrapper;\n+import org.apache.catalina.connector.Connector;\n+import org.apache.catalina.startup.Tomcat;\n+import org.junit.jupiter.api.Test;\n+import org.junit.jupiter.api.extension.RegisterExtension;\n+import org.junit.jupiter.api.io.TempDir;\n+import org.springframework.stereotype.Controller;\n+import org.springframework.web.bind.annotation.PathVariable;\n+import org.springframework.web.bind.annotation.RequestMapping;\n+import org.springframework.web.bind.annotation.RequestMethod;\n+import org.springframework.web.bind.annotation.ResponseBody;\n+import org.springframework.web.servlet.DispatcherServlet;\n+\n+class SpringWebMvcTest {\n+  @RegisterExtension\n+  private static final InstrumentationExtension testing = AgentInstrumentationExtension.create();\n+\n+  @RegisterExtension private final AutoCleanupExtension cleanup = AutoCleanupExtension.create();\n+\n+  @Test\n+  void namesServerSpanAndTracesController(@TempDir Path baseDir) throws Exception {\n+    assertThat(DispatcherServlet.class.getPackage().getImplementationVersion())\n+        .isEqualTo(\"3.1.0.RELEASE\");\n+\n+    Tomcat tomcat = new Tomcat();\n+    cleanup.deferCleanup(tomcat::destroy);\n+    tomcat.setBaseDir(baseDir.toString());\n+    tomcat.setPort(0);\n+    Connector connector = tomcat.getConnector();\n+    connector.setProperty(\"address\", \"127.0.0.1\");\n+    Context context = tomcat.addContext(\"\", baseDir.toString());\n+    Wrapper servlet = Tomcat.addServlet(context, \"mvc\", new DispatcherServlet());\n+    servlet.addInitParameter(\"contextConfigLocation\", \"classpath:mvc-servlet.xml\");\n+    servlet.setLoadOnStartup(1);\n+    context.addServletMapping(\"/\", \"mvc\");\n+    tomcat.start();\n+    cleanup.deferCleanup(tomcat::stop);\n+\n+    AggregatedHttpResponse response =\n+        WebClient.of(\"h1c://127.0.0.1:\" + connector.getLocalPort())\n+            .get(\"/items/42\")\n+            .aggregate()\n+            .join();\n+    assertThat(response.status()).isEqualTo(HttpStatus.OK);\n+    assertThat(response.contentUtf8()).isEqualTo(\"42\");\n+\n+    testing.waitAndAssertTraces(trace ->\n+        trace.hasSpansSatisfyingExactly(\n+            span ->\n+                span.hasName(\"GET /items/{id}\")\n+                    .hasKind(SpanKind.SERVER)\n+                    .hasNoParent()\n+                    .hasAttributesSatisfying(equalTo(HTTP_ROUTE, \"/items/{id}\")),",
+      "id": "PRRT_kwDODJKVX87FTERF",
+      "opened": "2026-12-16T23:32:36Z",
+      "path": "instrumentation/spring/spring-webmvc/spring-webmvc-3.1/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spring/webmvc/v3_1/SpringWebMvcTest.java",
+      "replies": [
+        {
+          "at": "2026-12-17T02:30:25Z",
+          "body": "In f7affa6 I used `hasAttribute` for `http.route` on the server span and `hasAttributesSatisfyingExactly` for `code.function.name` on the controller span. This follows the existing Spring Boot test's distinction: Spring MVC supplies the route, but Tomcat creates the server span. Checking every HTTP attribute here would tie the Spring compatibility test to unrelated Tomcat changes.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22067#discussion_r4956372105"
+        }
+      ],
+      "reviewed": "7fa39a9d128f7c33419f2c1d1f97d7ffc44a0be0",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22067#discussion_r4954854107"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Remove the unused `spring-boot-starter-test` dependency. The resulting block would describe the shared fixtures and web/security runtime starters, rather than suggesting that this suite uses Spring Boot's test-context framework.\n\n**Why:** Both fixtures start applications directly with SpringApplication ([Boot fixture](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7affa6eb285e8e23b0055c0554edfd4cb864bca/instrumentation/spring/spring-webmvc/spring-webmvc-3.1/javaagent/src/springBootTest/java/io/opentelemetry/javaagent/instrumentation/spring/webmvc/v3_1/boot/SpringBootBasedTest.java#L37-L48), [filter fixture](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7affa6eb285e8e23b0055c0554edfd4cb864bca/instrumentation/spring/spring-webmvc/spring-webmvc-3.1/javaagent/src/springBootTest/java/io/opentelemetry/javaagent/instrumentation/spring/webmvc/v3_1/filter/ServletFilterTest.java#L38-L47)); neither these tests nor their shared fixtures use Spring's test support. The [existing suite convention](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7affa6eb285e8e23b0055c0554edfd4cb864bca/conventions/src/main/kotlin/otel.java-conventions.gradle.kts#L194-L206) already supplies JUnit Jupiter, AssertJ, Awaitility and Mockito, so no replacement dependency or import is needed.\n\n```suggestion\n      val bootVersion = baseVersion(\"1.5.17.RELEASE\").orLatest(\"2.+\") // see spring-webmvc-6.0 module\n      implementation(\"org.springframework.boot:spring-boot-starter-web:$bootVersion\")\n      implementation(\"org.springframework.boot:spring-boot-starter-security:$bootVersion\")\n```",
+      "created": "2026-12-17T03:53:57Z",
+      "hunk": "@@ -23,27 +23,46 @@ dependencies {\n \n   implementation(project(\":instrumentation:spring:spring-webmvc:spring-webmvc-common-3.1:javaagent\"))\n \n-  compileOnly(\"org.springframework:spring-webmvc:3.1.0.RELEASE\")\n+  library(\"org.springframework:spring-webmvc:3.1.0.RELEASE\")\n   compileOnly(\"javax.servlet:javax.servlet-api:3.1.0\")\n \n   // Include servlet instrumentation for verifying the tomcat requests\n   testInstrumentation(project(\":instrumentation:spring:spring-webmvc:spring-webmvc-6.0:javaagent\"))\n   testInstrumentation(project(\":instrumentation:servlet:servlet-3.0:javaagent\"))\n   testInstrumentation(project(\":instrumentation:tomcat:tomcat-7.0:javaagent\"))\n \n-  testImplementation(project(\":instrumentation:spring:spring-webmvc:spring-webmvc-common-3.1:testing\"))\n+  testImplementation(\"org.apache.tomcat.embed:tomcat-embed-core:9.0.125\")\n \n-  testLibrary(\"org.springframework.boot:spring-boot-starter-test:1.5.17.RELEASE\")\n-  testLibrary(\"org.springframework.boot:spring-boot-starter-web:1.5.17.RELEASE\")\n-  testLibrary(\"org.springframework.boot:spring-boot-starter-security:1.5.17.RELEASE\")\n-\n-  latestDepTestLibrary(\"org.springframework.boot:spring-boot-starter-test:2.+\") // see spring-webmvc-6.0 module\n-  latestDepTestLibrary(\"org.springframework.boot:spring-boot-starter-web:2.+\") // see spring-webmvc-6.0 module\n-  latestDepTestLibrary(\"org.springframework.boot:spring-boot-starter-security:2.+\") // see spring-webmvc-6.0 module\n+  latestDepTestLibrary(\"org.springframework:spring-webmvc:3.1.0.RELEASE\") // see test suite below\n }\n \n testing.suites {\n+  register<JvmTestSuite>(\"springBootTest\") {\n+    dependencies {\n+      implementation(project(\":instrumentation:spring:spring-webmvc:spring-webmvc-common-3.1:testing\"))\n+\n+      val bootVersion = baseVersion(\"1.5.17.RELEASE\").orLatest(\"2.+\") // see spring-webmvc-6.0 module\n+      implementation(\"org.springframework.boot:spring-boot-starter-test:$bootVersion\")\n+      implementation(\"org.springframework.boot:spring-boot-starter-web:$bootVersion\")\n+      implementation(\"org.springframework.boot:spring-boot-starter-security:$bootVersion\")",
+      "id": "PRRT_kwDODJKVX87FX8LB",
+      "opened": "2026-12-17T03:53:57Z",
+      "path": "instrumentation/spring/spring-webmvc/spring-webmvc-3.1/javaagent/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-17T04:33:31Z",
+          "body": "Removed `spring-boot-starter-test` in 69a4fcc5. Both fixtures start `SpringApplication` directly, and the shared suite conventions supply JUnit and AssertJ. The baseline, `springBootTest`, and `springBootTestExperimental` tasks passed with both pinned and latest dependencies (Boot 1.5.17.RELEASE and 2.7.18).",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22067#discussion_r4957294924"
+        }
+      ],
+      "reviewed": "f7affa6eb285e8e23b0055c0554edfd4cb864bca",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22067#discussion_r4957009489"
+    }
+  ]
+}

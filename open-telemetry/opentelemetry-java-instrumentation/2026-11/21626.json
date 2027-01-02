@@ -1,0 +1,31 @@
+{
+  "head": "4ac581020d18a1d56cd89641cc243136b8b035d0",
+  "merge": "e597a0f4bc6e7b85ee208a7dfee0fbc5a11b6cfa",
+  "merged": "2026-11-29T01:27:53Z",
+  "missing_roots": 0,
+  "number": 21626,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Fix the CI regression in this PR while preserving the exact JMS send-failure assertions. Both Jms2InstrumentationTest.asyncSendImmediateFailureIsRecorded() and Jms3InstrumentationTest.asyncSendImmediateFailureIsRecorded() fail because the actual span includes messaging.message.id, which the new exact assertion omits. CI jobs 141174094683 and 141174094694 in run 46207690832 both report messaging.message.id as the unexpected attribute.\n\nIn instrumentation/jms/jms-1.1/javaagent/src/jms2Test/java/io/opentelemetry/javaagent/instrumentation/jms/v1_1/Jms2InstrumentationTest.java and instrumentation/jms/jms-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jms/v3_0/Jms3InstrumentationTest.java, retain the Message passed to producer.send() in the immediate-failure test, pass that message's getJMSMessageID() to assertSendTelemetry(), and assert MESSAGING_MESSAGE_ID against the supplied messageId in the no-parent exact-attribute branch. Keep hasAttributesSatisfyingExactly; do not weaken the assertion or change production instrumentation. Preserve the existing customizer empty-span checks and unrelated behavior.\n\nRun the narrowest applicable spotlessApply tasks directly before relevant targeted tests, including both immediate-failure cases and affected JMS test coverage. Update this PR directly in open-telemetry/opentelemetry-java-instrumentation on its existing head otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-d39424657dbd43e58537d918eff6d07e9461f1408d6203f225b668884c0e90cc, not a duplicate PR. Keep the branch assigned by GitHub Copilot cloud agent; do not rename it or create a replacement branch, and keep any platform-assigned follow-up branch if GitHub creates one. Acceptance: both exact failure assertions account for the actual message ID and the targeted tests pass.",
+      "created": "2026-11-29T00:54:10Z",
+      "hunk": "@@ -285,7 +285,7 @@ private static void assertSendTelemetry(\n           span.hasName(spanName)\n               .hasKind(PRODUCER)\n               .hasNoParent()\n-              .hasAttributesSatisfying(\n+              .hasAttributesSatisfyingExactly(",
+      "id": "PRRT_kwDODJKVX869JoLf",
+      "opened": "2026-11-29T00:54:09Z",
+      "path": "instrumentation/jms/jms-1.1/javaagent/src/jms2Test/java/io/opentelemetry/javaagent/instrumentation/jms/v1_1/Jms2InstrumentationTest.java",
+      "replies": [
+        {
+          "at": "2026-11-29T01:01:57Z",
+          "body": "Fixed in 4ac58102. Both affected JMS test classes pass (71 tests), including the immediate-failure cases.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21626#discussion_r4729500521"
+        }
+      ],
+      "reviewed": "023ccc2b7e811ff9abf66274393beaaf88cf71f4",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21626#discussion_r4729480919"
+    }
+  ]
+}

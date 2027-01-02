@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c55e8d3c8700f7530f7add0dfbc6c5bcfe8d662c009516be18ae9daedc7d6818",
+  "input_digest": "268cada11e7fa6a05e0b95bcb6e3b105aac9e85b642f6186522b73537d5de7ee",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/43ff63b0b5b27a8e6e8df829cb0e4a5eb1f96200/scenarios/http/java/ratpack/scenarios/src/main/java/io/opentelemetry/conformance/http/ratpack/RatpackClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ffd0843d2ace1db209c776e4f6be624ec8316bb9/scenarios/http/java/ratpack/scenarios/src/main/java/io/opentelemetry/conformance/http/ratpack/RatpackClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/0355b86e5be2fe34abc30056649855adcaf956b5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        .start(execution -> request(client, method, url, body).then(result::complete));\n    return result.get(HttpClientWorkload.REQUEST_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);",
+          "path": "scenarios/http/java/ratpack/scenarios/src/main/java/io/opentelemetry/conformance/http/ratpack/RatpackClientScenario.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ffd0843d2ace1db209c776e4f6be624ec8316bb9/scenarios/http/java/ratpack/scenarios/src/main/java/io/opentelemetry/conformance/http/ratpack/RatpackClientScenario.java"
+        },
+        "reviewed": {
+          "excerpt": "        .start(execution -> request(client, method, url, body).then(result::complete));\n    return result.get();",
+          "path": "scenarios/http/java/ratpack/scenarios/src/main/java/io/opentelemetry/conformance/http/ratpack/RatpackClientScenario.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/43ff63b0b5b27a8e6e8df829cb0e4a5eb1f96200/scenarios/http/java/ratpack/scenarios/src/main/java/io/opentelemetry/conformance/http/ratpack/RatpackClientScenario.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dmlcq",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/43ff63b0b5b27a8e6e8df829cb0e4a5eb1f96200/scenarios/http/java/spring-web/scenarios/src/main/java/io/opentelemetry/conformance/http/springweb/SpringWebClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ffd0843d2ace1db209c776e4f6be624ec8316bb9/scenarios/http/java/spring-web/scenarios/src/main/java/io/opentelemetry/conformance/http/springweb/SpringWebClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/0355b86e5be2fe34abc30056649855adcaf956b5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static void run(Consumer<RestTemplate> configureTelemetry) throws Exception {\n    SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();\n    requestFactory.setConnectTimeout(HttpClientWorkload.REQUEST_TIMEOUT);\n    requestFactory.setReadTimeout(HttpClientWorkload.REQUEST_TIMEOUT);\n    RestTemplate restTemplate = new RestTemplate(requestFactory);\n    restTemplate.setErrorHandler(response -> false);\n    configureTelemetry.accept(restTemplate);",
+          "path": "scenarios/http/java/spring-web/scenarios/src/main/java/io/opentelemetry/conformance/http/springweb/SpringWebClientScenario.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ffd0843d2ace1db209c776e4f6be624ec8316bb9/scenarios/http/java/spring-web/scenarios/src/main/java/io/opentelemetry/conformance/http/springweb/SpringWebClientScenario.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static void run(Consumer<RestTemplate> configureTelemetry) throws Exception {\n    RestTemplate restTemplate = new RestTemplate();\n    restTemplate.setErrorHandler(response -> false);\n    configureTelemetry.accept(restTemplate);",
+          "path": "scenarios/http/java/spring-web/scenarios/src/main/java/io/opentelemetry/conformance/http/springweb/SpringWebClientScenario.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/43ff63b0b5b27a8e6e8df829cb0e4a5eb1f96200/scenarios/http/java/spring-web/scenarios/src/main/java/io/opentelemetry/conformance/http/springweb/SpringWebClientScenario.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dmlc9",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "head": "8b977a50879ecdd631b9ccc8067e031fd786bd4f",
+  "merge": "a1e1e8909fe5d3c09ebfe3dd3a24ee7b0c288401",
+  "merged": "2026-12-21T08:53:34Z",
+  "missing_roots": 0,
+  "number": 22071,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This skips matched routes for `HEAD /main`. Flow 2.2.0 routes HEAD through the same servlet/bootstrap path as GET, and `Router.initializeUI` emits `PAGE_LOAD` regardless of the HTTP method, so the template is available but the span and metrics retain the servlet fallback. Please allow HEAD alongside GET and add a HEAD regression case. See [Flow's initialization path](https://github.com/vaadin/flow/blob/2.2.0/flow-server/src/main/java/com/vaadin/flow/router/Router.java#L85-L91).",
+      "created": "2026-12-17T03:37:13Z",
+      "hunk": "@@ -0,0 +1,54 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.vaadin.v14_2;\n+\n+import static io.opentelemetry.javaagent.extension.matcher.AgentElementMatchers.takesArguments;\n+import static net.bytebuddy.matcher.ElementMatchers.named;\n+\n+import com.vaadin.flow.router.NavigationEvent;\n+import com.vaadin.flow.router.NavigationTrigger;\n+import com.vaadin.flow.router.internal.AbstractNavigationStateRenderer;\n+import com.vaadin.flow.router.internal.NavigationStateRenderer;\n+import com.vaadin.flow.server.VaadinRequest;\n+import io.opentelemetry.javaagent.extension.instrumentation.TypeInstrumentation;\n+import io.opentelemetry.javaagent.extension.instrumentation.TypeTransformer;\n+import net.bytebuddy.asm.Advice;\n+import net.bytebuddy.description.type.TypeDescription;\n+import net.bytebuddy.matcher.ElementMatcher;\n+\n+class NavigationStateRendererInstrumentation implements TypeInstrumentation {\n+\n+  @Override\n+  public ElementMatcher<TypeDescription> typeMatcher() {\n+    return named(\"com.vaadin.flow.router.internal.AbstractNavigationStateRenderer\");\n+  }\n+\n+  @Override\n+  public void transform(TypeTransformer transformer) {\n+    transformer.applyAdviceToMethod(\n+        named(\"handle\").and(takesArguments(named(\"com.vaadin.flow.router.NavigationEvent\"))),\n+        getClass().getName() + \"$HandleAdvice\");\n+  }\n+\n+  @SuppressWarnings(\"unused\")\n+  public static class HandleAdvice {\n+    @Advice.OnMethodEnter(suppress = Throwable.class, inline = false)\n+    public static void onEnter(\n+        @Advice.This AbstractNavigationStateRenderer renderer,\n+        @Advice.Argument(0) NavigationEvent event)\n+        throws Throwable {\n+      if (!(renderer instanceof NavigationStateRenderer)\n+          || event.getTrigger() != NavigationTrigger.PAGE_LOAD) {\n+        return;\n+      }\n+      // Client-side bootstrapping can also trigger PAGE_LOAD on a UI event POST.\n+      VaadinRequest request = VaadinRequest.getCurrent();\n+      if (request != null && \"GET\".equals(request.getMethod())) {",
+      "id": "PRRT_kwDODJKVX87FXn76",
+      "opened": "2026-12-17T03:37:13Z",
+      "path": "instrumentation/vaadin-14.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vaadin/v14_2/NavigationStateRendererInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-12-17T18:28:50Z",
+          "body": "Fixed in e8e4a9ef. Matched `PAGE_LOAD` routes now apply to HEAD as well as GET, while UI event POSTs still use the servlet fallback. The new `HEAD /main` regression and the existing POST coverage pass in both Vaadin 14 test modes.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22071#discussion_r4967122086"
+        }
+      ],
+      "reviewed": "e062a149ec775fe9a3f93f82b8f567767be97113",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22071#discussion_r4956874822"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Session passivation or replication restores Flow's [session-scoped routes](https://github.com/vaadin/flow/blob/2.11.0/flow-server/src/main/java/com/vaadin/flow/server/SessionRouteRegistry.java) without their transient `TEMPLATE` values or another `RouteModel.addRoute` call. Page-load GET/HEAD requests then retain the servlet fallback despite matching a registered route. Recover the exact template on cache misses or restore the mappings after deserialization, preserving aliases, and add a restored-session regression test.",
+      "created": "2026-12-17T23:37:44Z",
+      "hunk": "@@ -0,0 +1,97 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.vaadin.v14_2;\n+\n+import com.vaadin.flow.router.HasUrlParameter;\n+import com.vaadin.flow.router.NavigationState;\n+import io.opentelemetry.context.Context;\n+import io.opentelemetry.instrumentation.api.semconv.http.HttpServerRoute;\n+import io.opentelemetry.instrumentation.api.semconv.http.HttpServerRouteSource;\n+import io.opentelemetry.instrumentation.api.util.VirtualField;\n+import io.opentelemetry.javaagent.bootstrap.servlet.ServletContextPath;\n+import io.opentelemetry.javaagent.tooling.muzzle.NoMuzzle;\n+import java.lang.invoke.MethodHandle;\n+import java.lang.invoke.MethodHandles;\n+import java.lang.invoke.MethodType;\n+import javax.annotation.Nullable;\n+\n+final class VaadinRoute {\n+  static final String ROUTE_TARGET = \"com.vaadin.flow.router.internal.RouteTarget\";\n+\n+  @Nullable private static final Class<?> ROUTE_TARGET_TYPE = findRouteTargetType();\n+  @Nullable private static final MethodHandle GET_ROUTE_TARGET = findGetRouteTarget();\n+  @Nullable private static final VirtualField<Object, String> TEMPLATE = findTemplateField();\n+\n+  static void register(Object target, String template) {\n+    // Flow creates a distinct target for each alias, even when they share a view class.\n+    if (TEMPLATE != null) {\n+      TEMPLATE.set(target, template);\n+    }\n+  }\n+\n+  static void update(NavigationState state) throws Throwable {\n+    String template = getRouteTemplate(state);\n+    if (template != null) {\n+      Context context = Context.current();\n+      HttpServerRoute.update(\n+          context,\n+          HttpServerRouteSource.NESTED_CONTROLLER,\n+          ServletContextPath.prepend(context, \"/\" + template));\n+    }\n+  }\n+\n+  @Nullable\n+  private static String getRouteTemplate(NavigationState state) throws Throwable {\n+    if (ROUTE_TARGET_TYPE == null) {\n+      // The legacy resolver stores the matched registration (including aliases) separately\n+      // from URL parameters. With RouteTarget, getResolvedPath() is the concrete URL instead.\n+      if (HasUrlParameter.class.isAssignableFrom(state.getNavigationTarget())) {\n+        return null;\n+      }\n+      return state.getResolvedPath();\n+    }\n+    if (GET_ROUTE_TARGET != null && TEMPLATE != null) {\n+      Object target = GET_ROUTE_TARGET.invoke(state);\n+      return target == null ? null : TEMPLATE.get(target);",
+      "id": "PRRT_kwDODJKVX87F3qI-",
+      "opened": "2026-12-17T23:37:44Z",
+      "path": "instrumentation/vaadin-14.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vaadin/v14_2/VaadinRoute.java",
+      "replies": [
+        {
+          "at": "2026-12-18T00:31:47Z",
+          "body": "Fixed in 1c8361e0bb. On a cache miss, the agent matches the resolved `RouteTarget` by identity in the same route snapshot, so it preserves the alias even when two routes share a view class. The regression test serializes and restores a Vaadin session and checks that both the HTTP span name and `http.route` use `/xyz/session-clients/:id`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22071#discussion_r4971233738"
+        }
+      ],
+      "reviewed": "9f31f14d806119d4795ca3cb5446474ebba8ed1b",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22071#discussion_r4970786485"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** The GET/HEAD allowlist loses route enrichment for ordinary POST page loads, such as an HTML form submitted to a Vaadin view, even when its matched route is known. Exclude UIDL/UI-event requests by request type rather than excluding every non-GET/HEAD request.\n\n**Why:** In supported Flow 2.2.0, [VaadinServlet.service](https://github.com/vaadin/flow/blob/2.2.0/flow-server/src/main/java/com/vaadin/flow/server/VaadinServlet.java#L224-L247) dispatches requests without restricting the HTTP method, [BootstrapHandler](https://github.com/vaadin/flow/blob/2.2.0/flow-server/src/main/java/com/vaadin/flow/server/BootstrapHandler.java#L1507-L1517) initializes the router, and [Router.initializeUI](https://github.com/vaadin/flow/blob/2.2.0/flow-server/src/main/java/com/vaadin/flow/router/Router.java#L87-L93) marks that navigation PAGE_LOAD. Consequently, a normal POST to `main` reaches this advice but now retains the servlet wildcard instead of `/main` for both `http.route` and the server span name. [HandlerHelper.isRequestType](https://github.com/vaadin/flow/blob/2.2.0/flow-server/src/main/java/com/vaadin/flow/server/HandlerHelper.java#L76-L89) identifies UIDL requests independently of the HTTP method.",
+      "created": "2026-12-18T02:37:36Z",
+      "hunk": "@@ -0,0 +1,58 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.vaadin.v14_2;\n+\n+import static io.opentelemetry.javaagent.extension.matcher.AgentElementMatchers.takesArguments;\n+import static net.bytebuddy.matcher.ElementMatchers.named;\n+\n+import com.vaadin.flow.router.NavigationEvent;\n+import com.vaadin.flow.router.NavigationTrigger;\n+import com.vaadin.flow.router.internal.AbstractNavigationStateRenderer;\n+import com.vaadin.flow.router.internal.NavigationStateRenderer;\n+import com.vaadin.flow.server.VaadinRequest;\n+import io.opentelemetry.javaagent.extension.instrumentation.TypeInstrumentation;\n+import io.opentelemetry.javaagent.extension.instrumentation.TypeTransformer;\n+import net.bytebuddy.asm.Advice;\n+import net.bytebuddy.description.type.TypeDescription;\n+import net.bytebuddy.matcher.ElementMatcher;\n+\n+class NavigationStateRendererInstrumentation implements TypeInstrumentation {\n+\n+  @Override\n+  public ElementMatcher<TypeDescription> typeMatcher() {\n+    return named(\"com.vaadin.flow.router.internal.AbstractNavigationStateRenderer\");\n+  }\n+\n+  @Override\n+  public void transform(TypeTransformer transformer) {\n+    transformer.applyAdviceToMethod(\n+        named(\"handle\").and(takesArguments(named(\"com.vaadin.flow.router.NavigationEvent\"))),\n+        getClass().getName() + \"$HandleAdvice\");\n+  }\n+\n+  @SuppressWarnings(\"unused\")\n+  public static class HandleAdvice {\n+    @Advice.OnMethodEnter(suppress = Throwable.class, inline = false)\n+    public static void onEnter(\n+        @Advice.This AbstractNavigationStateRenderer renderer,\n+        @Advice.Argument(0) NavigationEvent event)\n+        throws Throwable {\n+      if (!(renderer instanceof NavigationStateRenderer)\n+          || event.getTrigger() != NavigationTrigger.PAGE_LOAD) {\n+        return;\n+      }\n+      // Client-side bootstrapping can also trigger PAGE_LOAD on a UI event POST.\n+      VaadinRequest request = VaadinRequest.getCurrent();\n+      if (request == null) {\n+        return;\n+      }\n+      String method = request.getMethod();\n+      if (\"GET\".equals(method) || \"HEAD\".equals(method)) {",
+      "id": "PRRT_kwDODJKVX87F6ySi",
+      "opened": "2026-12-18T02:37:35Z",
+      "path": "instrumentation/vaadin-14.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vaadin/v14_2/NavigationStateRendererInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-12-18T04:04:17Z",
+          "body": "Fixed in cc19d7606ffe15c88081293d64cc95afc25def3c. The advice checks Flow’s request-type parameter instead of the HTTP method, so ordinary POST page loads get the matched route while UIDL and internal bootstrap requests keep the servlet fallback. The HEAD test now covers ordinary POST too.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22071#discussion_r4972754726"
+        }
+      ],
+      "reviewed": "2d6d1c4b1872ba6f05d17a5ccc68d552cb22890f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22071#discussion_r4972157962"
+    }
+  ]
+}

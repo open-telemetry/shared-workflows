@@ -1,0 +1,120 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d595661380f65f314f5945fb1b54116e4e49845773decabf56850deed4209871",
+  "input_digest": "e2876c08e9b174a70a508a44d19cb92175776fe59643c058106c1418aa35265f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2d6375a4eb7c77da1ce9b35978580c1831735634/.github/workflows/renovate-data-autofix.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1c1097bd6bbb0ba0ef71c0b49630b707f54ed22b/.github/workflows/renovate-data-autofix.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/f3259b9fa32399e7596258c2c1602336a1aff969"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          gh auth setup-git\n          git push \\\n            --no-verify \\\n            --force-with-lease=\"refs/heads/$HEAD_BRANCH:$HEAD_SHA\" \\\n            origin \\\n            \"$commit:refs/heads/$HEAD_BRANCH\"",
+          "path": ".github/workflows/renovate-data-autofix.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1c1097bd6bbb0ba0ef71c0b49630b707f54ed22b/.github/workflows/renovate-data-autofix.yml"
+        },
+        "reviewed": {
+          "excerpt": "          gh auth setup-git\n          git push --no-verify origin \"HEAD:refs/heads/$HEAD_BRANCH\"",
+          "path": ".github/workflows/renovate-data-autofix.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2d6375a4eb7c77da1ce9b35978580c1831735634/.github/workflows/renovate-data-autofix.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6kdV-0",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7f565760e1e752d88845f0c59fb1731614d4ce7/.github/workflows/renovate-data-autofix.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1c1097bd6bbb0ba0ef71c0b49630b707f54ed22b/.github/workflows/renovate-data-autofix.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/fb214f7d0c0af7dc713c35bb409228d9ff21a45a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: Check out the trusted repository\n        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n        with:\n          persist-credentials: false",
+          "path": ".github/workflows/renovate-data-autofix.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1c1097bd6bbb0ba0ef71c0b49630b707f54ed22b/.github/workflows/renovate-data-autofix.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Check out the pull request head\n        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n        with:\n          fetch-depth: 1\n          path: target\n          persist-credentials: false\n          ref: ${{ steps.pull-request.outputs.sha }}",
+          "path": ".github/workflows/renovate-data-autofix.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a7f565760e1e752d88845f0c59fb1731614d4ce7/.github/workflows/renovate-data-autofix.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6kdn38",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fb214f7d0c0af7dc713c35bb409228d9ff21a45a/.github/workflows/renovate-data-autofix.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fb214f7d0c0af7dc713c35bb409228d9ff21a45a/.github/renovate.json5",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1c1097bd6bbb0ba0ef71c0b49630b707f54ed22b/.github/workflows/renovate-data-autofix.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1c1097bd6bbb0ba0ef71c0b49630b707f54ed22b/.github/renovate.json5",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/2b06f0a6e1d1b3b7b0ffca6d06b7e2622d62caf7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"extends\": [\n    \"config:best-practices\",\n    \"helpers:pinGitHubActionDigestsToSemver\"\n  ],\n  \"gitIgnoredAuthors\": [\n    \"332156698+otelbot-semconv-conformance[bot]@users.noreply.github.com\"\n  ],\n  \"packageRules\": [",
+          "path": ".github/renovate.json5",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1c1097bd6bbb0ba0ef71c0b49630b707f54ed22b/.github/renovate.json5"
+        },
+        "reviewed": {
+          "excerpt": "  \"extends\": [\n    \"config:best-practices\",\n    \"helpers:pinGitHubActionDigestsToSemver\"\n  ],\n  \"packageRules\": [",
+          "path": ".github/renovate.json5",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fb214f7d0c0af7dc713c35bb409228d9ff21a45a/.github/renovate.json5"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6kiQlv",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c6kix6v",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2948c903e7f405d8982782a81fa007dd5123b3b6/.github/workflows/renovate-data-autofix.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1c1097bd6bbb0ba0ef71c0b49630b707f54ed22b/.github/workflows/renovate-data-autofix.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/3d3e2ee5314fc8cc5c0964adcb43eca68a77f2e6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "jobs:\n  # We validate the input of this workflow (origin, caused by a push from Renovate bot)\n  # before proceeding to the high-privilege section (git push).\n  # This check also prevents infinite loops where a push by the otelbot failing CI triggers another autofix run.\n  apply:\n    if: >-\n      github.event.workflow_run.event == 'pull_request' &&\n      github.event.workflow_run.conclusion == 'failure' &&\n      github.event.workflow_run.actor.login == 'renovate[bot]' &&\n      github.event.workflow_run.head_repository.full_name == github.repository",
+          "path": ".github/workflows/renovate-data-autofix.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1c1097bd6bbb0ba0ef71c0b49630b707f54ed22b/.github/workflows/renovate-data-autofix.yml"
+        },
+        "reviewed": {
+          "excerpt": "jobs:\n  apply:\n    if: >-\n      github.event.workflow_run.event == 'pull_request' &&\n      github.event.workflow_run.conclusion == 'failure' &&\n      github.event.workflow_run.actor.login == 'renovate[bot]' &&\n      github.event.workflow_run.head_repository.full_name == github.repository",
+          "path": ".github/workflows/renovate-data-autofix.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/2948c903e7f405d8982782a81fa007dd5123b3b6/.github/workflows/renovate-data-autofix.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6knHls",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

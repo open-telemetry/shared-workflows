@@ -1,0 +1,33 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ddabde3415537f997a0a7253d07a7daa1f90fc0d78ade3ae4a02961950394a80",
+  "input_digest": "c69b08a37c112bad5c8c4dfac1643bd0815b592d7b6ccb8463f9a5e88365f768",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ae2e501454a2aad36fe57e801b4eda8cd60f91e/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ae2e501454a2aad36fe57e801b4eda8cd60f91e/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/SpanBridgeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7e2db50673c71761c609275552958a3d5c79ca78/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7e2db50673c71761c609275552958a3d5c79ca78/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/opentelemetryapi/v1_0/trace/SpanBridgeTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86qYMjN",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ae2e501454a2aad36fe57e801b4eda8cd60f91e/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7e2db50673c71761c609275552958a3d5c79ca78/instrumentation/opentelemetry-api/opentelemetry-api-1.0/javaagent/build.gradle.kts"
+      ],
+      "id": "PRRT_kwDODJKVX86qYMkd",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

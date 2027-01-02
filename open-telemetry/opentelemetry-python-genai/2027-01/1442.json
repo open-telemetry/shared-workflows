@@ -1,0 +1,31 @@
+{
+  "head": "07e6672666fb0d85af5e654807470690db08f962",
+  "merge": "370a477e66fc85a708fe8041060a1a69e53816b3",
+  "merged": "2027-01-01T23:22:44Z",
+  "missing_roots": 0,
+  "number": 1442,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "The SDK should pick up the base URL from `PORTKEY_PROXY` (https://github.com/Portkey-AI/portkey-python-sdk/blob/main/portkey_ai/api_resources/utils.py), so setting that per scenario would let the scripts construct the client the way users do and drop the hand-passed `base_url` and this comment.\n\n```yaml\n    env:\n      PORTKEY_PROXY: ${MOCK_SERVER_URL}/cassettes/inference_conformance/v1\n```\n\n```python\nclient = Portkey(\n    provider=\"google\",\n    Authorization=os.environ[\"GEMINI_API_KEY\"],\n)\n```",
+      "created": "2026-12-30T18:29:24Z",
+      "hunk": "@@ -0,0 +1,84 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+runner: genai-conformance\n+instrumented_library: portkey-ai\n+instrumentation_library: opentelemetry-instrumentation-genai-portkey\n+\n+# The SDK does not read PORTKEY_BASE_URL, so each scenario passes it as base_url.",
+      "id": "PRRT_kwDOSbspP87Kk35A",
+      "opened": "2026-12-30T18:33:21Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/conformance/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-31T04:03:03Z",
+          "body": "Good call, thanks. Switched to `PORTKEY_PROXY` and dropped `base_url` and the comment in 07e66726",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1442#discussion_r5105883239"
+        }
+      ],
+      "reviewed": "b2915b8ebcb3463ccfccbf5e0f47678723750193",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1442#discussion_r5101617992"
+    }
+  ]
+}

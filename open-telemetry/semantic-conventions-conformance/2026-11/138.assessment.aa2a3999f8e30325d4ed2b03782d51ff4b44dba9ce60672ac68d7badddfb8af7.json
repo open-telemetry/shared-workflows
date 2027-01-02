@@ -1,0 +1,195 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7218528e04eb42bfbc7dcf5dc4dcf1d2026f06a567dfe90550dc67ed19fc4c8e",
+  "input_digest": "aa2a3999f8e30325d4ed2b03782d51ff4b44dba9ce60672ac68d7badddfb8af7",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b1af80a30a8e9b10575ec43d5a8137b420fb5749/tools/database/runner/src/database_conformance/_container.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/da8cfccf439696b0693bf9b83e99882c54892ca3/tools/database/runner/src/database_conformance/_container.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        except BaseException as error:\n            failure = (\n                self._failure_message(container, error)\n                if isinstance(error, Exception)\n                else str(error)\n            )\n            try:\n                self.close()\n            except DockerException as cleanup_error:\n                raise DatabaseBackendError(\n                    f\"{failure}\\n{self._spec.name} cleanup also failed: \"\n                    f\"{cleanup_error}\"\n                ) from error\n            if not isinstance(error, Exception) or isinstance(\n                error, DatabaseBackendError\n            ):\n                raise\n            raise DatabaseBackendError(failure) from error",
+          "path": "tools/database/runner/src/database_conformance/_container.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/da8cfccf439696b0693bf9b83e99882c54892ca3/tools/database/runner/src/database_conformance/_container.py"
+        },
+        "reviewed": {
+          "excerpt": "        except BaseException as error:\n            failure = self._failure_message(container, error)\n            try:\n                self.close()\n            except DockerException as cleanup_error:\n                raise DatabaseBackendError(\n                    f\"{failure}\\n{self._spec.name} cleanup also failed: \"\n                    f\"{cleanup_error}\"\n                ) from error\n            if isinstance(error, DatabaseBackendError):\n                raise\n            raise DatabaseBackendError(failure) from error",
+          "path": "tools/database/runner/src/database_conformance/_container.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b1af80a30a8e9b10575ec43d5a8137b420fb5749/tools/database/runner/src/database_conformance/_container.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dcPZP",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b1af80a30a8e9b10575ec43d5a8137b420fb5749/tools/database/runner/src/database_conformance/_container.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/da8cfccf439696b0693bf9b83e99882c54892ca3/tools/database/runner/src/database_conformance/_container.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        except Exception as log_error:\n            return f\"Could not read {self._spec.name} logs: {log_error}\"",
+          "path": "tools/database/runner/src/database_conformance/_container.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/da8cfccf439696b0693bf9b83e99882c54892ca3/tools/database/runner/src/database_conformance/_container.py"
+        },
+        "reviewed": {
+          "excerpt": "        except DockerException as log_error:\n            return f\"Could not read {self._spec.name} logs: {log_error}\"",
+          "path": "tools/database/runner/src/database_conformance/_container.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b1af80a30a8e9b10575ec43d5a8137b420fb5749/tools/database/runner/src/database_conformance/_container.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dcPZg",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4b53f8783faf4d8361d92f3bc9d84ec31ca87903/tools/database/runner/tests/test_database_backends.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/da8cfccf439696b0693bf9b83e99882c54892ca3/tools/database/runner/tests/test_database_backends.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/da8cfccf439696b0693bf9b83e99882c54892ca3/tools/database/runner/tests/test_database_backends.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    container = StubContainer(\n        port=HBASE_MASTER_PORT,\n        published_port=HBASE_MASTER_PORT,\n    )\n    image = StubImage()\n    image_arguments: dict[str, Any] = {}\n\n    def image_factory(**kwargs: Any) -> StubImage:\n        image_arguments.update(kwargs)\n        return image\n\n    install_stub(monkeypatch, _hbase, container)\n    monkeypatch.setattr(_hbase, \"DockerImage\", image_factory)\n    with HBase() as database:\n        assert database.variables == {\n            \"DATABASE_HOST\": \"127.0.0.1\",\n            \"DATABASE_PORT\": \"16000\",\n            \"DATABASE_NAME\": \"conformance\",\n            \"DATABASE_USER\": \"\",\n            \"DATABASE_PASSWORD\": \"\",\n        }",
+          "path": "tools/database/runner/tests/test_database_backends.py",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/da8cfccf439696b0693bf9b83e99882c54892ca3/tools/database/runner/tests/test_database_backends.py"
+        },
+        "reviewed": {
+          "excerpt": "    container = StubContainer(port=HBASE_ZOOKEEPER_PORT)\n    image = StubImage()\n    image_arguments: dict[str, Any] = {}\n\n    def image_factory(**kwargs: Any) -> StubImage:\n        image_arguments.update(kwargs)\n        return image\n\n    install_stub(monkeypatch, _hbase, container)\n    monkeypatch.setattr(_hbase, \"DockerImage\", image_factory)\n    with HBase1() as database:\n        assert database.variables == {\n            \"DATABASE_HOST\": \"127.0.0.1\",\n            \"DATABASE_PORT\": \"32768\",\n            \"DATABASE_NAME\": \"conformance\",\n            \"DATABASE_USER\": \"\",\n            \"DATABASE_PASSWORD\": \"\",\n        }",
+          "path": "tools/database/runner/tests/test_database_backends.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/4b53f8783faf4d8361d92f3bc9d84ec31ca87903/tools/database/runner/tests/test_database_backends.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dlxAD",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6824b0cc9b7bef6e683d0ba12793380daa328e76/tools/database/runner/src/database_conformance/_hbase.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6824b0cc9b7bef6e683d0ba12793380daa328e76/tools/database/runner/src/database_conformance/_container.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/da8cfccf439696b0693bf9b83e99882c54892ca3/tools/database/runner/src/database_conformance/_hbase.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/da8cfccf439696b0693bf9b83e99882c54892ca3/tools/database/runner/src/database_conformance/_container.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/49454fba6c314ee241e0fb88a1b4adf3b56e3298"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def start(self) -> HBase:\n        if self._image_owned:\n            raise DatabaseBackendError(\"HBase has already been started\")\n        self._image_owned = True\n        try:\n            try:\n                self._image.build()\n            except DockerException as error:\n                raise DatabaseBackendError(\n                    \"Could not build the HBase fixture from the Apache HBase \"\n                    f\"distribution: {error}\"\n                ) from error\n            return super().start()\n        except BaseException as error:\n            try:\n                self.close()\n            except DockerException as cleanup_error:\n                raise DatabaseBackendError(\n                    f\"{error}\\nHBase fixture cleanup also failed: \"\n                    f\"{cleanup_error}\"\n                ) from error\n            raise",
+          "path": "tools/database/runner/src/database_conformance/_hbase.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/da8cfccf439696b0693bf9b83e99882c54892ca3/tools/database/runner/src/database_conformance/_hbase.py"
+        },
+        "reviewed": {
+          "excerpt": "    def start(self) -> HBase:\n        try:\n            self._image.build()\n        except DockerException as error:\n            self._image.remove()\n            raise DatabaseBackendError(\n                \"Could not build the HBase fixture from the Apache HBase \"\n                f\"distribution: {error}\"\n            ) from error\n        return super().start()",
+          "path": "tools/database/runner/src/database_conformance/_hbase.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6824b0cc9b7bef6e683d0ba12793380daa328e76/tools/database/runner/src/database_conformance/_hbase.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6yV4WL",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/95fbe25f6d8ab779f8c320e80025ef60bb4c2d17/scenarios/database/java/hbase/native/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/95fbe25f6d8ab779f8c320e80025ef60bb4c2d17/scenarios/database/contracts/hbase.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/da8cfccf439696b0693bf9b83e99882c54892ca3/scenarios/database/contracts/hbase.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/da8cfccf439696b0693bf9b83e99882c54892ca3/scenarios/database/java/hbase/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/8db29ff2bef1e24661b3465ab8e6331f2c64f0ce"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    metrics: []\n    events: []\n\n  error:\n    spans:\n      - match:\n          kind: CLIENT\n          attributes:\n            db.system: hbase\n            db.operation: GET\n            db.hbase.table: conformance:missing",
+          "path": "scenarios/database/contracts/hbase.yaml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/da8cfccf439696b0693bf9b83e99882c54892ca3/scenarios/database/contracts/hbase.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    metrics: []\n    events: []\n\n  put:\n    spans:\n      - match:\n          kind: CLIENT\n          attributes:\n            db.system: hbase\n            db.operation: PUT\n            db.hbase.table: conformance:items",
+          "path": "scenarios/database/contracts/hbase.yaml",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/95fbe25f6d8ab779f8c320e80025ef60bb4c2d17/scenarios/database/contracts/hbase.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6zADwA",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/95fbe25f6d8ab779f8c320e80025ef60bb4c2d17/scenarios/database/java/hbase/native/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/95fbe25f6d8ab779f8c320e80025ef60bb4c2d17/scenarios/database/java/hbase/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/da8cfccf439696b0693bf9b83e99882c54892ca3/scenarios/database/java/hbase/native/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/da8cfccf439696b0693bf9b83e99882c54892ca3/scenarios/database/java/hbase/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/60e4ec581e7069b0c1335412a7b41db87acd0dae"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "otel-conformance scenarios/database/java/hbase/hbase-client/native\n```\n\nFor the repository's CI reporting mode, add `--report-only`. Semantic violations\nremain visible as warnings, while workload crashes and telemetry expectation\nmismatches still fail the run.\n\n## Native SDK integration\n\nThe [native launcher](../shared/hbase/hbase-client/native/src/main/java/HbaseNativeScenario.java) initializes",
+          "path": "scenarios/database/java/hbase/README.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/da8cfccf439696b0693bf9b83e99882c54892ca3/scenarios/database/java/hbase/README.md"
+        },
+        "reviewed": {
+          "excerpt": "otel-conformance scenarios/database/java/hbase/native\n```\n\nFor the repository's CI reporting mode, add `--report-only`. Semantic violations\nremain visible as warnings, while workload crashes and telemetry expectation\nmismatches still fail the run.\n\n## Native SDK integration\n\nThe [native launcher](native/src/main/java/HbaseNativeScenario.java) initializes",
+          "path": "scenarios/database/java/hbase/README.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/95fbe25f6d8ab779f8c320e80025ef60bb4c2d17/scenarios/database/java/hbase/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6zADwN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/95fbe25f6d8ab779f8c320e80025ef60bb4c2d17/scenarios/database/java/hbase/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/da8cfccf439696b0693bf9b83e99882c54892ca3/scenarios/database/java/hbase/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/5943b3128ae39682f817de4d8215348f9b031131"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- The native scope has no schema URL. Weaver also reports deprecated RPC/network\n  attributes, unregistered `db.hbase.table`, `db.hbase.regions`, and\n  `db.hbase.container_operations`, and instrumentation setting status OK on\n  successful spans.\n- The two-Put batch emits `db.operation=BATCH` with\n  `db.hbase.container_operations=[PUT]`. The\n  [HBase conventions](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/db/hbase.md)\n  recommend `db.operation.name=BATCH PUT` and `db.operation.batch.size=2` for\n  this workload.",
+          "path": "scenarios/database/java/hbase/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/da8cfccf439696b0693bf9b83e99882c54892ca3/scenarios/database/java/hbase/README.md"
+        },
+        "reviewed": {
+          "excerpt": "- The native scope has no schema URL. Weaver also reports deprecated RPC/network\n  attributes, unregistered `db.hbase.table`, `db.hbase.regions`, and\n  `db.hbase.container_operations`, and instrumentation setting status OK on\n  successful spans.\n\nNo native findings are waived or filtered out. The package reuses the shared",
+          "path": "scenarios/database/java/hbase/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/95fbe25f6d8ab779f8c320e80025ef60bb4c2d17/scenarios/database/java/hbase/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6zADwQ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

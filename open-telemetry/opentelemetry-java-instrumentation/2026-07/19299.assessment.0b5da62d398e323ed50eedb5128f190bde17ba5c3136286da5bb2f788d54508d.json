@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "8f433f0339f903552177a996a5b10b048764cbad9d0766bf6c44af520177fae6",
+  "input_digest": "0b5da62d398e323ed50eedb5128f190bde17ba5c3136286da5bb2f788d54508d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/81151ce430472d2d70744bb3c520144b688fb02c/.github/workflows/release.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/54ac7474550b7219396b05f1f380949ab435da8f/.github/workflows/release.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/73d42058ba3bf7fd1309838dde2a6fac9f422103"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          if ! http_status=$(curl --silent --show-error --head --output /dev/null --write-out \"%{http_code}\" \"$artifact_url\"); then\n            echo \"Failed to check whether version $VERSION is available from Maven Central\"\n            exit 1\n          fi\n          if [[ $http_status == 200 ]]; then\n            echo \"Version $VERSION is already available from Maven Central\"\n            exit 1\n          elif [[ $http_status != 404 ]]; then\n            echo \"Unexpected response from Maven Central: HTTP $http_status\"\n            exit 1\n          fi",
+          "path": ".github/workflows/release.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/54ac7474550b7219396b05f1f380949ab435da8f/.github/workflows/release.yml"
+        },
+        "reviewed": {
+          "excerpt": "          if curl --silent --head --fail \"$artifact_url\" > /dev/null; then\n            echo \"Version $VERSION is already available from Maven Central\"\n            exit 1\n          fi",
+          "path": ".github/workflows/release.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/81151ce430472d2d70744bb3c520144b688fb02c/.github/workflows/release.yml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86TEIm2",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

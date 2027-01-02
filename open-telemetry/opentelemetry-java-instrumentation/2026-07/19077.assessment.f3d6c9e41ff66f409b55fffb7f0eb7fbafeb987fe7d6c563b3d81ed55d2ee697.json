@@ -1,0 +1,158 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "25920c1170481f089e432234cb019337b76fcfb0ec9611132ba204202382f175",
+  "input_digest": "f3d6c9e41ff66f409b55fffb7f0eb7fbafeb987fe7d6c563b3d81ed55d2ee697",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c7f51d55210ff8a9d7ccc568df08c656190d8e57/instrumentation/java-http-client/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8d610e9480a400265dfd03411bdaf54683f8423d/instrumentation/java-http-client/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c7f51d55210ff8a9d7ccc568df08c656190d8e57/.github/agents/knowledge/metadata-yaml-format.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8d610e9480a400265dfd03411bdaf54683f8423d/.github/agents/knowledge/metadata-yaml-format.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c7f51d55210ff8a9d7ccc568df08c656190d8e57/instrumentation/akka/akka-http-10.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8d610e9480a400265dfd03411bdaf54683f8423d/instrumentation/akka/akka-http-10.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4cc69243e8a1449768b5e4a88929ff0ebf22326e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - declarative_name: java.common.http.client.url_template_rules\n    description: >\n      Rules for deriving low-cardinality URL templates (routes) from HTTP client request URLs. Only\n      applied when experimental HTTP client telemetry is enabled.",
+          "path": "instrumentation/java-http-client/metadata.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8d610e9480a400265dfd03411bdaf54683f8423d/instrumentation/java-http-client/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - declarative_name: java.common.http.client.url_template_rules/development\n    description: >\n      Rules for deriving low-cardinality URL templates (routes) from HTTP client request URLs. Only\n      applied when experimental HTTP client telemetry is enabled.",
+          "path": "instrumentation/java-http-client/metadata.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c7f51d55210ff8a9d7ccc568df08c656190d8e57/instrumentation/java-http-client/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86MRG82",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c7f51d55210ff8a9d7ccc568df08c656190d8e57/instrumentation-docs/readme.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8d610e9480a400265dfd03411bdaf54683f8423d/instrumentation-docs/readme.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4cc69243e8a1449768b5e4a88929ff0ebf22326e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - declarative_name: java.common.http.client.url_template_rules\n    description: Rules for deriving low-cardinality URL templates from HTTP client request URLs.\n    type: list",
+          "path": "instrumentation-docs/readme.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8d610e9480a400265dfd03411bdaf54683f8423d/instrumentation-docs/readme.md"
+        },
+        "reviewed": {
+          "excerpt": "  - declarative_name: java.common.http.client.url_template_rules/development\n    description: Rules for deriving low-cardinality URL templates from HTTP client request URLs.\n    type: list",
+          "path": "instrumentation-docs/readme.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c7f51d55210ff8a9d7ccc568df08c656190d8e57/instrumentation-docs/readme.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86MRG97",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c7f51d55210ff8a9d7ccc568df08c656190d8e57/docs/contributing/documenting-instrumentation.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8d610e9480a400265dfd03411bdaf54683f8423d/docs/contributing/documenting-instrumentation.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4cc69243e8a1449768b5e4a88929ff0ebf22326e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "configurations:\n  - declarative_name: java.common.http.client.url_template_rules\n    description: Rules for deriving low-cardinality URL templates from HTTP client request URLs.",
+          "path": "docs/contributing/documenting-instrumentation.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8d610e9480a400265dfd03411bdaf54683f8423d/docs/contributing/documenting-instrumentation.md"
+        },
+        "reviewed": {
+          "excerpt": "configurations:\n  - declarative_name: java.common.http.client.url_template_rules/development\n    description: Rules for deriving low-cardinality URL templates from HTTP client request URLs.",
+          "path": "docs/contributing/documenting-instrumentation.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c7f51d55210ff8a9d7ccc568df08c656190d8e57/docs/contributing/documenting-instrumentation.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86MRG9k",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c7f51d55210ff8a9d7ccc568df08c656190d8e57/.github/agents/knowledge/metadata-yaml-format.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8d610e9480a400265dfd03411bdaf54683f8423d/.github/agents/knowledge/metadata-yaml-format.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4cc69243e8a1449768b5e4a88929ff0ebf22326e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- declarative_name: java.common.http.client.url_template_rules\n  description: Rules for deriving low-cardinality URL templates from HTTP client request URLs.",
+          "path": ".github/agents/knowledge/metadata-yaml-format.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8d610e9480a400265dfd03411bdaf54683f8423d/.github/agents/knowledge/metadata-yaml-format.md"
+        },
+        "reviewed": {
+          "excerpt": "- declarative_name: java.common.http.client.url_template_rules/development\n  description: Rules for deriving low-cardinality URL templates from HTTP client request URLs.",
+          "path": ".github/agents/knowledge/metadata-yaml-format.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c7f51d55210ff8a9d7ccc568df08c656190d8e57/.github/agents/knowledge/metadata-yaml-format.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86MRG-e",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4cc69243e8a1449768b5e4a88929ff0ebf22326e/instrumentation/apache-httpclient/apache-httpclient-4.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4cc69243e8a1449768b5e4a88929ff0ebf22326e/instrumentation/apache-httpclient/apache-httpclient-2.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4cc69243e8a1449768b5e4a88929ff0ebf22326e/instrumentation/apache-httpclient/apache-httpclient-5.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8d610e9480a400265dfd03411bdaf54683f8423d/instrumentation/apache-httpclient/apache-httpclient-4.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8d610e9480a400265dfd03411bdaf54683f8423d/instrumentation/apache-httpclient/apache-httpclient-2.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8d610e9480a400265dfd03411bdaf54683f8423d/instrumentation/apache-httpclient/apache-httpclient-5.0/metadata.yaml"
+      ],
+      "id": "PRRT_kwDODJKVX86PV9fY",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4cc69243e8a1449768b5e4a88929ff0ebf22326e/.github/agents/knowledge/metadata-yaml-format.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8d610e9480a400265dfd03411bdaf54683f8423d/.github/agents/knowledge/metadata-yaml-format.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/646d3e9d279bfc2c75468839ed9d8cb98ea07905"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- `type`: `boolean`, `string`, `list`, `int`, `map`. Describes the **flat** form.",
+          "path": ".github/agents/knowledge/metadata-yaml-format.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8d610e9480a400265dfd03411bdaf54683f8423d/.github/agents/knowledge/metadata-yaml-format.md"
+        },
+        "reviewed": {
+          "excerpt": "- `type`: `boolean`, `string`, `list`, `integer`, `map`. Describes the **flat** form.",
+          "path": ".github/agents/knowledge/metadata-yaml-format.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4cc69243e8a1449768b5e4a88929ff0ebf22326e/.github/agents/knowledge/metadata-yaml-format.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86PWFc6",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "8b61cac794a74cc5f1ad78a32d9fcfaef8e34985dc6b0a9cd605babea1edd8f8",
+  "input_digest": "5b30d0db53e7bf44b8efc682ad03c15cc03bea908882c34f93ee294c5d129c1f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e40d2546ab31185b9be5f824da41866e2815280e/instrumentation/runtime-telemetry/library/src/testJava21/java/io/opentelemetry/instrumentation/runtimetelemetry/JfrVirtualThreadPinnedTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1645cdabdcee1491e6362c854176c14c22334820/instrumentation/runtime-telemetry/library/src/testJava21/java/io/opentelemetry/instrumentation/runtimetelemetry/JfrVirtualThreadPinnedTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ff472a4de8725532ed2dc050a4c527f03f6a3f54"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "import static java.util.concurrent.TimeUnit.SECONDS;\nimport static org.assertj.core.api.Assertions.assertThat;\n\nimport io.opentelemetry.instrumentation.runtimetelemetry.internal.Constants;\nimport io.opentelemetry.instrumentation.runtimetelemetry.internal.JfrFeature;",
+          "path": "instrumentation/runtime-telemetry/library/src/testJava21/java/io/opentelemetry/instrumentation/runtimetelemetry/JfrVirtualThreadPinnedTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1645cdabdcee1491e6362c854176c14c22334820/instrumentation/runtime-telemetry/library/src/testJava21/java/io/opentelemetry/instrumentation/runtimetelemetry/JfrVirtualThreadPinnedTest.java"
+        },
+        "reviewed": {
+          "excerpt": "import static io.opentelemetry.instrumentation.runtimetelemetry.internal.Constants.SECONDS;\nimport static java.util.concurrent.TimeUnit.SECONDS;\nimport static org.assertj.core.api.Assertions.assertThat;\n\nimport io.opentelemetry.instrumentation.runtimetelemetry.internal.JfrFeature;",
+          "path": "instrumentation/runtime-telemetry/library/src/testJava21/java/io/opentelemetry/instrumentation/runtimetelemetry/JfrVirtualThreadPinnedTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e40d2546ab31185b9be5f824da41866e2815280e/instrumentation/runtime-telemetry/library/src/testJava21/java/io/opentelemetry/instrumentation/runtimetelemetry/JfrVirtualThreadPinnedTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86MzUXy",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ff472a4de8725532ed2dc050a4c527f03f6a3f54/instrumentation/runtime-telemetry/library/src/testJava21/java/io/opentelemetry/instrumentation/runtimetelemetry/JfrVirtualThreadPinnedTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1645cdabdcee1491e6362c854176c14c22334820/instrumentation/runtime-telemetry/library/src/testJava21/java/io/opentelemetry/instrumentation/runtimetelemetry/JfrVirtualThreadPinnedTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX86NBhpy",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/74da0c3c94d475ac362b5515eb9e0a535c78a640/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/threads/VirtualThreadPinnedHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1645cdabdcee1491e6362c854176c14c22334820/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/threads/VirtualThreadPinnedHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d711619bfe5c91c90e40f1bc8d6db67909e4d72c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final String METRIC_DESCRIPTION = \"Duration of virtual thread pinning.\";",
+          "path": "instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/threads/VirtualThreadPinnedHandler.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1645cdabdcee1491e6362c854176c14c22334820/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/threads/VirtualThreadPinnedHandler.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final String METRIC_DESCRIPTION = \"Duration of virtual thread pinning\";",
+          "path": "instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/threads/VirtualThreadPinnedHandler.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/74da0c3c94d475ac362b5515eb9e0a535c78a640/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/threads/VirtualThreadPinnedHandler.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86OG7yi",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/74da0c3c94d475ac362b5515eb9e0a535c78a640/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/threads/VirtualThreadSubmitFailedHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1645cdabdcee1491e6362c854176c14c22334820/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/threads/VirtualThreadSubmitFailedHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d711619bfe5c91c90e40f1bc8d6db67909e4d72c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final String METRIC_DESCRIPTION =\n      \"Number of times a virtual thread failed to be submitted to its scheduler.\";",
+          "path": "instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/threads/VirtualThreadSubmitFailedHandler.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1645cdabdcee1491e6362c854176c14c22334820/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/threads/VirtualThreadSubmitFailedHandler.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final String METRIC_DESCRIPTION =\n      \"Number of times a virtual thread failed to be submitted to its scheduler\";",
+          "path": "instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/threads/VirtualThreadSubmitFailedHandler.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/74da0c3c94d475ac362b5515eb9e0a535c78a640/instrumentation/runtime-telemetry/library/src/main/java17/io/opentelemetry/instrumentation/runtimetelemetry/internal/threads/VirtualThreadSubmitFailedHandler.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86OG8Fe",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

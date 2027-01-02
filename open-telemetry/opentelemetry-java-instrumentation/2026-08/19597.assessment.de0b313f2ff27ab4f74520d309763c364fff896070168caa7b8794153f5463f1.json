@@ -1,0 +1,39 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "31c811d9544f10a41e4ab1e8d5ab1979404b100428fe1f1f3a73ac2108a4f8d6",
+  "input_digest": "de0b313f2ff27ab4f74520d309763c364fff896070168caa7b8794153f5463f1",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/20cc54405b9b3ed2dcc10fefbda1d9c365d936cb/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/20cc54405b9b3ed2dcc10fefbda1d9c365d936cb/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/HttpClientTestOptions.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3b6e0075c9e71931cf4bcda2cbb758fb2fd833e3/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3b6e0075c9e71931cf4bcda2cbb758fb2fd833e3/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/HttpClientTestOptions.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3b6e0075c9e71931cf4bcda2cbb758fb2fd833e3/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/AgentTestRunner.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3b6e0075c9e71931cf4bcda2cbb758fb2fd833e3/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/InstrumentationTestRunner.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/27cc8de0f6828af4af156b738243117a9cb152ce"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  public String expectedPeerService() {\n    return null;\n  }",
+          "path": "testing-common/src/main/java/io/opentelemetry/instrumentation/testing/InstrumentationTestRunner.java",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3b6e0075c9e71931cf4bcda2cbb758fb2fd833e3/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/InstrumentationTestRunner.java"
+        },
+        "reviewed": {
+          "excerpt": "          .setHasSendRequest(true)\n          .setExpectedServicePeerName(uri -> \"test-peer-service\")\n          .setHttpProtocolVersion(uri -> \"1.1\");",
+          "path": "testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/HttpClientTestOptions.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/20cc54405b9b3ed2dcc10fefbda1d9c365d936cb/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/HttpClientTestOptions.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Zbr3e",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

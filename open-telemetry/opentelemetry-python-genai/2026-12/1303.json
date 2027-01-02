@@ -1,0 +1,25 @@
+{
+  "head": "ce1f867b979f215ba772d6f9a2052abec2c2a691",
+  "merge": "012ae263f09669f2e01f8a73040ca3cade30c87b",
+  "merged": "2026-12-16T23:15:13Z",
+  "missing_roots": 0,
+  "number": 1303,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This release note claims the util dependency is `<0.5b0`, but `pyproject.toml:31` requires `>=1.4b0, <1.5`, as the preceding entry correctly states. Remove this inherited 0.4-series entry so the published release notes do not give conflicting dependency requirements.",
+      "created": "2026-12-16T22:36:04Z",
+      "hunk": "@@ -15,3 +15,47 @@ See https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/CONTR\n \n <!-- changelog start -->\n \n+## Version 1.4b0 (2026-12-16)\n+\n+### Added\n+\n+- Add support for configuring content capture modes programmatically\n+  ([#840](https://github.com/open-telemetry/opentelemetry-python-genai/pull/840))\n+- Add instrumentation for the Claude Agent SDK: one `invoke_agent` span per\n+  `query()` call, with cache-inclusive token usage, the SDK session id as\n+  `gen_ai.conversation.id`, and optional message capture.\n+  ([#1060](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1060))\n+- Add Python 3.14 and 3.15 classifiers.\n+  ([#1173](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1173))\n+\n+### Changed\n+\n+- Renamed package to `opentelemetry-instrumentation-genai-claude-agent-sdk`\n+  (imports `opentelemetry.instrumentation.genai.claude_agent_sdk`).\n+  ([#60](https://github.com/open-telemetry/opentelemetry-python-genai/pull/60))\n+- Require `opentelemetry-util-genai` from the same minor release, e.g. `>=\n+  1.4b0, <1.5`.\n+  ([#1159](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1159))\n+- Require `opentelemetry-api ~= 1.46`.\n+  ([#1175](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1175))\n+- Update `opentelemetry-util-genai` dependency range to `>= 0.4b0.dev, <0.5b0`\n+  ([#4520](https://github.com/open-telemetry/opentelemetry-python-contrib/pull/4520))",
+      "id": "PRRT_kwDOSbspP87FRyAh",
+      "opened": "2026-12-16T22:36:04Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/CHANGELOG.md",
+      "replies": [],
+      "reviewed": "ce1f867b979f215ba772d6f9a2052abec2c2a691",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1303#discussion_r4954288707"
+    }
+  ]
+}

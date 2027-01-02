@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "25547d62af1841a9db4c9db0b0a8360b0dce653a920d9adf5fa8001d56d86fdc",
+  "input_digest": "e76bfd2828956f0ea8c08242b72cd480334be426a9e4990ffdee52038cdfb8ab",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e011b49a91840316557271db94cc126c33a45fd5/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/56744e55c9ebac96cff094fdca40263bedcfa651/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9aeabb9e8e02b93e8e2e3e0d83fd5d7b6da500de"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "### ⚠️ Breaking changes to non-stable APIs and experimental telemetry\n\n- SOFA RPC's `OpenTelemetryClientFilter` and `OpenTelemetryServerFilter` move from\n  `io.opentelemetry.instrumentation.sofarpc.v5_4` to\n  `io.opentelemetry.instrumentation.sofarpc.v5_4.autoconfigure`. Automatic filter discovery is\n  unchanged.\n- Rename `NatsTelemetry.configure(Options.Builder)` to `NatsTelemetry.instrument(Options.Builder)`.\n- Vert.x Redis telemetry now preserves command casing in span names, operation names, and query\n  text. Built-in commands use lowercase, for example `get` instead of `GET`.",
+          "path": "CHANGELOG.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/56744e55c9ebac96cff094fdca40263bedcfa651/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "### ⚠️ Breaking changes to non-stable APIs and experimental telemetry\n\n- Vert.x Redis telemetry now preserves command casing in span names, operation names, and query\n  text. Built-in commands use lowercase, for example `get` instead of `GET`.",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e011b49a91840316557271db94cc126c33a45fd5/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87GSMRw",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

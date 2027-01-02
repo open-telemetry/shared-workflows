@@ -1,0 +1,99 @@
+{
+  "head": "c4b6d5405e21ddcdcad31af8e666ffbc13800d5e",
+  "merge": "0d6fad50bff32f63b0934061b05319fcf78a9a61",
+  "merged": "2026-12-15T08:14:47Z",
+  "missing_roots": 0,
+  "number": 22001,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this draft PR #22001 directly in open-telemetry/opentelemetry-java-instrumentation on its existing head `copilot/spymemcached-instrumentation`. Keep the branch assigned by GitHub Copilot cloud agent. Do not rename it or create a replacement branch. Do not open a new PR as a workaround; keep any platform-assigned follow-up branch if GitHub creates one.\n\nRecord `db.response.status_code=CANCELLED` when Spymemcached supplies a captured `StatusCode.CANCELLED`, including when the future itself is cancelled. In `SpymemcachedAttributesGetter.getDbResponseStatusCode`, do not exclude a captured status just because the future or status indicates cancellation. Return no response status when none was captured; do not synthesize one from `Future.isCancelled()` or an exception. OpenTelemetry DB semconv v1.45.0 explicitly permits synthetic client-library statuses: https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/db/database-spans.md#span-definition. Keep `getErrorType`, existing cancellation error classification and its opt-in span attribute, and other status behavior unchanged.\n\nUpdate the Spymemcached cancellation regression coverage to show a cancelled future with a captured `CANCELLED` status emits that response code while `error.type` stays absent. Also preserve coverage that cancellation without a captured status has no response status. Prefer the actual supported client cancellation and status-capture path where practical. Keep the existing success, miss, and duplicate-add expectations for both protocols. Run the focused Spymemcached checks when feasible. Do not change other clients or the source PR #21991.",
+      "created": "2026-12-14T21:23:23Z",
+      "hunk": "@@ -43,7 +43,12 @@ public String getDbOperationName(SpymemcachedRequest spymemcachedRequest) {\n   @Nullable\n   public String getDbResponseStatusCode(\n       SpymemcachedRequest request, @Nullable Object response, @Nullable Throwable error) {\n-    return getErrorStatusCode(response);\n+    if (response instanceof Future && ((Future<?>) response).isCancelled()) {\n+      return null;\n+    }\n+    OperationStatus status = SpymemcachedSingletons.getResponseStatus(response);\n+    StatusCode code = status != null ? status.getStatusCode() : null;\n+    return code == null || code == StatusCode.CANCELLED ? null : code.name();",
+      "id": "PRRT_kwDODJKVX87ED7qI",
+      "opened": "2026-12-14T21:23:23Z",
+      "path": "instrumentation/spymemcached-2.12/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedAttributesGetter.java",
+      "replies": [
+        {
+          "at": "2026-12-14T21:35:08Z",
+          "body": "Updated in c14346d3. Focused unit, integration, experimental, and formatting checks pass.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22001#discussion_r4920579651"
+        }
+      ],
+      "reviewed": "60383236cfb95c3d47809ec80b54b3868285dc90",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22001#discussion_r4920432804"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update draft PR #22001 directly in open-telemetry/opentelemetry-java-instrumentation on its existing head `copilot/spymemcached-instrumentation`. Keep the branch assigned by GitHub Copilot cloud agent. Do not rename it or create a replacement branch. Do not open a new PR as a workaround; keep any platform-assigned follow-up branch if GitHub creates one.\n\nRemove the two newly added `assertThat(future.isCancelled()).isTrue();` checks: one in `SpymemcachedTest.getCancel()` and one in `SpymemcachedPassiveStatusTest.cancelledFutureReportsCapturedStatusWithoutAnError()`. In `getCancel()`, restore the direct `lockableMemcached.asyncGet(\"test-get\").cancel(true)` call under the queue lock if the local variable is no longer needed, and remove any unused import. In the unit test keep the cancelled operation mock, the captured `CANCELLED` status, and both telemetry assertions. Leave the pre-existing `isCancelled()` assertion in `cancelledBulkFutureDoesNotReportItsExpectedStatus()` alone. Preserve the existing cancellation telemetry coverage and all production code. Keep the diff limited to this cleanup, and run the focused Spymemcached checks when feasible.",
+      "created": "2026-12-14T22:04:09Z",
+      "hunk": "@@ -374,7 +380,9 @@ void getCancel() {\n         () -> {\n           queueLock.lock();\n           try {\n-            lockableMemcached.asyncGet(\"test-get\").cancel(true);\n+            GetFuture<?> future = lockableMemcached.asyncGet(\"test-get\");\n+            future.cancel(true);\n+            assertThat(future.isCancelled()).isTrue();",
+      "id": "PRRT_kwDODJKVX87EFFW6",
+      "opened": "2026-12-14T22:04:09Z",
+      "path": "instrumentation/spymemcached-2.12/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedTest.java",
+      "replies": [
+        {
+          "at": "2026-12-14T22:10:44Z",
+          "body": "Removed the two added `isCancelled()` assertions and restored the direct cancellation call; retained the captured-status and telemetry assertions, as well as the pre-existing bulk-cancellation assertion. Focused Spymemcached tests pass. Commit: `98ef2276`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22001#discussion_r4921010389"
+        }
+      ],
+      "reviewed": "c14346d3899e4ed9325961a300196162a53261b3",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22001#discussion_r4920933815"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Add `CANCELLED` to this `@EnumSource` and delete `capturedCancelledStatusIsAResponseStatus()`. With `CANCELLED` added, the parameterized test runs the same scenario: a non-cancelled `GetFuture` with a captured `OperationStatus(false, …, CANCELLED)`, asserting the response status code and a null error type. It also checks the attributes the extractor produces, so the separate test only repeats it.\n\n**Why:** The only difference is the status message (`\"cancelled\"` vs `\"CANCELLED\"`), and neither getter reads the message. `cancelledFutureReportsCapturedStatusWithoutAnError()` stays because it covers a different branch: the `isCancelled()` path in `getErrorType`.\n\n```suggestion\n  @EnumSource(\n      value = StatusCode.class,\n      names = {\"SUCCESS\", \"ERR_NOT_FOUND\", \"ERR_EXISTS\", \"ERR_NOT_STORED\", \"CANCELLED\"})\n```",
+      "created": "2026-12-14T22:56:27Z",
+      "hunk": "@@ -124,21 +134,48 @@ void errorTypeDoesNotCallPublicResponseStatusGetter() {\n     verify(getterSpy, never()).getDbResponseStatusCode(null, null, null);\n   }\n \n+  @ParameterizedTest\n+  @EnumSource(\n+      value = StatusCode.class,\n+      names = {\"SUCCESS\", \"ERR_NOT_FOUND\", \"ERR_EXISTS\", \"ERR_NOT_STORED\"})",
+      "id": "PRRT_kwDODJKVX87EGbsJ",
+      "opened": "2026-12-14T22:56:27Z",
+      "path": "instrumentation/spymemcached-2.12/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedPassiveStatusTest.java",
+      "replies": [
+        {
+          "at": "2026-12-15T01:08:32Z",
+          "body": "Applied in c4b6d540. The focused Spymemcached unit test passes.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22001#discussion_r4922743378"
+        },
+        {
+          "at": "2026-12-15T01:47:21Z",
+          "body": "The parameterized test now covers a non-cancelled future with a captured `CANCELLED` status. The test for a future whose `isCancelled()` is true remains separate.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22001#discussion_r4923047647"
+        }
+      ],
+      "reviewed": "98ef227682c5abf94d96a62b9acb22bf96761e98",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22001#discussion_r4921523134"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update PR #22001 directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/spymemcached-instrumentation`. Keep the cloud-assigned branch; do not rename or replace it. Do not create a follow-up PR as a workaround. If GitHub assigns a follow-up branch, keep it.\n\nApply the test-only simplification from https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22001#discussion_r4921523134. In `instrumentation/spymemcached-2.12/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedPassiveStatusTest.java`, add `CANCELLED` to the existing parameterized response-status test's `@EnumSource` so the test checks a non-cancelled future with a captured `CANCELLED` status. Preserve its checks for the response code, absent `error.type`, and emitted attributes. Remove the now-duplicate `capturedCancelledStatusIsAResponseStatus()` test.\n\nKeep `cancelledFutureReportsCapturedStatusWithoutAnError()` as a separate test for a future whose `isCancelled()` is true. Leave production code, other tests, and the dashboard discussion unchanged. Run the focused Spymemcached unit test when feasible.",
+      "created": "2026-12-15T01:02:15Z",
+      "hunk": "@@ -124,21 +134,48 @@ void errorTypeDoesNotCallPublicResponseStatusGetter() {\n     verify(getterSpy, never()).getDbResponseStatusCode(null, null, null);\n   }\n \n+  @ParameterizedTest\n+  @EnumSource(\n+      value = StatusCode.class,\n+      names = {\"SUCCESS\", \"ERR_NOT_FOUND\", \"ERR_EXISTS\", \"ERR_NOT_STORED\"})",
+      "id": "PRRT_kwDODJKVX87EJGFb",
+      "opened": "2026-12-15T01:02:15Z",
+      "path": "instrumentation/spymemcached-2.12/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedPassiveStatusTest.java",
+      "replies": [
+        {
+          "at": "2026-12-15T01:08:32Z",
+          "body": "Updated in c4b6d540. The focused Spymemcached unit test passes.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22001#discussion_r4922743384"
+        }
+      ],
+      "reviewed": "98ef227682c5abf94d96a62b9acb22bf96761e98",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22001#discussion_r4922685481"
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7f475957fb1a02d2a8934d3bfa92d998491347016da31fc2f7db2d3cb2148d69",
+  "input_digest": "fdbbda32069ab70be798062f4486faca46e81a032f29cbfcf9a51729df1ab103",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/54855be4a1d517b61c5d315fc527141040036c4d/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/conformance/multimodal.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bdf50835d5c1faa2d8aec31e8d0897f896a6bc3d/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/conformance/multimodal.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/8fd29fcb373f466fbdb59f95e08731b6dad7fe0b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "import pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nfrom test_utils import fake_vllm_modules, vllm_model\n\n_IMAGE_URL = (\n    \"https://fastly.picsum.photos/id/237/200/300.jpg\"\n    \"?hmac=TmmQSbShHz9CdQm0NkEjx1Dyh_Y984R9LpNrpvH2D_U\"\n)\n\nwith fake_vllm_modules():\n    model = vllm_model()",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/conformance/multimodal.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bdf50835d5c1faa2d8aec31e8d0897f896a6bc3d/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/conformance/multimodal.py"
+        },
+        "reviewed": {
+          "excerpt": "import pathlib\nimport sys\n\nimport pytest\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))\n\nfrom test_utils import vllm_model\n\n_IMAGE_URL = (\n    \"https://fastly.picsum.photos/id/237/200/300.jpg\"\n    \"?hmac=TmmQSbShHz9CdQm0NkEjx1Dyh_Y984R9LpNrpvH2D_U\"\n)\n\n# vllm_model fakes the vllm modules for the duration of the call.\nwith pytest.MonkeyPatch.context() as monkeypatch:\n    model = vllm_model(monkeypatch)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/conformance/multimodal.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/54855be4a1d517b61c5d315fc527141040036c4d/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/conformance/multimodal.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87KNQr_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/54855be4a1d517b61c5d315fc527141040036c4d/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/conformance/inference.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bdf50835d5c1faa2d8aec31e8d0897f896a6bc3d/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/conformance/inference.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/54855be4a1d517b61c5d315fc527141040036c4d/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/conformance/agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bdf50835d5c1faa2d8aec31e8d0897f896a6bc3d/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/conformance/agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/54855be4a1d517b61c5d315fc527141040036c4d/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/conformance/chat.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bdf50835d5c1faa2d8aec31e8d0897f896a6bc3d/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/conformance/chat.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/54855be4a1d517b61c5d315fc527141040036c4d/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/conformance/conformance.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bdf50835d5c1faa2d8aec31e8d0897f896a6bc3d/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/conformance/conformance.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/8fd29fcb373f466fbdb59f95e08731b6dad7fe0b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  streamed_agent:\n    run: opentelemetry-instrument python streamed_agent.py\n    env: *agent_env\n    spans: *agent_spans\n    metrics: *agent_metrics\n    events: []\n\n  chat:\n    run: opentelemetry-instrument python chat.py",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/conformance/conformance.yaml",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bdf50835d5c1faa2d8aec31e8d0897f896a6bc3d/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/conformance/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  streamed_agent:\n    run: opentelemetry-instrument python agent.py --stream\n    env: *agent_env\n    spans: *agent_spans\n    metrics: *agent_metrics\n    events: []\n\n  chat:\n    run: opentelemetry-instrument python inference.py chat",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/conformance/conformance.yaml",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/54855be4a1d517b61c5d315fc527141040036c4d/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/conformance/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87KNQrz",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8fd29fcb373f466fbdb59f95e08731b6dad7fe0b/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/conformance/streamed_agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8fd29fcb373f466fbdb59f95e08731b6dad7fe0b/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/conformance/agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bdf50835d5c1faa2d8aec31e8d0897f896a6bc3d/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/conformance/streamed_agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bdf50835d5c1faa2d8aec31e8d0897f896a6bc3d/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/conformance/agent.py"
+      ],
+      "id": "PRRT_kwDOSbspP87KPCXK",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8fd29fcb373f466fbdb59f95e08731b6dad7fe0b/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/test_utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bdf50835d5c1faa2d8aec31e8d0897f896a6bc3d/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/test_utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8fd29fcb373f466fbdb59f95e08731b6dad7fe0b/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/test_models.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bdf50835d5c1faa2d8aec31e8d0897f896a6bc3d/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/test_models.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/4c19903907eac94188358ddbd48a84f3d119ba17"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def vllm_model(\n    text: str = \"In Paris\",\n    prompt_token_ids: list[int] | None = None,\n    output_token_ids: list[int] | None = None,\n    **model_kwargs: Any,\n) -> Any:\n    \"\"\"A ``VLLMModel`` with ``vllm`` itself stubbed.\n\n    ``VLLMModel.generate`` imports ``SamplingParams`` and\n    ``StructuredOutputsParams`` from ``vllm`` when it runs, and no test env\n    installs vllm, so callers patch both modules via ``fake_vllm_modules``.\n    Everything the wrapper reads still comes from the real ``generate``.\n    \"\"\"\n    from smolagents.models import VLLMModel\n\n    completion = SimpleNamespace(",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/test_utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bdf50835d5c1faa2d8aec31e8d0897f896a6bc3d/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/test_utils.py"
+        },
+        "reviewed": {
+          "excerpt": "def vllm_model(\n    monkeypatch: pytest.MonkeyPatch | None = None,\n    text: str = \"In Paris\",\n    prompt_token_ids: list[int] | None = None,\n    output_token_ids: list[int] | None = None,\n    **model_kwargs: Any,\n) -> Any:\n    \"\"\"A ``VLLMModel`` with ``vllm`` itself stubbed.\n\n    ``VLLMModel.generate`` imports ``SamplingParams`` and\n    ``StructuredOutputsParams`` from ``vllm`` when it runs, and no test env\n    installs vllm, so both modules are faked for the duration of the test.\n    Everything the wrapper reads still comes from the real ``generate``.\n    \"\"\"\n    from smolagents.models import VLLMModel\n\n    if monkeypatch is not None:\n        for name, module in _fake_vllm_modules().items():\n            monkeypatch.setitem(sys.modules, name, module)\n\n    completion = SimpleNamespace(",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/test_utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8fd29fcb373f466fbdb59f95e08731b6dad7fe0b/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/test_utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Kk-Hu",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

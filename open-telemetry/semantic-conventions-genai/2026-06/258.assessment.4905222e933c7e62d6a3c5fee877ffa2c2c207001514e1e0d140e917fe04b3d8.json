@@ -1,0 +1,193 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "22e5a1eeb0245a2dedeb8b89fd31defa764aeb72b645031d4a0e5fde70728f27",
+  "input_digest": "4905222e933c7e62d6a3c5fee877ffa2c2c207001514e1e0d140e917fe04b3d8",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4f89e343d36bf25b098a0b1ddadc1b51ccbde1de/schema-snapshot/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/93de98a5b1298ee6708c76ca87cb389861689732/schema-snapshot/registry.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM6HjUT5",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4f89e343d36bf25b098a0b1ddadc1b51ccbde1de/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/93de98a5b1298ee6708c76ca87cb389861689732/model/gen-ai/registry.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM6HjUT8",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4f89e343d36bf25b098a0b1ddadc1b51ccbde1de/docs/gen-ai/anthropic.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/93de98a5b1298ee6708c76ca87cb389861689732/docs/gen-ai/anthropic.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/23044b9b9afa8d1cfa402dc89a03dbc148ced95d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| [`gen_ai.request.reasoning.level`](/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When applicable. | string | The reasoning or thinking effort level requested for a GenAI model. [10] | `low`; `medium`; `high` |",
+          "path": "docs/gen-ai/anthropic.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/93de98a5b1298ee6708c76ca87cb389861689732/docs/gen-ai/anthropic.md"
+        },
+        "reviewed": {
+          "excerpt": "| [`gen_ai.request.reasoning_effort`](/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When applicable. | string | The reasoning or thinking effort level requested for a GenAI model, reflecting the provider-specific value sent in the request. [9] | `low`; `medium`; `high` |",
+          "path": "docs/gen-ai/anthropic.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4f89e343d36bf25b098a0b1ddadc1b51ccbde1de/docs/gen-ai/anthropic.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6HmC06",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4f89e343d36bf25b098a0b1ddadc1b51ccbde1de/docs/gen-ai/openai.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/93de98a5b1298ee6708c76ca87cb389861689732/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/93de98a5b1298ee6708c76ca87cb389861689732/docs/gen-ai/openai.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/93de98a5b1298ee6708c76ca87cb389861689732/docs/gen-ai/anthropic.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "**[13] `gen_ai.request.reasoning.level`:** Corresponds to the [`reasoning.effort`](https://platform.openai.com/docs/guides/reasoning#reasoning-effort) request parameter.",
+          "path": "docs/gen-ai/openai.md",
+          "source": "merged-lookup-1-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/93de98a5b1298ee6708c76ca87cb389861689732/docs/gen-ai/openai.md"
+        },
+        "reviewed": {
+          "excerpt": "**[12] `gen_ai.request.reasoning_effort`:** The value SHOULD be the exact string value sent to the provider (e.g., `low`, `medium`, `high`). When a provider uses a different parameter name for the same concept (such as OpenAI `reasoning.effort`, Google Gemini `thinking_level`, or Anthropic `effort`), the value SHOULD still be recorded under this common attribute.",
+          "path": "docs/gen-ai/openai.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4f89e343d36bf25b098a0b1ddadc1b51ccbde1de/docs/gen-ai/openai.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6HmEEf",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4f89e343d36bf25b098a0b1ddadc1b51ccbde1de/docs/gen-ai/aws-bedrock.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/93de98a5b1298ee6708c76ca87cb389861689732/docs/gen-ai/aws-bedrock.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/0094d51f3e9d263ff0a12585adbcdf1b2f5f726e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "**[11] `gen_ai.request.reasoning.level`:** The value SHOULD be the exact string value sent to the provider.\nSemantic conventions for individual providers SHOULD document which input parameter maps to this attribute.",
+          "path": "docs/gen-ai/aws-bedrock.md",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/93de98a5b1298ee6708c76ca87cb389861689732/docs/gen-ai/aws-bedrock.md"
+        },
+        "reviewed": {
+          "excerpt": "**[10] `gen_ai.request.reasoning_effort`:** The value SHOULD be the exact string value sent to the provider (e.g., `low`, `medium`, `high`). When a provider uses a different parameter name for the same concept (such as OpenAI `reasoning.effort`, Google Gemini `thinking_level`, or Anthropic `effort`), the value SHOULD still be recorded under this common attribute.",
+          "path": "docs/gen-ai/aws-bedrock.md",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4f89e343d36bf25b098a0b1ddadc1b51ccbde1de/docs/gen-ai/aws-bedrock.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6HmFo9",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4f89e343d36bf25b098a0b1ddadc1b51ccbde1de/reference/reports/inference-span.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/93de98a5b1298ee6708c76ca87cb389861689732/reference/reports/inference-span.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/3da15121c70fd7794374cd5de803189d41005b4b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| gen_ai.request.presence_penalty | [autogen], [crewai], [google-adk], [openai], [pydantic-ai] |\n| gen_ai.request.reasoning.level | [anthropic], [openai] |\n| gen_ai.request.stop_sequences | [autogen], [crewai], [google-adk], [openai], [pydantic-ai] |",
+          "path": "reference/reports/inference-span.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/93de98a5b1298ee6708c76ca87cb389861689732/reference/reports/inference-span.md"
+        },
+        "reviewed": {
+          "excerpt": "| gen_ai.request.presence_penalty | [autogen], [crewai], [google-adk], [openai], [pydantic-ai] |\n| gen_ai.request.reasoning_effort | (none) |\n| gen_ai.request.stop_sequences | [autogen], [crewai], [google-adk], [openai], [pydantic-ai] |",
+          "path": "reference/reports/inference-span.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4f89e343d36bf25b098a0b1ddadc1b51ccbde1de/reference/reports/inference-span.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6HmF1r",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3da15121c70fd7794374cd5de803189d41005b4b/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/93de98a5b1298ee6708c76ca87cb389861689732/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/2b1b3cf867b439bb3f28ca79847ce92993112c6f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        span.set_attribute(\"gen_ai.request.reasoning.level\", request_reasoning_level)\n        span.set_attribute(\n            \"gen_ai.input.messages\",\n            input_messages_json,\n        )\n        resp = client.messages.create(\n            model=request_model,\n            max_tokens=request_max_tokens,\n            messages=messages,\n            output_config={\"effort\": request_reasoning_level},\n        )",
+          "path": "reference/scenarios/anthropic/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/93de98a5b1298ee6708c76ca87cb389861689732/reference/scenarios/anthropic/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        span.set_attribute(\"gen_ai.request.reasoning.level\", \"medium\")\n        span.set_attribute(\n            \"gen_ai.input.messages\",\n            json.dumps([{\"role\": m[\"role\"], \"parts\": [{\"type\": \"text\", \"content\": m[\"content\"]}]} for m in messages]),\n        )\n        resp = client.messages.create(\n            model=request_model,\n            max_tokens=request_max_tokens,\n            messages=messages,\n        )",
+          "path": "reference/scenarios/anthropic/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/3da15121c70fd7794374cd5de803189d41005b4b/reference/scenarios/anthropic/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6H6fN5",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/3da15121c70fd7794374cd5de803189d41005b4b/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/93de98a5b1298ee6708c76ca87cb389861689732/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/2b1b3cf867b439bb3f28ca79847ce92993112c6f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        span.set_attribute(\"gen_ai.request.reasoning.level\", request_reasoning_level)\n        span.set_attribute(\"gen_ai.input.messages\", input_messages)\n        if system_instructions:\n            span.set_attribute(\"gen_ai.system_instructions\", json.dumps(system_instructions))\n        resp = client.chat.completions.create(\n            model=request_model,\n            messages=messages,\n            n=request_choice_count,\n            max_tokens=request_max_tokens,\n            temperature=request_temperature,\n            seed=request_seed,\n            stop=request_stop_sequences,\n            frequency_penalty=request_frequency_penalty,\n            presence_penalty=request_presence_penalty,\n            top_p=request_top_p,\n            reasoning_effort=request_reasoning_level,\n        )",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/93de98a5b1298ee6708c76ca87cb389861689732/reference/scenarios/openai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        span.set_attribute(\"gen_ai.request.reasoning.level\", \"medium\")\n        span.set_attribute(\"gen_ai.input.messages\", input_messages)\n        if system_instructions:\n            span.set_attribute(\"gen_ai.system_instructions\", json.dumps(system_instructions))\n        resp = client.chat.completions.create(\n            model=request_model,\n            messages=messages,\n            n=request_choice_count,\n            max_tokens=request_max_tokens,\n            temperature=request_temperature,\n            seed=request_seed,\n            stop=request_stop_sequences,\n            frequency_penalty=request_frequency_penalty,\n            presence_penalty=request_presence_penalty,\n            top_p=request_top_p,\n        )",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/3da15121c70fd7794374cd5de803189d41005b4b/reference/scenarios/openai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6H6fvy",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6KDllk",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

@@ -1,0 +1,497 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "88f64018a1bbf4e7d2b3b0d8902cb4b80a0ea970e1b07af4864232d1b00b350a",
+  "input_digest": "497e22b6848a9d7eb3ccd8186d9e76ea7c564f6f4f57b3a1c81227368978b1e7",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/82c9d34a26ee957022ae1dd7dc6f2746f7a03603/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/EmbeddedConfigFile.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/EmbeddedConfigFile.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/82c9d34a26ee957022ae1dd7dc6f2746f7a03603/instrumentation/spring/spring-boot-autoconfigure/src/testDeclarativeConfig/java/io/opentelemetry/instrumentation/spring/autoconfigure/DeclarativeConfigTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/testDeclarativeConfig/java/io/opentelemetry/instrumentation/spring/autoconfigure/DeclarativeConfigTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX85oSVQT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/15656d2bf65524aa27efeb20a230bef07610846f/instrumentation/spring/spring-boot-autoconfigure/src/testDeclarativeConfig/java/io/opentelemetry/instrumentation/spring/autoconfigure/DeclarativeConfigTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/testDeclarativeConfig/java/io/opentelemetry/instrumentation/spring/autoconfigure/DeclarativeConfigTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                      assertThat(config.getBoolean(\"bool_key\")).isTrue();\n                      assertThat(config.getBoolean(\"bool_key_with_env\")).isTrue();\n                      assertThat(config.getBoolean(\"bool_key_with_env_quoted\"))\n                          .isTrue(); // quoted \"true\" works because of coercion\n                      assertThat(config.getString(\"bool_key_with_env_quoted\")).isEqualTo(\"true\");",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/testDeclarativeConfig/java/io/opentelemetry/instrumentation/spring/autoconfigure/DeclarativeConfigTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/testDeclarativeConfig/java/io/opentelemetry/instrumentation/spring/autoconfigure/DeclarativeConfigTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                      assertThat(config.getBoolean(\"bool_key\")).isTrue();\n                      assertThat(config.getBoolean(\"bool_key_with_env\")).isTrue();\n                      assertThat(config.getBoolean(\"bool_key_with_env_quoted\"))\n                          .isTrue(); // quoted \"true\" works because of coercion",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/testDeclarativeConfig/java/io/opentelemetry/instrumentation/spring/autoconfigure/DeclarativeConfigTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/15656d2bf65524aa27efeb20a230bef07610846f/instrumentation/spring/spring-boot-autoconfigure/src/testDeclarativeConfig/java/io/opentelemetry/instrumentation/spring/autoconfigure/DeclarativeConfigTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85pNt7X",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX85upq10",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/01ee6281e488aafcf45542c385e72643e7c42674/instrumentation/spring/spring-boot-autoconfigure/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/643c34bf818f5936f16ecaba60c11fd22198c291"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  withType<Test>().configureEach {\n    systemProperty(\"testLatestDeps\", latestDepTest)\n\n    // required on jdk17\n    jvmArgs(\"--add-opens=java.base/java.lang=ALL-UNNAMED\")\n    // for @SetEnvironmentVariable\n    jvmArgs(\"--add-opens=java.base/java.util=ALL-UNNAMED\")\n    jvmArgs(\"-XX:+IgnoreUnrecognizedVMOptions\")\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  withType<Test>().configureEach {\n    // for @SetEnvironmentVariable\n    jvmArgs(\"--add-opens=java.base/java.lang=ALL-UNNAMED\")\n    jvmArgs(\"--add-opens=java.base/java.util=ALL-UNNAMED\")\n    jvmArgs(\"-XX:+IgnoreUnrecognizedVMOptions\")\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/01ee6281e488aafcf45542c385e72643e7c42674/instrumentation/spring/spring-boot-autoconfigure/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85upr2J",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/01ee6281e488aafcf45542c385e72643e7c42674/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/643c34bf818f5936f16ecaba60c11fd22198c291"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public Integer getInt(String name) {\n    Object value = simpleEntries.get(name);\n    if (value instanceof Integer) {\n      return (Integer) value;\n    }\n    if (value instanceof Long) {\n      long longValue = (Long) value;\n      if (longValue >= Integer.MIN_VALUE && longValue <= Integer.MAX_VALUE) {\n        // Unlikely to reach here since Jackson already deserializes values\n        // fitting in int range as Integer, but handle it for safety.\n        return (int) longValue;\n      }\n      return null;\n    }\n    if (value instanceof String) {\n      try {\n        return Integer.parseInt((String) value);\n      } catch (NumberFormatException e) {\n        return null;\n      }\n    }\n    return null;\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public Integer getInt(String name) {\n    Object value = simpleEntries.get(name);\n    if (value == null) {\n      return null;\n    }\n    if (value instanceof Integer) {\n      return (Integer) value;\n    }\n    if (value instanceof Long) {\n      return ((Long) value).intValue();\n    }\n    return Integer.parseInt(value.toString());\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/01ee6281e488aafcf45542c385e72643e7c42674/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85upylZ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/01ee6281e488aafcf45542c385e72643e7c42674/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/643c34bf818f5936f16ecaba60c11fd22198c291"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  private static Boolean booleanOrNull(@Nullable Object value) {\n    if (value instanceof Boolean) {\n      return (Boolean) value;\n    }\n    if (value instanceof String) {\n      if (\"true\".equalsIgnoreCase((String) value)) {\n        return true;\n      }\n      if (\"false\".equalsIgnoreCase((String) value)) {\n        return false;\n      }\n    }\n    return null;\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  private static Boolean booleanOrNull(@Nullable Object value) {\n    if (value == null) {\n      return null;\n    }\n    if (value instanceof Boolean) {\n      return (Boolean) value;\n    }\n    return Boolean.parseBoolean(value.toString());\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/01ee6281e488aafcf45542c385e72643e7c42674/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85up12M",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e27052c69d4e67248b0acd20934c32a49eb6d7b4/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/OpenTelemetryAutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e27052c69d4e67248b0acd20934c32a49eb6d7b4/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/CoercingDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/OpenTelemetryAutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringConfigProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c73e197d25ebccf31ade9cf8d366069c402e1296"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  public DeclarativeConfigProperties getInstrumentationConfig() {\n    return instrumentationConfig;\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringConfigProvider.java",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringConfigProvider.java"
+        },
+        "reviewed": {
+          "excerpt": "        DeclarativeConfigProperties instrumentationConfig =\n            ((ExtendedOpenTelemetry) sdk).getConfigProvider().getInstrumentationConfig();\n        return new SpringOpenTelemetrySdk(\n            sdk, () -> CoercingDeclarativeConfigProperties.wrap(instrumentationConfig));",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/OpenTelemetryAutoConfiguration.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e27052c69d4e67248b0acd20934c32a49eb6d7b4/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/OpenTelemetryAutoConfiguration.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85vYbD0",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e27052c69d4e67248b0acd20934c32a49eb6d7b4/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/EmbeddedConfigFile.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/EmbeddedConfigFile.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringConfigProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c73e197d25ebccf31ade9cf8d366069c402e1296"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static DeclarativeConfigProperties toConfigProperties(\n      OpenTelemetryConfigurationModel model, ComponentLoader componentLoader) {\n    Map<String, Object> configurationMap =\n        EmbeddedConfigFile.getObjectMapper()\n            .convertValue(model, new TypeReference<Map<String, Object>>() {});",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringConfigProvider.java",
+          "source": "merged-lookup-0-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringConfigProvider.java"
+        },
+        "reviewed": {
+          "excerpt": "  static OpenTelemetryConfigurationModel convertToOpenTelemetryConfigurationModel(\n      Map<String, String> flatProps) {\n    Map<String, Object> nested = convertFlatPropsToNested(flatProps);\n\n    return getObjectMapper().convertValue(nested, OpenTelemetryConfigurationModel.class);\n  }\n\n  static ObjectMapper getObjectMapper() {\n    return MAPPER;\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/EmbeddedConfigFile.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e27052c69d4e67248b0acd20934c32a49eb6d7b4/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/EmbeddedConfigFile.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85vYgLw",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX85vYvA-",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e27052c69d4e67248b0acd20934c32a49eb6d7b4/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/CoercingDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/OpenTelemetryAutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringConfigProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c73e197d25ebccf31ade9cf8d366069c402e1296"
+      ],
+      "id": "PRRT_kwDODJKVX85vYvq1",
+      "kind": "improvement",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1abe5894f8cbf3f42bce50e258c59c5552f33364/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringConfigProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringConfigProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1abe5894f8cbf3f42bce50e258c59c5552f33364/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/OpenTelemetryAutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/OpenTelemetryAutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6513c0bd0c99fa5987fe0ec0f02982f324f5e239"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static DeclarativeConfigProperties toConfigProperties(\n      OpenTelemetryConfigurationModel model, ComponentLoader componentLoader) {",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringConfigProvider.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringConfigProvider.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static DeclarativeConfigProperties toConfigProperties(\n      Object model, ComponentLoader componentLoader) {",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringConfigProvider.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1abe5894f8cbf3f42bce50e258c59c5552f33364/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringConfigProvider.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85v0bsu",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1abe5894f8cbf3f42bce50e258c59c5552f33364/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6513c0bd0c99fa5987fe0ec0f02982f324f5e239"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static boolean isPrimitive(Object object) {\n    return object instanceof String\n        || object instanceof Integer\n        || object instanceof Long\n        || object instanceof Double\n        || object instanceof Boolean;\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static boolean isPrimitive(Object object) {\n    return object instanceof String\n        || object instanceof Integer\n        || object instanceof Long\n        || object instanceof Float\n        || object instanceof Double\n        || object instanceof Boolean;\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1abe5894f8cbf3f42bce50e258c59c5552f33364/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85v0ers",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1abe5894f8cbf3f42bce50e258c59c5552f33364/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6513c0bd0c99fa5987fe0ec0f02982f324f5e239"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  private static Long longOrNull(@Nullable Object value) {\n    if (value instanceof Long) {\n      return (Long) value;\n    }\n    if (value instanceof Integer) {\n      return ((Integer) value).longValue();\n    }\n    if (value instanceof String) {\n      try {\n        return Long.parseLong((String) value);\n      } catch (NumberFormatException e) {\n        return null;\n      }\n    }\n    return null;\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  private static Long longOrNull(@Nullable Object value) {\n    if (value instanceof String) {\n      return Long.parseLong((String) value);\n    }\n    return null;\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1abe5894f8cbf3f42bce50e258c59c5552f33364/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85v0qIx",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1abe5894f8cbf3f42bce50e258c59c5552f33364/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6513c0bd0c99fa5987fe0ec0f02982f324f5e239"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (value instanceof String) {\n      try {\n        return Double.parseDouble((String) value);\n      } catch (NumberFormatException e) {\n        return null;\n      }\n    }\n    return null;\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  private static Double doubleOrNull(@Nullable Object value) {\n    if (value instanceof String) {\n      return Double.parseDouble((String) value);\n    }\n    return null;\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1abe5894f8cbf3f42bce50e258c59c5552f33364/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85v0qQ1",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1abe5894f8cbf3f42bce50e258c59c5552f33364/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/OpenTelemetryAutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1abe5894f8cbf3f42bce50e258c59c5552f33364/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringConfigProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/OpenTelemetryAutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringConfigProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a99a2c4d66c85f02996dbb6daca7ac49c39c55dd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      @Bean\n      public OpenTelemetry openTelemetry(\n          OpenTelemetryConfigurationModel model, ApplicationContext applicationContext) {\n        OpenTelemetrySdkComponentLoader componentLoader =\n            new OpenTelemetrySdkComponentLoader(applicationContext);\n        OpenTelemetrySdk sdk = DeclarativeConfiguration.create(model, componentLoader);\n        Runtime.getRuntime().addShutdownHook(new Thread(sdk::close));\n        logStart();\n        return new SpringOpenTelemetrySdk(sdk, SpringConfigProvider.create(model, componentLoader));\n      }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/OpenTelemetryAutoConfiguration.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/OpenTelemetryAutoConfiguration.java"
+        },
+        "reviewed": {
+          "excerpt": "      @Bean\n      public OpenTelemetry openTelemetry(\n          OpenTelemetryConfigurationModel model, ApplicationContext applicationContext) {\n        OpenTelemetrySdk sdk =\n            DeclarativeConfiguration.create(\n                model, new OpenTelemetrySdkComponentLoader(applicationContext));\n        Runtime.getRuntime().addShutdownHook(new Thread(sdk::close));\n        logStart();\n        return new SpringOpenTelemetrySdk(sdk, SpringConfigProvider.create(model));\n      }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/OpenTelemetryAutoConfiguration.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1abe5894f8cbf3f42bce50e258c59c5552f33364/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/OpenTelemetryAutoConfiguration.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85v0sJu",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1abe5894f8cbf3f42bce50e258c59c5552f33364/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringConfigProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1abe5894f8cbf3f42bce50e258c59c5552f33364/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/OpenTelemetryAutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringConfigProvider.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/OpenTelemetryAutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6513c0bd0c99fa5987fe0ec0f02982f324f5e239"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static SpringConfigProvider create(\n      OpenTelemetryConfigurationModel model, ComponentLoader componentLoader) {\n    return new SpringConfigProvider(model, componentLoader);\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringConfigProvider.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringConfigProvider.java"
+        },
+        "reviewed": {
+          "excerpt": "  static SpringConfigProvider create(OpenTelemetryConfigurationModel model) {\n    return new SpringConfigProvider(\n        model, ComponentLoader.forClassLoader(SpringConfigProvider.class.getClassLoader()));\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringConfigProvider.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1abe5894f8cbf3f42bce50e258c59c5552f33364/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringConfigProvider.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85v0ssh",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6513c0bd0c99fa5987fe0ec0f02982f324f5e239/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/OpenTelemetryAutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/OpenTelemetryAutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a99a2c4d66c85f02996dbb6daca7ac49c39c55dd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        OpenTelemetrySdkComponentLoader componentLoader =\n            new OpenTelemetrySdkComponentLoader(applicationContext);\n        OpenTelemetrySdk sdk = DeclarativeConfiguration.create(model, componentLoader);\n        Runtime.getRuntime().addShutdownHook(new Thread(sdk::close));\n        logStart();\n        return new SpringOpenTelemetrySdk(sdk, SpringConfigProvider.create(model, componentLoader));",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/OpenTelemetryAutoConfiguration.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/OpenTelemetryAutoConfiguration.java"
+        },
+        "reviewed": {
+          "excerpt": "        OpenTelemetrySdk sdk =\n            DeclarativeConfiguration.create(\n                model, new OpenTelemetrySdkComponentLoader(applicationContext));\n        Runtime.getRuntime().addShutdownHook(new Thread(sdk::close));\n        logStart();\n        return new SpringOpenTelemetrySdk(\n            sdk,\n            SpringConfigProvider.create(\n                model, new OpenTelemetrySdkComponentLoader(applicationContext)));",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/OpenTelemetryAutoConfiguration.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6513c0bd0c99fa5987fe0ec0f02982f324f5e239/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/OpenTelemetryAutoConfiguration.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85v1ZQ0",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6513c0bd0c99fa5987fe0ec0f02982f324f5e239/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a99a2c4d66c85f02996dbb6daca7ac49c39c55dd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  private static Boolean booleanOrNull(@Nullable Object value) {\n    if (value instanceof Boolean) {\n      return (Boolean) value;\n    }\n    if (value instanceof String) {\n      if (\"true\".equalsIgnoreCase((String) value)) {\n        return true;\n      }\n      if (\"false\".equalsIgnoreCase((String) value)) {\n        return false;\n      }\n    }\n    return null;\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  private static Boolean booleanOrNull(@Nullable Object value) {\n    if (value instanceof String) {\n      return Boolean.parseBoolean((String) value);\n    }\n    return null;\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6513c0bd0c99fa5987fe0ec0f02982f324f5e239/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85v1aLS",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a76e78f6889db5e02d2bf30ad933b959a63d47bf/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/da154b4a9eb43ee0dc39140da079b7bfe72ee574"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  private static Double doubleOrNull(@Nullable Object value) {\n    if (value instanceof Double) {\n      return (Double) value;\n    }\n    if (value instanceof Integer) {\n      return ((Integer) value).doubleValue();\n    }\n    if (value instanceof Long) {\n      return ((Long) value).doubleValue();\n    }\n    if (value instanceof String) {\n      try {\n        return Double.parseDouble((String) value);\n      } catch (NumberFormatException e) {\n        return null;\n      }\n    }\n    return null;\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  private static Double doubleOrNull(@Nullable Object value) {\n    if (value instanceof Double) {\n      return (Double) value;\n    }\n    if (value instanceof String) {\n      try {\n        return Double.parseDouble((String) value);\n      } catch (NumberFormatException e) {\n        return null;\n      }\n    }\n    return null;\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a76e78f6889db5e02d2bf30ad933b959a63d47bf/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85v3iUV",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/08b6c667349f220d22974c51b6e7a5512de117ba/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/da154b4a9eb43ee0dc39140da079b7bfe72ee574"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  private static Boolean booleanOrNull(@Nullable Object value) {\n    if (value instanceof Boolean) {\n      return (Boolean) value;\n    }\n    if (value instanceof String) {\n      if (\"true\".equalsIgnoreCase((String) value)) {\n        return true;\n      }\n      if (\"false\".equalsIgnoreCase((String) value)) {\n        return false;\n      }\n    }\n    return null;\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  private static Boolean booleanOrNull(@Nullable Object value) {\n    if (value instanceof Boolean) {\n      return (Boolean) value;\n    }\n    if (value instanceof String) {\n      return Boolean.parseBoolean((String) value);\n    }\n    return null;\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/08b6c667349f220d22974c51b6e7a5512de117ba/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85wNqj7",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/08b6c667349f220d22974c51b6e7a5512de117ba/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/da154b4a9eb43ee0dc39140da079b7bfe72ee574"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      throw new DeclarativeConfigException(\n          \"Unable to initialize SpringDeclarativeConfigProperties. Key \\\"\"\n              + key\n              + \"\\\" has unrecognized value type \"\n              + value.getClass().getName()\n              + \". Supported value types include primitives (String, Boolean, Integer, Long,\"\n              + \" Double), lists of primitives, lists of maps, and maps\");",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f7cba3b86167946b3783fb8e575f1c169aec6972/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java"
+        },
+        "reviewed": {
+          "excerpt": "      throw new DeclarativeConfigException(\n          \"Unable to initialize ExtendedConfigProperties. Key \\\"\"\n              + key\n              + \"\\\" has unrecognized object type \"\n              + value.getClass().getName());",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/08b6c667349f220d22974c51b6e7a5512de117ba/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/SpringDeclarativeConfigProperties.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85wNqkz",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

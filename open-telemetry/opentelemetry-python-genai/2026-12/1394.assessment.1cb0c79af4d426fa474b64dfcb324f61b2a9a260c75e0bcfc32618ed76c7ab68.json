@@ -1,0 +1,62 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "fee525e77c76069fe3fc17d1e5d0b8fecf6c5e7e809b7880d619dc54726fbe52",
+  "input_digest": "1cb0c79af4d426fa474b64dfcb324f61b2a9a260c75e0bcfc32618ed76c7ab68",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b60df0eae04c7318bf0c763103f327c5591afb56/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2123252ef315fe520a19730edbcf215af0daadf6/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "id": "PRRT_kwDOSbspP87I1Bk7",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b60df0eae04c7318bf0c763103f327c5591afb56/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/fetch_base.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b60df0eae04c7318bf0c763103f327c5591afb56/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_fetch_async.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b60df0eae04c7318bf0c763103f327c5591afb56/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_fetch_sync.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2123252ef315fe520a19730edbcf215af0daadf6/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2123252ef315fe520a19730edbcf215af0daadf6/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _assert_failed_fetch_span(\n    otel_mocker: OTelMocker,\n    content_mode: str,\n    error_type: str,\n    events: list[Any],\n) -> None:\n    span = _fetch_span(otel_mocker)\n    assert span.status.status_code == StatusCode.ERROR\n    assert span.attributes[\"error.type\"] == error_type\n    [duration] = [\n        point\n        for metric in otel_mocker.get_metrics_data_named(\n            \"gen_ai.client.operation.duration\"\n        )\n        for point in metric.data.data_points\n        if point.attributes[\"gen_ai.operation.name\"] == \"fetch_response\"\n    ]\n    if events[-1].event_type == \"interaction.completed\":\n        model = events[-1].interaction.model\n        assert span.attributes[\"gen_ai.response.model\"] == model\n        assert span.attributes[\"gen_ai.response.status\"] == \"completed\"\n        assert span.attributes[\"gen_ai.response.finish_reasons\"] == (\"stop\",)\n        assert span.attributes[\"gen_ai.response.service_tier\"] == \"standard\"\n        assert duration.attributes[\"gen_ai.response.model\"] == model\n    else:\n        assert \"gen_ai.response.status\" not in span.attributes\n        assert \"gen_ai.response.model\" not in duration.attributes\n    if content_mode == \"no_content_capture\":\n        assert \"gen_ai.output.messages\" not in span.attributes\n        return\n    received_text = \"\".join(\n        event.delta.text for event in events if _is_text_delta(event)\n    )\n    assert received_text\n    [message] = get_content_attribute(\n        span.attributes, \"gen_ai.output.messages\"\n    )\n    assert message[\"parts\"] == [{\"type\": \"text\", \"content\": received_text}]",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2123252ef315fe520a19730edbcf215af0daadf6/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py"
+        },
+        "reviewed": {
+          "excerpt": "    def test_break_on_completion_keeps_response_attributes(self) -> None:\n        self.configure_valid_fetch(model_name=\"gemini-2.5-pro\")\n        self.run_streaming_fetch_dropped_on_completion(\"abc-123\", stream=True)\n        span = self.otel.get_span_named(_SPAN_NAME)\n        self.assertEqual(span.attributes[\"error.type\"], \"_OTHER\")\n        self.assertEqual(\n            span.attributes[\"gen_ai.response.model\"], \"gemini-2.5-pro\"\n        )\n        self.assertEqual(\n            span.attributes[\"gen_ai.response.status\"], \"completed\"\n        )\n        self.assertEqual(\n            span.attributes[\"gen_ai.response.finish_reasons\"], (\"stop\",)\n        )\n        self.assertNotIn(\n            GenAIAttributes.GEN_AI_OUTPUT_MESSAGES, span.attributes\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/fetch_base.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b60df0eae04c7318bf0c763103f327c5591afb56/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/fetch_base.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87I1Blb",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/043eb837ff588b173ba4e719814f6e7d302322a8/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2123252ef315fe520a19730edbcf215af0daadf6/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2123252ef315fe520a19730edbcf215af0daadf6/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/50c6e029c34398ab5756079a40d3bd1ce11f0558"
+      ],
+      "example": null,
+      "id": "PRRT_kwDOSbspP87I1Q30",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "33eab5a4bceb8009c07c83f460719426ffc7522bdc53fa978c3a950c9a1dce3d",
+  "input_digest": "bf87e79c7bf6be9a8cfc21bcfa7a72912997968b220dd2c6c5eeca3bee36e4f5",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/886ad13e789051b1493f34d7c59f5ff4c55d2f2f/instrumentation/pulsar/pulsar-2.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/telemetry/PulsarBatchRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/521ae0b4112106db2109226c38593e00b44322c2/instrumentation/pulsar/pulsar-2.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/telemetry/PulsarBatchRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/521ae0b4112106db2109226c38593e00b44322c2/instrumentation/pulsar/pulsar-2.8/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/telemetry/PulsarBatchRequestSpanLinksExtractorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/521ae0b4112106db2109226c38593e00b44322c2/instrumentation/pulsar/pulsar-2.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/telemetry/BasePulsarRequest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static String getTopicName(Messages<?> messages) {\n    String topicName = null;\n    for (Message<?> message : messages) {\n      String name = message.getTopicName();\n      if (topicName == null) {\n        topicName = name;\n      } else if (!topicName.equals(name)) {\n        // this is a partitioned topic\n        // persistent://public/default/test-partition-0 persistent://public/default/test-partition-1\n        // return persistent://public/default/test\n        return stripPartitionSuffix(topicName);\n      }\n    }\n    return topicName;\n  }",
+          "path": "instrumentation/pulsar/pulsar-2.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/telemetry/PulsarBatchRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/521ae0b4112106db2109226c38593e00b44322c2/instrumentation/pulsar/pulsar-2.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/telemetry/PulsarBatchRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  private static String getTopicName(Messages<?> messages) {\n    String topicName = null;\n    String partitionedTopicName = null;\n    boolean hasVaryingTopicNames = false;\n    for (Message<?> message : messages) {\n      String name = message.getTopicName();\n      if (topicName == null) {\n        topicName = name;\n        partitionedTopicName = TopicName.get(name).getPartitionedTopicName();\n      } else if (!topicName.equals(name)) {\n        hasVaryingTopicNames = true;\n        if (!Objects.equals(partitionedTopicName, TopicName.get(name).getPartitionedTopicName())) {\n          return null;\n        }\n      }\n    }\n    return hasVaryingTopicNames ? partitionedTopicName : topicName;\n  }",
+          "path": "instrumentation/pulsar/pulsar-2.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/telemetry/PulsarBatchRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/886ad13e789051b1493f34d7c59f5ff4c55d2f2f/instrumentation/pulsar/pulsar-2.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pulsar/v2_8/telemetry/PulsarBatchRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86YbtEm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

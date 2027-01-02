@@ -1,0 +1,217 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "f7c507259358d116a7632bb8487045725847c83f660f5427a986149efc7e5241",
+  "input_digest": "d55d4e84f8ed895c55e8f1305dbe0ef003d94ec05cf0a899f6441952d6d18b01",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f0c704e7676c291d2dfcebca91d1fefdb7c501cb/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_sync_messages.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/406a9d9999cb02953c1296b6b26fccf14bb137b4/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_sync_messages.py"
+      ],
+      "id": "PRRT_kwDOSbspP86a_Lts",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f0c704e7676c291d2dfcebca91d1fefdb7c501cb/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_messages.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/406a9d9999cb02953c1296b6b26fccf14bb137b4/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_messages.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/d9f84d5ef01a845c9d4099bc7bd378fad51b37b1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "try:\n    import httpx2 as _http_lib\nexcept ImportError:\n    import httpx as _http_lib",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_messages.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/406a9d9999cb02953c1296b6b26fccf14bb137b4/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_messages.py"
+        },
+        "reviewed": {
+          "excerpt": "try:\n    import httpx\nexcept ImportError:\n    import httpx2 as httpx",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_messages.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f0c704e7676c291d2dfcebca91d1fefdb7c501cb/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_messages.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86a_Lt9",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/19ec759f568a9658ff5a5085a171a3a0c14fcc70/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/406a9d9999cb02953c1296b6b26fccf14bb137b4/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/d9f84d5ef01a845c9d4099bc7bd378fad51b37b1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _body_was_read(http_response: Any) -> bool:\n    \"\"\"Whether the body is in memory; ``content`` raises until it has been read.\"\"\"\n    if http_response is None:\n        return False\n    try:\n        http_response.content  # pylint: disable=pointless-statement\n    except _http_lib.ResponseNotRead:\n        return False\n    return True",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/_raw_response.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/406a9d9999cb02953c1296b6b26fccf14bb137b4/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/_raw_response.py"
+        },
+        "reviewed": {
+          "excerpt": "def _body_was_read(http_response: Any) -> bool:\n    \"\"\"Whether the body is in memory; ``content`` raises until it has been read.\"\"\"\n    if http_response is None:\n        return False\n    try:\n        http_response.content  # pylint: disable=pointless-statement\n    except RuntimeError as error:\n        # Anthropic 0.x and 1.x use unrelated httpx/httpx2 exception classes.\n        if type(error).__name__ == \"ResponseNotRead\":\n            return False\n        raise\n    return True",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/_raw_response.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/19ec759f568a9658ff5a5085a171a3a0c14fcc70/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/_raw_response.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86a_jDX",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/19ec759f568a9658ff5a5085a171a3a0c14fcc70/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/406a9d9999cb02953c1296b6b26fccf14bb137b4/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/d9f84d5ef01a845c9d4099bc7bd378fad51b37b1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def get_server_address_and_port(\n    client_instance: Messages | AsyncMessages,\n) -> tuple[str | None, int | None]:\n    base_client = getattr(client_instance, \"_client\", None)\n    base_url = getattr(base_client, \"base_url\", None)\n    if not base_url:\n        return None, None\n\n    server_address = getattr(base_url, \"host\", None)\n    server_port = getattr(base_url, \"port\", None)\n\n    if server_address is None:\n        parsed = urlparse(str(base_url))\n        server_address = parsed.hostname\n        server_port = parsed.port\n\n    if server_port in (80, 443):\n        server_port = None\n\n    return server_address, server_port",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/406a9d9999cb02953c1296b6b26fccf14bb137b4/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py"
+        },
+        "reviewed": {
+          "excerpt": "def get_server_address_and_port(\n    client_instance: Messages | AsyncMessages,\n) -> tuple[str | None, int | None]:\n    base_url = client_instance._client.base_url\n    port = base_url.port\n    return (\n        base_url.host or None,\n        port if port and port != 443 and port > 0 else None,\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/19ec759f568a9658ff5a5085a171a3a0c14fcc70/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86a_jDd",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/19ec759f568a9658ff5a5085a171a3a0c14fcc70/docs-requirements.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/406a9d9999cb02953c1296b6b26fccf14bb137b4/docs-requirements.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/19ec759f568a9658ff5a5085a171a3a0c14fcc70/instrumentation/opentelemetry-instrumentation-genai-anthropic/examples/manual/requirements.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/406a9d9999cb02953c1296b6b26fccf14bb137b4/instrumentation/opentelemetry-instrumentation-genai-anthropic/examples/manual/requirements.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/19ec759f568a9658ff5a5085a171a3a0c14fcc70/instrumentation/opentelemetry-instrumentation-genai-anthropic/examples/zero-code/requirements.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/406a9d9999cb02953c1296b6b26fccf14bb137b4/instrumentation/opentelemetry-instrumentation-genai-anthropic/examples/zero-code/requirements.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/d9f84d5ef01a845c9d4099bc7bd378fad51b37b1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "anthropic>=1.0.0\nopentelemetry-sdk~=1.43.0",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/examples/zero-code/requirements.txt",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/406a9d9999cb02953c1296b6b26fccf14bb137b4/instrumentation/opentelemetry-instrumentation-genai-anthropic/examples/zero-code/requirements.txt"
+        },
+        "reviewed": {
+          "excerpt": "anthropic>=0.122.0\nopentelemetry-sdk~=1.43.0",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/examples/zero-code/requirements.txt",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/19ec759f568a9658ff5a5085a171a3a0c14fcc70/instrumentation/opentelemetry-instrumentation-genai-anthropic/examples/zero-code/requirements.txt"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86a_jDk",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/19ec759f568a9658ff5a5085a171a3a0c14fcc70/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_sync_messages.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/406a9d9999cb02953c1296b6b26fccf14bb137b4/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_sync_messages.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/d9f84d5ef01a845c9d4099bc7bd378fad51b37b1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        (\"https://api.anthropic.com:443\", (\"api.anthropic.com\", None)),\n        (\"http://localhost:80\", (\"localhost\", None)),\n        (\"https://collector.example:4318\", (\"collector.example\", 4318)),\n        (\n            SimpleNamespace(host=\"custom.anthropic.test\", port=8443),\n            (\"custom.anthropic.test\", 8443),\n        ),\n    ],\n)\ndef test_get_server_address_and_port(base_url, expected):\n    client = SimpleNamespace(_client=SimpleNamespace(base_url=base_url))\n\n    assert get_server_address_and_port(client) == expected\n\n\ndef normalize_stop_reason(stop_reason):\n    \"\"\"Map Anthropic stop reasons to GenAI semconv values.\"\"\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_sync_messages.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/406a9d9999cb02953c1296b6b26fccf14bb137b4/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_sync_messages.py"
+        },
+        "reviewed": {
+          "excerpt": "_has_tools_param = \"tools\" in _create_params\n_has_thinking_param = \"thinking\" in _create_params\n\n\ndef normalize_stop_reason(stop_reason):\n    \"\"\"Map Anthropic stop reasons to GenAI semconv values.\"\"\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_sync_messages.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/19ec759f568a9658ff5a5085a171a3a0c14fcc70/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_sync_messages.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86a_jDp",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86a_j9F",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/19ec759f568a9658ff5a5085a171a3a0c14fcc70/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/406a9d9999cb02953c1296b6b26fccf14bb137b4/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/d9f84d5ef01a845c9d4099bc7bd378fad51b37b1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "try:\n    import httpx2 as _http_lib\nexcept ImportError:\n    import httpx as _http_lib\n\nfrom opentelemetry.util.genai.stream import (\n    AsyncStreamManagerWrapper,\n    AsyncStreamWrapper,\n    SyncStreamManagerWrapper,\n    SyncStreamWrapper,\n    finalize_on_aclose,\n    finalize_on_close,\n)\n\nfrom .messages_extractors import set_invocation_response_attributes\n\ntry:\n    from anthropic.lib.streaming._messages import (  # pylint: disable=no-name-in-module\n        accumulate_event as _sdk_accumulate_event,\n    )\nexcept ImportError:\n    _sdk_accumulate_event = None\n\nif TYPE_CHECKING:\n    from anthropic._streaming import AsyncStream, Stream",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/406a9d9999cb02953c1296b6b26fccf14bb137b4/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py"
+        },
+        "reviewed": {
+          "excerpt": "if TYPE_CHECKING:\n    try:\n        import httpx2 as _http_lib\n    except ImportError:\n        import httpx as _http_lib\n    from anthropic._streaming import AsyncStream, Stream",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/19ec759f568a9658ff5a5085a171a3a0c14fcc70/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86a_mCM",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86a_mMe",
+      "kind": null,
+      "original": "PRRT_kwDOSbspP86a_Lt9",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/978721b893617007c0f25e1b5f5df37d0b2decd5/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/406a9d9999cb02953c1296b6b26fccf14bb137b4/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/a964505a4eb68483eaf2cf5f1b1eb370dc855764"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def get_server_address_and_port(\n    client_instance: Messages | AsyncMessages,\n) -> tuple[str | None, int | None]:\n    base_client = getattr(client_instance, \"_client\", None)\n    base_url = getattr(base_client, \"base_url\", None)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/406a9d9999cb02953c1296b6b26fccf14bb137b4/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py"
+        },
+        "reviewed": {
+          "excerpt": "# TODO: Move this cross-instrumentation URL extraction to\n# opentelemetry-util-genai instead of maintaining provider-specific copies.\ndef get_server_address_and_port(\n    client_instance: Messages | AsyncMessages,\n) -> tuple[str | None, int | None]:\n    base_client = getattr(client_instance, \"_client\", None)\n    base_url = getattr(base_client, \"base_url\", None)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/978721b893617007c0f25e1b5f5df37d0b2decd5/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/messages_extractors.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86bBnPN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

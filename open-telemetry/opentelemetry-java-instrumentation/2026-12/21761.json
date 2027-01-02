@@ -1,0 +1,154 @@
+{
+  "head": "4d3338811946d17a19b7ee713aa81458c0c08121",
+  "merge": "59e34d31667523ce8713e570e19d7cf7d943a23d",
+  "merged": "2026-12-02T03:21:17Z",
+  "missing_roots": 0,
+  "number": 21761,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n                    // Only Jedis 2.7.2 used ProtocolCommand on this overload.\n```",
+      "created": "2026-12-01T14:42:40Z",
+      "hunk": "@@ -45,7 +45,7 @@ public void transform(TypeTransformer transformer) {\n         named(\"sendCommand\")\n             .and(\n                 takesArguments(\n-                    // Jedis 2.7.1 and 2.7.2 use ProtocolCommand in sendCommand signatures.\n+                    // Only Jedis 2.7.2 uses ProtocolCommand on this overload.",
+      "id": "PRRT_kwDODJKVX86-G7Vv",
+      "opened": "2026-12-01T14:42:40Z",
+      "path": "instrumentation/jedis/jedis-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v2_0/JedisConnectionInstrumentation.java",
+      "replies": [],
+      "reviewed": "a5451deaf2207a22575459f480e132c275fc232f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21761#discussion_r4755839880"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n/**\n * Jedis 2.7.2 declares both sendCommand overloads with ProtocolCommand, which allows custom\n * implementations as well as Protocol.Command enum values. Advice that assumes every command is\n * an enum can silently skip tracing when the agent suppresses the resulting cast failure.\n *\n * <p>This test uses the installed agent to exercise both overloads with enum and non-enum commands,\n * verifying that each produces a span with the command name and sanitized query.\n */\n class JedisProtocolCommandTest {\n```",
+      "created": "2026-12-01T20:52:22Z",
+      "hunk": "@@ -0,0 +1,93 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.jedis.v2_0;\n+\n+import static io.opentelemetry.instrumentation.testing.util.TestServerServiceMapping.expectedMappedServiceName;\n+import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.assertThat;\n+import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.equalTo;\n+import static io.opentelemetry.semconv.DbAttributes.DB_OPERATION_NAME;\n+import static io.opentelemetry.semconv.DbAttributes.DB_QUERY_TEXT;\n+import static io.opentelemetry.semconv.DbAttributes.DB_SYSTEM_NAME;\n+import static io.opentelemetry.semconv.NetworkAttributes.NETWORK_PEER_ADDRESS;\n+import static io.opentelemetry.semconv.NetworkAttributes.NETWORK_PEER_PORT;\n+import static io.opentelemetry.semconv.ServerAttributes.SERVER_ADDRESS;\n+import static io.opentelemetry.semconv.ServerAttributes.SERVER_PORT;\n+import static io.opentelemetry.semconv.incubating.DbIncubatingAttributes.DbSystemNameIncubatingValues.REDIS;\n+import static io.opentelemetry.semconv.incubating.ServerIncubatingAttributes.SERVER_SERVICE_NAME;\n+import static java.nio.charset.StandardCharsets.UTF_8;\n+\n+import io.opentelemetry.api.trace.SpanKind;\n+import io.opentelemetry.instrumentation.testing.junit.AgentInstrumentationExtension;\n+import io.opentelemetry.instrumentation.testing.junit.InstrumentationExtension;\n+import java.io.IOException;\n+import java.net.InetAddress;\n+import java.net.ServerSocket;\n+import java.net.Socket;\n+import org.junit.jupiter.api.extension.RegisterExtension;\n+import org.junit.jupiter.params.ParameterizedTest;\n+import org.junit.jupiter.params.provider.CsvSource;\n+import redis.clients.jedis.Connection;\n+import redis.clients.jedis.Protocol;\n+import redis.clients.jedis.ProtocolCommand;\n+\n+class JedisProtocolCommandTest {",
+      "id": "PRRT_kwDODJKVX86-Salf",
+      "opened": "2026-12-01T20:52:22Z",
+      "path": "instrumentation/jedis/jedis-2.0/javaagent/src/version272Test/java/io/opentelemetry/javaagent/instrumentation/jedis/v2_0/JedisProtocolCommandTest.java",
+      "replies": [],
+      "reviewed": "09e04bc123971895f1a3a7c77de70ab0f6f3fdeb",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21761#discussion_r4760822860"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n * Jedis 2.7.2 (only) declares both sendCommand overloads with ProtocolCommand, which allows custom\n```",
+      "created": "2026-12-01T20:53:06Z",
+      "hunk": "@@ -0,0 +1,101 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.jedis.v2_0;\n+\n+import static io.opentelemetry.instrumentation.testing.util.TestServerServiceMapping.expectedMappedServiceName;\n+import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.assertThat;\n+import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.equalTo;\n+import static io.opentelemetry.semconv.DbAttributes.DB_OPERATION_NAME;\n+import static io.opentelemetry.semconv.DbAttributes.DB_QUERY_TEXT;\n+import static io.opentelemetry.semconv.DbAttributes.DB_SYSTEM_NAME;\n+import static io.opentelemetry.semconv.NetworkAttributes.NETWORK_PEER_ADDRESS;\n+import static io.opentelemetry.semconv.NetworkAttributes.NETWORK_PEER_PORT;\n+import static io.opentelemetry.semconv.ServerAttributes.SERVER_ADDRESS;\n+import static io.opentelemetry.semconv.ServerAttributes.SERVER_PORT;\n+import static io.opentelemetry.semconv.incubating.DbIncubatingAttributes.DbSystemNameIncubatingValues.REDIS;\n+import static io.opentelemetry.semconv.incubating.ServerIncubatingAttributes.SERVER_SERVICE_NAME;\n+import static java.nio.charset.StandardCharsets.UTF_8;\n+\n+import io.opentelemetry.api.trace.SpanKind;\n+import io.opentelemetry.instrumentation.testing.junit.AgentInstrumentationExtension;\n+import io.opentelemetry.instrumentation.testing.junit.InstrumentationExtension;\n+import java.io.IOException;\n+import java.net.InetAddress;\n+import java.net.ServerSocket;\n+import java.net.Socket;\n+import org.junit.jupiter.api.extension.RegisterExtension;\n+import org.junit.jupiter.params.ParameterizedTest;\n+import org.junit.jupiter.params.provider.CsvSource;\n+import redis.clients.jedis.Connection;\n+import redis.clients.jedis.Protocol;\n+import redis.clients.jedis.ProtocolCommand;\n+\n+/**\n+ * Jedis 2.7.2 declares both sendCommand overloads with ProtocolCommand, which allows custom",
+      "id": "PRRT_kwDODJKVX86-Sb3z",
+      "opened": "2026-12-01T20:53:06Z",
+      "path": "instrumentation/jedis/jedis-2.0/javaagent/src/version272Test/java/io/opentelemetry/javaagent/instrumentation/jedis/v2_0/JedisProtocolCommandTest.java",
+      "replies": [],
+      "reviewed": "2dea6326e6c2e2b8223a17b14b7a142f665ad926",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21761#discussion_r4760831722"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR directly on `open-telemetry/opentelemetry-java-instrumentation:otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-05f5772ee8152be1213c1cecdb088ee1e81187c6f49d8fc55ea2a6f551af1ea5`. Keep the branch assigned by GitHub Copilot cloud agent, including any platform-assigned follow-up branch if GitHub creates one. Do not rename it, create a replacement branch, or open a separate PR as a workaround.\n\nMake only these Jedis 2.x comment updates:\n\n- In `instrumentation/jedis/jedis-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v2_0/JedisRequest.java`, document the caller guarantee next to the branch in `create(Connection, Object, List<byte[]>)`. Both `Connection.sendCommand` advice matchers restrict the first parameter to `Protocol.Command` or `ProtocolCommand`, so a valid non-enum command must implement `ProtocolCommand`. Its name comes from `getRaw()`, which provides the bytes Jedis sends as the command name. Explain the matcher guarantee rather than treating the branch as a catch-all for arbitrary objects. Do not add a runtime guard or change behavior.\n- Replace the comment above `ProtocolCommandAccess` with the reason for the lazy cached lookup. Some supported versions, including Jedis 2.0.0, lack `ProtocolCommand`. The lookup runs only on the custom-command path so enum commands can still be traced without that interface. Subsequent custom commands reuse the cached handle.\n- In `instrumentation/jedis/jedis-2.0/javaagent/src/version272Test/java/io/opentelemetry/javaagent/instrumentation/jedis/v2_0/JedisProtocolCommandTest.java`, keep the class-level regression explanation already present. Clarify that the Jedis 2.7.2-only distinction is about the two overloads the agent instruments, the no-argument and `byte[]...` forms. Retain the explanation that a custom command cannot be cast to the enum and that the installed-agent test verifies the span name and sanitized query for enum and custom commands.\n\nKeep production and test behavior unchanged. Follow the repository's formatting rules and run the focused `:instrumentation:jedis:jedis-2.0:javaagent:version272Test` if feasible.",
+      "created": "2026-12-01T21:03:22Z",
+      "hunk": "@@ -14,34 +16,64 @@\n import io.opentelemetry.instrumentation.api.semconv.network.internal.SocketAddressUtil;\n import io.opentelemetry.javaagent.instrumentation.jedis.common.JedisServerErrorContext;\n import io.opentelemetry.javaagent.instrumentation.jedis.common.JedisServerErrorRequest;\n+import java.lang.invoke.MethodHandle;\n+import java.lang.invoke.MethodHandles;\n+import java.lang.invoke.MethodType;\n import java.net.Socket;\n import java.net.SocketAddress;\n import java.util.List;\n+import java.util.logging.Logger;\n import javax.annotation.Nullable;\n import redis.clients.jedis.BinaryClient;\n import redis.clients.jedis.Connection;\n import redis.clients.jedis.Protocol;\n \n @AutoValue\n public abstract class JedisRequest implements JedisServerErrorRequest {\n+  private static final Logger logger = Logger.getLogger(JedisRequest.class.getName());\n+\n   private static final RedisCommandSanitizer sanitizer =\n       RedisCommandSanitizer.create(\n           DbConfig.isQuerySanitizationEnabled(GlobalOpenTelemetry.get(), \"jedis\"));\n   private static final int LIMIT = 32 * 1024;\n   @Nullable private SocketAddress peerAddress;\n   @Nullable private JedisServerErrorContext serverErrorContext;\n \n-  public static JedisRequest create(Connection connection, Protocol.Command command) {\n+  @Nullable\n+  static JedisRequest create(Connection connection, Object command, List<byte[]> args) {\n+    if (command instanceof Protocol.Command) {",
+      "id": "PRRT_kwDODJKVX86-SuFv",
+      "opened": "2026-12-01T21:03:21Z",
+      "path": "instrumentation/jedis/jedis-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v2_0/JedisRequest.java",
+      "replies": [
+        {
+          "at": "2026-12-01T21:14:09Z",
+          "body": "Updated the requested Jedis comments and test Javadoc; the focused `version272Test` passed. Commit: `05ee476e`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21761#discussion_r4761083621"
+        }
+      ],
+      "reviewed": "3f160a2ff1820dde82a23cf2f0579645461a3849",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21761#discussion_r4760955057"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR directly on `open-telemetry/opentelemetry-java-instrumentation:otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-05f5772ee8152be1213c1cecdb088ee1e81187c6f49d8fc55ea2a6f551af1ea5`. Keep the branch assigned by GitHub Copilot cloud agent, including any platform-assigned follow-up branch if GitHub creates one. Do not rename it, create a replacement branch, or open a separate PR as a workaround.\n\nReduce the four `create(...)` overloads in `instrumentation/jedis/jedis-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v2_0/JedisRequest.java` to one: the nullable `create(Connection, Object, List<byte[]>)` factory both `sendCommand` advices already call. Resolve the name with `Protocol.Command.name()` for enum commands and `customOperationName(command)` otherwise. Keep the comment explaining the matcher guarantee beside the custom-command branch. Return `null` if name extraction fails; otherwise construct the request with the existing sanitizer. Remove the two enum overloads and the private `String` overload. Keep `createPipeline(...)`, `createTransaction(...)`, their batching behavior, and the eager cached `ProtocolCommand.getRaw()` lookup unchanged.\n\nUpdate `JedisNetworkAttributesGetterTest` and `JedisErrorTypeTest` in the same module's `src/unitTests` source set to call the single production factory. Keep any enum or empty-argument convenience in test code, and require a non-null result where the tests need a request. Preserve existing assertions, advice behavior, telemetry, and supported Jedis versions. No unrelated cleanup.\n\nApply the module's Java formatting and run `:instrumentation:jedis:jedis-2.0:javaagent:unitTests` and `:instrumentation:jedis:jedis-2.0:javaagent:version272Test` if feasible.",
+      "created": "2026-12-02T00:19:57Z",
+      "hunk": "@@ -14,34 +16,90 @@\n import io.opentelemetry.instrumentation.api.semconv.network.internal.SocketAddressUtil;\n import io.opentelemetry.javaagent.instrumentation.jedis.common.JedisServerErrorContext;\n import io.opentelemetry.javaagent.instrumentation.jedis.common.JedisServerErrorRequest;\n+import java.lang.invoke.MethodHandle;\n+import java.lang.invoke.MethodHandles;\n+import java.lang.invoke.MethodType;\n import java.net.Socket;\n import java.net.SocketAddress;\n import java.util.List;\n+import java.util.logging.Logger;\n import javax.annotation.Nullable;\n import redis.clients.jedis.BinaryClient;\n import redis.clients.jedis.Connection;\n import redis.clients.jedis.Protocol;\n \n @AutoValue\n public abstract class JedisRequest implements JedisServerErrorRequest {\n+  private static final Logger logger = Logger.getLogger(JedisRequest.class.getName());\n+\n   private static final RedisCommandSanitizer sanitizer =\n       RedisCommandSanitizer.create(\n           DbConfig.isQuerySanitizationEnabled(GlobalOpenTelemetry.get(), \"jedis\"));\n   private static final int LIMIT = 32 * 1024;\n+  @Nullable private static final MethodHandle PROTOCOL_COMMAND_GET_RAW = findGetRawMethod();\n+\n   @Nullable private SocketAddress peerAddress;\n   @Nullable private JedisServerErrorContext serverErrorContext;\n \n-  public static JedisRequest create(Connection connection, Protocol.Command command) {\n+  @Nullable\n+  static JedisRequest create(Connection connection, Object command, List<byte[]> args) {",
+      "id": "PRRT_kwDODJKVX86-XRve",
+      "opened": "2026-12-02T00:19:57Z",
+      "path": "instrumentation/jedis/jedis-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v2_0/JedisRequest.java",
+      "replies": [
+        {
+          "at": "2026-12-02T00:31:21Z",
+          "body": "Reduced `JedisRequest` to the single nullable factory and updated both unit-test classes to use it with test-only convenience and non-null checks. Both requested test tasks passed. Commit: `09b72f94`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21761#discussion_r4763048207"
+        }
+      ],
+      "reviewed": "85971167e80a51e955ae1e1b46e20ca72f07a9cf",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21761#discussion_r4762948242"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR directly on `open-telemetry/opentelemetry-java-instrumentation:otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-05f5772ee8152be1213c1cecdb088ee1e81187c6f49d8fc55ea2a6f551af1ea5`. Keep the branch assigned by GitHub Copilot cloud agent, including any platform-assigned follow-up branch if GitHub creates one. Do not rename it, create a replacement branch, or open a separate PR as a workaround.\n\nIn `instrumentation/jedis/jedis-2.0/javaagent`, trace `Protocol.Command` enum values and explicitly skip non-enum commands. Keep both `Connection.sendCommand` overloads matched, each with the existing `redis.clients.jedis.Protocol$Command` and `redis.clients.jedis.ProtocolCommand` parameter alternatives. Keep both advice argument bindings as `Object`. In the single nullable `JedisRequest.create(Connection, Object, List<byte[]>)` factory, return `null` for non-enum values before starting instrumentation, with no failed cast, reflection, or log for this expected skip. Keep enum naming, query sanitization, and request creation unchanged. Remove the cached `ProtocolCommand.getRaw()` handle, lookup, custom name extraction, and their unused imports. Preserve the supported version range and pipeline and transaction behavior. Do not change the command sent or its result.\n\nKeep the installed-agent `version272Test` and the loopback fixture in `JedisProtocolCommandTest`. Keep the positive enum-span assertions on both overloads. Update the custom-command cases on both overloads to verify the expected Redis reply and no Jedis spans. Make the matcher comments and class Javadoc precise where relevant: in Jedis 2.x, 2.7.1 accepts `ProtocolCommand` on the `byte[]...` overload only, 2.7.2 accepts it on both matched overloads, and 2.7.3 and later 2.x use the enum signatures again. Explain why the test is pinned to 2.7.2 and which commands the agent traces. No unrelated changes.\n\nApply the module's Java formatting with `:instrumentation:jedis:jedis-2.0:javaagent:spotlessApply`, then run `:instrumentation:jedis:jedis-2.0:javaagent:unitTests` and `:instrumentation:jedis:jedis-2.0:javaagent:version272Test` if feasible.",
+      "created": "2026-12-02T00:52:10Z",
+      "hunk": "@@ -14,34 +15,80 @@\n import io.opentelemetry.instrumentation.api.semconv.network.internal.SocketAddressUtil;\n import io.opentelemetry.javaagent.instrumentation.jedis.common.JedisServerErrorContext;\n import io.opentelemetry.javaagent.instrumentation.jedis.common.JedisServerErrorRequest;\n+import java.lang.invoke.MethodHandle;\n+import java.lang.invoke.MethodHandles;\n+import java.lang.invoke.MethodType;\n import java.net.Socket;\n import java.net.SocketAddress;\n import java.util.List;\n+import java.util.logging.Logger;\n import javax.annotation.Nullable;\n import redis.clients.jedis.BinaryClient;\n import redis.clients.jedis.Connection;\n import redis.clients.jedis.Protocol;\n \n @AutoValue\n public abstract class JedisRequest implements JedisServerErrorRequest {\n+  private static final Logger logger = Logger.getLogger(JedisRequest.class.getName());\n+\n   private static final RedisCommandSanitizer sanitizer =\n       RedisCommandSanitizer.create(\n           DbConfig.isQuerySanitizationEnabled(GlobalOpenTelemetry.get(), \"jedis\"));\n   private static final int LIMIT = 32 * 1024;\n+  @Nullable private static final MethodHandle PROTOCOL_COMMAND_GET_RAW = findGetRawMethod();\n+\n   @Nullable private SocketAddress peerAddress;\n   @Nullable private JedisServerErrorContext serverErrorContext;\n \n-  public static JedisRequest create(Connection connection, Protocol.Command command) {\n-    return create(connection, command, emptyList());\n-  }\n-\n-  public static JedisRequest create(\n-      Connection connection, Protocol.Command command, List<byte[]> args) {\n-    String operationName = command.name();\n+  @Nullable\n+  static JedisRequest create(Connection connection, Object command, List<byte[]> args) {\n+    String operationName;\n+    if (command instanceof Protocol.Command) {\n+      operationName = ((Protocol.Command) command).name();\n+    } else {\n+      // Both sendCommand advice matchers restrict this argument to Protocol.Command or\n+      // ProtocolCommand, so a non-enum command here implements ProtocolCommand. Its getRaw() method\n+      // returns the bytes Jedis sends as the command name.\n+      operationName = customOperationName(command);",
+      "id": "PRRT_kwDODJKVX86-X392",
+      "opened": "2026-12-02T00:52:10Z",
+      "path": "instrumentation/jedis/jedis-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v2_0/JedisRequest.java",
+      "replies": [
+        {
+          "at": "2026-12-02T01:02:05Z",
+          "body": "Updated in 4cd23c14. Spotless, unitTests, and version272Test passed. CodeQL analysis was skipped because its database was too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21761#discussion_r4763285272"
+        }
+      ],
+      "reviewed": "09b72f94c3486a679fcf2a9ee458ec1d3aaed802",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21761#discussion_r4763211687"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The PR description says this helper caches `ProtocolCommand.getRaw()` and skips custom commands only when extraction fails, but this branch unconditionally skips every custom command; the new integration test also requires that behavior. Please update the description to state that tracing remains enum-only and remove the lookup/logging claims, or implement the described custom-command support and adjust its assertions.",
+      "created": "2026-12-02T01:06:22Z",
+      "hunk": "@@ -31,13 +29,12 @@ public abstract class JedisRequest implements JedisServerErrorRequest {\n   @Nullable private SocketAddress peerAddress;\n   @Nullable private JedisServerErrorContext serverErrorContext;\n \n-  public static JedisRequest create(Connection connection, Protocol.Command command) {\n-    return create(connection, command, emptyList());\n-  }\n-\n-  public static JedisRequest create(\n-      Connection connection, Protocol.Command command, List<byte[]> args) {\n-    String operationName = command.name();\n+  @Nullable\n+  static JedisRequest create(Connection connection, Object command, List<byte[]> args) {\n+    if (!(command instanceof Protocol.Command)) {\n+      return null;",
+      "id": "PRRT_kwDODJKVX86-YH0Y",
+      "opened": "2026-12-02T01:06:22Z",
+      "path": "instrumentation/jedis/jedis-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jedis/v2_0/JedisRequest.java",
+      "replies": [
+        {
+          "at": "2026-12-02T01:10:01Z",
+          "body": "Updated the PR description to match the intended behavior. Both overloads still trace enum commands. Custom commands still execute, but the agent skips tracing them without reflection.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21761#discussion_r4763345997"
+        }
+      ],
+      "reviewed": "4cd23c14d0b0c34671e0c23fdba6185d3294e1ac",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21761#discussion_r4763317902"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n/**\n * Jedis 2.7.1 and 2.7.2 declare {@code sendCommand} with the {@link ProtocolCommand} interface\n * instead of the {@link Protocol.Command} enum, so applications can send custom commands that are\n * not enum values. The instrumentation traces only enum commands. It skips custom commands\n * without changing their replies.\n *\n * <p>This test uses 2.7.2 because it is the only 2.x release where both instrumented overloads\n * accept the interface.\n */\n```",
+      "created": "2026-12-02T01:23:52Z",
+      "hunk": "@@ -0,0 +1,107 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.jedis.v2_0;\n+\n+import static io.opentelemetry.instrumentation.testing.util.TestServerServiceMapping.expectedMappedServiceName;\n+import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.assertThat;\n+import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.equalTo;\n+import static io.opentelemetry.semconv.DbAttributes.DB_OPERATION_NAME;\n+import static io.opentelemetry.semconv.DbAttributes.DB_QUERY_TEXT;\n+import static io.opentelemetry.semconv.DbAttributes.DB_SYSTEM_NAME;\n+import static io.opentelemetry.semconv.NetworkAttributes.NETWORK_PEER_ADDRESS;\n+import static io.opentelemetry.semconv.NetworkAttributes.NETWORK_PEER_PORT;\n+import static io.opentelemetry.semconv.ServerAttributes.SERVER_ADDRESS;\n+import static io.opentelemetry.semconv.ServerAttributes.SERVER_PORT;\n+import static io.opentelemetry.semconv.incubating.DbIncubatingAttributes.DbSystemNameIncubatingValues.REDIS;\n+import static io.opentelemetry.semconv.incubating.ServerIncubatingAttributes.SERVER_SERVICE_NAME;\n+import static java.nio.charset.StandardCharsets.UTF_8;\n+\n+import io.opentelemetry.api.trace.SpanKind;\n+import io.opentelemetry.instrumentation.testing.junit.AgentInstrumentationExtension;\n+import io.opentelemetry.instrumentation.testing.junit.InstrumentationExtension;\n+import java.io.IOException;\n+import java.net.InetAddress;\n+import java.net.ServerSocket;\n+import java.net.Socket;\n+import org.junit.jupiter.api.extension.RegisterExtension;\n+import org.junit.jupiter.params.ParameterizedTest;\n+import org.junit.jupiter.params.provider.CsvSource;\n+import redis.clients.jedis.Connection;\n+import redis.clients.jedis.Protocol;\n+import redis.clients.jedis.ProtocolCommand;\n+\n+/**\n+ * In Jedis 2.x, 2.7.1 accepts ProtocolCommand on the byte[]... sendCommand overload only, 2.7.2\n+ * accepts it on both the no-argument and byte[]... overloads, and 2.7.3 and later use enum\n+ * signatures again. This test is pinned to 2.7.2 to exercise both instrumented overloads with\n+ * Protocol.Command enum values and custom commands, which cannot be cast to the enum.\n+ *\n+ * <p>The installed agent traces enum commands with their name and sanitized query, and skips custom\n+ * commands without affecting their replies.\n+ */",
+      "id": "PRRT_kwDODJKVX86-YasZ",
+      "opened": "2026-12-02T01:23:52Z",
+      "path": "instrumentation/jedis/jedis-2.0/javaagent/src/version272Test/java/io/opentelemetry/javaagent/instrumentation/jedis/v2_0/JedisProtocolCommandTest.java",
+      "replies": [],
+      "reviewed": "4cd23c14d0b0c34671e0c23fdba6185d3294e1ac",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21761#discussion_r4763447592"
+    }
+  ]
+}

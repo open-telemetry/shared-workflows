@@ -1,0 +1,211 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "16905fa843316a8fa8baab18dbf5e540132f9c7ada5497b6552115aee18a67c9",
+  "input_digest": "2cbaed03a6e89ac7b3cde9fa71d2a2e0fc83d68891c081d1ca44f1ba78a05643",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/dcdd8663d34bb11afbf6deaf13fa36cd19d5a386/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a0a8e427f086523a9cfbd55ae30151fe6bf15f94/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/fe242e912f918cce54e4966ac0b214f19e116f78"
+      ],
+      "id": "PRRT_kwDOSbspP86RWLYN",
+      "kind": "bug",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/dcdd8663d34bb11afbf6deaf13fa36cd19d5a386/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a0a8e427f086523a9cfbd55ae30151fe6bf15f94/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/fe242e912f918cce54e4966ac0b214f19e116f78"
+      ],
+      "id": "PRRT_kwDOSbspP86RWLYq",
+      "kind": "bug",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/dcdd8663d34bb11afbf6deaf13fa36cd19d5a386/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a0a8e427f086523a9cfbd55ae30151fe6bf15f94/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/dcdd8663d34bb11afbf6deaf13fa36cd19d5a386/AGENTS.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a0a8e427f086523a9cfbd55ae30151fe6bf15f94/AGENTS.md"
+      ],
+      "id": "PRRT_kwDOSbspP86RWLZE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86Sx17b",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/59198c789496362b8695ec4c9d4e13c7c1396bbf/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a0a8e427f086523a9cfbd55ae30151fe6bf15f94/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/4892ff165a74a3c4727a79c3bb35f4b39d2139e1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def __init__(\n        self,\n        raw_response: RawResponseLike,\n        wrap_stream: Callable[[AnyStream], object],\n        finalize: Callable[[], None],\n    ) -> None:",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a0a8e427f086523a9cfbd55ae30151fe6bf15f94/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py"
+        },
+        "reviewed": {
+          "excerpt": "    def __init__(\n        self,\n        raw_response: object,\n        wrap_stream: Callable[[object], object],\n        finalize: Callable[[], None],\n    ) -> None:",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/59198c789496362b8695ec4c9d4e13c7c1396bbf/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86Sx26M",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/59198c789496362b8695ec4c9d4e13c7c1396bbf/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a0a8e427f086523a9cfbd55ae30151fe6bf15f94/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/4892ff165a74a3c4727a79c3bb35f4b39d2139e1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def __init__(\n        self,\n        raw_response: RawResponseLike,\n        wrap_stream: Callable[[AnyStream], object],\n        finalize: Callable[[], None],\n    ) -> None:\n        super().__init__(raw_response)\n        self._self_wrap_stream = wrap_stream\n        self._self_finalize: Callable[[], None] | None = finalize\n        self._self_parsed: object | None = None\n        self._install_close_fallback(raw_response)\n\n    def _install_close_fallback(self, raw_response: RawResponseLike) -> None:\n        # httpx exposes a sync ``close`` and an async ``aclose``; wrap whichever\n        # the underlying response has so the appropriate one finalizes the span.\n        http_response = raw_response.http_response",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a0a8e427f086523a9cfbd55ae30151fe6bf15f94/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py"
+        },
+        "reviewed": {
+          "excerpt": "    def __init__(\n        self,\n        raw_response: object,\n        wrap_stream: Callable[[object], object],\n        finalize: Callable[[], None],\n    ) -> None:\n        super().__init__(raw_response)\n        self._self_wrap_stream = wrap_stream\n        self._self_finalize: Callable[[], None] | None = finalize\n        self._self_parsed: object | None = None\n        self._install_close_fallback(raw_response)\n\n    def _install_close_fallback(self, raw_response: object) -> None:\n        # httpx exposes a sync ``close`` and an async ``aclose``; wrap whichever\n        # the underlying response has so the appropriate one finalizes the span.\n        http_response = getattr(raw_response, \"http_response\", None)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/59198c789496362b8695ec4c9d4e13c7c1396bbf/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86Sx8Gf",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86Sx_0A",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86SyAky",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/59198c789496362b8695ec4c9d4e13c7c1396bbf/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a0a8e427f086523a9cfbd55ae30151fe6bf15f94/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/4892ff165a74a3c4727a79c3bb35f4b39d2139e1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if isinstance(result, RawResponseLike):\n        return RawResponseStreamProxy(\n            result,\n            lambda stream: wrapper_cls(stream, invocation, capture_content),\n            finalize=invocation.stop,\n        )\n    return wrapper_cls(result, invocation, capture_content)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a0a8e427f086523a9cfbd55ae30151fe6bf15f94/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py"
+        },
+        "reviewed": {
+          "excerpt": "        if hasattr(result, \"parse\"):\n            return RawResponseStreamProxy(\n                result,\n                lambda stream: cls(stream, invocation, capture_content),\n                finalize=invocation.stop,\n            )\n        return cls(result, invocation, capture_content)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/59198c789496362b8695ec4c9d4e13c7c1396bbf/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86SyDoT",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/59198c789496362b8695ec4c9d4e13c7c1396bbf/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a0a8e427f086523a9cfbd55ae30151fe6bf15f94/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/6ec4bb8c59dcbb9388860f42d204c2b9793f437a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def wrap_stream_result(\n    wrapper_cls: StreamWrapperFactory,\n    result: Union[RawResponseLike, AnyStream],\n    invocation: GenAIInvocation,\n    capture_content: bool,\n) -> object:\n    \"\"\"Wrap a streaming call's result, deferring ``parse()`` on raw responses.\n\n    A ``with_raw_response`` result (matching ``RawResponseLike``) is wrapped so\n    its metadata resolves natively and ``parse()`` is deferred; a plain SDK\n    stream is wrapped directly.\n    \"\"\"\n    if isinstance(result, RawResponseLike):\n        return RawResponseStreamProxy(\n            result,\n            lambda stream: wrapper_cls(stream, invocation, capture_content),\n            finalize=invocation.stop,\n        )\n    return wrapper_cls(result, invocation, capture_content)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a0a8e427f086523a9cfbd55ae30151fe6bf15f94/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py"
+        },
+        "reviewed": {
+          "excerpt": "    @classmethod\n    def wrap_result(\n        cls: type,\n        result: object,\n        invocation: GenAIInvocation,\n        capture_content: bool,\n    ) -> object:\n        if hasattr(result, \"parse\"):\n            return RawResponseStreamProxy(\n                result,\n                lambda stream: cls(stream, invocation, capture_content),\n                finalize=invocation.stop,\n            )\n        return cls(result, invocation, capture_content)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/59198c789496362b8695ec4c9d4e13c7c1396bbf/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86SyGjB",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86SyJNK",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86SyKUN",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86SyM18",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86SyPuw",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/59198c789496362b8695ec4c9d4e13c7c1396bbf/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a0a8e427f086523a9cfbd55ae30151fe6bf15f94/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/4892ff165a74a3c4727a79c3bb35f4b39d2139e1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _wrap_async_close(\n        self, original: Callable[..., Awaitable[object]]\n    ) -> Callable[..., Awaitable[object]]:\n        @functools.wraps(original)\n        async def _aclose(*args: object, **kwargs: object) -> object:\n            try:\n                return await original(*args, **kwargs)\n            finally:\n                self._finalize_close_fallback()\n\n        return _aclose",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a0a8e427f086523a9cfbd55ae30151fe6bf15f94/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _wrap_async_close(\n        self, original: Callable[..., Awaitable[object]]\n    ) -> Callable[..., Awaitable[object]]:\n        async def _aclose(*args: object, **kwargs: object) -> object:\n            try:\n                return await original(*args, **kwargs)\n            finally:\n                self._finalize_close_fallback()\n\n        return _aclose",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/59198c789496362b8695ec4c9d4e13c7c1396bbf/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/_raw_response.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86SyRLy",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

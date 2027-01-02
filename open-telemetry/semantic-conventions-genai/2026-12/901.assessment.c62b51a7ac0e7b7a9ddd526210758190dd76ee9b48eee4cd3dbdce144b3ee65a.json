@@ -1,0 +1,105 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "497fac08c99195a9d917ca2f9c2c7558dd9be60521391b533d840dcf829ff09d",
+  "input_digest": "c62b51a7ac0e7b7a9ddd526210758190dd76ee9b48eee4cd3dbdce144b3ee65a",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "id": "PRRT_kwDOSUeMrM7HwKnY",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/02d53108893b45f825cf57e695973b568c714dc9/reference/scenarios/aws-bedrock/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e451ac9658dd9a5b3c14f52a865f904db2d7ba22/reference/scenarios/aws-bedrock/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/b7b4be3e5ecbeddf9d35c73b098488581d03f639"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        expect:\n          count: 1\n          attributes:\n            aws.bedrock.guardrail.id:\n              present: true",
+          "path": "reference/scenarios/aws-bedrock/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e451ac9658dd9a5b3c14f52a865f904db2d7ba22/reference/scenarios/aws-bedrock/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "        expect:\n          count: 1\n          attributes:\n            aws.bedrock.guardrail.id: sgi5gkybzqak",
+          "path": "reference/scenarios/aws-bedrock/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/02d53108893b45f825cf57e695973b568c714dc9/reference/scenarios/aws-bedrock/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7HwL_V",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b7b4be3e5ecbeddf9d35c73b098488581d03f639/reference/scenarios/aws-bedrock/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e451ac9658dd9a5b3c14f52a865f904db2d7ba22/reference/scenarios/aws-bedrock/conformance.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM7Hw8QU",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b7b4be3e5ecbeddf9d35c73b098488581d03f639/reference/scenarios/aws-bedrock/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e451ac9658dd9a5b3c14f52a865f904db2d7ba22/reference/scenarios/aws-bedrock/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/d95b0ec7c7d94dd6e000ef4c635f707b90e5cf88"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "The embeddings error handler records a correlated\n`gen_ai.client.embeddings.exception` WARN log. This scenario does not exercise that path.",
+          "path": "reference/scenarios/aws-bedrock/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e451ac9658dd9a5b3c14f52a865f904db2d7ba22/reference/scenarios/aws-bedrock/README.md"
+        },
+        "reviewed": {
+          "excerpt": "The embeddings error handler records a correlated\n`gen_ai.client.embeddings.exception` WARN log. This scenario does not exercise that path.\n\nThe `reference` case omits `aws.bedrock.guardrail.id` on Converse requests without\na guardrail. The `guardrail` case records it from the `guardrailIdentifier` in\nthe request's `guardrailConfig`, passed to `client.converse()`.",
+          "path": "reference/scenarios/aws-bedrock/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/b7b4be3e5ecbeddf9d35c73b098488581d03f639/reference/scenarios/aws-bedrock/README.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7HxYBf",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ad7043471cf4b54192f107a14256de0e325854a7/reference/scenarios/aws-bedrock/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e451ac9658dd9a5b3c14f52a865f904db2d7ba22/reference/scenarios/aws-bedrock/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ad7043471cf4b54192f107a14256de0e325854a7/reference/scenarios/aws-bedrock/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e451ac9658dd9a5b3c14f52a865f904db2d7ba22/reference/scenarios/aws-bedrock/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/fc971bec23f52f4dc37d7be372ae3677c2e4a69e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    expected_violations:\n      - id: genai_expected_attribute_missing\n        context:\n          missing_attribute: gen_ai.response.model\n          operation: embeddings\n        reason: The Titan embeddings response body does not include a model.",
+          "path": "reference/scenarios/aws-bedrock/conformance.yaml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e451ac9658dd9a5b3c14f52a865f904db2d7ba22/reference/scenarios/aws-bedrock/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    expected_violations:\n      - id: genai_expected_attribute_missing\n        context:\n          missing_attribute: aws.bedrock.guardrail.id\n          operation: chat\n        reason: The scenario does not configure a guardrail; the registry marks `aws.bedrock.guardrail.id` required on every Bedrock inference span (https://github.com/open-telemetry/semantic-conventions-genai/issues/887).\n      - id: genai_expected_attribute_missing\n        context:\n          missing_attribute: gen_ai.response.model\n          operation: embeddings\n        reason: The Titan embeddings response body does not include a model.",
+          "path": "reference/scenarios/aws-bedrock/conformance.yaml",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ad7043471cf4b54192f107a14256de0e325854a7/reference/scenarios/aws-bedrock/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7Hx1_y",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

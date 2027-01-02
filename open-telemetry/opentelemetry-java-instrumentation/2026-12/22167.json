@@ -1,0 +1,25 @@
+{
+  "head": "06f5f4f784855a80c932149926577d3fe7a5b2f1",
+  "merge": "ff79a7388a5fc21dddef2ea620a07f8f6e51bfd5",
+  "merged": "2026-12-21T14:31:01Z",
+  "missing_roots": 0,
+  "number": 22167,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "should these be made non-default?",
+      "created": "2026-12-21T14:30:20Z",
+      "hunk": "@@ -23,8 +23,18 @@ public interface GenAiAttributesGetter<REQUEST, RESPONSE> {\n   @Nullable\n   String getRequestModel(REQUEST request);\n \n+  @Nullable\n+  default String getOutputType(REQUEST request) {",
+      "id": "PRRT_kwDODJKVX87HCKwI",
+      "opened": "2026-12-21T14:30:19Z",
+      "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/genai/GenAiAttributesGetter.java",
+      "replies": [],
+      "reviewed": "06f5f4f784855a80c932149926577d3fe7a5b2f1",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22167#discussion_r5002680385"
+    }
+  ]
+}

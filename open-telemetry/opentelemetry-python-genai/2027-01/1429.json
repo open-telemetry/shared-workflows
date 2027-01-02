@@ -1,0 +1,40 @@
+{
+  "head": "c2b0fc9055b4cae57a86b4daf92928c0f201a164",
+  "merge": "6591f692d287b9ff3cdcc539eba8adae882de5cb",
+  "merged": "2027-01-01T23:36:21Z",
+  "missing_roots": 0,
+  "number": 1429,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This test calls the converter in the private `_messages` module, so it does not verify that the decoded image reaches exported telemetry. Exercise an instrumented model's public `generate()` API and assert the exported blob's type, MIME type and payload, plus absence of image content when capture is disabled, as required by the [instrumentation testing rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-29T10:44:13Z",
+      "hunk": "@@ -877,6 +877,23 @@ def test_to_input_messages_data_url_keeps_media_type() -> None:\n     assert part.mime_type == \"image/jpeg\"\n \n \n+def test_to_input_messages_decodes_image_url_data_url() -> None:\n+    url = \"data:image/jpeg;base64,aVZCT1J3MEtHZ28=\"\n+    messages = to_input_messages(",
+      "id": "PRRT_kwDOSbspP87J-axF",
+      "opened": "2026-12-29T10:44:13Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/test_models.py",
+      "replies": [],
+      "reviewed": "53b80062c9d7853015a7c353234faaaf1354904e",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1429#discussion_r5084803339"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please add a public `generate()` regression test with invalid base64 in an `image_url` data URL, asserting that the image is dropped, the text remains, and the call completes normally. Existing malformed-image tests exercise `type: image`, which takes a different decoding path, so they do not protect this newly documented behavior ([testing rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests)).",
+      "created": "2027-01-01T03:58:48Z",
+      "hunk": "@@ -142,7 +142,7 @@ def _image_part_from_element(\n             else None\n         )\n         if isinstance(url, str) and url:\n-            return UriPart(mime_type=None, modality=Modality.IMAGE, uri=url)\n+            return image_from_url(url)",
+      "id": "PRRT_kwDOSbspP87LCkam",
+      "opened": "2027-01-01T03:58:48Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/_messages.py",
+      "replies": [],
+      "reviewed": "994c2cda3fdef18162aed371962e281713763f1f",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1429#discussion_r5114556837"
+    }
+  ]
+}

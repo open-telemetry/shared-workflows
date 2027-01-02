@@ -1,0 +1,141 @@
+{
+  "head": "1a96abf093253b0b4585b12e76fd1f8112a30c09",
+  "merge": "69f625e98cf15ee4738b58a9da6bbe9a1adcd52e",
+  "merged": "2026-12-21T23:05:50Z",
+  "missing_roots": 0,
+  "number": 1337,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The conformance scenarios still use named models, so they do not validate the newly emitted `chat` and `text_completion` spans without `gen_ai.request.model`. Add model-less scenarios, including streaming, and register them in `test_conformance.py` to check bare span names, omitted model attributes, stream attributes, and duration metrics. Declare any genuine known violations rather than bypassing validation; see the [conformance rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#conformance-tests).",
+      "created": "2026-12-20T18:10:58Z",
+      "hunk": "@@ -664,11 +660,8 @@ def _start_inference(\n             if model := metadata.get(\"ls_model_name\"):\n                 request_model = str(model)\n \n-        # Skip telemetry for unsupported request models\n-        if request_model is None:\n-            return None\n-\n-        request_model = request_model.removeprefix(\"models/\")\n+        if request_model is not None:\n+            request_model = request_model.removeprefix(\"models/\")",
+      "id": "PRRT_kwDOSbspP87GugE0",
+      "opened": "2026-12-20T18:10:59Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+      "replies": [
+        {
+          "at": "2026-12-20T18:29:58Z",
+          "body": "`gen_ai.request.model` is conditionally required, so model-less spans differ from the existing scenarios only by omitting it. I don't think a separate scenario adds coverage beyond the unit tests",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1337#discussion_r4994394782"
+        }
+      ],
+      "reviewed": "c9010a8d89ffc61bcf40cf50b7c3c950d3e87a05",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1337#discussion_r4994315306"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The model-less tests omit chat invoke errors, native LLM stream completion/errors, and early-close/caller-exception cleanup for both operations; `FakeListLLM` only exercises the streaming fallback. Add sync/async public-API cases asserting finalization, unchanged exceptions, restored caller context, and stream attributes so interrupted model-less calls cannot leak invocations unnoticed. Also assert captured messages and their absence when capture is disabled in both test modules, as required by the [test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-20T18:10:58Z",
+      "hunk": "@@ -637,7 +633,7 @@ def _start_inference(\n         metadata: dict[str, Any] | None,\n         kwargs: dict[str, Any],\n         operation_name: str | None = None,\n-    ) -> InferenceInvocation | None:\n+    ) -> InferenceInvocation:",
+      "id": "PRRT_kwDOSbspP87GugEQ",
+      "opened": "2026-12-20T18:10:59Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+      "replies": [
+        {
+          "at": "2026-12-20T18:28:48Z",
+          "body": "This PR only removes the early return in `_start_inference`. Errors, abandoned streams, caller exceptions and content capture go through the same code as named models and are covered by the existing tests. The new tests cover the model-less start and stop on each entry point, plus chat stream and LLM errors.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1337#discussion_r4994390500"
+        }
+      ],
+      "reviewed": "c9010a8d89ffc61bcf40cf50b7c3c950d3e87a05",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1337#discussion_r4994315255"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This newly admits model-less custom models, whose class-derived `ls_provider` values (for example `fakelistchatmodel`) pass through `normalize_provider` unchanged (`utils.py:87`) and are emitted as `gen_ai.provider.name`. A class name is not a model-provider identity; record `unknown` when the provider cannot be resolved.",
+      "created": "2026-12-20T18:10:58Z",
+      "hunk": "@@ -664,11 +660,8 @@ def _start_inference(\n             if model := metadata.get(\"ls_model_name\"):\n                 request_model = str(model)\n \n-        # Skip telemetry for unsupported request models\n-        if request_model is None:\n-            return None\n-\n-        request_model = request_model.removeprefix(\"models/\")\n+        if request_model is not None:",
+      "id": "PRRT_kwDOSbspP87GugEc",
+      "opened": "2026-12-20T18:10:59Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+      "replies": [
+        {
+          "at": "2026-12-20T18:29:27Z",
+          "body": "Class derived `ls_provider` values aren't new here: named custom models get them too (noted under known gaps). Mapping unrecognised values to `unknown` would also drop real providers that aren't in the override map, so I'd rather handle that separately",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1337#discussion_r4994392827"
+        }
+      ],
+      "reviewed": "c9010a8d89ffc61bcf40cf50b7c3c950d3e87a05",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1337#discussion_r4994315271"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Removing the skip also sends successful metadata-free chat responses through `on_llm_end`, which defaults a missing finish reason to `\"error\"`. Thus the newly traced `FakeListChatModel` calls emit `gen_ai.response.finish_reasons=[\"error\"]` despite succeeding. Leave unavailable finish reasons unset and add an assertion for these successful model-less calls.",
+      "created": "2026-12-20T18:10:58Z",
+      "hunk": "@@ -664,11 +660,8 @@ def _start_inference(\n             if model := metadata.get(\"ls_model_name\"):\n                 request_model = str(model)\n \n-        # Skip telemetry for unsupported request models\n-        if request_model is None:\n-            return None\n-\n-        request_model = request_model.removeprefix(\"models/\")\n+        if request_model is not None:\n+            request_model = request_model.removeprefix(\"models/\")",
+      "id": "PRRT_kwDOSbspP87GugEn",
+      "opened": "2026-12-20T18:10:59Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+      "replies": [
+        {
+          "at": "2026-12-20T18:29:43Z",
+          "body": "Good catch. The `\"error\"` fallback predates this PR and also applies to named chat models whose responses carry no finish reason. I'll follow up with a separate fix so it can be reviewed on its own.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1337#discussion_r4994393851"
+        },
+        {
+          "at": "2026-12-21T21:42:38Z",
+          "body": "Correction: the `\"error\"` fallback is intentional and follows semconv (see #705), so I won't be changing it",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1337#discussion_r5008350960"
+        }
+      ],
+      "reviewed": "c9010a8d89ffc61bcf40cf50b7c3c950d3e87a05",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1337#discussion_r4994315288"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "Could this existing agent test also assert that `chat` is a child of the agent span and that `gen_ai.invoke_agent.inference_calls` records one call? The span-name list alone doesn’t verify either.",
+      "created": "2026-12-21T16:43:07Z",
+      "hunk": "@@ -135,8 +135,8 @@ def test_create_agent_root(\n     expected_span_name = (\n         f\"invoke_agent {expected_name}\" if expected_name else \"invoke_agent\"\n     )\n-    assert [span.name for span in spans] == [expected_span_name]\n-    agent_span = spans[0]\n+    assert [span.name for span in spans] == [\"chat\", expected_span_name]",
+      "id": "PRRT_kwDOSbspP87HGxZh",
+      "opened": "2026-12-21T16:43:07Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_agent_classification_corpus.py",
+      "replies": [
+        {
+          "at": "2026-12-21T21:22:01Z",
+          "body": "Good point. Added both. The chat span's parent is the agent span, and `gen_ai.invoke_agent.inference_calls` records one call",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1337#discussion_r5008128094"
+        }
+      ],
+      "reviewed": "1868a0c22a1b029fdcfe65d7b0c057d573c5da0d",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1337#discussion_r5004672983"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new model-less path now reaches content-only work even when capture is disabled: `on_chat_model_start` builds a flattened message list before its capture check (`callback_handler.py:589`), and `_start_inference` prepares tool definitions without checking capture (`callback_handler.py:736`). Gate these constructions so disabling capture avoids the extraction and allocation.",
+      "created": "2026-12-21T21:27:53Z",
+      "hunk": "@@ -664,11 +660,8 @@ def _start_inference(\n             if model := metadata.get(\"ls_model_name\"):\n                 request_model = str(model)\n \n-        # Skip telemetry for unsupported request models\n-        if request_model is None:\n-            return None\n-\n-        request_model = request_model.removeprefix(\"models/\")\n+        if request_model is not None:\n+            request_model = request_model.removeprefix(\"models/\")",
+      "id": "PRRT_kwDOSbspP87HO4EQ",
+      "opened": "2026-12-21T21:27:54Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+      "replies": [
+        {
+          "at": "2026-12-21T21:35:46Z",
+          "body": "Both spots are the same on `main` and run for named models too, so this isn't specific to model-less calls. Nothing is recorded when capture is disabled. It's only some extra work. I'd keep it out of this PR since gating it changes the path for every model",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1337#discussion_r5008277123"
+        }
+      ],
+      "reviewed": "1a96abf093253b0b4585b12e76fd1f8112a30c09",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1337#discussion_r5008192941"
+    }
+  ]
+}

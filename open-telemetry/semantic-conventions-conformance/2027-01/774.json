@@ -1,0 +1,31 @@
+{
+  "head": "05cd2fbf55bf8a49a5f0b35b7197a133fd57f501",
+  "merge": "5b9d8e62bb2e54cc687516eb802c76fa83f6ac61",
+  "merged": "2027-01-02T01:04:49Z",
+  "missing_roots": 0,
+  "number": 774,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "adityareddy-dev"
+      },
+      "body": "If `expected.context` is explicitly set to `{}` for a `contract_attribute_mismatch` scenario, since `all(...)` on an empty `expected.context.items()` evaluates to `True`, it will still match all findings with context keys, as if it wasn't specified. Would it make sense to do this `if expected.context and ...` check, so that if the `context` is specified as `{}` it will fall through to the exact empty context check, while if it's non-empty and only contains the `attribute_key` it will still match across every `scenario` and `match`?\n\nI tested this locally and specified `context: {}` for a `contract_attribute_mismatch` scenario and it still allowed mismatches on `db.namespace` and `db.response.status_code` through in strict mode, rather than failing. In `_spec.py` and the runner README, it says that an explicit `context: {}` should be for findings with no context.",
+      "created": "2026-12-29T04:12:36Z",
+      "hunk": "@@ -480,7 +499,14 @@ def _matches(\n         return False\n     if expected.context is None:  # declared without one: any context matches\n         return True\n-    return (violation.get(\"context\") or {}) == dict(expected.context)\n+    context = cast(\"Mapping[str, object]\", violation.get(\"context\") or {})\n+    if expected.id in CONTRACT_ATTRIBUTE_IDS:\n+        # Leaving out scenario or match accepts the gap on every one.\n+        return all(\n+            key in context and context[key] == value\n+            for key, value in expected.context.items()\n+        )",
+      "id": "PRRT_kwDOTuzK5c7J3YXn",
+      "opened": "2026-12-29T04:12:36Z",
+      "path": "tools/runner/src/opentelemetry/conformance/_checks.py",
+      "replies": [
+        {
+          "at": "2026-12-29T22:37:30Z",
+          "body": "Good catch, addressed in https://github.com/open-telemetry/semantic-conventions-conformance/commit/6560b76368311d9d4ba02d06da71d284a8da851d",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/774#discussion_r5091941174"
+        }
+      ],
+      "reviewed": "aece186ed16781d1ec652ead6c54dc131ff85d92",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/774#discussion_r5081787534"
+    }
+  ]
+}

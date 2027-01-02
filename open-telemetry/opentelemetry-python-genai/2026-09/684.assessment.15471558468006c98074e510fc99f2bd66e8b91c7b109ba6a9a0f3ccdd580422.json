@@ -1,0 +1,32 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c77bf51e2d533744792c0a69b762468a9bcf8d83f68820cde13581c4c72b1047",
+  "input_digest": "15471558468006c98074e510fc99f2bd66e8b91c7b109ba6a9a0f3ccdd580422",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6c366d5985ad9053e004ed278da8d87e027444fb/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d29d0c1c21f5ec0d2f36e1e522cb8c64eaecadd8/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py"
+      ],
+      "id": "PRRT_kwDOSbspP86hpLpm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6c366d5985ad9053e004ed278da8d87e027444fb/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d29d0c1c21f5ec0d2f36e1e522cb8c64eaecadd8/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/d29d0c1c21f5ec0d2f36e1e522cb8c64eaecadd8"
+      ],
+      "id": "PRRT_kwDOSbspP86hpLqG",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

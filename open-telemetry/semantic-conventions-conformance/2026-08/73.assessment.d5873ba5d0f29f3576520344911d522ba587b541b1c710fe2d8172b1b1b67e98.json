@@ -1,0 +1,112 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "6ae3d9c90892642cbb732dde5ad4e115dc4bd79d59dab84968738d7daa0c7708",
+  "input_digest": "d5873ba5d0f29f3576520344911d522ba587b541b1c710fe2d8172b1b1b67e98",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dbc067cf6968e408b3b73ed863cfb50bc5480476/scenarios/http/python/urllib3/scenarios/client.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f74bca5ce9f44064eb5b95fdbdbe4d64e2e4536b/scenarios/http/python/urllib3/scenarios/client.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/d7c42fb3a9f88d4c142f2957df63d44d9e45860c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    with urllib3.PoolManager(timeout=REQUEST_TIMEOUT_SECONDS) as pool:\n\n        def send(method: str, url: str, body: str | None) -> tuple[int, str]:\n            # urllib3 falls back to the pool's own headers only when this\n            # argument is None, so every header the request needs has to be\n            # named here.\n            response = pool.request(\n                method,\n                url,\n                body=None if body is None else body.encode(),\n                headers=client_headers(body),\n            )",
+          "path": "scenarios/http/python/urllib3/scenarios/client.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f74bca5ce9f44064eb5b95fdbdbe4d64e2e4536b/scenarios/http/python/urllib3/scenarios/client.py"
+        },
+        "reviewed": {
+          "excerpt": "    with urllib3.PoolManager(\n        headers={\"User-Agent\": USER_AGENT},\n        timeout=_REQUEST_TIMEOUT_SECONDS,\n    ) as pool:\n\n        def send(method: str, url: str, body: str | None) -> tuple[int, str]:\n            headers = (\n                {\"Content-Type\": CONTENT_TYPE} if body is not None else {}\n            )\n            response = pool.request(\n                method,\n                url,\n                body=None if body is None else body.encode(),\n                headers=headers,\n            )",
+          "path": "scenarios/http/python/urllib3/scenarios/client.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/dbc067cf6968e408b3b73ed863cfb50bc5480476/scenarios/http/python/urllib3/scenarios/client.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6bgi_i",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/10af73a86066117f8a7da999293d903a20ea35ce/scenarios/http/python/shared/asgi_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f74bca5ce9f44064eb5b95fdbdbe4d64e2e4536b/scenarios/http/python/shared/asgi_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/b57466559c2c7622c25ae56cf2d20f19b29438f3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    serve_task = asyncio.create_task(server.serve())\n    eof_task = asyncio.create_task(_wait_for_eof())\n    try:\n        done, _ = await asyncio.wait(\n            (serve_task, eof_task),\n            return_when=asyncio.FIRST_COMPLETED,\n        )\n        for task in done:\n            task.result()\n    finally:\n        eof_task.cancel()\n        server.should_exit = True\n        await asyncio.gather(serve_task, return_exceptions=True)",
+          "path": "scenarios/http/python/shared/asgi_server.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f74bca5ce9f44064eb5b95fdbdbe4d64e2e4536b/scenarios/http/python/shared/asgi_server.py"
+        },
+        "reviewed": {
+          "excerpt": "    task = asyncio.create_task(server.serve())\n    try:\n        await asyncio.to_thread(wait_for_eof)\n    finally:\n        server.should_exit = True\n        await task",
+          "path": "scenarios/http/python/shared/asgi_server.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/10af73a86066117f8a7da999293d903a20ea35ce/scenarios/http/python/shared/asgi_server.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6b7fDQ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/10af73a86066117f8a7da999293d903a20ea35ce/scenarios/http/python/aiohttp/scenarios/client.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f74bca5ce9f44064eb5b95fdbdbe4d64e2e4536b/scenarios/http/python/aiohttp/scenarios/client.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "async def _run() -> None:\n    async with aiohttp.ClientSession(\n        timeout=aiohttp.ClientTimeout(total=REQUEST_TIMEOUT_SECONDS),\n        trust_env=False,\n    ) as session:\n\n        async def send(\n            method: str, url: str, body: str | None\n        ) -> tuple[int, str]:\n            async with session.request(\n                method, url, data=body, headers=client_headers(body)\n            ) as response:\n                return response.status, await response.text()\n\n        await drive_async(mock_server_url(), send)",
+          "path": "scenarios/http/python/aiohttp/scenarios/client.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f74bca5ce9f44064eb5b95fdbdbe4d64e2e4536b/scenarios/http/python/aiohttp/scenarios/client.py"
+        },
+        "reviewed": {
+          "excerpt": "async def _run() -> None:\n    base_url = os.environ.get(\"MOCK_SERVER_URL\")\n    if not base_url:\n        raise RuntimeError(\"MOCK_SERVER_URL is not set\")\n\n    async with aiohttp.ClientSession(\n        headers={\"User-Agent\": USER_AGENT},\n        timeout=aiohttp.ClientTimeout(total=_REQUEST_TIMEOUT_SECONDS),\n        trust_env=False,\n    ) as session:\n\n        async def send(\n            method: str, url: str, body: str | None\n        ) -> tuple[int, str]:\n            headers = (\n                {\"Content-Type\": CONTENT_TYPE} if body is not None else {}\n            )\n            async with session.request(\n                method, url, data=body, headers=headers\n            ) as response:\n                return response.status, await response.text()\n\n        await drive_async(base_url, send)",
+          "path": "scenarios/http/python/aiohttp/scenarios/client.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/10af73a86066117f8a7da999293d903a20ea35ce/scenarios/http/python/aiohttp/scenarios/client.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6b7fDT",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/10af73a86066117f8a7da999293d903a20ea35ce/scenarios/http/python/wsgi/scenarios/server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f74bca5ce9f44064eb5b95fdbdbe4d64e2e4536b/scenarios/http/python/wsgi/scenarios/server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/e9848e8c22bac6cafb2b320e925762f231997373"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    status, payload = respond(method, path, body)\n    payload_bytes = payload.encode()\n    start_response(\n        f\"{status} {HTTPStatus(status).phrase}\",\n        [\n            (\"Content-Type\", CONTENT_TYPE),\n            (\"Content-Length\", str(len(payload_bytes))),\n        ],\n    )\n    return [payload_bytes]",
+          "path": "scenarios/http/python/wsgi/scenarios/server.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f74bca5ce9f44064eb5b95fdbdbe4d64e2e4536b/scenarios/http/python/wsgi/scenarios/server.py"
+        },
+        "reviewed": {
+          "excerpt": "    status, payload = respond(method, path, body)\n    start_response(\n        f\"{status} {_status_text(status)}\",\n        [\n            (\"Content-Type\", CONTENT_TYPE),\n            (\"Content-Length\", str(len(payload.encode()))),\n        ],\n    )\n    return [payload.encode()]\n\n\ndef _status_text(status: int) -> str:\n    return {\n        200: \"OK\",\n        201: \"Created\",\n        404: \"Not Found\",\n        500: \"Internal Server Error\",\n    }[status]",
+          "path": "scenarios/http/python/wsgi/scenarios/server.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/10af73a86066117f8a7da999293d903a20ea35ce/scenarios/http/python/wsgi/scenarios/server.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6b7fDW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

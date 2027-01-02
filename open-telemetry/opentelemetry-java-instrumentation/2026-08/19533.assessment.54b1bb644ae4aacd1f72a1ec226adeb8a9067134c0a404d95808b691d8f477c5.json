@@ -1,0 +1,36 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "be5678ae17772023754aa33bfbe56a2601d54a52531879969f725c48486bcc1b",
+  "input_digest": "54b1bb644ae4aacd1f72a1ec226adeb8a9067134c0a404d95808b691d8f477c5",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2b2af786eb1741cf7bb37bf27875412f7b368e35/settings.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2b2af786eb1741cf7bb37bf27875412f7b368e35/.github/workflows/build-common.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/904bd826aa786608e37a7d063e0c128d24606c5b/settings.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/904bd826aa786608e37a7d063e0c128d24606c5b/.github/workflows/build-common.yml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: Setup Gradle\n        uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb # v6.3.0\n        with:\n          cache-read-only: ${{ inputs.cache-read-only }}\n          gradle-home-cache-excludes: >-\n            ${{ secrets.DEVELOCITY_ACCESS_KEY != '' && github.ref_name == github.event.repository.default_branch && 'caches/build-cache-1' || '' }}",
+          "path": ".github/workflows/build-common.yml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/904bd826aa786608e37a7d063e0c128d24606c5b/.github/workflows/build-common.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Setup Gradle\n        uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb # v6.3.0\n        with:\n          cache-read-only: ${{ inputs.cache-read-only }}",
+          "path": ".github/workflows/build-common.yml",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2b2af786eb1741cf7bb37bf27875412f7b368e35/.github/workflows/build-common.yml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Ym-Xt",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

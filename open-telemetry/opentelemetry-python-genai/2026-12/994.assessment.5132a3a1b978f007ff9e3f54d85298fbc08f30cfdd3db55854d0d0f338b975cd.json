@@ -1,0 +1,652 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "9533bcd21726b4313444b27ea80b450bc38f1006915925d18e4093ae82c29f89",
+  "input_digest": "5132a3a1b978f007ff9e3f54d85298fbc08f30cfdd3db55854d0d0f338b975cd",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7c3994e7691a699360f4d0c238f3401ae874414b/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/366772b16e2352fac670d59f7802ffb45588327e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        message_type = _field(message, \"type\")\n        blocks: dict[tuple[object, object], _ContentBlock] = {}\n        for position, block in enumerate(_items(_field(message, \"content\"))):\n            part = _part(block, message_type, parse_arguments=False)\n            if part is not None:\n                index = _field(block, \"index\")\n                key = (\n                    _field(block, \"type\"),\n                    position if index is None else index,\n                )\n                blocks[key] = _ContentBlock(part)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py"
+        },
+        "reviewed": {
+          "excerpt": "        blocks = self._self_blocks.setdefault(message_id, {})\n        for position, block in enumerate(_items(_field(message, \"content\"))):\n            part = _part(block, _field(message, \"type\"))\n            if part is not None:\n                index = _field(block, \"index\")\n                blocks[position if index is None else index] = part",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/7c3994e7691a699360f4d0c238f3401ae874414b/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86yYnEc",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/366772b16e2352fac670d59f7802ffb45588327e/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/e1755a7eb28bee19aee14f73e4fff478c2b6bc3d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "under the ``invoke_agent`` span.\n\nInstallation\n------------",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/README.rst",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/README.rst"
+        },
+        "reviewed": {
+          "excerpt": "under the ``invoke_agent`` span.\n\nSupported versions\n------------------\n\nQwenPaw >= 1.1.0, < 3.0.0. Version 1.x uses the agent runner; version\n2.x uses the runtime request entry point and captures text, reasoning,\ntool calls/results, and image/audio/video/file content from request messages and\nstreamed SSE envelopes. Request normalization and span creation remain lazy;\nSDK-generated session IDs propagate to nested GenAI invocations.\nVersion 2.x support requires ``opentelemetry-util-genai`` 1.4b0 or newer\n(``1.4b0.dev`` from this workspace during development). QwenPaw 2.x requires Python >= 3.11,\n< 3.14. Both entry points produce one internal ``invoke_agent`` span per\nturn; model and tool execution remain owned by the underlying libraries.\n\nInstallation\n------------",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/README.rst",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/366772b16e2352fac670d59f7802ffb45588327e/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/README.rst"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86y_Hi5",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/366772b16e2352fac670d59f7802ffb45588327e/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/e1755a7eb28bee19aee14f73e4fff478c2b6bc3d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if previous is not None and _field(content, \"delta\") is True:\n            delta = None\n            if isinstance(previous.part, ToolCallRequestPart):\n                delta = _field(_field(content, \"data\"), \"arguments\")\n            elif isinstance(previous.part, (TextPart, ReasoningPart)):\n                delta = _field(content, \"text\")\n            if isinstance(delta, str):\n                previous.deltas.append(delta)\n                return\n        part = _part(\n            content,\n            self._self_message_types.get(message_id),\n            parse_arguments=False,\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py"
+        },
+        "reviewed": {
+          "excerpt": "        if (\n            isinstance(previous, ToolCallRequestPart)\n            and _field(content, \"delta\") is True\n        ):\n            delta = _field(_field(content, \"data\"), \"arguments\")\n            if isinstance(delta, str):\n                arguments = (\n                    self._self_tool_arguments.get(message_id, \"\") + delta\n                )\n                self._self_tool_arguments[message_id] = arguments\n                part = ToolCallRequestPart(\n                    name=previous.name,\n                    id=previous.id,\n                    arguments=_json_value(arguments),\n                )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/366772b16e2352fac670d59f7802ffb45588327e/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86y_Hir",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/366772b16e2352fac670d59f7802ffb45588327e/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/e1755a7eb28bee19aee14f73e4fff478c2b6bc3d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if previous is not None and _field(content, \"delta\") is True:\n            delta = None\n            if isinstance(previous.part, ToolCallRequestPart):\n                delta = _field(_field(content, \"data\"), \"arguments\")\n            elif isinstance(previous.part, (TextPart, ReasoningPart)):\n                delta = _field(content, \"text\")\n            if isinstance(delta, str):\n                previous.deltas.append(delta)\n                return",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py"
+        },
+        "reviewed": {
+          "excerpt": "        if (\n            _field(content, \"delta\") is True\n            and isinstance(part, (TextPart, ReasoningPart))\n            and isinstance(previous, (TextPart, ReasoningPart))\n            and part.type == previous.type\n        ):\n            part = type(part)(content=previous.content + part.content)\n        blocks[index] = part\n        self._self_messages[message_id] = OutputMessage(\n            role=self._self_message_roles.get(message_id, \"assistant\"),\n            parts=list(blocks.values()),\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/366772b16e2352fac670d59f7802ffb45588327e/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86y_Hiu",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/366772b16e2352fac670d59f7802ffb45588327e/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/__init__.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/__init__.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_instrumentor.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/e1755a7eb28bee19aee14f73e4fff478c2b6bc3d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _runtime_v2() -> bool:\n    try:\n        return find_spec(_RUNTIME_MODULE) is not None\n    except ModuleNotFoundError as error:\n        if error.name not in (\"qwenpaw\", \"qwenpaw.runtime\"):\n            raise\n        return False",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/__init__.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/__init__.py"
+        },
+        "reviewed": {
+          "excerpt": "def _runtime_v2() -> bool:\n    return int(distribution_version(\"qwenpaw\").split(\".\")[0]) >= 2",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/__init__.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/366772b16e2352fac670d59f7802ffb45588327e/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/__init__.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86y_Hiz",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/37799ea9c6162be508c3add32878dca39e068c7f/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b2bfa961b9402ed8d93958d0cd5532d8e5814795"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            status = _field(chunk, \"status\")\n            if status in (\"failed\", \"cancelled\"):\n                error = _field(chunk, \"error\")\n                self._self_error = Error(\n                    type=non_empty_str(_field(error, \"code\")) or str(status),\n                    message=non_empty_str(_field(error, \"message\")),\n                )\n            if invocation.should_capture_content and status in (\n                \"completed\",\n                \"failed\",\n                \"cancelled\",\n            ):\n                for message in _items(_field(chunk, \"output\")):\n                    self._capture_message(message)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py"
+        },
+        "reviewed": {
+          "excerpt": "            status = _field(chunk, \"status\")\n            self._self_complete = status == \"completed\"\n            if status in (\"failed\", \"cancelled\"):\n                error = _field(chunk, \"error\")\n                self._self_error = Error(\n                    type=non_empty_str(_field(error, \"code\")) or str(status),\n                    message=non_empty_str(_field(error, \"message\")),\n                )\n            if invocation.should_capture_content:\n                for message in _items(_field(chunk, \"output\")):\n                    self._capture_message(message)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/37799ea9c6162be508c3add32878dca39e068c7f/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP862VLRe",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/37799ea9c6162be508c3add32878dca39e068c7f/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b2bfa961b9402ed8d93958d0cd5532d8e5814795"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _on_stream_end(self) -> None:\n        invocation = self._self_invocation\n        self._apply_messages()\n        if self._self_error is not None:\n            invocation.fail(self._self_error)\n        else:\n            invocation.stop()",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _on_stream_end(self) -> None:\n        invocation = self._self_pending.invocation\n        if invocation is None:\n            return\n        invocation.output_messages = self._output_messages()\n        if self._self_error is not None:\n            invocation.fail(self._self_error)\n        else:\n            if self._self_complete:\n                invocation.finish_reasons = [\"stop\"]\n            invocation.stop()",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/37799ea9c6162be508c3add32878dca39e068c7f/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP862VLSB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/37799ea9c6162be508c3add32878dca39e068c7f/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/conformance/runtime_messages.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/conformance/runtime_messages.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b2bfa961b9402ed8d93958d0cd5532d8e5814795"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    request.input[-1].content.extend(\n        [\n            ImageContent(image_url=\"https://example.invalid/image.png\"),\n            VideoContent(video_url=\"https://example.invalid/video.mp4\"),\n            FileContent(file_url=\"https://example.invalid/file.pdf\"),\n            AudioContent(data=\"https://example.invalid/audio.wav\"),\n            ImageContent(image_url=\"data:image/png;base64,YWJj\"),\n            VideoContent(video_url=\"data:video/mp4;base64,YWJj\"),\n            FileContent(file_url=\"data:application/pdf;base64,YWJj\"),\n            AudioContent(data=\"YWJj\", format=\"wav\"),\n        ]\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/conformance/runtime_messages.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/conformance/runtime_messages.py"
+        },
+        "reviewed": {
+          "excerpt": "    request.input[0].content.extend(\n        [\n            ImageContent(image_url=\"https://example.invalid/image.png\"),\n            VideoContent(video_url=\"https://example.invalid/video.mp4\"),\n            FileContent(file_url=\"https://example.invalid/file.pdf\"),\n        ]\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/conformance/runtime_messages.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/37799ea9c6162be508c3add32878dca39e068c7f/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/conformance/runtime_messages.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP862VLSf",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/37799ea9c6162be508c3add32878dca39e068c7f/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b2bfa961b9402ed8d93958d0cd5532d8e5814795"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        patched_runtime_agent(reply_stream) as runtime,\n    ):\n        stream = runtime.run(\n            runtime_request(\"Describe the media.\", session_id=None).model_dump(\n                mode=\"json\"\n            )\n        )\n        assert span_exporter.get_finished_spans() == ()\n        if ending == \"close\":\n            async for chunk in stream:\n                if getattr(chunk, \"text\", None) == \"ter\":\n                    break\n            await _close_runtime_stream(stream)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_runtime.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_runtime.py"
+        },
+        "reviewed": {
+          "excerpt": "    stream = make_runtime_wrapper(handler)(\n        events, make_runtime(), (runtime_request(),), {}\n    )\n    await anext(stream)\n    await anext(stream)\n    await anext(stream)\n    await anext(stream)\n    await stream.aclose()",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_runtime.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/37799ea9c6162be508c3add32878dca39e068c7f/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_runtime.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP862VLS6",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b2bfa961b9402ed8d93958d0cd5532d8e5814795/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/conformance/runtime_messages.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/578090ba9d0efd71c9ce3690f721f2a7cf6cc3f3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    kind = _field(block, \"type\")\n    text = _field(block, \"text\")\n    if kind == \"text\" and isinstance(text, str):\n        if message_type == \"reasoning\":\n            return ReasoningPart(content=text)\n        return TextPart(content=text)\n    if kind == \"refusal\" and isinstance(\n        refusal := _field(block, \"refusal\"), str\n    ):\n        return TextPart(content=refusal)\n    if kind == \"data\":\n        data = _field(block, \"data\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py"
+        },
+        "reviewed": {
+          "excerpt": "    kind = _field(block, \"type\")\n    text = _field(block, \"text\")\n    if kind == \"text\" and isinstance(text, str):\n        if message_type == \"reasoning\":\n            return ReasoningPart(content=text)\n        return TextPart(content=text)\n    if kind == \"data\":\n        data = _field(block, \"data\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b2bfa961b9402ed8d93958d0cd5532d8e5814795/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP863xqKW",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b2bfa961b9402ed8d93958d0cd5532d8e5814795/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b2bfa961b9402ed8d93958d0cd5532d8e5814795/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/578090ba9d0efd71c9ce3690f721f2a7cf6cc3f3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "The span remains open until the response stream is drained or closed.\nFor the 1.x runner, successful finalization records\n``gen_ai.response.finish_reasons`` when the last emitted assistant message\nis complete. The 2.x runtime spans omit finish reasons because runtime\ncompletion does not expose a model finish reason. Closing a partial message\npreserves captured output without reporting a finish reason. Local agent\nturns record the ``gen_ai.invoke_agent.duration`` metric.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/README.rst",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/README.rst"
+        },
+        "reviewed": {
+          "excerpt": "The span remains open until the response stream is drained or closed.\nSuccessful finalization records ``gen_ai.response.finish_reasons`` when the\nlast emitted assistant message is complete. Closing a partial message\npreserves captured output without reporting a finish reason. Local agent\nturns record the ``gen_ai.invoke_agent.duration`` metric.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/README.rst",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b2bfa961b9402ed8d93958d0cd5532d8e5814795/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/README.rst"
+        }
+      },
+      "id": "PRRT_kwDOSbspP863xqKy",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/578090ba9d0efd71c9ce3690f721f2a7cf6cc3f3/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/578090ba9d0efd71c9ce3690f721f2a7cf6cc3f3/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/__init__.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/__init__.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/923d05cc182ca1178999af498e05eedfd34d1e1a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        request = args[0] if args else kwargs.get(\"request\")\n        workspace = getattr(instance, \"workspace\", None)\n        # Workspace.config can load from disk; use only the cached configuration.\n        config = getattr(workspace, \"_config\", None)\n        invocation = handler.invoke_local_agent(\n            agent_name=non_empty_str(getattr(config, \"name\", None)),\n            conversation_id=non_empty_str(_field(request, \"session_id\")),\n            _attach_to_context=False,\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py"
+        },
+        "reviewed": {
+          "excerpt": "        request = args[0] if args else kwargs.get(\"request\")\n        pending = _RuntimeInvocation(handler, instance, request)\n        try:\n            stream = wrapped(*args, **kwargs)\n        except BaseException as error:\n            pending.start(request).fail(error)\n            raise\n        return RuntimeStreamWrapper(stream, pending)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/578090ba9d0efd71c9ce3690f721f2a7cf6cc3f3/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP864QDfC",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/578090ba9d0efd71c9ce3690f721f2a7cf6cc3f3/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/578090ba9d0efd71c9ce3690f721f2a7cf6cc3f3/README.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/README.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/578090ba9d0efd71c9ce3690f721f2a7cf6cc3f3/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/923d05cc182ca1178999af498e05eedfd34d1e1a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "under the ``invoke_agent`` span.\n\nInstallation\n------------",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/README.rst",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/README.rst"
+        },
+        "reviewed": {
+          "excerpt": "under the ``invoke_agent`` span.\n\nSupported versions\n------------------\n\nQwenPaw >= 1.1.0, < 3.0.0. Version 1.x uses the agent runner; version\n2.x uses the runtime request entry point and captures text (including refusals),\nreasoning, tool calls/results, and image/audio/video/file content from request\nmessages and streamed SSE envelopes. Request normalization and span creation remain lazy;\nSDK-generated session IDs propagate to nested GenAI invocations.\nVersion 2.x support requires ``opentelemetry-util-genai`` 1.4b0 or newer.\nQwenPaw 2.x requires Python >= 3.11,\n< 3.14. Both entry points produce one internal ``invoke_agent`` span per\nturn; model and tool execution remain owned by the underlying libraries.\n\nInstallation\n------------",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/README.rst",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/578090ba9d0efd71c9ce3690f721f2a7cf6cc3f3/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/README.rst"
+        }
+      },
+      "id": "PRRT_kwDOSbspP864QDfH",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/578090ba9d0efd71c9ce3690f721f2a7cf6cc3f3/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/923d05cc182ca1178999af498e05eedfd34d1e1a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Conformance\n-----------\n\nSemantic-convention conformance scenarios live in `tests/conformance\n<tests/conformance>`_.\n\nReferences\n----------",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/README.rst",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/README.rst"
+        },
+        "reviewed": {
+          "excerpt": "Conformance\n-----------\n\nSemantic-convention conformance scenarios live in `tests/conformance\n<tests/conformance>`_.\n\nThe same ``QwenPawInstrumentor`` selects the entry point for the installed\nQwenPaw major version. The 1.x runner instrumentation remains supported.\nTests cover both the oldest and latest releases of each runtime generation:\n\n.. list-table::\n   :header-rows: 1\n\n   * - QwenPaw\n     - Entry point\n     - Conformance tox environment\n   * - 1.1.0\n     - ``AgentRunner.query_handler``\n     - ``py311-test-instrumentation-genai-qwenpaw-oldest-conformance``",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/README.rst",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/578090ba9d0efd71c9ce3690f721f2a7cf6cc3f3/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/README.rst"
+        }
+      },
+      "id": "PRRT_kwDOSbspP864QDfW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/578090ba9d0efd71c9ce3690f721f2a7cf6cc3f3/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/README.rst",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/578090ba9d0efd71c9ce3690f721f2a7cf6cc3f3/README.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/README.md",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/578090ba9d0efd71c9ce3690f721f2a7cf6cc3f3/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/923d05cc182ca1178999af498e05eedfd34d1e1a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "under the ``invoke_agent`` span.\n\nInstallation\n------------",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/README.rst",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/README.rst"
+        },
+        "reviewed": {
+          "excerpt": "under the ``invoke_agent`` span.\n\nSupported versions\n------------------\n\nQwenPaw >= 1.1.0, < 3.0.0. Version 1.x uses the agent runner; version\n2.x uses the runtime request entry point and captures text (including refusals),\nreasoning, tool calls/results, and image/audio/video/file content from request\nmessages and streamed SSE envelopes. Request normalization and span creation remain lazy;\nSDK-generated session IDs propagate to nested GenAI invocations.\nVersion 2.x support requires ``opentelemetry-util-genai`` 1.4b0 or newer.\nQwenPaw 2.x requires Python >= 3.11,\n< 3.14. Both entry points produce one internal ``invoke_agent`` span per\nturn; model and tool execution remain owned by the underlying libraries.\n\nInstallation\n------------",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/README.rst",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/578090ba9d0efd71c9ce3690f721f2a7cf6cc3f3/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/README.rst"
+        }
+      },
+      "id": "PRRT_kwDOSbspP864QRbQ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/923d05cc182ca1178999af498e05eedfd34d1e1a/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/a4a291714d54e97ac2e41c406edcd945566362b9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            audio_format = _field(block, \"format\")\n            if (\n                kind == \"audio\"\n                and isinstance(audio_format, str)\n                and audio_format\n            ):\n                try:\n                    if not urlsplit(uri).scheme:\n                        part = image_from_url(\n                            f\"data:audio/{audio_format};base64,{uri}\",\n                            modality=\"audio\",\n                        )\n                        if part is not None:\n                            return part\n                except ValueError:\n                    pass\n            return image_from_url(\n                uri,\n                modality=\"document\" if kind == \"file\" else str(kind),\n            )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py"
+        },
+        "reviewed": {
+          "excerpt": "            audio_format = _field(block, \"format\")\n            if (\n                kind == \"audio\"\n                and isinstance(audio_format, str)\n                and audio_format\n                and not urlsplit(uri).scheme\n            ):\n                uri = f\"data:audio/{audio_format};base64,{uri}\"\n            return image_from_url(\n                uri,\n                modality=\"document\" if kind == \"file\" else str(kind),\n            )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/923d05cc182ca1178999af498e05eedfd34d1e1a/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP867O0_v",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP867O1A-",
+      "kind": null,
+      "original": "PRRT_kwDOSbspP862VLS6",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/923d05cc182ca1178999af498e05eedfd34d1e1a/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/a4a291714d54e97ac2e41c406edcd945566362b9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        request_input = _field(request, \"input\")\n        properties = (\n            dict(cast(\"dict[str, object]\", request))\n            if isinstance(request, dict)\n            else {\"input\": request_input}\n        )\n        input_capture = IteratorCapture.from_property(\n            properties, \"input\", enabled=invocation.should_capture_content\n        )\n        if (\n            isinstance(request, dict)\n            and input_capture.wrapped is not request_input\n        ):\n            if args:\n                args = (properties, *args[1:])\n            else:\n                kwargs[\"request\"] = properties\n        with invocation.activate():\n            stream = wrapped(*args, **kwargs)\n        return RuntimeStreamWrapper(stream, invocation, input_capture)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py"
+        },
+        "reviewed": {
+          "excerpt": "        if invocation.should_capture_content:\n            invocation.input_messages = input_messages_from_request(request)\n        with invocation.activate():\n            stream = wrapped(*args, **kwargs)\n        return RuntimeStreamWrapper(stream, invocation)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/923d05cc182ca1178999af498e05eedfd34d1e1a/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP867O1AI",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/923d05cc182ca1178999af498e05eedfd34d1e1a/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/harness.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/harness.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/a4a291714d54e97ac2e41c406edcd945566362b9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def user_command_msgs(\n    text: str = \"/stop\", *, blocks: bool = False\n) -> list[Any]:\n    from agentscope.message import Msg, TextBlock\n\n    return [\n        Msg(\n            name=\"user\",\n            role=\"user\",\n            content=[TextBlock(type=\"text\", text=text)] if blocks else text,\n        )\n    ]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/harness.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/harness.py"
+        },
+        "reviewed": {
+          "excerpt": "def user_command_msgs(text: str = \"/stop\") -> list[Any]:\n    from agentscope.message import Msg, TextBlock\n\n    return [\n        Msg(\n            name=\"user\",\n            role=\"user\",\n            content=[TextBlock(type=\"text\", text=text)],\n        )\n    ]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/harness.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/923d05cc182ca1178999af498e05eedfd34d1e1a/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/harness.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP867O1Ak",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4a291714d54e97ac2e41c406edcd945566362b9/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/d4bbfd3407e9cec33809362a71ce28a64df66e4d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        assert snapshot.get(\"error\") == (\n            {\"code\": \"upstream_unavailable\", \"message\": \"transport failed\"}\n            if status == \"failed\"\n            else None\n        )\n        assert span_exporter.get_finished_spans() == ()\n        await stream.aclose()\n        assert envelope.model_dump() == snapshot\n        assert stream.ag_frame is None\n        await stream.aclose()\n\n    (span,) = span_exporter.get_finished_spans()\n    assert span.status.status_code is StatusCode.ERROR\n    assert isinstance(span.attributes[ERROR_TYPE], str)\n    assert span.attributes[ERROR_TYPE] == error_type",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_runtime.py",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_runtime.py"
+        },
+        "reviewed": {
+          "excerpt": "    runtime = make_runtime(\"partial\")\n    runtime.workspace.plugins.hook_registry.register(FailAfterResponse())\n    with pytest.raises(type(error)) as raised:\n        await drain(runtime.run(runtime_request()))\n    assert raised.value is error\n    (span,) = span_exporter.get_finished_spans()\n    assert span.status.status_code is StatusCode.ERROR\n    assert span.attributes[ERROR_TYPE] == error_type\n    assert isinstance(span.attributes[ERROR_TYPE], str)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_runtime.py",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4a291714d54e97ac2e41c406edcd945566362b9/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_runtime.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP8692Mub",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4a291714d54e97ac2e41c406edcd945566362b9/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/conformance/runtime_messages.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/conformance/runtime_messages.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/d4bbfd3407e9cec33809362a71ce28a64df66e4d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        attributes = {\n            attribute[\"name\"]: attribute[\"value\"]\n            for attribute in span[\"attributes\"]\n        }\n        assert isinstance(attributes[GenAI.GEN_AI_AGENT_NAME], str)\n        assert attributes[GenAI.GEN_AI_AGENT_NAME] == \"Friday\"\n        assert isinstance(attributes[GenAI.GEN_AI_CONVERSATION_ID], str)\n        assert attributes[GenAI.GEN_AI_CONVERSATION_ID] == \"sess-2\"\n        history, input_message = attributes[GenAI.GEN_AI_INPUT_MESSAGES]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/conformance/runtime_messages.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/conformance/runtime_messages.py"
+        },
+        "reviewed": {
+          "excerpt": "        attributes = {\n            attribute[\"name\"]: attribute[\"value\"]\n            for attribute in span[\"attributes\"]\n        }\n        history, input_message = attributes[GenAI.GEN_AI_INPUT_MESSAGES]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/conformance/runtime_messages.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4a291714d54e97ac2e41c406edcd945566362b9/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/conformance/runtime_messages.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP8692MvA",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4bbfd3407e9cec33809362a71ce28a64df66e4d/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/8585e87a64ffc1c83c1df57126dd54cd48cdd9c9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            {\n                \"type\": \"blob\",\n                \"content\": b\"abc\",\n                \"modality\": \"document\" if kind == \"file\" else kind,\n                \"mime_type\": (\n                    \"audio/wav\"\n                    if kind == \"audio\"\n                    else \"application/octet-stream\"\n                ),\n            },\n        )\n    else:\n        assert GenAI.GEN_AI_INPUT_MESSAGES not in span.attributes\n        assert GenAI.GEN_AI_OUTPUT_MESSAGES not in span.attributes",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_runtime.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_runtime.py"
+        },
+        "reviewed": {
+          "excerpt": "@pytest.mark.parametrize(\"kind\", [\"image\", \"video\", \"file\", \"audio\"])\ndef test_inline_request_media(kind: str) -> None:\n    from opentelemetry.instrumentation.genai.qwenpaw.runtime import (\n        input_messages_from_request,\n    )\n    from opentelemetry.util.genai.types import BlobPart",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_runtime.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4bbfd3407e9cec33809362a71ce28a64df66e4d/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_runtime.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP8694EEe",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4bbfd3407e9cec33809362a71ce28a64df66e4d/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/requirements.latest.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/requirements.latest.txt",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/8585e87a64ffc1c83c1df57126dd54cd48cdd9c9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "qwenpaw==2.3.0.post1\nwrapt>=2.5.2",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/requirements.latest.txt",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/requirements.latest.txt"
+        },
+        "reviewed": {
+          "excerpt": "qwenpaw==2.2.2.post1\nwrapt>=2.5.2",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/requirements.latest.txt",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d4bbfd3407e9cec33809362a71ce28a64df66e4d/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/requirements.latest.txt"
+        }
+      },
+      "id": "PRRT_kwDOSbspP8694FoT",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0cff79370d4a67eb6448130c4e69f4d77cef5979/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0cff79370d4a67eb6448130c4e69f4d77cef5979/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/2039bb696242592dd37aae9b6e7205df89280a69"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                try:\n                    if not urlsplit(uri).scheme:\n                        part = image_from_url(\n                            f\"data:audio/{audio_format};base64,{uri}\",\n                            modality=\"audio\",\n                        )\n                        if part is not None:\n                            return part\n                except ValueError:\n                    pass\n            return image_from_url(\n                uri,\n                modality=\"document\" if kind == \"file\" else str(kind),\n            )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py"
+        },
+        "reviewed": {
+          "excerpt": "                try:\n                    if not urlsplit(uri).scheme:\n                        uri = f\"data:audio/{audio_format};base64,{uri}\"\n                except ValueError:\n                    pass\n            return image_from_url(\n                uri,\n                modality=\"document\" if kind == \"file\" else str(kind),\n            )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0cff79370d4a67eb6448130c4e69f4d77cef5979/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86_BMpK",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0cff79370d4a67eb6448130c4e69f4d77cef5979/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py"
+      ],
+      "id": "PRRT_kwDOSbspP86_BMpc",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2039bb696242592dd37aae9b6e7205df89280a69/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b341546448df3b9f355c57ea4e227e1a8da84a14/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/src/opentelemetry/instrumentation/genai/qwenpaw/runtime.py"
+      ],
+      "id": "PRRT_kwDOSbspP86_iPkQ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "edefa61218864592092b1b99d51122a2005b4b0b11297a14f95320ce6e57e3da",
+  "input_digest": "2a22febfd19fbedbfe5f31cb50e5748a41301de89df625c0fdc1e85d6b59c6b4",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f9d44d42816526eb85743247160b019a9ae54ee7/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/33b7f9da9ade6162d4a5c16247d0bc6ad5f8b469/model/gen-ai/metrics.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    brief: >\n      The number of inference (model) calls a GenAI agent makes during a\n      single invocation.\n    note: |\n      The distribution is scoped to a single agent invocation and SHOULD include\n      only the inference calls the agent itself issued including failed ones;\n      calls made by sub-agents or transferred-to agents are recorded against\n      those agents' own invocations so that each inference call is counted\n      exactly once across the call tree.",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/33b7f9da9ade6162d4a5c16247d0bc6ad5f8b469/model/gen-ai/metrics.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    brief: >\n      The number of inference (model) calls a GenAI agent makes during a\n      single invocation.\n    note: |\n      This metric counts the inference calls (calls to a language or other\n      generative model) that an agent issues while handling a single\n      invocation. It gives operators a generic, framework-independent sense\n      of how \"chatty\" an agent invocation is with the underlying model,\n      which is a common proxy for cost and latency and is useful for\n      capacity planning and regression detection across agent versions.",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f9d44d42816526eb85743247160b019a9ae54ee7/model/gen-ai/metrics.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6LwizV",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f9d44d42816526eb85743247160b019a9ae54ee7/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/33b7f9da9ade6162d4a5c16247d0bc6ad5f8b469/model/gen-ai/metrics.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    note: |\n      The distribution is scoped to a single agent invocation and SHOULD include\n      only the inference calls the agent itself issued including failed ones;\n      calls made by sub-agents or transferred-to agents are recorded against\n      those agents' own invocations so that each inference call is counted\n      exactly once across the call tree.",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/33b7f9da9ade6162d4a5c16247d0bc6ad5f8b469/model/gen-ai/metrics.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    note: |\n      This metric counts the inference calls (calls to a language or other\n      generative model) that an agent issues while handling a single\n      invocation. It gives operators a generic, framework-independent sense\n      of how \"chatty\" an agent invocation is with the underlying model,\n      which is a common proxy for cost and latency and is useful for\n      capacity planning and regression detection across agent versions.\n\n      The count is scoped to a single agent invocation and SHOULD include\n      only the inference calls the agent itself issues; calls made by\n      sub-agents or transferred-to agents are recorded against those agents'\n      own invocations so that each inference call is counted exactly once\n      across the call tree.\n\n      Inference calls that fail or return partial results are still counted,\n      because they consumed the agent's execution.",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f9d44d42816526eb85743247160b019a9ae54ee7/model/gen-ai/metrics.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6Lwkwc",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f9d44d42816526eb85743247160b019a9ae54ee7/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/33b7f9da9ade6162d4a5c16247d0bc6ad5f8b469/model/gen-ai/metrics.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      The distribution is scoped to a single agent invocation and SHOULD include\n      only the tool calls the agent itself triggers including failed ones;\n      calls made by sub-agents or transferred-to agents are recorded against\n      those agents' own invocations so that each tool call is counted exactly\n      once across the call tree.",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/33b7f9da9ade6162d4a5c16247d0bc6ad5f8b469/model/gen-ai/metrics.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      The count is scoped to a single agent invocation and SHOULD include\n      only the tool calls the agent itself triggers; calls made by\n      sub-agents or transferred-to agents are recorded against those agents'\n      own invocations so that each tool call is counted exactly once across\n      the call tree.\n\n      Tool calls that fail or return partial results are still counted,\n      because they consumed the agent's execution.",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f9d44d42816526eb85743247160b019a9ae54ee7/model/gen-ai/metrics.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6LwlaX",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f9d44d42816526eb85743247160b019a9ae54ee7/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/33b7f9da9ade6162d4a5c16247d0bc6ad5f8b469/model/gen-ai/metrics.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      The distribution is scoped to a single agent invocation and SHOULD include\n      only the tool calls the agent itself triggers including failed ones;\n      calls made by sub-agents or transferred-to agents are recorded against\n      those agents' own invocations so that each tool call is counted exactly\n      once across the call tree.\n\n      Only client-side tool calls (tools executed by the agent or framework)\n      are counted. Tools executed server-side by the model provider (for\n      example, provider built-in web search or code execution) are not\n      counted here.\n\n      This metric SHOULD be emitted together with the\n      `gen_ai.invoke_agent.internal` span for the same invocation.",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/33b7f9da9ade6162d4a5c16247d0bc6ad5f8b469/model/gen-ai/metrics.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      The count is scoped to a single agent invocation and SHOULD include\n      only the tool calls the agent itself triggers; calls made by\n      sub-agents or transferred-to agents are recorded against those agents'\n      own invocations so that each tool call is counted exactly once across\n      the call tree.\n\n      Tool calls that fail or return partial results are still counted,\n      because they consumed the agent's execution.\n\n      This metric SHOULD be emitted together with the\n      `gen_ai.invoke_agent.internal` span for the same invocation.",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f9d44d42816526eb85743247160b019a9ae54ee7/model/gen-ai/metrics.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6LwmDS",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f9d44d42816526eb85743247160b019a9ae54ee7/changelog.d/336.enhancement.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f9d44d42816526eb85743247160b019a9ae54ee7/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/33b7f9da9ade6162d4a5c16247d0bc6ad5f8b469/changelog.d/336.enhancement.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/33b7f9da9ade6162d4a5c16247d0bc6ad5f8b469/model/gen-ai/metrics.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Add `gen_ai.invoke_agent.inference_calls` and `gen_ai.invoke_agent.tool_calls` metrics to track how many inference (model) and tool calls a GenAI agent makes during a single invocation.",
+          "path": "changelog.d/336.enhancement.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/33b7f9da9ade6162d4a5c16247d0bc6ad5f8b469/changelog.d/336.enhancement.md"
+        },
+        "reviewed": {
+          "excerpt": "Add `gen_ai.agent.inference_calls_per_invocation` and `gen_ai.agent.tool_calls_per_invocation` metrics to track how many inference (model) and tool calls a GenAI agent makes during a single invocation.",
+          "path": "changelog.d/336.enhancement.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f9d44d42816526eb85743247160b019a9ae54ee7/changelog.d/336.enhancement.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6Lw6d1",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ac7cd5a7f872cb64fcb44e2062cd69375331f5ac/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/33b7f9da9ade6162d4a5c16247d0bc6ad5f8b469/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/33b7f9da9ade6162d4a5c16247d0bc6ad5f8b469/docs/gen-ai/gen-ai-metrics.md"
+      ],
+      "id": "PRRT_kwDOSUeMrM6L-t47",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ac7cd5a7f872cb64fcb44e2062cd69375331f5ac/docs/gen-ai/gen-ai-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/33b7f9da9ade6162d4a5c16247d0bc6ad5f8b469/docs/gen-ai/gen-ai-metrics.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "**[1]:** The distribution is scoped to a single agent invocation and SHOULD include\nonly the inference calls the agent itself issued including failed ones;\ncalls made by sub-agents or transferred-to agents are recorded against\nthose agents' own invocations so that each inference call is counted\nexactly once across the call tree.",
+          "path": "docs/gen-ai/gen-ai-metrics.md",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/33b7f9da9ade6162d4a5c16247d0bc6ad5f8b469/docs/gen-ai/gen-ai-metrics.md"
+        },
+        "reviewed": {
+          "excerpt": "**[1]:** This metric counts the inference calls (calls to a language or other\ngenerative model) that an agent issues while handling a single\ninvocation.\n\nThe count is scoped to a single agent invocation and SHOULD include\nonly the inference calls the agent itself issued including failed ones;\ncalls made by sub-agents or transferred-to agents are recorded against\nthose agents' own invocations so that each inference call is counted\nexactly once across the call tree.",
+          "path": "docs/gen-ai/gen-ai-metrics.md",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ac7cd5a7f872cb64fcb44e2062cd69375331f5ac/docs/gen-ai/gen-ai-metrics.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6L-uss",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ac7cd5a7f872cb64fcb44e2062cd69375331f5ac/docs/gen-ai/gen-ai-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/33b7f9da9ade6162d4a5c16247d0bc6ad5f8b469/docs/gen-ai/gen-ai-metrics.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "**[1]:** The distribution is scoped to a single agent invocation and SHOULD include\nonly the tool calls the agent itself triggers including failed ones;\ncalls made by sub-agents or transferred-to agents are recorded against\nthose agents' own invocations so that each tool call is counted exactly\nonce across the call tree.",
+          "path": "docs/gen-ai/gen-ai-metrics.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/33b7f9da9ade6162d4a5c16247d0bc6ad5f8b469/docs/gen-ai/gen-ai-metrics.md"
+        },
+        "reviewed": {
+          "excerpt": "**[1]:** This metric counts the tool executions an agent triggers while\nhandling a single invocation.\n\nThe count is scoped to a single agent invocation and SHOULD include\nonly the tool calls the agent itself triggers including failed ones;\ncalls made by sub-agents or transferred-to agents are recorded against\nthose agents' own invocations so that each tool call is counted exactly\nonce across the call tree.",
+          "path": "docs/gen-ai/gen-ai-metrics.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ac7cd5a7f872cb64fcb44e2062cd69375331f5ac/docs/gen-ai/gen-ai-metrics.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6L-v0r",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ac7cd5a7f872cb64fcb44e2062cd69375331f5ac/docs/gen-ai/gen-ai-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/33b7f9da9ade6162d4a5c16247d0bc6ad5f8b469/docs/gen-ai/gen-ai-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/33b7f9da9ade6162d4a5c16247d0bc6ad5f8b469"
+      ],
+      "id": "PRRT_kwDOSUeMrM6MELJI",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

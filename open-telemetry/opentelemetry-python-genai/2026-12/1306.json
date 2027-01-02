@@ -1,0 +1,52 @@
+{
+  "head": "b775e88626bb0813cc486b7fa1b97bcfe9ccb630",
+  "merge": "7554ae948310eb3744cf909ab902dfca3a7a07e0",
+  "merged": "2026-12-17T03:46:49Z",
+  "missing_roots": 0,
+  "number": 1306,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`instruments-any` is only honored when no `package.py` exists. For a normal instrumentation package that declares `instruments-any` without an `instruments` key, the later `pyproject_instruments_raw is None and package_py_files` branch (lines 329-333) returns an error before this value is considered, so the accepted extra form described by this change still cannot be used. Handle the `instruments-any`-only case before that legacy `package.py` check and add a test with a package.py present.",
+      "created": "2026-12-17T02:49:40Z",
+      "hunk": "@@ -303,15 +303,21 @@ def extract_instruments_from_package_py(\n def check_instruments_match(pkg_dir: Path, pyproject: dict) -> list[str]:\n     \"\"\"Verify that package.py _instruments matches pyproject.toml [project.optional-dependencies] instruments.\"\"\"\n     errors: list[str] = []\n-    pyproject_instruments_raw = (\n-        pyproject.get(\"project\", {})\n-        .get(\"optional-dependencies\", {})\n-        .get(\"instruments\", None)\n+    optional_deps = pyproject.get(\"project\", {}).get(\n+        \"optional-dependencies\", {}\n     )\n+    pyproject_instruments_raw = optional_deps.get(\"instruments\", None)\n+    pyproject_instruments_any_raw = optional_deps.get(\"instruments-any\", None)",
+      "id": "PRRT_kwDOSbspP87FW0F-",
+      "opened": "2026-12-17T02:49:40Z",
+      "path": "scripts/check_deps.py",
+      "replies": [
+        {
+          "at": "2026-12-17T03:28:00Z",
+          "body": "Fixed in https://github.com/open-telemetry/opentelemetry-python-genai/commit/36f147e15b2e14c82c8eaafd9d361de7ddfc6978\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1306#discussion_r4956810062"
+        }
+      ],
+      "reviewed": "5d18097c7f1085b016d0526da40809609479fde8",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1306#discussion_r4956520654"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This early return bypasses the existing dependency-bound checks: `instruments-any = [\"some-pkg\"]` returns no errors, whereas the same requirement under `instruments` is rejected for missing both bounds. Newly accepted packages can therefore evade the script's documented compatibility invariant. Validate `instruments-any` requirements through shared bounds checks before returning, and add an unbounded-requirement regression case.",
+      "created": "2026-12-17T03:31:33Z",
+      "hunk": "@@ -303,15 +303,24 @@ def extract_instruments_from_package_py(\n def check_instruments_match(pkg_dir: Path, pyproject: dict) -> list[str]:\n     \"\"\"Verify that package.py _instruments matches pyproject.toml [project.optional-dependencies] instruments.\"\"\"\n     errors: list[str] = []\n-    pyproject_instruments_raw = (\n-        pyproject.get(\"project\", {})\n-        .get(\"optional-dependencies\", {})\n-        .get(\"instruments\", None)\n+    optional_deps = pyproject.get(\"project\", {}).get(\n+        \"optional-dependencies\", {}\n     )\n+    pyproject_instruments_raw = optional_deps.get(\"instruments\", None)\n+    pyproject_instruments_any_raw = optional_deps.get(\"instruments-any\", None)\n+    is_instrumentation = pkg_dir.parent.name == \"instrumentation\"\n \n     package_py_files = sorted((pkg_dir / \"src\").glob(\"**/package.py\"))\n \n+    if pyproject_instruments_raw is None and pyproject_instruments_any_raw:\n+        return errors",
+      "id": "PRRT_kwDOSbspP87FXiLP",
+      "opened": "2026-12-17T03:31:33Z",
+      "path": "scripts/check_deps.py",
+      "replies": [
+        {
+          "at": "2026-12-17T03:35:59Z",
+          "body": "Fixed in https://github.com/open-telemetry/opentelemetry-python-genai/commit/b775e88626bb0813cc486b7fa1b97bcfe9ccb630\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1306#discussion_r4956866024"
+        }
+      ],
+      "reviewed": "36f147e15b2e14c82c8eaafd9d361de7ddfc6978",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1306#discussion_r4956835390"
+    }
+  ]
+}

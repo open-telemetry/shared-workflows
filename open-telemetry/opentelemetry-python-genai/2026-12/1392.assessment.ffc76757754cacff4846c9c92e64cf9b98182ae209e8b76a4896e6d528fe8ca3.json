@@ -1,0 +1,37 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "276c35f14b81c1b5e7ee673ecb033a720a388c3762d0bd7ff8989cc10236d2f0",
+  "input_digest": "ffc76757754cacff4846c9c92e64cf9b98182ae209e8b76a4896e6d528fe8ca3",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e031ada66e17991767904c2aab277c4deabc04b4/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_completions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e031ada66e17991767904c2aab277c4deabc04b4/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_completions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/545f9ae9f544a5484144a8e11d6d1db1b902ed48/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_completions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/545f9ae9f544a5484144a8e11d6d1db1b902ed48/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_completions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/d8cb16a535410cf6ed06fcc95ca0121b74bce338"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    (span,) = span_exporter.get_finished_spans()\n    assert (\n        span.attributes[GenAIAttributes.GEN_AI_OPERATION_NAME]\n        == TEXT_COMPLETION_OPERATION_NAME\n    )\n    assert span.attributes[OpenAIAttributes.OPENAI_API_TYPE] == \"completions\"\n    assert GenAIAttributes.GEN_AI_INPUT_MESSAGES not in span.attributes\n    assert GenAIAttributes.GEN_AI_OUTPUT_MESSAGES not in span.attributes\n    assert_inference_event_without_content(log_exporter.get_finished_logs())",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_completions.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/545f9ae9f544a5484144a8e11d6d1db1b902ed48/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_completions.py"
+        },
+        "reviewed": {
+          "excerpt": "    (span,) = span_exporter.get_finished_spans()\n    assert (\n        span.attributes[GenAIAttributes.GEN_AI_OPERATION_NAME]\n        == TEXT_COMPLETION_OPERATION_NAME\n    )\n    assert GenAIAttributes.GEN_AI_INPUT_MESSAGES not in span.attributes\n    assert GenAIAttributes.GEN_AI_OUTPUT_MESSAGES not in span.attributes\n    assert_inference_event_without_content(log_exporter.get_finished_logs())",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_completions.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e031ada66e17991767904c2aab277c4deabc04b4/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_completions.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Ix2ub",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

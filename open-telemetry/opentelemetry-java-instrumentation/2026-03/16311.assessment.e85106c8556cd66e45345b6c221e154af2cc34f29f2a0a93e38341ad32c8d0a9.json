@@ -1,0 +1,59 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "9e654dc9cb86ab89a4dddd8300653d1e0f530f30fd072af1e9f1ba12c6731420",
+  "input_digest": "e85106c8556cd66e45345b6c221e154af2cc34f29f2a0a93e38341ad32c8d0a9",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2320e61cbeba2c051f38bd37bdb70af9cdb51249/dads",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/af832da512e81fcf6dff95265fbb0365759cc3f7/dads"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "dads",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/af832da512e81fcf6dff95265fbb0365759cc3f7/dads"
+        },
+        "reviewed": {
+          "excerpt": "\u001b[1mdiff --git a/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/OsResource.java b/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/OsResource.java\u001b[m\n\u001b[1mindex 162a8b008d..fa43021b6f 100644\u001b[m",
+          "path": "dads",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2320e61cbeba2c051f38bd37bdb70af9cdb51249/dads"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xLmI3",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2320e61cbeba2c051f38bd37bdb70af9cdb51249/instrumentation/resources/library/src/test/java/io/opentelemetry/instrumentation/resources/OsResourceTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/af832da512e81fcf6dff95265fbb0365759cc3f7/instrumentation/resources/library/src/test/java/io/opentelemetry/instrumentation/resources/OsResourceTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  @SetSystemProperty(key = \"os.name\", value = \"Linux 4.11\")\n  @SetSystemProperty(key = \"os.version\", value = \"5.10\")\n  void linux() {\n    Resource resource = OsResource.buildResource();\n    assertThat(resource.getSchemaUrl()).isEqualTo(SchemaUrls.V1_24_0);\n    assertThat(resource.getAttribute(OS_TYPE)).isEqualTo(LINUX);\n    assertThat(resource.getAttribute(OS_DESCRIPTION)).isNotEmpty();\n    assertThat(resource.getAttribute(OS_VERSION)).isEqualTo(\"5.10\");\n  }",
+          "path": "instrumentation/resources/library/src/test/java/io/opentelemetry/instrumentation/resources/OsResourceTest.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/af832da512e81fcf6dff95265fbb0365759cc3f7/instrumentation/resources/library/src/test/java/io/opentelemetry/instrumentation/resources/OsResourceTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  @SetSystemProperty(key = \"os.name\", value = \"Linux 4.11\")\n  void linux() {\n    Resource resource = OsResource.buildResource();\n    assertThat(resource.getSchemaUrl()).isEqualTo(SchemaUrls.V1_24_0);\n    assertThat(resource.getAttribute(OS_TYPE)).isEqualTo(LINUX);\n    assertThat(resource.getAttribute(OS_DESCRIPTION)).isNotEmpty();\n  }",
+          "path": "instrumentation/resources/library/src/test/java/io/opentelemetry/instrumentation/resources/OsResourceTest.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2320e61cbeba2c051f38bd37bdb70af9cdb51249/instrumentation/resources/library/src/test/java/io/opentelemetry/instrumentation/resources/OsResourceTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85xLpJu",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

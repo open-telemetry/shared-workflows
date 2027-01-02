@@ -1,0 +1,94 @@
+{
+  "head": "1f22f2e9310bfd5390eae2767844ecf9217f9c3e",
+  "merge": "1f83656b89703f71c1001d4800859f88bb869010",
+  "merged": "2026-12-22T10:18:51Z",
+  "missing_roots": 0,
+  "number": 22053,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "For `servlet:/hello` mounted at `/services/*`, an exact request to `/services/hello` compares `/hello` with `/services/hello` because Camel puts the full request URL in `HTTP_URL` ([Camel 2.20.1 binding](https://github.com/apache/camel/blob/camel-2.20.1/components/camel-http-common/src/main/java/org/apache/camel/http/common/DefaultHttpBinding.java#L123-L130)). This drops the route from the Camel span name and skips the server-route update even though the endpoint matched exactly. Compare component-relative request paths, retain the fixed mount prefix in the emitted route, and add mounted exact-match coverage.",
+      "created": "2026-12-16T20:21:04Z",
+      "hunk": "@@ -114,20 +117,27 @@ public void pre(\n     }\n   }\n \n-  private static boolean shouldAppendHttpRoute(CamelDirection camelDirection) {\n-    return camelDirection == CamelDirection.INBOUND;\n-  }\n-\n   @Nullable\n-  protected String getPath(Exchange exchange, Endpoint endpoint) {\n-    String httpUrl = getHttpUrl(exchange, endpoint);\n-    if (httpUrl == null) {\n+  protected String getRoute(Exchange exchange, Endpoint endpoint) {\n+    String requestUrl = getRequestUrl(exchange);\n+    if (requestUrl == null) {\n       return null;\n     }\n     try {\n-      URL url = new URL(httpUrl);\n-      return url.getPath();\n-    } catch (MalformedURLException ignored) {\n+      URI endpointUri = new URI(endpoint.getEndpointUri());\n+      if (endpointUri.isOpaque()) {\n+        // Some components wrap the HTTP URI, e.g. jetty:http://host/path.\n+        endpointUri = new URI(endpointUri.getRawSchemeSpecificPart());\n+      }\n+      String endpointPath = endpointUri.getRawPath();\n+      // Only use the configured path for an exact match. A prefix match may leave a dynamic suffix.\n+      if (endpointPath != null\n+          && !endpointPath.isEmpty()\n+          && endpointPath.equals(new URI(requestUrl).getRawPath())) {",
+      "id": "PRRT_kwDODJKVX87FOAbd",
+      "opened": "2026-12-16T20:21:04Z",
+      "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/HttpSpanDecorator.java",
+      "replies": [
+        {
+          "at": "2026-12-16T22:15:16Z",
+          "body": "Fixed in d24ecdb444e0ca3a47b96d8dfcc9adfcef01b247. The servlet decorator now checks `getPathInfo()` for an exact match and prepends the application context and servlet mount to the configured endpoint path. The mounted test verifies that `/app/services/hello` updates the server route and Camel span name, while `/app/services/hello/123` leaves the servlet route at `/app/services/*`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22053#discussion_r4954057054"
+        }
+      ],
+      "reviewed": "c49ae3095dc2b86a783ed12fc1a6a83942d8930b",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22053#discussion_r4952626563"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** The opaque-only unwrap drops route-specific span names for fixed Restlet consumers. Handle Camel's normalized `restlet://http(s)://...` wrapper before extracting the HTTP path.\n\n**Why:** Camel 2.20.1's [endpoint test](https://github.com/apache/camel/blob/camel-2.20.1/components/camel-restlet/src/test/java/org/apache/camel/component/restlet/RestletEndpointUpdateEndpointUriTest.java#L35-L44) establishes that `getEndpointUri()` returns `restlet://http://localhost:9090/users/user?restletMethod=GET`. Java parses this as hierarchical, with raw path `//localhost:9090/users/user`, which cannot equal the request path `/users/user`. Since [Restlet uses this decorator](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d24ecdb444e0ca3a47b96d8dfcc9adfcef01b247/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/DecoratorRegistry.java#L53), even this entirely static route now produces a method-only span.",
+      "created": "2026-12-19T00:50:53Z",
+      "hunk": "@@ -114,20 +117,27 @@ public void pre(\n     }\n   }\n \n-  private static boolean shouldAppendHttpRoute(CamelDirection camelDirection) {\n-    return camelDirection == CamelDirection.INBOUND;\n-  }\n-\n   @Nullable\n-  protected String getPath(Exchange exchange, Endpoint endpoint) {\n-    String httpUrl = getHttpUrl(exchange, endpoint);\n-    if (httpUrl == null) {\n+  protected String getRoute(Exchange exchange, Endpoint endpoint) {\n+    String requestUrl = getRequestUrl(exchange);\n+    if (requestUrl == null) {\n       return null;\n     }\n     try {\n-      URL url = new URL(httpUrl);\n-      return url.getPath();\n-    } catch (MalformedURLException ignored) {\n+      URI endpointUri = new URI(endpoint.getEndpointUri());\n+      if (endpointUri.isOpaque()) {\n+        // Some components wrap the HTTP URI, e.g. jetty:http://host/path.\n+        endpointUri = new URI(endpointUri.getRawSchemeSpecificPart());",
+      "id": "PRRT_kwDODJKVX87GZCr9",
+      "opened": "2026-12-19T00:50:52Z",
+      "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/HttpSpanDecorator.java",
+      "replies": [
+        {
+          "at": "2026-12-21T17:53:46Z",
+          "body": "Fixed in 95356334. The decorator now unwraps both `restlet://http://` and `restlet://https://` before comparing paths. Added tests for exact matches and extra path segments, including a check that `url.full` stays unchanged.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22053#discussion_r5005570993"
+        }
+      ],
+      "reviewed": "d24ecdb444e0ca3a47b96d8dfcc9adfcef01b247",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22053#discussion_r4985249538"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** Raw-path equality rejects valid exact Jetty matches that differ only by case or a trailing slash, losing the configured route from Camel span names and enclosing server telemetry. Use the component's non-prefix matching semantics while returning the configured path.\n\n**Why:** Camel 2.20.1's [path matcher](https://github.com/apache/camel/blob/camel-2.20.1/camel-core/src/main/java/org/apache/camel/support/RestConsumerContextPathMatcher.java#L73-L105) strips boundary slashes and compares case-insensitively even with prefix matching disabled. [Jetty installs the corresponding resolver](https://github.com/apache/camel/blob/camel-2.20.1/components/camel-jetty-common/src/main/java/org/apache/camel/component/jetty/JettyHttpComponent.java#L1268-L1276), so `/HELLO` and `/hello/` legitimately reach a `/hello` consumer without a dynamic suffix. The [HTTP binding preserves the requested spelling](https://github.com/apache/camel/blob/camel-2.20.1/components/camel-http-common/src/main/java/org/apache/camel/http/common/DefaultHttpBinding.java#L124-L130), making this comparison fail and leaving the server route at `/*`. The added servlet decorator already uses Camel's non-prefix matcher for this distinction.",
+      "created": "2026-12-19T00:50:53Z",
+      "hunk": "@@ -114,20 +117,27 @@ public void pre(\n     }\n   }\n \n-  private static boolean shouldAppendHttpRoute(CamelDirection camelDirection) {\n-    return camelDirection == CamelDirection.INBOUND;\n-  }\n-\n   @Nullable\n-  protected String getPath(Exchange exchange, Endpoint endpoint) {\n-    String httpUrl = getHttpUrl(exchange, endpoint);\n-    if (httpUrl == null) {\n+  protected String getRoute(Exchange exchange, Endpoint endpoint) {\n+    String requestUrl = getRequestUrl(exchange);\n+    if (requestUrl == null) {\n       return null;\n     }\n     try {\n-      URL url = new URL(httpUrl);\n-      return url.getPath();\n-    } catch (MalformedURLException ignored) {\n+      URI endpointUri = new URI(endpoint.getEndpointUri());\n+      if (endpointUri.isOpaque()) {\n+        // Some components wrap the HTTP URI, e.g. jetty:http://host/path.\n+        endpointUri = new URI(endpointUri.getRawSchemeSpecificPart());\n+      }\n+      String endpointPath = endpointUri.getRawPath();\n+      // Only use the configured path for an exact match. A prefix match may leave a dynamic suffix.\n+      if (endpointPath != null\n+          && !endpointPath.isEmpty()\n+          && endpointPath.equals(new URI(requestUrl).getRawPath())) {",
+      "id": "PRRT_kwDODJKVX87GZCsC",
+      "opened": "2026-12-19T00:50:52Z",
+      "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/HttpSpanDecorator.java",
+      "replies": [
+        {
+          "at": "2026-12-21T17:53:47Z",
+          "body": "Fixed in 95356334. Jetty now uses Camel's `matchPath` with prefix matching disabled. The integration tests check that `/ITEMS` and `/items/` both use the configured `/items` route, while `/items/123` still falls back to a method-only Camel span.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22053#discussion_r5005571037"
+        }
+      ],
+      "reviewed": "d24ecdb444e0ca3a47b96d8dfcc9adfcef01b247",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22053#discussion_r4985249544"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** Check Servlet API visibility before calling this `@NoMuzzle` helper. In an OSGi deployment whose instrumented Camel bundle cannot load `HttpServletRequest`, this `instanceof` throws `NoClassDefFoundError` for a real servlet request and aborts routing. `@NoMuzzle` suppresses reference checking, not JVM linkage.\n\n**Why:** This snapshot isolates Camel helpers in an InstrumentationModuleClassLoader that delegates Servlet types to the instrumented bundle's loader. The published camel-core and camel-blueprint 2.25.4 manifests have neither javax.servlet.http imports nor matching dynamic imports, while camel-servlet imports that package; receiving a request object therefore does not establish helper visibility. CamelRoutePolicy.onExchangeBegin reaches getRoute through server-route updating or the span-name extractor without a Throwable guard. CamelInternalProcessor.RoutePolicyAdvice catches only Exception, so the outer catch(Throwable) records the error on the exchange and returns before invoking the route processor. Add a cached Class.forName visibility probe and skip getMountedRoute when unavailable, following CxfServerSpanNaming.",
+      "created": "2026-12-19T00:50:53Z",
+      "hunk": "@@ -0,0 +1,53 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.camel.v2_20.decorators;\n+\n+import io.opentelemetry.javaagent.tooling.muzzle.NoMuzzle;\n+import java.net.URI;\n+import java.net.URISyntaxException;\n+import javax.annotation.Nullable;\n+import javax.servlet.http.HttpServletRequest;\n+import org.apache.camel.Endpoint;\n+import org.apache.camel.Exchange;\n+import org.apache.camel.support.RestConsumerContextPathMatcher;\n+\n+final class ServletSpanDecorator extends HttpSpanDecorator {\n+\n+  @Override\n+  @Nullable\n+  protected String getRoute(Exchange exchange, Endpoint endpoint) {\n+    Object request = exchange.getIn().getHeader(Exchange.HTTP_SERVLET_REQUEST);\n+    if (request == null) {\n+      return null;\n+    }\n+    try {\n+      URI endpointUri = new URI(endpoint.getEndpointUri());\n+      String endpointPath = endpointUri.getPath();\n+      if (endpointPath == null || endpointPath.isEmpty()) {\n+        return null;\n+      }\n+      return getMountedRoute(request, endpointPath, endpointUri.getRawPath());\n+    } catch (URISyntaxException ignored) {\n+      return null;\n+    }\n+  }\n+\n+  // Only the servlet decorator calls this; Camel can run without the Servlet API.\n+  @NoMuzzle\n+  @Nullable\n+  private static String getMountedRoute(\n+      Object request, String endpointPath, String rawEndpointPath) {\n+    if (!(request instanceof HttpServletRequest)) {",
+      "id": "PRRT_kwDODJKVX87GZCsF",
+      "opened": "2026-12-19T00:50:52Z",
+      "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/ServletSpanDecorator.java",
+      "replies": [
+        {
+          "at": "2026-12-21T17:53:46Z",
+          "body": "Fixed in 95356334. The decorator caches the Servlet API lookup and checks the request against that type before calling `getMountedRoute`. Added an isolated-classloader test that passes a servlet request to a decorator that can't load `HttpServletRequest` and verifies it falls back to `GET`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22053#discussion_r5005571009"
+        }
+      ],
+      "reviewed": "d24ecdb444e0ca3a47b96d8dfcc9adfcef01b247",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22053#discussion_r4985249548"
+    }
+  ]
+}

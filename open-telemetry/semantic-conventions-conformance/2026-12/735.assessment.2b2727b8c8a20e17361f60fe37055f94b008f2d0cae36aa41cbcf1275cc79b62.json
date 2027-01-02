@@ -1,0 +1,48 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "0024da2b41a047426b01e82105c0dc5d3b1c12aaae8b8cec37cbf4ac1cc6a9a6",
+  "input_digest": "2b2727b8c8a20e17361f60fe37055f94b008f2d0cae36aa41cbcf1275cc79b62",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d30ea20ea544ad1625e7da18050649971a06e01d/scenarios/http/ruby/net_http/opentelemetry-instrumentation-net_http/client/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c59b9773f300399a5f71ad04fba276cdc79bbe31/scenarios/http/ruby/net_http/opentelemetry-instrumentation-net_http/client/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/5e8ef132719f8329a3156b2b5b36d1db4fdd2f73"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "scenario_run: otel-conformance-ruby run client.rb\n\nexpected_violations:\n  - id: error_type_missing_on_error\n    reason: The instrumentation does not set error.type on 4xx or 5xx responses.\n  - id: recommended_attribute_not_present\n    context:\n      attribute_key: network.protocol.version\n      kind: client\n    reason: The instrumentation does not report network.protocol.version.\n  - id: required_attribute_not_present\n    context:\n      attribute_key: url.full\n      kind: client\n    reason: The instrumentation does not report the required url.full attribute.",
+          "path": "scenarios/http/ruby/net_http/opentelemetry-instrumentation-net_http/client/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c59b9773f300399a5f71ad04fba276cdc79bbe31/scenarios/http/ruby/net_http/opentelemetry-instrumentation-net_http/client/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "scenarios:\n  \"0000\":\n    spans:\n      - match: {kind: INTERNAL, name: connect}\n      - match: {kind: CLIENT, attributes: {http.request.method: GET}}\n        expect:\n          count: 1\n          semantic_conventions:\n            url.full: {present: true}\n            http.response.status_code: 200\n  \"0001\":\n    spans:\n      - match: {kind: INTERNAL, name: connect}\n      - match: {kind: CLIENT, attributes: {http.request.method: GET}}\n        expect:\n          count: 1\n          semantic_conventions:\n            url.full: {present: true}\n            http.response.status_code: 200\n  \"0002\":\n    spans:\n      - match: {kind: INTERNAL, name: connect}\n      - match: {kind: CLIENT, attributes: {http.request.method: POST}}\n        expect:\n          count: 1\n          semantic_conventions:\n            url.full: {present: true}\n            http.response.status_code: 201\n  \"0003\":\n    spans:\n      - match: {kind: INTERNAL, name: connect}\n      - match: {kind: CLIENT, attributes: {http.request.method: GET}}\n        expect:\n          count: 1\n          semantic_conventions:\n            url.full: {present: true}\n            http.response.status_code: 404\n            error.type: {present: true}\n  \"0004\":\n    spans:\n      - match: {kind: INTERNAL, name: connect}\n      - match: {kind: CLIENT, attributes: {http.request.method: GET}}\n        expect:\n          count: 1\n          semantic_conventions:\n            url.full: {present: true}\n            http.response.status_code: 500\n            error.type: {present: true}\n\nexpected_violations:\n  - id: contract_attribute_mismatch\n    context:\n      scenario: \"0000\"\n      match: {kind: CLIENT, attributes: {http.request.method: GET}}\n      attribute_key: url.full\n    reason: The instrumentation does not report url.full.",
+          "path": "scenarios/http/ruby/net_http/opentelemetry-instrumentation-net_http/client/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d30ea20ea544ad1625e7da18050649971a06e01d/scenarios/http/ruby/net_http/opentelemetry-instrumentation-net_http/client/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7IZFnL",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5e8ef132719f8329a3156b2b5b36d1db4fdd2f73/scenarios/http/ruby/net_http/opentelemetry-instrumentation-net_http/client/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5e8ef132719f8329a3156b2b5b36d1db4fdd2f73/scenarios/http/ruby/net_http/opentelemetry-instrumentation-net_http/client/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c59b9773f300399a5f71ad04fba276cdc79bbe31/scenarios/http/ruby/net_http/opentelemetry-instrumentation-net_http/client/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c59b9773f300399a5f71ad04fba276cdc79bbe31/scenarios/http/ruby/net_http/opentelemetry-instrumentation-net_http/client/data.json"
+      ],
+      "id": "PRRT_kwDOTuzK5c7IwKKT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

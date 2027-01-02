@@ -1,0 +1,269 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c6faf4b8bb0ee12d9e34b14746a19b5a8b244573aa71979d203d28ee20bf1a3e",
+  "input_digest": "a24212a7826e18bdd88646604dbee92a7edde82a57a509088759b2d3f9a4a65e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/de110e32907f8d06d87aa60a0e8d364733975914/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c6a9f8cdf7ff62406fc0a73af23bbcad59d159d/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      int firstColon = authority.indexOf(':');\n      int lastColon = authority.lastIndexOf(':');\n      if (firstColon >= 0) {\n        if (firstColon == lastColon) {\n          Integer port = parsePort(authority.substring(firstColon + 1));\n          return firstColon == 0 || port == null\n              ? null\n              : new EndpointTarget(scheme, authority.substring(0, firstColon), port);\n        }\n        Integer port = parsePort(authority.substring(lastColon + 1));\n        String address = authority.substring(0, lastColon);\n        if (port != null && DbServerEndpointUtil.isIpv6Literal(address)) {\n          return new EndpointTarget(scheme, address, port);\n        }\n      }\n      return new EndpointTarget(scheme, authority, null);",
+          "path": "instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c6a9f8cdf7ff62406fc0a73af23bbcad59d159d/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java"
+        },
+        "reviewed": {
+          "excerpt": "      int firstColon = authority.indexOf(':');\n      int lastColon = authority.lastIndexOf(':');\n      if (firstColon >= 0 && firstColon == lastColon) {\n        Integer port = parsePort(authority.substring(firstColon + 1));\n        return firstColon == 0 || port == null\n            ? null\n            : new EndpointTarget(scheme, authority.substring(0, firstColon), port);\n      }\n      return new EndpointTarget(scheme, authority, null);",
+          "path": "instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/de110e32907f8d06d87aa60a0e8d364733975914/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fwsIB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/587b2bd4e18e8a62e63141dd6c286cc92bf7d420/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c6a9f8cdf7ff62406fc0a73af23bbcad59d159d/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      if (authority.startsWith(\"[\")) {\n        int bracketEnd = authority.indexOf(']');\n        if (bracketEnd <= 1\n            || authority.indexOf(']', bracketEnd + 1) >= 0\n            || !DbServerEndpointUtil.isIpv6Literal(authority.substring(1, bracketEnd))) {\n          return null;\n        }\n        String rest = authority.substring(bracketEnd + 1);\n        Integer port =\n            rest.isEmpty() ? null : parsePort(rest.startsWith(\":\") ? rest.substring(1) : \"\");\n        return !rest.isEmpty() && port == null\n            ? null\n            : new EndpointTarget(scheme, authority.substring(0, bracketEnd + 1), port);\n      }",
+          "path": "instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c6a9f8cdf7ff62406fc0a73af23bbcad59d159d/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java"
+        },
+        "reviewed": {
+          "excerpt": "      if (authority.startsWith(\"[\")) {\n        int bracketEnd = authority.indexOf(']');\n        if (bracketEnd <= 1 || authority.indexOf(']', bracketEnd + 1) >= 0) {\n          return null;\n        }\n        String rest = authority.substring(bracketEnd + 1);\n        Integer port =\n            rest.isEmpty() ? null : parsePort(rest.startsWith(\":\") ? rest.substring(1) : \"\");\n        return !rest.isEmpty() && port == null\n            ? null\n            : new EndpointTarget(scheme, authority.substring(1, bracketEnd), port);\n      }",
+          "path": "instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/587b2bd4e18e8a62e63141dd6c286cc92bf7d420/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gB2l_",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4886333a55883cd32aac4756180256d75bec35f5/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c6a9f8cdf7ff62406fc0a73af23bbcad59d159d/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4886333a55883cd32aac4756180256d75bec35f5/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Test.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c6a9f8cdf7ff62406fc0a73af23bbcad59d159d/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Test.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      if (authority.startsWith(\"[\")) {\n        int bracketEnd = authority.indexOf(']');\n        if (bracketEnd <= 1\n            || authority.indexOf(']', bracketEnd + 1) >= 0\n            || !DbServerEndpointUtil.isIpv6Literal(authority.substring(1, bracketEnd))) {\n          return null;\n        }\n        String rest = authority.substring(bracketEnd + 1);",
+          "path": "instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c6a9f8cdf7ff62406fc0a73af23bbcad59d159d/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java"
+        },
+        "reviewed": {
+          "excerpt": "      if (authority.startsWith(\"[\")) {\n        int bracketEnd = authority.indexOf(']');\n        if (bracketEnd <= 1 || authority.indexOf(']', bracketEnd + 1) >= 0) {\n          return null;\n        }\n        String rest = authority.substring(bracketEnd + 1);",
+          "path": "instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4886333a55883cd32aac4756180256d75bec35f5/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gEH1t",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/512f08c55777ba4f03c0290708a69d1d252b8bbb/instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseClientV1Singletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c6a9f8cdf7ff62406fc0a73af23bbcad59d159d/instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseClientV1Singletons.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    String host = node.getHost();\n    if (host.isEmpty()\n        || host.indexOf('@') >= 0\n        || host.indexOf(',') >= 0\n        || host.indexOf('=') >= 0) {\n      return false;\n    }\n    int hostLength = host.length();\n    String hostToValidate =\n        hostLength > 1 && host.charAt(0) == '[' && host.charAt(hostLength - 1) == ']'\n            ? host.substring(1, hostLength - 1)\n            : host;\n    if (hostToValidate.indexOf(':') >= 0) {\n      if (!DbServerEndpointUtil.isIpv6Literal(hostToValidate)) {\n        return false;\n      }\n    } else if (hostToValidate.indexOf('%') >= 0) {\n      return false;\n    }\n    ClickHouseProtocol protocol = node.getProtocol();\n    int defaultPort =\n        node.getConfig().isSsl() ? protocol.getDefaultSecurePort() : protocol.getDefaultPort();\n    builder.addEndpoint(host, node.getPort(), defaultPort);\n    return true;",
+          "path": "instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseClientV1Singletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c6a9f8cdf7ff62406fc0a73af23bbcad59d159d/instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseClientV1Singletons.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static void addEndpoint(DbServerTargetBuilder builder, ClickHouseNode node) {\n    ClickHouseProtocol protocol = node.getProtocol();\n    int defaultPort =\n        node.getConfig().isSsl() ? protocol.getDefaultSecurePort() : protocol.getDefaultPort();\n    builder.addEndpoint(node.getHost(), node.getPort(), defaultPort);\n  }",
+          "path": "instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseClientV1Singletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/512f08c55777ba4f03c0290708a69d1d252b8bbb/instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseClientV1Singletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gEopq",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/17f3ee14f8d1bc6bc62686958cd8bbcc7074f495/instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseClientV1Singletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c6a9f8cdf7ff62406fc0a73af23bbcad59d159d/instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseClientV1Singletons.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    int hostLength = host.length();\n    String hostToValidate =\n        hostLength > 1 && host.charAt(0) == '[' && host.charAt(hostLength - 1) == ']'\n            ? host.substring(1, hostLength - 1)\n            : host;\n    if (hostToValidate.indexOf(':') >= 0) {\n      if (!DbServerEndpointUtil.isIpv6Literal(hostToValidate)) {\n        return false;\n      }\n    } else if (hostToValidate.indexOf('%') >= 0) {\n      return false;\n    }",
+          "path": "instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseClientV1Singletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c6a9f8cdf7ff62406fc0a73af23bbcad59d159d/instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseClientV1Singletons.java"
+        },
+        "reviewed": {
+          "excerpt": "    String host = node.getHost();\n    if (host.indexOf(':') >= 0 && !ClickHouseEndpointUtil.isIpv6Literal(host)) {\n      return false;\n    }",
+          "path": "instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseClientV1Singletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/17f3ee14f8d1bc6bc62686958cd8bbcc7074f495/instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseClientV1Singletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gFz7W",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86gNyZ9",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6d4686da6d9e426cf1d692c51a854b8be702e6fb/instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseClientV1Singletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c6a9f8cdf7ff62406fc0a73af23bbcad59d159d/instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseClientV1Singletons.java"
+      ],
+      "id": "PRRT_kwDODJKVX86gW14H",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6d4686da6d9e426cf1d692c51a854b8be702e6fb/instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseRequestInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c6a9f8cdf7ff62406fc0a73af23bbcad59d159d/instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseRequestInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public void transform(TypeTransformer transformer) {\n    transformer.applyAdviceToMethod(\n        namedOneOf(\"copy\", \"seal\", \"write\")\n            .and(takesNoArguments())\n            .and(returns(hasSuperType(named(\"com.clickhouse.client.ClickHouseRequest\")))),\n        getClass().getName() + \"$CopyTargetAdvice\");\n  }",
+          "path": "instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseRequestInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c6a9f8cdf7ff62406fc0a73af23bbcad59d159d/instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseRequestInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "  public void transform(TypeTransformer transformer) {\n    transformer.applyAdviceToMethod(\n        namedOneOf(\"copy\", \"seal\", \"write\").and(takesNoArguments()),\n        getClass().getName() + \"$CopyTargetAdvice\");\n  }",
+          "path": "instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseRequestInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6d4686da6d9e426cf1d692c51a854b8be702e6fb/instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseRequestInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gW149",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6d4686da6d9e426cf1d692c51a854b8be702e6fb/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c6a9f8cdf7ff62406fc0a73af23bbcad59d159d/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      } else {\n        String extractedScheme = endpoint.substring(0, authorityStart);\n        if (!isValidScheme(extractedScheme)) {\n          return null;\n        }\n        scheme = extractedScheme;\n        authorityStart += 3;\n      }\n      int authorityEnd = endpoint.length();\n      for (int i = authorityStart; i < endpoint.length(); i++) {\n        char c = endpoint.charAt(i);\n        if (c == '/' || c == '?' || c == '#') {\n          authorityEnd = i;\n          break;\n        }\n      }\n      if (endpoint.lastIndexOf('@', authorityEnd - 1) >= authorityStart) {\n        return null;\n      }\n      String authority = endpoint.substring(authorityStart, authorityEnd);\n      if (authority.isEmpty()\n          || authority.indexOf('=') >= 0\n          || authority.indexOf(',') >= 0\n          || hasUnsafePercentEscape(authority)) {\n        return null;\n      }",
+          "path": "instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c6a9f8cdf7ff62406fc0a73af23bbcad59d159d/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java"
+        },
+        "reviewed": {
+          "excerpt": "      } else {\n        scheme = endpoint.substring(0, authorityStart);\n        authorityStart += 3;\n      }\n      int authorityEnd = endpoint.length();\n      for (int i = authorityStart; i < endpoint.length(); i++) {\n        char c = endpoint.charAt(i);\n        if (c == '/' || c == '?' || c == '#') {\n          authorityEnd = i;\n          break;\n        }\n      }\n      if (endpoint.lastIndexOf('@', authorityEnd - 1) >= authorityStart) {\n        return null;\n      }\n      String authority = endpoint.substring(authorityStart, authorityEnd);\n      if (authority.indexOf('=') >= 0\n          || authority.indexOf(',') >= 0\n          || hasUnsafePercentEscape(authority)) {\n        return null;\n      }",
+          "path": "instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6d4686da6d9e426cf1d692c51a854b8be702e6fb/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gW14r",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6d4686da6d9e426cf1d692c51a854b8be702e6fb/instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseClientV1Test.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c6a9f8cdf7ff62406fc0a73af23bbcad59d159d/instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseClientV1Test.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @ParameterizedTest\n  @ValueSource(\n      strings = {\n        \"user:password@unsafe.example\",\n        \"user@unsafe.example\",\n        \"host.example%3fpassword%3dsecret\",\n        \"first.example,second.example\",\n        \"host=bad\"\n      })\n  void testConfiguredNodesRejectUnsafeOrMalformedHosts(String host) throws Exception {\n    ClickHouseNode unsafe =\n        ClickHouseNode.builder(ClickHouseNode.of(\"http://safe.example\")).host(host).build();\n\n    assertThat(serverTarget(requestWithNodes(ImmutableList.of(unsafe)))).isNull();\n  }",
+          "path": "instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseClientV1Test.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c6a9f8cdf7ff62406fc0a73af23bbcad59d159d/instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseClientV1Test.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void testConfiguredNodesRejectUnsafeTarget() throws Exception {\n    ClickHouseNode unsafe =\n        ClickHouseNode.builder(ClickHouseNode.of(\"http://safe.example\"))\n            .host(\"user:password@unsafe.example\")\n            .build();\n\n    assertThat(serverTarget(requestWithNodes(ImmutableList.of(unsafe)))).isNull();\n  }",
+          "path": "instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseClientV1Test.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6d4686da6d9e426cf1d692c51a854b8be702e6fb/instrumentation/clickhouse/clickhouse-client-v1-0.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv1/v0_5/ClickHouseClientV1Test.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gW15c",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3064d40255b3629486cd1f016b694d859cc8acab/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c6a9f8cdf7ff62406fc0a73af23bbcad59d159d/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      } else {\n        String extractedScheme = endpoint.substring(0, authorityStart);\n        if (!isValidScheme(extractedScheme)) {\n          return null;\n        }\n        scheme = extractedScheme;\n        authorityStart += 3;\n      }",
+          "path": "instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c6a9f8cdf7ff62406fc0a73af23bbcad59d159d/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java"
+        },
+        "reviewed": {
+          "excerpt": "      } else {\n        if (authorityStart == 0) {\n          return null;\n        }\n        scheme = endpoint.substring(0, authorityStart);\n        authorityStart += 3;\n      }",
+          "path": "instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3064d40255b3629486cd1f016b694d859cc8acab/instrumentation/clickhouse/clickhouse-client-v2-0.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/clickhouse/clientv2/v0_8/ClickHouseClientV2Singletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86gXvMO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86gYKya",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86gW14H",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86gYitC",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86gW14H",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86gvEQJ",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

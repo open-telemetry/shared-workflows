@@ -1,0 +1,94 @@
+{
+  "head": "299a260b8c4ba5b59863848b1b5f0afec8eda7cc",
+  "merge": "217bdfff4c9f06b1614879ecb589876b22110b1c",
+  "merged": "2026-12-14T11:46:11Z",
+  "missing_roots": 0,
+  "number": 647,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** This readiness probe can pass against the temporary server that the ClickHouse entrypoint starts only to run `CREATE DATABASE`. The runner can then launch the Java scenario while that server is stopping and before the final server accepts connections on the published port, so the scenario can fail with a refused or reset connection.\n\n**Why:** Setting `CLICKHOUSE_DB` makes the [pinned entrypoint](https://github.com/ClickHouse/ClickHouse/blob/v26.9.55.4-stable/docker/server/entrypoint.sh#L186-L247) start `clickhouse-server -- --listen_host=127.0.0.1` in the background. It waits for `/ping`, creates the database, sends `kill -s TERM` and waits for that server to exit. Only then does it [exec the final server](https://github.com/ClickHouse/ClickHouse/blob/v26.9.55.4-stable/docker/server/entrypoint.sh#L274), which listens on `::`/`0.0.0.0` per [docker_related_config.xml](https://github.com/ClickHouse/ClickHouse/blob/v26.9.55.4-stable/docker/server/docker_related_config.xml). After `CREATE DATABASE`, this probe can already succeed because it runs inside the container against `127.0.0.1:9000` with `--database=conformance`. The temporary server listens only on loopback, so Docker's published port cannot reach it either. The database-runner instructions say a readiness probe must wait for the remaining startup step. A fix needs a check that only the final server passes, such as connecting through the container's non-loopback address (for example, via `sh -c` with `hostname -i`). Per the same instructions, it should be verified with the real client.",
+      "created": "2026-12-14T00:03:09Z",
+      "hunk": "@@ -0,0 +1,52 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"ClickHouse backend definition.\"\"\"\n+\n+from __future__ import annotations\n+\n+from testcontainers.core.container import DockerContainer\n+\n+from ._container import BackendSpec, DatabaseContainer\n+\n+CLICKHOUSE_DATABASE = \"conformance\"\n+CLICKHOUSE_USER = \"conformance\"\n+CLICKHOUSE_PASSWORD = \"conformance\"\n+CLICKHOUSE_PORT = 8123\n+# renovate: datasource=docker depName=clickhouse/clickhouse-server versioning=docker\n+CLICKHOUSE_IMAGE = \"clickhouse/clickhouse-server:26.9.55.4@sha256:c9055f3234501c2156a366d990e752e247c3fc0ddec914a814b4e93d3dc112f9\"\n+\n+CLICKHOUSE = BackendSpec(\n+    name=\"ClickHouse\",\n+    image=CLICKHOUSE_IMAGE,\n+    port=CLICKHOUSE_PORT,\n+    database=CLICKHOUSE_DATABASE,\n+    user=CLICKHOUSE_USER,\n+    password=CLICKHOUSE_PASSWORD,\n+    environment=(\n+        (\"CLICKHOUSE_DB\", CLICKHOUSE_DATABASE),\n+        (\"CLICKHOUSE_USER\", CLICKHOUSE_USER),\n+        (\"CLICKHOUSE_PASSWORD\", CLICKHOUSE_PASSWORD),\n+        (\"CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT\", \"1\"),\n+    ),\n+    ready_command=(\n+        \"clickhouse-client\",\n+        \"--host=127.0.0.1\",\n+        \"--port=9000\",\n+        f\"--user={CLICKHOUSE_USER}\",\n+        f\"--password={CLICKHOUSE_PASSWORD}\",\n+        f\"--database={CLICKHOUSE_DATABASE}\",\n+        \"--query=SELECT 1\",",
+      "id": "PRRT_kwDOTuzK5c7Dkor0",
+      "opened": "2026-12-14T00:03:09Z",
+      "path": "tools/database/runner/src/database_conformance/_clickhouse.py",
+      "replies": [
+        {
+          "at": "2026-12-14T00:41:39Z",
+          "body": "7456061e67d36198ef0d754e503b1564a6ec2a15",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/647#discussion_r4907173326"
+        }
+      ],
+      "reviewed": "19caed43551c8d5a174ccd29f9719fe56eba3e8e",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/647#discussion_r4907007909"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Use the builder's dedicated `setDefaultDatabase(...)` instead of `setOption(\"database\", ...)`. It names the intent and avoids a stringly typed config key.\n\n**Why:** In client-v2 0.11.3, [`setDefaultDatabase`](https://github.com/ClickHouse/clickhouse-java/blob/v0.11.3/client-v2/src/main/java/com/clickhouse/client/api/Client.java#L724-L727) writes the same `ClientConfigProperties.DATABASE` key (`\"database\"`), so behavior is unchanged.\n\n```suggestion\n            .setDefaultDatabase(ScenarioEnvironment.require(\"DATABASE_NAME\"))\n```",
+      "created": "2026-12-14T00:03:09Z",
+      "hunk": "@@ -0,0 +1,28 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+import com.clickhouse.client.api.Client;\n+import com.clickhouse.client.api.enums.Protocol;\n+import io.opentelemetry.conformance.database.clickhouse.ClickHouseScenario;\n+import io.opentelemetry.conformance.scenario.ScenarioEnvironment;\n+\n+public final class ClickHouseJavaagentScenario {\n+  private ClickHouseJavaagentScenario() {}\n+\n+  public static void main(String[] args) {\n+    try (Client client =\n+        new Client.Builder()\n+            .addEndpoint(\n+                Protocol.HTTP,\n+                ScenarioEnvironment.require(\"DATABASE_HOST\"),\n+                Integer.parseInt(ScenarioEnvironment.require(\"DATABASE_PORT\")),\n+                false)\n+            .setUsername(ScenarioEnvironment.require(\"DATABASE_USER\"))\n+            .setPassword(ScenarioEnvironment.require(\"DATABASE_PASSWORD\"))\n+            .setOption(\"database\", ScenarioEnvironment.require(\"DATABASE_NAME\"))",
+      "id": "PRRT_kwDOTuzK5c7Dkor3",
+      "opened": "2026-12-14T00:03:09Z",
+      "path": "scenarios/database/java/shared/clickhouse/client-v2/opentelemetry-javaagent/src/main/java/ClickHouseJavaagentScenario.java",
+      "replies": [
+        {
+          "at": "2026-12-14T00:41:39Z",
+          "body": "7456061e67d36198ef0d754e503b1564a6ec2a15",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/647#discussion_r4907173330"
+        }
+      ],
+      "reviewed": "19caed43551c8d5a174ccd29f9719fe56eba3e8e",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/647#discussion_r4907007912"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Simplify the ClickHouse Java Client v2 workload on this PR (`open-telemetry/semantic-conventions-conformance`, head `copilot/add-clickhouse-java-client-v2`). Update this PR directly; do not open a replacement PR as a workaround. Keep the branch GitHub assigns you, including any platform-assigned follow-up branch. Do not rename it or create a replacement branch.\n\nConsolidate `ClickHouseScenario.java` into the existing `ClickHouseJavaagentScenario.java` main class under `scenarios/database/java/shared/clickhouse/client-v2/opentelemetry-javaagent`. Keep that entry-point name. Remove the now-unused `:shared:clickhouse:client-v2:scenarios` project and its Gradle settings and dependency wiring; move the `:sql-test-client` dependency to the remaining launcher project.\n\nKeep the same client configuration and `setDefaultDatabase` call, selected SQL action and result validation, and client cleanup. Gradle should still supply the same pinned Java agent; do not add instrumentation setup to the workload. Leave the SQL contract, conformance configuration and results, ClickHouse fixture readiness, pinned versions, and other scenarios unchanged.\n\nRun the launcher project's narrow `spotlessApply` and `prepareRuntime` tasks, and run the existing ClickHouse conformance scenario if the environment supports it. Report any validation blocker.",
+      "created": "2026-12-14T01:08:02Z",
+      "hunk": "@@ -0,0 +1,28 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+import com.clickhouse.client.api.Client;\n+import com.clickhouse.client.api.enums.Protocol;\n+import io.opentelemetry.conformance.database.clickhouse.ClickHouseScenario;\n+import io.opentelemetry.conformance.scenario.ScenarioEnvironment;\n+\n+public final class ClickHouseJavaagentScenario {\n+  private ClickHouseJavaagentScenario() {}\n+\n+  public static void main(String[] args) {\n+    try (Client client =\n+        new Client.Builder()\n+            .addEndpoint(\n+                Protocol.HTTP,\n+                ScenarioEnvironment.require(\"DATABASE_HOST\"),\n+                Integer.parseInt(ScenarioEnvironment.require(\"DATABASE_PORT\")),\n+                false)\n+            .setUsername(ScenarioEnvironment.require(\"DATABASE_USER\"))\n+            .setPassword(ScenarioEnvironment.require(\"DATABASE_PASSWORD\"))\n+            .setDefaultDatabase(ScenarioEnvironment.require(\"DATABASE_NAME\"))\n+            .build()) {\n+      ClickHouseScenario.run(client);",
+      "id": "PRRT_kwDOTuzK5c7DlUqd",
+      "opened": "2026-12-14T01:08:02Z",
+      "path": "scenarios/database/java/shared/clickhouse/client-v2/opentelemetry-javaagent/src/main/java/ClickHouseJavaagentScenario.java",
+      "replies": [
+        {
+          "at": "2026-12-14T01:15:04Z",
+          "body": "Consolidated the workload into `ClickHouseJavaagentScenario`, removed the separate scenarios project, and wired `:sql-test-client` directly into the launcher. `spotlessApply`, `prepareRuntime`, and the Docker-backed ClickHouse conformance run all passed. Commit: `0cc7e27`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/647#discussion_r4907330603"
+        }
+      ],
+      "reviewed": "7456061e67d36198ef0d754e503b1564a6ec2a15",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/647#discussion_r4907299832"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Finish the ClickHouse consolidation on this PR (`open-telemetry/semantic-conventions-conformance`, head `copilot/add-clickhouse-java-client-v2`). Update this PR directly; do not open a replacement PR as a workaround. Keep the branch GitHub assigns you, including any platform-assigned follow-up branch. Do not rename it or create a replacement branch.\n\nThe ClickHouse consolidation in `0cc7e270f87f6231714b7755c575d239a7c7bc90` is correct. The next commit, `9ca208a157c07e870dd1c73c47b3de55f6165316`, adds six unrelated Gradle wrapper files. Remove only `tools/java/scenario-sdk/gradlew`, `tools/java/scenario-sdk/gradle/wrapper/gradle-wrapper.jar`, `tools/java/scenario-sdk/gradle/wrapper/gradle-wrapper.properties`, `tools/java/scenario-support/gradlew`, `tools/java/scenario-support/gradle/wrapper/gradle-wrapper.jar`, and `tools/java/scenario-support/gradle/wrapper/gradle-wrapper.properties`. A normal revert of the wrapper-only commit is sufficient; do not rewrite history.\n\nKeep the consolidated ClickHouse workload and all other files unchanged. The resulting tree should match `0cc7e270f87f6231714b7755c575d239a7c7bc90` exactly. If you rerun validation, use the existing `scenarios/database/java/gradlew --project-dir scenarios/database/java` wrapper. Do not generate or commit wrappers or other build artifacts.",
+      "created": "2026-12-14T01:26:28Z",
+      "hunk": "@@ -0,0 +1,9 @@\n+distributionBase=GRADLE_USER_HOME\n+distributionPath=wrapper/dists\n+distributionUrl=https\\://services.gradle.org/distributions/gradle-9.9.3-bin.zip",
+      "id": "PRRT_kwDOTuzK5c7DlhGU",
+      "opened": "2026-12-14T01:26:28Z",
+      "path": "tools/java/scenario-sdk/gradle/wrapper/gradle-wrapper.properties",
+      "replies": [
+        {
+          "at": "2026-12-14T01:27:52Z",
+          "body": "Reverted the wrapper-only commit; the resulting tree matches `0cc7e270` exactly. Commit: `a435a1b`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/647#discussion_r4907388496"
+        }
+      ],
+      "reviewed": "9ca208a157c07e870dd1c73c47b3de55f6165316",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/647#discussion_r4907382290"
+    }
+  ]
+}

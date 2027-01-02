@@ -1,0 +1,389 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e3d12f791654cf90878eae697577b4d4dc21cf0868866c54b0308d8e4b241baa",
+  "input_digest": "f4982b7209b3c2502f1888a4b51b61985f239e56899a1f21622bd62c8105ba7b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7e51f35c730b14a0eb42cca22b46bcb4cd8ca3f1/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/CapturedHttpHeaders.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/CapturedHttpHeaders.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c8350e14fda8ae2c8f415ac8cf2409de76e3289f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    this.exactNames = unmodifiableList(new ArrayList<>(names));\n    this.exactAttributeKeys = createAttributeKeys(type, exactNames);\n    this.enumerateNames = enumerate;\n  }\n\n  boolean isEmpty() {\n    return selector == null && exactOnlyNames == null;\n  }\n\n  boolean enumerateNames() {\n    return enumerateNames;\n  }\n\n  List<String> exactNames() {\n    return exactNames;\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/CapturedHttpHeaders.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/CapturedHttpHeaders.java"
+        },
+        "reviewed": {
+          "excerpt": "    this.exactNames = new ArrayList<>(names);\n    this.exactAttributeKeys = createAttributeKeys(type, exactNames);\n    this.enumerateNames = enumerate;\n  }\n\n  boolean isEmpty() {\n    return selector == null && exactOnlyNames == null;\n  }\n\n  boolean enumerateNames() {\n    return enumerateNames;\n  }\n\n  List<String> exactNames() {\n    return exactNames;\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/CapturedHttpHeaders.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7e51f35c730b14a0eb42cca22b46bcb4cd8ca3f1/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/CapturedHttpHeaders.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX864tVVv",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7e51f35c730b14a0eb42cca22b46bcb4cd8ca3f1/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/MessagingHeadersTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/MessagingHeadersTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/MessagingAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c8350e14fda8ae2c8f415ac8cf2409de76e3289f"
+      ],
+      "id": "PRRT_kwDODJKVX864tVWV",
+      "kind": "test coverage gap",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX864taaP",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX864tVVv",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c8350e14fda8ae2c8f415ac8cf2409de76e3289f/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/CapturedHttpHeaders.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/CapturedHttpHeaders.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c8350e14fda8ae2c8f415ac8cf2409de76e3289f/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpCommonAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpCommonAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c8350e14fda8ae2c8f415ac8cf2409de76e3289f/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/MessagingAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/MessagingAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8e98171469e1a77a9fafc50478d1c9a115a1fe2a"
+      ],
+      "id": "PRRT_kwDODJKVX864uPFo",
+      "kind": "improvement",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8e98171469e1a77a9fafc50478d1c9a115a1fe2a/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpCommonAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/semconv/http/HttpCommonAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8e98171469e1a77a9fafc50478d1c9a115a1fe2a/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/semconv/http/HttpHeaderSelectorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/semconv/http/HttpHeaderSelectorTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8e98171469e1a77a9fafc50478d1c9a115a1fe2a/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/MessagingHeadersTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/MessagingHeadersTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a0e3221f1b9b2157f440280428660a8f60074ffd"
+      ],
+      "id": "PRRT_kwDODJKVX864uoxG",
+      "kind": "improvement",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a0e3221f1b9b2157f440280428660a8f60074ffd/.github/instructions/java-style.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/.github/instructions/java-style.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a0e3221f1b9b2157f440280428660a8f60074ffd/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/MessagingAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/MessagingAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/fd278a738f51fcad098ce6bde781bd5d8af3b08a"
+      ],
+      "id": "PRRT_kwDODJKVX864x8-j",
+      "kind": "improvement",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fd278a738f51fcad098ce6bde781bd5d8af3b08a/instrumentation/powerjob-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/powerjob/v4_0/PowerJobProcessRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation/powerjob-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/powerjob/v4_0/PowerJobProcessRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fd278a738f51fcad098ce6bde781bd5d8af3b08a/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/ElasticsearchEndpointDefinition.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/ElasticsearchEndpointDefinition.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fd278a738f51fcad098ce6bde781bd5d8af3b08a/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation/rediscala-1.8/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ff5346717e3f71876a1ee3543f4972a9430876b9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final List<Class<?>> KNOWN_PROCESSORS =\n      asList(\n          FileCleanupProcessor.class,\n          BroadcastProcessor.class,\n          MapReduceProcessor.class,\n          MapProcessor.class,\n          ShellProcessor.class,\n          PythonProcessor.class,\n          HttpProcessor.class,\n          SpringDatasourceSqlProcessor.class,\n          DynamicDatasourceSqlProcessor.class);",
+          "path": "instrumentation/powerjob-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/powerjob/v4_0/PowerJobProcessRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation/powerjob-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/powerjob/v4_0/PowerJobProcessRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final List<Class<?>> KNOWN_PROCESSORS =\n      new ArrayList<>(\n          asList(\n              FileCleanupProcessor.class,\n              BroadcastProcessor.class,\n              MapReduceProcessor.class,\n              MapProcessor.class,\n              ShellProcessor.class,\n              PythonProcessor.class,\n              HttpProcessor.class,\n              SpringDatasourceSqlProcessor.class,\n              DynamicDatasourceSqlProcessor.class));",
+          "path": "instrumentation/powerjob-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/powerjob/v4_0/PowerJobProcessRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fd278a738f51fcad098ce6bde781bd5d8af3b08a/instrumentation/powerjob-4.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/powerjob/v4_0/PowerJobProcessRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX864ycNA",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ff5346717e3f71876a1ee3543f4972a9430876b9/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/ElasticsearchEndpointDefinition.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/ElasticsearchEndpointDefinition.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ff5346717e3f71876a1ee3543f4972a9430876b9/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/config/IncludeExcludeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/config/IncludeExcludeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8b5554aa296622149f13c4ead1008b7753aeffce"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    this.endpointName = endpointName;\n    this.routes = unmodifiableList(Arrays.stream(routes).map(Route::new).collect(toList()));\n    this.isSearchEndpoint = isSearchEndpoint;",
+          "path": "instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/ElasticsearchEndpointDefinition.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/ElasticsearchEndpointDefinition.java"
+        },
+        "reviewed": {
+          "excerpt": "    this.endpointName = endpointName;\n    ArrayList<Route> routeList =\n        Arrays.stream(routes).map(Route::new).collect(toCollection(ArrayList::new));\n    this.routes = unmodifiableList(routeList);\n    this.isSearchEndpoint = isSearchEndpoint;",
+          "path": "instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/ElasticsearchEndpointDefinition.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ff5346717e3f71876a1ee3543f4972a9430876b9/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/ElasticsearchEndpointDefinition.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX864zA7r",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8b5554aa296622149f13c4ead1008b7753aeffce/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/ElasticsearchEndpointDefinition.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/ElasticsearchEndpointDefinition.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1029071dc3ac6f3ba0e97acb4177482d0d0284d4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    this.routes = unmodifiableList(Arrays.stream(routes).map(Route::new).collect(toList()));",
+          "path": "instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/ElasticsearchEndpointDefinition.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/ElasticsearchEndpointDefinition.java"
+        },
+        "reviewed": {
+          "excerpt": "    this.routes =\n        unmodifiableList(\n            Arrays.stream(routes)\n                .map(Route::new)\n                .collect(Collectors.<Route, ArrayList<Route>>toCollection(ArrayList::new)));",
+          "path": "instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/ElasticsearchEndpointDefinition.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8b5554aa296622149f13c4ead1008b7753aeffce/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/ElasticsearchEndpointDefinition.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX864zX4d",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/07533003d893129127636bb09cec76bae3c1dc25/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/internal/ConfigurationOption.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/internal/ConfigurationOption.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/07533003d893129127636bb09cec76bae3c1dc25/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/internal/DeclarativeSchema.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/internal/DeclarativeSchema.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/07533003d893129127636bb09cec76bae3c1dc25/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/internal/EmittedEvents.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/internal/EmittedEvents.java"
+      ],
+      "id": "PRRT_kwDODJKVX865JOvq",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/860132b2e933f99f901187b88c0a7adc0b3eff2c/.github/instructions/java-performance.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/.github/instructions/java-performance.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/860132b2e933f99f901187b88c0a7adc0b3eff2c/declarative-config-bridge/src/main/java/io/opentelemetry/instrumentation/config/bridge/ConfigPropertiesBackedDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/declarative-config-bridge/src/main/java/io/opentelemetry/instrumentation/config/bridge/ConfigPropertiesBackedDeclarativeConfigProperties.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/860132b2e933f99f901187b88c0a7adc0b3eff2c/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/config/IncludeExclude.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/config/IncludeExclude.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/402fb1b12a197211387299a077e78296af2bc6e7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "If the loop iterates a list field, copy the list where the constructor stores it:\n\n- Store `new ArrayList<>(list)`, whatever the source: a caller, a builder, a helper, `emptyList()`,\n  or `collect(toList())`. Skip the copy when the constructor built the `ArrayList` itself.",
+          "path": ".github/instructions/java-performance.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/.github/instructions/java-performance.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "When retaining an incoming list as long-lived configuration or metadata:\n\n- Take a private `ArrayList` snapshot, including for empty inputs.\n- Use that owned copy consistently internally, and treat it as read-only after initialization.\n- Preserve unmodifiable views when exposing the list.\n\nA fresh `ArrayList` that is already privately owned does not need another copy.",
+          "path": ".github/instructions/java-performance.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/860132b2e933f99f901187b88c0a7adc0b3eff2c/.github/instructions/java-performance.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX865K3mp",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402fb1b12a197211387299a077e78296af2bc6e7/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/config/IncludeExclude.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/config/IncludeExclude.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c89b363198641c70b475b8f1c71ee14384e04c41"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  IncludeExclude(List<String> included, List<String> excluded) {\n    this.included = unmodifiableList(new ArrayList<>(included));\n    this.excluded = unmodifiableList(new ArrayList<>(excluded));\n    this.includedPredicates = new ArrayList<>(createGlobPredicates(this.included));\n    this.excludedPredicates = new ArrayList<>(createGlobPredicates(this.excluded));\n  }\n\n  /** Returns the included patterns. */\n  public List<String> getIncluded() {\n    return included;\n  }\n\n  /** Returns the excluded patterns. */\n  public List<String> getExcluded() {\n    return excluded;\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/config/IncludeExclude.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/config/IncludeExclude.java"
+        },
+        "reviewed": {
+          "excerpt": "  IncludeExclude(List<String> included, List<String> excluded) {\n    this.included = new ArrayList<>(included);\n    this.excluded = new ArrayList<>(excluded);\n    this.includedView = unmodifiableList(this.included);\n    this.excludedView = unmodifiableList(this.excluded);\n    this.includedPredicates = createGlobPredicates(this.included);\n    this.excludedPredicates = createGlobPredicates(this.excluded);\n  }\n\n  /** Returns the included patterns. */\n  public List<String> getIncluded() {\n    return includedView;\n  }\n\n  /** Returns the excluded patterns. */\n  public List<String> getExcluded() {\n    return excludedView;\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/config/IncludeExclude.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/402fb1b12a197211387299a077e78296af2bc6e7/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/config/IncludeExclude.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX865NCuF",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c89b363198641c70b475b8f1c71ee14384e04c41/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/CommonConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/CommonConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c89b363198641c70b475b8f1c71ee14384e04c41/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/InternalInstrumenterCustomizerUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/InternalInstrumenterCustomizerUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/960cc05927a48a64a71d962b7243538c2af74e47"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    clientRequestHeaders =\n        unmodifiableList(\n            new ArrayList<>(\n                clientConfig.getScalarList(\"request_captured_headers\", String.class, emptyList())));\n    clientResponseHeaders =\n        unmodifiableList(\n            new ArrayList<>(\n                clientConfig.getScalarList(\n                    \"response_captured_headers\", String.class, emptyList())));\n    serverRequestHeaders =\n        unmodifiableList(\n            new ArrayList<>(\n                serverConfig.getScalarList(\"request_captured_headers\", String.class, emptyList())));\n    serverResponseHeaders =\n        unmodifiableList(\n            new ArrayList<>(\n                serverConfig.getScalarList(\n                    \"response_captured_headers\", String.class, emptyList())));",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/CommonConfig.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/CommonConfig.java"
+        },
+        "reviewed": {
+          "excerpt": "    clientRequestHeaders = readCapturedHeaders(clientConfig, \"request_captured_headers\");\n    clientResponseHeaders = readCapturedHeaders(clientConfig, \"response_captured_headers\");\n    serverRequestHeaders = readCapturedHeaders(serverConfig, \"request_captured_headers\");\n    serverResponseHeaders = readCapturedHeaders(serverConfig, \"response_captured_headers\");",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/CommonConfig.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c89b363198641c70b475b8f1c71ee14384e04c41/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/CommonConfig.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX865NqsF",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/960cc05927a48a64a71d962b7243538c2af74e47/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/CommonConfigTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/config/internal/CommonConfigTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/960cc05927a48a64a71d962b7243538c2af74e47/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/config/IncludeExcludeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/config/IncludeExcludeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/960cc05927a48a64a71d962b7243538c2af74e47/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/InstrumentationCustomizerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/InstrumentationCustomizerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/960cc05927a48a64a71d962b7243538c2af74e47/instrumentation-docs/src/test/java/io/opentelemetry/instrumentation/docs/internal/RetainedListSnapshotTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation-docs/src/test/java/io/opentelemetry/instrumentation/docs/internal/RetainedListSnapshotTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/960cc05927a48a64a71d962b7243538c2af74e47/instrumentation/spring/spring-boot-autoconfigure/src/test/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/properties/SpringConfigPropertiesTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation/spring/spring-boot-autoconfigure/src/test/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/properties/SpringConfigPropertiesTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/960cc05927a48a64a71d962b7243538c2af74e47/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/ElasticsearchEndpointDefinitionTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/ElasticsearchEndpointDefinitionTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX865OjAr",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a4a7f5688add425f83fe1dad3de536a2fb09f0f6/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/internal/ConfigurationOption.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/internal/ConfigurationOption.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public ConfigurationOption {\n    // A reference entry (`- ref: <id>`) in a metadata.yaml carries only the ref id; it is resolved",
+          "path": "instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/internal/ConfigurationOption.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/internal/ConfigurationOption.java"
+        },
+        "reviewed": {
+          "excerpt": "  public ConfigurationOption {\n    examples = examples == null ? null : Collections.unmodifiableList(new ArrayList<>(examples));\n\n    // A reference entry (`- ref: <id>`) in a metadata.yaml carries only the ref id; it is resolved",
+          "path": "instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/internal/ConfigurationOption.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a4a7f5688add425f83fe1dad3de536a2fb09f0f6/instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/internal/ConfigurationOption.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX865O-Am",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/79b6fe1c60b851573ea85cd0bef351b51c7a65fe/.github/instructions/java-performance.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/.github/instructions/java-performance.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/79b6fe1c60b851573ea85cd0bef351b51c7a65fe/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/CommonConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/CommonConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/79b6fe1c60b851573ea85cd0bef351b51c7a65fe/instrumentation/methods/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/methods/MethodConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation/methods/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/methods/MethodConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/79b6fe1c60b851573ea85cd0bef351b51c7a65fe/instrumentation/methods/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/methods/MethodInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation/methods/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/methods/MethodInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/34a6f01fb93401fecda383d6752250377660402b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public MethodInstrumentationModule() {\n    super(\"methods\");\n    typeInstrumentations = unmodifiableList(new ArrayList<>(createInstrumentations()));\n  }\n\n  private static List<TypeInstrumentation> createInstrumentations() {\n    MethodConfiguration config = new MethodConfiguration(GlobalOpenTelemetry.get());\n    List<TypeInstrumentation> list = config.typeInstrumentations();\n    // ensure that there is at least one instrumentation so that muzzle reference collection could\n    // work\n    if (list.isEmpty()) {\n      return singletonList(\n          new MethodInstrumentation(null, singletonMap(SpanKind.INTERNAL, emptyList())));\n    }\n    return list;\n  }",
+          "path": "instrumentation/methods/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/methods/MethodInstrumentationModule.java",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation/methods/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/methods/MethodInstrumentationModule.java"
+        },
+        "reviewed": {
+          "excerpt": "  public MethodInstrumentationModule() {\n    super(\"methods\");\n    typeInstrumentations = createInstrumentations();\n  }\n\n  private static List<TypeInstrumentation> createInstrumentations() {\n    MethodConfiguration config = new MethodConfiguration(GlobalOpenTelemetry.get());\n    List<TypeInstrumentation> list = new ArrayList<>(config.typeInstrumentations());\n    // ensure that there is at least one instrumentation so that muzzle reference collection could\n    // work\n    if (list.isEmpty()) {\n      list.add(new MethodInstrumentation(null, singletonMap(SpanKind.INTERNAL, emptyList())));\n      return list;\n    }\n    return list;\n  }",
+          "path": "instrumentation/methods/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/methods/MethodInstrumentationModule.java",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/79b6fe1c60b851573ea85cd0bef351b51c7a65fe/instrumentation/methods/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/methods/MethodInstrumentationModule.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX865QX3Q",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/34a6f01fb93401fecda383d6752250377660402b/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/ElasticsearchEndpointDefinition.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/ElasticsearchEndpointDefinition.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/34a6f01fb93401fecda383d6752250377660402b/instrumentation/spring/spring-integration-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/integration/v4_1/SpringIntegrationSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation/spring/spring-integration-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/integration/v4_1/SpringIntegrationSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/320806b95a4bbeaa85824f042d8ee53b61fc3e63"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public ElasticsearchEndpointDefinition(\n      String endpointName, String[] routes, boolean isSearchEndpoint) {\n    this.endpointName = endpointName;\n    this.routes = unmodifiableList(Arrays.stream(routes).map(Route::new).collect(toList()));\n    this.isSearchEndpoint = isSearchEndpoint;\n  }",
+          "path": "instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/ElasticsearchEndpointDefinition.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9586d15d50574dac223b81e3b7b2fe0cd6d4b8/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/ElasticsearchEndpointDefinition.java"
+        },
+        "reviewed": {
+          "excerpt": "  public ElasticsearchEndpointDefinition(\n      String endpointName, String[] routes, boolean isSearchEndpoint) {\n    this.endpointName = endpointName;\n    ArrayList<Route> routeList =\n        Arrays.stream(routes).map(Route::new).collect(toCollection(ArrayList::new));\n    this.routes = unmodifiableList(routeList);\n    this.isSearchEndpoint = isSearchEndpoint;\n  }",
+          "path": "instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/ElasticsearchEndpointDefinition.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/34a6f01fb93401fecda383d6752250377660402b/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/elasticsearch/rest/common/v5_0/ElasticsearchEndpointDefinition.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX865Q693",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

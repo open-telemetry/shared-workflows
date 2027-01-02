@@ -1,0 +1,55 @@
+{
+  "head": "7694be0d67b1a3907fdb8bc400ff9ad8f63f05ad",
+  "merge": "603e61b0d50b311800aebd65661f87c036d51d0f",
+  "merged": "2026-12-11T22:59:11Z",
+  "missing_roots": 0,
+  "number": 1197,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please update the package's `README.rst` to explain that tool spans accept conversation IDs from metadata and otherwise inherit the enclosing context. The README currently mentions conversation IDs only for agents and does not document how standalone tools supply them. This user-visible metadata support needs the accompanying README update required by the [package documentation rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#package-documentation-readmerst).",
+      "created": "2026-12-07T20:43:33Z",
+      "hunk": "@@ -895,6 +895,7 @@ def on_tool_start(\n             agent_name=agent_name,\n             context=parent_context,\n             _attach_to_context=False,\n+            conversation_id=_conversation_id(metadata),",
+      "id": "PRRT_kwDOSbspP87A2z8T",
+      "opened": "2026-12-07T20:43:34Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+      "replies": [],
+      "reviewed": "11a3c4f824b872ba73576d0efa57cefb979aeff7",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1197#discussion_r4831760058"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new metadata forwarding is asserted only for successful tools. Existing `test_tool_error` neither supplies conversation metadata nor checks this attribute, so losing the ID during error finalization would go unnoticed. Please add a failing public `@tool` invocation for sync and async with `thread_id` metadata, asserting the exact `gen_ai.conversation.id` alongside `error.type`, as required by the [happy-path/error coverage rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-07T20:43:33Z",
+      "hunk": "@@ -895,6 +895,7 @@ def on_tool_start(\n             agent_name=agent_name,\n             context=parent_context,\n             _attach_to_context=False,\n+            conversation_id=_conversation_id(metadata),",
+      "id": "PRRT_kwDOSbspP87A2z9O",
+      "opened": "2026-12-07T20:43:34Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/callback_handler.py",
+      "replies": [],
+      "reviewed": "11a3c4f824b872ba73576d0efa57cefb979aeff7",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1197#discussion_r4831760154"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This regression test uses hand-built `_Trace`/`_Span` objects and calls the processor directly, so it cannot detect differences in the SDK's actual callback ordering or context propagation. The [instrumentation test rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests) requires exercising the public SDK API. Please run this assertion through the instrumentor with real `agents.trace(group_id=...)`, `agent_span`, and `function_span` contexts instead.",
+      "created": "2026-12-07T20:43:34Z",
+      "hunk": "@@ -559,3 +562,35 @@ def test_state_uses_weakref_so_dropped_spans_are_collected() -> None:\n \n     assert len(processor._invocations) == 0\n     assert not processor._agent_spans\n+\n+\n+def test_function_span_inherits_trace_group_id_as_conversation_id(\n+    tracer_provider: TracerProvider,\n+    span_exporter: InMemorySpanExporter,\n+) -> None:\n+    handler = TelemetryHandler(tracer_provider=tracer_provider)\n+    processor = GenAITracingProcessor(handler, provider=\"openai\")\n+    trace = _Trace(\"trace-1\", \"Agent workflow\", group_id=\"chat-thread-42\")\n+    agent_span = _Span(AgentSpanData(name=\"weather_specialist\"))\n+    fn_span = _Span(\n+        FunctionSpanData(name=\"get_weather\", input=None, output=None),\n+        parent_id=agent_span.span_id,",
+      "id": "PRRT_kwDOSbspP87A2z-J",
+      "opened": "2026-12-07T20:43:34Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai-agents/tests/test_processor.py",
+      "replies": [],
+      "reviewed": "11a3c4f824b872ba73576d0efa57cefb979aeff7",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1197#discussion_r4831760243"
+    }
+  ]
+}

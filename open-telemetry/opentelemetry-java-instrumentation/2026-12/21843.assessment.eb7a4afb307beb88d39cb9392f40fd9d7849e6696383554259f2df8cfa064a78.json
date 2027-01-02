@@ -1,0 +1,79 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "71438b491bb7fa73323f950bb658594c2e66e1126589d6c8f97edb63b4a191c9",
+  "input_digest": "eb7a4afb307beb88d39cb9392f40fd9d7849e6696383554259f2df8cfa064a78",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9bc30e52ad454e3bdc9827f4a009409ad7d4c35f/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/CompletableFutureWrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d69bfe9cab774b02495c44b6f55c0623e3ba4b9e/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/CompletableFutureWrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d69bfe9cab774b02495c44b6f55c0623e3ba4b9e/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/CompletableFutureWrapperTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8d7484712455a8ad1b2eec63a24eb9a9b297c043"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          @Override\n          public boolean cancel(boolean mayInterruptIfRunning) {\n            if (isDone()) {\n              return false;\n            }\n            if (!future.cancel(mayInterruptIfRunning)) {\n              return false;\n            }\n            try (Scope ignored = context.makeCurrent()) {\n              return super.cancel(mayInterruptIfRunning);\n            }\n          }",
+          "path": "instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/CompletableFutureWrapper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d69bfe9cab774b02495c44b6f55c0623e3ba4b9e/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/CompletableFutureWrapper.java"
+        },
+        "reviewed": {
+          "excerpt": "          @Override\n          public boolean cancel(boolean mayInterruptIfRunning) {\n            if (isDone()) {\n              return false;\n            }\n            // Let the SDK decide cancellation; its completion callback updates this future.\n            return future.cancel(mayInterruptIfRunning);\n          }",
+          "path": "instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/CompletableFutureWrapper.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9bc30e52ad454e3bdc9827f4a009409ad7d4c35f/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/CompletableFutureWrapper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86_CmaH",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8d7484712455a8ad1b2eec63a24eb9a9b297c043/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/CompletableFutureWrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d69bfe9cab774b02495c44b6f55c0623e3ba4b9e/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/CompletableFutureWrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d69bfe9cab774b02495c44b6f55c0623e3ba4b9e/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/CompletableFutureWrapperTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ffd476e068281ec6fbd7b05959b2610c951be8ae"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          @Override\n          public boolean cancel(boolean mayInterruptIfRunning) {\n            if (isDone()) {\n              return false;\n            }\n            if (!future.cancel(mayInterruptIfRunning)) {\n              return false;\n            }\n            try (Scope ignored = context.makeCurrent()) {\n              return super.cancel(mayInterruptIfRunning);\n            }\n          }",
+          "path": "instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/CompletableFutureWrapper.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d69bfe9cab774b02495c44b6f55c0623e3ba4b9e/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/CompletableFutureWrapper.java"
+        },
+        "reviewed": {
+          "excerpt": "          @Override\n          public boolean cancel(boolean mayInterruptIfRunning) {\n            if (isDone()) {\n              return false;\n            }\n            // Let the SDK decide cancellation; its completion callback updates this future.\n            return future.cancel(mayInterruptIfRunning) && isCancelled();\n          }",
+          "path": "instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/CompletableFutureWrapper.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8d7484712455a8ad1b2eec63a24eb9a9b297c043/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/CompletableFutureWrapper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86_FHMc",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX87CWarT",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ffd476e068281ec6fbd7b05959b2610c951be8ae/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/CompletableFutureWrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d69bfe9cab774b02495c44b6f55c0623e3ba4b9e/instrumentation/rocketmq/rocketmq-client-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rocketmqclient/v5_0/CompletableFutureWrapper.java"
+      ],
+      "id": "PRRT_kwDODJKVX87CXHs_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

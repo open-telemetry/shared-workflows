@@ -1,0 +1,178 @@
+{
+  "head": "874b6effb10c4c229a19e9f39a7944d2e7c0b049",
+  "merge": "f2c46ca0e24c4f48425432b7d2cc31a4cf3dcf1d",
+  "merged": "2026-11-30T16:26:34Z",
+  "missing_roots": 0,
+  "number": 21536,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This execution exists only to show that the removed `capture-query` setting is ignored. `.github/instructions/java-tests.instructions.md:28-30` excludes adding such tests. Remove the execution and keep the normal default test plus the supported `capture-document=false` coverage.",
+      "created": "2026-11-27T02:54:39Z",
+      "hunk": "@@ -34,6 +34,29 @@ testing.suites {\n     configureEach {\n       jvmArgs(\"-Dotel.instrumentation.graphql.operation-name-in-span-name.enabled=true\")\n     }\n+    register(\"CaptureDocumentDisabled\") {\n+      systemProperty(\"otel.instrumentation.graphql.capture-document\", \"false\")\n+      systemProperty(\"test.captureDocumentDisabled\", \"true\")\n+      filter {\n+        includeTestsMatching(\"*.GraphqlTest.captureDocument\")\n+      }\n+    }\n+    register(\"DeclarativeCaptureDocumentDisabled\") {\n+      val config =\n+        rootProject.file(\"instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/resources/declarative-config.yaml\")\n+      inputs.file(config)\n+      jvmArgs(\"-Dotel.config.file=$config\")\n+      systemProperty(\"test.captureDocumentDisabled\", \"true\")\n+      filter {\n+        includeTestsMatching(\"*.GraphqlTest.captureDocument\")\n+      }\n+    }\n+    register(\"CaptureQueryIgnored\") {\n+      systemProperty(\"otel.instrumentation.graphql.capture-query\", \"false\")\n+      filter {\n+        includeTestsMatching(\"*.GraphqlTest.captureDocument\")\n+      }\n+    }",
+      "id": "PRRT_kwDODJKVX868oMdD",
+      "opened": "2026-11-27T02:54:40Z",
+      "path": "instrumentation/graphql-java/graphql-java-12.0/javaagent/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-11-27T03:13:41Z",
+          "body": "Removed the legacy-name execution in 6afadf4afa. This PR now keeps GraphQL 12.0's pre-existing test coverage without adding capture-setting variants.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21536#discussion_r4715319813"
+        }
+      ],
+      "reviewed": "c89de48a2bf96d19139d48f86a1f6c6550b85573",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21536#discussion_r4715220857"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This execution exists only to show that the removed `capture-query` setting is ignored. `.github/instructions/java-tests.instructions.md:28-30` excludes adding such tests. Remove the execution and keep the normal default test plus the supported `capture-document=false` coverage.",
+      "created": "2026-11-27T02:54:39Z",
+      "hunk": "@@ -32,6 +32,29 @@ testing.suites {\n     configureEach {\n       jvmArgs(\"-Dotel.instrumentation.graphql.operation-name-in-span-name.enabled=true\")\n     }\n+    register(\"CaptureDocumentDisabled\") {\n+      systemProperty(\"otel.instrumentation.graphql.capture-document\", \"false\")\n+      systemProperty(\"test.captureDocumentDisabled\", \"true\")\n+      filter {\n+        includeTestsMatching(\"*.GraphqlTest.captureDocument\")\n+      }\n+    }\n+    register(\"DeclarativeCaptureDocumentDisabled\") {\n+      val config =\n+        rootProject.file(\"instrumentation/graphql-java/graphql-java-common-12.0/testing/src/main/resources/declarative-config.yaml\")\n+      inputs.file(config)\n+      jvmArgs(\"-Dotel.config.file=$config\")\n+      systemProperty(\"test.captureDocumentDisabled\", \"true\")\n+      filter {\n+        includeTestsMatching(\"*.GraphqlTest.captureDocument\")\n+      }\n+    }\n+    register(\"CaptureQueryIgnored\") {\n+      systemProperty(\"otel.instrumentation.graphql.capture-query\", \"false\")\n+      filter {\n+        includeTestsMatching(\"*.GraphqlTest.captureDocument\")\n+      }\n+    }",
+      "id": "PRRT_kwDODJKVX868oMde",
+      "opened": "2026-11-27T02:54:40Z",
+      "path": "instrumentation/graphql-java/graphql-java-20.0/javaagent/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-11-27T03:13:41Z",
+          "body": "Removed the legacy-name execution in 6afadf4afa. This PR now keeps GraphQL 20.0's pre-existing test coverage without adding capture-setting variants.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21536#discussion_r4715319808"
+        }
+      ],
+      "reviewed": "c89de48a2bf96d19139d48f86a1f6c6550b85573",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21536#discussion_r4715220891"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This adds a full-suite JVM execution solely to verify that a removed property is ignored. `.github/instructions/java-tests.instructions.md:28-30` excludes such tests, and this execution repeats the default behavior at additional CI cost. Remove the legacy-name execution and retain the current-property and declarative coverage.",
+      "created": "2026-11-27T02:54:40Z",
+      "hunk": "@@ -15,6 +15,15 @@ dependencies {\n testing.suites {\n   executions(\"test\") {\n     register(\"Experimental\") {\n+      jvmArgs(\"-Dotel.instrumentation.java-util-logging.capture-thread-attributes=true\")\n+    }\n+    register(\"DeclarativeThreadAttributes\") {\n+      val config = file(\"src/test/resources/declarative-config.yaml\")\n+      inputs.file(config)\n+      jvmArgs(\"-Dotel.config.file=$config\")\n+      systemProperty(\"test.captureThreadAttributes\", \"true\")\n+    }\n+    register(\"OldThreadAttributesName\") {\n       jvmArgs(\"-Dotel.instrumentation.java-util-logging.experimental-log-attributes=true\")\n     }",
+      "id": "PRRT_kwDODJKVX868oMdv",
+      "opened": "2026-11-27T02:54:40Z",
+      "path": "instrumentation/java-util-logging/javaagent/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-11-27T03:13:41Z",
+          "body": "Removed the extra JUL executions in 6afadf4afa. The existing thread-attribute test execution now uses the new property name.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21536#discussion_r4715319820"
+        }
+      ],
+      "reviewed": "c89de48a2bf96d19139d48f86a1f6c6550b85573",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21536#discussion_r4715220929"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The legacy flat and declarative rows only test that removed settings are ignored. This conflicts with `.github/instructions/java-tests.instructions.md:28-30`. Remove those rows while retaining default and current-name telemetry coverage.",
+      "created": "2026-11-27T02:54:40Z",
+      "hunk": "@@ -210,6 +210,37 @@ public void setStructuredAttributes(IncludeExclude structuredAttributes) {\n     }\n   }\n \n+  @ParameterizedTest\n+  @CsvSource({\n+    \"none, false\",\n+    \"otel.instrumentation.logback-appender.experimental-log-attributes, false\",\n+    \"otel.instrumentation.logback-appender.capture-thread-attributes, true\",\n+    \"otel.instrumentation/development.java.logback_appender.experimental_log_attributes/development, false\",",
+      "id": "PRRT_kwDODJKVX868oMeH",
+      "opened": "2026-11-27T02:54:40Z",
+      "path": "instrumentation/spring/spring-boot-autoconfigure/src/testLogbackAppender/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/logging/LogbackAppenderTest.java",
+      "replies": [
+        {
+          "at": "2026-11-27T03:13:41Z",
+          "body": "Removed the new starter Logback test and its legacy-name cases in 6afadf4afa. The pre-existing test coverage is unchanged.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21536#discussion_r4715319814"
+        }
+      ],
+      "reviewed": "c89de48a2bf96d19139d48f86a1f6c6550b85573",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21536#discussion_r4715220965"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing draft PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/implement-otel-java-instrumentation-3-0-changes`. Do not create another PR as a workaround. Keep the branch assigned by GitHub Copilot cloud agent; do not rename it or create a replacement branch. Keep any platform-assigned follow-up branch if GitHub creates one.\n\nThe maintainer clarified that this must be a straight rename only, with like-for-like test coverage: if it was tested on the PR base, test it the same way using the new name; if it was not tested before, do not add coverage for it. Inspect the entire PR diff against its base, not only the four Copilot review comments. Remove every test, test case, parametrized row, suite/variant registration, and test fixture or support code added solely to cover new scenarios for these renames, including positive or default paths, not just ignored-legacy-name tests. Preserve every pre-existing test scenario, assertion, variant, and fixture, changing only the renamed property, XML element, API name, or directly corresponding identifier when needed. Run existing affected tests where feasible; do not add coverage.\n\nExamples to reconcile with the actual base diff: remove the newly added GraphQL 12.0 and 20.0 capture-disabled, declarative, and old-name executions and their new test/helper/fixture changes; remove new shared GraphQL capture-setting tests, including any production helper abstraction introduced solely for those tests if the original reader can simply use the new key. Remove the new bridge scenarios, JUL declarative and old-name variants and supporting fixture, Logback XML and Spring Boot Logback/thread cases, and added old-name checks in the identity and process resource tests. Keep like-for-like rename edits to existing logging, GraphQL, identity, resource, and distribution tests/configuration. Remove incidental non-rename changes where they are not required for the rename. Retain all ten breaking property renames and agreed YAML, Java and XML renames, with no aliases, deprecations, default or telemetry changes. Keep directly related configuration metadata, usage docs, and the breaking-change changelog entry. Do not edit or regenerate `docs/instrumentation-list.yaml`; the nightly Metadata Update workflow owns that catalog. No HTTP, RocketMQ, or gRPC scope.",
+      "created": "2026-11-27T02:57:13Z",
+      "hunk": "@@ -34,6 +34,29 @@ testing.suites {\n     configureEach {\n       jvmArgs(\"-Dotel.instrumentation.graphql.operation-name-in-span-name.enabled=true\")\n     }\n+    register(\"CaptureDocumentDisabled\") {",
+      "id": "PRRT_kwDODJKVX868oOy9",
+      "opened": "2026-11-27T02:57:13Z",
+      "path": "instrumentation/graphql-java/graphql-java-12.0/javaagent/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-11-27T03:10:53Z",
+          "body": "Removed the rename-only test cases, execution variants, fixtures, and GraphQL helper while retaining the base-equivalent tests with renamed identifiers. The affected Gradle tests passed. Commit: `6afadf4a`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21536#discussion_r4715303320"
+        }
+      ],
+      "reviewed": "c89de48a2bf96d19139d48f86a1f6c6550b85573",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21536#discussion_r4715235809"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing draft PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/implement-otel-java-instrumentation-3-0-changes`. Do not create another PR as a workaround. Keep the branch assigned by GitHub Copilot cloud agent; do not rename it or create a replacement branch. Keep any platform-assigned follow-up branch if GitHub creates one.\n\nFinish the like-for-like Spring Boot starter thread capture rename. On this head, the existing flat-config smoke fixtures in `smoke-tests-otel-starter/spring-boot-{2,3,4}/src/test/java/io/opentelemetry/spring/smoketest/OtelSpringStarterSmokeTest.java` still set `otel.instrumentation.common.thread_details.enabled=true` (underscore, so not caught by a search for the hyphenated spelling). The shared `AbstractOtelSpringStarterSmokeTest` checks `thread.id` and `thread.name`. Replace the existing property value with `otel.instrumentation.common.capture-thread-attributes=true` in all three fixtures without changing the existing smoke assertions or adding tests.\n\nCheck the existing Spring starter condition is a behavior-preserving rename. The old `ConditionalOnEnabledInstrumentation` path uses `EarlyConfig.isInstrumentationEnabled`, which reads a typed `Boolean` from the Spring Environment for flat config. Its replacement, `@ConditionalOnProperty(havingValue = \"true\")`, uses literal string matching rather than the same conversion. Preserve supported Boolean values and default-off behavior with the new flat key, using the existing typed binding pattern and the smallest change compatible with the supported Spring Boot versions. Preserve the existing SDK-enabled/bean conditions and separate declarative YAML customizer behavior for the renamed YAML key. Do not retain the old property, add aliases or deprecations, add tests, change defaults or outputs, or update the generated instrumentation catalog. Run the existing affected checks where feasible.",
+      "created": "2026-11-27T03:15:09Z",
+      "hunk": "@@ -5,17 +5,25 @@\n \n package io.opentelemetry.instrumentation.spring.autoconfigure.internal.instrumentation.thread;\n \n-import io.opentelemetry.instrumentation.spring.autoconfigure.internal.ConditionalOnEnabledInstrumentation;\n+import io.opentelemetry.api.OpenTelemetry;\n+import io.opentelemetry.instrumentation.spring.autoconfigure.internal.OtelEnabled;\n import io.opentelemetry.instrumentation.thread.internal.ThreadDetailsSpanProcessor;\n import io.opentelemetry.sdk.autoconfigure.spi.AutoConfigurationCustomizerProvider;\n+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;\n+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;\n import org.springframework.context.annotation.Bean;\n+import org.springframework.context.annotation.Conditional;\n import org.springframework.context.annotation.Configuration;\n \n /**\n  * This class is internal and is hence not for public use. Its APIs are unstable and can change at\n  * any time.\n  */\n-@ConditionalOnEnabledInstrumentation(module = \"common.thread-details\", enabledByDefault = false)\n+@ConditionalOnBean(OpenTelemetry.class)\n+@Conditional(OtelEnabled.class)\n+@ConditionalOnProperty(",
+      "id": "PRRT_kwDODJKVX868odF1",
+      "opened": "2026-11-27T03:15:08Z",
+      "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/thread/ThreadDetailsAutoConfiguration.java",
+      "replies": [
+        {
+          "at": "2026-11-27T03:25:32Z",
+          "body": "Updated the Spring Boot 2, 3, and 4 smoke fixtures to the renamed flat key and changed the starter condition to typed Boolean evaluation while preserving SDK/bean conditions and separate YAML handling. Verified with the affected tests; commit eab4190d.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21536#discussion_r4715377698"
+        }
+      ],
+      "reviewed": "6afadf4afa9639ab8b6f0f237df1e2956df1ea2f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21536#discussion_r4715328028"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing draft PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/implement-otel-java-instrumentation-3-0-changes`. Do not create another PR as a workaround. Keep the branch assigned by GitHub Copilot cloud agent; do not rename it or create a replacement branch. Keep any platform-assigned follow-up branch if GitHub creates one.\n\nSplit the identity settings out of this PR by removing only its user-name and user-roles rename hunks. The standalone identity PR is being handled separately; do not create or modify it. Relative to this PR's base, restore `otel.instrumentation.common.user.name.enabled` and `otel.instrumentation.common.user.roles.enabled`, and their existing `java.common.user.name.enabled` / `java.common.user.roles.enabled` YAML paths. Restore the UserConfig reader, current examples/docs, shared definitions and module metadata refs, and existing tests/build fixtures for identity to the base as appropriate. Restore or remove only the identity-specific entries in shared files, including the Spring property metadata, declarative example and CHANGELOG.md; remove the new identity Unreleased entry and restore the historical identity lines to the base. Verify the complete PR diff no longer contains any identity-setting changes. Do not change the emitted identity attributes, role authority prefix, or behavior.\n\nRetain all eight other breaking flat renames and their YAML, Java and XML changes, including the Spring Boot smoke fixture updates and typed Boolean binding already in this PR. Keep the no-aliases 3.0 behavior for the remaining renames, the existing draft, like-for-like coverage (no new tests, cases or fixtures), and leave `docs/instrumentation-list.yaml` to the nightly job. Run focused existing validation if feasible. Do not revert whole commits or overwrite unrelated work.",
+      "created": "2026-11-27T04:16:17Z",
+      "hunk": "@@ -47,8 +47,8 @@ public class UserConfig {\n      *\n      * https://github.com/open-telemetry/semantic-conventions/blob/main/docs/general/attributes.md#general-identity-attributes\n      */\n-    this.nameEnabled = commonConfig.get(\"user\").get(\"name\").getBoolean(\"enabled\", false);\n-    this.rolesEnabled = commonConfig.get(\"user\").get(\"roles\").getBoolean(\"enabled\", false);\n+    this.nameEnabled = commonConfig.getBoolean(\"capture_user_name\", false);",
+      "id": "PRRT_kwDODJKVX868pJr0",
+      "opened": "2026-11-27T04:16:17Z",
+      "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/UserConfig.java",
+      "replies": [
+        {
+          "at": "2026-11-27T04:23:14Z",
+          "body": "Restored the identity settings and related references to the PR base in `eba8ec5d`, preserving the other renames. The focused UserConfig and instrumentation-docs tests passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21536#discussion_r4715656600"
+        }
+      ],
+      "reviewed": "eab4190d8aa7b6302fbccd51d8c1b04f8db715f2",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21536#discussion_r4715623998"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing draft PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/implement-otel-java-instrumentation-3-0-changes`. Do not create another PR as a workaround. Keep the branch assigned by GitHub Copilot cloud agent; do not rename it or create a replacement branch. Keep any platform-assigned follow-up branch if GitHub creates one.\n\nRemove only the process-command capture setting rename from this PR. Do not split it into another PR or remove the feature. Relative to the PR base, restore `otel.instrumentation.resources.experimental.process-command-attributes.enabled` everywhere this PR changed it: `ProcessResourceProvider`, its existing tests, `instrumentation/resources/metadata.yaml`, and the resource instrumentation README. In `CHANGELOG.md`, remove the new process-command rename entry and restore the old property spelling in the separate Unreleased entry about process commands being disabled by default. Keep the base behavior, `false` default, and telemetry unchanged. The final PR diff must contain no process-command rename changes.\n\nKeep the GraphQL document rename as it is, including the flat `capture-document` property, YAML `capture_document` setting, Java `setCaptureDocument` APIs, and their existing coverage and migration entry. No new tests, aliases, deprecations, unrelated changes, or edits to `docs/instrumentation-list.yaml`. Run focused existing validation if feasible.",
+      "created": "2026-11-27T04:50:59Z",
+      "hunk": "@@ -15,7 +15,7 @@\n public final class ProcessResourceProvider implements ResourceProvider {\n \n   private static final String CAPTURE_COMMAND_ATTRIBUTES_CONFIG =\n-      \"otel.instrumentation.resources.experimental.process-command-attributes.enabled\";\n+      \"otel.instrumentation.resources.experimental.capture-process-command-attributes\";",
+      "id": "PRRT_kwDODJKVX868pilA",
+      "opened": "2026-11-27T04:50:59Z",
+      "path": "instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/ProcessResourceProvider.java",
+      "replies": [
+        {
+          "at": "2026-11-27T04:57:07Z",
+          "body": "Restored the process-command setting to the PR base in `9809e26e`. The focused resource and metadata validation tests passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21536#discussion_r4715825464"
+        }
+      ],
+      "reviewed": "32c0ba22303c25e231ebaba58d45ccb3aac60457",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21536#discussion_r4715792038"
+    }
+  ]
+}

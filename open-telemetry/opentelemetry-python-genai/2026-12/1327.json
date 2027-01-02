@@ -1,0 +1,55 @@
+{
+  "head": "518552233b386e92d05393dcd11f054cc82b44f2",
+  "merge": "ebe2eddb837047832a72d95112e9fbeece6dd4aa",
+  "merged": "2026-12-26T22:52:46Z",
+  "missing_roots": 0,
+  "number": 1327,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new registry uses `Callable[..., Any]`, contrary to the SDK-typed instrumentation requirement in [AGENTS.md:167–169](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/AGENTS.md#L167-L169). This leaves wrapper argument and result contracts unchecked. Please use an SDK-typed callable alias or protocol, shared with the wrapper factories.",
+      "created": "2026-12-21T15:14:15Z",
+      "hunk": "@@ -26,66 +25,78 @@\n from opentelemetry.util.genai.handler import TelemetryHandler\n from opentelemetry.util.genai.iterator_capture import IteratorCapture\n \n-logger = logging.getLogger(__name__)\n+if TYPE_CHECKING:\n+    from portkey_ai.api_resources.apis import (\n+        chat_complete,\n+        generation,\n+    )\n \n-_CHAT_COMPLETE_MODULE = \"portkey_ai.api_resources.apis.chat_complete\"\n-_GENERATION_MODULE = \"portkey_ai.api_resources.apis.generation\"\n-_COMPLETIONS_CLASS = \"Completions\"\n-_ASYNC_COMPLETIONS_CLASS = \"AsyncCompletions\"\n+    _CompletionsClass = type[\n+        chat_complete.Completions\n+        | chat_complete.AsyncCompletions\n+        | generation.Completions\n+        | generation.AsyncCompletions\n+    ]\n+\n+_patched_targets: list[tuple[_CompletionsClass, str]] = []\n \n \n def patch_portkey(handler: TelemetryHandler) -> None:\n     \"\"\"Apply patches to Portkey AI completion methods.\"\"\"\n-    try:\n-        wrap_function_wrapper(\n-            _CHAT_COMPLETE_MODULE,\n-            f\"{_COMPLETIONS_CLASS}.create\",\n+    if _patched_targets:\n+        return\n+\n+    from portkey_ai.api_resources.apis import chat_complete, generation\n+\n+    targets: list[tuple[_CompletionsClass, str, Callable[..., Any]]] = [",
+      "id": "PRRT_kwDOSbspP87HDsTd",
+      "opened": "2026-12-21T15:14:16Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/patch.py",
+      "replies": [],
+      "reviewed": "d2148d6c1ddbf6b9a3ca4188c6dd90d236f2f48b",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1327#discussion_r5003336036"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new protocol uses `object` for all request values, contrary to the repository's [typing guidelines](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/AGENTS.md#guidelines), leaving supported SDK inputs unspecified. Define a shared Portkey-typed argument contract and use it in the protocol and both wrappers (also lines 161–162 and 205–206).",
+      "created": "2026-12-23T21:50:40Z",
+      "hunk": "@@ -26,81 +24,143 @@\n from opentelemetry.util.genai.handler import TelemetryHandler\n from opentelemetry.util.genai.iterator_capture import IteratorCapture\n \n-logger = logging.getLogger(__name__)\n-\n-_CHAT_COMPLETE_MODULE = \"portkey_ai.api_resources.apis.chat_complete\"\n-_GENERATION_MODULE = \"portkey_ai.api_resources.apis.generation\"\n-_COMPLETIONS_CLASS = \"Completions\"\n-_ASYNC_COMPLETIONS_CLASS = \"AsyncCompletions\"\n+if TYPE_CHECKING:\n+    from collections.abc import AsyncIterator, Awaitable, Callable, Iterator\n+    from typing import Protocol, TypeVar\n+\n+    from portkey_ai.api_resources.apis import (\n+        chat_complete,\n+        generation,\n+    )\n+    from portkey_ai.api_resources.streaming import AsyncStream, Stream\n+    from portkey_ai.api_resources.types.chat_complete_type import (\n+        ChatCompletionChunk,\n+        ChatCompletions,\n+    )\n+    from portkey_ai.api_resources.types.generation_type import (\n+        PromptCompletion,\n+        PromptCompletionChunk,\n+    )\n+\n+    _SyncCompletions = chat_complete.Completions | generation.Completions\n+    _AsyncCompletions = (\n+        chat_complete.AsyncCompletions | generation.AsyncCompletions\n+    )\n+    _CompletionsClass = type[_SyncCompletions | _AsyncCompletions]\n+    _SyncCompletionResult = (\n+        ChatCompletions\n+        | Iterator[ChatCompletionChunk]\n+        | PromptCompletion\n+        | Stream[PromptCompletionChunk]\n+    )\n+    _AsyncCompletionResult = (\n+        ChatCompletions\n+        | AsyncIterator[ChatCompletionChunk]\n+        | PromptCompletion\n+        | AsyncStream[PromptCompletionChunk]\n+    )\n+\n+    _CompletionsT = TypeVar(\n+        \"_CompletionsT\", bound=_SyncCompletions | _AsyncCompletions\n+    )\n+    _CompletionsT_contra = TypeVar(\n+        \"_CompletionsT_contra\",\n+        bound=_SyncCompletions | _AsyncCompletions,\n+        contravariant=True,\n+    )\n+    _ResultT = TypeVar(\n+        \"_ResultT\",\n+        bound=_SyncCompletionResult | Awaitable[_AsyncCompletionResult],\n+    )\n+\n+    class _CompletionsWrapper(Protocol[_CompletionsT_contra, _ResultT]):\n+        def __call__(\n+            self,\n+            wrapped: Callable[..., _ResultT],\n+            instance: _CompletionsT_contra,\n+            args: tuple[object, ...],\n+            kwargs: dict[str, object],",
+      "id": "PRRT_kwDOSbspP87IVJiX",
+      "opened": "2026-12-23T21:50:41Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/patch.py",
+      "replies": [],
+      "reviewed": "518552233b386e92d05393dcd11f054cc82b44f2",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1327#discussion_r5039037975"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The chat-method snapshot and optional-async handling are copied into all three new tests (also lines 138–143 and 191–196). Please extract a shared fixture/helper returning the original method descriptors, as required by the [duplication guidance](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/AGENTS.md#guidelines), so supported-version handling is maintained in one place.",
+      "created": "2026-12-23T21:50:41Z",
+      "hunk": "@@ -111,3 +117,191 @@ def test_multiple_instrumentation_calls(\n     )\n \n     instrumentor.uninstrument()\n+\n+\n+@pytest.mark.parametrize(\n+    \"submodule\",\n+    [None, \"chat_complete\", \"generation\"],\n+)\n+def test_instrument_raises_when_target_module_missing(\n+    monkeypatch,\n+    tracer_provider,\n+    logger_provider,\n+    meter_provider,\n+    uninstrument_portkey,\n+    submodule,\n+) -> None:\n+    \"\"\"Missing Portkey modules must raise instead of silently marking instrumented.\"\"\"\n+    from portkey_ai.api_resources import apis\n+    from portkey_ai.api_resources.apis import chat_complete\n+\n+    original_chat_create = chat_complete.Completions.__dict__[\"create\"]\n+    original_chat_async_create = (\n+        chat_complete.AsyncCompletions.__dict__[\"create\"]\n+        if hasattr(chat_complete, \"AsyncCompletions\")\n+        else None\n+    )\n+\n+    instrumentor = PortkeyInstrumentor()\n+\n+    with monkeypatch.context() as mp:\n+        if submodule is None:\n+            mp.setitem(sys.modules, \"portkey_ai.api_resources.apis\", None)\n+        else:\n+            mp.setitem(\n+                sys.modules,\n+                f\"portkey_ai.api_resources.apis.{submodule}\",\n+                None,\n+            )\n+            mp.delattr(apis, submodule, raising=False)\n+        with pytest.raises(ModuleNotFoundError):\n+            instrumentor.instrument(\n+                skip_dep_check=True,\n+                tracer_provider=tracer_provider,\n+                logger_provider=logger_provider,\n+                meter_provider=meter_provider,\n+            )\n+\n+    assert not instrumentor.is_instrumented_by_opentelemetry\n+    assert chat_complete.Completions.__dict__[\"create\"] is original_chat_create\n+    if original_chat_async_create is not None:\n+        assert (\n+            chat_complete.AsyncCompletions.__dict__[\"create\"]\n+            is original_chat_async_create\n+        )\n+\n+    instrumentor.instrument(\n+        tracer_provider=tracer_provider,\n+        logger_provider=logger_provider,\n+        meter_provider=meter_provider,\n+    )\n+    assert instrumentor.is_instrumented_by_opentelemetry\n+\n+\n+def test_instrument_raises_and_rolls_back_when_required_method_missing(\n+    monkeypatch,\n+    tracer_provider,\n+    logger_provider,\n+    meter_provider,\n+    uninstrument_portkey,\n+) -> None:\n+    \"\"\"Missing required methods must raise and undo earlier patches.\"\"\"\n+    from portkey_ai.api_resources.apis import chat_complete, generation\n+\n+    original_chat_create = chat_complete.Completions.__dict__[\"create\"]\n+    original_chat_async_create = (\n+        chat_complete.AsyncCompletions.__dict__[\"create\"]\n+        if hasattr(chat_complete, \"AsyncCompletions\")\n+        else None\n+    )\n+\n+    monkeypatch.delattr(generation.Completions, \"create\")\n+\n+    instrumentor = PortkeyInstrumentor()\n+    with pytest.raises(AttributeError):\n+        instrumentor.instrument(\n+            tracer_provider=tracer_provider,\n+            logger_provider=logger_provider,\n+            meter_provider=meter_provider,\n+        )\n+\n+    assert not instrumentor.is_instrumented_by_opentelemetry\n+    assert chat_complete.Completions.__dict__[\"create\"] is original_chat_create\n+    if original_chat_async_create is not None:\n+        assert (\n+            chat_complete.AsyncCompletions.__dict__[\"create\"]\n+            is original_chat_async_create\n+        )\n+\n+\n+def test_failed_instrument_rolls_back_and_preserves_third_party_wrapper(\n+    monkeypatch,\n+    tracer_provider,\n+    logger_provider,\n+    meter_provider,\n+    uninstrument_portkey,\n+) -> None:\n+    \"\"\"Partial patch failure must restore only OTel patches and preserve others.\"\"\"\n+    from portkey_ai.api_resources.apis import chat_complete, generation\n+\n+    import opentelemetry.instrumentation.genai.portkey.patch as patch_mod\n+\n+    original_chat_create = chat_complete.Completions.__dict__[\"create\"]\n+    original_chat_async_create = (\n+        chat_complete.AsyncCompletions.__dict__[\"create\"]\n+        if hasattr(chat_complete, \"AsyncCompletions\")\n+        else None",
+      "id": "PRRT_kwDOSbspP87IVJi0",
+      "opened": "2026-12-23T21:50:41Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_instrumentor.py",
+      "replies": [],
+      "reviewed": "518552233b386e92d05393dcd11f054cc82b44f2",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1327#discussion_r5039038034"
+    }
+  ]
+}

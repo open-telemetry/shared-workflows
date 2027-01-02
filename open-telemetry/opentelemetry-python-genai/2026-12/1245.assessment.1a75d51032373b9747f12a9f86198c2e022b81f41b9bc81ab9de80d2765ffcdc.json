@@ -1,0 +1,177 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "0fd406833376f2b6a033e86f8ec3ea2521532912a65ed3bf6114db47c84d7e04",
+  "input_digest": "1a75d51032373b9747f12a9f86198c2e022b81f41b9bc81ab9de80d2765ffcdc",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/37e90150479a91ef61cc5f975cf8c780b4cfab7d/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7798cea5b551e796c29717eeea41aca77e3dc5c/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/37e90150479a91ef61cc5f975cf8c780b4cfab7d/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7798cea5b551e796c29717eeea41aca77e3dc5c/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_agent.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            res = await workflow.acontinue_run(\n                run_response=mock_wf_output, input=\"continue wf async\"\n            )\n            assert res is not None\n\n    asyncio.run(_run())\n\n    spans = span_exporter.get_finished_spans()\n    assert len(spans) == 1\n    span = spans[0]\n    assert span.name == \"invoke_workflow test-async-continue-workflow\"\n    assert (\n        span.attributes.get(GenAIAttributes.GEN_AI_OPERATION_NAME)\n        == \"invoke_workflow\"\n    )\n    assert (\n        span.attributes.get(GenAIAttributes.GEN_AI_CONVERSATION_ID)\n        == \"wf-async-session-cont\"\n    )\n    assert GenAIAttributes.GEN_AI_INPUT_MESSAGES not in span.attributes\n\n\ndef test_workflow_acontinue_run_without_run_id_or_response_preserves_error(",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_agent.py",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7798cea5b551e796c29717eeea41aca77e3dc5c/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_agent.py"
+        },
+        "reviewed": {
+          "excerpt": "            res = await workflow.acontinue_run(\n                run_response=mock_wf_output, input=\"continue wf async\"\n            )\n            assert res is not None\n\n    asyncio.run(_run())\n\n    spans = span_exporter.get_finished_spans()\n    assert len(spans) == 1\n    span = spans[0]\n    assert span.name == \"invoke_workflow test-async-continue-workflow\"\n    assert (\n        span.attributes.get(GenAIAttributes.GEN_AI_OPERATION_NAME)\n        == \"invoke_workflow\"\n    )\n    assert (\n        span.attributes.get(GenAIAttributes.GEN_AI_CONVERSATION_ID)\n        == \"wf-async-session-cont\"\n    )\n\n\ndef test_workflow_acontinue_run_without_run_id_or_response_preserves_error(",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_agent.py",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/37e90150479a91ef61cc5f975cf8c780b4cfab7d/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_agent.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87DitKE",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/37e90150479a91ef61cc5f975cf8c780b4cfab7d/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_invocation_manager.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/37e90150479a91ef61cc5f975cf8c780b4cfab7d/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_agent.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7798cea5b551e796c29717eeea41aca77e3dc5c/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_invocation_manager.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7798cea5b551e796c29717eeea41aca77e3dc5c/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_agent.py"
+      ],
+      "id": "PRRT_kwDOSbspP87DitKf",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/37e90150479a91ef61cc5f975cf8c780b4cfab7d/util/opentelemetry-util-genai/tests/test_handler_workflow.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7798cea5b551e796c29717eeea41aca77e3dc5c/util/opentelemetry-util-genai/tests/test_handler_workflow.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def test_workflow_creates_span(self) -> None:\n        invocation = self.handler.workflow(name=\"my_workflow\")\n        self.assertIsNot(invocation.span, INVALID_SPAN)\n        invocation.stop()\n\n    def test_workflow_invocation_is_local_agent_invocation(self) -> None:\n        self.assertIs(WorkflowInvocation, LocalAgentInvocation)\n\n    def test_operation_name_tells_workflows_from_agents(self) -> None:\n        workflow = self.handler.workflow(name=\"wf\")\n        agent = self.handler.invoke_local_agent(agent_name=\"agent\")",
+          "path": "util/opentelemetry-util-genai/tests/test_handler_workflow.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7798cea5b551e796c29717eeea41aca77e3dc5c/util/opentelemetry-util-genai/tests/test_handler_workflow.py"
+        },
+        "reviewed": {
+          "excerpt": "    def test_workflow_creates_span(self) -> None:\n        invocation = self.handler.workflow(name=\"my_workflow\")\n        self.assertIsNot(invocation.span, INVALID_SPAN)\n        invocation.stop()\n\n    def test_operation_name_tells_workflows_from_agents(self) -> None:\n        workflow = self.handler.workflow(name=\"wf\")\n        agent = self.handler.invoke_local_agent(agent_name=\"agent\")",
+          "path": "util/opentelemetry-util-genai/tests/test_handler_workflow.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/37e90150479a91ef61cc5f975cf8c780b4cfab7d/util/opentelemetry-util-genai/tests/test_handler_workflow.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87DitKt",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP87HRQVi",
+      "kind": null,
+      "original": "PRRT_kwDOSbspP87DitKf",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/224a5f621e526d37b488c992dbfa45ebfd6fbf73/util/opentelemetry-util-genai/.changelog/1245.changed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7798cea5b551e796c29717eeea41aca77e3dc5c/util/opentelemetry-util-genai/.changelog/1245.changed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/91bc42c116da301ebf2a7d00a67fb735605c023f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Make `WorkflowInvocation` an alias of `LocalAgentInvocation` and add a read-only `operation_name` property to invocations; tell workflows from agents by `operation_name` (`invoke_workflow` or `invoke_agent`).",
+          "path": "util/opentelemetry-util-genai/.changelog/1245.changed",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7798cea5b551e796c29717eeea41aca77e3dc5c/util/opentelemetry-util-genai/.changelog/1245.changed"
+        },
+        "reviewed": {
+          "excerpt": "Make `WorkflowInvocation` an alias of `LocalAgentInvocation` and add a read-only `operation_name` property to invocations; tell workflows from agents by `operation_name` (`invoke_workflow` or `invoke_agent`). Upgrade instrumentations released at 1.3b0 or earlier together with this version.",
+          "path": "util/opentelemetry-util-genai/.changelog/1245.changed",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/224a5f621e526d37b488c992dbfa45ebfd6fbf73/util/opentelemetry-util-genai/.changelog/1245.changed"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87HRiUL",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/224a5f621e526d37b488c992dbfa45ebfd6fbf73/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7798cea5b551e796c29717eeea41aca77e3dc5c/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7798cea5b551e796c29717eeea41aca77e3dc5c/util/opentelemetry-util-genai/.changelog/1245.removed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/91bc42c116da301ebf2a7d00a67fb735605c023f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        self._record_call_metrics(call_attributes)\n\n\nWorkflowInvocation = LocalAgentInvocation",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7798cea5b551e796c29717eeea41aca77e3dc5c/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py"
+        },
+        "reviewed": {
+          "excerpt": "        self._record_call_metrics(call_attributes)\n\n    @property\n    def workflow_name(self) -> str | None:\n        \"\"\"The workflow name provided at construction time.\n\n        .. deprecated:: 1.4b0\n            Use :attr:`agent_name` instead.\n        \"\"\"\n        return self.agent_name\n\n\nWorkflowInvocation = LocalAgentInvocation",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/224a5f621e526d37b488c992dbfa45ebfd6fbf73/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_agent_invocation.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87HRiUU",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/91bc42c116da301ebf2a7d00a67fb735605c023f/util/opentelemetry-util-genai/.changelog/1245.changed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7798cea5b551e796c29717eeea41aca77e3dc5c/util/opentelemetry-util-genai/.changelog/1245.changed"
+      ],
+      "id": "PRRT_kwDOSbspP87IFMZr",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP87IFeZm",
+      "kind": null,
+      "original": "PRRT_kwDOSbspP87IFMZr",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/31c25989be8146fb8ff4e1092d19ba07d64c0d97/instrumentation/opentelemetry-instrumentation-genai-agno/.changelog/1245.changed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7798cea5b551e796c29717eeea41aca77e3dc5c/instrumentation/opentelemetry-instrumentation-genai-agno/.changelog/1245.changed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7798cea5b551e796c29717eeea41aca77e3dc5c/util/opentelemetry-util-genai/.changelog/1245.removed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/c7a7170d22cf32f40838edae09dc74ba3bd802d4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/.changelog/1245.changed",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b7798cea5b551e796c29717eeea41aca77e3dc5c/instrumentation/opentelemetry-instrumentation-genai-agno/.changelog/1245.changed"
+        },
+        "reviewed": {
+          "excerpt": "Tell workflows from agents by `operation_name` instead of class, as required by `opentelemetry-util-genai` where `WorkflowInvocation` is an alias of `LocalAgentInvocation`.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/.changelog/1245.changed",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/31c25989be8146fb8ff4e1092d19ba07d64c0d97/instrumentation/opentelemetry-instrumentation-genai-agno/.changelog/1245.changed"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87IZvKg",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

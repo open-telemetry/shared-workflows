@@ -1,0 +1,63 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d9c81e51357c20bf5aabb10ba64d77d219ce5daa5dae18f517c2af230e9775a0",
+  "input_digest": "439689b7a9b0c298df103a2142f14b145465caa026ac8da44f66751e533e9ed5",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/13db6b3331c86a92d6325fe7ad48d1783354a287/reference/scenarios/google-genai/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/aed44e2aed34007dacb53ea05fae5569b72a6481/reference/scenarios/google-genai/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/fee44876a1aebb3a56bbdf2edbc4d0b671c36f8b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - match:\n          attributes:\n            gen_ai.operation.name: chat\n          type: gen_ai.client.inference\n      - match:\n          attributes:\n            gen_ai.operation.name: generate_content\n          type: gen_ai.client.inference",
+          "path": "reference/scenarios/google-genai/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/aed44e2aed34007dacb53ea05fae5569b72a6481/reference/scenarios/google-genai/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - match:\n          attributes:\n            gen_ai.operation.name: chat\n          type: gen_ai.client.inference\n      - match:\n          attributes:\n            gen_ai.response.id: stream-usage\n          type: gen_ai.client.inference\n        expect:\n          count: 1\n          attributes:\n            gen_ai.usage.input_tokens: 15\n            gen_ai.usage.output_tokens: 12\n            gen_ai.usage.reasoning.output_tokens: 5\n      - match:\n          attributes:\n            gen_ai.operation.name: generate_content\n          type: gen_ai.client.inference",
+          "path": "reference/scenarios/google-genai/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/13db6b3331c86a92d6325fe7ad48d1783354a287/reference/scenarios/google-genai/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6_b218",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/13db6b3331c86a92d6325fe7ad48d1783354a287/reference/scenarios/google-genai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/aed44e2aed34007dacb53ea05fae5569b72a6481/reference/scenarios/google-genai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/13db6b3331c86a92d6325fe7ad48d1783354a287/reference/scenarios/google-genai/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/aed44e2aed34007dacb53ea05fae5569b72a6481/reference/scenarios/google-genai/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/fee44876a1aebb3a56bbdf2edbc4d0b671c36f8b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def run_chat_streaming():\n    \"\"\"Scenario: streaming chat completion with reference implementation.\"\"\"\n    from google import genai\n    from google.genai import types\n\n    print(\"  [chat_streaming] streaming chat via Google GenAI (reference implementation)\")\n    client = genai.Client(\n        api_key=\"mock-key\",\n        http_options=types.HttpOptions(\n            base_url=MOCK_BASE_URL,\n            api_version=\"v1beta\",\n        ),\n    )",
+          "path": "reference/scenarios/google-genai/scenario.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/aed44e2aed34007dacb53ea05fae5569b72a6481/reference/scenarios/google-genai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "def run_chat_streaming(*, httpx_client=None):\n    \"\"\"Scenario: streaming chat completion with reference implementation.\"\"\"\n    from google import genai\n    from google.genai import types\n\n    print(\"  [chat_streaming] streaming chat via Google GenAI (reference implementation)\")\n    client = genai.Client(\n        api_key=\"mock-key\",\n        http_options=types.HttpOptions(\n            base_url=MOCK_BASE_URL,\n            api_version=\"v1beta\",\n            httpx_client=httpx_client,\n        ),\n    )",
+          "path": "reference/scenarios/google-genai/scenario.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/13db6b3331c86a92d6325fe7ad48d1783354a287/reference/scenarios/google-genai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6_b5WJ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

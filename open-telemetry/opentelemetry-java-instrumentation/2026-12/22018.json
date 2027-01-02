@@ -1,0 +1,25 @@
+{
+  "head": "fe9e0c519fee9e6eac011891471beb79d1bb557a",
+  "merge": "e1057b57e3f02f93587bde82e9a0108106709053",
+  "merged": "2026-12-17T21:49:18Z",
+  "missing_roots": 0,
+  "number": 22018,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please regenerate the telemetry catalog alongside this collection change. `docs/instrumentation-list.yaml:8767` still contains Camel's `otel.instrumentation.common.span-suppression-strategy=span-kind` profile, even though its only collection task is now removed. The checked-in catalog therefore still advertises the regression-only profile this PR intends to exclude.",
+      "created": "2026-12-15T19:23:18Z",
+      "hunk": "@@ -145,7 +145,7 @@ testing.suites {\n     }\n \n     register(\"SpanKindBasedSuppression\") {\n-      telemetryConfig(\"otel.instrumentation.common.span-suppression-strategy\", \"span-kind\")\n+      systemProperty(\"otel.instrumentation.common.span-suppression-strategy\", \"span-kind\")",
+      "id": "PRRT_kwDODJKVX87EmfT3",
+      "opened": "2026-12-15T19:23:18Z",
+      "path": "instrumentation/camel-2.20/javaagent/build.gradle.kts",
+      "replies": [],
+      "reviewed": "fe9e0c519fee9e6eac011891471beb79d1bb557a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22018#discussion_r4935392307"
+    }
+  ]
+}

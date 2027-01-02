@@ -1,0 +1,109 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c439f3ce6e797dc31a4ac88fca3e2bd97cc464534c1b10a1dd75532e07e60de5",
+  "input_digest": "9755e1924bb11c3044d70f9416b795df20c771be9d10cd0a8a1415e54539d628",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "id": "PRRT_kwDODJKVX86tm1eU",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5f915ceafd873c9f0ee6769f434f903a6d1cd9ce/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/src/test/kotlin/io/opentelemetry/javaagent/instrumentation/kotlinxcoroutines/v1_0/DispatcherConfinementTest.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4696c5fb2fe7c3a7ab40785c51abca2722351e2d/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/src/test/kotlin/io/opentelemetry/javaagent/instrumentation/kotlinxcoroutines/v1_0/DispatcherConfinementTest.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4696c5fb2fe7c3a7ab40785c51abca2722351e2d/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/src/test/kotlin/io/opentelemetry/javaagent/instrumentation/kotlinxcoroutines/v1_0/KotlinCoroutinesInstrumentationTest.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4696c5fb2fe7c3a7ab40785c51abca2722351e2d/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/src/version13Test/kotlin/io/opentelemetry/javaagent/instrumentation/kotlinxcoroutines/v1_0/KotlinCoroutines13InstrumentationTest.kt"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @ParameterizedTest\n  @ValueSource(booleans = [false, true])\n  @Disabled(\"Tail-call @WithSpan continuations can resume application code on the wrong thread, breaking dispatcher confinement and thread-bound state such as Spring transactions: https://github.com/open-telemetry/opentelemetry-java-instrumentation/issues/20744\")\n  fun `tail delay preserves dispatcher`(annotated: Boolean) {\n    val threads = runBlocking {\n      withContext(singleThread.asCoroutineDispatcher()) {\n        val callerThread = Thread.currentThread()",
+          "path": "instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/src/test/kotlin/io/opentelemetry/javaagent/instrumentation/kotlinxcoroutines/v1_0/KotlinCoroutinesInstrumentationTest.kt",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4696c5fb2fe7c3a7ab40785c51abca2722351e2d/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/src/test/kotlin/io/opentelemetry/javaagent/instrumentation/kotlinxcoroutines/v1_0/KotlinCoroutinesInstrumentationTest.kt"
+        },
+        "reviewed": {
+          "excerpt": "  @ParameterizedTest\n  @ValueSource(booleans = [false, true])\n  fun `tail delay preserves dispatcher`(annotated: Boolean) {\n    val threads = runBlocking {\n      withContext(singleThread.asCoroutineDispatcher()) {\n        val callerThread = Thread.currentThread()",
+          "path": "instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/src/test/kotlin/io/opentelemetry/javaagent/instrumentation/kotlinxcoroutines/v1_0/DispatcherConfinementTest.kt",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5f915ceafd873c9f0ee6769f434f903a6d1cd9ce/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/src/test/kotlin/io/opentelemetry/javaagent/instrumentation/kotlinxcoroutines/v1_0/DispatcherConfinementTest.kt"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86uL8up",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc46313fd6ad9e4c8ffb6ddd548b225bb3adadc9/instrumentation/kotlinx-coroutines/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4696c5fb2fe7c3a7ab40785c51abca2722351e2d/instrumentation/kotlinx-coroutines/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc46313fd6ad9e4c8ffb6ddd548b225bb3adadc9/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/src/test/kotlin/io/opentelemetry/javaagent/instrumentation/kotlinxcoroutines/v1_0/DefaultEnablementTest.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4696c5fb2fe7c3a7ab40785c51abca2722351e2d/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/src/test/kotlin/io/opentelemetry/javaagent/instrumentation/kotlinxcoroutines/v1_0/DefaultEnablementTest.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc46313fd6ad9e4c8ffb6ddd548b225bb3adadc9/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4696c5fb2fe7c3a7ab40785c51abca2722351e2d/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dc46313fd6ad9e4c8ffb6ddd548b225bb3adadc9/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4696c5fb2fe7c3a7ab40785c51abca2722351e2d/CHANGELOG.md"
+      ],
+      "id": "PRRT_kwDODJKVX86uM7BK",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/626daa1385010f1d063603cc7bb74cd949e46e04/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4696c5fb2fe7c3a7ab40785c51abca2722351e2d/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4696c5fb2fe7c3a7ab40785c51abca2722351e2d/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kotlinxcoroutines/v1_0/instrumentationannotations/AnnotationInstrumentationModule.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        implementation(project(\":instrumentation-annotations\"))\n      }\n    }\n  }\n}\n\ntasks {\n  withType<Test>().configureEach {\n    if (name != \"testDisabled\") {\n      jvmArgs(\"-Dotel.instrumentation.kotlinx-coroutines-annotations.enabled=true\")\n    }\n  }\n\n  named(\"byteBuddyKotlin\") {\n    enabled = false\n  }\n\n  val testDisabled = register<Test>(\"testDisabled\") {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n    filter { includeTestsMatching(\"*DefaultEnablementTest\") }\n  }\n\n  check {\n    dependsOn(testing.suites, testDisabled)\n  }\n}",
+          "path": "instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4696c5fb2fe7c3a7ab40785c51abca2722351e2d/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "        implementation(project(\":instrumentation-annotations\"))\n      }\n\n      targets {\n        all {\n          testTask.configure {\n            jvmArgs(\"-Dotel.instrumentation.kotlinx-coroutines-suspend-annotations.enabled=true\")\n          }\n        }\n      }\n    }\n  }\n}\n\ntasks {\n  named(\"byteBuddyKotlin\") {\n    enabled = false\n  }\n\n  val testDisabled = register<Test>(\"testDisabled\") {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n    filter { includeTestsMatching(\"*DefaultEnablementTest\") }\n  }\n\n  test {\n    jvmArgs(\"-Dotel.instrumentation.kotlinx-coroutines-suspend-annotations.enabled=true\")\n  }\n\n  check {\n    dependsOn(testing.suites, testDisabled)\n  }\n}",
+          "path": "instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/626daa1385010f1d063603cc7bb74cd949e46e04/instrumentation/kotlinx-coroutines/kotlinx-coroutines-1.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86uNOZl",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67fe0599d3b20724877713ea2d465bd1f8cdd6ba/instrumentation/kotlinx-coroutines/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4696c5fb2fe7c3a7ab40785c51abca2722351e2d/instrumentation/kotlinx-coroutines/README.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Ordinary non-suspend Kotlin functions annotated with `@WithSpan` are instrumented by default\nthrough the `opentelemetry-instrumentation-annotations` selector. This includes functions returning\n`Flow`; their spans end when collection completes.",
+          "path": "instrumentation/kotlinx-coroutines/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4696c5fb2fe7c3a7ab40785c51abca2722351e2d/instrumentation/kotlinx-coroutines/README.md"
+        },
+        "reviewed": {
+          "excerpt": "Ordinary non-suspend Kotlin functions annotated with `@WithSpan` remain instrumented by default.\nThis includes functions returning `Flow`; their spans end when collection completes.",
+          "path": "instrumentation/kotlinx-coroutines/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/67fe0599d3b20724877713ea2d465bd1f8cdd6ba/instrumentation/kotlinx-coroutines/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86uNbF-",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

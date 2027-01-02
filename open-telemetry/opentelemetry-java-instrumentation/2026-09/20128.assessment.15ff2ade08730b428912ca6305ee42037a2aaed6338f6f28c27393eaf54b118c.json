@@ -1,0 +1,359 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a2723923b4b9ed9d61613c83d424e4c036a91227efa462a5935f7b680bf81fb4",
+  "input_digest": "15ff2ade08730b428912ca6305ee42037a2aaed6338f6f28c27393eaf54b118c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/de6a1d46bc1ed4844ab91ccadd646bbdced44bc7/instrumentation/hibernate/hibernate-3.3/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/instrumentation/hibernate/hibernate-3.3/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/instrumentation/hibernate/hibernate-3.3/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hibernate/v3_3/DefaultEnablementTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/instrumentation/hibernate/hibernate-3.3/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hibernate/v3_3/HibernateInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/05cf23a4af568ab92e40ae81e4349ab7a50ab016"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  val testDisabled = register<Test>(\"testDisabled\") {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n    filter {\n      includeTestsMatching(\"*DefaultEnablementTest\")\n    }\n\n    jvmArgs(\"-Dotel.instrumentation.common.v3-preview=true\")\n    jvmArgs(\"-Dotel.instrumentation.jdbc.enabled=false\")\n  }",
+          "path": "instrumentation/hibernate/hibernate-3.3/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/instrumentation/hibernate/hibernate-3.3/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  val testV3Preview = register<Test>(\"testV3Preview\") {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n\n    jvmArgs(\"-Dotel.instrumentation.common.v3-preview=true\")\n    jvmArgs(\"-Dotel.instrumentation.hibernate.enabled=true\")\n    systemProperty(\"metadataConfig\", \"otel.instrumentation.common.v3-preview=true\")\n  }",
+          "path": "instrumentation/hibernate/hibernate-3.3/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/de6a1d46bc1ed4844ab91ccadd646bbdced44bc7/instrumentation/hibernate/hibernate-3.3/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86h0cSK",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/de6a1d46bc1ed4844ab91ccadd646bbdced44bc7/instrumentation/hibernate/hibernate-4.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/instrumentation/hibernate/hibernate-4.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/05cf23a4af568ab92e40ae81e4349ab7a50ab016"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  val testDisabled = register<Test>(\"testDisabled\") {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n    filter {\n      includeTestsMatching(\"*DefaultEnablementTest\")\n    }\n\n    jvmArgs(\"-Dotel.instrumentation.common.v3-preview=true\")\n    jvmArgs(\"-Dotel.instrumentation.jdbc.enabled=false\")\n  }",
+          "path": "instrumentation/hibernate/hibernate-4.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/instrumentation/hibernate/hibernate-4.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  val v3PreviewSuites = testing.suites.withType(JvmTestSuite::class)\n    .map { suite ->\n      register<Test>(\"${suite.name}V3Preview\") {\n        val sourceTask = named<Test>(suite.name).get()\n        setJvmArgs(sourceTask.jvmArgs)\n        setSystemProperties(sourceTask.systemProperties)\n\n        testClassesDirs = suite.sources.output.classesDirs\n        classpath = suite.sources.runtimeClasspath\n\n        val v3PreviewConfig = \"otel.instrumentation.common.v3-preview=true\"\n        jvmArgs(\"-D$v3PreviewConfig\")\n        jvmArgs(\"-Dotel.instrumentation.hibernate.enabled=true\")\n        systemProperty(\n          \"metadataConfig\",\n          listOfNotNull(sourceTask.systemProperties[\"metadataConfig\"], v3PreviewConfig)\n            .joinToString(\",\"),\n        )\n        isEnabled = sourceTask.enabled\n      }\n    }",
+          "path": "instrumentation/hibernate/hibernate-4.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/de6a1d46bc1ed4844ab91ccadd646bbdced44bc7/instrumentation/hibernate/hibernate-4.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86h0cSe",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/de6a1d46bc1ed4844ab91ccadd646bbdced44bc7/instrumentation/hibernate/hibernate-6.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/instrumentation/hibernate/hibernate-6.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/05cf23a4af568ab92e40ae81e4349ab7a50ab016"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  val testDisabled = register<Test>(\"testDisabled\") {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n    filter {\n      includeTestsMatching(\"*DefaultEnablementTest\")\n    }\n\n    jvmArgs(\"-Dotel.instrumentation.common.v3-preview=true\")\n    jvmArgs(\"-Dotel.instrumentation.jdbc.enabled=false\")\n  }",
+          "path": "instrumentation/hibernate/hibernate-6.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/instrumentation/hibernate/hibernate-6.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "        val v3PreviewConfig = \"otel.instrumentation.common.v3-preview=true\"\n        jvmArgs(\"-D$v3PreviewConfig\")\n        jvmArgs(\"-Dotel.instrumentation.hibernate.enabled=true\")\n        systemProperty(\n          \"metadataConfig\",\n          listOfNotNull(sourceTask.systemProperties[\"metadataConfig\"], v3PreviewConfig)\n            .joinToString(\",\"),\n        )",
+          "path": "instrumentation/hibernate/hibernate-6.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/de6a1d46bc1ed4844ab91ccadd646bbdced44bc7/instrumentation/hibernate/hibernate-6.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86h0cSk",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/de6a1d46bc1ed4844ab91ccadd646bbdced44bc7/instrumentation/hibernate/hibernate-procedure-call-4.3/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/instrumentation/hibernate/hibernate-procedure-call-4.3/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/05cf23a4af568ab92e40ae81e4349ab7a50ab016"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  val testDisabled = register<Test>(\"testDisabled\") {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n    filter {\n      includeTestsMatching(\"*DefaultEnablementTest\")\n    }\n\n    jvmArgs(\"-Dotel.instrumentation.common.v3-preview=true\")\n    jvmArgs(\"-Dotel.instrumentation.jdbc.enabled=false\")\n  }",
+          "path": "instrumentation/hibernate/hibernate-procedure-call-4.3/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/instrumentation/hibernate/hibernate-procedure-call-4.3/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  val testV3Preview = register<Test>(\"testV3Preview\") {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n\n    jvmArgs(\"-Dotel.instrumentation.common.v3-preview=true\")\n    jvmArgs(\"-Dotel.instrumentation.hibernate.enabled=true\")\n    systemProperty(\"metadataConfig\", \"otel.instrumentation.common.v3-preview=true\")\n  }",
+          "path": "instrumentation/hibernate/hibernate-procedure-call-4.3/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/de6a1d46bc1ed4844ab91ccadd646bbdced44bc7/instrumentation/hibernate/hibernate-procedure-call-4.3/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86h0cSw",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/de6a1d46bc1ed4844ab91ccadd646bbdced44bc7/instrumentation/hystrix-1.4/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/instrumentation/hystrix-1.4/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/instrumentation/hystrix-1.4/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hystrix/v1_4/DefaultEnablementTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/05cf23a4af568ab92e40ae81e4349ab7a50ab016"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  val testDisabled = register<Test>(\"testDisabled\") {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n    filter {\n      includeTestsMatching(\"*DefaultEnablementTest\")\n    }\n    jvmArgs(\"-Dotel.instrumentation.common.v3-preview=true\")\n  }",
+          "path": "instrumentation/hystrix-1.4/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/instrumentation/hystrix-1.4/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  val testV3Preview = register<Test>(\"testV3Preview\") {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n\n    jvmArgs(\"-Dotel.instrumentation.common.v3-preview=true\")\n    jvmArgs(\"-Dotel.instrumentation.hystrix.enabled=true\")\n    systemProperty(\"metadataConfig\", \"otel.instrumentation.common.v3-preview=true\")\n  }",
+          "path": "instrumentation/hystrix-1.4/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/de6a1d46bc1ed4844ab91ccadd646bbdced44bc7/instrumentation/hystrix-1.4/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86h0cTB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/de6a1d46bc1ed4844ab91ccadd646bbdced44bc7/instrumentation/twilio-6.6/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/instrumentation/twilio-6.6/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/instrumentation/twilio-6.6/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/twilio/v6_6/DefaultEnablementTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/05cf23a4af568ab92e40ae81e4349ab7a50ab016"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  val testDisabled = register<Test>(\"testDisabled\") {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n    filter {\n      includeTestsMatching(\"*DefaultEnablementTest\")\n    }\n    jvmArgs(\"-Dotel.instrumentation.common.v3-preview=true\")\n  }",
+          "path": "instrumentation/twilio-6.6/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/instrumentation/twilio-6.6/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  val testV3Preview = register<Test>(\"testV3Preview\") {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n\n    jvmArgs(\"-Dotel.instrumentation.common.v3-preview=true\")\n    jvmArgs(\"-Dotel.instrumentation.twilio.enabled=true\")\n    systemProperty(\"metadataConfig\", \"otel.instrumentation.common.v3-preview=true\")\n  }",
+          "path": "instrumentation/twilio-6.6/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/de6a1d46bc1ed4844ab91ccadd646bbdced44bc7/instrumentation/twilio-6.6/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86h0cTJ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0c57f2adcd1011d46d1e1460d8dbde8f2eb77387/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/30be9a1b216e161f54ff2dd89dbf310c7b7a0d3f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "### ⚠️ Breaking changes to non-stable APIs\n\n- Add the required `isRequestStreaming(REQUEST)` method to `GenAiAttributesGetter`.\n  ([#19879](https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19879))",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "### ⚠️ Breaking changes to non-stable APIs\n\n- When `otel.instrumentation.common.v3-preview=true`, the Hibernate ORM `hibernate-3.3`,\n  `hibernate-4.0`, `hibernate-6.0`, and `hibernate-procedure-call-4.3` modules, Hystrix 1.4, and\n  Twilio 6.6 are disabled by default. To keep them enabled, set\n  `otel.instrumentation.hibernate.enabled=true`, `otel.instrumentation.hystrix.enabled=true`, or\n  `otel.instrumentation.twilio.enabled=true`, respectively.\n- Add the required `isRequestStreaming(REQUEST)` method to `GenAiAttributesGetter`.\n  ([#19879](https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19879))",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0c57f2adcd1011d46d1e1460d8dbde8f2eb77387/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86h1Lm2",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/eb03dbb8f0b2e7d9ca35f31710c20f252310523b/docs/scope.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/docs/scope.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/029481e1420483dffc2fa3cb7e57fee4e1cf7b26"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Spring Boot starters\n\nJava agent instrumentation in these areas is generally enabled by default. New Java agent\ninstrumentation outside these areas should normally be disabled by default. Standalone library\ninstrumentation requires users to initialize it explicitly, so this default-enablement policy does\nnot apply to it.",
+          "path": "docs/scope.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/docs/scope.md"
+        },
+        "reviewed": {
+          "excerpt": "- Spring Boot starters\n\nProposals outside these areas are considered based on their maintenance cost, signal quality,\ncardinality, overlap with existing instrumentation, and value to users.",
+          "path": "docs/scope.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/eb03dbb8f0b2e7d9ca35f31710c20f252310523b/docs/scope.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86h4_Qt",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2ed3e34a2f8055e05bf52393eb022a428ba25eda/docs/scope.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/docs/scope.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6dc107e97c426cf47e4aca5c607569eaf99ad86a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "The repository also maintains instrumentation for:\n\n- Context propagation\n- Scheduled job execution\n- Collection of logging framework events as OpenTelemetry logs\n- Injection of trace context into logging framework context\n- Spring Boot starters\n\nJava agent instrumentation in these areas is generally enabled by default. New Java agent\ninstrumentation outside these areas should normally be disabled by default. Standalone library\ninstrumentation requires users to initialize it explicitly, so this default-enablement policy does\nnot apply to it.",
+          "path": "docs/scope.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/docs/scope.md"
+        },
+        "reviewed": {
+          "excerpt": "The repository also maintains instrumentation for:\n\n- Context propagation\n- Scheduled job execution\n- Collection of logging framework events as OpenTelemetry logs\n- Injection of trace context into logging framework context\n- Spring Boot starters",
+          "path": "docs/scope.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2ed3e34a2f8055e05bf52393eb022a428ba25eda/docs/scope.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86iLtBg",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6dc107e97c426cf47e4aca5c607569eaf99ad86a/instrumentation/hibernate/hibernate-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hibernate/v4_0/DefaultEnablementTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6dc107e97c426cf47e4aca5c607569eaf99ad86a/instrumentation/hibernate/hibernate-4.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/instrumentation/hibernate/hibernate-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hibernate/v4_0/DefaultEnablementTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/instrumentation/hibernate/hibernate-4.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2b971cf1119a98ea8d880ddbb13bdf931cc62d43"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final boolean V3_PREVIEW =\n      Boolean.getBoolean(\"otel.instrumentation.common.v3-preview\");\n\n  @Test\n  void defaultEnablement() {\n    testing.runWithSpan(\n        \"parent\",\n        () -> {\n          Session session = sessionFactory.openSession();\n          try {\n            session.get(Value.class, prepopulated.get(0).getId());\n          } finally {\n            session.close();\n          }\n        });\n\n    if (V3_PREVIEW) {\n      testing.waitAndAssertTraces(\n          trace -> trace.hasSpansSatisfyingExactly(span -> span.hasName(\"parent\")));",
+          "path": "instrumentation/hibernate/hibernate-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hibernate/v4_0/DefaultEnablementTest.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/instrumentation/hibernate/hibernate-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hibernate/v4_0/DefaultEnablementTest.java"
+        },
+        "reviewed": {
+          "excerpt": null,
+          "path": "instrumentation/hibernate/hibernate-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hibernate/v4_0/DefaultEnablementTest.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6dc107e97c426cf47e4aca5c607569eaf99ad86a/instrumentation/hibernate/hibernate-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hibernate/v4_0/DefaultEnablementTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86iT30C",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6dc107e97c426cf47e4aca5c607569eaf99ad86a/instrumentation/hibernate/hibernate-procedure-call-4.3/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hibernate/procedure/call/v4_3/DefaultEnablementTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6dc107e97c426cf47e4aca5c607569eaf99ad86a/instrumentation/hibernate/hibernate-procedure-call-4.3/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6dc107e97c426cf47e4aca5c607569eaf99ad86a/instrumentation/hibernate/hibernate-procedure-call-4.3/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hibernate/procedure/call/v4_3/ProcedureCallTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/instrumentation/hibernate/hibernate-procedure-call-4.3/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hibernate/procedure/call/v4_3/DefaultEnablementTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/instrumentation/hibernate/hibernate-procedure-call-4.3/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2b971cf1119a98ea8d880ddbb13bdf931cc62d43"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (V3_PREVIEW) {\n      testing.waitAndAssertTraces(\n          trace -> trace.hasSpansSatisfyingExactly(span -> span.hasName(\"parent\")));\n    } else {\n      testing.waitAndAssertTraces(\n          trace ->\n              trace.hasSpansSatisfyingExactly(\n                  span -> span.hasName(\"parent\"),\n                  span -> span.hasName(\"ProcedureCall.getOutputs DEFAULT_ENABLEMENT_PROC\"),\n                  span ->\n                      span.hasName(\n                          emitStableDatabaseSemconv()\n                              ? \"call DEFAULT_ENABLEMENT_PROC\"\n                              : \"CALL defaultenablement.DEFAULT_ENABLEMENT_PROC\"),\n                  span -> span.hasName(\"Transaction.commit\")));\n    }",
+          "path": "instrumentation/hibernate/hibernate-procedure-call-4.3/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hibernate/procedure/call/v4_3/DefaultEnablementTest.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/instrumentation/hibernate/hibernate-procedure-call-4.3/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hibernate/procedure/call/v4_3/DefaultEnablementTest.java"
+        },
+        "reviewed": {
+          "excerpt": null,
+          "path": "instrumentation/hibernate/hibernate-procedure-call-4.3/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hibernate/procedure/call/v4_3/DefaultEnablementTest.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6dc107e97c426cf47e4aca5c607569eaf99ad86a/instrumentation/hibernate/hibernate-procedure-call-4.3/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hibernate/procedure/call/v4_3/DefaultEnablementTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86iT305",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6dc107e97c426cf47e4aca5c607569eaf99ad86a/instrumentation/hibernate/hibernate-6.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/hibernate/v6_0/HibernateInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6dc107e97c426cf47e4aca5c607569eaf99ad86a/instrumentation/hibernate/hibernate-6.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hibernate/v6_0/DefaultEnablementTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6dc107e97c426cf47e4aca5c607569eaf99ad86a/instrumentation/hibernate/hibernate-6.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/instrumentation/hibernate/hibernate-6.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hibernate/v6_0/DefaultEnablementTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/instrumentation/hibernate/hibernate-6.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2b971cf1119a98ea8d880ddbb13bdf931cc62d43"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void defaultEnablement() {\n    testing.runWithSpan(\n        \"parent\",\n        () -> {\n          try (Session session = sessionFactory.openSession()) {\n            session.find(Value.class, prepopulated.get(0).getId());\n          }\n        });\n\n    if (V3_PREVIEW) {\n      testing.waitAndAssertTraces(\n          trace -> trace.hasSpansSatisfyingExactly(span -> span.hasName(\"parent\")));\n    } else {\n      testing.waitAndAssertTraces(\n          trace ->\n              trace.hasSpansSatisfyingExactly(\n                  span -> span.hasName(\"parent\"),\n                  span -> span.hasName(\"Session.find \" + Value.class.getName()),\n                  span ->\n                      span.hasName(\n                          emitStableDatabaseSemconv() ? \"select Value\" : \"SELECT db1.Value\")));\n    }\n  }",
+          "path": "instrumentation/hibernate/hibernate-6.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hibernate/v6_0/DefaultEnablementTest.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/instrumentation/hibernate/hibernate-6.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hibernate/v6_0/DefaultEnablementTest.java"
+        },
+        "reviewed": {
+          "excerpt": null,
+          "path": "instrumentation/hibernate/hibernate-6.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hibernate/v6_0/DefaultEnablementTest.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6dc107e97c426cf47e4aca5c607569eaf99ad86a/instrumentation/hibernate/hibernate-6.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hibernate/v6_0/DefaultEnablementTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86iT30b",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6dc107e97c426cf47e4aca5c607569eaf99ad86a/.github/agents/knowledge/testing-default-enablement.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/.github/agents/knowledge/testing-default-enablement.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/851a9ba849d8a0d03617f3e6e509165c5c4230e0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Wrap the library operation in a manually created parent span. In disabled mode, assert that the\ncompleted trace contains exactly that span:\n\n```java\ntesting.waitAndAssertTraces(\n    trace -> trace.hasSpansSatisfyingExactly(span -> span.hasName(\"parent\")));\n```\n\nWait for an asynchronous operation to finish inside the `runWithSpan(...)` callback. Otherwise, the\nparent can be exported first, and the exact assertion can pass before an unexpected instrumentation\nspan arrives.\n\nDo not replace this with an immediate `testing.spans().isEmpty()` assertion. Export is asynchronous,\nso an unexpected instrumentation span could arrive after the assertion. The parent span gives\n`waitAndAssertTraces(...)` a completed trace to await, and `hasSpansSatisfyingExactly(...)` rejects\nany additional span.",
+          "path": ".github/agents/knowledge/testing-default-enablement.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1e4bbe121a968f8cab401ebd781a0271983f1fc7/.github/agents/knowledge/testing-default-enablement.md"
+        },
+        "reviewed": {
+          "excerpt": "Wrap the library operation in a manually created parent span. In disabled mode, assert that the\ncompleted trace contains exactly that span:\n\n```java\ntesting.waitAndAssertTraces(\n    trace -> trace.hasSpansSatisfyingExactly(span -> span.hasName(\"parent\")));\n```\n\nDo not replace this with an immediate `testing.spans().isEmpty()` assertion. Export is asynchronous,\nso an unexpected instrumentation span could arrive after the assertion. The parent span gives\n`waitAndAssertTraces(...)` a completed trace to await, and `hasSpansSatisfyingExactly(...)` rejects\nany additional span.",
+          "path": ".github/agents/knowledge/testing-default-enablement.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6dc107e97c426cf47e4aca5c607569eaf99ad86a/.github/agents/knowledge/testing-default-enablement.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86iT31T",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

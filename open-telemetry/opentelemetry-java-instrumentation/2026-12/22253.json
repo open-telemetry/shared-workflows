@@ -1,0 +1,52 @@
+{
+  "head": "4291b09d8e6d0fdf8b6dc599c76ed0391835c3ae",
+  "merge": "6bedd0cc2adf37ec8f991a340b7f24e4ad72748e",
+  "merged": "2026-12-23T07:58:13Z",
+  "missing_roots": 0,
+  "number": 22253,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Delete `assertFailedOperationDuration` and its two calls. The span assertions already check the H2-specific code mapping, and the metric gets the same response attributes through the shared `DbClientMetrics` listener.\n\n**Why:** `JdbcAttributesGetter` computes both values once, and the instrumenter applies the same end attributes to the span and the operation listener. Copying them onto the histogram is shared behavior that [DbClientMetricsTest](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e4bca0cebcfae5d285248bea3e36863246d358d0/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/DbClientMetricsTest.java#L143-L184) already covers. For JDBC in particular, `JdbcTelemetryTest.error` already checks that `error.type` and `db.response.status_code` reach `db.client.operation.duration` through the statement instrumenter. `JdbcTelemetryTest.transactionMetrics` already checks that the transaction instrumenter emits that metric. The test guidance says not to repeat centrally covered behavior in an instrumentation test unless that test also exercises something specific to the instrumentation.",
+      "created": "2026-12-22T20:33:38Z",
+      "hunk": "@@ -2180,6 +2185,19 @@ void testFailedTransaction(String operation, ThrowingConsumer<Connection> transa\n     }\n   }\n \n+  private void assertFailedOperationDuration(String expectedCode) {\n+    testing()\n+        .waitAndAssertMetrics(\n+            \"io.opentelemetry.jdbc\",\n+            metric ->\n+                metric\n+                    .hasName(\"db.client.operation.duration\")\n+                    .hasHistogramPointsSatisfying(point ->\n+                        point\n+                            .hasAttribute(DB_RESPONSE_STATUS_CODE, expectedCode)\n+                            .hasAttribute(ERROR_TYPE, expectedCode)));\n+  }",
+      "id": "PRRT_kwDODJKVX87Hx-W4",
+      "opened": "2026-12-22T20:33:37Z",
+      "path": "instrumentation/jdbc/testing/src/main/java/io/opentelemetry/instrumentation/jdbc/testing/AbstractJdbcInstrumentationTest.java",
+      "replies": [
+        {
+          "at": "2026-12-23T00:52:17Z",
+          "body": "Removed `assertFailedOperationDuration` and both calls in 4291b09d8e6d0fdf8b6dc599c76ed0391835c3ae. The span assertions still cover both H2 cases, and the existing JDBC and `DbClientMetrics` tests cover metric propagation.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22253#discussion_r5026098969"
+        }
+      ],
+      "reviewed": "e4bca0cebcfae5d285248bea3e36863246d358d0",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22253#discussion_r5023532597"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** This de-duplication only applies to JDBC. For example, an H2 query calling an unknown function produces SQLSTATE and vendor code `90022`: JDBC now reports `90022`, but R2DBC connections to H2 (`h2database`) still report `90022/90022` in both `db.response.status_code` and `error.type`. Move the equality check into the shared `SqlResponseStatusCodeUtil.getResponseStatusCode`, restricted to H2 if necessary, so both instrumentations normalize the same H2 error consistently. Then the new `H2DATABASE` constant and this clause can be removed.\n\n**Why:** At the pinned snapshot, R2dbcConnectionInfo maps `h2` to `h2database`, R2dbcSqlAttributesGetter passes both codes to SqlResponseStatusCodeUtil, and that helper concatenates both non-null values without checking equality. The supported r2dbc-h2 1.0.0.RELEASE driver preserves H2's SQLSTATE and vendor code in H2DatabaseExceptionFactory. Its H2 2.1.214 dependency raises FUNCTION_NOT_FOUND_1 (90022) for an unknown function, and ErrorCode.getState returns `90022` for that code. Thus an ordinary failed query demonstrates the newly divergent output without relying on JDBC-specific closed-object behavior.",
+      "created": "2026-12-22T20:33:38Z",
+      "hunk": "@@ -113,7 +114,8 @@ private String getSqlResponseStatusCode(DbRequest request, SQLException sqlExcep\n     if (vendorCode != null\n         && (CLICKHOUSE.equals(dbSystemName)\n             || HSQLDB.equals(dbSystemName)\n-            || OCEANBASE.equals(dbSystemName))) {\n+            || OCEANBASE.equals(dbSystemName)\n+            || (H2DATABASE.equals(dbSystemName) && vendorCode.equals(sqlState)))) {",
+      "id": "PRRT_kwDODJKVX87Hx-Wv",
+      "opened": "2026-12-22T20:33:37Z",
+      "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetter.java",
+      "replies": [
+        {
+          "at": "2026-12-23T00:52:17Z",
+          "body": "Moved the H2 equality check into `SqlResponseStatusCodeUtil` in 4291b09d8e6d0fdf8b6dc599c76ed0391835c3ae so JDBC and R2DBC report the same code. Added shared tests for identical and distinct H2 codes. Other databases keep their existing behavior.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22253#discussion_r5026098961"
+        }
+      ],
+      "reviewed": "e4bca0cebcfae5d285248bea3e36863246d358d0",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22253#discussion_r5023532582"
+    }
+  ]
+}

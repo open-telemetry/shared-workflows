@@ -1,0 +1,62 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a3fe8660952b35b9893ad8c2d5a76c6316cdd916ba4271e447a3116ba52ccb65",
+  "input_digest": "fbf211b8ecb0f660342ffe77ddd19c307ece544feb1b80a73e9f449bec5f609e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/16f50f9fa9b42c35bbddc8783ed8f415b60196df/instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/test_tool_definitions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/16f50f9fa9b42c35bbddc8783ed8f415b60196df/instrumentation/opentelemetry-instrumentation-google-genai/tests/test_mcp_tool_definitions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bce226b0827a46927f0b3d3561fedcfbc235bcb6/instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/test_tool_definitions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/6c228d67bffdf5069226de4bf1d33d9eeaa51804"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    definitions = span.attributes[gen_ai_attributes.GEN_AI_TOOL_DEFINITIONS]\n    assert definitions == (\n        {\n            \"type\": \"function\",\n            \"name\": \"get_weather\",\n            \"description\": \"Get the weather for a city.\",\n            \"parameters\": expected_parameters,\n        },\n    )\n\n\n@pytest.mark.parametrize(\"stream\", [False, True])\ndef test_tool_definition_extraction_skipped_when_content_capture_disabled(\n    monkeypatch: pytest.MonkeyPatch,\n    tracer_provider: TracerProvider,\n    meter_provider: MeterProvider,\n    logger_provider: LoggerProvider,\n    span_exporter: InMemorySpanExporter,\n    stream: bool,\n) -> None:\n    spy = Mock(wraps=generate_content._maybe_get_tool_definitions)\n    monkeypatch.setattr(generate_content, \"_maybe_get_tool_definitions\", spy)\n    config = _make_weather_tool_config(\n        {\"parameters_json_schema\": _JSON_SCHEMA}\n    )\n\n    _run_sync_generate_content(\n        monkeypatch,\n        tracer_provider,\n        meter_provider,\n        logger_provider,\n        config,\n        stream=stream,\n        content_capture=\"NO_CONTENT\",\n    )\n\n    spy.assert_not_called()\n    (span,) = span_exporter.get_finished_spans()\n    assert span.status.is_ok\n    assert gen_ai_attributes.GEN_AI_TOOL_DEFINITIONS not in (\n        span.attributes or {}\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/test_tool_definitions.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bce226b0827a46927f0b3d3561fedcfbc235bcb6/instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/test_tool_definitions.py"
+        },
+        "reviewed": {
+          "excerpt": "    definitions = span.attributes[gen_ai_attributes.GEN_AI_TOOL_DEFINITIONS]\n    assert definitions == (\n        {\n            \"type\": \"function\",\n            \"name\": \"get_weather\",\n            \"description\": \"Get the weather for a city.\",\n            \"parameters\": expected_parameters,\n        },\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/test_tool_definitions.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/16f50f9fa9b42c35bbddc8783ed8f415b60196df/instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/test_tool_definitions.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87FG3X7",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/16f50f9fa9b42c35bbddc8783ed8f415b60196df/instrumentation/opentelemetry-instrumentation-google-genai/tests/test_mcp_tool_definitions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bce226b0827a46927f0b3d3561fedcfbc235bcb6/instrumentation/opentelemetry-instrumentation-google-genai/tests/test_mcp_tool_definitions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/6c228d67bffdf5069226de4bf1d33d9eeaa51804"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    hook = Mock(spec=CompletionHook)\n    await _run_async_generate_content(\n        monkeypatch,\n        tracer_provider,\n        meter_provider,\n        logger_provider,\n        session,\n        stream=stream,\n        content_capture=\"NO_CONTENT\",\n        completion_hook=hook,\n    )\n\n    session.list_tools.assert_awaited_once()\n    (span,) = span_exporter.get_finished_spans()\n    assert span.status.is_ok\n    assert \"gen_ai.tool.definitions\" not in (span.attributes or {})\n    hook.on_completion.assert_called_once()\n    assert hook.on_completion.call_args.kwargs[\"tool_definitions\"] == [\n        FunctionToolDefinition(\n            name=\"get_weather\",\n            description=\"Get the weather\",\n            parameters={\"type\": \"object\"},\n        )\n    ]",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/test_mcp_tool_definitions.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bce226b0827a46927f0b3d3561fedcfbc235bcb6/instrumentation/opentelemetry-instrumentation-google-genai/tests/test_mcp_tool_definitions.py"
+        },
+        "reviewed": {
+          "excerpt": "    hook = _RecordingCompletionHook()\n    await _run_async_generate_content(\n        monkeypatch,\n        tracer_provider,\n        meter_provider,\n        logger_provider,\n        session,\n        stream=stream,\n        content_capture=\"NO_CONTENT\",\n        completion_hook=hook,\n    )\n\n    session.list_tools.assert_awaited_once()\n    (span,) = span_exporter.get_finished_spans()\n    assert span.status.is_ok\n    assert \"gen_ai.tool.definitions\" not in (span.attributes or {})\n    assert hook.tool_definitions == [\n        FunctionToolDefinition(\n            name=\"get_weather\",\n            description=\"Get the weather\",\n            parameters={\"type\": \"object\"},\n        )\n    ]",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/test_mcp_tool_definitions.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/16f50f9fa9b42c35bbddc8783ed8f415b60196df/instrumentation/opentelemetry-instrumentation-google-genai/tests/test_mcp_tool_definitions.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87FJ9Xu",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

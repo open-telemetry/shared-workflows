@@ -1,0 +1,40 @@
+{
+  "head": "3b785a6b9e09827bb696cf6441eb9efc16ada259",
+  "merge": "31250b0a8ddce30841165f18330a6b270c0d4793",
+  "merged": "2026-12-21T22:58:07Z",
+  "missing_roots": 0,
+  "number": 893,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The generated outputs still describe the removed fields: `docs/gen-ai/registry/spans/gen_ai.invoke_agent.internal.md:80-89` lists them as required or recommended, and `reference/reports/invoke-agent-internal-span.md` still reports their coverage. Run `make generate-all` and commit the resulting documentation and report changes. Otherwise the published conventions contradict this model, and both generated-output CI checks fail.",
+      "created": "2026-12-19T21:09:38Z",
+      "hunk": "@@ -911,7 +911,6 @@ spans:\n     attributes:\n       - ref_group: attributes.gen_ai.invoke_agent.common\n       - ref_group: attributes.gen_ai.invoked_agent\n-      - ref_group: attributes.gen_ai.request.params\n       - ref_group: attributes.gen_ai.usage",
+      "id": "PRRT_kwDOSUeMrM7GkLUy",
+      "opened": "2026-12-19T21:09:39Z",
+      "path": "model/gen-ai/spans.yaml",
+      "replies": [],
+      "reviewed": "c84eca30a3a476b9c55137a0aff6a72f2694704d",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/893#discussion_r4989953778"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: Towncrier renders each fragment as a single bullet item in `CHANGELOG.md`, and `attributes.gen_ai.request.params` is an internal group name. Consider folding this into a single paragraph:\n\n```suggestion\nRemove model request-parameter attributes (`gen_ai.request.max_tokens`, `gen_ai.request.choice.count`, `gen_ai.request.temperature`, `gen_ai.request.top_p`, `gen_ai.request.stop_sequences`, `gen_ai.request.frequency_penalty`, `gen_ai.request.presence_penalty`, `gen_ai.request.seed`, and `gen_ai.output.type`) from the `gen_ai.invoke_agent.internal` span. `gen_ai.request.model` remains on the span.\n```",
+      "created": "2026-12-19T21:48:39Z",
+      "hunk": "@@ -0,0 +1,21 @@\n+Remove the `attributes.gen_ai.request.params` group and the following request-parameter attributes from the `gen_ai.invoke_agent.internal` span:\n+\n+- `gen_ai.request.max_tokens`\n+\n+- `gen_ai.request.choice.count`\n+\n+- `gen_ai.request.temperature`\n+\n+- `gen_ai.request.top_p`\n+\n+- `gen_ai.request.stop_sequences`\n+\n+- `gen_ai.request.frequency_penalty`\n+\n+- `gen_ai.request.presence_penalty`\n+\n+- `gen_ai.request.seed`\n+\n+- `gen_ai.output.type`\n+\n+The `gen_ai.request.model` attribute remains on the span.",
+      "id": "PRRT_kwDOSUeMrM7GkhRs",
+      "opened": "2026-12-19T21:52:03Z",
+      "path": "changelog.d/+remove-internal-agent-request-params.breaking.md",
+      "replies": [],
+      "reviewed": "36163b0eb0ecd884ceb5b3482b9f36dbaa86557f",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/893#discussion_r4990098423"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "head": "e97561affbc28cbf0424e764be60fc36d0da0f24",
+  "merge": "e7b49e88f4098e5afbb8078593b692662ca39a7a",
+  "merged": "2026-12-29T22:47:27Z",
+  "missing_roots": 0,
+  "number": 758,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Is it needed?\n\nThe Gradle Plugin Portal can redirect library lookups back to rate-limited Maven Central, can we drop it?\n\n```suggestion\n```\n",
+      "created": "2026-12-29T01:33:29Z",
+      "hunk": "@@ -109,6 +113,23 @@\n       ],\n       \"ignoreUnstable\": false\n     },\n+    {\n+      // Maven Central rate limits hosted Renovate, and a single rate limited\n+      // lookup holds back every grouped update, whatever its language. Look\n+      // Java dependencies up in Google's mirror of Maven Central instead.\n+      \"matchDatasources\": [\"maven\"],\n+      \"matchRegistryUrls\": [\"https://repo.maven.apache.org/maven2\"],\n+      \"registryUrls\": [\n+        \"https://plugins.gradle.org/m2/\",",
+      "id": "PRRT_kwDOTuzK5c7J1H6m",
+      "opened": "2026-12-29T01:38:35Z",
+      "path": ".github/renovate.json5",
+      "replies": [
+        {
+          "at": "2026-12-29T04:51:53Z",
+          "body": "I have removed the Gradle Plugin Portal as this isn't required for these Maven Central lookups.\n",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/758#discussion_r5082025999"
+        }
+      ],
+      "reviewed": "0d3a235c3d872a5fd1a56609927e2eebd610894d",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/758#discussion_r5080806323"
+    }
+  ]
+}

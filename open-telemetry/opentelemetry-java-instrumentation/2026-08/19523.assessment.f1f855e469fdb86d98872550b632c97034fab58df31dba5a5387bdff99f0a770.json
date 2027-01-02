@@ -1,0 +1,332 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "efbebc21f709c516921a0ca54f86f5081d95aed7d5ac4d5d26378d645baa0d39",
+  "input_digest": "f1f855e469fdb86d98872550b632c97034fab58df31dba5a5387bdff99f0a770",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/448fd2bfe83dbecd343597fe36df65e6af189b7b/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/MessagingAttributesExtractorBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/MessagingAttributesExtractorBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/448fd2bfe83dbecd343597fe36df65e6af189b7b/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/CapturedMessageHeadersUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/CapturedMessageHeadersUtil.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "   * <p>Header values are captured under the {@code messaging.header.<name>} attribute key. The\n   * {@code <name>} part in the attribute key is the header name with dashes replaced by underscores\n   * unless {@code otel.instrumentation.common.v3-preview} is enabled, in which case dashes are\n   * preserved.",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/MessagingAttributesExtractorBuilder.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/MessagingAttributesExtractorBuilder.java"
+        },
+        "reviewed": {
+          "excerpt": "   * <p>Header values are captured under the {@code messaging.header.<name>} attribute key. The\n   * {@code <name>} part in the attribute key is the header name with dashes replaced by\n   * underscores.",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/MessagingAttributesExtractorBuilder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/448fd2bfe83dbecd343597fe36df65e6af189b7b/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/MessagingAttributesExtractorBuilder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Ya_Vd",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/448fd2bfe83dbecd343597fe36df65e6af189b7b/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AwsSdkTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AwsSdkTelemetryBuilder.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "   * <p>Header values are captured under the {@code messaging.header.<name>} attribute key. The\n   * {@code <name>} part in the attribute key is the header name with dashes replaced by underscores\n   * unless {@code otel.instrumentation.common.v3-preview} is enabled, in which case dashes are\n   * preserved.",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AwsSdkTelemetryBuilder.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AwsSdkTelemetryBuilder.java"
+        },
+        "reviewed": {
+          "excerpt": "   * <p>Header values are captured under the {@code messaging.header.<name>} attribute key. The\n   * {@code <name>} part in the attribute key is the header name with dashes replaced by\n   * underscores.",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AwsSdkTelemetryBuilder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/448fd2bfe83dbecd343597fe36df65e6af189b7b/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AwsSdkTelemetryBuilder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Ya_V9",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/448fd2bfe83dbecd343597fe36df65e6af189b7b/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AwsSdkTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AwsSdkTelemetryBuilder.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "   * <p>Header values are captured under the {@code messaging.header.<name>} attribute key. The\n   * {@code <name>} part in the attribute key is the header name with dashes replaced by underscores\n   * unless {@code otel.instrumentation.common.v3-preview} is enabled, in which case dashes are\n   * preserved.",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AwsSdkTelemetryBuilder.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AwsSdkTelemetryBuilder.java"
+        },
+        "reviewed": {
+          "excerpt": "   * <p>Header values are captured under the {@code messaging.header.<name>} attribute key. The\n   * {@code <name>} part in the attribute key is the header name with dashes replaced by\n   * underscores.",
+          "path": "instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AwsSdkTelemetryBuilder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/448fd2bfe83dbecd343597fe36df65e6af189b7b/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AwsSdkTelemetryBuilder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Ya_Vy",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/448fd2bfe83dbecd343597fe36df65e6af189b7b/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/KafkaTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/KafkaTelemetryBuilder.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "   * <p>Header values are captured under the {@code messaging.header.<name>} attribute key. The\n   * {@code <name>} part in the attribute key is the header name with dashes replaced by underscores\n   * unless {@code otel.instrumentation.common.v3-preview} is enabled, in which case dashes are\n   * preserved.",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/KafkaTelemetryBuilder.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/KafkaTelemetryBuilder.java"
+        },
+        "reviewed": {
+          "excerpt": "   * <p>Header values are captured under the {@code messaging.header.<name>} attribute key. The\n   * {@code <name>} part in the attribute key is the header name with dashes replaced by\n   * underscores.",
+          "path": "instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/KafkaTelemetryBuilder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/448fd2bfe83dbecd343597fe36df65e6af189b7b/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/KafkaTelemetryBuilder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Ya_WI",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/448fd2bfe83dbecd343597fe36df65e6af189b7b/instrumentation/nats/nats-2.17/library/src/main/java/io/opentelemetry/instrumentation/nats/v2_17/NatsTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation/nats/nats-2.17/library/src/main/java/io/opentelemetry/instrumentation/nats/v2_17/NatsTelemetryBuilder.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "   * <p>Header values are captured under the {@code messaging.header.<name>} attribute key. The\n   * {@code <name>} part in the attribute key is the header name with dashes replaced by underscores\n   * unless {@code otel.instrumentation.common.v3-preview} is enabled, in which case dashes are\n   * preserved.",
+          "path": "instrumentation/nats/nats-2.17/library/src/main/java/io/opentelemetry/instrumentation/nats/v2_17/NatsTelemetryBuilder.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation/nats/nats-2.17/library/src/main/java/io/opentelemetry/instrumentation/nats/v2_17/NatsTelemetryBuilder.java"
+        },
+        "reviewed": {
+          "excerpt": "   * <p>Header values are captured under the {@code messaging.header.<name>} attribute key. The\n   * {@code <name>} part in the attribute key is the header name with dashes replaced by\n   * underscores.",
+          "path": "instrumentation/nats/nats-2.17/library/src/main/java/io/opentelemetry/instrumentation/nats/v2_17/NatsTelemetryBuilder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/448fd2bfe83dbecd343597fe36df65e6af189b7b/instrumentation/nats/nats-2.17/library/src/main/java/io/opentelemetry/instrumentation/nats/v2_17/NatsTelemetryBuilder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Ya_WQ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/448fd2bfe83dbecd343597fe36df65e6af189b7b/instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqTelemetryBuilder.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "   * <p>Header values are captured under the {@code messaging.header.<name>} attribute key. The\n   * {@code <name>} part in the attribute key is the header name with dashes replaced by underscores\n   * unless {@code otel.instrumentation.common.v3-preview} is enabled, in which case dashes are\n   * preserved.",
+          "path": "instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqTelemetryBuilder.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqTelemetryBuilder.java"
+        },
+        "reviewed": {
+          "excerpt": "   * <p>Header values are captured under the {@code messaging.header.<name>} attribute key. The\n   * {@code <name>} part in the attribute key is the header name with dashes replaced by\n   * underscores.",
+          "path": "instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqTelemetryBuilder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/448fd2bfe83dbecd343597fe36df65e6af189b7b/instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqTelemetryBuilder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Ya_We",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/448fd2bfe83dbecd343597fe36df65e6af189b7b/instrumentation/spring/spring-integration-4.1/library/src/main/java/io/opentelemetry/instrumentation/spring/integration/v4_1/SpringIntegrationTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation/spring/spring-integration-4.1/library/src/main/java/io/opentelemetry/instrumentation/spring/integration/v4_1/SpringIntegrationTelemetryBuilder.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "   * <p>Header values are captured under the {@code messaging.header.<name>} attribute key. The\n   * {@code <name>} part in the attribute key is the header name with dashes replaced by underscores\n   * unless {@code otel.instrumentation.common.v3-preview} is enabled, in which case dashes are\n   * preserved.",
+          "path": "instrumentation/spring/spring-integration-4.1/library/src/main/java/io/opentelemetry/instrumentation/spring/integration/v4_1/SpringIntegrationTelemetryBuilder.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation/spring/spring-integration-4.1/library/src/main/java/io/opentelemetry/instrumentation/spring/integration/v4_1/SpringIntegrationTelemetryBuilder.java"
+        },
+        "reviewed": {
+          "excerpt": "   * <p>Header values are captured under the {@code messaging.header.<name>} attribute key. The\n   * {@code <name>} part in the attribute key is the header name with dashes replaced by\n   * underscores.",
+          "path": "instrumentation/spring/spring-integration-4.1/library/src/main/java/io/opentelemetry/instrumentation/spring/integration/v4_1/SpringIntegrationTelemetryBuilder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/448fd2bfe83dbecd343597fe36df65e6af189b7b/instrumentation/spring/spring-integration-4.1/library/src/main/java/io/opentelemetry/instrumentation/spring/integration/v4_1/SpringIntegrationTelemetryBuilder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Ya_Wu",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/448fd2bfe83dbecd343597fe36df65e6af189b7b/instrumentation/spring/spring-kafka-2.7/library/src/main/java/io/opentelemetry/instrumentation/spring/kafka/v2_7/SpringKafkaTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation/spring/spring-kafka-2.7/library/src/main/java/io/opentelemetry/instrumentation/spring/kafka/v2_7/SpringKafkaTelemetryBuilder.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "   * <p>Header values are captured under the {@code messaging.header.<name>} attribute key. The\n   * {@code <name>} part in the attribute key is the header name with dashes replaced by underscores\n   * unless {@code otel.instrumentation.common.v3-preview} is enabled, in which case dashes are\n   * preserved.",
+          "path": "instrumentation/spring/spring-kafka-2.7/library/src/main/java/io/opentelemetry/instrumentation/spring/kafka/v2_7/SpringKafkaTelemetryBuilder.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation/spring/spring-kafka-2.7/library/src/main/java/io/opentelemetry/instrumentation/spring/kafka/v2_7/SpringKafkaTelemetryBuilder.java"
+        },
+        "reviewed": {
+          "excerpt": "   * <p>Header values are captured under the {@code messaging.header.<name>} attribute key. The\n   * {@code <name>} part in the attribute key is the header name with dashes replaced by\n   * underscores.",
+          "path": "instrumentation/spring/spring-kafka-2.7/library/src/main/java/io/opentelemetry/instrumentation/spring/kafka/v2_7/SpringKafkaTelemetryBuilder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/448fd2bfe83dbecd343597fe36df65e6af189b7b/instrumentation/spring/spring-kafka-2.7/library/src/main/java/io/opentelemetry/instrumentation/spring/kafka/v2_7/SpringKafkaTelemetryBuilder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Ya_W1",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03518b535f76535adc5b409e57e000b04da31426/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/MessagingAttributesExtractorBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/MessagingAttributesExtractorBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03518b535f76535adc5b409e57e000b04da31426/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/config/IncludeExclude.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/config/IncludeExclude.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03518b535f76535adc5b409e57e000b04da31426/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/CHANGELOG.md"
+      ],
+      "id": "PRRT_kwDODJKVX86Y-i5Z",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03518b535f76535adc5b409e57e000b04da31426/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03518b535f76535adc5b409e57e000b04da31426/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03518b535f76535adc5b409e57e000b04da31426/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/config/IncludeExclude.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/messaging/internal/MessagingConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/SelectorConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/config/IncludeExclude.java"
+      ],
+      "id": "PRRT_kwDODJKVX86Y-i6D",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03518b535f76535adc5b409e57e000b04da31426/instrumentation/nats/nats-2.17/library/src/main/java/io/opentelemetry/instrumentation/nats/v2_17/NatsTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03518b535f76535adc5b409e57e000b04da31426/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/config/IncludeExclude.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation/nats/nats-2.17/library/src/main/java/io/opentelemetry/instrumentation/nats/v2_17/NatsTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/config/IncludeExclude.java"
+      ],
+      "id": "PRRT_kwDODJKVX86Y-i6f",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03518b535f76535adc5b409e57e000b04da31426/instrumentation/spring/spring-kafka-2.7/library/src/main/java/io/opentelemetry/instrumentation/spring/kafka/v2_7/SpringKafkaTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03518b535f76535adc5b409e57e000b04da31426/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/config/IncludeExclude.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation/spring/spring-kafka-2.7/library/src/main/java/io/opentelemetry/instrumentation/spring/kafka/v2_7/SpringKafkaTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/config/IncludeExclude.java"
+      ],
+      "id": "PRRT_kwDODJKVX86Y-i72",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03518b535f76535adc5b409e57e000b04da31426/instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03518b535f76535adc5b409e57e000b04da31426/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/config/IncludeExclude.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation/rocketmq/rocketmq-client-4.8/library/src/main/java/io/opentelemetry/instrumentation/rocketmqclient/v4_8/RocketMqTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/config/IncludeExclude.java"
+      ],
+      "id": "PRRT_kwDODJKVX86Y-i7F",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03518b535f76535adc5b409e57e000b04da31426/instrumentation/spring/spring-integration-4.1/library/src/main/java/io/opentelemetry/instrumentation/spring/integration/v4_1/SpringIntegrationTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03518b535f76535adc5b409e57e000b04da31426/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/config/IncludeExclude.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation/spring/spring-integration-4.1/library/src/main/java/io/opentelemetry/instrumentation/spring/integration/v4_1/SpringIntegrationTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/config/IncludeExclude.java"
+      ],
+      "id": "PRRT_kwDODJKVX86Y-i7b",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03518b535f76535adc5b409e57e000b04da31426/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AwsSdkTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation/aws-sdk/aws-sdk-1.11/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v1_11/AwsSdkTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03518b535f76535adc5b409e57e000b04da31426/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/config/IncludeExclude.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/config/IncludeExclude.java"
+      ],
+      "id": "PRRT_kwDODJKVX86Y-i8F",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03518b535f76535adc5b409e57e000b04da31426/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AwsSdkTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03518b535f76535adc5b409e57e000b04da31426/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/config/IncludeExclude.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation/aws-sdk/aws-sdk-2.2/library/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AwsSdkTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/config/IncludeExclude.java"
+      ],
+      "id": "PRRT_kwDODJKVX86Y-i8h",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03518b535f76535adc5b409e57e000b04da31426/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/KafkaTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03518b535f76535adc5b409e57e000b04da31426/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/config/IncludeExclude.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation/kafka/kafka-clients/kafka-clients-2.6/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/v2_6/KafkaTelemetryBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2789b87c15cbd1a9d98053aaf895623837a14979/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/config/IncludeExclude.java"
+      ],
+      "id": "PRRT_kwDODJKVX86Y-i9D",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

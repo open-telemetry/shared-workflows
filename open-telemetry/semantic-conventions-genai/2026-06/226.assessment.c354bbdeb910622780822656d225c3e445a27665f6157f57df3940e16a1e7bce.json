@@ -1,0 +1,164 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "bab536786ee41ce7f8662f17e15a3844e336cb8838e0bd093f8abfdec5766cee",
+  "input_digest": "c354bbdeb910622780822656d225c3e445a27665f6157f57df3940e16a1e7bce",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/932f608715478e13abeae09e260baae5784005ff/docs/gen-ai/non-normative/models.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/0c9acdef9a3dcd4ab7f7e1a2b11d32ffa9fb81b4/docs/gen-ai/non-normative/models.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM6F-lOV",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/932f608715478e13abeae09e260baae5784005ff/docs/gen-ai/non-normative/models.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/0c9acdef9a3dcd4ab7f7e1a2b11d32ffa9fb81b4/docs/gen-ai/non-normative/models.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/1dccfc1a5515bcfb6bd270e639a386efbc016bbd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    id: Optional[str] = Field(default=None, description=\"A unique identifier for the memory record.\")",
+          "path": "docs/gen-ai/non-normative/models.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/0c9acdef9a3dcd4ab7f7e1a2b11d32ffa9fb81b4/docs/gen-ai/non-normative/models.py"
+        },
+        "reviewed": {
+          "excerpt": "    id: str = Field(default=None, description=\"A unique identifier for the memory record.\")",
+          "path": "docs/gen-ai/non-normative/models.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/932f608715478e13abeae09e260baae5784005ff/docs/gen-ai/non-normative/models.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6F-lOh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/932f608715478e13abeae09e260baae5784005ff/docs/gen-ai/non-normative/models.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/0c9acdef9a3dcd4ab7f7e1a2b11d32ffa9fb81b4/docs/gen-ai/non-normative/models.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/1dccfc1a5515bcfb6bd270e639a386efbc016bbd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    score: Optional[float] = Field(\n        default=None,\n        description=\"The relevance score of the memory record when populated on search results.\",\n    )",
+          "path": "docs/gen-ai/non-normative/models.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/0c9acdef9a3dcd4ab7f7e1a2b11d32ffa9fb81b4/docs/gen-ai/non-normative/models.py"
+        },
+        "reviewed": {
+          "excerpt": "    score: float = Field(\n        default=None,\n        description=\"The relevance score of the memory record when populated on search results.\",\n    )",
+          "path": "docs/gen-ai/non-normative/models.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/932f608715478e13abeae09e260baae5784005ff/docs/gen-ai/non-normative/models.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6F-lOk",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/932f608715478e13abeae09e260baae5784005ff/docs/gen-ai/non-normative/models.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/0c9acdef9a3dcd4ab7f7e1a2b11d32ffa9fb81b4/docs/gen-ai/non-normative/models.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/0c9acdef9a3dcd4ab7f7e1a2b11d32ffa9fb81b4/docs/gen-ai/non-normative/pyproject.toml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/0c9acdef9a3dcd4ab7f7e1a2b11d32ffa9fb81b4/docs/gen-ai/non-normative/uv.lock",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/1dccfc1a5515bcfb6bd270e639a386efbc016bbd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "requires-python = \">=3.11\"\ndependencies = [\n    \"pydantic==2.13.4\",\n]",
+          "path": "docs/gen-ai/non-normative/pyproject.toml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/0c9acdef9a3dcd4ab7f7e1a2b11d32ffa9fb81b4/docs/gen-ai/non-normative/pyproject.toml"
+        },
+        "reviewed": {
+          "excerpt": "# /// script\n# requires-python = \">=3.11\"\n# dependencies = [\"pydantic~=2.0\"]\n# ///",
+          "path": "docs/gen-ai/non-normative/models.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/932f608715478e13abeae09e260baae5784005ff/docs/gen-ai/non-normative/models.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6F-lOq",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/932f608715478e13abeae09e260baae5784005ff/docs/gen-ai/non-normative/models.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/0c9acdef9a3dcd4ab7f7e1a2b11d32ffa9fb81b4/docs/gen-ai/non-normative/models.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        with target.open(\"w\", encoding=\"utf-8\", newline=\"\\n\") as f:\n            json.dump(model.model_json_schema(), f, indent=4)\n            f.write(\"\\n\")",
+          "path": "docs/gen-ai/non-normative/models.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/0c9acdef9a3dcd4ab7f7e1a2b11d32ffa9fb81b4/docs/gen-ai/non-normative/models.py"
+        },
+        "reviewed": {
+          "excerpt": "        with target.open(\"w\") as f:\n            print(json.dumps(model.model_json_schema(), indent=4), file=f)",
+          "path": "docs/gen-ai/non-normative/models.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/932f608715478e13abeae09e260baae5784005ff/docs/gen-ai/non-normative/models.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6F-lOw",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6GgW8E",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6GgYDR",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM6F-lOq",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/1dccfc1a5515bcfb6bd270e639a386efbc016bbd/.github/workflows/ci.yml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/0c9acdef9a3dcd4ab7f7e1a2b11d32ffa9fb81b4/.github/workflows/ci.yml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/1dccfc1a5515bcfb6bd270e639a386efbc016bbd/Makefile",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/0c9acdef9a3dcd4ab7f7e1a2b11d32ffa9fb81b4/Makefile",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/11a29df09ce9b61a1b854b227b606e3ac3924b8e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: Regenerate and check committed outputs are in sync\n        run: |\n          make generate-all\n          if ! git diff --exit-code -- ./docs/registry ./schema-snapshot 'docs/gen-ai/gen-ai-*.json'; then\n            echo \"FAIL: committed generated outputs are out of sync!\"\n            echo \"Run 'make generate-all' and commit the changes.\"\n            exit 1\n          fi\n          untracked=$(git ls-files --others --exclude-standard -- ./docs/registry ./schema-snapshot 'docs/gen-ai/gen-ai-*.json')\n          if [ -n \"$untracked\" ]; then\n            echo \"FAIL: untracked files under generated outputs:\"\n            echo \"$untracked\"\n            exit 1\n          fi\n          echo \"OK: committed generated outputs are up to date\"",
+          "path": ".github/workflows/ci.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/0c9acdef9a3dcd4ab7f7e1a2b11d32ffa9fb81b4/.github/workflows/ci.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Regenerate JSON schemas\n        run: make generate-json-schemas\n\n      - name: Check committed JSON schemas are in sync\n        run: |\n          if ! git diff --exit-code -- 'docs/gen-ai/gen-ai-*.json'; then\n            echo \"FAIL: committed JSON schemas are out of sync!\"\n            echo \"Run 'make generate-json-schemas' and commit the changes.\"\n            exit 1\n          fi\n          untracked=$(git ls-files --others --exclude-standard -- 'docs/gen-ai/gen-ai-*.json')\n          if [ -n \"$untracked\" ]; then\n            echo \"FAIL: untracked JSON schema files:\"\n            echo \"$untracked\"\n            exit 1\n          fi\n          echo \"OK: committed JSON schemas are up to date\"",
+          "path": ".github/workflows/ci.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/1dccfc1a5515bcfb6bd270e639a386efbc016bbd/.github/workflows/ci.yml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6GgbzS",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

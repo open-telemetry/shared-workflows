@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "702bf8b417792908897b8c1e5797f12eb68794069ebf05b0deb44ce9be547d07",
+  "input_digest": "85e6420cf83932a4b74f62a644c254e035986ea4064aabd75ac924a8fc9c2e27",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2dd377fa2672a92e31fb01cd7f9aa072dcb707b2/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/HelperResources.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/48db5402efcc878fda6cc5ba447e52369e855a53/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/HelperResources.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d6b44fe51955657232eaf2863555029ede50fc75"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final Map<String, List<URL>> allClassLoadersResources = new ConcurrentHashMap<>();",
+          "path": "javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/HelperResources.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/48db5402efcc878fda6cc5ba447e52369e855a53/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/HelperResources.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final Map<String, List<URL>> allClassloadersResources = new ConcurrentHashMap<>();",
+          "path": "javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/HelperResources.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2dd377fa2672a92e31fb01cd7f9aa072dcb707b2/javaagent-bootstrap/src/main/java/io/opentelemetry/javaagent/bootstrap/HelperResources.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ZpnOz",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

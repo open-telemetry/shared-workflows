@@ -1,0 +1,61 @@
+{
+  "head": "1be4c750c82b4698552cf5392ec0a3a9f4568df3",
+  "merge": "bc5aa033aa68b031f5dff8da63e1c4eba7875631",
+  "merged": "2026-12-28T20:18:36Z",
+  "missing_roots": 0,
+  "number": 1323,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Using a frozenset makes both membership checks raise `TypeError` when `ls_integration` metadata contains a list or dict, whereas the previous equality checks safely ignored those values. Use a tuple for these two markers so unrecognized, unhashable metadata still falls through safely in both `create_agent_graph_name` and `agent_context._agent_name`.",
+      "created": "2026-12-18T20:30:52Z",
+      "hunk": "@@ -58,7 +58,8 @@ class OperationName:\n _META_LANGCHAIN_AGENT_NAME = \"lc_agent_name\"\n _META_LANGCHAIN_INTEGRATION = \"ls_integration\"\n _META_OTEL_TRACE = \"otel_trace\"\n-_LANGCHAIN_CREATE_AGENT = \"langchain_create_agent\"\n+# deepagents builds on create_agent and replaces its integration marker.\n+CREATE_AGENT_INTEGRATIONS = frozenset({\"langchain_create_agent\", \"deepagents\"})",
+      "id": "PRRT_kwDOSbspP87GTrWQ",
+      "opened": "2026-12-18T20:30:53Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/operation_mapping.py",
+      "replies": [],
+      "reviewed": "12ce2e7974037ab29d89b511d9fa25a883b58bd1",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1323#discussion_r4982926763"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new deepagents cases cover successful calls and fully consumed synchronous streams, leaving async streaming and failure/early-close behavior unverified. Add public `.astream()`, provider/stream failure, and early-close cases that assert agent classification, agent-name attribution, and context cleanup. Also exercise content capture enabled and disabled, asserting content is absent when disabled, as required by the [instrumentation test rules](../../AGENTS.md#tests).",
+      "created": "2026-12-18T21:07:20Z",
+      "hunk": "@@ -144,6 +144,106 @@ def test_create_agent_root(\n         assert \"gen_ai.agent.name\" not in agent_span.attributes\n \n \n+def _deep_agent(name: str | None, model: FakeModel, tools: list[Any]) -> Any:\n+    # create_deep_agent returns a create_agent graph rebound with this metadata.\n+    return create_agent(model, tools, name=name).with_config(\n+        {\n+            \"metadata\": {\n+                \"ls_integration\": \"deepagents\",\n+                \"lc_agent_name\": name,\n+            }\n+        }\n+    )\n+\n+\n+def test_deepagents_root(span_exporter, start_instrumentation) -> None:\n+    _deep_agent(\n+        \"researcher\", FakeModel(responses=[AIMessage(content=\"done\")]), [noop]\n+    ).invoke({\"messages\": [(\"user\", \"hi\")]})\n+\n+    spans = span_exporter.get_finished_spans()\n+    assert [span.name for span in spans] == [\"invoke_agent researcher\"]\n+    assert spans[0].parent is None\n+    assert spans[0].attributes[\"gen_ai.agent.name\"] == \"researcher\"\n+\n+\n+def test_unnamed_deepagents_root(span_exporter, start_instrumentation) -> None:\n+    _deep_agent(\n+        None, FakeModel(responses=[AIMessage(content=\"done\")]), [noop]\n+    ).invoke({\"messages\": [(\"user\", \"hi\")]})\n+\n+    spans = span_exporter.get_finished_spans()\n+    assert [span.name for span in spans] == [\"invoke_agent\"]\n+    assert spans[0].parent is None\n+    assert \"gen_ai.agent.name\" not in spans[0].attributes\n+\n+\n+@pytest.mark.asyncio\n+async def test_async_deepagents_root(\n+    span_exporter, start_instrumentation\n+) -> None:\n+    await _deep_agent(\n+        \"researcher\", FakeModel(responses=[AIMessage(content=\"done\")]), [noop]\n+    ).ainvoke({\"messages\": [(\"user\", \"hi\")]})\n+\n+    spans = span_exporter.get_finished_spans()\n+    assert [span.name for span in spans] == [\"invoke_agent researcher\"]\n+    assert spans[0].parent is None\n+    assert spans[0].attributes[\"gen_ai.agent.name\"] == \"researcher\"\n+\n+\n+def test_deepagents_stream_root(span_exporter, start_instrumentation) -> None:\n+    stream = _deep_agent(\n+        \"researcher\", FakeModel(responses=[AIMessage(content=\"done\")]), [noop]\n+    ).stream({\"messages\": [(\"user\", \"hi\")]})",
+      "id": "PRRT_kwDOSbspP87GUjIa",
+      "opened": "2026-12-18T21:07:21Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_agent_classification_corpus.py",
+      "replies": [
+        {
+          "at": "2026-12-18T21:38:38Z",
+          "body": "Added `.astream()` coverage in 7296102b. The failure, early-close and content capture cases don't depend on which marker is matched, so they're already covered: `wrap_stream`/`wrap_astream` are tested directly for failures and early close in this file, and content capture is tested per mode in `test_tools.py` and friends. Once a deep agent is recognized, it goes through the same code path as `create_agent`.\r\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1323#discussion_r4983603699"
+        }
+      ],
+      "reviewed": "284194b428faa18f93b1859a652437ff09a4df96",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1323#discussion_r4983301805"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new helper erases both the tool and graph types with `Any`, contrary to the repository's [typing guidance](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/AGENTS.md#guidelines). Use `list[BaseTool]` and a LangChain `Runnable` return type so callers retain the SDK interface, following `tests/test_agent.py:173`.",
+      "created": "2026-12-22T17:20:52Z",
+      "hunk": "@@ -156,6 +156,124 @@ def test_create_agent_root(\n     assert (point.count, point.sum) == (1, 1)\n \n \n+def _deep_agent(name: str | None, model: FakeModel, tools: list[Any]) -> Any:",
+      "id": "PRRT_kwDOSbspP87Hsh9T",
+      "opened": "2026-12-22T17:20:53Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_agent_classification_corpus.py",
+      "replies": [],
+      "reviewed": "0a805938240536eb6e493c09bf689c0363280dd2",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1323#discussion_r5021110916"
+    }
+  ]
+}

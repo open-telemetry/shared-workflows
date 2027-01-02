@@ -1,0 +1,37 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "fe1c8e44e20084351cc2ec7ef8e414390642e98d20e10b32def00a5e6fc5a1d3",
+  "input_digest": "365c3b2da043041226aec408b7207cac6e4d8ceeca45ba1713a1ef57b0baeb03",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/14ecc37d670e8e35abee48b0fc9afcdb49245109/scenarios/gen-ai/python/anthropic/scenarios/automatic_tool_calling.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a85292afc02c614c0f3ab0211bb63680abbe8d9/scenarios/gen-ai/python/anthropic/scenarios/automatic_tool_calling.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/14ecc37d670e8e35abee48b0fc9afcdb49245109/scenarios/gen-ai/python/anthropic/openinference/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a85292afc02c614c0f3ab0211bb63680abbe8d9/scenarios/gen-ai/python/anthropic/openinference/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/0203289f72d57b0714336e9e19022dfe39283379"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "``tool_runner`` calls the model through ``client.beta.messages``. An\ninstrumentation that wraps only ``Messages.create``/``stream``/``parse``\nemits nothing for this scenario; one that also wraps the beta methods does.\nWhich of those happens is what this scenario measures.",
+          "path": "scenarios/gen-ai/python/anthropic/scenarios/automatic_tool_calling.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/0a85292afc02c614c0f3ab0211bb63680abbe8d9/scenarios/gen-ai/python/anthropic/scenarios/automatic_tool_calling.py"
+        },
+        "reviewed": {
+          "excerpt": "This scenario contributes nothing to the directory's coverage today, and that\nis the finding: the instrumentation wraps ``Messages.create``/``stream``/\n``parse``, and the beta namespace is a different class, so a tool_runner run\nemits no telemetry at all.",
+          "path": "scenarios/gen-ai/python/anthropic/scenarios/automatic_tool_calling.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/14ecc37d670e8e35abee48b0fc9afcdb49245109/scenarios/gen-ai/python/anthropic/scenarios/automatic_tool_calling.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6cH3JP",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

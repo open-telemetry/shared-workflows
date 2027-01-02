@@ -1,0 +1,60 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "29f51930311150bea081a4cf4a5f10eacc854b303f207cc071a6dbc55b1f9e45",
+  "input_digest": "a9885f8d96274eb523b99d2da22ba41beea3e8f881617b3a67b9e27564f06e62",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/84828500e822aff0f2627378a2e7b5e38503b3d9/reference/scenarios/google-adk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/83e4bbe7843591dc4322956d94ed056212a74807/reference/scenarios/google-adk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/93b06faa39755728b6f535ce63f58f94dccd2687"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assert measurements_by_agent(inferences) == [(\"root_agent\", 2), (\"weather_specialist\", 1)]\n    assert measurements_by_agent(tools) == [(\"root_agent\", 1)]",
+          "path": "reference/scenarios/google-adk/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/83e4bbe7843591dc4322956d94ed056212a74807/reference/scenarios/google-adk/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    assert measurements_by_agent(inferences) == [(\"root_agent\", 2), (\"weather_specialist\", 1)]\n    assert measurements_by_agent(tools) == [(\"root_agent\", 1), (\"weather_specialist\", 0)]",
+          "path": "reference/scenarios/google-adk/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/84828500e822aff0f2627378a2e7b5e38503b3d9/reference/scenarios/google-adk/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7AMO5o",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/84828500e822aff0f2627378a2e7b5e38503b3d9/reference/scenarios/google-adk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/83e4bbe7843591dc4322956d94ed056212a74807/reference/scenarios/google-adk/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        try:\n            yield span, duration_attributes\n        except Exception as error:\n            error_type = f\"{type(error).__module__}.{type(error).__qualname__}\"\n            duration_attributes[\"error.type\"] = error_type\n            span.set_attribute(\"error.type\", error_type)\n            span.set_status(StatusCode.ERROR, str(error))\n            reference_event_logger().emit(\n                event_name=\"gen_ai.execute_tool.exception\",\n                severity_number=SeverityNumber.WARN,\n                exception=error,\n            )\n            raise\n        finally:\n            _record_span_duration(span, start_time, start, _tool_execution_duration, duration_attributes)",
+          "path": "reference/scenarios/google-adk/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/83e4bbe7843591dc4322956d94ed056212a74807/reference/scenarios/google-adk/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    start = time.perf_counter()\n    try:\n        result = await run(args=args, tool_context=tool_context)\n        if isinstance(result, dict) and result.get(\"error_code\"):\n            attributes[\"error.type\"] = result[\"error_code\"]\n        return result\n    except Exception as error:\n        attributes[\"error.type\"] = f\"{type(error).__module__}.{type(error).__qualname__}\"\n        raise\n    finally:\n        _tool_execution_duration.record(time.perf_counter() - start, attributes)",
+          "path": "reference/scenarios/google-adk/scenario.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/84828500e822aff0f2627378a2e7b5e38503b3d9/reference/scenarios/google-adk/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7AMO57",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

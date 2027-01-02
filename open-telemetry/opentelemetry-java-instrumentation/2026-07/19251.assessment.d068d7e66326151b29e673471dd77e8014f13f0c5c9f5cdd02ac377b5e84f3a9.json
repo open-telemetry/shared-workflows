@@ -1,0 +1,34 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "77a23d073397ccdb74dd81d670bb26c01db049c6ee8f66f00c75d59b921b00da",
+  "input_digest": "d068d7e66326151b29e673471dd77e8014f13f0c5c9f5cdd02ac377b5e84f3a9",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7da0dae4f80325ed56f2032a4fb9c5b3def6eba2/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/ignore/IgnoredTypesConfigurer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/42f8313f8fd213cfc1e68c87e7ffa73e0237bdb9/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/ignore/IgnoredTypesConfigurer.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  default void configure(IgnoredTypesBuilder builder) {}\n\n  /**\n   * Configure the passed {@code builder} and define which classes should be ignored when\n   * instrumenting.\n   */\n  default void configure(IgnoredTypesBuilder builder, ConfigProperties config) {\n    configure(builder);\n  }",
+          "path": "javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/ignore/IgnoredTypesConfigurer.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/42f8313f8fd213cfc1e68c87e7ffa73e0237bdb9/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/ignore/IgnoredTypesConfigurer.java"
+        },
+        "reviewed": {
+          "excerpt": "  // TODO remove default implementation in next major release when deleting the deprecated method\n  default void configure(IgnoredTypesBuilder builder) {}\n\n  /**\n   * Configure the passed {@code builder} and define which classes should be ignored when\n   * instrumenting.\n   */\n  default void configure(IgnoredTypesBuilder builder, ConfigProperties config) {\n    configure(builder);\n  }",
+          "path": "javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/ignore/IgnoredTypesConfigurer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7da0dae4f80325ed56f2032a4fb9c5b3def6eba2/javaagent-extension-api/src/main/java/io/opentelemetry/javaagent/extension/ignore/IgnoredTypesConfigurer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Ropxa",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

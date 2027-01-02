@@ -1,0 +1,70 @@
+{
+  "head": "c735d2a0e47e336351d61a64a05ffe3a5ead6189",
+  "merge": "d64e8ab70a0baa9457db794576944019e3de61ad",
+  "merged": "2026-12-29T00:13:51Z",
+  "missing_roots": 0,
+  "number": 1365,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please add a conformance scenario exercising custom tool calls in both response messages and replayed history. The existing `tests/conformance/tool_calling.py` only uses function tools with object-valued arguments, so it never submits the newly captured free-form string arguments to Weaver. The mock-transport unit test does not provide that schema validation; the [conformance requirement](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md) requires new modes to be exercised by a scenario.",
+      "created": "2026-12-23T23:41:14Z",
+      "hunk": "@@ -576,27 +576,27 @@ def _prepare_input_messages(messages) -> list[InputMessage]:\n \n \n def extract_tool_calls_new(tool_calls) -> list[ToolCallRequestPart]:\n-    parts = []\n+    parts: list[ToolCallRequestPart] = []\n     for tool_call in tool_calls:\n         call_id = get_property_value(tool_call, \"id\")\n-\n-        func_name = \"\"\n-        arguments = None\n-        func = get_property_value(tool_call, \"function\")\n-        if func:\n-            func_name = get_property_value(func, \"name\") or \"\"\n-            arguments_str = get_property_value(func, \"arguments\")\n+        is_custom = get_property_value(tool_call, \"type\") == \"custom\"\n+        tool = get_property_value(\n+            tool_call, \"custom\" if is_custom else \"function\"\n+        )\n+        name = get_property_value(tool, \"name\") or \"\"\n+        if is_custom:\n+            arguments = get_property_value(tool, \"input\")",
+      "id": "PRRT_kwDOSbspP87IXP8-",
+      "opened": "2026-12-23T23:41:14Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py",
+      "replies": [],
+      "reviewed": "c8a838ba41b0f0fc96cb04aa84c4cd4f37c0fca1",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1365#discussion_r5039977817"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new test covers only successful non-streaming calls, leaving custom-tool history untested on streaming and provider-error paths that also use this extractor. Add sync/async cases for those paths, including early stream closure, checking exact input tool names and free-form strings when capture is enabled and absent content when disabled. This closes the coverage gap required by the [test matrix rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md#top-checks).",
+      "created": "2026-12-23T23:41:14Z",
+      "hunk": "@@ -831,6 +831,74 @@ def test_uninstrument_stops_tracing_completions(\n }\n \n \n+@pytest.mark.asyncio()\n+@pytest.mark.parametrize(\"asynchronous\", [False, True], ids=[\"sync\", \"async\"])\n+@pytest.mark.parametrize(\n+    \"content_mode\",\n+    [(True, \"no_content\"), (True, \"span_only\")],\n+    indirect=True,\n+    ids=[\"without-content\", \"with-content\"],\n+)\n+async def test_chat_custom_tool_calls(",
+      "id": "PRRT_kwDOSbspP87IXP9h",
+      "opened": "2026-12-23T23:41:14Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_completions_unit.py",
+      "replies": [],
+      "reviewed": "c8a838ba41b0f0fc96cb04aa84c4cd4f37c0fca1",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1365#discussion_r5039977878"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This type check duplicates the string-argument assertions in `test_completions_unit.py:935–944`. The [conformance rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#conformance-tests) reserve `validate()` for optional attribute/part presence and leave value types to Weaver and unit tests. Keep the tool-call presence check here rather than maintaining a second type assertion.",
+      "created": "2026-12-28T18:49:04Z",
+      "hunk": "@@ -113,3 +114,59 @@ def run(\n                     messages=messages,\n                     model=DEFAULT_MODEL,\n                 )\n+\n+\n+class CustomToolCallingScenario(Scenario):\n+    expected_spans = {\"chat\": 2}\n+    expected_metrics = ToolCallingScenario.expected_metrics\n+\n+    def run(\n+        self,\n+        *,\n+        tracer_provider: TracerProvider,\n+        meter_provider: MeterProvider,\n+        logger_provider: LoggerProvider,\n+        vcr: Any,\n+    ) -> None:\n+        with (\n+            instrument(\n+                OpenAIInstrumentor(),\n+                tracer_provider=tracer_provider,\n+                logger_provider=logger_provider,\n+                meter_provider=meter_provider,\n+                content_capture=\"SPAN_ONLY\",\n+            ),\n+            vcr.use_cassette(\"custom_tool_calling_conformance.yaml\"),\n+            OpenAI() as client,\n+        ):\n+            prompt = {\"role\": \"user\", \"content\": \"Use run_sql to select 42.\"}\n+            first = client.chat.completions.create(\n+                model=\"gpt-5\",\n+                messages=[prompt],\n+                tools=[{\"type\": \"custom\", \"custom\": {\"name\": \"run_sql\"}}],\n+            )\n+            assistant = first.choices[0].message\n+            (call,) = assistant.tool_calls or []\n+            assert call.type == \"custom\"\n+            client.chat.completions.create(\n+                model=\"gpt-5\",\n+                messages=[\n+                    prompt,\n+                    assistant.model_dump(exclude_none=True),\n+                    {\"role\": \"tool\", \"tool_call_id\": call.id, \"content\": \"42\"},\n+                ],\n+            )\n+\n+    def validate(self, report: LiveCheckReport) -> None:\n+        super().validate(report)\n+        for key in (\"gen_ai.output.messages\", \"gen_ai.input.messages\"):\n+            assert any(\n+                part[\"type\"] == \"tool_call\"\n+                and isinstance(part.get(\"arguments\"), str)\n+                for entry in report[\"samples\"]\n+                if \"span\" in entry\n+                for attr in entry[\"span\"][\"attributes\"]\n+                if attr[\"name\"] == key\n+                for message in attr[\"value\"]\n+                for part in message[\"parts\"]\n+            ), f\"Missing custom tool call with string arguments in {key}\"",
+      "id": "PRRT_kwDOSbspP87JttvF",
+      "opened": "2026-12-28T18:49:04Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/conformance/tool_calling.py",
+      "replies": [],
+      "reviewed": "024af7f94340180c87551113ba351ff33e1f3c3d",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1365#discussion_r5077562906"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "```suggestion\nPreserve custom tool names and free-form inputs when capturing OpenAI Chat Completions request history and non-streaming responses.\n```\n",
+      "created": "2026-12-28T23:57:00Z",
+      "hunk": "@@ -0,0 +1 @@\n+Preserve custom tool names and free-form inputs in captured OpenAI Chat Completions messages.",
+      "id": "PRRT_kwDOSbspP87Jzuio",
+      "opened": "2026-12-28T23:58:50Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1365.fixed",
+      "replies": [],
+      "reviewed": "7d46957b42e73d1100d79be3958d9e659a87bf9e",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1365#discussion_r5080186621"
+    }
+  ]
+}

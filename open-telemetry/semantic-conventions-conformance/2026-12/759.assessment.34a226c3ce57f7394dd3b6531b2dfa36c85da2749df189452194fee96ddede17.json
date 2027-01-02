@@ -1,0 +1,95 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "af3629049a896ba2a54cd02201e14c61fd8316979884e13fde4fcd6e7dea20be",
+  "input_digest": "34a226c3ce57f7394dd3b6531b2dfa36c85da2749df189452194fee96ddede17",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/69368ad74f469f5634176557de6aab45a5969768/tools/runner/src/opentelemetry/conformance/pytest_plugin.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/351ad489b690659e029e5f31bceef6c384ce8182/tools/runner/src/opentelemetry/conformance/pytest_plugin.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/351ad489b690659e029e5f31bceef6c384ce8182/tools/runner/tests/test_pytest_plugin.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/a99248bed92a738a6e47ed1c190d18667ee49943"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    invocation_dir = config.invocation_params.dir\n    try:\n        name = directory.relative_to(invocation_dir)\n    except ValueError:\n        # Outside the invocation directory, where the whole path can be too long for one\n        # folder name. The hash keeps directories with the same name apart.\n        digest = sha256(os.fsencode(directory)).hexdigest()[:16]\n        name = Path(\"outside-invocation-dir\", digest, directory.name)\n    output = invocation_dir / output_dir / name\n    return output / DEFAULT_REPORT_DIR.name, output / DEFAULT_DATA_FILE",
+          "path": "tools/runner/src/opentelemetry/conformance/pytest_plugin.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/351ad489b690659e029e5f31bceef6c384ce8182/tools/runner/src/opentelemetry/conformance/pytest_plugin.py"
+        },
+        "reviewed": {
+          "excerpt": "    try:\n        name = directory.relative_to(config.rootpath)\n    except ValueError:\n        name = directory.relative_to(directory.anchor)\n    output = config.invocation_params.dir / output_dir / name\n    return output / DEFAULT_REPORT_DIR.name, output / DEFAULT_DATA_FILE",
+          "path": "tools/runner/src/opentelemetry/conformance/pytest_plugin.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/69368ad74f469f5634176557de6aab45a5969768/tools/runner/src/opentelemetry/conformance/pytest_plugin.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7IyYma",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c7Izcf5",
+      "kind": null,
+      "original": "PRRT_kwDOTuzK5c7IyYma",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a99248bed92a738a6e47ed1c190d18667ee49943/tools/runner/src/opentelemetry/conformance/pytest_plugin.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/351ad489b690659e029e5f31bceef6c384ce8182/tools/runner/src/opentelemetry/conformance/pytest_plugin.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/351ad489b690659e029e5f31bceef6c384ce8182/tools/runner/tests/test_pytest_plugin.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/84a63df8fec5c2e2b87d018aa450b8c9f0110566"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    invocation_dir = config.invocation_params.dir\n    try:\n        name = directory.relative_to(invocation_dir)\n    except ValueError:\n        # Outside the invocation directory, where the whole path can be too long for one\n        # folder name. The hash keeps directories with the same name apart.\n        digest = sha256(os.fsencode(directory)).hexdigest()[:16]\n        name = Path(\"outside-invocation-dir\", digest, directory.name)\n    output = invocation_dir / output_dir / name\n    return output / DEFAULT_REPORT_DIR.name, output / DEFAULT_DATA_FILE",
+          "path": "tools/runner/src/opentelemetry/conformance/pytest_plugin.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/351ad489b690659e029e5f31bceef6c384ce8182/tools/runner/src/opentelemetry/conformance/pytest_plugin.py"
+        },
+        "reviewed": {
+          "excerpt": "    try:\n        name = directory.relative_to(config.rootpath)\n    except ValueError:\n        # Outside the rootdir. One folder named after the whole path can't\n        # be where a directory inside the rootdir writes.\n        name = Path(quote(str(directory), safe=\"\"))\n    output = config.invocation_params.dir / output_dir / name\n    return output / DEFAULT_REPORT_DIR.name, output / DEFAULT_DATA_FILE",
+          "path": "tools/runner/src/opentelemetry/conformance/pytest_plugin.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a99248bed92a738a6e47ed1c190d18667ee49943/tools/runner/src/opentelemetry/conformance/pytest_plugin.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Izcfm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/84a63df8fec5c2e2b87d018aa450b8c9f0110566/tools/runner/src/opentelemetry/conformance/pytest_plugin.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/351ad489b690659e029e5f31bceef6c384ce8182/tools/runner/src/opentelemetry/conformance/pytest_plugin.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/149cd99bb4fc8385e8e33e3e4635c5b8cda77b20"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    invocation_dir = config.invocation_params.dir\n    try:\n        name = directory.relative_to(invocation_dir)\n    except ValueError:\n        # Outside the invocation directory, where the whole path can be too long for one\n        # folder name. The hash keeps directories with the same name apart.\n        digest = sha256(os.fsencode(directory)).hexdigest()[:16]\n        name = Path(\"outside-invocation-dir\", digest, directory.name)\n    output = invocation_dir / output_dir / name\n    return output / DEFAULT_REPORT_DIR.name, output / DEFAULT_DATA_FILE",
+          "path": "tools/runner/src/opentelemetry/conformance/pytest_plugin.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/351ad489b690659e029e5f31bceef6c384ce8182/tools/runner/src/opentelemetry/conformance/pytest_plugin.py"
+        },
+        "reviewed": {
+          "excerpt": "    try:\n        name = directory.relative_to(config.rootpath)\n    except ValueError:\n        # Outside the rootdir, where the whole path can be too long for one\n        # folder name. The hash keeps directories with the same name apart.\n        digest = sha256(os.fsencode(directory)).hexdigest()[:16]\n        name = Path(\"outside-rootdir\", digest, directory.name)\n    output = config.invocation_params.dir / output_dir / name\n    return output / DEFAULT_REPORT_DIR.name, output / DEFAULT_DATA_FILE",
+          "path": "tools/runner/src/opentelemetry/conformance/pytest_plugin.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/84a63df8fec5c2e2b87d018aa450b8c9f0110566/tools/runner/src/opentelemetry/conformance/pytest_plugin.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7J1Xnr",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "cac55281a56858709f765451306c3e5fb112291d4eac91b6483ab394b4b11ced",
+  "input_digest": "08d4f79204d754ef0a0c72386cbcbed83d252f178915ffe118a76ea6ca9d2957",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/60383236cfb95c3d47809ec80b54b3868285dc90/instrumentation/spymemcached-2.12/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0d6fad50bff32f63b0934061b05319fcf78a9a61/instrumentation/spymemcached-2.12/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c14346d3899e4ed9325961a300196162a53261b3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  @Nullable\n  public String getDbResponseStatusCode(\n      SpymemcachedRequest request, @Nullable Object response, @Nullable Throwable error) {\n    OperationStatus status = SpymemcachedSingletons.getResponseStatus(response);\n    StatusCode code = status != null ? status.getStatusCode() : null;\n    return code == null ? null : code.name();\n  }",
+          "path": "instrumentation/spymemcached-2.12/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0d6fad50bff32f63b0934061b05319fcf78a9a61/instrumentation/spymemcached-2.12/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  @Nullable\n  public String getDbResponseStatusCode(\n      SpymemcachedRequest request, @Nullable Object response, @Nullable Throwable error) {\n    if (response instanceof Future && ((Future<?>) response).isCancelled()) {\n      return null;\n    }\n    OperationStatus status = SpymemcachedSingletons.getResponseStatus(response);\n    StatusCode code = status != null ? status.getStatusCode() : null;\n    return code == null || code == StatusCode.CANCELLED ? null : code.name();\n  }",
+          "path": "instrumentation/spymemcached-2.12/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/60383236cfb95c3d47809ec80b54b3868285dc90/instrumentation/spymemcached-2.12/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87ED7qI",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c14346d3899e4ed9325961a300196162a53261b3/instrumentation/spymemcached-2.12/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0d6fad50bff32f63b0934061b05319fcf78a9a61/instrumentation/spymemcached-2.12/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c14346d3899e4ed9325961a300196162a53261b3/instrumentation/spymemcached-2.12/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedPassiveStatusTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0d6fad50bff32f63b0934061b05319fcf78a9a61/instrumentation/spymemcached-2.12/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedPassiveStatusTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/98ef227682c5abf94d96a62b9acb22bf96761e98"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void cancelledFutureReportsCapturedStatusWithoutAnError() {\n    GetFuture<Object> future = getFuture(new CountDownLatch(0));\n    Operation operation = mock(Operation.class);\n    when(operation.isCancelled()).thenReturn(true);\n    future.setOperation(operation);\n    SpymemcachedSingletons.captureResponseStatus(\n        future, new OperationStatus(false, \"cancelled\", StatusCode.CANCELLED));\n\n    assertThat(getter.getDbResponseStatusCode(null, future, null)).isEqualTo(\"CANCELLED\");\n    assertThat(getter.getErrorType(null, future, null)).isNull();\n  }",
+          "path": "instrumentation/spymemcached-2.12/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedPassiveStatusTest.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0d6fad50bff32f63b0934061b05319fcf78a9a61/instrumentation/spymemcached-2.12/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedPassiveStatusTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void cancelledFutureReportsCapturedStatusWithoutAnError() {\n    GetFuture<Object> future = getFuture(new CountDownLatch(0));\n    Operation operation = mock(Operation.class);\n    when(operation.isCancelled()).thenReturn(true);\n    future.setOperation(operation);\n    SpymemcachedSingletons.captureResponseStatus(\n        future, new OperationStatus(false, \"cancelled\", StatusCode.CANCELLED));\n\n    assertThat(future.isCancelled()).isTrue();\n    assertThat(getter.getDbResponseStatusCode(null, future, null)).isEqualTo(\"CANCELLED\");\n    assertThat(getter.getErrorType(null, future, null)).isNull();\n  }",
+          "path": "instrumentation/spymemcached-2.12/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedPassiveStatusTest.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c14346d3899e4ed9325961a300196162a53261b3/instrumentation/spymemcached-2.12/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedPassiveStatusTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87EFFW6",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/98ef227682c5abf94d96a62b9acb22bf96761e98/instrumentation/spymemcached-2.12/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedPassiveStatusTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0d6fad50bff32f63b0934061b05319fcf78a9a61/instrumentation/spymemcached-2.12/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedPassiveStatusTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c4b6d5405e21ddcdcad31af8e666ffbc13800d5e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @ParameterizedTest\n  @EnumSource(\n      value = StatusCode.class,\n      names = {\"SUCCESS\", \"ERR_NOT_FOUND\", \"ERR_EXISTS\", \"ERR_NOT_STORED\", \"CANCELLED\"})\n  void successfulAndPassiveStatusesAreNotClassifiedAsErrors(StatusCode statusCode) {\n    OperationStatus status =\n        new OperationStatus(statusCode == StatusCode.SUCCESS, statusCode.name(), statusCode);\n    GetFuture<Object> future = getFuture(new CountDownLatch(0));\n    SpymemcachedSingletons.captureResponseStatus(future, status);\n\n    assertThat(getter.getDbResponseStatusCode(null, future, null)).isEqualTo(statusCode.name());\n    assertThat(getter.getErrorType(null, future, null)).isNull();\n    AttributesBuilder attributes = Attributes.builder();\n    SpymemcachedRequest request =\n        SpymemcachedRequest.create(mock(MemcachedConnection.class), \"asyncGet\");\n    DbClientAttributesExtractor.create(getter)\n        .onEnd(attributes, Context.root(), request, future, null);\n    assertThat(attributes.build().get(DB_RESPONSE_STATUS_CODE)).isEqualTo(statusCode.name());\n    assertThat(attributes.build().get(ERROR_TYPE)).isNull();\n  }\n\n  @Test\n  void cancelledFutureReportsCapturedStatusWithoutAnError() {",
+          "path": "instrumentation/spymemcached-2.12/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedPassiveStatusTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0d6fad50bff32f63b0934061b05319fcf78a9a61/instrumentation/spymemcached-2.12/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedPassiveStatusTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @ParameterizedTest\n  @EnumSource(\n      value = StatusCode.class,\n      names = {\"SUCCESS\", \"ERR_NOT_FOUND\", \"ERR_EXISTS\", \"ERR_NOT_STORED\"})\n  void successfulAndPassiveStatusesAreNotClassifiedAsErrors(StatusCode statusCode) {\n    OperationStatus status =\n        new OperationStatus(statusCode == StatusCode.SUCCESS, statusCode.name(), statusCode);\n    GetFuture<Object> future = getFuture(new CountDownLatch(0));\n    SpymemcachedSingletons.captureResponseStatus(future, status);\n\n    assertThat(getter.getDbResponseStatusCode(null, future, null)).isEqualTo(statusCode.name());\n    assertThat(getter.getErrorType(null, future, null)).isNull();\n    AttributesBuilder attributes = Attributes.builder();\n    SpymemcachedRequest request =\n        SpymemcachedRequest.create(mock(MemcachedConnection.class), \"asyncGet\");\n    DbClientAttributesExtractor.create(getter)\n        .onEnd(attributes, Context.root(), request, future, null);\n    assertThat(attributes.build().get(DB_RESPONSE_STATUS_CODE)).isEqualTo(statusCode.name());\n    assertThat(attributes.build().get(ERROR_TYPE)).isNull();\n  }\n\n  @Test\n  void capturedCancelledStatusIsAResponseStatus() {\n    GetFuture<Object> future = getFuture(new CountDownLatch(0));\n    SpymemcachedSingletons.captureResponseStatus(\n        future, new OperationStatus(false, \"cancelled\", StatusCode.CANCELLED));\n\n    assertThat(getter.getDbResponseStatusCode(null, future, null)).isEqualTo(\"CANCELLED\");\n    assertThat(getter.getErrorType(null, future, null)).isNull();\n  }\n\n  @Test\n  void cancelledFutureReportsCapturedStatusWithoutAnError() {",
+          "path": "instrumentation/spymemcached-2.12/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedPassiveStatusTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/98ef227682c5abf94d96a62b9acb22bf96761e98/instrumentation/spymemcached-2.12/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedPassiveStatusTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87EGbsJ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX87EJGFb",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX87EGbsJ",
+      "status": "duplicate"
+    }
+  ]
+}

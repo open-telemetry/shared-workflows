@@ -1,0 +1,88 @@
+{
+  "head": "b78192f3b8c7993436b677b2ef5e418eab01eea4",
+  "merge": "e7913c8f40b050473f4f52c8b0d1d04f8b78b658",
+  "merged": "2026-12-01T06:41:53Z",
+  "missing_roots": 0,
+  "number": 21685,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The keyed `equalTo(AttributeKey<Long>, int)` overload accepts these port values directly, so carrying over `(long)` adds unnecessary casts and conflicts with `.github/instructions/java-tests.instructions.md:305-309`. Remove the casts from the converted assertions here and in `Jedis36ClientTest.java:68`, `JedisAggregateTargetTest.java:176,220,248`, Cassandra 4.0's `CassandraTest.java:83`, and Cassandra 4.4's `CassandraTest.java:74`.",
+      "created": "2026-11-30T22:41:27Z",
+      "hunk": "@@ -643,10 +643,10 @@ private static void assertHostAndPortTarget() {\n     testing.waitForTraces(1);\n     assertThat(testing.spans())\n         .singleElement()\n-        .satisfies(span -> {\n-          assertThat(span.getAttributes().get(SERVER_ADDRESS)).isEqualTo(\"localhost\");\n-          assertThat(span.getAttributes().get(SERVER_PORT)).isEqualTo((long) port);\n-        });\n+        .satisfies(span ->\n+            assertThat(span)\n+                .hasAttributesSatisfying(\n+                    equalTo(SERVER_ADDRESS, \"localhost\"), equalTo(SERVER_PORT, (long) port)));",
+      "id": "PRRT_kwDODJKVX869xU-y",
+      "opened": "2026-11-30T22:41:27Z",
+      "path": "instrumentation/jedis/jedis-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jedis/v3_0/Jedis30ClientTest.java",
+      "replies": [],
+      "reviewed": "99318f24164b941842422ea0490098b515579c31",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21685#discussion_r4746539934"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this draft PR directly on open-telemetry/opentelemetry-java-instrumentation:copilot/issue-21666-cassandra-jedis-cleanup. Remove the seven redundant `(long)` casts from the newly keyed port assertions: Cassandra 4.0/4.4 `CassandraTest` (one each with `cassandraPort`), `JedisAggregateTargetTest` (three with `clusterPort`), and `Jedis30ClientTest` and `Jedis36ClientTest` (one each with `port`). All these expected values are primitive `int`. The pinned testing SDK `equalTo(AttributeKey<Long>, int)` widens them to `long` and preserves the exact assertions. This is the only requested change. Keep keys, subset matching, expected values, absence checks, other assertions, and span selection/waits unchanged. Run the narrowest applicable `spotlessApply` and affected tests where feasible. Keep the GitHub-assigned branch; do not rename it or create a replacement branch or a follow-up PR as a workaround. Keep any platform-assigned follow-up branch if GitHub creates one.",
+      "created": "2026-11-30T22:42:49Z",
+      "hunk": "@@ -643,10 +643,10 @@ private static void assertHostAndPortTarget() {\n     testing.waitForTraces(1);\n     assertThat(testing.spans())\n         .singleElement()\n-        .satisfies(span -> {\n-          assertThat(span.getAttributes().get(SERVER_ADDRESS)).isEqualTo(\"localhost\");\n-          assertThat(span.getAttributes().get(SERVER_PORT)).isEqualTo((long) port);\n-        });\n+        .satisfies(span ->\n+            assertThat(span)\n+                .hasAttributesSatisfying(\n+                    equalTo(SERVER_ADDRESS, \"localhost\"), equalTo(SERVER_PORT, (long) port)));",
+      "id": "PRRT_kwDODJKVX869xWxd",
+      "opened": "2026-11-30T22:42:48Z",
+      "path": "instrumentation/jedis/jedis-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jedis/v3_0/Jedis30ClientTest.java",
+      "replies": [
+        {
+          "at": "2026-11-30T22:55:17Z",
+          "body": "Addressed in 9e388557. Targeted Spotless and all affected test classes passed; the Jedis 2.x aggregate tests passed with latest dependencies.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21685#discussion_r4746678195"
+        }
+      ],
+      "reviewed": "99318f24164b941842422ea0490098b515579c31",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21685#discussion_r4746552434"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot use hasAttributesSatisfyingExactly here and elsewhere in the PR if possible",
+      "created": "2026-11-30T22:55:05Z",
+      "hunk": "@@ -76,15 +76,11 @@ void configuredContactPointsRemainSeparateFromTheCoordinator() {\n     testing.waitAndAssertTraces(trace ->\n         trace.hasSpansSatisfyingExactly(span ->\n             span.hasName(\"DROP KEYSPACE\")\n-                .satisfies(spanData -> {\n-                  assertThat(spanData.getAttributes().get(SERVER_ADDRESS))\n-                      .isEqualTo(configuredTarget);\n-                  assertThat(spanData.getAttributes().get(SERVER_PORT)).isEqualTo(null);\n-                  assertThat(spanData.getAttributes().get(NETWORK_PEER_ADDRESS))\n-                      .isEqualTo(cassandraIp);\n-                  assertThat(spanData.getAttributes().get(NETWORK_PEER_PORT))\n-                      .isEqualTo((long) cassandraPort);\n-                })));\n+                .hasAttributesSatisfying(",
+      "id": "PRRT_kwDODJKVX869xpq_",
+      "opened": "2026-11-30T22:55:05Z",
+      "path": "instrumentation/cassandra/cassandra-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v4_0/CassandraTest.java",
+      "replies": [
+        {
+          "at": "2026-11-30T23:17:25Z",
+          "body": "Updated in 2bb35537. Retained subset matching for grouped discovery and failover spans with outcome-dependent attributes. Targeted formatting and tests passed against minimum and latest dependencies, including shaded Cassandra drivers.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21685#discussion_r4746885034"
+        }
+      ],
+      "reviewed": "99318f24164b941842422ea0490098b515579c31",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21685#discussion_r4746676405"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR directly on open-telemetry/opentelemetry-java-instrumentation:copilot/issue-21666-cassandra-jedis-cleanup. The user requested the typical trace assertion DSL instead of waiting and then flattening testing.spans(). Replace redundant waitForTraces(...) plus snapshot assertions with testing.waitAndAssertTraces(trace -> trace.hasSpansSatisfyingExactly(span -> ...)), retaining the actual attribute, name, status, absence, and cardinality expectations.\n\nThe five straightforward sites are: instrumentation/cassandra/cassandra-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v4_0/CassandraTest.java, responsePeerComesFromTheChannel; instrumentation/cassandra/cassandra-4.4/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v4_4/CassandraTest.java, sniNetworkPeerIsTheResponseChannelProxy and responsePeerComesFromTheChannel; instrumentation/jedis/jedis-3.0/javaagent/src/jedis36Test/java/io/opentelemetry/javaagent/instrumentation/jedis/v3_0/Jedis36ClientTest.java, pooledHostAndPortCommandUsesOriginalTarget; and instrumentation/jedis/jedis-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jedis/v3_0/Jedis30ClientTest.java, assertHostAndPortTarget.\n\nAlso simplify the finite-operation cluster cases in instrumentation/jedis/jedis-2.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/jedis/v2_0/JedisAggregateTargetTest.java where full trace expectations are deterministic: clusterCommandWithMissingSlotKeepsConfiguredTarget, clusterRerouteUsesLastPeer, and clusterAnyNodeCommandIgnoresConnectionHealthCheck. Preserve separate SET/CLUSTER or SET/ASKING traces, redirection behavior, and the health-check suppression assertion. Verify supported behavior before choosing exact trace counts; retain synchronized filtering if full-trace assertions cannot faithfully express a case.\n\nDo not mechanically convert Sentinel discovery/failover, periodic topology refresh, or other variable background-activity assertions. Preserve the current live PR's exact-versus-subset attribute matching and all its other changes. Do not expand this assignment to main-only cleanup. Read repository guidance, apply the narrowest applicable spotlessApply directly, and run affected tests with supported dependency variants where feasible. Report any intentionally retained candidate and its concrete reason. Do not alter production behavior, add new polling/sleeps, or replace this with an AssertJ assertion-factory workaround.\n\nKeep the branch assigned by GitHub Copilot cloud agent. Do not rename it or create a replacement branch or a follow-up PR as a workaround. Keep any platform-assigned follow-up branch if GitHub creates one.",
+      "created": "2026-11-30T23:39:44Z",
+      "hunk": "@@ -76,15 +76,11 @@ void configuredContactPointsRemainSeparateFromTheCoordinator() {\n     testing.waitAndAssertTraces(trace ->\n         trace.hasSpansSatisfyingExactly(span ->\n             span.hasName(\"DROP KEYSPACE\")\n-                .satisfies(spanData -> {\n-                  assertThat(spanData.getAttributes().get(SERVER_ADDRESS))\n-                      .isEqualTo(configuredTarget);\n-                  assertThat(spanData.getAttributes().get(SERVER_PORT)).isEqualTo(null);\n-                  assertThat(spanData.getAttributes().get(NETWORK_PEER_ADDRESS))\n-                      .isEqualTo(cassandraIp);\n-                  assertThat(spanData.getAttributes().get(NETWORK_PEER_PORT))\n-                      .isEqualTo((long) cassandraPort);\n-                })));\n+                .hasAttributesSatisfying(",
+      "id": "PRRT_kwDODJKVX869ykg6",
+      "opened": "2026-11-30T23:39:44Z",
+      "path": "instrumentation/cassandra/cassandra-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/cassandra/v4_0/CassandraTest.java",
+      "replies": [
+        {
+          "at": "2026-11-30T23:58:39Z",
+          "body": "Updated in b78192f3. Retained filtering for missing-slot and any-node cases: unavailable-node attempts can emit extra CLUSTER/QUIT or QUIT traces, respectively. Targeted Spotless and tests passed with minimum/latest dependencies and shaded Cassandra drivers.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21685#discussion_r4747236130"
+        }
+      ],
+      "reviewed": "497c80a149c15761e6c45d7ed5e649d67d9b8a52",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21685#discussion_r4747075278"
+    }
+  ]
+}

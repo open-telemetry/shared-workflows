@@ -1,0 +1,67 @@
+{
+  "head": "5d9863a40e7189dcf6cb73f4e2fa9c44a071dd5e",
+  "merge": "e3ddad9a1554fe2aeff992592a680892040c122e",
+  "merged": "2026-12-21T09:11:44Z",
+  "missing_roots": 0,
+  "number": 22055,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "For `jdbc:tracing:as400:...`, [TracingDriver returns a wrapper](https://github.com/opentracing-contrib/java-jdbc/blob/3bfffcd5f8f2564589da25228a0a3df0f82fa64f/src/main/java/io/opentracing/contrib/jdbc/TracingDriver.java#L172-L177), so this outer exit overwrites the underlying Toolbox connection's classification with `false` and both attributes retain `-99999`. Classify the unwrapped connection before caching, falling back to the original connection if unwrapping fails. Apply the same classification fix in `instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/OpenTelemetryDriver.java:290–291` for `jdbc:otel:tracing:as400:...`, while continuing to wrap the original connection for application use.",
+      "created": "2026-12-16T21:24:50Z",
+      "hunk": "@@ -59,7 +58,7 @@ public static void addDbInfo(\n         // Exception was probably thrown.\n         return;\n       }\n-      DbInfo dbInfo = JdbcData.intern(JdbcConnectionUrlParser.parse(url, props));\n+      DbInfo dbInfo = JdbcData.intern(JdbcUtils.parseDbInfo(url, props, connection.getClass()));\n       JdbcData.CONNECTION_INFO.set(connection, dbInfo);\n       // DbInfo lookups use the unwrapped connection, so cache the configured target there too.\n       Connection unwrappedConnection = JdbcUtils.unwrapConnection(connection);",
+      "id": "PRRT_kwDODJKVX87FP53M",
+      "opened": "2026-12-16T21:24:51Z",
+      "path": "instrumentation/jdbc/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jdbc/DriverInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-12-16T22:03:58Z",
+          "body": "Fixed in eefbff11. The agent now classifies the unwrapped connection before caching `DbInfo`. The library driver also classifies the unwrapped Db2 connection but still uses the original wrapper for application calls. The tracing-proxy regression verifies that a failed query reports `08001` for both error attributes.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22055#discussion_r4953928158"
+        }
+      ],
+      "reviewed": "26b5b4543332245c5a2f75a24f7e343708d8960c",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22055#discussion_r4953466758"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "With `JdbcTelemetry.instrument(hikariDataSource)`, [Hikari's metadata proxy](https://github.com/brettwooldridge/HikariCP/blob/a4d93f4f85517f90e632b795486d7102e933d7ff/src/main/java/com/zaxxer/hikari/pool/ProxyConnection.java#L366-L374) hides `AS400JDBCDatabaseMetaData`, leaving `toolboxDriver=false` and emitting `-99999` for both attributes. Identify the underlying metadata in both parsing branches, retaining the original type when unwrapping is unsupported, and add a pooled-DataSource regression test.",
+      "created": "2026-12-16T21:24:50Z",
+      "hunk": "@@ -108,10 +112,10 @@ public static DbInfo computeDbInfo(@Nullable Connection connection) {\n       String url = metaData.getURL();\n       if (url != null) {\n         try {\n-          return JdbcConnectionUrlParser.parse(url, connection.getClientInfo());\n+          return parseDbInfo(url, connection.getClientInfo(), metaData.getClass());",
+      "id": "PRRT_kwDODJKVX87FP54I",
+      "opened": "2026-12-16T21:24:51Z",
+      "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcUtils.java",
+      "replies": [
+        {
+          "at": "2026-12-16T22:03:58Z",
+          "body": "Fixed in eefbff11. The DataSource path uses `unwrap(DatabaseMetaData.class)` for Db2 classification and falls back to the original metadata when unwrapping isn't supported. The regression tests use a pooled metadata proxy and verify that SQLSTATE wins with or without client info.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22055#discussion_r4953928145"
+        }
+      ],
+      "reviewed": "26b5b4543332245c5a2f75a24f7e343708d8960c",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22055#discussion_r4953466846"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n    // Some Db2 JDBC drivers use -99999 as a placeholder for driver-generated errors.\n    // Use SQLSTATE instead when available.\n```",
+      "created": "2026-12-18T18:41:27Z",
+      "hunk": "@@ -99,7 +100,11 @@ private String getSqlResponseStatusCode(DbRequest request, SQLException sqlExcep\n         SQLITE.equals(dbSystemName)\n             ? SqliteErrorCode.get(sqlException)\n             : sqlException.getErrorCode();\n-    String vendorCode = errorCode == 0 ? null : Integer.toString(errorCode);\n+    // IBM i JDBC drivers use -99999 when no Db2 vendor code is available.",
+      "id": "PRRT_kwDODJKVX87GRCsC",
+      "opened": "2026-12-18T18:41:27Z",
+      "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcAttributesGetter.java",
+      "replies": [],
+      "reviewed": "c942eb1f9369fc8f3b6f008b0e7bf567a8c2f07a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22055#discussion_r4981773641"
+    }
+  ]
+}

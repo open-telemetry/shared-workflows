@@ -1,0 +1,46 @@
+{
+  "head": "a054fc816321122183e58bf6ff15e0bcdebdc3d6",
+  "merge": "84d7586258cd64aeeef565dca5e9a05188218c91",
+  "merged": "2026-12-01T21:25:04Z",
+  "missing_roots": 0,
+  "number": 21771,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR directly on its current head `open-telemetry/opentelemetry-java-instrumentation:otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-ee366982770321ae94c663da7de522b75c88cb6504e162ac38cc66250ffdab9a`. Do not create a replacement branch or a follow-up PR as a workaround. Keep any platform-assigned branch if GitHub creates one; do not rename it or create a replacement.\n\nRefine the behavior coverage guidance in `.github/instructions/java-tests.instructions.md` without duplicating existing rules: prefer normal library operations through the installed agent when testing instrumentation wiring or emitted telemetry. Keep direct javaagent helper tests in the existing same-package `unitTests` suites and prefer assertions on results or state when those prove the behavior. Assert emitted telemetry in a direct helper test only for behavior that is impractical to exercise through normal operations, where the output is needed to prove the behavior, and which isn't already covered. Reconcile this with the existing assertion guidance: after synchronous metric recording, a single snapshot suffices when the test SDK force-flushes on read; don't poll in that case. Do not prescribe a separate suite for ordinary library instrumentation.\n\nIn `instrumentation/camel-2.20/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/CamelProcessMetricsTest.java`, keep the explicit-suppression regression. Replace the four parameterized synthetic-context cases with one focused test of the Camel-specific fallback handoff: seed an already-recorded RECEIVE/CONSUMED_MESSAGES marker on the Camel exchange's input message using the existing `CamelMessageTelemetry` carrier, not on the parent Context. Invoke the fallback helper with an otherwise unmarked context and assert that it emits `messaging.process.duration` without emitting a duplicate `messaging.client.consumed.messages` for the Camel scope. Use one synchronous `testing.metrics()` snapshot per case; do not use `waitAndAssertMetrics` here. Drop the duplicated generic deduplication/fault matrix and unused fixtures/imports. The shared messaging listener tests cover deduplication and the existing installed-agent Camel JMS test covers fault telemetry.\n\nPreserve the rest of the PR: ClickHouse V1/V2 endpoint and peer helper checks stay in `unitTests`, V1's Docker-free `seal().copy()` and async final-peer span assertions stay in the installed-agent `test` suite alongside real-server coverage, and the Elasticsearch, Redisson, and Vert.x same-package moves stay intact. No production changes or repo-wide migration. Run the narrowest applicable formatter and targeted Camel unit-test validation per repository rules, and report any blocker in your coding session.",
+      "created": "2026-12-01T20:30:03Z",
+      "hunk": "@@ -19,7 +19,7 @@ The remaining sections apply to test code and shared testing modules.\n - Supplement integration coverage with focused unit tests for nontrivial helper logic and shared\n   infrastructure when they cover behavior beyond the integration tests. Choose cases for distinct\n   behavior and important edge cases, not to enumerate every implementation branch or combination\n-  of mocked responses. Direct javaagent-helper tests belong in a suite registered by the\n+  of mocked responses. Tests of javaagent-helper logic alone belong in a suite registered by the",
+      "id": "PRRT_kwDODJKVX86-Rxrb",
+      "opened": "2026-12-01T20:30:02Z",
+      "path": ".github/instructions/java-tests.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-01T20:37:59Z",
+          "body": "Addressed in 79daab9e. Camel formatting and both targeted unit tests pass; CodeQL skipped Java analysis because the database was too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21771#discussion_r4760643818"
+        }
+      ],
+      "reviewed": "792f52109eb59240cb713d023833987b47fe8637",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21771#discussion_r4760537460"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n  to isolate through normal library operations.\n```",
+      "created": "2026-12-01T20:54:44Z",
+      "hunk": "@@ -19,8 +19,10 @@ The remaining sections apply to test code and shared testing modules.\n - Supplement integration coverage with focused unit tests for nontrivial helper logic and shared\n   infrastructure when they cover behavior beyond the integration tests. Choose cases for distinct\n   behavior and important edge cases, not to enumerate every implementation branch or combination\n-  of mocked responses. Direct javaagent-helper tests belong in a suite registered by the\n-  `unitTests` Gradle helper, using direct same-package access.\n+  of mocked responses. Direct javaagent-helper tests belong in a suite registered by the `unitTests`\n+  Gradle helper, using direct same-package access. Use direct helper tests for cases that are hard\n+  to isolate through normal library operations. If the helper decides what telemetry to record,\n+  assert what it records. Keep tests of instrumentation wiring in the installed-agent suite.",
+      "id": "PRRT_kwDODJKVX86-SfBJ",
+      "opened": "2026-12-01T20:54:44Z",
+      "path": ".github/instructions/java-tests.instructions.md",
+      "replies": [],
+      "reviewed": "a23e0938736800f0d52443b8605115df2ab67503",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21771#discussion_r4760852889"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "head": "396eb256c338173d0b7fce99baa39e6a1595d629",
+  "merge": "85acc380caa566c3b707ce7c18881463331a0e76",
+  "merged": "2026-12-14T18:08:45Z",
+  "missing_roots": 0,
+  "number": 644,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Use `.value(FieldValue.of(\"match\"))` instead of the innermost value-builder lambda; the existing scalar factory makes the nested search predicate easier to follow. Add `import org.opensearch.client.opensearch._types.FieldValue;`.\n\n**Why:** In the pinned client, [`FieldValue.of(String)`](https://github.com/opensearch-project/opensearch-java/blob/v3.11.0/java-client/src/main/java/org/opensearch/client/opensearch/_types/FieldValue.java#L66-L68) and [`Builder.stringValue`](https://github.com/opensearch-project/opensearch-java/blob/v3.11.0/java-client/src/main/java/org/opensearch/client/opensearch/_types/FieldValue.java#L248-L251) both produce the same String variant, so the generated query remains unchanged.\n\n```suggestion\n                              term.field(\"category\").value(FieldValue.of(\"match\")))),\n```",
+      "created": "2026-12-14T00:22:45Z",
+      "hunk": "@@ -0,0 +1,45 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+package io.opentelemetry.conformance.database.opensearch;\n+\n+import io.opentelemetry.conformance.scenario.ScenarioEnvironment;\n+import java.io.IOException;\n+import java.util.Set;\n+import java.util.stream.Collectors;\n+import org.apache.hc.core5.http.HttpHost;\n+import org.opensearch.client.json.JsonData;\n+import org.opensearch.client.opensearch.OpenSearchClient;\n+import org.opensearch.client.opensearch.core.SearchResponse;\n+import org.opensearch.client.transport.OpenSearchTransport;\n+import org.opensearch.client.transport.httpclient5.ApacheHttpClient5TransportBuilder;\n+\n+public final class OpenSearchScenario {\n+  private OpenSearchScenario() {}\n+\n+  public static void run() throws IOException {\n+    String host = ScenarioEnvironment.require(\"DATABASE_HOST\");\n+    int port = Integer.parseInt(ScenarioEnvironment.require(\"DATABASE_PORT\"));\n+    String index = ScenarioEnvironment.require(\"DATABASE_NAME\");\n+\n+    try (OpenSearchTransport transport =\n+        ApacheHttpClient5TransportBuilder.builder(new HttpHost(\"http\", host, port)).build()) {\n+      OpenSearchClient client = new OpenSearchClient(transport);\n+      SearchResponse<JsonData> response =\n+          client.search(\n+              search ->\n+                  search\n+                      .index(index)\n+                      .query(query ->\n+                          query.term(term ->\n+                              term.field(\"category\").value(value -> value.stringValue(\"match\")))),",
+      "id": "PRRT_kwDOTuzK5c7Dk1kY",
+      "opened": "2026-12-14T00:22:45Z",
+      "path": "scenarios/database/java/shared/opensearch/opensearch-java/scenarios/src/main/java/io/opentelemetry/conformance/database/opensearch/OpenSearchScenario.java",
+      "replies": [
+        {
+          "at": "2026-12-14T00:43:18Z",
+          "body": "69be1d1943573a492ed5326fbeb845da81d921e0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/644#discussion_r4907181366"
+        }
+      ],
+      "reviewed": "34c36bd52db3aba4a879e68a08d486475af9e2f5",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/644#discussion_r4907092550"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** The OpenSearch database span is selected by `db.operation.name: POST`, the same value this contract reports as a semantic-convention gap. If the Java agent starts emitting the expected `search`, this expectation will match no spans. The scenario then fails with `expected 1 span(s) … saw 0` and an undeclared span, instead of the `db.operation.name` finding being resolved.\n\n**Why:** `SpanMatch.selects` compares `attributes.get(key)` with the declared value (`_spec.py:71–81`), so null selects CLIENT spans without an HTTP method. The pinned OpenSearch instrumenter does not add `http.request.method`; the underlying HTTP span is separately selected by POST. Verified this replacement against corrected, wrong, and missing operation names and all three existing system cases: corrected operations pass, while wrong/missing database attributes remain semantic-convention findings rather than hard count failures.\n\n```suggestion\n          attributes:\n            http.request.method: null\n```",
+      "created": "2026-12-14T00:22:45Z",
+      "hunk": "@@ -0,0 +1,29 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+scenarios:\n+  search:\n+    spans:\n+      - match:\n+          kind: CLIENT\n+          attributes:\n+            db.operation.name: POST",
+      "id": "PRRT_kwDOTuzK5c7Dk1kg",
+      "opened": "2026-12-14T00:22:45Z",
+      "path": "scenarios/database/contracts/opensearch-java.yaml",
+      "replies": [
+        {
+          "at": "2026-12-14T00:43:19Z",
+          "body": "69be1d1943573a492ed5326fbeb845da81d921e0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/644#discussion_r4907181460"
+        }
+      ],
+      "reviewed": "34c36bd52db3aba4a879e68a08d486475af9e2f5",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/644#discussion_r4907092561"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Collapse the OpenSearch Java conformance workload into the existing `opentelemetry-javaagent` Gradle module. OpenSearch has one instrumentation mode, so follow the single-module Jedis pattern: put the workload directly in the runnable `OpenSearchJavaagentScenario` entry point, move the current `scenarios` module's dependencies into `scenarios/database/java/shared/opensearch/opensearch-java/opentelemetry-javaagent/build.gradle.kts`, and remove the separate `scenarios` project, wrapper delegation, and obsolete Gradle include.\n\nKeep the current conformance package and agent attachment at their defaults. Do not change the search behavior, fixture, span selector, semantic expectations, or recorded coverage. Keep `FieldValue.of` and the existing search-result checks. Apply the scoped Spotless task and build the Java-agent runtime. If available, run the pinned OpenSearch scenario in report-only mode and confirm that `data.json` is unchanged.\n\nUpdate this existing draft PR #644 directly on `open-telemetry/semantic-conventions-conformance:copilot/add-opensearch-java-client-conformance`. If GitHub assigns a follow-up branch, keep that branch. Do not rename branches, create replacement branches, or open a separate PR as a workaround.",
+      "created": "2026-12-14T01:15:01Z",
+      "hunk": "@@ -0,0 +1,14 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+import io.opentelemetry.conformance.database.opensearch.OpenSearchScenario;\n+import java.io.IOException;\n+\n+public final class OpenSearchJavaagentScenario {\n+  private OpenSearchJavaagentScenario() {}\n+\n+  public static void main(String[] args) throws IOException {\n+    OpenSearchScenario.run();",
+      "id": "PRRT_kwDOTuzK5c7DlZQx",
+      "opened": "2026-12-14T01:15:01Z",
+      "path": "scenarios/database/java/shared/opensearch/opensearch-java/opentelemetry-javaagent/src/main/java/OpenSearchJavaagentScenario.java",
+      "replies": [
+        {
+          "at": "2026-12-14T01:19:01Z",
+          "body": "Addressed in 7205562. Scoped Gradle checks and runtime build passed; report-only coverage is unchanged.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/644#discussion_r4907348235"
+        }
+      ],
+      "reviewed": "69be1d1943573a492ed5326fbeb845da81d921e0",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/644#discussion_r4907330411"
+    }
+  ]
+}

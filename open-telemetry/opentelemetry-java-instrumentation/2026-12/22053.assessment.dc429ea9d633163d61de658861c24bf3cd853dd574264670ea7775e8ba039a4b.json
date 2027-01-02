@@ -1,0 +1,116 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "710d442e7ad1dfa5e7c87bbea40b1ae3df12a80a47a2529ee3b53bddbd57dbc7",
+  "input_digest": "dc429ea9d633163d61de658861c24bf3cd853dd574264670ea7775e8ba039a4b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c49ae3095dc2b86a783ed12fc1a6a83942d8930b/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/HttpSpanDecorator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c49ae3095dc2b86a783ed12fc1a6a83942d8930b/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/DecoratorRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1f83656b89703f71c1001d4800859f88bb869010/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/HttpSpanDecorator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1f83656b89703f71c1001d4800859f88bb869010/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/ServletSpanDecorator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1f83656b89703f71c1001d4800859f88bb869010/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/DecoratorRegistry.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d24ecdb444e0ca3a47b96d8dfcc9adfcef01b247"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @NoMuzzle\n  @Nullable\n  private static String getMountedRoute(\n      Object request, String endpointPath, String rawEndpointPath) {\n    HttpServletRequest servletRequest = (HttpServletRequest) request;\n    if (!RestConsumerContextPathMatcher.matchPath(\n        servletRequest.getPathInfo(), endpointPath, false)) {\n      return null;\n    }\n    return servletRequest.getContextPath() + servletRequest.getServletPath() + rawEndpointPath;\n  }",
+          "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/ServletSpanDecorator.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1f83656b89703f71c1001d4800859f88bb869010/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/ServletSpanDecorator.java"
+        },
+        "reviewed": {
+          "excerpt": "      String endpointPath = endpointUri.getRawPath();\n      // Only use the configured path for an exact match. A prefix match may leave a dynamic suffix.\n      if (endpointPath != null\n          && !endpointPath.isEmpty()\n          && endpointPath.equals(new URI(requestUrl).getRawPath())) {\n        return endpointPath;\n      }\n      return null;",
+          "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/HttpSpanDecorator.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c49ae3095dc2b86a783ed12fc1a6a83942d8930b/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/HttpSpanDecorator.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87FOAbd",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d24ecdb444e0ca3a47b96d8dfcc9adfcef01b247/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/HttpSpanDecorator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1f83656b89703f71c1001d4800859f88bb869010/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/HttpSpanDecorator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/953563344311a48193ede0fb409aa8c79e1fd0e2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      URI endpointUri = new URI(endpoint.getEndpointUri());\n      String endpointScheme = endpointUri.getScheme();\n      if (endpointUri.isOpaque()) {\n        // Some components wrap the HTTP URI, e.g. jetty:http://host/path.\n        endpointUri = new URI(endpointUri.getRawSchemeSpecificPart());\n      } else if (\"restlet\".equals(endpointScheme)) {\n        String wrappedUri = endpointUri.getRawSchemeSpecificPart();\n        if (wrappedUri.startsWith(\"//http://\") || wrappedUri.startsWith(\"//https://\")) {\n          endpointUri = new URI(wrappedUri.substring(2));\n        }\n      }\n      String endpointPath = endpointUri.getRawPath();",
+          "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/HttpSpanDecorator.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1f83656b89703f71c1001d4800859f88bb869010/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/HttpSpanDecorator.java"
+        },
+        "reviewed": {
+          "excerpt": "      URI endpointUri = new URI(endpoint.getEndpointUri());\n      if (endpointUri.isOpaque()) {\n        // Some components wrap the HTTP URI, e.g. jetty:http://host/path.\n        endpointUri = new URI(endpointUri.getRawSchemeSpecificPart());\n      }\n      String endpointPath = endpointUri.getRawPath();",
+          "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/HttpSpanDecorator.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d24ecdb444e0ca3a47b96d8dfcc9adfcef01b247/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/HttpSpanDecorator.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87GZCr9",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d24ecdb444e0ca3a47b96d8dfcc9adfcef01b247/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/HttpSpanDecorator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1f83656b89703f71c1001d4800859f88bb869010/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/HttpSpanDecorator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/953563344311a48193ede0fb409aa8c79e1fd0e2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      String endpointPath = endpointUri.getRawPath();\n      if (endpointPath == null || endpointPath.isEmpty()) {\n        return null;\n      }\n      String requestPath = new URI(requestUrl).getRawPath();\n      // Only use the configured path for an exact match. A prefix match may leave a dynamic suffix.\n      boolean exactMatch =\n          \"jetty\".equals(endpointScheme)\n              ? RestConsumerContextPathMatcher.matchPath(requestPath, endpointPath, false)\n              : endpointPath.equals(requestPath);\n      return exactMatch ? endpointPath : null;",
+          "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/HttpSpanDecorator.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1f83656b89703f71c1001d4800859f88bb869010/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/HttpSpanDecorator.java"
+        },
+        "reviewed": {
+          "excerpt": "      String endpointPath = endpointUri.getRawPath();\n      // Only use the configured path for an exact match. A prefix match may leave a dynamic suffix.\n      if (endpointPath != null\n          && !endpointPath.isEmpty()\n          && endpointPath.equals(new URI(requestUrl).getRawPath())) {\n        return endpointPath;\n      }\n      return null;",
+          "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/HttpSpanDecorator.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d24ecdb444e0ca3a47b96d8dfcc9adfcef01b247/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/HttpSpanDecorator.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87GZCsC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d24ecdb444e0ca3a47b96d8dfcc9adfcef01b247/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/ServletSpanDecorator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1f83656b89703f71c1001d4800859f88bb869010/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/ServletSpanDecorator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/953563344311a48193ede0fb409aa8c79e1fd0e2"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  @Nullable\n  protected String getRoute(Exchange exchange, Endpoint endpoint) {\n    Object request = exchange.getIn().getHeader(Exchange.HTTP_SERVLET_REQUEST);\n    if (request == null || !ServletApi.isRequest(request)) {\n      return null;\n    }\n    try {\n      URI endpointUri = new URI(endpoint.getEndpointUri());\n      String endpointPath = endpointUri.getPath();\n      if (endpointPath == null || endpointPath.isEmpty()) {\n        return null;\n      }\n      return getMountedRoute(request, endpointPath, endpointUri.getRawPath());\n    } catch (URISyntaxException ignored) {\n      return null;\n    }\n  }\n\n  // Only the servlet decorator calls this; Camel can run without the Servlet API.\n  @NoMuzzle\n  @Nullable\n  private static String getMountedRoute(\n      Object request, String endpointPath, String rawEndpointPath) {\n    HttpServletRequest servletRequest = (HttpServletRequest) request;\n    if (!RestConsumerContextPathMatcher.matchPath(\n        servletRequest.getPathInfo(), endpointPath, false)) {\n      return null;\n    }\n    return servletRequest.getContextPath() + servletRequest.getServletPath() + rawEndpointPath;\n  }\n\n  private static final class ServletApi {\n    @Nullable private static final Class<?> REQUEST_TYPE = loadRequestType();\n\n    static boolean isRequest(Object request) {\n      return REQUEST_TYPE != null && REQUEST_TYPE.isInstance(request);\n    }\n\n    @Nullable\n    private static Class<?> loadRequestType() {\n      try {\n        return Class.forName(\n            \"javax.servlet.http.HttpServletRequest\", false, ServletApi.class.getClassLoader());\n      } catch (ClassNotFoundException ignored) {\n        return null;\n      }\n    }\n  }\n}",
+          "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/ServletSpanDecorator.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1f83656b89703f71c1001d4800859f88bb869010/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/ServletSpanDecorator.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  @Nullable\n  protected String getRoute(Exchange exchange, Endpoint endpoint) {\n    Object request = exchange.getIn().getHeader(Exchange.HTTP_SERVLET_REQUEST);\n    if (request == null) {\n      return null;\n    }\n    try {\n      URI endpointUri = new URI(endpoint.getEndpointUri());\n      String endpointPath = endpointUri.getPath();\n      if (endpointPath == null || endpointPath.isEmpty()) {\n        return null;\n      }\n      return getMountedRoute(request, endpointPath, endpointUri.getRawPath());\n    } catch (URISyntaxException ignored) {\n      return null;\n    }\n  }\n\n  // Only the servlet decorator calls this; Camel can run without the Servlet API.\n  @NoMuzzle\n  @Nullable\n  private static String getMountedRoute(\n      Object request, String endpointPath, String rawEndpointPath) {\n    if (!(request instanceof HttpServletRequest)) {\n      return null;\n    }\n    HttpServletRequest servletRequest = (HttpServletRequest) request;\n    if (!RestConsumerContextPathMatcher.matchPath(\n        servletRequest.getPathInfo(), endpointPath, false)) {\n      return null;\n    }\n    return servletRequest.getContextPath() + servletRequest.getServletPath() + rawEndpointPath;\n  }\n}",
+          "path": "instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/ServletSpanDecorator.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d24ecdb444e0ca3a47b96d8dfcc9adfcef01b247/instrumentation/camel-2.20/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/camel/v2_20/decorators/ServletSpanDecorator.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87GZCsF",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

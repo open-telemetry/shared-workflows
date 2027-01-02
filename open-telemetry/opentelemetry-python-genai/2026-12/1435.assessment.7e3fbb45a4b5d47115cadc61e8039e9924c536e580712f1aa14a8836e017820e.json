@@ -1,0 +1,36 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "103f1a80e86b1f722a2fcccb9b704d7be54c9c5638fad19eb0f7427c2a3eeaf9",
+  "input_digest": "7e3fbb45a4b5d47115cadc61e8039e9924c536e580712f1aa14a8836e017820e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/27efc3852189f629de655c77fd821d6405d59bf4/tox.ini",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4bf563e9c777e6b6caea423e14ac2f69c95e1d4b/tox.ini",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4bf563e9c777e6b6caea423e14ac2f69c95e1d4b/tox.ini",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/f93c2962c76b5dad5a2806d2a81f431fbde24565"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  test-util-genai: pytest {toxinidir}/util/opentelemetry-util-genai/tests {toxinidir}/util/opentelemetry-test-util-genai/tests {posargs}\n\n\n[testenv:docs]\ndeps =",
+          "path": "tox.ini",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4bf563e9c777e6b6caea423e14ac2f69c95e1d4b/tox.ini"
+        },
+        "reviewed": {
+          "excerpt": "  test-util-genai: pytest {toxinidir}/util/opentelemetry-util-genai/tests {toxinidir}/util/opentelemetry-test-util-genai/tests {posargs}\n\n[testenv:py314-test-instrumentation-genai-anthropic-conformance]\n; Shell settings take precedence over the runner's scenario environment.\ndisallow_pass_env =\n  ANTHROPIC_*\n  OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT\n\n[testenv:docs]\ndeps =",
+          "path": "tox.ini",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/27efc3852189f629de655c77fd821d6405d59bf4/tox.ini"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87KkshB",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

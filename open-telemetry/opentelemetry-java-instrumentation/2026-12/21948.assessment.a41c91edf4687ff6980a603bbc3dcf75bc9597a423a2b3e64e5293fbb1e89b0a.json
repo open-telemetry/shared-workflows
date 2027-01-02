@@ -1,0 +1,62 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a3833ee82066fda3bd07436a21e74add7f15292a16452a359d7a255d78dfceaa",
+  "input_digest": "a41c91edf4687ff6980a603bbc3dcf75bc9597a423a2b3e64e5293fbb1e89b0a",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/013d21dc7951c6ac5c3656efa361058d5889211f/.github/workflows/rerun-failed-daily-jobs.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/aa147c6ed62ae3c65f0bad51d44e25db0a606cb1/.github/workflows/rerun-failed-daily-jobs.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/aa147c6ed62ae3c65f0bad51d44e25db0a606cb1/.github/workflows/reusable-workflow-notification.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d11b6eaa6c44b371324c678ef0ce2a6e8e90a701"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: Open issue or add comment if issue already open\n        shell: bash\n        env:\n          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n          INPUT_SUCCESS: ${{ inputs.success }}\n          INPUT_TITLE: ${{ inputs.title }}\n          WORKFLOW_NAME: ${{ inputs.use-triggering-workflow && github.event.workflow_run.name || github.workflow }}\n          WORKFLOW_RUN_NUMBER: ${{ inputs.use-triggering-workflow && github.event.workflow_run.run_number || github.run_number }}\n          WORKFLOW_RUN_URL: ${{ inputs.use-triggering-workflow && github.event.workflow_run.html_url || format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, github.run_id) }}\n        run: |\n          # Use custom title if provided, otherwise use default\n          if [[ -n \"$INPUT_TITLE\" ]]; then\n            issue_title=\"$INPUT_TITLE\"\n          else\n            issue_title=\"Workflow failed: $WORKFLOW_NAME\"\n          fi\n\n          # title search is fuzzy, so filter the results to an exact title match\n          number=$(gh issue list --search \"in:title $issue_title\" --limit 20 --json number,title \\\n            | jq -r --arg title \"$issue_title\" \\\n              '[.[] | select(.title == $title or (.title | startswith($title + \" (#\")))][0].number // empty')",
+          "path": ".github/workflows/reusable-workflow-notification.yml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/aa147c6ed62ae3c65f0bad51d44e25db0a606cb1/.github/workflows/reusable-workflow-notification.yml"
+        },
+        "reviewed": {
+          "excerpt": "        run: |\n          issue_title=\"Workflow failed: $WORKFLOW_NAME\"\n          number=$(gh issue list --search \"in:title $issue_title\" --limit 20 --json number,title \\\n            | jq -r --arg title \"$issue_title\" \\\n              '[.[] | select(.title == $title or (.title | startswith($title + \" (#\")))][0].number // empty')",
+          "path": ".github/workflows/rerun-failed-daily-jobs.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/013d21dc7951c6ac5c3656efa361058d5889211f/.github/workflows/rerun-failed-daily-jobs.yml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87Csxjv",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9327849b6ff04c1aff9dcf05ad369c04e6e23bfb/.github/workflows/rerun-failed-daily-jobs.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/aa147c6ed62ae3c65f0bad51d44e25db0a606cb1/.github/workflows/rerun-failed-daily-jobs.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5a795e70b71d0d6662258cc3ab0bf2214a35293d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    uses: $/.github/workflows/reusable-workflow-notification.yml",
+          "path": ".github/workflows/rerun-failed-daily-jobs.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/aa147c6ed62ae3c65f0bad51d44e25db0a606cb1/.github/workflows/rerun-failed-daily-jobs.yml"
+        },
+        "reviewed": {
+          "excerpt": "    uses: ./.github/workflows/reusable-workflow-notification.yml",
+          "path": ".github/workflows/rerun-failed-daily-jobs.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9327849b6ff04c1aff9dcf05ad369c04e6e23bfb/.github/workflows/rerun-failed-daily-jobs.yml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87Cs22K",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

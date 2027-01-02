@@ -1,0 +1,25 @@
+{
+  "head": "866709e7e03238728699874a70d3461aac9e23ad",
+  "merge": "cfbd5e4b5f4b12f6e1da7fef013f16a031c6bc91",
+  "merged": "2026-12-15T14:03:20Z",
+  "missing_roots": 0,
+  "number": 22000,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Question:** Are these Required rules meant as target behavior, with code changes to follow, or as a description of what the modules do today? Several existing enrichment implementations violate them, so an audit using the new guidance would report the cases below as defects.\n\n**Why:** Baggage is skipped whenever the trace ID key is already present. Logback agent: https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/866709e7e03238728699874a70d3461aac9e23ad/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java#L69-L77 (this also skips resource attributes when there is no captured context). Logback library: https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/866709e7e03238728699874a70d3461aac9e23ad/instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java#L79-L82. Log4j 2.17: https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/866709e7e03238728699874a70d3461aac9e23ad/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/OpenTelemetryContextDataProvider.java#L77-L80. Log4j 2.7: https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/866709e7e03238728699874a70d3461aac9e23ad/instrumentation/log4j/log4j-context-data/log4j-context-data-2.7/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/log4j/contextdata/v2_7/SpanDecoratingContextDataInjector.java#L46-L49. Separately, JBoss and Log4j 1.2 decide per key, not by the trace ID key alone. If the application supplied a trace ID but not a span ID, they still inject a span ID: https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/866709e7e03238728699874a70d3461aac9e23ad/instrumentation/jboss-logmanager/jboss-logmanager-mdc-1.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/jbosslogmanager/mdc/v1_1/JbossExtLogRecordInstrumentation.java#L55-L111 and https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/866709e7e03238728699874a70d3461aac9e23ad/instrumentation/log4j/log4j-mdc-1.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/log4j/mdc/v1_2/LoggingEventInstrumentation.java#L49-L74. Neither case is covered by the Lower priority exemptions. If this is target behavior, linking the planned changes would help. Otherwise, the rules should describe the current contract.",
+      "created": "2026-12-15T06:49:06Z",
+      "hunk": "@@ -0,0 +1,45 @@\n+---\n+applyTo: \"instrumentation/java-util-logging/**/*,instrumentation/jboss-logmanager/**/*,instrumentation/log4j/**/*,instrumentation/logback/**/*,instrumentation/spring/spring-boot-autoconfigure/**/logging/**/*\"\n+---\n+\n+# Logging instrumentation\n+\n+Apply these rules to instrumentation that adds context to log events, such as MDC or ThreadContext\n+entries, and to appenders and bridges that export log events to OpenTelemetry. These rules apply\n+independently to library and Java agent instrumentation. Their interaction when both are enabled\n+is unspecified and does not require test coverage.\n+\n+## Required\n+\n+- Use only the configured trace ID key to detect application-supplied correlation. If the key is\n+  present in the application context that instrumentation reads, write no correlation fields.\n+  Otherwise, if a valid span is available, write its trace ID, span ID, and trace flags under their\n+  configured keys.\n+\n+  Behavior is unspecified when a configured correlation key matches a baggage or resource key.\n+  Don't add handling for that case or report it.\n+\n+- Enabled baggage and selected resource attributes are added whether or not correlation fields\n+  were written. Resource attributes are added even when no OpenTelemetry context was captured\n+  for the log event.",
+      "id": "PRRT_kwDODJKVX87EPZ5T",
+      "opened": "2026-12-15T06:49:05Z",
+      "path": ".github/instructions/logging-instrumentation.instructions.md",
+      "replies": [],
+      "reviewed": "866709e7e03238728699874a70d3461aac9e23ad",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22000#discussion_r4925397903"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "73740a24dc25a794780145b3729edde09d54ee665d0481efa347b0abf7020260",
+  "input_digest": "43cc2f919388abb37f463fc0025ec5bd36874d078fd9ea50efd2e7d35d3514b9",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7b4920774a659394d09964e9f1ddd42c2f46976b/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5dc04610b510bddb9968db8bf6b900402e254913/reference/scenarios/openai/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "_reference_meter = reference_meter()\n\n_CLIENT_DURATION_BUCKETS = [0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60]\n\n_time_to_first_chunk = _reference_meter.create_histogram(\n    \"gen_ai.client.inference.time_to_first_chunk\",\n    unit=\"s\",\n    description=\"Time to receive the first output chunk of a streaming inference operation.\",\n    explicit_bucket_boundaries_advisory=_CLIENT_DURATION_BUCKETS,\n)\n_time_per_output_chunk = _reference_meter.create_histogram(\n    \"gen_ai.client.inference.time_per_output_chunk\",\n    unit=\"s\",\n    description=\"Time between successive output chunks of a streaming inference operation.\",\n    explicit_bucket_boundaries_advisory=_CLIENT_DURATION_BUCKETS,\n)",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/5dc04610b510bddb9968db8bf6b900402e254913/reference/scenarios/openai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "_reference_meter = reference_meter()\n\n_time_to_first_chunk = _reference_meter.create_histogram(\n    \"gen_ai.client.inference.time_to_first_chunk\",\n    unit=\"s\",\n    description=\"Time to receive the first output chunk of a streaming inference operation.\",\n)\n_time_per_output_chunk = _reference_meter.create_histogram(\n    \"gen_ai.client.inference.time_per_output_chunk\",\n    unit=\"s\",\n    description=\"Time between successive output chunks of a streaming inference operation.\",\n)",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/7b4920774a659394d09964e9f1ddd42c2f46976b/reference/scenarios/openai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM67EX1l",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM67hBfG",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

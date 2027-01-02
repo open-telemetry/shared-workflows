@@ -1,0 +1,49 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "12a0cdbeca34cd4a78d461bc3793436110e05538cba98e92f321301f4a364eb8",
+  "input_digest": "f639a724eb42624d019265cd02c872b781f20ed556f06f65ffcbc49209de1fe7",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/88461a36e4357ed05929d6bdbd3bbdbc42dfc9fd/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/thread/ThreadDetailsAutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9f338d330fdaf55e3b671afa83ade717e5f7d0d/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/thread/ThreadDetailsAutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/540f8e7f65d65c9d2b23c50181bd5b3c6127b62f"
+      ],
+      "id": "PRRT_kwDODJKVX8686Bqb",
+      "kind": "bug",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d96a0b586d3922882831750cac9b0ece1898f8f0/instrumentation/spring/spring-boot-autoconfigure/src/test/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/thread/ThreadDetailsAutoConfigurationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9f338d330fdaf55e3b671afa83ade717e5f7d0d/instrumentation/spring/spring-boot-autoconfigure/src/test/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/thread/ThreadDetailsAutoConfigurationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d96a0b586d3922882831750cac9b0ece1898f8f0/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/thread/ThreadDetailsAutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9f338d330fdaf55e3b671afa83ade717e5f7d0d/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/thread/ThreadDetailsAutoConfiguration.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/28c25efe010ffda56a75e678fd8288e24d5ce19d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void disabledByDefault() {\n    runner.run(context -> assertThat(context).doesNotHaveBean(\"threadDetailOtelCustomizer\"));\n  }\n\n  @Test\n  void openTelemetryDisabled() {",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/test/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/thread/ThreadDetailsAutoConfigurationTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e9f338d330fdaf55e3b671afa83ade717e5f7d0d/instrumentation/spring/spring-boot-autoconfigure/src/test/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/thread/ThreadDetailsAutoConfigurationTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void disabledByDefault() {\n    runner.run(context -> assertThat(context).doesNotHaveBean(\"threadDetailOtelCustomizer\"));\n  }\n\n  @Test\n  void explicitlyDisabled() {\n    runner\n        .withPropertyValues(\"otel.spring-starter.capture-thread-attributes=false\")\n        .run(context -> assertThat(context).doesNotHaveBean(\"threadDetailOtelCustomizer\"));\n  }\n\n  @Test\n  void openTelemetryDisabled() {",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/test/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/thread/ThreadDetailsAutoConfigurationTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d96a0b586d3922882831750cac9b0ece1898f8f0/instrumentation/spring/spring-boot-autoconfigure/src/test/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/thread/ThreadDetailsAutoConfigurationTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX8686bpe",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

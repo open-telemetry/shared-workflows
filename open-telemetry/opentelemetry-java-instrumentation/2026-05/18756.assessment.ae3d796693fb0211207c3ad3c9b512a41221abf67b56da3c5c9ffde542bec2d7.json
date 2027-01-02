@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "8b80ec484a9b3250e7912e952fb1a020dbfa50c0fbfe2f492583a5a76d52f269",
+  "input_digest": "ae3d796693fb0211207c3ad3c9b512a41221abf67b56da3c5c9ffde542bec2d7",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a7e35ad0ae5514afd059a6307d6901d2bbc71b54/.github/scripts/module-cleanup/finalize.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3299de9ea9fc6b3c6fae9108737489624ceae730/.github/scripts/module-cleanup/finalize.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1ef55955dee1ffacd9f42d419f795175c2de61fa"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "elif [ \"$AGENT_RESULT\" = \"success\" ] && [ -n \"$NOOP_SRC\" ]; then\n    (\n        cd \"$WIP_WT\"\n        git commit --allow-empty \\\n            -m \"Cleanup for $SHORT (empty)\" \\\n            -m \"No cleanup changes needed.\"\n        git push origin \"$WIP_BRANCH\"\n    )\nelif [ -n \"$ARTIFACT_FAILURE_REASON\" ]; then\n    echo \"Skipping empty cleanup commit: $ARTIFACT_FAILURE_REASON.\"\nfi",
+          "path": ".github/scripts/module-cleanup/finalize.sh",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3299de9ea9fc6b3c6fae9108737489624ceae730/.github/scripts/module-cleanup/finalize.sh"
+        },
+        "reviewed": {
+          "excerpt": "elif [ \"$AGENT_RESULT\" = \"success\" ]; then\n    (\n        cd \"$WIP_WT\"\n        git commit --allow-empty \\\n            -m \"Cleanup for $SHORT (empty)\" \\\n            -m \"No cleanup changes needed.\"\n        git push origin \"$WIP_BRANCH\"\n    )\nfi",
+          "path": ".github/scripts/module-cleanup/finalize.sh",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a7e35ad0ae5514afd059a6307d6901d2bbc71b54/.github/scripts/module-cleanup/finalize.sh"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86CQM8f",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ef55955dee1ffacd9f42d419f795175c2de61fa/.github/scripts/module-cleanup/finalize.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3299de9ea9fc6b3c6fae9108737489624ceae730/.github/scripts/module-cleanup/finalize.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3589d97ca87082b754908ea5f892ff5b747d2a3e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "SHOULD_FLUSH=false\nif [ \"$AHEAD\" -gt 0 ] && [ \"$FILE_COUNT\" -gt 0 ]; then\n    if [ \"$FILE_COUNT\" -ge \"$THRESHOLD\" ]; then\n        SHOULD_FLUSH=true\n        echo \"Flushing: file count >= threshold.\"\n    elif [ \"$QUEUE_REMAINING\" -eq 0 ]; then\n        SHOULD_FLUSH=true\n        echo \"Flushing: queue exhausted.\"\n    fi\nelif [ \"$AHEAD\" -gt 0 ]; then\n    echo \"Skipping flush: wip branch has no file changes.\"\nfi",
+          "path": ".github/scripts/module-cleanup/finalize.sh",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3299de9ea9fc6b3c6fae9108737489624ceae730/.github/scripts/module-cleanup/finalize.sh"
+        },
+        "reviewed": {
+          "excerpt": "SHOULD_FLUSH=false\nif [ \"$AHEAD\" -gt 0 ]; then\n    if [ \"$FILE_COUNT\" -ge \"$THRESHOLD\" ]; then\n        SHOULD_FLUSH=true\n        echo \"Flushing: file count >= threshold.\"\n    elif [ \"$QUEUE_REMAINING\" -eq 0 ]; then\n        SHOULD_FLUSH=true\n        echo \"Flushing: queue exhausted.\"\n    fi\nfi",
+          "path": ".github/scripts/module-cleanup/finalize.sh",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ef55955dee1ffacd9f42d419f795175c2de61fa/.github/scripts/module-cleanup/finalize.sh"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86CZwpg",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

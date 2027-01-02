@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "2653f63e87f80d720f0c70de85c4506769de5715148b14a06f13cfcbb551ba3b",
+  "input_digest": "242323c56c46ff2c660968bc1491fcab30e0f3921f9eef45a225684bfc130567",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ee281fd76f08564d82c6bece8d9bd08d70fe7a0c/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/DbClientSpanNameExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7f8e5ec220cb6dc6f4988906d235537554ac3bbe/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/DbClientSpanNameExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f4bfc58a7e11aca7298e0e69a14cff7a44f4f737"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      String operationName = null;\n      if (rawQueryTexts.size() == 1) {\n        SqlQuery sanitizedQuery = SqlQuerySanitizerUtil.sanitize(rawQueryTexts.iterator().next());\n        operationName = sanitizedQuery.getOperationName();\n      }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/DbClientSpanNameExtractor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7f8e5ec220cb6dc6f4988906d235537554ac3bbe/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/DbClientSpanNameExtractor.java"
+        },
+        "reviewed": {
+          "excerpt": "      String operationName = null;\n      if (!rawQueryTexts.isEmpty() && rawQueryTexts.size() == 1) {\n        SqlQuery sanitizedQuery = SqlQuerySanitizerUtil.sanitize(rawQueryTexts.iterator().next());\n        operationName = sanitizedQuery.getOperationName();\n      }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/DbClientSpanNameExtractor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ee281fd76f08564d82c6bece8d9bd08d70fe7a0c/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/DbClientSpanNameExtractor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85vwcRU",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

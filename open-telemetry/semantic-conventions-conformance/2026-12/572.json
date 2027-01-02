@@ -1,0 +1,25 @@
+{
+  "head": "7e1eca1ca5ea70ac3ee88c0a2d79a99bfb432311",
+  "merge": "5903dd994f4fc7b51dc449ea31eca941e85d7f95",
+  "merged": "2026-12-09T14:23:52Z",
+  "missing_roots": 0,
+  "number": 572,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "emitting only `conformance` isn't a violation of spec, but thinking to leave it and look into emitting `database|schema` (which is better) upstream: https://github.com/open-telemetry/opentelemetry-java-instrumentation/issues/21927",
+      "created": "2026-12-09T04:44:01Z",
+      "hunk": "@@ -0,0 +1,79 @@\n+{\n+  \"spans\": {\n+    \"db.postgresql.client\": [\n+      \"db.namespace\",\n+      \"db.query.summary\",\n+      \"db.query.text\",\n+      \"db.system.name\",\n+      \"server.address\",\n+      \"server.port\"\n+    ]\n+  },\n+  \"events\": {},\n+  \"metrics\": {\n+    \"db.client.operation.duration\": [\n+      \"db.namespace\",\n+      \"db.query.summary\",\n+      \"db.system.name\",\n+      \"server.address\",\n+      \"server.port\"\n+    ]\n+  },\n+  \"entities\": {\n+    \"process.runtime\": {\n+      \"identity\": [\n+        \"process.runtime.name\",\n+        \"process.runtime.version\"\n+      ],\n+      \"description\": [\n+        \"process.runtime.description\"\n+      ]\n+    },\n+    \"service\": {\n+      \"identity\": [\n+        \"service.name\"\n+      ],\n+      \"description\": []\n+    },\n+    \"service.instance\": {\n+      \"identity\": [\n+        \"service.instance.id\"\n+      ],\n+      \"description\": []\n+    },\n+    \"telemetry.distro\": {\n+      \"identity\": [\n+        \"telemetry.distro.name\"\n+      ],\n+      \"description\": [\n+        \"telemetry.distro.version\"\n+      ]\n+    },\n+    \"telemetry.sdk\": {\n+      \"identity\": [\n+        \"telemetry.sdk.language\",\n+        \"telemetry.sdk.name\"\n+      ],\n+      \"description\": [\n+        \"telemetry.sdk.version\"\n+      ]\n+    }\n+  },\n+  \"findings\": [\n+    {\n+      \"id\": \"contract_attribute_mismatch\",\n+      \"message\": \"db.namespace expected 'conformance|conformance' on every span, saw ['conformance']\",",
+      "id": "PRRT_kwDOTuzK5c7BknUP",
+      "opened": "2026-12-09T04:44:01Z",
+      "path": "scenarios/database/java/postgresql/vertx-sql/opentelemetry-javaagent/data.json",
+      "replies": [],
+      "reviewed": "7e1eca1ca5ea70ac3ee88c0a2d79a99bfb432311",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/572#discussion_r4851718441"
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+{
+  "head": "376394d4331fcf9fc4762bec070015b964f89c58",
+  "merge": "ddcb00fd65d232e04c0c61b551ca8e9e42c39c2d",
+  "merged": "2026-12-03T20:42:39Z",
+  "missing_roots": 0,
+  "number": 20816,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "[API] This replacement also removes two public classes from the published `io.opentelemetry.instrumentation:opentelemetry-resources` artifact: `HostIdResource` and `HostIdResourceProvider`. Compiled clients calling `HostIdResource.get()` or directly constructing the provider can fail with `NoClassDefFoundError`, independently of the acknowledged provider-name configuration change. Retain deprecated compatibility facades that delegate to the consolidated implementation while preserving the ID-only result and provider behavior. Document replacements and removal timing in Javadoc and the deprecation in the changelog; remove the facades in a later minor release.",
+      "created": "2026-10-21T20:47:42Z",
+      "hunk": "@@ -5,28 +5,114 @@\n \n package io.opentelemetry.instrumentation.resources;\n \n+import static java.nio.charset.StandardCharsets.UTF_8;\n+import static java.util.Arrays.asList;\n+import static java.util.Collections.emptyList;\n+import static java.util.Collections.unmodifiableList;\n+import static java.util.concurrent.TimeUnit.MILLISECONDS;\n+import static java.util.logging.Level.FINE;\n+import static java.util.stream.Collectors.toList;\n+\n import io.opentelemetry.api.common.AttributeKey;\n import io.opentelemetry.api.common.Attributes;\n import io.opentelemetry.api.common.AttributesBuilder;\n import io.opentelemetry.sdk.resources.Resource;\n import io.opentelemetry.semconv.SchemaUrls;\n+import java.io.BufferedReader;\n+import java.io.IOException;\n+import java.io.InputStream;\n+import java.io.InputStreamReader;\n import java.net.InetAddress;\n import java.net.UnknownHostException;\n+import java.nio.file.FileSystems;\n+import java.nio.file.Files;\n+import java.nio.file.Path;\n+import java.util.ArrayList;\n+import java.util.List;\n+import java.util.Locale;\n+import java.util.concurrent.ExecutionException;\n+import java.util.concurrent.FutureTask;\n+import java.util.concurrent.TimeoutException;\n+import java.util.concurrent.atomic.AtomicBoolean;\n+import java.util.function.Function;\n+import java.util.function.Supplier;\n+import java.util.logging.Logger;\n+import javax.annotation.Nullable;\n \n /** Factory for a {@link Resource} which provides information about the host info. */\n public final class HostResource {\n \n+  private static final Logger logger = Logger.getLogger(HostResource.class.getName());\n+\n   // copied from HostIncubatingAttributes\n+  private static final AttributeKey<String> HOST_ID = AttributeKey.stringKey(\"host.id\");\n   private static final AttributeKey<String> HOST_ARCH = AttributeKey.stringKey(\"host.arch\");\n   private static final AttributeKey<String> HOST_NAME = AttributeKey.stringKey(\"host.name\");\n \n+  // Non-privileged machine-id sources per the semantic conventions. Commands are invoked with\n+  // absolute paths to avoid resolving them through a potentially attacker controlled PATH, see\n+  // https://github.com/open-telemetry/semantic-conventions/pull/3896\n+  private static final List<String> LINUX_MACHINE_ID_PATHS =\n+      asList(\"/etc/machine-id\", \"/var/lib/dbus/machine-id\");\n+  private static final String BSD_HOSTID_PATH = \"/etc/hostid\";\n+  private static final List<String> BSD_KENV_COMMAND =\n+      unmodifiableList(asList(\"/bin/kenv\", \"-q\", \"smbios.system.uuid\"));\n+  private static final List<String> MACOS_IOREG_COMMAND =\n+      unmodifiableList(asList(\"/usr/sbin/ioreg\", \"-rd1\", \"-c\", \"IOPlatformExpertDevice\"));\n+\n+  // Prefer the SystemRoot/windir environment variables to locate the Windows directory, falling\n+  // back to the conventional install path only if neither is set.\n+  private static final List<String> WINDOWS_ROOT_ENV_VARS = asList(\"SystemRoot\", \"windir\");\n+  private static final String WINDOWS_ROOT_FALLBACK = \"C:\\\\Windows\";\n+  private static final List<String> WINDOWS_REGISTRY_QUERY_ARGS =\n+      asList(\"query\", \"HKEY_LOCAL_MACHINE\\\\SOFTWARE\\\\Microsoft\\\\Cryptography\", \"/v\", \"MachineGuid\");\n+\n+  // Bound how long a host id lookup command may run to avoid locking SDK startup\n+  private static final long COMMAND_TIMEOUT_MILLIS = 2000;\n+\n   private static final Resource INSTANCE = buildResource();\n \n-  /** Returns a {@link Resource} which provides information about host. */\n+  private static final HostResource hostResource =\n+      new HostResource(\n+          HostResource::getOsTypeSystemProperty,\n+          HostResource::readFileLines,\n+          HostResource::runCommand);\n+\n+  private final Supplier<String> getOsType;\n+  private final Function<Path, List<String>> fileReader;\n+  private final Function<List<String>, List<String>> commandExecutor;\n+\n+  /** Returns a {@link Resource} describing the host, without host ID detection. */\n   public static Resource get() {\n     return INSTANCE;\n   }\n \n+  /**\n+   * Returns a {@link Resource} describing the host, detecting {@code host.id} when {@code\n+   * collectHostId} is true.\n+   */\n+  public static Resource create(boolean collectHostId) {\n+    return hostResource.createResource(collectHostId);",
+      "id": "PRRT_kwDODJKVX86u8nVO",
+      "opened": "2026-10-21T20:47:44Z",
+      "path": "instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResource.java",
+      "replies": [
+        {
+          "at": "2026-10-23T13:54:52Z",
+          "body": "Discussed in 10/22 java SIG and agreed this is worth doing. The artifact is alpha, and this is being bundled with a bunch of other breaking changes in the 3.x release. Add entry to changelog describing the break and migration.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20816#discussion_r4360289918"
+        }
+      ],
+      "reviewed": "e7d586649dc82256256083a77b18e32e73de4601",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20816#discussion_r4341795619"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "[Config] The opt-in stops working with an unrelated provider allowlist. For example, `otel.java.enabled.resource.providers=io.opentelemetry.instrumentation.resources.ProcessResourceProvider` plus `otel.resource.providers.host-id.enabled=true` previously caused the customizer to add `HostIdResourceProvider`. With that mapping removed, the consolidated provider is never selected and `host.id` disappears, even though the configuration never named the old provider. Extend the allowlist customization to select the consolidated provider for this opt-in, without making ordinary host-name/architecture collection disabled by default, and cover the real initialization path.",
+      "created": "2026-10-21T20:47:43Z",
+      "hunk": "@@ -6,15 +6,38 @@\n package io.opentelemetry.instrumentation.resources;\n \n import com.google.auto.service.AutoService;\n+import io.opentelemetry.api.common.AttributeKey;\n import io.opentelemetry.sdk.autoconfigure.spi.ConfigProperties;\n import io.opentelemetry.sdk.autoconfigure.spi.ResourceProvider;\n+import io.opentelemetry.sdk.autoconfigure.spi.internal.ConditionalResourceProvider;\n import io.opentelemetry.sdk.resources.Resource;\n \n /** {@link ResourceProvider} for automatically configuring {@link HostResource}. */\n @AutoService(ResourceProvider.class)\n-public final class HostResourceProvider implements ResourceProvider {\n+public final class HostResourceProvider implements ConditionalResourceProvider {\n+\n+  // copied from HostIncubatingAttributes\n+  private static final AttributeKey<String> HOST_ID = AttributeKey.stringKey(\"host.id\");\n+\n+  private boolean hasHostId;\n+\n+  @Override\n+  public boolean shouldApply(ConfigProperties config, Resource existing) {\n+    hasHostId = existing.getAttribute(HOST_ID) != null;\n+    return true;\n+  }\n+\n   @Override\n   public Resource createResource(ConfigProperties config) {\n-    return HostResource.get();\n+    return HostResource.create(\n+        config.getBoolean(\"otel.resource.providers.host-id.enabled\", false)",
+      "id": "PRRT_kwDODJKVX86u8nV-",
+      "opened": "2026-10-21T20:47:44Z",
+      "path": "instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResourceProvider.java",
+      "replies": [
+        {
+          "at": "2026-10-23T13:56:00Z",
+          "body": "Fixed in https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20816/commits/1ee0d37fc4ee1e1e5f17587ce78cec62b298dfa7",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20816#discussion_r4360300813"
+        }
+      ],
+      "reviewed": "e7d586649dc82256256083a77b18e32e73de4601",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20816#discussion_r4341795692"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "[Config] Moving this provider to `Integer.MAX_VALUE - 1` changes precedence for `host.name` and `host.arch`, not just `host.id`. A provider that previously ran after `HostResourceProvider` can now have its host descriptions overwritten by the local values, even when ID detection is disabled. `shouldApply()` protects only the ID. Preserve existing descriptive attributes while retaining late ID detection, and add an autoconfiguration regression test with conflicting provider values.",
+      "created": "2026-10-21T20:47:43Z",
+      "hunk": "@@ -6,15 +6,38 @@\n package io.opentelemetry.instrumentation.resources;\n \n import com.google.auto.service.AutoService;\n+import io.opentelemetry.api.common.AttributeKey;\n import io.opentelemetry.sdk.autoconfigure.spi.ConfigProperties;\n import io.opentelemetry.sdk.autoconfigure.spi.ResourceProvider;\n+import io.opentelemetry.sdk.autoconfigure.spi.internal.ConditionalResourceProvider;\n import io.opentelemetry.sdk.resources.Resource;\n \n /** {@link ResourceProvider} for automatically configuring {@link HostResource}. */\n @AutoService(ResourceProvider.class)\n-public final class HostResourceProvider implements ResourceProvider {\n+public final class HostResourceProvider implements ConditionalResourceProvider {\n+\n+  // copied from HostIncubatingAttributes\n+  private static final AttributeKey<String> HOST_ID = AttributeKey.stringKey(\"host.id\");\n+\n+  private boolean hasHostId;\n+\n+  @Override\n+  public boolean shouldApply(ConfigProperties config, Resource existing) {\n+    hasHostId = existing.getAttribute(HOST_ID) != null;\n+    return true;\n+  }\n+\n   @Override\n   public Resource createResource(ConfigProperties config) {\n-    return HostResource.get();\n+    return HostResource.create(\n+        config.getBoolean(\"otel.resource.providers.host-id.enabled\", false)\n+            && !config.getMap(\"otel.resource.attributes\").containsKey(HOST_ID.getKey())\n+            && !hasHostId);\n+  }\n+\n+  @Override\n+  public int order() {\n+    // Run after cloud resource providers so their host ID takes precedence.\n+    return Integer.MAX_VALUE - 1;",
+      "id": "PRRT_kwDODJKVX86u8nWg",
+      "opened": "2026-10-21T20:47:44Z",
+      "path": "instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResourceProvider.java",
+      "replies": [],
+      "reviewed": "e7d586649dc82256256083a77b18e32e73de4601",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20816#discussion_r4341795749"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "[General] The standalone SDK now requires an explicit host-ID opt-in, and provider-name migration is also required, but neither change has an Unreleased changelog entry. Upgrading users relying on release notes will miss these actions. Move the historical comparisons and replacement instructions to `CHANGELOG.md`, including `otel.resource.providers.host-id.enabled=true` for standalone SDK users, and document any retained API deprecations there. Keep the README focused on current usage, as required by `CONTRIBUTING.md:22-30` and `.github/copilot-instructions.md:108-111`.",
+      "created": "2026-10-21T20:47:43Z",
+      "hunk": "@@ -29,19 +29,11 @@ Implemented attributes:\n \n - `host.name`\n - `host.arch`\n+- `host.id` (opt-in)\n \n-Provider: `io.opentelemetry.instrumentation.resources.HostIdResourceProvider`\n+Host ID detection is disabled by default in property-based configuration. Enable it with `otel.resource.providers.host-id.enabled=true`. This now also applies to standalone SDK autoconfiguration, which previously detected IDs by default. Host name and architecture collection are unaffected by this setting. The declarative `host` detector continues to include ID detection.\n \n-Specification: <https://github.com/open-telemetry/semantic-conventions/blob/main/docs/resource/host.md>\n-\n-Included in [declarative config].\n-\n-Implemented attributes:\n-\n-- `host.id`\n-\n-The Java agent disables this provider by default. Enable it by setting\n-`otel.resource.providers.host-id.enabled=true`.\n+Replace `HostIdResource.get()` with `HostResource.create(true)`; `HostResource.get()` still omits ID detection. Replace `HostIdResourceProvider` with `HostResourceProvider` in resource-provider allowlists or denylists. Disabling the consolidated provider also disables host name and architecture collection.",
+      "id": "PRRT_kwDODJKVX86u8nXP",
+      "opened": "2026-10-21T20:47:44Z",
+      "path": "instrumentation/resources/library/README.md",
+      "replies": [
+        {
+          "at": "2026-10-23T13:56:26Z",
+          "body": "Fixed in https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20816/commits/1ee0d37fc4ee1e1e5f17587ce78cec62b298dfa7",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20816#discussion_r4360305043"
+        }
+      ],
+      "reviewed": "e7d586649dc82256256083a77b18e32e73de4601",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20816#discussion_r4341795817"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "since we have a new major version coming I'd say we don't need to bother with this",
+      "created": "2026-10-23T19:41:09Z",
+      "hunk": "@@ -6,15 +6,45 @@\n package io.opentelemetry.instrumentation.resources;\n \n import com.google.auto.service.AutoService;\n+import io.opentelemetry.api.common.AttributeKey;\n+import io.opentelemetry.api.common.Attributes;\n import io.opentelemetry.sdk.autoconfigure.spi.ConfigProperties;\n import io.opentelemetry.sdk.autoconfigure.spi.ResourceProvider;\n+import io.opentelemetry.sdk.autoconfigure.spi.internal.ConditionalResourceProvider;\n import io.opentelemetry.sdk.resources.Resource;\n \n /** {@link ResourceProvider} for automatically configuring {@link HostResource}. */\n @AutoService(ResourceProvider.class)\n-public final class HostResourceProvider implements ResourceProvider {\n+public final class HostResourceProvider implements ConditionalResourceProvider {\n+\n+  // copied from HostIncubatingAttributes\n+  private static final AttributeKey<String> HOST_ID = AttributeKey.stringKey(\"host.id\");\n+\n+  private Attributes existingAttributes = Attributes.empty();\n+\n+  @Override\n+  public boolean shouldApply(ConfigProperties config, Resource existing) {\n+    existingAttributes = existing.getAttributes();\n+    return true;\n+  }\n+\n   @Override\n   public Resource createResource(ConfigProperties config) {\n-    return HostResource.get();\n+    Resource detected =\n+        HostResource.create(\n+            config.getBoolean(\"otel.resource.providers.host-id.enabled\", false)",
+      "id": "PRRT_kwDODJKVX86vv86l",
+      "opened": "2026-10-23T19:41:09Z",
+      "path": "instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResourceProvider.java",
+      "replies": [
+        {
+          "at": "2026-10-28T21:13:59Z",
+          "body": "Are you saying get rid of treating host.id as opt in altogether?",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20816#discussion_r4406152047"
+        },
+        {
+          "at": "2026-10-29T18:09:44Z",
+          "body": "Ripped out the host.id config flag in https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20816/commits/a5b9d7836d9cb2f319eaaf213fffca22129dff43. It was added by @trask in #20099 and he supports removing it.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20816#discussion_r4416125208"
+        }
+      ],
+      "reviewed": "1ee0d37fc4ee1e1e5f17587ce78cec62b298dfa7",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20816#discussion_r4363557499"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "[General] On Java 8/11 with a security manager denying `os.name` access, the consolidated provider now throws `SecurityException` when no `host.id` is already configured, rather than returning the permitted host attributes. Treat denied access during optional host-ID detection as an unavailable ID and fall back to the basic host resource.",
+      "created": "2026-10-29T18:18:58Z",
+      "hunk": "@@ -5,28 +5,114 @@\n \n package io.opentelemetry.instrumentation.resources;\n \n+import static java.nio.charset.StandardCharsets.UTF_8;\n+import static java.util.Arrays.asList;\n+import static java.util.Collections.emptyList;\n+import static java.util.Collections.unmodifiableList;\n+import static java.util.concurrent.TimeUnit.MILLISECONDS;\n+import static java.util.logging.Level.FINE;\n+import static java.util.stream.Collectors.toList;\n+\n import io.opentelemetry.api.common.AttributeKey;\n import io.opentelemetry.api.common.Attributes;\n import io.opentelemetry.api.common.AttributesBuilder;\n import io.opentelemetry.sdk.resources.Resource;\n import io.opentelemetry.semconv.SchemaUrls;\n+import java.io.BufferedReader;\n+import java.io.IOException;\n+import java.io.InputStream;\n+import java.io.InputStreamReader;\n import java.net.InetAddress;\n import java.net.UnknownHostException;\n+import java.nio.file.FileSystems;\n+import java.nio.file.Files;\n+import java.nio.file.Path;\n+import java.util.ArrayList;\n+import java.util.List;\n+import java.util.Locale;\n+import java.util.concurrent.ExecutionException;\n+import java.util.concurrent.FutureTask;\n+import java.util.concurrent.TimeoutException;\n+import java.util.concurrent.atomic.AtomicBoolean;\n+import java.util.function.Function;\n+import java.util.function.Supplier;\n+import java.util.logging.Logger;\n+import javax.annotation.Nullable;\n \n /** Factory for a {@link Resource} which provides information about the host info. */\n public final class HostResource {\n \n+  private static final Logger logger = Logger.getLogger(HostResource.class.getName());\n+\n   // copied from HostIncubatingAttributes\n+  private static final AttributeKey<String> HOST_ID = AttributeKey.stringKey(\"host.id\");\n   private static final AttributeKey<String> HOST_ARCH = AttributeKey.stringKey(\"host.arch\");\n   private static final AttributeKey<String> HOST_NAME = AttributeKey.stringKey(\"host.name\");\n \n+  // Non-privileged machine-id sources per the semantic conventions. Commands are invoked with\n+  // absolute paths to avoid resolving them through a potentially attacker controlled PATH, see\n+  // https://github.com/open-telemetry/semantic-conventions/pull/3896\n+  private static final List<String> LINUX_MACHINE_ID_PATHS =\n+      asList(\"/etc/machine-id\", \"/var/lib/dbus/machine-id\");\n+  private static final String BSD_HOSTID_PATH = \"/etc/hostid\";\n+  private static final List<String> BSD_KENV_COMMAND =\n+      unmodifiableList(asList(\"/bin/kenv\", \"-q\", \"smbios.system.uuid\"));\n+  private static final List<String> MACOS_IOREG_COMMAND =\n+      unmodifiableList(asList(\"/usr/sbin/ioreg\", \"-rd1\", \"-c\", \"IOPlatformExpertDevice\"));\n+\n+  // Prefer the SystemRoot/windir environment variables to locate the Windows directory, falling\n+  // back to the conventional install path only if neither is set.\n+  private static final List<String> WINDOWS_ROOT_ENV_VARS = asList(\"SystemRoot\", \"windir\");\n+  private static final String WINDOWS_ROOT_FALLBACK = \"C:\\\\Windows\";\n+  private static final List<String> WINDOWS_REGISTRY_QUERY_ARGS =\n+      asList(\"query\", \"HKEY_LOCAL_MACHINE\\\\SOFTWARE\\\\Microsoft\\\\Cryptography\", \"/v\", \"MachineGuid\");\n+\n+  // Bound how long a host id lookup command may run to avoid locking SDK startup\n+  private static final long COMMAND_TIMEOUT_MILLIS = 2000;\n+\n   private static final Resource INSTANCE = buildResource();\n \n-  /** Returns a {@link Resource} which provides information about host. */\n+  private static final HostResource hostResource =\n+      new HostResource(\n+          HostResource::getOsTypeSystemProperty,\n+          HostResource::readFileLines,\n+          HostResource::runCommand);\n+\n+  private final Supplier<String> getOsType;\n+  private final Function<Path, List<String>> fileReader;\n+  private final Function<List<String>, List<String>> commandExecutor;\n+\n+  /** Returns a {@link Resource} describing the host, without host ID detection. */\n   public static Resource get() {\n     return INSTANCE;\n   }\n \n+  /**\n+   * Returns a {@link Resource} describing the host, detecting {@code host.id} when {@code\n+   * collectHostId} is true.\n+   */\n+  public static Resource create(boolean collectHostId) {\n+    return hostResource.createResource(collectHostId);\n+  }\n+\n+  // Visible for testing\n+  HostResource(\n+      Supplier<String> getOsType,\n+      Function<Path, List<String>> fileReader,\n+      Function<List<String>, List<String>> commandExecutor) {\n+    this.getOsType = getOsType;\n+    this.fileReader = fileReader;\n+    this.commandExecutor = commandExecutor;\n+  }\n+\n+  Resource createResource(boolean collectHostId) {\n+    return collectHostId\n+        ? Resource.create(\n+            INSTANCE.getAttributes().toBuilder().put(HOST_ID, detectHostId()).build(),\n+            SchemaUrls.V1_24_0)\n+        : get();\n+  }",
+      "id": "PRRT_kwDODJKVX86xsY7o",
+      "opened": "2026-10-29T18:18:59Z",
+      "path": "instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResource.java",
+      "replies": [
+        {
+          "at": "2026-10-29T20:48:58Z",
+          "body": "Addressed in https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20816/commits/53535bf1e0549c26a1dbd7753551c936089bc9f6",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20816#discussion_r4417728768"
+        }
+      ],
+      "reviewed": "5e853f32f82adca5843f558b6f1e7fe60bb59e4a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20816#discussion_r4416237991"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "[General] Please revert both edits to this generated file. `.github/instructions/instrumentation-list.instructions.md:7-8` reserves its updates for the nightly metadata workflow; the change to `instrumentation/resources/metadata.yaml` is sufficient for that workflow to regenerate the catalog.",
+      "created": "2026-10-30T15:32:24Z",
+      "hunk": "@@ -1348,11 +1348,6 @@ definitions:\n       default: ''\n       examples:\n       - jvm.memory.*,jvm.thread.count\n-    otel.resource.providers.host-id.enabled:\n-      name: otel.resource.providers.host-id.enabled\n-      description: Enables host ID resource detection in the Java agent.\n-      type: boolean\n-      default: false\n     sanitization.url.sensitive-query-parameters:",
+      "id": "PRRT_kwDODJKVX86yB20A",
+      "opened": "2026-10-30T15:32:25Z",
+      "path": "docs/instrumentation-list.yaml",
+      "replies": [
+        {
+          "at": "2026-10-30T16:32:03Z",
+          "body": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20816/commits/ca809eb7a940cb108f3db397787bc5dc5b2b37ad",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20816#discussion_r4425984360"
+        }
+      ],
+      "reviewed": "8e34d2fadef591bfd0ed1f8b5cd1aec2317ed558",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20816#discussion_r4425374462"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "[Config] The PR description still promises that `host.id` remains opt-in through `otel.resource.providers.host-id.enabled=true`, but this implementation detects it by default and the customizer no longer reads that setting, including an explicit `false`. The changelog reflects the new behavior. Please update the PR description and its migration notes to describe the default-on behavior and removed setting so reviewers can assess the actual configuration change.",
+      "created": "2026-10-30T15:32:25Z",
+      "hunk": "@@ -6,15 +6,44 @@\n package io.opentelemetry.instrumentation.resources;\n \n import com.google.auto.service.AutoService;\n+import io.opentelemetry.api.common.AttributeKey;\n+import io.opentelemetry.api.common.Attributes;\n import io.opentelemetry.sdk.autoconfigure.spi.ConfigProperties;\n import io.opentelemetry.sdk.autoconfigure.spi.ResourceProvider;\n+import io.opentelemetry.sdk.autoconfigure.spi.internal.ConditionalResourceProvider;\n import io.opentelemetry.sdk.resources.Resource;\n \n /** {@link ResourceProvider} for automatically configuring {@link HostResource}. */\n @AutoService(ResourceProvider.class)\n-public final class HostResourceProvider implements ResourceProvider {\n+public final class HostResourceProvider implements ConditionalResourceProvider {\n+\n+  // copied from HostIncubatingAttributes\n+  private static final AttributeKey<String> HOST_ID = AttributeKey.stringKey(\"host.id\");\n+\n+  private Attributes existingAttributes = Attributes.empty();\n+\n+  @Override\n+  public boolean shouldApply(ConfigProperties config, Resource existing) {\n+    existingAttributes = existing.getAttributes();\n+    return true;\n+  }\n+\n   @Override\n   public Resource createResource(ConfigProperties config) {\n-    return HostResource.get();\n+    Resource detected =\n+        HostResource.create(\n+            !config.getMap(\"otel.resource.attributes\").containsKey(HOST_ID.getKey())\n+                && existingAttributes.get(HOST_ID) == null);",
+      "id": "PRRT_kwDODJKVX86yB207",
+      "opened": "2026-10-30T15:32:25Z",
+      "path": "instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResourceProvider.java",
+      "replies": [],
+      "reviewed": "8e34d2fadef591bfd0ed1f8b5cd1aec2317ed558",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20816#discussion_r4425374560"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "is this only to avoid the overhead of building the host resource here if it's only going to get overwritten by a cloud provider? i think it's ok to simplify and not do that optimization. would avoid having to stash aside the existing attributes in `shouldApply` which feels odd, especially in a public class",
+      "created": "2026-11-05T04:54:04Z",
+      "hunk": "@@ -6,15 +6,44 @@\n package io.opentelemetry.instrumentation.resources;\n \n import com.google.auto.service.AutoService;\n+import io.opentelemetry.api.common.AttributeKey;\n+import io.opentelemetry.api.common.Attributes;\n import io.opentelemetry.sdk.autoconfigure.spi.ConfigProperties;\n import io.opentelemetry.sdk.autoconfigure.spi.ResourceProvider;\n+import io.opentelemetry.sdk.autoconfigure.spi.internal.ConditionalResourceProvider;\n import io.opentelemetry.sdk.resources.Resource;\n \n /** {@link ResourceProvider} for automatically configuring {@link HostResource}. */\n @AutoService(ResourceProvider.class)\n-public final class HostResourceProvider implements ResourceProvider {\n+public final class HostResourceProvider implements ConditionalResourceProvider {\n+\n+  // copied from HostIncubatingAttributes\n+  private static final AttributeKey<String> HOST_ID = AttributeKey.stringKey(\"host.id\");\n+\n+  private Attributes existingAttributes = Attributes.empty();\n+\n+  @Override\n+  public boolean shouldApply(ConfigProperties config, Resource existing) {\n+    existingAttributes = existing.getAttributes();\n+    return true;\n+  }\n+\n   @Override\n   public Resource createResource(ConfigProperties config) {\n-    return HostResource.get();\n+    Resource detected =\n+        HostResource.create(\n+            !config.getMap(\"otel.resource.attributes\").containsKey(HOST_ID.getKey())\n+                && existingAttributes.get(HOST_ID) == null);\n+    return Resource.create(\n+        detected.getAttributes().toBuilder()\n+            .removeIf(key -> existingAttributes.get(key) != null)\n+            .build(),\n+        detected.getSchemaUrl());\n+  }\n+\n+  @Override\n+  public int order() {\n+    // Run after cloud resource providers so their host ID takes precedence.\n+    return Integer.MAX_VALUE - 1;",
+      "id": "PRRT_kwDODJKVX86z7aUx",
+      "opened": "2026-11-05T04:54:04Z",
+      "path": "instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/HostResourceProvider.java",
+      "replies": [
+        {
+          "at": "2026-11-09T14:53:33Z",
+          "body": "The code to do this proceedied the PR so I don't know for sure what the intent is but that seems like a reasonable explanation. Since we're making other breaking changes, will bundle that behavior change in here too.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20816#discussion_r4514096195"
+        },
+        {
+          "at": "2026-11-09T15:08:50Z",
+          "body": "I think this isn't purely an optimization but also there to ensure that the value from cloud provider takes precedence. Other `ConditionalResourceProvider` implementation follow the same pattern, set low priority and skip if attribute is already set.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20816#discussion_r4514265281"
+        },
+        {
+          "at": "2026-11-23T16:21:30Z",
+          "body": "@trask @laurit before changing this: should we preserve guaranteed cloud host.id precedence? Removing the late ordering and saved attributes simplifies the provider, but default ordering alone doesn’t guarantee cloud values win. We could instead run host detection explicitly before cloud providers. Which approach do you prefer? ",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20816#discussion_r4668593969"
+        },
+        {
+          "at": "2026-11-24T02:22:39Z",
+          "body": "this is what I was thinking: https://github.com/jack-berg/opentelemetry-java-instrumentation/pull/25",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20816#discussion_r4674713999"
+        },
+        {
+          "at": "2026-11-24T20:01:51Z",
+          "body": "✅ ",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20816#discussion_r4685787344"
+        }
+      ],
+      "reviewed": "8f84e2b747033feb3ae6109e18689582db3c47d7",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20816#discussion_r4476738535"
+    }
+  ]
+}

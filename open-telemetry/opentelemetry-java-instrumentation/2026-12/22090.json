@@ -1,0 +1,46 @@
+{
+  "head": "951016b381c7507c8a57ed9bc7f3996d5baf4d45",
+  "merge": "d3df8ada8067ad3b0076d314b0e37d57f6bd74d4",
+  "merged": "2026-12-18T08:58:33Z",
+  "missing_roots": 0,
+  "number": 22090,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "These new partial assertions check the port behavior but silently accept unexpected span attributes. Please use `hasAttributesSatisfyingExactly(...)` with the complete expected attributes, retaining the conditional port checks, as required by `.github/instructions/java-tests.instructions.md:296–298`; adapt the existing helpers for the HTTPS endpoints and stub responses. The same issue occurs at line 178 here, `AbstractAws2ClientCoreTest.java:422`, and the SDK v1 `DynamoDbClientTest.java:59`.",
+      "created": "2026-12-17T17:02:01Z",
+      "hunk": "@@ -125,6 +127,60 @@ void executeStatementSanitizesLiterals() {\n     assertSqlDurationMetric();\n   }\n \n+  @ParameterizedTest\n+  @ValueSource(ints = {-1, 443, 8443})\n+  void sqlHttpsEndpointPort(int port) throws URISyntaxException {\n+    URI endpoint = new URI(\"https\", null, \"rds-data.example\", port, null, null, null);\n+    try (RdsDataClient httpsClient =\n+        RdsDataClient.builder()\n+            .overrideConfiguration(createOverrideConfigurationBuilder().build())\n+            .endpointOverride(endpoint)\n+            .region(Region.US_EAST_1)\n+            .credentialsProvider(CREDENTIALS_PROVIDER)\n+            .httpClient(successfulJsonHttpClient(\"{}\"))\n+            .build()) {\n+      httpsClient.executeStatement(executeStatementRequest(\"SELECT * FROM customers\"));\n+    }\n+\n+    getTesting()\n+        .waitAndAssertTraces(trace ->\n+            trace.hasSpansSatisfyingExactly(span ->\n+                span.hasName(\"SELECT customers\")\n+                    .hasAttributesSatisfying(",
+      "id": "PRRT_kwDODJKVX87FshVG",
+      "opened": "2026-12-17T17:02:02Z",
+      "path": "instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AbstractAws2RdsDataTest.java",
+      "replies": [
+        {
+          "at": "2026-12-17T17:35:14Z",
+          "body": "Updated all four assertions in 951016b3 to use `hasAttributesSatisfyingExactly(...)`. The tests still check that database spans omit `server.port` for HTTPS 443 and keep 8443, and that the non-database RDS transaction still reports 443. All 59 focused tests passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22090#discussion_r4966388327"
+        }
+      ],
+      "reviewed": "d28a15bf5d50ed3300b8f28af61b6aeff3010bfe",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22090#discussion_r4965915131"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "I don't get why `BeginTransaction` should be treated differently. Guess it is because we don't recognize it as a rds request.",
+      "created": "2026-12-18T08:58:20Z",
+      "hunk": "@@ -125,6 +128,68 @@ void executeStatementSanitizesLiterals() {\n     assertSqlDurationMetric();\n   }\n \n+  @ParameterizedTest\n+  @ValueSource(ints = {-1, 443, 8443})\n+  void sqlHttpsEndpointPort(int port) throws URISyntaxException {\n+    URI endpoint = new URI(\"https\", null, \"rds-data.example\", port, null, null, null);\n+    try (RdsDataClient httpsClient =\n+        RdsDataClient.builder()\n+            .overrideConfiguration(createOverrideConfigurationBuilder().build())\n+            .endpointOverride(endpoint)\n+            .region(Region.US_EAST_1)\n+            .credentialsProvider(CREDENTIALS_PROVIDER)\n+            .httpClient(successfulJsonHttpClient(\"{}\"))\n+            .build()) {\n+      httpsClient.executeStatement(executeStatementRequest(\"SELECT * FROM customers\"));\n+    }\n+\n+    URI expectedEndpoint = port == 443 ? URI.create(\"https://rds-data.example\") : endpoint;\n+    assertSqlSpan(\n+        commonAttributes(\n+            \"ExecuteStatement\",\n+            \"/Execute\",\n+            200,\n+            \"UNKNOWN\",\n+            expectedEndpoint,\n+            port == 8443 ? 8443L : null),\n+        \"SELECT * FROM customers\",\n+        \"SELECT customers\",\n+        null);\n+    assertSqlDurationMetric();\n+  }\n+\n+  @Test\n+  void transactionHttpsEndpointKeepsDefaultPort() {\n+    try (RdsDataClient httpsClient =\n+        RdsDataClient.builder()\n+            .overrideConfiguration(createOverrideConfigurationBuilder().build())\n+            .endpointOverride(URI.create(\"https://rds-data.example\"))\n+            .region(Region.US_EAST_1)\n+            .credentialsProvider(CREDENTIALS_PROVIDER)\n+            .httpClient(successfulJsonHttpClient(\"{\\\"transactionId\\\":\\\"test-transaction-id\\\"}\"))\n+            .build()) {\n+      httpsClient.beginTransaction(\n+          BeginTransactionRequest.builder()\n+              .resourceArn(RESOURCE_ARN)\n+              .secretArn(SECRET_ARN)\n+              .database(DATABASE)\n+              .build());\n+    }\n+\n+    getTesting()\n+        .waitAndAssertTraces(trace ->\n+            trace.hasSpansSatisfyingExactly(span ->\n+                span.hasName(AWS_SERVICE + \".BeginTransaction\")\n+                    .hasAttributesSatisfyingExactly(\n+                        commonAttributes(\n+                            \"BeginTransaction\",\n+                            \"/BeginTransaction\",\n+                            200,\n+                            \"UNKNOWN\",\n+                            URI.create(\"https://rds-data.example\"),\n+                            443L))));",
+      "id": "PRRT_kwDODJKVX87GB2cA",
+      "opened": "2026-12-18T08:58:20Z",
+      "path": "instrumentation/aws-sdk/aws-sdk-2.2/testing/src/main/java/io/opentelemetry/instrumentation/awssdk/v2_2/AbstractAws2RdsDataTest.java",
+      "replies": [],
+      "reviewed": "951016b381c7507c8a57ed9bc7f3996d5baf4d45",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22090#discussion_r4975191604"
+    }
+  ]
+}

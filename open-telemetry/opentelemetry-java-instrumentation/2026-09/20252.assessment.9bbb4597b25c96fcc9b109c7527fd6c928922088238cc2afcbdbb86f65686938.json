@@ -1,0 +1,234 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "abd7c15afb5cf68b38687ce5694f5c7fb85d342c1f7061c9905197c36a41b512",
+  "input_digest": "9bbb4597b25c96fcc9b109c7527fd6c928922088238cc2afcbdbb86f65686938",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2471a73b3db1c47ba9f2f002b6eaca1e75dace72/.github/instructions/java-tests.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5481fad4b28ad41d9381958a0052d1dbaa572349/.github/instructions/java-tests.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/fe8d5000c2abc12d493b8d456ab0cdd691ea6647"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "---\napplyTo: \"**/*.java,**/*.kt,**/*.scala\"\n---\n\n# Java, Kotlin, and Scala tests\n\nThis file is loaded for all Java, Kotlin, and Scala changes. Apply the behavior-coverage\nchecks when the corresponding production behavior changes. Apply the\nremaining sections only to test code and shared testing modules. Comment\nonly on a changed line for a substantive coverage gap or an explicit\nconvention not caught by CI.",
+          "path": ".github/instructions/java-tests.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5481fad4b28ad41d9381958a0052d1dbaa572349/.github/instructions/java-tests.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "---\napplyTo: \"**/src/test*/**/*.java,**/src/*Test*/**/*.java,**/src/unitTests/**/*.java,**/testing/**/*.java,testing-common/**/*.java,smoke-tests*/**/*.java\"\n---\n\n# Java tests\n\nApply to test code and shared testing modules. Comment only on a changed\nline for a substantive coverage gap or an explicit convention not caught\nby CI.",
+          "path": ".github/instructions/java-tests.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2471a73b3db1c47ba9f2f002b6eaca1e75dace72/.github/instructions/java-tests.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mE1H-",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2471a73b3db1c47ba9f2f002b6eaca1e75dace72/.github/instructions/instrumentation-gradle.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5481fad4b28ad41d9381958a0052d1dbaa572349/.github/instructions/instrumentation-gradle.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/fe8d5000c2abc12d493b8d456ab0cdd691ea6647"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "---\napplyTo: \"**/build.gradle.kts,settings.gradle.kts,**/settings.gradle.kts\"\n---",
+          "path": ".github/instructions/instrumentation-gradle.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5481fad4b28ad41d9381958a0052d1dbaa572349/.github/instructions/instrumentation-gradle.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "---\napplyTo: \"**/build.gradle.kts,settings.gradle.kts\"\n---",
+          "path": ".github/instructions/instrumentation-gradle.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2471a73b3db1c47ba9f2f002b6eaca1e75dace72/.github/instructions/instrumentation-gradle.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mE1HV",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2471a73b3db1c47ba9f2f002b6eaca1e75dace72/.github/instructions/javaagent.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5481fad4b28ad41d9381958a0052d1dbaa572349/.github/instructions/javaagent.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/fe8d5000c2abc12d493b8d456ab0cdd691ea6647"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "applyTo: \"instrumentation/**/javaagent/**/*.java,instrumentation/**/javaagent*/**/*.kt,instrumentation/**/bootstrap/**/*.java,instrumentation/**/bootstrap/**/*.kt,instrumentation/**/javaagent-integration-tests/**/*.java,instrumentation/**/javaagent-integration-tests/**/*.kt,javaagent/**/*.java,javaagent/**/*.kt,javaagent-bootstrap/**/*.java,javaagent-bootstrap/**/*.kt,javaagent-tooling/**/*.java,javaagent-tooling/**/*.kt,examples/**/instrumentation/**/*.java,examples/**/instrumentation/**/*.kt,smoke-tests/extensions/extension/**/*.java,smoke-tests/extensions/extension/**/*.kt,testing/agent-exporter/**/*.java,testing/agent-exporter/**/*.kt,testing-common/integration-tests/**/*.java,testing-common/integration-tests/**/*.kt\"",
+          "path": ".github/instructions/javaagent.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5481fad4b28ad41d9381958a0052d1dbaa572349/.github/instructions/javaagent.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "applyTo: \"instrumentation/**/javaagent/**/*.java,instrumentation/**/bootstrap/**/*.java,javaagent/**/*.java,javaagent-bootstrap/**/*.java,javaagent-tooling/**/*.java\"",
+          "path": ".github/instructions/javaagent.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2471a73b3db1c47ba9f2f002b6eaca1e75dace72/.github/instructions/javaagent.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mE1IP",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/125b8a969a809ea6d64a59f6fb5c1120b50d9174/.github/instructions/instrumentation.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/125b8a969a809ea6d64a59f6fb5c1120b50d9174/.github/agents/knowledge/module-naming.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5481fad4b28ad41d9381958a0052d1dbaa572349/.github/instructions/instrumentation.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/15531b5faf0aa333ad2d1dc7c431f0fd649cdc9c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Apply a check only if the changed code affects that contract. Inspect unchanged neighboring\nfiles when necessary, but comment on a changed line and only for a supported issue.\n\n## Package naming\n\n- New or renamed library packages use `io.opentelemetry.instrumentation.<library>...`; javaagent\n  packages use `io.opentelemetry.javaagent.instrumentation.<library>...`.\n- Encode version segments as one identifier such as `v4_0`, not dotted package segments such as\n  `v4.0`.\n- In versioned common modules, put `common` before the version in both javaagent and library\n  packages (`io.opentelemetry.javaagent.instrumentation.<library>.common.v4_0` and\n  `io.opentelemetry.instrumentation.<library>.common.v4_0`). A non-versioned javaagent common\n  module uses the ordinary javaagent package without a trailing `common` segment; a non-versioned\n  library common package may retain one.",
+          "path": ".github/instructions/instrumentation.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5481fad4b28ad41d9381958a0052d1dbaa572349/.github/instructions/instrumentation.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "Apply a check only if the changed code affects that contract. Inspect unchanged neighboring\nfiles when necessary, but comment on a changed line and only for a supported issue.\n\n## Configuration\n\n- When adding or changing an `otel.instrumentation.*` setting, check both its flat property\n  and declarative YAML name. Experimental or preview names are unstable; an experimental\n  flat name must map to the corresponding `/development` YAML form. Do not rename an\n  already-published declarative name merely to match mechanical conversion; determine whether\n  the bridge needs a `SPECIAL_MAPPINGS` entry instead.",
+          "path": ".github/instructions/instrumentation.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/125b8a969a809ea6d64a59f6fb5c1120b50d9174/.github/instructions/instrumentation.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mGKk-",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/125b8a969a809ea6d64a59f6fb5c1120b50d9174/.github/instructions/instrumentation.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/125b8a969a809ea6d64a59f6fb5c1120b50d9174/.github/copilot-instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5481fad4b28ad41d9381958a0052d1dbaa572349/.github/instructions/instrumentation.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5481fad4b28ad41d9381958a0052d1dbaa572349/.github/copilot-instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/15531b5faf0aa333ad2d1dc7c431f0fd649cdc9c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "## Configuration\n\nApply these checks when changed code defines, maps, or reads user-facing configuration, regardless\nof where its implementation lives.\n\n- When adding or changing an `otel.instrumentation.*` setting, check both its flat property\n  and declarative YAML name. New flat-property segments use kebab-case; new declarative YAML\n  keys use snake_case. Experimental or preview names are unstable; an experimental flat name\n  must map to the corresponding `/development` YAML form. Do not rename an already-published\n  declarative name merely to match these naming rules or mechanical conversion; determine\n  whether the bridge needs a `SPECIAL_MAPPINGS` entry instead.",
+          "path": ".github/copilot-instructions.md",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5481fad4b28ad41d9381958a0052d1dbaa572349/.github/copilot-instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "---\napplyTo: \"instrumentation/**/*,instrumentation-api/**/*,instrumentation-api-incubator/**/*\"\n---\n\n# Instrumentation contracts\n\nApply a check only if the changed code affects that contract. Inspect unchanged neighboring\nfiles when necessary, but comment on a changed line and only for a supported issue.\n\n## Configuration\n\n- When adding or changing an `otel.instrumentation.*` setting, check both its flat property\n  and declarative YAML name. Experimental or preview names are unstable; an experimental\n  flat name must map to the corresponding `/development` YAML form. Do not rename an\n  already-published declarative name merely to match mechanical conversion; determine whether\n  the bridge needs a `SPECIAL_MAPPINGS` entry instead.",
+          "path": ".github/instructions/instrumentation.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/125b8a969a809ea6d64a59f6fb5c1120b50d9174/.github/instructions/instrumentation.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mGKl5",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/125b8a969a809ea6d64a59f6fb5c1120b50d9174/.github/instructions/javaagent.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5481fad4b28ad41d9381958a0052d1dbaa572349/.github/instructions/javaagent.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/15531b5faf0aa333ad2d1dc7c431f0fd649cdc9c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  `classLoaderMatcher()` only for a real version boundary Muzzle cannot distinguish.\n  Verify every version-landmark class against the artifact versions and keep its role explicit:\n  a positive floor uses `// added in X.Y`, a positive ceiling uses `// removed in X.Y`, and a\n  negated exclusion class uses `// added in X.Y`. A positive class that supplies both bounds\n  states both. If the landmark comes from a different artifact, identify that artifact in the\n  comment; label a non-version optional-artifact check as an artifact-presence gate.\n  Javaagent production code may import both stable and incubating semconv constants\n  directly when their key name and type match; the agent vendors those artifacts.",
+          "path": ".github/instructions/javaagent.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5481fad4b28ad41d9381958a0052d1dbaa572349/.github/instructions/javaagent.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "  `classLoaderMatcher()` only for a real version boundary Muzzle cannot distinguish.\n  Javaagent production code may import both stable and incubating semconv constants\n  directly when their key name and type match; the agent vendors those artifacts.",
+          "path": ".github/instructions/javaagent.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/125b8a969a809ea6d64a59f6fb5c1120b50d9174/.github/instructions/javaagent.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mGKld",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/47e66798062e3360d5ddc683593dd468ebfa32d4/.github/instructions/java-tests.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5481fad4b28ad41d9381958a0052d1dbaa572349/.github/instructions/java-tests.instructions.md"
+      ],
+      "example": null,
+      "id": "PRRT_kwDODJKVX86mH3UH",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/60144a462f303646e7167b368aa0dbe22f1f4114/.github/instructions/java-tests.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/60144a462f303646e7167b368aa0dbe22f1f4114/.github/copilot-instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5481fad4b28ad41d9381958a0052d1dbaa572349/.github/instructions/java-tests.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5481fad4b28ad41d9381958a0052d1dbaa572349/.github/copilot-instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/52f37fe083ebb8877a71bb17ebb366b498308a0f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- In Scala tests, import `org.assertj.core.api.Assertions.assertThat` for\n  ordinary values and call `OpenTelemetryAssertions.assertThat(...)` explicitly\n  for telemetry data. Do not statically import both `assertThat` methods.\n- Assert complete exported traces with `waitAndAssertTraces(...)` and metrics\n  with `waitAndAssertMetrics(...)`; do not use fixed sleeps to wait for telemetry.\n  Direct assertions are appropriate only when the test intentionally inspects\n  telemetry already synchronized or captured at an intermediate point.\n- Preserve span order in expected traces when execution order is deterministic.\n  Use unordered assertions only when supported concurrency or asynchronous\n  execution makes the order nondeterministic.\n\n## [Testing] Trace Clearing After Asynchronous Operations",
+          "path": ".github/instructions/java-tests.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5481fad4b28ad41d9381958a0052d1dbaa572349/.github/instructions/java-tests.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- In Scala tests, import `org.assertj.core.api.Assertions.assertThat` for\n  ordinary values and call `OpenTelemetryAssertions.assertThat(...)` explicitly\n  for telemetry data. Do not statically import both `assertThat` methods.\n\n## [Testing] Trace Clearing After Asynchronous Operations",
+          "path": ".github/instructions/java-tests.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/60144a462f303646e7167b368aa0dbe22f1f4114/.github/instructions/java-tests.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mJGN4",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2a0b7cbc93b59df8643d30992ebb59178e13bcab/.github/instructions/java-tests.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5481fad4b28ad41d9381958a0052d1dbaa572349/.github/instructions/java-tests.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5a085b29b8a670b698960c95083e341fb1e320f7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- In Java, keep JUnit test classes and test methods package-private unless broader visibility is\n  required.",
+          "path": ".github/instructions/java-tests.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5481fad4b28ad41d9381958a0052d1dbaa572349/.github/instructions/java-tests.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- Keep JUnit test classes and test methods package-private unless broader visibility is required.",
+          "path": ".github/instructions/java-tests.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2a0b7cbc93b59df8643d30992ebb59178e13bcab/.github/instructions/java-tests.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86mKVmY",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

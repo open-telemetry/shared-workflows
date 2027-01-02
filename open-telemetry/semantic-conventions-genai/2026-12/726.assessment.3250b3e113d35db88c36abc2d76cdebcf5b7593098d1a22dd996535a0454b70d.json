@@ -1,0 +1,96 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "98806f9ce3ec6d4edbf8a25d7e3aa342183507dff295cfbf4b4644a77e850a12",
+  "input_digest": "3250b3e113d35db88c36abc2d76cdebcf5b7593098d1a22dd996535a0454b70d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/0afe9fd4f1408126595fbafdcf5277d99d8beed3/reference/scenarios/anthropic/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/62e8e4138c2c880118838ba3cb14b1b73ad913ed/reference/scenarios/anthropic/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                        text += event.delta.text\n                        if close_early:\n                            break\n        finally:\n            if not inv.finish_reasons:\n                inv.finish_reasons = [stream.finish_reason]\n            if text:\n                inv.output_messages = [OutputMessage(role=\"assistant\", parts=[Text(content=text)])]\n            record_inference_usage(inv, request_model, host, port, error=stream.error)",
+          "path": "reference/scenarios/anthropic/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/62e8e4138c2c880118838ba3cb14b1b73ad913ed/reference/scenarios/anthropic/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "                elif event.type == \"content_block_delta\" and event.delta.type == \"text_delta\":\n                    text = event.delta.text\n                    # The caller stops reading here, before `message_delta` reports the final output usage.\n                    break\n\n        if text:\n            inv.output_messages = [  # -> gen_ai.output.messages\n                OutputMessage(role=\"assistant\", parts=[Text(content=text)])\n            ]\n        record_inference_usage(inv, request_model, host, port)",
+          "path": "reference/scenarios/anthropic/scenario.py",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/0afe9fd4f1408126595fbafdcf5277d99d8beed3/reference/scenarios/anthropic/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65M3dO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM67EdZ7",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM65M3dO",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f902baf6501777afea8e5349219e6696a162b5cc/reference/scenarios/anthropic/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/62e8e4138c2c880118838ba3cb14b1b73ad913ed/reference/scenarios/anthropic/data.json"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      \"gen_ai.request.model\",\n      \"gen_ai.request.reasoning.level\",\n      \"gen_ai.request.service_tier\",\n      \"gen_ai.request.stream\",\n      \"gen_ai.response.finish_reasons\",\n      \"gen_ai.response.id\",\n      \"gen_ai.response.model\",",
+          "path": "reference/scenarios/anthropic/data.json",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/62e8e4138c2c880118838ba3cb14b1b73ad913ed/reference/scenarios/anthropic/data.json"
+        },
+        "reviewed": {
+          "excerpt": "      \"gen_ai.request.model\",\n      \"gen_ai.request.reasoning.level\",\n      \"gen_ai.response.finish_reasons\",\n      \"gen_ai.response.id\",\n      \"gen_ai.response.model\",",
+          "path": "reference/scenarios/anthropic/data.json",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f902baf6501777afea8e5349219e6696a162b5cc/reference/scenarios/anthropic/data.json"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM67EdZz",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/129f4694cca96b3fcf899213e15e883f5fa473e9/reference/scenarios/anthropic/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/62e8e4138c2c880118838ba3cb14b1b73ad913ed/reference/scenarios/anthropic/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/bed2999fa76fd69fbfd2e0741abe5f61b8a115c8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "The scenario publishes inference durations from `opentelemetry-util-genai`\nunder `gen_ai.client.inference.duration` using an OTel SDK view.\nWhen a Messages stream fails, counters for reported token usage carry the same\n`error.type` as the span.\n\nThe same client also drives the **Managed Agents** service (`beta.agents`,",
+          "path": "reference/scenarios/anthropic/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/62e8e4138c2c880118838ba3cb14b1b73ad913ed/reference/scenarios/anthropic/README.md"
+        },
+        "reviewed": {
+          "excerpt": "The scenario publishes inference durations from `opentelemetry-util-genai`\nunder `gen_ai.client.inference.duration` using an OTel SDK view.\n\nThe `caller_close` scenario closes the stream after the first text and keeps the\ntoken usage reported in `message_start`. Its streaming checks assert that the span,\nper-operation histograms, and usage counters retain those counts.\n\nThe same client also drives the **Managed Agents** service (`beta.agents`,",
+          "path": "reference/scenarios/anthropic/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/129f4694cca96b3fcf899213e15e883f5fa473e9/reference/scenarios/anthropic/README.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM67t1mP",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM68FWb3",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

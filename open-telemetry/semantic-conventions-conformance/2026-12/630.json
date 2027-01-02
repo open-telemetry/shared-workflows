@@ -1,0 +1,31 @@
+{
+  "head": "cb488a756829e243a1231d7ca5f3a8c0394af078",
+  "merge": "3f38d6d0f45b3d19ae700c7a3c1f3a638aaac597",
+  "merged": "2026-12-13T11:58:47Z",
+  "missing_roots": 0,
+  "number": 630,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Shorten only the Java-agent library-scenario rule this PR adds in `.github/instructions/conformance-scenarios.instructions.md`. Replace that bullet's text with exactly: \"Java-agent library scenarios leave instrumentation for the library and its underlying stack at the agent defaults. Check what the agent emits without requiring a particular instrumentation scope.\" Keep it as one top-level bullet. Do not retain or add exception language about module-specific tests, non-default configurations, telemetry filters, or semantic-convention version choices.\n\nPreserve every scenario configuration, contract, snapshot, and all other guidance. Verify that the incremental diff changes only the one rule and passes `git diff --check`.\n\nUpdate this existing draft #630 directly in `open-telemetry/semantic-conventions-conformance` on `copilot/update-java-agent-conformance-scenarios`. Keep the cloud-assigned branch and any platform-assigned follow-up branch. Do not rename the branch, create a replacement branch, or open a separate PR. Preserve the draft state.",
+      "created": "2026-12-12T17:13:16Z",
+      "hunk": "@@ -6,6 +6,8 @@ applyTo: \"scenarios/**\"\n \n - Shared workloads exercise the library without selecting instrumentation or initializing OpenTelemetry. Any explicit setup belongs to the implementation-specific launcher or agent so the same workload can run unchanged under another implementation.\n \n+- Java-agent scenarios for a library use the agent's default instrumentation enablement and measure what it emits for that library. Do not isolate instrumentation modules or require a particular module's scope unless the scenario explicitly tests that module or a non-default configuration. Domain-only telemetry filters and explicit semantic-convention version choices are not module isolation.",
+      "id": "PRRT_kwDOTuzK5c7DTKFT",
+      "opened": "2026-12-12T17:13:16Z",
+      "path": ".github/instructions/conformance-scenarios.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-12T17:14:39Z",
+          "body": "Updated only the requested rule and verified `git diff --check` passes. Committed as `cb488a7` on the existing draft PR branch.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/630#discussion_r4899627077"
+        }
+      ],
+      "reviewed": "fc7cf0c1708784edd8dfc6d2e1fc05e4a84ef425",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/630#discussion_r4899614623"
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "3b048e8b0acc44deccb7b6dbd87ed054f9219d53d00a3b3d5a2ec9b5bd87a95b",
+  "input_digest": "41de05847d74706c5ed142119671b7e04bc4e5f964b914a60ec18aead409302d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/528ba4a803f529e3fcee4d40123bdcebc8495aa7/instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceClusterClientInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5361fed6826eea6d637fd608333a3ec8a06c53ff/instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceClusterClientInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    transformer.applyAdviceToMethod(\n        isConstructor().and(takesArgument(1, Iterable.class)),\n        getClass().getName() + \"$ConstructorAdvice\");",
+          "path": "instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceClusterClientInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5361fed6826eea6d637fd608333a3ec8a06c53ff/instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceClusterClientInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "    transformer.applyAdviceToMethod(\n        isConstructor().and(takesArgument(1, named(\"java.lang.Iterable\"))),\n        getClass().getName() + \"$ConstructorAdvice\");",
+          "path": "instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceClusterClientInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/528ba4a803f529e3fcee4d40123bdcebc8495aa7/instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceClusterClientInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86h-Yo_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/528ba4a803f529e3fcee4d40123bdcebc8495aa7/instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceMasterSlaveInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/528ba4a803f529e3fcee4d40123bdcebc8495aa7/instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceConnectionState.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5361fed6826eea6d637fd608333a3ec8a06c53ff/instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceMasterSlaveInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5361fed6826eea6d637fd608333a3ec8a06c53ff/instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceConnectionState.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      RedisChannelHandler<?, ?> connectionHandler = (RedisChannelHandler<?, ?>) connection;\n      LettuceConnectionState.updateServerTarget(connectionHandler, target);",
+          "path": "instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceMasterSlaveInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5361fed6826eea6d637fd608333a3ec8a06c53ff/instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceMasterSlaveInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      RedisChannelHandler<?, ?> connectionHandler = (RedisChannelHandler<?, ?>) connection;\n      CONNECTION_STATE.set(\n          connectionHandler,\n          LettuceConnectionState.withServerTarget(CONNECTION_STATE.get(connectionHandler), target));",
+          "path": "instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceMasterSlaveInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/528ba4a803f529e3fcee4d40123bdcebc8495aa7/instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceMasterSlaveInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86h-bJl",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86h-bqX",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7be647b474c09fae7b5bff3cdf2274480050c139/instrumentation/lettuce/lettuce-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceClusterClientTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5361fed6826eea6d637fd608333a3ec8a06c53ff/instrumentation/lettuce/lettuce-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceClusterClientTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    connection = client.connect();\n    cleanup.deferAfterAll(connection);\n    pubSubConnection = client.connectPubSub();\n    cleanup.deferAfterAll(pubSubConnection);\n\n    testing.waitForTraces(2);\n  }",
+          "path": "instrumentation/lettuce/lettuce-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceClusterClientTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5361fed6826eea6d637fd608333a3ec8a06c53ff/instrumentation/lettuce/lettuce-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceClusterClientTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    connection = client.connect();\n    cleanup.deferAfterAll(connection);\n    pubSubConnection = client.connectPubSub();\n    cleanup.deferAfterAll(pubSubConnection);\n  }",
+          "path": "instrumentation/lettuce/lettuce-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceClusterClientTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7be647b474c09fae7b5bff3cdf2274480050c139/instrumentation/lettuce/lettuce-5.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceClusterClientTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86iTjEh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b8cb072668622f7c278b50cef1557e85b8861056/instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceMasterSlaveInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5361fed6826eea6d637fd608333a3ec8a06c53ff/instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceMasterSlaveInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a7984a734e5f3c27a6255b6d73f80c1ffad428b5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      try {\n        if (connection instanceof RedisChannelHandler) {\n          ConnectAdvice.setTarget(connection, target);\n        }\n      } catch (Throwable t) {\n        logger.log(FINE, \"Failed to attach Lettuce server target\", t);\n      }\n      future.complete(connection);",
+          "path": "instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceMasterSlaveInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5361fed6826eea6d637fd608333a3ec8a06c53ff/instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceMasterSlaveInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      try {\n        if (connection instanceof RedisChannelHandler) {\n          ConnectAdvice.setTarget(connection, target);\n        }\n        future.complete(connection);\n      } catch (Throwable t) {\n        future.completeExceptionally(t);\n      }",
+          "path": "instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceMasterSlaveInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b8cb072668622f7c278b50cef1557e85b8861056/instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceMasterSlaveInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86kHJaV",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b8cb072668622f7c278b50cef1557e85b8861056/instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceMasterSlaveInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5361fed6826eea6d637fd608333a3ec8a06c53ff/instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceMasterSlaveInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a7984a734e5f3c27a6255b6d73f80c1ffad428b5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @Override\n    public boolean cancel(boolean mayInterruptIfRunning) {\n      boolean cancelled = delegate.cancel(mayInterruptIfRunning);\n      if (cancelled) {\n        cancelFromDelegate();\n        return true;\n      }\n      return false;\n    }",
+          "path": "instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceMasterSlaveInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5361fed6826eea6d637fd608333a3ec8a06c53ff/instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceMasterSlaveInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "    @Override\n    public boolean cancel(boolean mayInterruptIfRunning) {\n      boolean cancelled = delegate.cancel(mayInterruptIfRunning);\n      if (cancelled) {\n        cancelFromDelegate();\n        return true;\n      }\n      return super.cancel(mayInterruptIfRunning);\n    }",
+          "path": "instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceMasterSlaveInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b8cb072668622f7c278b50cef1557e85b8861056/instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceMasterSlaveInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86kHJaa",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b8cb072668622f7c278b50cef1557e85b8861056/instrumentation/lettuce/lettuce-5.0/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceAttributesGetterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5361fed6826eea6d637fd608333a3ec8a06c53ff/instrumentation/lettuce/lettuce-5.0/javaagent-unit-tests/src/test/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceAttributesGetterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b8cb072668622f7c278b50cef1557e85b8861056/instrumentation/lettuce/lettuce-5.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5361fed6826eea6d637fd608333a3ec8a06c53ff/instrumentation/lettuce/lettuce-5.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a7984a734e5f3c27a6255b6d73f80c1ffad428b5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "testing {\n  suites {\n    register<JvmTestSuite>(\"unitTests\") {\n      dependencies {\n        implementation(project())\n        implementation(project(\":instrumentation-api-incubator\"))\n        implementation(project(\":javaagent-extension-api\"))\n        implementation(\"io.lettuce:lettuce-core:5.0.0.RELEASE\")\n      }\n    }",
+          "path": "instrumentation/lettuce/lettuce-5.0/javaagent/build.gradle.kts",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5361fed6826eea6d637fd608333a3ec8a06c53ff/instrumentation/lettuce/lettuce-5.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "testing {\n  suites {\n    register<JvmTestSuite>(\"v3PreviewLettuce51Test\") {",
+          "path": "instrumentation/lettuce/lettuce-5.0/javaagent/build.gradle.kts",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b8cb072668622f7c278b50cef1557e85b8861056/instrumentation/lettuce/lettuce-5.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86kHJam",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/137fe4573f8e15522791af8234987b05e1c9019a/instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceMasterSlaveInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5361fed6826eea6d637fd608333a3ec8a06c53ff/instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceMasterSlaveInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f04e48ed7712a2d56d444011544c5b30248d2a53"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    return namedOneOf(\n        \"io.lettuce.core.masterslave.MasterSlave\", \"io.lettuce.core.masterreplica.MasterReplica\");",
+          "path": "instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceMasterSlaveInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5361fed6826eea6d637fd608333a3ec8a06c53ff/instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceMasterSlaveInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "    return named(\"io.lettuce.core.masterslave.MasterSlave\")\n        .or(named(\"io.lettuce.core.masterreplica.MasterReplica\"));",
+          "path": "instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceMasterSlaveInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/137fe4573f8e15522791af8234987b05e1c9019a/instrumentation/lettuce/lettuce-5.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceMasterSlaveInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86kn2Q8",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/137fe4573f8e15522791af8234987b05e1c9019a/instrumentation/lettuce/lettuce-5.0/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceAttributesGetterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5361fed6826eea6d637fd608333a3ec8a06c53ff/instrumentation/lettuce/lettuce-5.0/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceAttributesGetterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/df64329e6b343eb4cc03615bb0f1f5559bc53fff"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void commandWithoutTargetUsesSelectedAddressOnlyForLegacySemconv() {\n    RedisCommand<String, String, String> command = command();\n    try (DefaultEndpoint endpoint = new DefaultEndpoint(ClientOptions.create())) {\n      LettuceConnectionState.captureEndpoint(endpoint, SELECTED_ADDRESS, null, null);\n      LettuceConnectionState.copy(endpoint, command, null);\n\n      LettuceDbAttributesGetter getter = new LettuceDbAttributesGetter();\n\n      assertThat(getter.getServerAddress(command))\n          .isEqualTo(emitStableDatabaseSemconv() ? null : \"selected-node\");\n      assertThat(getter.getServerPort(command))\n          .isEqualTo(emitStableDatabaseSemconv() ? null : 6379);\n    }\n  }",
+          "path": "instrumentation/lettuce/lettuce-5.0/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceAttributesGetterTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5361fed6826eea6d637fd608333a3ec8a06c53ff/instrumentation/lettuce/lettuce-5.0/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceAttributesGetterTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void commandWithoutTargetUsesSelectedAddressOnlyForLegacySemconv() {\n    RedisCommand<String, String, String> command = command();\n    DefaultEndpoint endpoint = new DefaultEndpoint(ClientOptions.create());\n    try {\n      LettuceConnectionState.captureEndpoint(endpoint, SELECTED_ADDRESS, null, null);\n      LettuceConnectionState.copy(endpoint, command, null);\n\n      LettuceDbAttributesGetter getter = new LettuceDbAttributesGetter();\n\n      assertThat(getter.getServerAddress(command))\n          .isEqualTo(emitStableDatabaseSemconv() ? null : \"selected-node\");\n      assertThat(getter.getServerPort(command))\n          .isEqualTo(emitStableDatabaseSemconv() ? null : 6379);\n    } finally {\n      endpoint.close();\n    }\n  }",
+          "path": "instrumentation/lettuce/lettuce-5.0/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceAttributesGetterTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/137fe4573f8e15522791af8234987b05e1c9019a/instrumentation/lettuce/lettuce-5.0/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/lettuce/v5_0/LettuceAttributesGetterTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86kn6zY",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

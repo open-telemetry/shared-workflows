@@ -1,0 +1,40 @@
+{
+  "head": "f25a066cf6a676d3998b0b8b34f5e0e744feed17",
+  "merge": "fdc8a1124309ce45991d7bc64876efde59a41208",
+  "merged": "2026-12-15T16:25:18Z",
+  "missing_roots": 0,
+  "number": 22011,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The description’s final audit decision says to retain the original rule and explicitly rejects the new `targets` wording, but this hunk introduces that wording and expands the rule to runtime dependencies. Please restore the original rule, or update the final-decision paragraph if this expansion is intentional, so the committed guidance matches the stated audit outcome.",
+      "created": "2026-12-15T15:35:03Z",
+      "hunk": "@@ -22,9 +22,10 @@ to shared infrastructure and other projects using the same conventions.\n   dependency and usage details.\n - Muzzle `pass` blocks need the target group, artifact, version range and inverse assertion\n   where an inverse exists. A pass covering all versions has no meaningful inverse. If\n-  multiple `InstrumentationModule`s share a project, separate their ranges and exclude\n-  unrelated modules in each pass. Prefer `excludeInstrumentationName(...)` when the name selects\n-  the intended classes; otherwise use\n+  multiple `InstrumentationModule`s share a project, separate their ranges. If a pass targets\n+  only some of the modules Muzzle discovers, exclude the others, including those from runtime\n+  dependencies. Prefer `excludeInstrumentationName(...)` when the name selects the intended\n+  classes; otherwise use",
+      "id": "PRRT_kwDODJKVX87Eex9i",
+      "opened": "2026-12-15T15:35:03Z",
+      "path": ".github/instructions/instrumentation-gradle.instructions.md",
+      "replies": [],
+      "reviewed": "124f6e25f819fa746e47a2c5136ca5720c66f266",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22011#discussion_r4932041042"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n  multiple `InstrumentationModule`s share a project, separate their ranges and exclude\n  unrelated modules in each pass. Prefer `excludeInstrumentationName(...)` when the name selects\n  the intended classes; otherwise use\n```",
+      "created": "2026-12-15T15:39:06Z",
+      "hunk": "@@ -22,9 +22,10 @@ to shared infrastructure and other projects using the same conventions.\n   dependency and usage details.\n - Muzzle `pass` blocks need the target group, artifact, version range and inverse assertion\n   where an inverse exists. A pass covering all versions has no meaningful inverse. If\n-  multiple `InstrumentationModule`s share a project, separate their ranges and exclude\n-  unrelated modules in each pass. Prefer `excludeInstrumentationName(...)` when the name selects\n-  the intended classes; otherwise use\n+  multiple `InstrumentationModule`s share a project, separate their ranges. If a pass targets\n+  only some of the modules Muzzle discovers, exclude the others, including those from runtime\n+  dependencies. Prefer `excludeInstrumentationName(...)` when the name selects the intended\n+  classes; otherwise use",
+      "id": "PRRT_kwDODJKVX87Ee7UO",
+      "opened": "2026-12-15T15:39:06Z",
+      "path": ".github/instructions/instrumentation-gradle.instructions.md",
+      "replies": [],
+      "reviewed": "124f6e25f819fa746e47a2c5136ca5720c66f266",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22011#discussion_r4932104532"
+    }
+  ]
+}

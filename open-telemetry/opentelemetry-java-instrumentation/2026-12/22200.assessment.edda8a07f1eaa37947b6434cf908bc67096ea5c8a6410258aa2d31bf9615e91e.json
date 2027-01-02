@@ -1,0 +1,37 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "1009848a9f21883d27eea1c9b7f16fc17d009f3f6c18fd7b337261deeeae4c97",
+  "input_digest": "edda8a07f1eaa37947b6434cf908bc67096ea5c8a6410258aa2d31bf9615e91e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/52f393ea01e4b414c7a94b96576afa8a79911036/instrumentation/kafka/kafka-streams-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/StreamTaskInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/52f393ea01e4b414c7a94b96576afa8a79911036/instrumentation/kafka/kafka-streams-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/StateHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bae7517c515653838093b7ac7117b70b3c42cb21/instrumentation/kafka/kafka-streams-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/StreamTaskInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bae7517c515653838093b7ac7117b70b3c42cb21/instrumentation/kafka/kafka-streams-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/StateHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b5ab55943c39d69adaaea4c7c13bcac5190b5eb4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      StateHolder.State state = stateHolder.getState();\n      if (state != null) {\n        state.getScope().close();\n        instrumenter().end(state.getContext(), state.getRequest(), null, throwable);\n      }",
+          "path": "instrumentation/kafka/kafka-streams-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/StreamTaskInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bae7517c515653838093b7ac7117b70b3c42cb21/instrumentation/kafka/kafka-streams-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/StreamTaskInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      Context context = stateHolder.getContext();\n      if (context != null) {\n        stateHolder.closeScope();\n        if (stateHolder.getRequest() != null) {\n          instrumenter().end(context, stateHolder.getRequest(), null, throwable);\n        }\n      }",
+          "path": "instrumentation/kafka/kafka-streams-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/StreamTaskInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/52f393ea01e4b414c7a94b96576afa8a79911036/instrumentation/kafka/kafka-streams-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkastreams/v0_11/StreamTaskInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87G4QlZ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,262 @@
+{
+  "head": "a10ea580a086172fc2ad3e5ee7ed9f0f46d9722d",
+  "merge": "7822a67673a44dfbf6642ac9708d432f5c24cd03",
+  "merged": "2026-12-17T05:23:29Z",
+  "missing_roots": 0,
+  "number": 22034,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "A migration note that names the documented RPC preview setting (`otel.semconv-stability.preview=rpc`) is rejected by `classify.py:558–559`, and the prompt tells the classifier to substitute the legacy `.opt-in` key. Update the prompt and validator to accept the actual setting so users can tell whether the migration applies to their configuration.",
+      "created": "2026-12-16T04:38:03Z",
+      "hunk": "@@ -54,12 +54,16 @@ artifacts as incubating public API even when their package name\n contains `.internal`; removals or binary-incompatible reshaping belong\n under Breaking.\n \n-Emitted-attribute, attribute-value, or span-name changes are Breaking\n-**only** when they ship unconditionally. If the change is gated behind\n-`otel.semconv-stability.opt-in=…` or an `experimental` property, the\n-entry belongs under Enhancements. Unconditional changes to a metric\n-attribute value that fix unbounded cardinality belong under Bug fixes —\n-see that section.\n+Classify a telemetry change as Breaking when upgrading with the same supported configuration\n+requires users to update existing queries, dashboards, alerts, or filters. This includes removing\n+or renaming an emitted attribute, span, or metric, and replacing a value users match on. The rule\n+also applies to telemetry enabled by an existing semantic-convention opt-in or experimental",
+      "id": "PRRT_kwDODJKVX87Ey-FX",
+      "opened": "2026-12-16T04:38:03Z",
+      "path": ".github/scripts/draft-release-notes/rules.md",
+      "replies": [
+        {
+          "at": "2026-12-16T04:57:40Z",
+          "body": "RPC telemetry is unconditional in 3.0, so neither flag belongs in the release note. I updated the prompt and validator in c14a5c7224 to omit the retired preview flag instead of substituting `.opt-in`. When a setting still controls the behavior, the note should name that setting and its value.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22034#discussion_r4941006460"
+        }
+      ],
+      "reviewed": "a28c2891071b8b24b95ebe0bad0b6cc03b53041e",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22034#discussion_r4940858809"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new rule puts corrections to opted-in attribute values under Breaking when users must update filters, but the Bug fixes section also lists “Wrong attributes” without qualification. Both rules go into the same classifier prompt. Make the migration rule take precedence for those corrections, while keeping the explicit cardinality exception.",
+      "created": "2026-12-16T04:38:03Z",
+      "hunk": "@@ -54,12 +54,16 @@ artifacts as incubating public API even when their package name\n contains `.internal`; removals or binary-incompatible reshaping belong\n under Breaking.\n \n-Emitted-attribute, attribute-value, or span-name changes are Breaking\n-**only** when they ship unconditionally. If the change is gated behind\n-`otel.semconv-stability.opt-in=…` or an `experimental` property, the\n-entry belongs under Enhancements. Unconditional changes to a metric\n-attribute value that fix unbounded cardinality belong under Bug fixes —\n-see that section.\n+Classify a telemetry change as Breaking when upgrading with the same supported configuration\n+requires users to update existing queries, dashboards, alerts, or filters. This includes removing\n+or renaming an emitted attribute, span, or metric, and replacing a value users match on. The rule\n+also applies to telemetry enabled by an existing semantic-convention opt-in or experimental\n+setting. Name the affected setting and the old and new telemetry in the entry. For example, when\n+`otel.instrumentation.xxl-job.experimental-span-attributes=true`, replacing `job.system=xxl-job`\n+with `job.system=xxl_job` is Breaking.\n+\n+Unconditional changes to a metric attribute value that fix unbounded cardinality belong under Bug\n+fixes. See that section.",
+      "id": "PRRT_kwDODJKVX87Ey-Fq",
+      "opened": "2026-12-16T04:38:03Z",
+      "path": ".github/scripts/draft-release-notes/rules.md",
+      "replies": [
+        {
+          "at": "2026-12-16T04:57:40Z",
+          "body": "I removed the blanket “Wrong attributes” rule in c14a5c7224. A change to the telemetry contract that requires migration goes under Breaking, even for existing opt-ins. Correcting an implementation that violated an already-adopted stable convention goes under Bug fixes, with the old and corrected output spelled out. The metric cardinality exception still applies.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22034#discussion_r4941006461"
+        }
+      ],
+      "reviewed": "a28c2891071b8b24b95ebe0bad0b6cc03b53041e",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22034#discussion_r4940858843"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`breaking` is the only breaking-change category the classifier can return, so a migration that breaks stable telemetry would be drafted under “non-stable APIs and experimental telemetry.” Add a separate category in `rules.md` and `classify.py` for stable breaking changes and render it under the existing `### ⚠️ Breaking changes` heading.",
+      "created": "2026-12-16T05:07:12Z",
+      "hunk": "@@ -29,7 +29,7 @@\n CHANGELOG = Path(\"CHANGELOG.md\")\n \n SECTION_ORDER = [\n-    (\"breaking\", \"### ⚠️ Breaking changes to non-stable APIs\"),\n+    (\"breaking\", \"### ⚠️ Breaking changes to non-stable APIs and experimental telemetry\"),",
+      "id": "PRRT_kwDODJKVX87EzeOL",
+      "opened": "2026-12-16T05:07:13Z",
+      "path": ".github/scripts/draft-release-notes/merge.py",
+      "replies": [
+        {
+          "at": "2026-12-16T17:37:27Z",
+          "body": "Split the two sections in de9fa07a48. `breaking` now renders under “Breaking changes” and `breaking-non-stable` under “Breaking changes to non-stable APIs and experimental telemetry.”",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22034#discussion_r4950377093"
+        }
+      ],
+      "reviewed": "5f359e9a55fd949b95f65ad2b8e6b672826d72e7",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22034#discussion_r4941076855"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new Breaking rule covers existing opt-ins, but the cardinality exception still mentions only unconditional changes. This can put a fix for an unbounded metric attribute value under Breaking just because the metric is opt-in. Apply the Bug fixes exception whether or not the metric is gated.",
+      "created": "2026-12-16T05:07:12Z",
+      "hunk": "@@ -131,12 +131,9 @@ it varied per process, per instance, or per restart (a per-process\n identity hash, a VM-allocated token, a restart-varying counter), so it\n could never aggregate into a stable time series.\n \n-This exception is limited to metric attribute values. Span names, span\n-attributes, and log attributes are not covered: they are not aggregated\n-into time series, so an unstable value there is not a cardinality defect\n-and the Breaking rule applies. It also does not cover metric attribute\n-values that were stable but merely inconvenient, renamed, or\n-reformatted — those remain Breaking.\n+The cardinality exception does not cover span names, span attributes, or log attributes.",
+      "id": "PRRT_kwDODJKVX87EzeOj",
+      "opened": "2026-12-16T05:07:13Z",
+      "path": ".github/scripts/draft-release-notes/rules.md",
+      "replies": [
+        {
+          "at": "2026-12-16T17:37:27Z",
+          "body": "Updated the rule in de9fa07a48. Fixes for unbounded metric attribute cardinality go under Bug fixes whether the metric is on by default or requires an opt-in.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22034#discussion_r4950377084"
+        }
+      ],
+      "reviewed": "5f359e9a55fd949b95f65ad2b8e6b672826d72e7",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22034#discussion_r4941076895"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The classifier sees each PR’s diff, not whether its opt-in still works in the target release. It can name a flag that a later PR retired, or omit a flag that still applies but is absent from the diff. Keep the diff as evidence for what changed, and pass in configuration evidence from the release range’s end revision to verify which flags still apply.",
+      "created": "2026-12-16T05:07:13Z",
+      "hunk": "@@ -193,8 +190,8 @@ keep the PR.\n - Name concrete user-facing surfaces: flag names, property names, class\n   names, attribute names. Use backticks for config keys, property names,\n   attributes, and class/method names.\n-- When behavior is disabled by default or gated by an opt-in, name the exact\n-  user-facing property and value needed to enable it.\n+- If behavior requires an opt-in in the release being documented, name the exact property\n+  and value that enable it. Omit retired flags rather than substituting another flag.",
+      "id": "PRRT_kwDODJKVX87EzeO-",
+      "opened": "2026-12-16T05:07:13Z",
+      "path": ".github/scripts/draft-release-notes/rules.md",
+      "replies": [
+        {
+          "at": "2026-12-16T17:37:27Z",
+          "body": "Pinned the release range’s end commit in de9fa07a48. The classifier uses the PR diff for what changed and checks the configuration reader and its callers at that commit to see which flags still apply. Changing the release revision also invalidates cached decisions.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22034#discussion_r4950377095"
+        }
+      ],
+      "reviewed": "5f359e9a55fd949b95f65ad2b8e6b672826d72e7",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22034#discussion_r4941076933"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This reuses a persisted section key with a different meaning. An existing `decision.json` with `section: \"breaking\"` previously rendered under non-stable APIs, but running the standalone merger now silently puts it under stable breaking changes. The fingerprint check only protects runs that go through `classify.py`. Keep `breaking` as the non-stable key and introduce a distinct stable key, or version the decision format and have the merger reject old decisions with a reclassification message.",
+      "created": "2026-12-16T17:43:21Z",
+      "hunk": "@@ -29,7 +29,8 @@\n CHANGELOG = Path(\"CHANGELOG.md\")\n \n SECTION_ORDER = [\n-    (\"breaking\", \"### ⚠️ Breaking changes to non-stable APIs\"),\n+    (\"breaking\", \"### ⚠️ Breaking changes\"),",
+      "id": "PRRT_kwDODJKVX87FJEWh",
+      "opened": "2026-12-16T17:43:22Z",
+      "path": ".github/scripts/draft-release-notes/merge.py",
+      "replies": [
+        {
+          "at": "2026-12-16T18:11:32Z",
+          "body": "Fixed in 4faaae272a. The merger now rejects decisions without an `entries` array and asks for reclassification before it writes to `CHANGELOG.md`. The new keys are `breaking-stable` and `breaking-non-stable`, so the old `breaking` key can't silently change meaning.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22034#discussion_r4950844687"
+        }
+      ],
+      "reviewed": "de9fa07a48de0c6921b4fa8232b4b1f263ad2e1a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22034#discussion_r4950458329"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The schema still allows only one section and one bullet per PR, but `.github/instructions/changelog.instructions.md:11–13` requires separate entries when a PR breaks both stable and non-stable contracts. For example, `CHANGELOG.md:476` and `:499` put the MongoDB query-text change in separate sections for the distributions and standalone library. A draft can currently omit one migration or put both under the same heading. Allow multiple entries per PR and have the merger group each entry by its own section.",
+      "created": "2026-12-16T17:43:21Z",
+      "hunk": "@@ -13,7 +13,7 @@ by the parser but discouraged — prefer a bare JSON object:\n ```text\n {\n   \"decision\": \"include\" | \"omit\",\n-  \"section\": \"breaking\" | \"deprecations\" | \"new-javaagent\" | \"new-library\" | \"enhancements\" | \"bug-fixes\" | null,\n+  \"section\": \"breaking\" | \"breaking-non-stable\" | \"deprecations\" | \"new-javaagent\" | \"new-library\" | \"enhancements\" | \"bug-fixes\" | null,",
+      "id": "PRRT_kwDODJKVX87FJEXX",
+      "opened": "2026-12-16T17:43:22Z",
+      "path": ".github/scripts/draft-release-notes/rules.md",
+      "replies": [
+        {
+          "at": "2026-12-16T18:11:32Z",
+          "body": "Fixed in 4faaae272a. Each PR can now have multiple entries, each with its own section and bullet. The merger groups them by section and links each one to the same PR. The rules use the MongoDB property and builder migrations as the example.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22034#discussion_r4950844690"
+        }
+      ],
+      "reviewed": "de9fa07a48de0c6921b4fa8232b4b1f263ad2e1a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22034#discussion_r4950458414"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The PR diff and end revision can't tell whether the old telemetry ever shipped. If one PR adds an attribute under an existing opt-in and a later PR renames it before release, the rename looks the same here as a change to an already released attribute, but upgrading users have nothing to migrate. Pass the previous release revision into the prompt and let the classifier check whether the old output existed there before calling the rename breaking.",
+      "created": "2026-12-16T17:43:22Z",
+      "hunk": "@@ -54,12 +64,14 @@ artifacts as incubating public API even when their package name\n contains `.internal`; removals or binary-incompatible reshaping belong\n under Breaking.\n \n-Emitted-attribute, attribute-value, or span-name changes are Breaking\n-**only** when they ship unconditionally. If the change is gated behind\n-`otel.semconv-stability.opt-in=…` or an `experimental` property, the\n-entry belongs under Enhancements. Unconditional changes to a metric\n-attribute value that fix unbounded cardinality belong under Bug fixes —\n-see that section.\n+Classify a change to the telemetry contract as Breaking when upgrading with the same supported\n+configuration requires users to update queries, dashboards, alerts, or filters. This includes\n+removing or renaming an emitted attribute, span, or metric, and replacing a value users match on.\n+The rule also applies to existing opt-ins. Describe the old and new telemetry. For example, when",
+      "id": "PRRT_kwDODJKVX87FJEX8",
+      "opened": "2026-12-16T17:43:22Z",
+      "path": ".github/scripts/draft-release-notes/rules.md",
+      "replies": [
+        {
+          "at": "2026-12-16T18:11:32Z",
+          "body": "Fixed in 4faaae272a. The prompt now includes both pinned revisions and asks the classifier to verify what the previous release emitted under the affected configuration. If an attribute is added and renamed in the same cycle, the draft should describe the final name in the original enhancement and omit the rename.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22034#discussion_r4950844692"
+        }
+      ],
+      "reviewed": "de9fa07a48de0c6921b4fa8232b4b1f263ad2e1a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22034#discussion_r4950458469"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This validates the new schema but not the release range the decision was made for. Incremental `fetch.py` preserves `decision.json` when the PR’s commit hash hasn’t changed, even if the new manifest pins a different release endpoint. A standalone `merge.py --splice` can then write a valid-looking migration that names an opt-in retired later in the range. Record both revisions in each decision and reject mismatches against the current manifest before writing.",
+      "created": "2026-12-16T18:17:17Z",
+      "hunk": "@@ -53,8 +55,10 @@ def load_decisions() -> list[dict]:\n         try:\n             obj = json.loads(p.read_text(encoding=\"utf-8\"))\n         except (OSError, json.JSONDecodeError) as e:\n-            print(f\"#{d.name}: decision.json unreadable: {e}\", file=sys.stderr)\n-            continue\n+            sys.exit(f\"#{d.name}: decision.json unreadable: {e}; rerun classify.py\")\n+        errors = validate(obj)",
+      "id": "PRRT_kwDODJKVX87FKI7B",
+      "opened": "2026-12-16T18:17:17Z",
+      "path": ".github/scripts/draft-release-notes/merge.py",
+      "replies": [
+        {
+          "at": "2026-12-16T18:25:55Z",
+          "body": "Fixed in c9d2be0cd3. Each decision records both release revisions. If either is missing or differs from the manifest, `merge.py` stops before writing the changelog and asks you to rerun `classify.py`. The classifier regenerates those decisions even if the cached fingerprint still matches.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22034#discussion_r4951047410"
+        }
+      ],
+      "reviewed": "4faaae272a1c2259851fc7cbd01ee8096573e4ac",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22034#discussion_r4950929095"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** Do not require unrelated deprecations to appear in the same bullet. This rejects otherwise-valid multi-entry classifications for PRs with distinct migrations and can abort release-note generation if both attempts follow the allowed schema.\n\n**Why:** The new schema explicitly permits separate entries for distinct migration instructions ([rules.md](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9d2be0cd3fefa69be7ab04f2929a49cda17fa58/.github/scripts/draft-release-notes/rules.md#L28-L30)). Here, `required` combines every detected Experimental method and property migration across the PR: separate, complete bullets for two independent method/replacement pairs pass the preceding coverage checks but fail this condition. Repeated validation failures become a classification error ([process_one](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c9d2be0cd3fefa69be7ab04f2929a49cda17fa58/.github/scripts/draft-release-notes/classify.py#L715-L728)). Keep per-name coverage, and restrict any co-location requirement—including the guidance in `release_context_for`—to genuinely related API/configuration migrations.",
+      "created": "2026-12-16T19:42:28Z",
+      "hunk": "@@ -576,19 +572,62 @@ def validate(decision: dict, bundle: PrBundle | None = None) -> list[str]:\n     return errors\n \n \n+def validate(decision: dict, bundle: PrBundle | None = None) -> list[str]:\n+    if not isinstance(decision, dict):\n+        return [\"decision must be an object\"]\n+    errors = []\n+    decision_value = decision.get(\"decision\")\n+    entries = decision.get(\"entries\")\n+    if decision_value not in (\"include\", \"omit\"):\n+        errors.append(\"decision must be include or omit\")\n+    if not isinstance(entries, list):\n+        errors.append(\"entries must be an array\")\n+    elif decision_value == \"omit\" and entries:\n+        errors.append(\"entries must be empty for omit\")\n+    elif decision_value == \"include\" and not entries:\n+        errors.append(\"at least one entry required for include\")\n+    else:\n+        for entry in entries:\n+            errors.extend(validate_entry(entry))\n+    for field in (\"surface\", \"user_visible_effect\"):\n+        if not isinstance(decision.get(field), str):\n+            errors.append(f\"{field} must be a string\")\n+    evidence = decision.get(\"evidence\")\n+    if not isinstance(evidence, str) or not evidence.strip():\n+        errors.append(\"evidence required\")\n+    if errors or bundle is None or decision_value == \"omit\":\n+        return errors\n+\n+    diff = strip_changelog_diff(bundle.diff)\n+    methods = deprecated_experimental_methods(diff)\n+    if not methods:\n+        return errors\n+\n+    required = {method: f\"{method}(...)\" for method in methods}\n+    for old, new in deprecated_property_migrations(diff):\n+        required.update({old: old, new: new})\n+    bullets = [entry[\"bullet\"] for entry in entries if entry[\"section\"] == \"deprecations\"]\n+    for name, display in required.items():\n+        if not any(name in bullet for bullet in bullets):\n+            errors.append(f\"deprecation bullet must name `{display}`\")\n+    if not errors and not any(all(name in bullet for name in required) for bullet in bullets):\n+        errors.append(\"name the deprecated methods and property migrations in the same bullet\")",
+      "id": "PRRT_kwDODJKVX87FMydU",
+      "opened": "2026-12-16T19:42:28Z",
+      "path": ".github/scripts/draft-release-notes/classify.py",
+      "replies": [
+        {
+          "at": "2026-12-17T04:13:21Z",
+          "body": "Fixed in 35b904b592. The validator checks required names across all deprecation bullets and keeps each old property with its replacement. The prompt groups API and configuration changes only when they describe the same migration. Regression tests cover independent migrations, missing names, and property pairs split across bullets.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22034#discussion_r4957154013"
+        }
+      ],
+      "reviewed": "c9d2be0cd3fefa69be7ab04f2929a49cda17fa58",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22034#discussion_r4952090441"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This return skips property-pair validation for PRs that deprecate only configuration keys. With multiple bullets, a decision can tell users to migrate `headers` to `metrics.enabled` and `metrics` to `headers.included`, even when the diff declares the correct pairs; both bullets pass validation and reach the changelog. Validate declared property pairs independently of `Experimental` method deprecations, and cover a config-only PR with crossed replacements.",
+      "created": "2026-12-17T04:18:45Z",
+      "hunk": "@@ -576,19 +578,68 @@ def validate(decision: dict, bundle: PrBundle | None = None) -> list[str]:\n     return errors\n \n \n+def validate(decision: dict, bundle: PrBundle | None = None) -> list[str]:\n+    if not isinstance(decision, dict):\n+        return [\"decision must be an object\"]\n+    errors = []\n+    decision_value = decision.get(\"decision\")\n+    entries = decision.get(\"entries\")\n+    if decision_value not in (\"include\", \"omit\"):\n+        errors.append(\"decision must be include or omit\")\n+    if not isinstance(entries, list):\n+        errors.append(\"entries must be an array\")\n+    elif decision_value == \"omit\" and entries:\n+        errors.append(\"entries must be empty for omit\")\n+    elif decision_value == \"include\" and not entries:\n+        errors.append(\"at least one entry required for include\")\n+    else:\n+        for entry in entries:\n+            errors.extend(validate_entry(entry))\n+    for field in (\"surface\", \"user_visible_effect\"):\n+        if not isinstance(decision.get(field), str):\n+            errors.append(f\"{field} must be a string\")\n+    evidence = decision.get(\"evidence\")\n+    if not isinstance(evidence, str) or not evidence.strip():\n+        errors.append(\"evidence required\")\n+    if errors or bundle is None or decision_value == \"omit\":\n+        return errors\n+\n+    diff = strip_changelog_diff(bundle.diff)\n+    methods = deprecated_experimental_methods(diff)\n+    if not methods:\n+        return errors\n+\n+    required = {method: f\"{method}(...)\" for method in methods}\n+    migrations = deprecated_property_migrations(diff)\n+    for old, new in migrations:\n+        required.update({old: old, new: new})\n+    bullets = [entry[\"bullet\"] for entry in entries if entry[\"section\"] == \"deprecations\"]",
+      "id": "PRRT_kwDODJKVX87FYXh_",
+      "opened": "2026-12-17T04:18:45Z",
+      "path": ".github/scripts/draft-release-notes/classify.py",
+      "replies": [
+        {
+          "at": "2026-12-17T04:20:36Z",
+          "body": "Fixed in 37e7337d09. The prompt and validator now use the declared property pairs even when no `Experimental` method is deprecated. The regression test reproduces the crossed replacements and verifies that separate bullets with the correct replacements still pass.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22034#discussion_r4957202804"
+        }
+      ],
+      "reviewed": "35b904b59233cff07b6f50dff3befe42bafc084e",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22034#discussion_r4957190749"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The extractor can use the preceding row’s key for a README deprecation (see `instrumentation/jboss-logmanager/README.md:10`) or mistake wording edits and test fixtures for new migrations. That makes validation reject a correct note for omitting a migration users don’t need. Only require pairs from newly deprecated user-facing settings, and take the old key from the setting’s own declaration.",
+      "created": "2026-12-17T04:27:03Z",
+      "hunk": "@@ -576,19 +576,65 @@ def validate(decision: dict, bundle: PrBundle | None = None) -> list[str]:\n     return errors\n \n \n+def validate(decision: dict, bundle: PrBundle | None = None) -> list[str]:\n+    if not isinstance(decision, dict):\n+        return [\"decision must be an object\"]\n+    errors = []\n+    decision_value = decision.get(\"decision\")\n+    entries = decision.get(\"entries\")\n+    if decision_value not in (\"include\", \"omit\"):\n+        errors.append(\"decision must be include or omit\")\n+    if not isinstance(entries, list):\n+        errors.append(\"entries must be an array\")\n+    elif decision_value == \"omit\" and entries:\n+        errors.append(\"entries must be empty for omit\")\n+    elif decision_value == \"include\" and not entries:\n+        errors.append(\"at least one entry required for include\")\n+    else:\n+        for entry in entries:\n+            errors.extend(validate_entry(entry))\n+    for field in (\"surface\", \"user_visible_effect\"):\n+        if not isinstance(decision.get(field), str):\n+            errors.append(f\"{field} must be a string\")\n+    evidence = decision.get(\"evidence\")\n+    if not isinstance(evidence, str) or not evidence.strip():\n+        errors.append(\"evidence required\")\n+    if errors or bundle is None or decision_value == \"omit\":\n+        return errors\n+\n+    diff = strip_changelog_diff(bundle.diff)\n+    methods = deprecated_experimental_methods(diff)\n+    required = {method: f\"{method}(...)\" for method in methods}\n+    migrations = deprecated_property_migrations(diff)",
+      "id": "PRRT_kwDODJKVX87FYf6S",
+      "opened": "2026-12-17T04:27:03Z",
+      "path": ".github/scripts/draft-release-notes/classify.py",
+      "replies": [
+        {
+          "at": "2026-12-17T04:31:01Z",
+          "body": "Fixed in a10ea580a0. The extractor reads the key from the same README row or metadata entry and checks the old side of the diff for an existing deprecation. It skips test fixtures and no longer looks back across hunks. I verified the JBoss example now pairs `capture-mdc-attributes` with `mdc-attributes.included`, not the preceding `mdc-attributes.excluded` row.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22034#discussion_r4957278435"
+        }
+      ],
+      "reviewed": "37e7337d0927d5e07864e24584f69f18f6172ac6",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22034#discussion_r4957247191"
+    }
+  ]
+}

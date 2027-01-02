@@ -1,0 +1,57 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "0292862656efa3def8eadda94747636deee72f78ae29b4c3302c24e12e4f7874",
+  "input_digest": "bd1321df2da000c4979ee66299374c32ee77c5e1fa7a7b403d449cc1144bf075",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df5c5379fd349705be7bedd212e7072c50a30e35/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/indy/IndyBootstrap.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/53261dcf6096f2f89c04c8a00690ead580eae7d7/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/indy/IndyBootstrap.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/03c4b2e84f143620a463a588a07cafde0165b67a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    return java.security.AccessController.doPrivileged(\n        // using an anonymous class here instead of lambda because using a lambda here could trigger\n        // a nested bootstrap call from lambda instrumentation which could lead to stack overflow\n        new PrivilegedAction<CallSite>() {\n          @Override\n          public CallSite run() {\n            return internalBootstrap(lookup, adviceMethodName, adviceMethodType, args);\n          }\n        });",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/indy/IndyBootstrap.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/53261dcf6096f2f89c04c8a00690ead580eae7d7/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/indy/IndyBootstrap.java"
+        },
+        "reviewed": {
+          "excerpt": "    return java.security.AccessController.doPrivileged(\n        new PrivilegedAction<CallSite>() {\n          @Override\n          public CallSite run() {\n            return internalBootstrap(lookup, adviceMethodName, adviceMethodType, args);\n          }\n        });",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/indy/IndyBootstrap.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df5c5379fd349705be7bedd212e7072c50a30e35/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/indy/IndyBootstrap.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86A1gi7",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03c4b2e84f143620a463a588a07cafde0165b67a/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/DefineClassHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/53261dcf6096f2f89c04c8a00690ead580eae7d7/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/DefineClassHandler.java"
+      ],
+      "id": "PRRT_kwDODJKVX86BAjZU",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/03c4b2e84f143620a463a588a07cafde0165b67a/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/DefineClassHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/53261dcf6096f2f89c04c8a00690ead580eae7d7/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/DefineClassHandler.java"
+      ],
+      "id": "PRRT_kwDODJKVX86BAjaJ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

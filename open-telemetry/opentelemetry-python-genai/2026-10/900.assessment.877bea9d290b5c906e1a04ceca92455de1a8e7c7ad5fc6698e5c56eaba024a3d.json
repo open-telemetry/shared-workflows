@@ -1,0 +1,134 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ac55dd2b51ca4ad32371e5d7700d52578fef74d42d20e7cbc4e96d6ef18fc340",
+  "input_digest": "877bea9d290b5c906e1a04ceca92455de1a8e7c7ad5fc6698e5c56eaba024a3d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b2db59d362e60d6c571313c9e7af50e56dfc4c5b/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b2db59d362e60d6c571313c9e7af50e56dfc4c5b/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/404042b3de85170f222b1462d6ba2040b3631405/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/404042b3de85170f222b1462d6ba2040b3631405/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/404042b3de85170f222b1462d6ba2040b3631405",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/3927694149c50fb768140df0781dd2bcdefdefe5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "_OUTPUT_ITEM_EVENT_TYPES = frozenset(\n    {\"response.output_item.added\", \"response.output_item.done\"}\n)\n\n\ndef set_stream_event_attributes(invocation, event: object) -> None:\n    \"\"\"Record what a stream event settles before the terminal response.\n\n    A stream closed or interrupted early never delivers the terminal response,\n    so a compaction item already streamed must be recorded as it arrives.\n    \"\"\"\n    if _get_field(event, \"type\") in _OUTPUT_ITEM_EVENT_TYPES and (\n        _has_compaction_item([_get_field(event, \"item\")])\n    ):\n        invocation.conversation_compacted = True",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/404042b3de85170f222b1462d6ba2040b3631405/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py"
+        },
+        "reviewed": {
+          "excerpt": "    finish_reasons = extract_finish_reasons(response)\n    if finish_reasons:\n        invocation.finish_reasons = finish_reasons\n\n    if _has_compaction_item(response.output):\n        invocation.conversation_compacted = True",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b2db59d362e60d6c571313c9e7af50e56dfc4c5b/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86skHrD",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b0327f053dee374df1a813d93068e0a9a01b483b/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/404042b3de85170f222b1462d6ba2040b3631405/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b0327f053dee374df1a813d93068e0a9a01b483b/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/404042b3de85170f222b1462d6ba2040b3631405/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py"
+      ],
+      "id": "PRRT_kwDOSbspP86s_2am",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b0327f053dee374df1a813d93068e0a9a01b483b/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b0327f053dee374df1a813d93068e0a9a01b483b/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/404042b3de85170f222b1462d6ba2040b3631405/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/bf41d41c9950638f7c9c7d4248d2fc4bb9a95454"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _apply_response_attributes(\n        self, result: ParsedResponse[TextFormatT] | Response | None\n    ) -> None:\n        _set_fetch_response_attributes(\n            self._self_invocation, result, self._self_capture_content\n        )\n\n    def _apply_stream_event(\n        self, event: ResponseStreamEvent[TextFormatT]\n    ) -> None:\n        pass\n\n    def _on_response_failed(\n        self, response: ParsedResponse[TextFormatT] | Response | None\n    ) -> None:\n        self._stop(response)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/404042b3de85170f222b1462d6ba2040b3631405/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _apply_response_attributes(\n        self, result: ParsedResponse[TextFormatT] | Response | None\n    ) -> None:\n        _set_fetch_response_attributes(\n            self._self_invocation, result, self._self_capture_content\n        )\n\n    def _on_response_failed(\n        self, response: ParsedResponse[TextFormatT] | Response | None\n    ) -> None:\n        self._stop(response)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b0327f053dee374df1a813d93068e0a9a01b483b/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86tCuuH",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b0327f053dee374df1a813d93068e0a9a01b483b/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/404042b3de85170f222b1462d6ba2040b3631405/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b0327f053dee374df1a813d93068e0a9a01b483b/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_responses.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/404042b3de85170f222b1462d6ba2040b3631405/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_responses.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/a029d08b9933cbd890bfddf36bcf8d8174990fd9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    response = openai_client.responses.create(\n        model=COMPACTION_MODEL,\n        instructions=SYSTEM_INSTRUCTIONS,\n        input=COMPACTION_TRIGGER_INPUT,\n        context_management=COMPACTION_CONTEXT_MANAGEMENT,\n        stream=False,\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/404042b3de85170f222b1462d6ba2040b3631405/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py"
+        },
+        "reviewed": {
+          "excerpt": "    response = openai_client.responses.create(\n        model=REASONING_MODEL,\n        instructions=SYSTEM_INSTRUCTIONS,\n        input=COMPACTION_TRIGGER_INPUT,\n        context_management=COMPACTION_CONTEXT_MANAGEMENT,\n        stream=False,\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b0327f053dee374df1a813d93068e0a9a01b483b/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86tCuuO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b0327f053dee374df1a813d93068e0a9a01b483b/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/404042b3de85170f222b1462d6ba2040b3631405/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b0327f053dee374df1a813d93068e0a9a01b483b/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_responses.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/404042b3de85170f222b1462d6ba2040b3631405/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_responses.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/a029d08b9933cbd890bfddf36bcf8d8174990fd9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "_requires_context_management = pytest.mark.skipif(\n    not _has_context_management_param,\n    reason=\"openai SDK too old to support 'context_management' on Responses.create\",\n)\n\n\n@pytest.mark.vcr()\n@_requires_context_management\ndef test_responses_create_records_server_compaction(\n    span_exporter, openai_client, instrument_no_content\n):",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/404042b3de85170f222b1462d6ba2040b3631405/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py"
+        },
+        "reviewed": {
+          "excerpt": "        stream=True,\n    ) as stream:\n        response = _collect_completed_response(stream)\n\n    assert any(item.type == \"compaction\" for item in response.output)\n    (span,) = span_exporter.get_finished_spans()\n    assert span.attributes[GEN_AI_CONVERSATION_COMPACTED] is True\n\n\nSERVER_COMPACTION_STREAM_CASSETTE = (\n    \"test_responses_create_streaming_records_server_compaction[content_mode0]\"\n)\n_requires_context_management = pytest.mark.skipif(\n    not _has_context_management_param,\n    reason=\"openai SDK too old to support 'context_management' on Responses.create\",\n)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b0327f053dee374df1a813d93068e0a9a01b483b/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_responses.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86tCuuR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

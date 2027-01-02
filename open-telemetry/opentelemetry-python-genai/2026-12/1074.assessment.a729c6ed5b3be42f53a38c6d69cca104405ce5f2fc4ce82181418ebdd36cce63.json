@@ -1,0 +1,296 @@
+{
+  "assessment_version": "b125ab435e1a3ad3546cdfb38f9d035a482f782453edb36fea88c1f02c5bb226",
+  "evidence_digest": "57869d6a00228330bf591eecbd33f20ea89fab1d38bf6178f0cfd083dadd99d0",
+  "input_digest": "a729c6ed5b3be42f53a38c6d69cca104405ce5f2fc4ce82181418ebdd36cce63",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d9ed75ecd77bfd344be2597c60341203fdab35ab/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "id": "PRRT_kwDOSbspP8616hpg",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d9ed75ecd77bfd344be2597c60341203fdab35ab/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_parser.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d9ed75ecd77bfd344be2597c60341203fdab35ab/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_parser.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py"
+      ],
+      "id": "PRRT_kwDOSbspP8616hqU",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4f4e921cc4bb6418b21e60de065233e50d38d5fa/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "id": "PRRT_kwDOSbspP862VEf7",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4f4e921cc4bb6418b21e60de065233e50d38d5fa/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/base.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4f4e921cc4bb6418b21e60de065233e50d38d5fa/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/fetch_base.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4f4e921cc4bb6418b21e60de065233e50d38d5fa/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_parser.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_parser.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/a4080acaa36f52fea89e9646d50cdecffc88c0d7"
+      ],
+      "id": "PRRT_kwDOSbspP862VEgj",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/65e50b3e9e380b3a15ecfad2de4d633805b9462d/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "id": "PRRT_kwDOSbspP864eNUL",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/65e50b3e9e380b3a15ecfad2de4d633805b9462d/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "id": "PRRT_kwDOSbspP864eNVE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/65e50b3e9e380b3a15ecfad2de4d633805b9462d/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "id": "PRRT_kwDOSbspP865Lpfo",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e6a5e12b41ec2b94901c825fb9d39f4f539201ea/instrumentation/opentelemetry-instrumentation-google-genai/tests/test_conformance.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/test_conformance.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/cassettes/interactions_media_input_conformance.yaml"
+      ],
+      "id": "PRRT_kwDOSbspP865pZ0g",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e6a5e12b41ec2b94901c825fb9d39f4f539201ea/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py"
+      ],
+      "id": "PRRT_kwDOSbspP865pZ1M",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "id": "PRRT_kwDOSbspP8651-oA",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/cassettes/interactions_media_input_conformance.yaml"
+      ],
+      "id": "PRRT_kwDOSbspP8651-oG",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426/instrumentation/opentelemetry-instrumentation-google-genai/.changelog/1074.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/.changelog/1074.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/cassettes/interactions_media_input_conformance.yaml"
+      ],
+      "id": "PRRT_kwDOSbspP8651-oI",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "id": "PRRT_kwDOSbspP8652Ftg",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "id": "PRRT_kwDOSbspP8652FuT",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/a4080acaa36f52fea89e9646d50cdecffc88c0d7"
+      ],
+      "id": "PRRT_kwDOSbspP8652Fu-",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/a4080acaa36f52fea89e9646d50cdecffc88c0d7"
+      ],
+      "id": "PRRT_kwDOSbspP8652Fvy",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "id": "PRRT_kwDOSbspP8652Fwk",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/dfa8e3a112faa12e4e033dc964a87da5068ea826/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "id": "PRRT_kwDOSbspP866Ey_E",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/dfa8e3a112faa12e4e033dc964a87da5068ea826/instrumentation/opentelemetry-instrumentation-google-genai/tests/conformance/interactions_document_input.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/dfa8e3a112faa12e4e033dc964a87da5068ea826/instrumentation/opentelemetry-instrumentation-google-genai/tests/conformance/interactions_media_input.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/conformance/interactions_media_input.py"
+      ],
+      "id": "PRRT_kwDOSbspP866Ey_3",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/264043ddff859d3275e61cc8e14341508d7497ac/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "id": "PRRT_kwDOSbspP866OF9Q",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8d9da85f7776fa203b78952fe6ee81de62ef8844/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8d9da85f7776fa203b78952fe6ee81de62ef8844/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "id": "PRRT_kwDOSbspP867oOtM",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e207443fef968600a9245f4bcf585f00f1759ce2/instrumentation/opentelemetry-instrumentation-google-genai/tests/conformance/interactions_tool_calling.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e207443fef968600a9245f4bcf585f00f1759ce2/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/conformance/interactions_tool_calling.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/cassettes/interactions_tool_calling_conformance.yaml"
+      ],
+      "id": "PRRT_kwDOSbspP868GLsV",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2969d4b0e66ba5fee91ef4d04c01f97d5f7fce90/instrumentation/opentelemetry-instrumentation-google-genai/tests/cassettes/interactions_media_input_conformance.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/cassettes/interactions_media_input_conformance.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2969d4b0e66ba5fee91ef4d04c01f97d5f7fce90/instrumentation/opentelemetry-instrumentation-google-genai/tests/cassettes/interactions_tool_calling_conformance.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/cassettes/interactions_tool_calling_conformance.yaml"
+      ],
+      "id": "PRRT_kwDOSbspP869jGOW",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f96e3f38235ed5384eef8c26c10a9a3d95dc0a44/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "id": "PRRT_kwDOSbspP869keJI",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    }
+  ]
+}

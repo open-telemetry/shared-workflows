@@ -1,0 +1,76 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c988cfadac208457d2c85d69f951efe9d6c8aeee5ad0e605e15a015539a9ed0e",
+  "input_digest": "358e143632b847a2c97414f34c2ec153a8f703fb137429684c2e46acc632b88f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e4e0b83b4422742132ec22cb2be271c5013b9213/instrumentation/runtime-telemetry/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarAnalyzerInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7465f28abff2ee473f5a2406f1d9c5a421fabc1e/instrumentation/runtime-telemetry/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarAnalyzerInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7465f28abff2ee473f5a2406f1d9c5a421fabc1e/instrumentation/runtime-telemetry/library/src/main/java/io/opentelemetry/instrumentation/runtimetelemetry/internal/JarAnalyzerConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/055c54788c1a5b1b92e39af2e42d2524e1e0532b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  public static String getInstrumentationName(\n      DeclarativeConfigProperties config, DeclarativeConfigProperties deprecatedConfig) {\n    Boolean enabled = config.getBoolean(\"enabled\");\n    if (enabled != null) {\n      return enabled ? INSTRUMENTATION_NAME : null;\n    }\n\n    Boolean deprecatedEnabled = deprecatedConfig.getBoolean(\"enabled\");\n    if (deprecatedEnabled != null) {\n      logger.warning(\n          \"otel.instrumentation.runtime-telemetry.package-emitter.enabled is deprecated and will\"\n              + \" be removed in 3.0. Use\"\n              + \" otel.instrumentation.runtime-telemetry.experimental.package-emitter.enabled\"\n              + \" instead.\");\n      return deprecatedEnabled ? LEGACY_INSTRUMENTATION_NAME : null;\n    }\n\n    return null;\n  }",
+          "path": "instrumentation/runtime-telemetry/library/src/main/java/io/opentelemetry/instrumentation/runtimetelemetry/internal/JarAnalyzerConfig.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7465f28abff2ee473f5a2406f1d9c5a421fabc1e/instrumentation/runtime-telemetry/library/src/main/java/io/opentelemetry/instrumentation/runtimetelemetry/internal/JarAnalyzerConfig.java"
+        },
+        "reviewed": {
+          "excerpt": "    boolean enabledNew = newPackageEmitterConfig.getBoolean(\"enabled\", false);\n    boolean enabledOld = oldPackageEmitterConfig.getBoolean(\"enabled\", false);\n    if (enabledOld && !enabledNew) {\n      logger.warning(\n          \"otel.instrumentation.runtime-telemetry.package-emitter.enabled is deprecated and will\"\n              + \" be removed in 3.0. Use\"\n              + \" otel.instrumentation.runtime-telemetry.experimental.package-emitter.enabled\"\n              + \" instead.\");\n    }\n    if (!enabledNew && !enabledOld) {\n      return;\n    }",
+          "path": "instrumentation/runtime-telemetry/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarAnalyzerInstaller.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e4e0b83b4422742132ec22cb2be271c5013b9213/instrumentation/runtime-telemetry/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarAnalyzerInstaller.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ZB2AF",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e4e0b83b4422742132ec22cb2be271c5013b9213/instrumentation/runtime-telemetry/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarAnalyzerInstallerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7465f28abff2ee473f5a2406f1d9c5a421fabc1e/instrumentation/runtime-telemetry/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/runtimetelemetry/JarAnalyzerInstallerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7465f28abff2ee473f5a2406f1d9c5a421fabc1e/instrumentation/runtime-telemetry/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7465f28abff2ee473f5a2406f1d9c5a421fabc1e/instrumentation/runtime-telemetry/library/src/main/java/io/opentelemetry/instrumentation/runtimetelemetry/internal/JarAnalyzerConfig.java"
+      ],
+      "id": "PRRT_kwDODJKVX86ZB2Al",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e4e0b83b4422742132ec22cb2be271c5013b9213/instrumentation/graphql-java/graphql-java-20.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/graphql/v20_0/GraphqlSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7465f28abff2ee473f5a2406f1d9c5a421fabc1e/instrumentation/graphql-java/graphql-java-20.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/graphql/v20_0/GraphqlSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7465f28abff2ee473f5a2406f1d9c5a421fabc1e/instrumentation/graphql-java/graphql-java-common-12.0/library/src/main/java/io/opentelemetry/instrumentation/graphql/common/v12_0/internal/GraphqlConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/cc364d80a13e7b1af67ce766e76083ef04923e8e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      this.operationNameInSpanNameEnabled = GraphqlConfig.getOperationNameInSpanNameEnabled(config);\n    }",
+          "path": "instrumentation/graphql-java/graphql-java-20.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/graphql/v20_0/GraphqlSingletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7465f28abff2ee473f5a2406f1d9c5a421fabc1e/instrumentation/graphql-java/graphql-java-20.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/graphql/v20_0/GraphqlSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "      this.operationNameInSpanNameEnabled = getOperationNameInSpanNameEnabled(config);\n    }\n\n    private static boolean getOperationNameInSpanNameEnabled(DeclarativeConfigProperties config) {\n      Boolean operationNameInSpanNameEnabled =\n          config.get(\"operation_name_in_span_name\").getBoolean(\"enabled\");\n      if (operationNameInSpanNameEnabled != null) {\n        return operationNameInSpanNameEnabled;\n      }",
+          "path": "instrumentation/graphql-java/graphql-java-20.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/graphql/v20_0/GraphqlSingletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e4e0b83b4422742132ec22cb2be271c5013b9213/instrumentation/graphql-java/graphql-java-20.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/graphql/v20_0/GraphqlSingletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ZB2BB",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

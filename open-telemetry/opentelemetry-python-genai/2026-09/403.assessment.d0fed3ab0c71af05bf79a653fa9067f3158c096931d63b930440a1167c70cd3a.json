@@ -1,0 +1,171 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "0fbadaea2cff65579037fc7e371f6eac7513143e88c727fe51464d8659f7d2e7",
+  "input_digest": "d0fed3ab0c71af05bf79a653fa9067f3158c096931d63b930440a1167c70cd3a",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b708def942ca3b37c0b4ed5cb2548c5f7c847a3b/instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/_messages.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d14cbe1d3f508a7059b4429e9adb2efda7959b76/instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/_messages.py"
+      ],
+      "id": "PRRT_kwDOSbspP86bh7al",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b708def942ca3b37c0b4ed5cb2548c5f7c847a3b/instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d14cbe1d3f508a7059b4429e9adb2efda7959b76/instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        # Model-stream metrics do not apply to agent steps, so do not pass the\n        # invocation to the base class.\n        super().__init__(stream)\n        self._self_agent_invocation = invocation\n        self._self_agent = agent\n        self._self_capture_content = capture_content\n        self._self_final_output: object = None\n        self._self_saw_final = False\n        self._self_finished = False\n\n    def __del__(self) -> None:\n        try:\n            self._finalize_success()\n        except BaseException:  # pylint: disable=broad-except\n            pass",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d14cbe1d3f508a7059b4429e9adb2efda7959b76/instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "        # Model-stream metrics do not apply to agent steps, so do not pass the\n        # invocation to the base class.\n        super().__init__(stream)\n        self._self_agent_invocation = invocation",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b708def942ca3b37c0b4ed5cb2548c5f7c847a3b/instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86b8OXo",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b708def942ca3b37c0b4ed5cb2548c5f7c847a3b/instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d14cbe1d3f508a7059b4429e9adb2efda7959b76/instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    last_step = steps[-1] if steps else None\n    error = last_step.error if isinstance(last_step, ActionStep) else None\n    if isinstance(error, AgentMaxStepsError):\n        finish_reason = \"max_steps\"\n    elif error is not None:\n        finish_reason = \"error\"\n    else:\n        finish_reason = \"stop\"\n    invocation.finish_reasons = [finish_reason]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d14cbe1d3f508a7059b4429e9adb2efda7959b76/instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    last_step = steps[-1] if steps else None\n    finish_reason = (\n        \"length\"\n        if isinstance(last_step, ActionStep)\n        and isinstance(last_step.error, AgentMaxStepsError)\n        else \"stop\"\n    )\n    invocation.finish_reasons = [finish_reason]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b708def942ca3b37c0b4ed5cb2548c5f7c847a3b/instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86b8QJ4",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b708def942ca3b37c0b4ed5cb2548c5f7c847a3b/instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d14cbe1d3f508a7059b4429e9adb2efda7959b76/instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    steps = agent.memory.steps\n    last_step = steps[-1] if steps else None\n    error = last_step.error if isinstance(last_step, ActionStep) else None\n    if isinstance(error, AgentMaxStepsError):\n        finish_reason = \"max_steps\"\n    elif error is not None:\n        finish_reason = \"error\"\n    else:\n        finish_reason = \"stop\"\n    invocation.finish_reasons = [finish_reason]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d14cbe1d3f508a7059b4429e9adb2efda7959b76/instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    steps = agent.memory.steps\n    last_step = steps[-1] if steps else None\n    finish_reason = (\n        \"length\"\n        if isinstance(last_step, ActionStep)\n        and isinstance(last_step.error, AgentMaxStepsError)\n        else \"stop\"\n    )\n    invocation.finish_reasons = [finish_reason]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b708def942ca3b37c0b4ed5cb2548c5f7c847a3b/instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86b8Qg7",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b708def942ca3b37c0b4ed5cb2548c5f7c847a3b/instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d14cbe1d3f508a7059b4429e9adb2efda7959b76/instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _record_response(\n    handler: TelemetryHandler,\n    invocation: InferenceInvocation,\n    output_message: ChatMessage,\n) -> None:\n    _apply_token_usage(invocation, output_message)\n    if handler.should_capture_content():\n        invocation.output_messages = [to_output_message(output_message)]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d14cbe1d3f508a7059b4429e9adb2efda7959b76/instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "def _record_response(\n    handler: TelemetryHandler,\n    invocation: InferenceInvocation,\n    output_message: ChatMessage,\n) -> None:\n    with _recording(\"the chat response\"):\n        _apply_token_usage(invocation, output_message)\n        if handler.should_capture_content():\n            invocation.output_messages = [to_output_message(output_message)]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b708def942ca3b37c0b4ed5cb2548c5f7c847a3b/instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86b8Rls",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bda029ee56b9b4cf48ee5d028780e75cc47f71a2/instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d14cbe1d3f508a7059b4429e9adb2efda7959b76/instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _process_chunk(self, chunk: _RunStreamChunk) -> None:\n        if isinstance(chunk, FinalAnswerStep):\n            self._self_final_output = chunk.output\n            self._self_saw_final = True\n            self._finalize_success()\n\n    def _on_stream_end(self) -> None:",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d14cbe1d3f508a7059b4429e9adb2efda7959b76/instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _process_chunk(self, chunk: _RunStreamChunk) -> None:\n        if isinstance(chunk, FinalAnswerStep):\n            self._self_final_output = chunk.output\n            self._self_saw_final = True\n\n    def _on_stream_end(self) -> None:",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bda029ee56b9b4cf48ee5d028780e75cc47f71a2/instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86dVuY9",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f9935d4d25ec74f2aec4a0e5f105e9c714491122/instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d14cbe1d3f508a7059b4429e9adb2efda7959b76/instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/c472df074576f30c1e02368ab3f41fe30026fc23"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def __next__(self) -> _RunStreamChunk:\n        try:\n            return super().__next__()\n        except StopIteration:\n            raise\n        except BaseException as error:\n            self._finish_once(error)\n            raise",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d14cbe1d3f508a7059b4429e9adb2efda7959b76/instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py"
+        },
+        "reviewed": {
+          "excerpt": "    def __next__(self) -> _RunStreamChunk:\n        try:\n            return super().__next__()\n        except BaseException as error:\n            self._finish_once(error)\n            raise",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f9935d4d25ec74f2aec4a0e5f105e9c714491122/instrumentation/opentelemetry-instrumentation-genai-smolagents/src/opentelemetry/instrumentation/genai/smolagents/patch.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86eriu6",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

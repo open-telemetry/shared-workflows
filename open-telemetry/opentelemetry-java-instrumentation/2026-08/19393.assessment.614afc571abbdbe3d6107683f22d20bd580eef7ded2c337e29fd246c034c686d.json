@@ -1,0 +1,89 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "430315a86ded7598275b11959668c5e02298283b274e949afd5c61c54c9dbb49",
+  "input_digest": "614afc571abbdbe3d6107683f22d20bd580eef7ded2c337e29fd246c034c686d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fca67d10e126e829227e8555690c75dadb2743b9/docs/instrumentation-list.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d2b5bbe22b3b8d1b51f0080c4eccb7c99db540b4/docs/instrumentation-list.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fca67d10e126e829227e8555690c75dadb2743b9/instrumentation/okhttp/okhttp-3.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d2b5bbe22b3b8d1b51f0080c4eccb7c99db540b4/instrumentation/okhttp/okhttp-3.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b2a3259dab992b3e62afc18e01526d87c9b71744"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "semantic_conventions:\n  - HTTP_CLIENT_SPANS\n  - HTTP_CLIENT_METRICS\nlibrary_link: https://lysine.dev/okhttp/\nconfigurations:",
+          "path": "instrumentation/okhttp/okhttp-3.0/metadata.yaml",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d2b5bbe22b3b8d1b51f0080c4eccb7c99db540b4/instrumentation/okhttp/okhttp-3.0/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "semantic_conventions:\n  - HTTP_CLIENT_SPANS\n  - HTTP_CLIENT_METRICS\nlibrary_link: https://github.com/lysine-dev/okhttp/\nconfigurations:",
+          "path": "instrumentation/okhttp/okhttp-3.0/metadata.yaml",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fca67d10e126e829227e8555690c75dadb2743b9/instrumentation/okhttp/okhttp-3.0/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86WSdrH",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fca67d10e126e829227e8555690c75dadb2743b9/instrumentation/okhttp/okhttp-3.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d2b5bbe22b3b8d1b51f0080c4eccb7c99db540b4/instrumentation/okhttp/okhttp-3.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b2a3259dab992b3e62afc18e01526d87c9b71744"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "semantic_conventions:\n  - HTTP_CLIENT_SPANS\n  - HTTP_CLIENT_METRICS\nlibrary_link: https://lysine.dev/okhttp/\nconfigurations:",
+          "path": "instrumentation/okhttp/okhttp-3.0/metadata.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d2b5bbe22b3b8d1b51f0080c4eccb7c99db540b4/instrumentation/okhttp/okhttp-3.0/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "semantic_conventions:\n  - HTTP_CLIENT_SPANS\n  - HTTP_CLIENT_METRICS\nlibrary_link: https://github.com/lysine-dev/okhttp/\nconfigurations:",
+          "path": "instrumentation/okhttp/okhttp-3.0/metadata.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fca67d10e126e829227e8555690c75dadb2743b9/instrumentation/okhttp/okhttp-3.0/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86WSdrh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fca67d10e126e829227e8555690c75dadb2743b9/instrumentation/okhttp/okhttp-3.0/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d2b5bbe22b3b8d1b51f0080c4eccb7c99db540b4/instrumentation/okhttp/okhttp-3.0/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b2a3259dab992b3e62afc18e01526d87c9b71744"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Provides OpenTelemetry instrumentation for [okhttp3](https://lysine.dev/okhttp/).",
+          "path": "instrumentation/okhttp/okhttp-3.0/library/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d2b5bbe22b3b8d1b51f0080c4eccb7c99db540b4/instrumentation/okhttp/okhttp-3.0/library/README.md"
+        },
+        "reviewed": {
+          "excerpt": "Provides OpenTelemetry instrumentation for [okhttp3](https://github.com/lysine-dev/okhttp/).",
+          "path": "instrumentation/okhttp/okhttp-3.0/library/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fca67d10e126e829227e8555690c75dadb2743b9/instrumentation/okhttp/okhttp-3.0/library/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86WSdrv",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

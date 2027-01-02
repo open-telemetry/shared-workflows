@@ -1,0 +1,183 @@
+{
+  "head": "d238ec0f2686d9427721a4b250db4c9ce79d9030",
+  "merge": "771329d0048c61b916b8a7fc009dfd3b0771845d",
+  "merged": "2026-12-06T19:30:57Z",
+  "missing_roots": 0,
+  "number": 1137,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "If the first received choice has index 1 and the stream closes or fails, the preallocated index-0 buffer produces a fabricated empty assistant message. Exclude buffers with no observed text chunks when constructing output messages, while preserving choices that actually emitted an empty string, and add an out-of-order partial-stream regression test.",
+      "created": "2026-11-27T03:55:32Z",
+      "hunk": "@@ -0,0 +1,135 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Stream wrappers for the legacy completions API (``completions.create``).\"\"\"\n+\n+from __future__ import annotations\n+\n+import logging\n+\n+from openai import AsyncStream, Stream\n+from openai.types import Completion, CompletionUsage\n+\n+from opentelemetry.util.genai.invocation import InferenceInvocation\n+from opentelemetry.util.genai.stream import (\n+    AsyncStreamWrapper,\n+    SyncStreamWrapper,\n+)\n+\n+from .chat_buffers import ChoiceBuffer\n+from .utils import set_completion_response\n+\n+_logger = logging.getLogger(__name__)\n+\n+\n+class _CompletionStreamMixin:\n+    \"\"\"Completion-chunk hooks shared by sync and async stream wrappers.\"\"\"\n+\n+    _self_invocation: InferenceInvocation\n+    _self_capture_content: bool\n+    _self_choice_buffers: list[ChoiceBuffer]\n+    _self_response_id: str | None\n+    _self_system_fingerprint: str | None\n+    _self_usage: CompletionUsage | None\n+\n+    def _init_state(\n+        self, invocation: InferenceInvocation, capture_content: bool\n+    ) -> None:\n+        self._self_invocation = invocation\n+        self._self_capture_content = capture_content\n+        self._self_choice_buffers = []\n+        self._self_response_id = None\n+        self._self_system_fingerprint = None\n+        self._self_usage = None\n+\n+    def _process_chunk(self, chunk: Completion) -> None:\n+        if not isinstance(chunk, Completion):\n+            # raw-response stream can be parsed into a caller-defined chunk type.\n+            _logger.debug(\n+                \"Skipping telemetry for unrecognized completion chunk type %s\",\n+                type(chunk).__name__,\n+            )\n+            return\n+\n+        # Set eagerly so the per-chunk streaming timing metrics carry\n+        # gen_ai.response.model.\n+        if self._self_invocation.response_model_name is None:\n+            self._self_invocation.response_model_name = chunk.model\n+        if self._self_response_id is None:\n+            self._self_response_id = chunk.id\n+        if chunk.system_fingerprint is not None:\n+            self._self_system_fingerprint = chunk.system_fingerprint\n+        if chunk.usage is not None:\n+            self._self_usage = chunk.usage\n+\n+        buffers = self._self_choice_buffers\n+        for choice in chunk.choices:\n+            for index in range(len(buffers), choice.index + 1):\n+                buffers.append(ChoiceBuffer(index))\n+            buffer = buffers[choice.index]\n+            # Typed as always set, but null in every chunk before the last.\n+            if choice.finish_reason is not None:\n+                buffer.finish_reason = choice.finish_reason\n+            if self._self_capture_content:\n+                buffer.append_text_content(choice.text)\n+\n+    def _on_stream_end(self) -> None:\n+        self._finalize(None)\n+\n+    def _on_stream_error(self, error: BaseException) -> None:\n+        self._finalize(error)\n+\n+    def _finalize(self, error: BaseException | None) -> None:\n+        buffers = self._self_choice_buffers\n+        set_completion_response(\n+            self._self_invocation,\n+            response_id=self._self_response_id,\n+            system_fingerprint=self._self_system_fingerprint,\n+            usage=self._self_usage,\n+            finish_reasons=[\n+                buffer.finish_reason\n+                for buffer in buffers\n+                if buffer.finish_reason is not None\n+            ],\n+            texts=[\"\".join(buffer.text_content) for buffer in buffers]\n+            if self._self_capture_content\n+            else None,",
+      "id": "PRRT_kwDOSbspP868o58o",
+      "opened": "2026-11-27T03:55:34Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/completion_wrappers.py",
+      "replies": [
+        {
+          "at": "2026-11-27T04:49:31Z",
+          "body": "fixed in 66ba6462, added a test",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1137#discussion_r4715784624"
+        }
+      ],
+      "reviewed": "fa5ae557c2a4bf9216a517e63cdd3fa6f97e93f3",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1137#discussion_r4715519889"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "After a partial read, `stream.response.close()` (or `await stream.response.aclose()` on the async wrapper at lines 128–129) bypasses telemetry finalization, leaving the span open or later marked abandoned. Add close-finalizing `response` properties using `finalize_on_close` / `finalize_on_aclose`, following `chat_wrappers.py:242–280`, and test both public close paths.",
+      "created": "2026-11-27T03:55:32Z",
+      "hunk": "@@ -0,0 +1,135 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Stream wrappers for the legacy completions API (``completions.create``).\"\"\"\n+\n+from __future__ import annotations\n+\n+import logging\n+\n+from openai import AsyncStream, Stream\n+from openai.types import Completion, CompletionUsage\n+\n+from opentelemetry.util.genai.invocation import InferenceInvocation\n+from opentelemetry.util.genai.stream import (\n+    AsyncStreamWrapper,\n+    SyncStreamWrapper,\n+)\n+\n+from .chat_buffers import ChoiceBuffer\n+from .utils import set_completion_response\n+\n+_logger = logging.getLogger(__name__)\n+\n+\n+class _CompletionStreamMixin:\n+    \"\"\"Completion-chunk hooks shared by sync and async stream wrappers.\"\"\"\n+\n+    _self_invocation: InferenceInvocation\n+    _self_capture_content: bool\n+    _self_choice_buffers: list[ChoiceBuffer]\n+    _self_response_id: str | None\n+    _self_system_fingerprint: str | None\n+    _self_usage: CompletionUsage | None\n+\n+    def _init_state(\n+        self, invocation: InferenceInvocation, capture_content: bool\n+    ) -> None:\n+        self._self_invocation = invocation\n+        self._self_capture_content = capture_content\n+        self._self_choice_buffers = []\n+        self._self_response_id = None\n+        self._self_system_fingerprint = None\n+        self._self_usage = None\n+\n+    def _process_chunk(self, chunk: Completion) -> None:\n+        if not isinstance(chunk, Completion):\n+            # raw-response stream can be parsed into a caller-defined chunk type.\n+            _logger.debug(\n+                \"Skipping telemetry for unrecognized completion chunk type %s\",\n+                type(chunk).__name__,\n+            )\n+            return\n+\n+        # Set eagerly so the per-chunk streaming timing metrics carry\n+        # gen_ai.response.model.\n+        if self._self_invocation.response_model_name is None:\n+            self._self_invocation.response_model_name = chunk.model\n+        if self._self_response_id is None:\n+            self._self_response_id = chunk.id\n+        if chunk.system_fingerprint is not None:\n+            self._self_system_fingerprint = chunk.system_fingerprint\n+        if chunk.usage is not None:\n+            self._self_usage = chunk.usage\n+\n+        buffers = self._self_choice_buffers\n+        for choice in chunk.choices:\n+            for index in range(len(buffers), choice.index + 1):\n+                buffers.append(ChoiceBuffer(index))\n+            buffer = buffers[choice.index]\n+            # Typed as always set, but null in every chunk before the last.\n+            if choice.finish_reason is not None:\n+                buffer.finish_reason = choice.finish_reason\n+            if self._self_capture_content:\n+                buffer.append_text_content(choice.text)\n+\n+    def _on_stream_end(self) -> None:\n+        self._finalize(None)\n+\n+    def _on_stream_error(self, error: BaseException) -> None:\n+        self._finalize(error)\n+\n+    def _finalize(self, error: BaseException | None) -> None:\n+        buffers = self._self_choice_buffers\n+        set_completion_response(\n+            self._self_invocation,\n+            response_id=self._self_response_id,\n+            system_fingerprint=self._self_system_fingerprint,\n+            usage=self._self_usage,\n+            finish_reasons=[\n+                buffer.finish_reason\n+                for buffer in buffers\n+                if buffer.finish_reason is not None\n+            ],\n+            texts=[\"\".join(buffer.text_content) for buffer in buffers]\n+            if self._self_capture_content\n+            else None,\n+        )\n+        if error is None:\n+            self._self_invocation.stop()\n+        else:\n+            self._self_invocation.fail(error)\n+\n+\n+class CompletionStreamWrapper(\n+    _CompletionStreamMixin,\n+    SyncStreamWrapper[Completion],\n+):\n+    def __init__(\n+        self,\n+        stream: Stream[Completion],\n+        invocation: InferenceInvocation,\n+        capture_content: bool,\n+    ) -> None:\n+        super().__init__(stream, invocation=invocation)\n+        self._init_state(invocation, capture_content)",
+      "id": "PRRT_kwDOSbspP868o58v",
+      "opened": "2026-11-27T03:55:34Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/completion_wrappers.py",
+      "replies": [
+        {
+          "at": "2026-11-27T04:49:41Z",
+          "body": "fixed in 66ba6462, added tests for sync and async",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1137#discussion_r4715785588"
+        }
+      ],
+      "reviewed": "fa5ae557c2a4bf9216a517e63cdd3fa6f97e93f3",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1137#discussion_r4715519903"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "For `completions.with_streaming_response.create(stream=False)`, this synchronous parse eagerly [reads the body](https://github.com/openai/openai-python/blob/f2b2399c8615bcc667660b5a014b8f34792e37c5/src/openai/_response.py#L318-L324) before the caller receives it; the async branch at lines 319–320 instead ends the span before response data or later read errors can be recorded. Preserve both paths with a transparent, lazy response proxy that observes the caller's parse/read/close and finalizes then, rather than parsing or stopping inside `create()`. Add regression tests for an unread body on entry, response attributes after parsing, and body-read failures.",
+      "created": "2026-11-27T03:55:33Z",
+      "hunk": "@@ -227,20 +303,39 @@ def _set_response_properties(\n         set_chat_usage(invocation=chat_invocation, usage=result.usage)\n \n     if getattr(result, \"system_fingerprint\", None):\n-        chat_invocation.attributes.update(\n-            {\n-                OpenAIAttributes.OPENAI_RESPONSE_SYSTEM_FINGERPRINT: result.system_fingerprint\n-            },\n-        )\n-        chat_invocation.metric_attributes.update(\n-            {\n-                OpenAIAttributes.OPENAI_RESPONSE_SYSTEM_FINGERPRINT: result.system_fingerprint\n-            },\n-        )\n+        set_system_fingerprint(chat_invocation, result.system_fingerprint)\n \n     return chat_invocation\n \n \n+def _stop_completion(\n+    invocation: InferenceInvocation,\n+    result: Completion | ParsableResponse,\n+) -> None:\n+    if isinstance(result, ParsableResponse):\n+        if inspect.iscoroutinefunction(result.parse):\n+            # Async with_streaming_response: the caller awaits parse(), which\n+            # reads the body, so there is nothing to record yet.\n+            invocation.stop()\n+            return\n+        # with_raw_response: parse() memoizes its result, so the caller's own\n+        # parse() returns the same object.\n+        result = result.parse()",
+      "id": "PRRT_kwDOSbspP868o584",
+      "opened": "2026-11-27T03:55:34Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+      "replies": [
+        {
+          "at": "2026-11-27T04:49:43Z",
+          "body": "left as is, the chat code does the same thing today",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1137#discussion_r4715785742"
+        }
+      ],
+      "reviewed": "fa5ae557c2a4bf9216a517e63cdd3fa6f97e93f3",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1137#discussion_r4715519927"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "These fixtures are explicitly AI-generated placeholders, so the public-API replay tests can pass against Completion payloads that OpenAI never returns. Please replace them with sanitized provider recordings, or mark them as documented-shape synthetic fixtures with the matching OpenAI schema reference; the same TODO appears in `tests/cassettes/test_completion_streaming.yaml:1` and `tests/cassettes/test_completion_404.yaml:1`.",
+      "created": "2026-11-27T03:55:33Z",
+      "hunk": "@@ -0,0 +1,61 @@\n+# TODO: this is generated by AI, re-record",
+      "id": "PRRT_kwDOSbspP868o59H",
+      "opened": "2026-11-27T03:55:34Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/cassettes/test_completion_with_content.yaml",
+      "replies": [
+        {
+          "at": "2026-11-27T04:49:45Z",
+          "body": "tracked in #1139",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1137#discussion_r4715785931"
+        }
+      ],
+      "reviewed": "fa5ae557c2a4bf9216a517e63cdd3fa6f97e93f3",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1137#discussion_r4715519950"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This scenario only calls the non-streaming API, leaving `gen_ai.request.stream` and both chunk-timing metrics outside conformance validation. Extend this already-registered scenario to drain the streaming cassette too, update its expected span count, and assert the stream flag and timing metrics, following `tests/conformance/inference_streaming.py` and the [conformance rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#conformance-tests).",
+      "created": "2026-11-27T03:55:33Z",
+      "hunk": "@@ -0,0 +1,47 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Conformance scenario: openai legacy completion (text_completion).\"\"\"\n+\n+from __future__ import annotations\n+\n+from typing import Any\n+\n+from openai import OpenAI\n+\n+from opentelemetry.instrumentation.genai.openai import OpenAIInstrumentor\n+from opentelemetry.sdk._logs import LoggerProvider\n+from opentelemetry.sdk.metrics import MeterProvider\n+from opentelemetry.sdk.trace import TracerProvider\n+from opentelemetry.test_util_genai.conformance import Scenario\n+from opentelemetry.test_util_genai.instrumentor import instrument\n+\n+\n+class TextCompletionScenario(Scenario):\n+    expected_spans = {\"text_completion\": 1}\n+    expected_metrics = (\n+        \"gen_ai.client.operation.duration\",\n+        \"gen_ai.client.token.usage\",\n+    )\n+\n+    def run(\n+        self,\n+        *,\n+        tracer_provider: TracerProvider,\n+        meter_provider: MeterProvider,\n+        logger_provider: LoggerProvider,\n+        vcr: Any,\n+    ) -> None:\n+        with instrument(\n+            OpenAIInstrumentor(),\n+            tracer_provider=tracer_provider,\n+            logger_provider=logger_provider,\n+            meter_provider=meter_provider,\n+            content_capture=\"SPAN_ONLY\",\n+        ):\n+            with vcr.use_cassette(\"test_completion_with_content.yaml\"):\n+                OpenAI().completions.create(\n+                    model=\"gpt-3.5-turbo-instruct\",\n+                    prompt=\"Say this is a test\",\n+                    max_tokens=16,\n+                )",
+      "id": "PRRT_kwDOSbspP868o59R",
+      "opened": "2026-11-27T03:55:34Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/conformance/text_completion.py",
+      "replies": [
+        {
+          "at": "2026-11-27T04:49:47Z",
+          "body": "done in f69d0253",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1137#discussion_r4715786084"
+        }
+      ],
+      "reviewed": "fa5ae557c2a4bf9216a517e63cdd3fa6f97e93f3",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1137#discussion_r4715519967"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "With `completions.with_raw_response.create(stream=True)`, the SDK closes the HTTP response before reraising a mid-stream error. The close hook ends the span as successful, so the iterator can’t record the error afterward. Could we let the iterator own finalization while a read is in progress, and keep the close hook for callers who close the response early?",
+      "created": "2026-11-30T17:48:09Z",
+      "hunk": "@@ -155,6 +170,67 @@ def async_chat_completions_stream(\n     return AsyncChatStreamManagerWrapper(wrapped(*args, **kwargs))\n \n \n+def completions_create(\n+    handler: TelemetryHandler,\n+) -> Callable[..., Completion | Stream[Completion] | CompletionStreamWrapper]:\n+    \"\"\"Wrap the legacy ``Completions.create`` to trace it as text_completion.\"\"\"\n+\n+    def traced_method(\n+        wrapped: Callable[..., Completion | Stream[Completion]],\n+        instance: LegacyCompletions,\n+        args: tuple[Any, ...],\n+        kwargs: dict[str, Any],\n+    ) -> Completion | Stream[Completion] | CompletionStreamWrapper:\n+        invocation = create_completion_invocation(handler, kwargs, instance)\n+        with invocation.activate():\n+            result = wrapped(*args, **kwargs)\n+            if is_streaming(kwargs):\n+                return wrap_stream_result(",
+      "id": "PRRT_kwDOSbspP869pms-",
+      "opened": "2026-11-30T17:48:10Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/patch.py",
+      "replies": [
+        {
+          "at": "2026-12-05T05:51:42Z",
+          "body": "Thanks, you're right. I reproduced it: on openai 2.x and 3.x, `Stream.__stream__` closes the response in a `finally` before it re-raises, and on the raw-response path that close ran the success path first. On openai 1.26 and 1.99 it doesn't happen.\n\nFixed in ac47f3db the way you suggested: the completion stream wrappers mark a read as in progress, and the success path waits while one is running, so the read records the error itself. Closing the stream or its `.response` early still finalizes through the close hook. The new tests (361c989d, sync and async) failed before the fix on 2.54 and 3.42 and pass now, and the full openai suites pass on oldest, v1, v2 and latest.\n\nChat has the same behavior on main: `chat.completions.with_raw_response.create(stream=True)` loses a mid-read error on 2.x and 3.x. I left it out of this PR to keep it to one change. Happy to open a separate issue or PR for it.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1137#discussion_r4809398843"
+        },
+        {
+          "at": "2026-12-06T19:12:37Z",
+          "body": "tracked in #1189",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1137#discussion_r4818340486"
+        }
+      ],
+      "reviewed": "f69d02537b5b5375dff2ac99be833fb8c0fd6cd7",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1137#discussion_r4743161156"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "If `stream.response.close()` raises, the close proxy still runs the success callback before the activation context handles the exception, so the span ends without recording the failure. The same issue affects errors or cancellation in `await stream.response.aclose()` at line 193. Make the shared close helpers error-aware, fail on `BaseException`, and stop only after successful cleanup; test both public response-close paths.",
+      "created": "2026-12-05T06:08:29Z",
+      "hunk": "@@ -0,0 +1,201 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Stream wrappers for the legacy completions API (``completions.create``).\"\"\"\n+\n+from __future__ import annotations\n+\n+import logging\n+from collections.abc import Awaitable, Callable\n+\n+from openai import AsyncStream, Stream\n+from openai.types import Completion, CompletionUsage\n+\n+from opentelemetry.util.genai.invocation import InferenceInvocation\n+from opentelemetry.util.genai.stream import (\n+    AsyncStreamWrapper,\n+    SyncStreamWrapper,\n+    finalize_on_aclose,\n+    finalize_on_close,\n+)\n+\n+from ._raw_response import _http_lib\n+from .chat_buffers import ChoiceBuffer\n+from .utils import set_completion_response\n+\n+_logger = logging.getLogger(__name__)\n+\n+\n+class _CompletionStreamMixin:\n+    \"\"\"Completion-chunk hooks shared by sync and async stream wrappers.\"\"\"\n+\n+    _self_invocation: InferenceInvocation\n+    _self_capture_content: bool\n+    _self_choice_buffers: list[ChoiceBuffer]\n+    _self_response_id: str | None\n+    _self_system_fingerprint: str | None\n+    _self_usage: CompletionUsage | None\n+    # True while the SDK stream is producing a chunk.\n+    _self_reading: bool\n+\n+    def _init_state(\n+        self, invocation: InferenceInvocation, capture_content: bool\n+    ) -> None:\n+        self._self_invocation = invocation\n+        self._self_capture_content = capture_content\n+        self._self_choice_buffers = []\n+        self._self_response_id = None\n+        self._self_system_fingerprint = None\n+        self._self_usage = None\n+        self._self_reading = False\n+\n+    def _process_chunk(self, chunk: Completion) -> None:\n+        if not isinstance(chunk, Completion):\n+            # raw-response stream can be parsed into a caller-defined chunk type.\n+            _logger.debug(\n+                \"Skipping telemetry for unrecognized completion chunk type %s\",\n+                type(chunk).__name__,\n+            )\n+            return\n+\n+        # Set eagerly so the per-chunk streaming timing metrics carry\n+        # gen_ai.response.model.\n+        if self._self_invocation.response_model_name is None:\n+            self._self_invocation.response_model_name = chunk.model\n+        if self._self_response_id is None:\n+            self._self_response_id = chunk.id\n+        if chunk.system_fingerprint is not None:\n+            self._self_system_fingerprint = chunk.system_fingerprint\n+        if chunk.usage is not None:\n+            self._self_usage = chunk.usage\n+\n+        buffers = self._self_choice_buffers\n+        for choice in chunk.choices:\n+            for index in range(len(buffers), choice.index + 1):\n+                buffers.append(ChoiceBuffer(index))\n+            buffer = buffers[choice.index]\n+            # Typed as always set, but null in every chunk before the last.\n+            if choice.finish_reason is not None:\n+                buffer.finish_reason = choice.finish_reason\n+            if self._self_capture_content:\n+                buffer.append_text_content(choice.text)\n+\n+    def _on_stream_end(self) -> None:\n+        self._finalize(None)\n+\n+    def _on_stream_error(self, error: BaseException) -> None:\n+        self._finalize(error)\n+\n+    def _finalize(self, error: BaseException | None) -> None:\n+        buffers = self._self_choice_buffers\n+        set_completion_response(\n+            self._self_invocation,\n+            response_id=self._self_response_id,\n+            system_fingerprint=self._self_system_fingerprint,\n+            usage=self._self_usage,\n+            finish_reasons=[\n+                buffer.finish_reason\n+                for buffer in buffers\n+                if buffer.finish_reason is not None\n+            ],\n+            # Buffers are allocated up to the highest index seen, so one with\n+            # no chunks belongs to a choice that never arrived.\n+            texts=[\n+                \"\".join(buffer.text_content)\n+                for buffer in buffers\n+                if buffer.text_content\n+            ]\n+            if self._self_capture_content\n+            else None,\n+        )\n+        if error is None:\n+            self._self_invocation.stop()\n+        else:\n+            self._self_invocation.fail(error)\n+\n+\n+class CompletionStreamWrapper(\n+    _CompletionStreamMixin,\n+    SyncStreamWrapper[Completion],\n+):\n+    def __init__(\n+        self,\n+        stream: Stream[Completion],\n+        invocation: InferenceInvocation,\n+        capture_content: bool,\n+    ) -> None:\n+        super().__init__(stream, invocation=invocation)\n+        self._init_state(invocation, capture_content)\n+\n+    def _advance(self, read: Callable[[], Completion]) -> Completion:\n+        def tracked_read() -> Completion:\n+            self._self_reading = True\n+            try:\n+                return read()\n+            finally:\n+                self._self_reading = False\n+\n+        return super()._advance(tracked_read)\n+\n+    def _finalize_success(self) -> None:\n+        # The SDK closes the HTTP response inside a read before it re-raises a\n+        # mid-stream error, which runs the raw-response close hook. The read\n+        # finalizes with its own outcome instead.\n+        if not self._self_reading:\n+            super()._finalize_success()\n+\n+    @property\n+    def response(self) -> _http_lib.Response:\n+        # A caller can close this HTTP response instead of the stream, so\n+        # that close has to finalize telemetry too.\n+        return finalize_on_close(\n+            self._self_stream.response,\n+            self._finalize_success,",
+      "id": "PRRT_kwDOSbspP87ACaMW",
+      "opened": "2026-12-05T06:08:30Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/completion_wrappers.py",
+      "replies": [
+        {
+          "at": "2026-12-05T18:32:04Z",
+          "body": "This comes from the shared close helper in util-genai, which chat, responses and anthropic use the same way, so I'm leaving it out of this PR.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1137#discussion_r4812680622"
+        }
+      ],
+      "reviewed": "ac47f3dbaa9f803bd12e5fd1963095db0bb7beef",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1137#discussion_r4809460260"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Tuple prompts such as `prompt=(\"first\", \"second\")` fall through to `return []`, silently omitting input messages when content capture is enabled. The SDK's [default-branch signature](https://github.com/openai/openai-python/blob/3098933be4ed4bd7fb4f7261679a8fc5c4fe8f26/src/openai/resources/completions.py#L51-L57) accepts string sequences. Handle those sequences while continuing to skip token IDs and unconsumed iterators, and add a tuple-prompt regression test.",
+      "created": "2026-12-05T06:08:29Z",
+      "hunk": "@@ -240,6 +260,85 @@ def create_chat_invocation(\n     return invocation\n \n \n+def create_completion_invocation(\n+    handler: TelemetryHandler,\n+    kwargs: Mapping[str, Any],\n+    client_instance: Completions | AsyncCompletions,\n+) -> InferenceInvocation:\n+    invocation = _create_inference_invocation(\n+        handler,\n+        kwargs,\n+        client_instance,\n+        GenAIAttributes.GenAiOperationNameValues.TEXT_COMPLETION.value,\n+    )\n+    if invocation.should_capture_content:\n+        invocation.input_messages = _prompt_to_input_messages(\n+            kwargs.get(\"prompt\")\n+        )\n+    return invocation\n+\n+\n+def _prompt_to_input_messages(\n+    prompt: str | list[str] | Iterable[int] | Iterable[Iterable[int]] | None,\n+) -> list[InputMessage]:\n+    # Token-id prompts carry no text. Only a list is walked: the SDK accepts\n+    # any iterable and consumes it itself, after this runs.\n+    if isinstance(prompt, str):\n+        prompts = [prompt]\n+    elif isinstance(prompt, list):\n+        prompts = [item for item in prompt if isinstance(item, str)]",
+      "id": "PRRT_kwDOSbspP87ACaMh",
+      "opened": "2026-12-05T06:08:30Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/utils.py",
+      "replies": [
+        {
+          "at": "2026-12-05T18:32:05Z",
+          "body": "Fixed in d238ec0f: any sequence of strings is now recorded, with a tuple test in e96e935f.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1137#discussion_r4812680755"
+        }
+      ],
+      "reviewed": "ac47f3dbaa9f803bd12e5fd1963095db0bb7beef",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1137#discussion_r4809460281"
+    }
+  ]
+}

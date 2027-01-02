@@ -1,0 +1,40 @@
+{
+  "head": "899c0ec92b2107aca9efb24767c66e841ef53d32",
+  "merge": "f8e81b6b948add78fa18ace1bdb6251a6db22676",
+  "merged": "2026-12-23T13:02:56Z",
+  "missing_roots": 0,
+  "number": 21457,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "could you add a comment explaining why the removal is necessary",
+      "created": "2026-11-25T14:02:16Z",
+      "hunk": "@@ -36,6 +37,7 @@ public HttpHeaders inject(HttpHeaders original, Context context) {\n             headerMap,\n             (carrier, key, value) -> {\n               if (carrier != null) {\n+                carrier.remove(key);",
+      "id": "PRRT_kwDODJKVX8677zVH",
+      "opened": "2026-11-25T14:02:16Z",
+      "path": "instrumentation/java-http-client/library/src/main/java/io/opentelemetry/instrumentation/javahttpclient/internal/HttpHeadersSetter.java",
+      "replies": [],
+      "reviewed": "6cbc96826f5ebb1378040cd59b87e546842c9fea",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21457#discussion_r4696019848"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "Perhaps it would be better to hardcode the names of headers that you wish to set like `Traceparent`\n`headers.put(\"Traceparent\", \"00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01\");` This test is only going to run with the default propagators anyway so the field list won't change. I didn't try running this test but I'd guess that it'll also set `Baggage` which won't get overwritten because there is no baggage. Will that produce some sort of error when the baggage is parsed? If so consider whether that is really useful.",
+      "created": "2026-11-25T14:10:41Z",
+      "hunk": "@@ -173,4 +176,31 @@ void cancelRequest() throws InterruptedException {\n                     .hasAttributesSatisfyingExactly(\n                         equalTo(stringKey(\"throwable\"), CancellationException.class.getName()))));\n   }\n+\n+  @Test\n+  void requestWithMixedCaseExistingTracingHeaders() throws IOException, InterruptedException {\n+    String method = \"GET\";\n+    URI uri = resolveAddress(\"/success\");\n+\n+    Map<String, String> headers = new HashMap<>();\n+    for (String field :\n+        testing.getOpenTelemetry().getPropagators().getTextMapPropagator().fields()) {\n+      String capitalized = field.substring(0, 1).toUpperCase(Locale.ROOT) + field.substring(1);\n+      String value =\n+          field.equals(\"traceparent\")\n+              ? \"00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01\"\n+              : \"12345789\";\n+      headers.put(capitalized, value);\n+    }",
+      "id": "PRRT_kwDODJKVX8678DXG",
+      "opened": "2026-11-25T14:10:41Z",
+      "path": "instrumentation/java-http-client/testing/src/main/java/io/opentelemetry/instrumentation/javahttpclient/AbstractJavaHttpClientTest.java",
+      "replies": [],
+      "reviewed": "6cbc96826f5ebb1378040cd59b87e546842c9fea",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21457#discussion_r4696128091"
+    }
+  ]
+}

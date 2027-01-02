@@ -1,0 +1,72 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "bfbeb8a5a2a3021837132b4b96ddcec830ae1cb81dd7438363d0d65a430c347d",
+  "input_digest": "975b6d847fadb6b189291dd82d6ca42368682ceb4afead3bbd02e6444bd27464",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/821e3dfd18ab801dc26cea0acbbbb516f6631b03/scenarios/http/java/restlet/obi/server/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5136c83525a6f7a7b2faf8adf295d2522f887f29/scenarios/http/java/restlet/obi/server/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/535a32c90d9c8ac97a90293093ab9505386b1c96"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    \"host\": {\n      \"identity\": [\n        \"host.id\"\n      ],\n      \"description\": [\n        \"host.name\",\n        \"host.type\"\n      ]\n    },",
+          "path": "scenarios/http/java/restlet/obi/server/data.json",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5136c83525a6f7a7b2faf8adf295d2522f887f29/scenarios/http/java/restlet/obi/server/data.json"
+        },
+        "reviewed": {
+          "excerpt": "    \"host\": {\n      \"identity\": [\n        \"host.id\"\n      ],\n      \"description\": [\n        \"host.name\"\n      ]\n    },",
+          "path": "scenarios/http/java/restlet/obi/server/data.json",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/821e3dfd18ab801dc26cea0acbbbb516f6631b03/scenarios/http/java/restlet/obi/server/data.json"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DKOlm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/38f2555604ad1a722186e543fa1591c0bc2f6b4e/scenarios/http/java/restlet/opentelemetry-javaagent/server/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5136c83525a6f7a7b2faf8adf295d2522f887f29/scenarios/http/java/restlet/opentelemetry-javaagent/server/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/b440a6659e1ad196d1ce26e8b0fe8f54b008b9ac"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "env:\n  # Keep Java runtime metrics out of this HTTP-only conformance report.\n  OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED: \"false\"\n\nweaver:\n  config: ../../../../../../tools/java/weaver.toml",
+          "path": "scenarios/http/java/restlet/opentelemetry-javaagent/server/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5136c83525a6f7a7b2faf8adf295d2522f887f29/scenarios/http/java/restlet/opentelemetry-javaagent/server/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "env:\n  # Keep Java runtime metrics out of this HTTP-only conformance report.\n  OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED: \"false\"\n  # Restlet 2.7 uses Jetty as its default HTTP connector.\n  OTEL_INSTRUMENTATION_JETTY_ENABLED: \"false\"\n\nweaver:\n  config: ../../../../../../tools/java/weaver.toml",
+          "path": "scenarios/http/java/restlet/opentelemetry-javaagent/server/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/38f2555604ad1a722186e543fa1591c0bc2f6b4e/scenarios/http/java/restlet/opentelemetry-javaagent/server/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DTR8x",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b440a6659e1ad196d1ce26e8b0fe8f54b008b9ac/scenarios/http/java/restlet/opentelemetry-javaagent/server/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5136c83525a6f7a7b2faf8adf295d2522f887f29/scenarios/http/java/restlet/opentelemetry-javaagent/server/conformance.yaml"
+      ],
+      "id": "PRRT_kwDOTuzK5c7DTV7c",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

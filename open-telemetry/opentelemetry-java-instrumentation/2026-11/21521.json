@@ -1,0 +1,52 @@
+{
+  "head": "7a42f981c84e6b23dca8fe04163421af20ca158e",
+  "merge": "626859f30f4fbc55fcd6588bf0a418fda986dc67",
+  "merged": "2026-11-28T18:13:37Z",
+  "missing_roots": 0,
+  "number": 21521,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "I think I'd delete these tests since they don't represent a realistic scenario. Only one of the callback methods is ever invoked, there is no possibility for a race. The instrumentation changes are fine.",
+      "created": "2026-11-26T09:51:37Z",
+      "hunk": "@@ -0,0 +1,87 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.apachehttpasyncclient.v4_1;\n+\n+import static java.util.concurrent.TimeUnit.SECONDS;\n+import static org.assertj.core.api.Assertions.assertThat;\n+import static org.mockito.Mockito.mock;\n+import static org.mockito.Mockito.times;\n+import static org.mockito.Mockito.verify;\n+import static org.mockito.Mockito.when;\n+\n+import io.opentelemetry.context.Context;\n+import io.opentelemetry.javaagent.instrumentation.apachehttpasyncclient.v4_1.ApacheHttpAsyncClientInstrumentation.DelegatingRequestProducer;\n+import io.opentelemetry.javaagent.instrumentation.apachehttpasyncclient.v4_1.ApacheHttpAsyncClientInstrumentation.WrappedFutureCallback;\n+import java.util.concurrent.CompletableFuture;\n+import java.util.concurrent.CountDownLatch;\n+import java.util.concurrent.atomic.AtomicBoolean;\n+import org.apache.http.HttpHost;\n+import org.apache.http.message.BasicHttpRequest;\n+import org.apache.http.nio.protocol.HttpAsyncRequestProducer;\n+import org.apache.http.protocol.HttpContext;\n+import org.apache.http.protocol.HttpCoreContext;\n+import org.junit.jupiter.api.Test;\n+\n+class ApacheHttpAsyncClientStateTest {",
+      "id": "PRRT_kwDODJKVX868UCSz",
+      "opened": "2026-11-26T09:51:37Z",
+      "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientStateTest.java",
+      "replies": [
+        {
+          "at": "2026-11-26T22:27:20Z",
+          "body": "Removed the tests and their Gradle setup in both Apache modules. The tests called the wrapper directly and bypassed Apache's future.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21521#discussion_r4713846301"
+        }
+      ],
+      "reviewed": "5d80c123f2f4a95cbf8029f66050e788c58f5825",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21521#discussion_r4706525751"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "can it really reenter?",
+      "created": "2026-11-26T09:51:51Z",
+      "hunk": "@@ -162,9 +162,10 @@ public WrappedFutureCallback(\n     }\n \n     private void endSpan(Exception exception) {\n-      // context is null here when the span creation was suppressed\n-      if (context != null) {\n-        instrumenter().end(context, otelRequest, getResponseFromHttpContext(), exception);\n+      // Claim the complete state before response getters or completion work can reenter.",
+      "id": "PRRT_kwDODJKVX868UCpx",
+      "opened": "2026-11-26T09:51:51Z",
+      "path": "instrumentation/apache-httpasyncclient-4.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/apachehttpasyncclient/v4_1/ApacheHttpAsyncClientInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-11-26T22:27:20Z",
+          "body": "Not through Apache's futures. They mark the operation done before invoking the terminal callback, so cancellation can't invoke it again. I kept the volatile snapshot and removed the extra guard.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21521#discussion_r4713846305"
+        }
+      ],
+      "reviewed": "5d80c123f2f4a95cbf8029f66050e788c58f5825",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21521#discussion_r4706528221"
+    }
+  ]
+}

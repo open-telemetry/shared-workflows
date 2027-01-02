@@ -1,0 +1,36 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "f9f1dd81a3806b54ba52c99d7046acf11f79cab277e17bb1cde008da482cbbbe",
+  "input_digest": "4f7e5b7d21ce3180e7a4fa8685d7670748134c669d0f60337ac03a2dcf0be17c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5c7a4c9c56b04f102b9b8089323619e39460deaa/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/17d96afbc5224598f83070dacb33f200013bbc96/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/17d96afbc5224598f83070dacb33f200013bbc96",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8b69924a6009fe9238d1b07f867e11ba2c679adf"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "### ⚠️ Breaking changes\n\n- The Java agent adds enabled baggage and selected resource attributes to Logback event MDC even\n  when the application supplies a trace ID. Selected resource attributes also appear on events\n  without captured context, such as manually constructed events read before logger dispatch.",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/17d96afbc5224598f83070dacb33f200013bbc96/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "### ⚠️ Breaking changes\n\n- Kubernetes client experimental span attributes now use `kubernetes_client.object.namespace` and\n  `kubernetes_client.object.name` instead of `kubernetes-client.namespace` and\n  `kubernetes-client.name`.\n\n- The Java agent adds enabled baggage and selected resource attributes to Logback event MDC even\n  when the application supplies a trace ID. Selected resource attributes also appear on events\n  without captured context, such as manually constructed events read before logger dispatch.",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5c7a4c9c56b04f102b9b8089323619e39460deaa/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87FMJth",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "416bc5b4cbedce74664303fe873932da9ba9cde46d267fe1d0bcca032b91ad47",
+  "input_digest": "5e86b2fe5c10e687299274d8919e26b45a94d05faa3d25899741a8dd047cdd22",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/827f8c028f99d99e3cb1c460bcfc129b50c32a19/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/DbExecution.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/978648bdd90ca3efcd20030c0fb3453d077d58d4/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/R2dbcServerTarget.java"
+      ],
+      "id": "PRRT_kwDODJKVX86fTOj5",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/827f8c028f99d99e3cb1c460bcfc129b50c32a19/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/DbExecution.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/978648bdd90ca3efcd20030c0fb3453d077d58d4/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/DbExecution.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/978648bdd90ca3efcd20030c0fb3453d077d58d4/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/R2dbcConnectionInfo.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    String driver =\n        factoryOptions.hasOption(DRIVER) ? (String) factoryOptions.getValue(DRIVER) : null;\n    String protocol =\n        factoryOptions.hasOption(PROTOCOL) ? (String) factoryOptions.getValue(PROTOCOL) : null;\n    String resolvedDriver = resolveDriver(driver, protocol);\n    String resolvedProtocol = resolveProtocol(driver, protocol);\n    this.systemName = resolveDbSystemName(driver, protocol);",
+          "path": "instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/R2dbcConnectionInfo.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/978648bdd90ca3efcd20030c0fb3453d077d58d4/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/R2dbcConnectionInfo.java"
+        },
+        "reviewed": {
+          "excerpt": "    String driver =\n        factoryOptions.hasOption(DRIVER) ? (String) factoryOptions.getValue(DRIVER) : null;\n    String protocol =\n        factoryOptions.hasOption(PROTOCOL) ? (String) factoryOptions.getValue(PROTOCOL) : null;\n    String resolvedDriver = resolveDriver(driver, protocol);\n    String resolvedProtocol = resolveProtocol(driver, protocol);\n    this.systemName = resolveDbSystemName(resolvedDriver);",
+          "path": "instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/DbExecution.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/827f8c028f99d99e3cb1c460bcfc129b50c32a19/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/DbExecution.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fTOkV",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/827f8c028f99d99e3cb1c460bcfc129b50c32a19/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/DbExecution.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/978648bdd90ca3efcd20030c0fb3453d077d58d4/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/R2dbcServerTarget.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (host.startsWith(\"[\")) {\n      int closingBracket = host.indexOf(']');\n      if (closingBracket < 0 || host.indexOf(']', closingBracket + 1) >= 0) {\n        return null;\n      }\n      String bracketedHost = host.substring(1, closingBracket);\n      if (bracketedHost.indexOf(':') < 0) {\n        return null;\n      }\n      String rest = host.substring(closingBracket + 1);\n      Integer port =\n          rest.isEmpty() ? serverPort : parsePort(rest.startsWith(\":\") ? rest.substring(1) : \"\");\n      return !rest.isEmpty() && port == null ? null : new ParsedEndpoint(bracketedHost, port);\n    }",
+          "path": "instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/R2dbcServerTarget.java",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/978648bdd90ca3efcd20030c0fb3453d077d58d4/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/R2dbcServerTarget.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (host.startsWith(\"[\")) {\n      int closingBracket = host.indexOf(']');\n      if (closingBracket < 0 || host.indexOf(']', closingBracket + 1) >= 0) {\n        return null;\n      }\n      String rest = host.substring(closingBracket + 1);\n      Integer port =\n          rest.isEmpty() ? serverPort : parsePort(rest.startsWith(\":\") ? rest.substring(1) : \"\");\n      return !rest.isEmpty() && port == null\n          ? null\n          : new ParsedEndpoint(host.substring(1, closingBracket), port);\n    }",
+          "path": "instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/DbExecution.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/827f8c028f99d99e3cb1c460bcfc129b50c32a19/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/DbExecution.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fTOkw",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fea33df10c12e97c1f8ab7a3f08fdc754b266679/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/DbExecution.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fea33df10c12e97c1f8ab7a3f08fdc754b266679/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/TraceProxyListener.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/978648bdd90ca3efcd20030c0fb3453d077d58d4/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/DbExecution.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/978648bdd90ca3efcd20030c0fb3453d077d58d4/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/TraceProxyListener.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/978648bdd90ca3efcd20030c0fb3453d077d58d4/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/R2dbcConnectionInfo.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private final R2dbcConnectionInfo connectionInfo;\n\n  public TraceProxyListener(\n      Instrumenter<DbExecution, Void> instrumenter, ConnectionFactoryOptions factoryOptions) {\n    this.instrumenter = instrumenter;\n    this.connectionInfo = new R2dbcConnectionInfo(factoryOptions);\n  }\n\n  @Override\n  public void beforeQuery(QueryExecutionInfo queryInfo) {\n    Context parentContext = Context.current();\n    DbExecution dbExecution = new DbExecution(queryInfo, connectionInfo);",
+          "path": "instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/TraceProxyListener.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/978648bdd90ca3efcd20030c0fb3453d077d58d4/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/TraceProxyListener.java"
+        },
+        "reviewed": {
+          "excerpt": "  private final ConnectionFactoryOptions factoryOptions;\n\n  public TraceProxyListener(\n      Instrumenter<DbExecution, Void> instrumenter, ConnectionFactoryOptions factoryOptions) {\n    this.instrumenter = instrumenter;\n    this.factoryOptions = factoryOptions;\n  }\n\n  @Override\n  public void beforeQuery(QueryExecutionInfo queryInfo) {\n    Context parentContext = Context.current();\n    DbExecution dbExecution = new DbExecution(queryInfo, factoryOptions);",
+          "path": "instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/TraceProxyListener.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fea33df10c12e97c1f8ab7a3f08fdc754b266679/instrumentation/r2dbc-1.0/library/src/main/java/io/opentelemetry/instrumentation/r2dbc/v1_0/internal/TraceProxyListener.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86fVxyF",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86g-5CO",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

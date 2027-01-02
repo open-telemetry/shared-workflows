@@ -1,0 +1,31 @@
+{
+  "head": "3a0a765df569e36d6e7ef65e7ea701a15187af20",
+  "merge": "3c1786fcec53f33d1f98abc054f1e3427365feaf",
+  "merged": "2026-12-22T11:44:13Z",
+  "missing_roots": 0,
+  "number": 22101,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** The new pending parent stored on `Connection` passes the parent from one call to the next, but nothing documents where it is set, where it is read, or what happens if the next call fails. Without that note, a future change to either side can break the pairing without anyone noticing.\n\n**Why:** The repository rule for temporary thread state (`.github/instructions/instrumentation-state.instructions.md`) says: \"For a handoff, document its producer, consumer, and failure cleanup.\" Here, `dispatch()` stores the parent after `call.done()`. `RmiTransportInstrumentation.ServiceCallAdvice` reads and clears it when the next `serviceCall` starts on the same connection. Clearing it there, together with restoring the thread value on exit, is the fix this PR makes for calls that fail before reaching the remote method. Nothing in the code explains this, and the field name `rmiPendingParent` is copied by hand in two classes.\n\n```suggestion\n  // Handoff from a context payload call to the next call on the same connection. dispatch()\n  // stores the parent, and RmiTransportInstrumentation clears it when the next serviceCall\n  // starts. It sets the parent for that call only, so a call that fails before reaching the\n  // remote method cannot leave it for a later call.\n  private static final VirtualField<Connection, Context> PENDING_PARENT =\n      VirtualField.find(Connection.class, Context.class, \"rmiPendingParent\");\n```",
+      "created": "2026-12-18T00:12:36Z",
+      "hunk": "@@ -34,6 +36,8 @@\n public class ContextDispatcher implements Dispatcher {\n   private static final ContextDispatcher contextDispatcher = new ContextDispatcher();\n   private static final NoopRemote NOOP_REMOTE = new NoopRemote();\n+  private static final VirtualField<Connection, Context> PENDING_PARENT =\n+      VirtualField.find(Connection.class, Context.class, \"rmiPendingParent\");",
+      "id": "PRRT_kwDODJKVX87F4VL1",
+      "opened": "2026-12-18T00:12:36Z",
+      "path": "instrumentation/rmi/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/rmi/context/server/ContextDispatcher.java",
+      "replies": [
+        {
+          "at": "2026-12-18T01:07:31Z",
+          "body": "Documented the handoff next to `PENDING_PARENT` in 3a0a765df569e36d6e7ef65e7ea701a15187af20. `dispatch()` stores the propagation data on the connection, and `serviceCall` consumes and clears it on entry so a failure before method dispatch can't leak it to a later call.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22101#discussion_r4971509121"
+        }
+      ],
+      "reviewed": "7fd72536b3694c26f4c088272c3de419a3dbf46c",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22101#discussion_r4971080401"
+    }
+  ]
+}

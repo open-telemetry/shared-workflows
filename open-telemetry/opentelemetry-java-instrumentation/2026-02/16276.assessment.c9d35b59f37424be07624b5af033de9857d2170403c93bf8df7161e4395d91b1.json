@@ -1,0 +1,63 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "01d7e1509417742ebc6ade450b1c3e8768e825fa0aa5c5edb7524b638501d9bb",
+  "input_digest": "c9d35b59f37424be07624b5af033de9857d2170403c93bf8df7161e4395d91b1",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fbe37fb7eb60b8f8ee8f39e8eb1f0ba0e7c44eb8/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbResponseStatusUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b1aa5335f79f51b86827c3356dfbd71894750abe/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/internal/DbResponseStatusUtil.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fbe37fb7eb60b8f8ee8f39e8eb1f0ba0e7c44eb8/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/DbClientAttributesExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b1aa5335f79f51b86827c3356dfbd71894750abe/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/DbClientAttributesExtractor.java"
+      ],
+      "id": "PRRT_kwDODJKVX85wS5O3",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fbe37fb7eb60b8f8ee8f39e8eb1f0ba0e7c44eb8/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b1aa5335f79f51b86827c3356dfbd71894750abe/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetter.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  @Override\n  public String getErrorType(\n      ElasticsearchRestRequest request, @Nullable Response response, @Nullable Throwable error) {\n    if (response != null) {\n      int statusCode = response.getStatusLine().getStatusCode();\n      if (statusCode >= 400 || statusCode < 100) {\n        return Integer.toString(statusCode);\n      }\n    }\n    return null;\n  }",
+          "path": "instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b1aa5335f79f51b86827c3356dfbd71894750abe/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  @Override\n  public String getDbResponseStatusCode(@Nullable Response response, @Nullable Throwable error) {\n    if (response != null) {\n      return Integer.toString(response.getStatusLine().getStatusCode());\n    }\n    return null;\n  }\n\n  @Nullable\n  @Override\n  public String getErrorType(\n      ElasticsearchRestRequest request, @Nullable Response response, @Nullable Throwable error) {\n    if (response != null) {\n      int statusCode = response.getStatusLine().getStatusCode();\n      if (statusCode >= 400 || statusCode < 100) {\n        return Integer.toString(statusCode);\n      }\n    }\n    return null;\n  }",
+          "path": "instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fbe37fb7eb60b8f8ee8f39e8eb1f0ba0e7c44eb8/instrumentation/elasticsearch/elasticsearch-rest-common-5.0/library/src/main/java/io/opentelemetry/instrumentation/elasticsearch/rest/common/v5_0/internal/ElasticsearchDbAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85wS54V",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX85wkAEt",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/78bc71497ffc0fd3db7dbbf5a9465d532a509cc0/instrumentation/opensearch/opensearch-rest-common/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/rest/OpenSearchRestAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b1aa5335f79f51b86827c3356dfbd71894750abe/instrumentation/opensearch/opensearch-rest-common/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/rest/OpenSearchRestAttributesGetter.java"
+      ],
+      "id": "PRRT_kwDODJKVX85wsXe2",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

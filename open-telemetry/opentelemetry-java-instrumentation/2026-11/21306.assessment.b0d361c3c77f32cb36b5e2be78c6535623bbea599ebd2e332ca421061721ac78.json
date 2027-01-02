@@ -1,0 +1,371 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "f0e4db69ecc737da4d43fba52060d579bb87f8371c9f0b0c7218d819e88331f8",
+  "input_digest": "b0d361c3c77f32cb36b5e2be78c6535623bbea599ebd2e332ca421061721ac78",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80a833dac784c5f0d825a995f2f8e1c14233ca33/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    // the authority ends at the first '/' or '?', a '/' after a '?' belongs to the query\n    pathStart += 2;\n    while (pathStart < target.length() && \"/?\".indexOf(target.charAt(pathStart)) < 0) {\n      pathStart++;\n    }\n    return pathStart < target.length() ? target.substring(pathStart) : null;",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "    int pathStart = target.indexOf('/', schemeEnd + 3);\n    return pathStart >= 0 ? target.substring(pathStart) : null;",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80a833dac784c5f0d825a995f2f8e1c14233ca33/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX863toWO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80a833dac784c5f0d825a995f2f8e1c14233ca33/instrumentation/pekko/pekko-http-1.0/javaagent/src/pekko2OnlyTest/scala/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/PekkoHttpServerParsingErrorHandlerTest.scala",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/src/pekko2OnlyTest/scala/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/PekkoHttpServerParsingErrorHandlerTest.scala",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/80a833dac784c5f0d825a995f2f8e1c14233ca33/instrumentation/pekko/pekko-http-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/build.gradle.kts"
+      ],
+      "id": "PRRT_kwDODJKVX863toWk",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ef199890462d50b0f8cc2a85b9ffe8075308afdc/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public String getUrlScheme(PekkoHttpParsingErrorRequest request) {\n    String target = withoutFragment(request.rawRequestTarget());\n    if (target == null) {\n      return null;\n    }\n    int schemeEnd = findSchemeEnd(target);\n    if (schemeEnd < 0 || !target.startsWith(\"://\", schemeEnd)) {\n      return null;\n    }\n    // The scheme also labels the request duration metric, so only report known values.\n    if (schemeEnd == 4 && target.regionMatches(true, 0, \"http\", 0, 4)) {\n      return \"http\";\n    }\n    if (schemeEnd == 5 && target.regionMatches(true, 0, \"https\", 0, 5)) {\n      return \"https\";\n    }\n    return null;\n  }",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "  public String getUrlScheme(PekkoHttpParsingErrorRequest request) {\n    String target = request.rawRequestTarget();\n    if (target == null || target.startsWith(\"/\")) {\n      return null;\n    }\n    int schemeEnd = target.indexOf(\"://\");\n    return schemeEnd > 0 ? target.substring(0, schemeEnd) : null;\n  }",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ef199890462d50b0f8cc2a85b9ffe8075308afdc/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX863t3bk",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ef199890462d50b0f8cc2a85b9ffe8075308afdc/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static String pathAndQuery(PekkoHttpParsingErrorRequest request) {\n    // a CONNECT target is a host and port, not a path, even when pekko-http renders an IPv6 one\n    // with a leading // such as //[::1]:443\n    if (\"CONNECT\".equals(request.method())) {\n      return null;\n    }\n    String target = withoutFragment(request.rawRequestTarget());\n    // a rejected target keeps any literal control characters, which exporters such as the logging\n    // one write unescaped\n    if (target == null || containsControlCharacter(target)) {\n      return null;\n    }",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static String pathAndQuery(@Nullable String target) {\n    if (target == null || target.startsWith(\"/\")) {\n      return target;\n    }\n    int schemeEnd = target.indexOf(\"://\");\n    if (schemeEnd <= 0) {\n      return null;\n    }\n    // the authority ends at the first '/', '?' or '#', a '/' after a '?' belongs to the query\n    int authorityEnd = schemeEnd + 3;\n    while (authorityEnd < target.length() && \"/?#\".indexOf(target.charAt(authorityEnd)) < 0) {\n      authorityEnd++;\n    }\n    if (authorityEnd == target.length() || target.charAt(authorityEnd) == '#') {\n      return null;\n    }\n    return target.substring(authorityEnd);\n  }",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ef199890462d50b0f8cc2a85b9ffe8075308afdc/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX863t3bt",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2bbe8cc9cc05e5d641818b91c8465dcb0d2b5bb2/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/ParsingErrorHandlerRequestContextInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/ParsingErrorHandlerRequestContextInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        named(\"handle\")\n            .and(not(isAbstract()))\n            .and(not(isBridge()))\n            .and(\n                takesArguments(\n                    named(\"org.apache.pekko.http.scaladsl.model.StatusCode\"),\n                    named(\"org.apache.pekko.http.scaladsl.model.ErrorInfo\"),\n                    named(\"org.apache.pekko.event.LoggingAdapter\"),\n                    named(\"org.apache.pekko.http.scaladsl.settings.ServerSettings\"),\n                    named(\"org.apache.pekko.http.IllegalRequestContext\"))),\n        getClass().getName() + \"$HandleAdvice\");",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/ParsingErrorHandlerRequestContextInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/ParsingErrorHandlerRequestContextInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "        named(\"handle\")\n            .and(not(isAbstract()))\n            .and(not(isBridge()))\n            .and(takesArguments(5))\n            .and(takesArgument(0, named(\"org.apache.pekko.http.scaladsl.model.StatusCode\")))\n            .and(takesArgument(1, named(\"org.apache.pekko.http.scaladsl.model.ErrorInfo\")))\n            .and(takesArgument(2, named(\"org.apache.pekko.event.LoggingAdapter\")))\n            .and(takesArgument(3, named(\"org.apache.pekko.http.scaladsl.settings.ServerSettings\")))\n            .and(takesArgument(4, named(\"org.apache.pekko.http.IllegalRequestContext\"))),\n        getClass().getName() + \"$HandleAdvice\");",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/ParsingErrorHandlerRequestContextInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2bbe8cc9cc05e5d641818b91c8465dcb0d2b5bb2/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/ParsingErrorHandlerRequestContextInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX865vlA_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2bbe8cc9cc05e5d641818b91c8465dcb0d2b5bb2/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttp2ParsingErrorInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttp2ParsingErrorInstrumentationModule.java"
+      ],
+      "id": "PRRT_kwDODJKVX865vlBv",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2bbe8cc9cc05e5d641818b91c8465dcb0d2b5bb2/instrumentation/pekko/pekko-http-1.0/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/PekkoHttpServerParsingErrorTest.scala",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/PekkoHttpServerParsingErrorTest.scala"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    span.hasAttributesSatisfyingExactly(\n      equalTo(\n        HttpAttributes.HTTP_RESPONSE_STATUS_CODE,\n        java.lang.Long.valueOf(statusCode)\n      ),\n      equalTo(\n        ErrorAttributes.ERROR_TYPE,\n        if (statusCode >= 500) statusCode.toString else null\n      ),\n      equalTo(\n        HttpAttributes.HTTP_REQUEST_METHOD,\n        if (requestContext) method.orNull else null\n      ),",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/PekkoHttpServerParsingErrorTest.scala",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/PekkoHttpServerParsingErrorTest.scala"
+        },
+        "reviewed": {
+          "excerpt": "    def ifRequestContext(\n        key: AttributeKey[String],\n        value: Option[String]\n    ): Option[AttributeAssertion] =\n      if (PekkoHttpServerParsingErrorTest.requestContextAvailable)\n        value.map(equalTo(key, _))\n      else None\n\n    val attributes = Seq(\n      Some(\n        equalTo(\n          HttpAttributes.HTTP_RESPONSE_STATUS_CODE,\n          java.lang.Long.valueOf(statusCode)\n        )\n      ),\n      if (statusCode >= 500)\n        Some(equalTo(ErrorAttributes.ERROR_TYPE, statusCode.toString))\n      else None,\n      ifRequestContext(HttpAttributes.HTTP_REQUEST_METHOD, method),",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/PekkoHttpServerParsingErrorTest.scala",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2bbe8cc9cc05e5d641818b91c8465dcb0d2b5bb2/instrumentation/pekko/pekko-http-1.0/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/PekkoHttpServerParsingErrorTest.scala"
+        }
+      },
+      "id": "PRRT_kwDODJKVX865vlCl",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9bb97986ec8a4708724e877f2b7caaaabf8253bd/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/ParsingErrorHandlerRequestContextInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/ParsingErrorHandlerRequestContextInstrumentation.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    // see ParsingErrorHandlerInstrumentation for why the return value is written back\n    @Advice.AssignReturned.ToReturned\n    @Advice.OnMethodExit(onThrowable = Throwable.class, suppress = Throwable.class, inline = false)",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/ParsingErrorHandlerRequestContextInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/ParsingErrorHandlerRequestContextInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "    // see ParsingErrorHandlerInstrumentation for why the return value is written back\n    @Advice.AssignReturned.ToReturned(typing = Assigner.Typing.DYNAMIC)\n    @Advice.OnMethodExit(onThrowable = Throwable.class, suppress = Throwable.class, inline = false)",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/ParsingErrorHandlerRequestContextInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9bb97986ec8a4708724e877f2b7caaaabf8253bd/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/ParsingErrorHandlerRequestContextInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX865xiKo",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1b8f266ed9d71ba20cd90785ec15b556c50ca701/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    String target = withoutFragment(request.rawRequestTarget());\n    // a rejected target keeps any literal control characters, which exporters such as the logging\n    // one write unescaped\n    if (target == null || containsControlCharacter(target)) {\n      return null;\n    }",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "    String target = withoutFragment(request.rawRequestTarget());\n    if (target == null || target.startsWith(\"/\")) {\n      return target;\n    }",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1b8f266ed9d71ba20cd90785ec15b556c50ca701/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX866QfH0",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1b8f266ed9d71ba20cd90785ec15b556c50ca701/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static String pathAndQuery(PekkoHttpParsingErrorRequest request) {\n    // a CONNECT target is a host and port, not a path, even when pekko-http renders an IPv6 one\n    // with a leading // such as //[::1]:443\n    if (\"CONNECT\".equals(request.method())) {\n      return null;\n    }\n    String target = withoutFragment(request.rawRequestTarget());\n    // a rejected target keeps any literal control characters, which exporters such as the logging\n    // one write unescaped\n    if (target == null || containsControlCharacter(target)) {\n      return null;\n    }\n    if (target.startsWith(\"/\")) {",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static String pathAndQuery(PekkoHttpParsingErrorRequest request) {\n    String target = withoutFragment(request.rawRequestTarget());\n    if (target == null || target.startsWith(\"/\")) {\n      return target;\n    }",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1b8f266ed9d71ba20cd90785ec15b556c50ca701/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX866QnAg",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/43413123706b6b9dad7a98af985acaa96d0a924a/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (target.startsWith(\"/\")) {\n      // pekko-http renders an authority-form target, userinfo included, as a single segment with a\n      // leading //, for example when it cannot resolve the effective URI of an HTTP/1.0 request\n      // without a Host header. It only renders a target of a request line that it parsed up to the\n      // protocol, without a protocol the target is what the client sent and // starts its path.\n      if (request.protocol() != null\n          && target.startsWith(\"//\")\n          && target.indexOf('/', 2) < 0\n          && target.indexOf('?') < 0) {\n        return null;\n      }\n      return target;\n    }",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (target.startsWith(\"/\")) {\n      return target;\n    }",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/43413123706b6b9dad7a98af985acaa96d0a924a/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX866an-X",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f21836dbb6b5d05e717107698c00db1aa8ad95dd/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      if (request.protocol() != null\n          && target.startsWith(\"//\")\n          && target.indexOf('/', 2) < 0\n          && target.indexOf('?') < 0) {\n        return null;\n      }\n      return target;",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "      if (target.startsWith(\"//\") && target.indexOf('/', 2) < 0 && target.indexOf('?') < 0) {\n        return null;\n      }\n      return target;",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f21836dbb6b5d05e717107698c00db1aa8ad95dd/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX866dAzD",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fff01edc3308bc2117e36633c6b3b176520a39a8/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java"
+      ],
+      "id": "PRRT_kwDODJKVX8661XQC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fff01edc3308bc2117e36633c6b3b176520a39a8/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorRequest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fff01edc3308bc2117e36633c6b3b176520a39a8/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorSingletons.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class PekkoHttpParsingErrorRequest {\n\n  @Nullable private final String method;\n  @Nullable private final String rawRequestTarget;\n  @Nullable private final String protocol;\n\n  PekkoHttpParsingErrorRequest(\n      @Nullable String method, @Nullable String rawRequestTarget, @Nullable String protocol) {\n    this.method = method;\n    this.rawRequestTarget = rawRequestTarget;\n    this.protocol = protocol;\n  }\n\n  @Nullable\n  String method() {\n    return method;\n  }",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorRequest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorRequest.java"
+        },
+        "reviewed": {
+          "excerpt": "class PekkoHttpParsingErrorRequest {\n\n  private final ErrorInfo info;\n  @Nullable private final String method;\n  @Nullable private final String rawRequestTarget;\n  @Nullable private final String protocol;\n\n  PekkoHttpParsingErrorRequest(\n      ErrorInfo info,\n      @Nullable String method,\n      @Nullable String rawRequestTarget,\n      @Nullable String protocol) {\n    this.info = info;\n    this.method = method;\n    this.rawRequestTarget = rawRequestTarget;\n    this.protocol = protocol;\n  }\n\n  ErrorInfo info() {\n    return info;\n  }\n\n  @Nullable\n  String method() {\n    return method;\n  }",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorRequest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fff01edc3308bc2117e36633c6b3b176520a39a8/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorRequest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX867I6-S",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fff01edc3308bc2117e36633c6b3b176520a39a8/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  @Override\n  public String getNetworkProtocolName(\n      PekkoHttpParsingErrorRequest request, @Nullable HttpResponse response) {\n    return HttpProtocolUtil.getProtocol(request.protocol());\n  }\n\n  @Nullable\n  @Override\n  public String getNetworkProtocolVersion(\n      PekkoHttpParsingErrorRequest request, @Nullable HttpResponse response) {\n    return HttpProtocolUtil.getVersion(request.protocol());\n  }",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  @Override\n  public String getNetworkProtocolName(\n      PekkoHttpParsingErrorRequest request, @Nullable HttpResponse response) {\n    String protocol = request.protocol();\n    return protocol != null ? HttpProtocolUtil.getProtocol(protocol) : null;\n  }\n\n  @Nullable\n  @Override\n  public String getNetworkProtocolVersion(\n      PekkoHttpParsingErrorRequest request, @Nullable HttpResponse response) {\n    String protocol = request.protocol();\n    return protocol != null ? HttpProtocolUtil.getVersion(protocol) : null;\n  }",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fff01edc3308bc2117e36633c6b3b176520a39a8/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpParsingErrorAttributesGetter.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX867I6-s",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b1466ed3b261b09c7c07887dce0895788656ca6b/instrumentation/pekko/pekko-http-1.0/javaagent/src/pekko2OnlyTest/scala/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/PekkoHttpServerParsingErrorHandlerTest.scala",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/src/pekko2OnlyTest/scala/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/PekkoHttpServerParsingErrorHandlerTest.scala"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private def assertRejectionTraced(handlerClass: Class[_]): Unit = {\n    implicit val system: ActorSystem = ActorSystem(\"parsing-error-handler-test\")\n    try {\n      val handler: HttpRequest => HttpResponse = _ => HttpResponse()\n      val settings =\n        ServerSettings(system).withParsingErrorHandler(handlerClass.getName)\n      val binding =\n        Await.result(\n          Http()\n            .newServerAt(\"localhost\", 0)\n            .withSettings(settings)\n            .bindSync(handler),\n          10.seconds\n        )",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/pekko2OnlyTest/scala/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/PekkoHttpServerParsingErrorHandlerTest.scala",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c602e360e804768d086f5b900a0c4aa07b4b4b2b/instrumentation/pekko/pekko-http-1.0/javaagent/src/pekko2OnlyTest/scala/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/PekkoHttpServerParsingErrorHandlerTest.scala"
+        },
+        "reviewed": {
+          "excerpt": "  private def assertRejectionTraced(handlerClass: Class[_]): Unit = {\n    implicit val system: ActorSystem = ActorSystem(\n      \"parsing-error-handler-test\",\n      ConfigFactory\n        .parseString(\n          \"pekko.http.server.parsing.error-handler = \\\"\" + handlerClass.getName + \"\\\"\"\n        )\n        .withFallback(ConfigFactory.load())\n    )\n    try {\n      val handler: HttpRequest => HttpResponse = _ => HttpResponse()\n      val binding =\n        Await.result(\n          PekkoHttpTestBinding.bindSync(handler, \"localhost\", 0),\n          10.seconds\n        )",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/pekko2OnlyTest/scala/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/PekkoHttpServerParsingErrorHandlerTest.scala",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b1466ed3b261b09c7c07887dce0895788656ca6b/instrumentation/pekko/pekko-http-1.0/javaagent/src/pekko2OnlyTest/scala/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/PekkoHttpServerParsingErrorHandlerTest.scala"
+        }
+      },
+      "id": "PRRT_kwDODJKVX867lENc",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

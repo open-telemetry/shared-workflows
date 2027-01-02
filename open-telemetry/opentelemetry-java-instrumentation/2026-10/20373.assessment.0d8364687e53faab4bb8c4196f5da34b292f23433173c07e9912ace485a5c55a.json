@@ -1,0 +1,87 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "79c54f72cd0406245e489bdaa4aa63640ccc78faf9c0e9351891f50526a41581",
+  "input_digest": "0d8364687e53faab4bb8c4196f5da34b292f23433173c07e9912ace485a5c55a",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0af651dcc8250e3062ebbe4227f61d9c45062571/.github/agents/knowledge/testing-semconv-stability.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a23902696685a3a88889379c23cbc3755f022b2e/.github/agents/knowledge/testing-semconv-stability.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/741a77b9e676f221ce67af456388d67366ddd33e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Database and service-peer domains do not need a `testBothSemconv` task — only\n`testStableSemconv` (and the default `test` task for the legacy/unset mode).\n\nSee [gradle-conventions.md](gradle-conventions.md) for `testClassesDirs`, `classpath`,",
+          "path": ".github/agents/knowledge/testing-semconv-stability.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a23902696685a3a88889379c23cbc3755f022b2e/.github/agents/knowledge/testing-semconv-stability.md"
+        },
+        "reviewed": {
+          "excerpt": "Database and service-peer domains do not need a `testBothSemconv` task — only\n`testStableSemconv` (and the default `test` task for the legacy/unset mode).\n\nCode attributes always use the stable conventions. They have no legacy or dual-emission mode and\nneed no semconv opt-in test tasks.\n\nSee [gradle-conventions.md](gradle-conventions.md) for `testClassesDirs`, `classpath`,",
+          "path": ".github/agents/knowledge/testing-semconv-stability.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0af651dcc8250e3062ebbe4227f61d9c45062571/.github/agents/knowledge/testing-semconv-stability.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86o2TpN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9e44eaee2b20b061e6d49a7820cc24563ec8f639/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a23902696685a3a88889379c23cbc3755f022b2e/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5f6111e867d0e0f13bf4fb3726bec90d818b005b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  in `opentelemetry-instrumentation-api`.\n  Rename `CodeAttributesGetter#getMethodName` to `getCodeMethodName`.\n- Remove `otel.javaagent.experimental.indy` and `distribution.javaagent.indy/development`.\n  The javaagent now always uses non-inline advice for compatible instrumentation.\n  Instrumentation that intentionally uses inline advice remains supported.\n  ([#20377](https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/20377))\n- Remove deprecated `setCapturedRequestHeaders` and `setCapturedResponseHeaders` methods from",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a23902696685a3a88889379c23cbc3755f022b2e/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "  in `opentelemetry-instrumentation-api`. Update imports and dependencies to the stable API,\n  and rename `CodeAttributesGetter#getMethodName` implementations to `getCodeMethodName`.\n- Remove the testing helper `SemconvCodeStabilityUtil`.\n  Assert stable source code attributes directly.\n- Remove deprecated `setCapturedRequestHeaders` and `setCapturedResponseHeaders` methods from",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9e44eaee2b20b061e6d49a7820cc24563ec8f639/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pM6gR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5f6111e867d0e0f13bf4fb3726bec90d818b005b/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a23902696685a3a88889379c23cbc3755f022b2e/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/86fa0673267bdae7a90433910c4174f3a34bf2b5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  in `opentelemetry-instrumentation-api`.\n  Rename `CodeAttributesGetter#getMethodName` to `getCodeMethodName`.",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a23902696685a3a88889379c23cbc3755f022b2e/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "  in `opentelemetry-instrumentation-api`. Update imports and dependencies to the stable API,\n  and rename `CodeAttributesGetter#getMethodName` implementations to `getCodeMethodName`.",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5f6111e867d0e0f13bf4fb3726bec90d818b005b/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86pM8jA",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

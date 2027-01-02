@@ -1,0 +1,31 @@
+{
+  "head": "a4810c5e316e91f9e91bbcd7ae709f4e3b1ff574",
+  "merge": "952eb418ccab35686f22166e26757d9643b49e50",
+  "merged": "2026-12-24T22:29:44Z",
+  "missing_roots": 0,
+  "number": 738,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "adityareddy-dev"
+      },
+      "body": "This input has around 25 tokens, and `compact_threshold` is 1000.\n\nOpenAI only compacts when the threshold is crossed. In the real API, this request will get a response with no compaction item. The reason this passes here is that the mock server in this repo compacts all requests that have a compaction request.\n\nThe python-genai test does something similar, it repeats its input 400 times to cross the threshold. Could you do the same here?",
+      "created": "2026-12-24T10:05:56Z",
+      "hunk": "@@ -0,0 +1,19 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Conformance scenario: openai Responses API server-side compaction.\n+\n+Requests server-side context compaction so instrumentations can record\n+``gen_ai.conversation.compacted``.\n+\"\"\"\n+\n+from openai import OpenAI\n+\n+OpenAI().responses.create(\n+    model=\"gpt-4o-mini\",\n+    instructions=\"You are a helpful assistant.\",\n+    input=\"Summarize our prior conversation.\",\n+    max_output_tokens=100,\n+    temperature=0.5,\n+    context_management=[{\"type\": \"compaction\", \"compact_threshold\": 1000}],",
+      "id": "PRRT_kwDOTuzK5c7Iij_4",
+      "opened": "2026-12-24T10:05:56Z",
+      "path": "scenarios/gen-ai/python/openai/scenarios/responses_compaction.py",
+      "replies": [
+        {
+          "at": "2026-12-24T20:22:22Z",
+          "body": "Good catch! addressed in https://github.com/open-telemetry/semantic-conventions-conformance/pull/738/commits/a93a2cc6ee86b1528a2c826e7a3d3fa5750ea30a",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/738#discussion_r5049936479"
+        }
+      ],
+      "reviewed": "4561201137a579cf18975303ee4a5f81e5f97e83",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/738#discussion_r5044892248"
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "def01fa6d9b73aac39df198aa01877a0d6ea36b65a8e7726fe94098aac7fbac3",
+  "input_digest": "9a9b86f138a179ca0c4b56348f49fdc583469b636465f9124d4e74bc0bcf9e33",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/19caed43551c8d5a174ccd29f9719fe56eba3e8e/tools/database/runner/src/database_conformance/_clickhouse.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/217bdfff4c9f06b1614879ecb589876b22110b1c/tools/database/runner/src/database_conformance/_clickhouse.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/7456061e67d36198ef0d754e503b1564a6ec2a15"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    ready_command=(\n        \"clickhouse-client\",\n        # The bootstrap server listens only on loopback.\n        f\"--host={_CLICKHOUSE_HOSTNAME}\",\n        \"--port=9000\",\n        f\"--user={CLICKHOUSE_USER}\",\n        f\"--password={CLICKHOUSE_PASSWORD}\",\n        f\"--database={CLICKHOUSE_DATABASE}\",\n        \"--query=SELECT 1\",\n    ),\n    schema_copy=None,\n    initialize_command=None,\n    hostname=_CLICKHOUSE_HOSTNAME,\n    startup_timeout_seconds=120.0,\n)",
+          "path": "tools/database/runner/src/database_conformance/_clickhouse.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/217bdfff4c9f06b1614879ecb589876b22110b1c/tools/database/runner/src/database_conformance/_clickhouse.py"
+        },
+        "reviewed": {
+          "excerpt": "    ready_command=(\n        \"clickhouse-client\",\n        \"--host=127.0.0.1\",\n        \"--port=9000\",\n        f\"--user={CLICKHOUSE_USER}\",\n        f\"--password={CLICKHOUSE_PASSWORD}\",\n        f\"--database={CLICKHOUSE_DATABASE}\",\n        \"--query=SELECT 1\",\n    ),\n    schema_copy=None,\n    initialize_command=None,\n    startup_timeout_seconds=120.0,\n)",
+          "path": "tools/database/runner/src/database_conformance/_clickhouse.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/19caed43551c8d5a174ccd29f9719fe56eba3e8e/tools/database/runner/src/database_conformance/_clickhouse.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Dkor0",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/19caed43551c8d5a174ccd29f9719fe56eba3e8e/scenarios/database/java/shared/clickhouse/client-v2/opentelemetry-javaagent/src/main/java/ClickHouseJavaagentScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/217bdfff4c9f06b1614879ecb589876b22110b1c/scenarios/database/java/shared/clickhouse/client-v2/opentelemetry-javaagent/src/main/java/ClickHouseJavaagentScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/7456061e67d36198ef0d754e503b1564a6ec2a15"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            .setDefaultDatabase(ScenarioEnvironment.require(\"DATABASE_NAME\"))",
+          "path": "scenarios/database/java/shared/clickhouse/client-v2/opentelemetry-javaagent/src/main/java/ClickHouseJavaagentScenario.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/217bdfff4c9f06b1614879ecb589876b22110b1c/scenarios/database/java/shared/clickhouse/client-v2/opentelemetry-javaagent/src/main/java/ClickHouseJavaagentScenario.java"
+        },
+        "reviewed": {
+          "excerpt": "            .setOption(\"database\", ScenarioEnvironment.require(\"DATABASE_NAME\"))",
+          "path": "scenarios/database/java/shared/clickhouse/client-v2/opentelemetry-javaagent/src/main/java/ClickHouseJavaagentScenario.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/19caed43551c8d5a174ccd29f9719fe56eba3e8e/scenarios/database/java/shared/clickhouse/client-v2/opentelemetry-javaagent/src/main/java/ClickHouseJavaagentScenario.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Dkor3",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7456061e67d36198ef0d754e503b1564a6ec2a15/scenarios/database/java/shared/clickhouse/client-v2/opentelemetry-javaagent/src/main/java/ClickHouseJavaagentScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7456061e67d36198ef0d754e503b1564a6ec2a15/scenarios/database/java/shared/clickhouse/client-v2/scenarios/src/main/java/io/opentelemetry/conformance/database/clickhouse/ClickHouseScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/217bdfff4c9f06b1614879ecb589876b22110b1c/scenarios/database/java/shared/clickhouse/client-v2/opentelemetry-javaagent/src/main/java/ClickHouseJavaagentScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/217bdfff4c9f06b1614879ecb589876b22110b1c/scenarios/database/java/shared/clickhouse/client-v2/opentelemetry-javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7456061e67d36198ef0d754e503b1564a6ec2a15/tools/database/sql-test-client/contracts/clickhouse.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/217bdfff4c9f06b1614879ecb589876b22110b1c/tools/database/sql-test-client/contracts/clickhouse.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/299a260b8c4ba5b59863848b1b5f0afec8eda7cc",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/0cc7e270f87f6231714b7755c575d239a7c7bc90"
+      ],
+      "id": "PRRT_kwDOTuzK5c7DlUqd",
+      "kind": "improvement",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/9ca208a157c07e870dd1c73c47b3de55f6165316/tools/java/scenario-sdk/gradle/wrapper/gradle-wrapper.properties",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/217bdfff4c9f06b1614879ecb589876b22110b1c/tools/java/scenario-sdk/gradle/wrapper/gradle-wrapper.properties",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/9ca208a157c07e870dd1c73c47b3de55f6165316/tools/java/scenario-sdk/gradle/wrapper/gradle-wrapper.jar",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/217bdfff4c9f06b1614879ecb589876b22110b1c/tools/java/scenario-sdk/gradle/wrapper/gradle-wrapper.jar",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/9ca208a157c07e870dd1c73c47b3de55f6165316/tools/java/scenario-sdk/gradlew",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/217bdfff4c9f06b1614879ecb589876b22110b1c/tools/java/scenario-sdk/gradlew",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/9ca208a157c07e870dd1c73c47b3de55f6165316/tools/java/scenario-support/gradle/wrapper/gradle-wrapper.jar",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/217bdfff4c9f06b1614879ecb589876b22110b1c/tools/java/scenario-support/gradle/wrapper/gradle-wrapper.jar",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/9ca208a157c07e870dd1c73c47b3de55f6165316/tools/java/scenario-support/gradlew",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/217bdfff4c9f06b1614879ecb589876b22110b1c/tools/java/scenario-support/gradlew",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/9ca208a157c07e870dd1c73c47b3de55f6165316/tools/java/scenario-support/gradle/wrapper/gradle-wrapper.properties",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/217bdfff4c9f06b1614879ecb589876b22110b1c/tools/java/scenario-support/gradle/wrapper/gradle-wrapper.properties",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/a435a1b12f6ed7ceba6b31b127cbc95a88500205"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "tools/java/scenario-sdk/gradle/wrapper/gradle-wrapper.properties",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/217bdfff4c9f06b1614879ecb589876b22110b1c/tools/java/scenario-sdk/gradle/wrapper/gradle-wrapper.properties"
+        },
+        "reviewed": {
+          "excerpt": "distributionBase=GRADLE_USER_HOME\ndistributionPath=wrapper/dists\ndistributionUrl=https\\://services.gradle.org/distributions/gradle-9.9.3-bin.zip",
+          "path": "tools/java/scenario-sdk/gradle/wrapper/gradle-wrapper.properties",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/9ca208a157c07e870dd1c73c47b3de55f6165316/tools/java/scenario-sdk/gradle/wrapper/gradle-wrapper.properties"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DlhGU",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,747 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "361d09dcc74122e498e9e4084689f86e2e9745a05cfc5880ebb8626683f6e88a",
+  "input_digest": "f3443bfc81b90aaa0482d51b72d8921092da834ac632b3deddbb4ad7a7c0ba9b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e95a78dbb7d91fb12198770a98e726fe1a00116f/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/baa177007c94f71d2bcc6f8c918b612202f546c8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: gen_ai.memory.store.id\n        requirement_level:\n          conditionally_required: if applicable",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: gen_ai.memory.store.id\n        requirement_level:\n          conditionally_required: when returned by the operation",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e95a78dbb7d91fb12198770a98e726fe1a00116f/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6BIklB",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e95a78dbb7d91fb12198770a98e726fe1a00116f/CHANGELOG.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/CHANGELOG.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/baa177007c94f71d2bcc6f8c918b612202f546c8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Add GenAI memory operation span and attributes for memory store lifecycle (create/delete),\n  memory record create/update/upsert/search/delete operations, and record counts.\n  ([#140](https://github.com/open-telemetry/semantic-conventions-genai/pull/140))",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- Add GenAI memory operation spans and attributes for memory store lifecycle and record operations.\n  ([#3250](https://github.com/open-telemetry/semantic-conventions/pull/3250))",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e95a78dbb7d91fb12198770a98e726fe1a00116f/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6BIkmB",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/baa177007c94f71d2bcc6f8c918b612202f546c8/reference/scenarios/google-adk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/scenarios/google-adk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/85d937ca715844a5305b1213f52a0b0a845ecdbd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    async def _run():\n        # ADK's InMemoryMemoryService has no public store-lifecycle API and\n        # produces no store identifier at construction, so create_memory_store\n        # is an honest capture gap for this library. The operation is covered\n        # by reference/scenarios/aws-bedrock-agentcore/ where the returned\n        # memoryId is captured directly.\n        memory_service = InMemoryMemoryService()",
+          "path": "reference/scenarios/google-adk/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/scenarios/google-adk/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    async def _run():\n        create_span_attributes = {\n            \"gen_ai.operation.name\": \"create_memory_store\",\n            \"gen_ai.provider.name\": \"gcp.gemini\",\n        }\n        with _reference_tracer.start_as_current_span(\n            f\"create_memory_store {store_id}\", attributes=create_span_attributes\n        ) as create_span:\n            memory_service = InMemoryMemoryService()\n            create_span.set_attribute(\"gen_ai.memory.store.id\", store_id)",
+          "path": "reference/scenarios/google-adk/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/baa177007c94f71d2bcc6f8c918b612202f546c8/reference/scenarios/google-adk/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6BKtkt",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6BNcxY",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/85d937ca715844a5305b1213f52a0b0a845ecdbd/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/85d937ca715844a5305b1213f52a0b0a845ecdbd/reference/scenarios/aws-bedrock-agentcore/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/scenarios/aws-bedrock-agentcore/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/e9d1063f5c9cb14bf580cf23ccc92b482d3540cf"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    note: |\n      The `gen_ai.operation.name` SHOULD be one of `create_memory_store`, `search_memory`, `create_memory`,\n      `update_memory`, `upsert_memory`, `delete_memory`, or `delete_memory_store`.\n\n      `create_memory_store` and `delete_memory_store` cover memory store lifecycle operations.\n      `create_memory`, `update_memory`, `upsert_memory`, `search_memory`, and `delete_memory`\n      cover memory record operations.\n\n      Use `create_memory` when the caller requests creation of new memory records.\n      Use `update_memory` when the caller requests modification of known existing memory records.\n      Use `upsert_memory` when the caller invokes a public API that may create, update, or consolidate\n      memory records without the caller choosing which.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    note: |\n      The `gen_ai.operation.name` SHOULD be `update_memory`.\n\n      This operation covers both creating new and updating existing memory records.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/85d937ca715844a5305b1213f52a0b0a845ecdbd/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6BNpGZ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/85d937ca715844a5305b1213f52a0b0a845ecdbd/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/model/gen-ai/spans.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: gen_ai.memory.store.id\n        requirement_level:\n          conditionally_required: if applicable\n      - ref: gen_ai.memory.record.id\n        requirement_level:\n          conditionally_required: when the operation applies to a specific memory record\n      - ref: gen_ai.memory.record.count\n        requirement_level:\n          recommended: if the operation involves memory records and the count is available\n      - ref: gen_ai.memory.query.text\n        requirement_level: opt_in\n      - ref: gen_ai.memory.records\n        requirement_level: opt_in",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: gen_ai.memory.store.id\n        requirement_level:\n          conditionally_required: if applicable\n      - ref: gen_ai.memory.query.text\n        requirement_level: opt_in\n      - ref: gen_ai.memory.records\n        requirement_level: opt_in",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/85d937ca715844a5305b1213f52a0b0a845ecdbd/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6BNtOm",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/85d937ca715844a5305b1213f52a0b0a845ecdbd/reference/scenarios/google-adk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/scenarios/google-adk/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        upsert_span_attributes = {\n            \"gen_ai.operation.name\": \"upsert_memory\",\n            \"gen_ai.memory.store.id\": store_id,\n        }\n        with _reference_tracer.start_as_current_span(\"upsert_memory\", attributes=upsert_span_attributes) as upsert_span:\n            upsert_span.set_attribute(\"gen_ai.memory.record.count\", len(session.events))\n            upsert_span.set_attribute(\"gen_ai.memory.records\", memory_records)\n            await memory_service.add_session_to_memory(session)",
+          "path": "reference/scenarios/google-adk/scenario.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/scenarios/google-adk/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        update_span_attributes = {\n            \"gen_ai.operation.name\": \"update_memory\",\n            \"gen_ai.provider.name\": \"gcp.gemini\",\n            \"gen_ai.memory.store.id\": store_id,\n        }\n        with _reference_tracer.start_as_current_span(\n            f\"update_memory {store_id}\", attributes=update_span_attributes\n        ) as update_span:\n            update_span.set_attribute(\"gen_ai.memory.records\", memory_records)\n            await memory_service.add_session_to_memory(session)",
+          "path": "reference/scenarios/google-adk/scenario.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/85d937ca715844a5305b1213f52a0b0a845ecdbd/reference/scenarios/google-adk/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6BN5Qf",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/85d937ca715844a5305b1213f52a0b0a845ecdbd/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/85d937ca715844a5305b1213f52a0b0a845ecdbd/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/model/gen-ai/spans.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - key: gen_ai.memory.query.text\n    type: string\n    brief: The search query used to retrieve memories.\n    note: |\n      Instrumentations SHOULD NOT capture this attribute by default. Capture SHOULD be gated\n      by an explicit user opt-in, for example `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`.\n\n      > [!Warning]\n      > This attribute may contain sensitive information.\n    examples: [\"user dietary preferences\", \"past flight bookings\"]\n    stability: development",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - key: gen_ai.memory.query.text\n    type: string\n    brief: The search query used to retrieve memories.\n    note: |\n      > [!Warning]\n      > This attribute may contain sensitive information.\n    examples: [\"user dietary preferences\", \"past flight bookings\"]\n    stability: development",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/85d937ca715844a5305b1213f52a0b0a845ecdbd/model/gen-ai/registry.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6BOAqf",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/85d937ca715844a5305b1213f52a0b0a845ecdbd/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/85d937ca715844a5305b1213f52a0b0a845ecdbd/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/model/gen-ai/spans.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - key: gen_ai.memory.records\n    type: any\n    brief: The memory records stored or retrieved in a memory operation.\n    note: |\n      Instrumentations MUST follow [Memory records JSON schema](/docs/gen-ai/gen-ai-memory-records.json).\n      When the attribute is recorded on events, it MUST be recorded in structured\n      form. When recorded on spans, it MAY be recorded as a JSON string if structured\n      format is not supported and SHOULD be recorded in structured form otherwise.\n\n      Instrumentations SHOULD NOT capture this attribute by default. Capture SHOULD be gated\n      by an explicit user opt-in, for example `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`.\n\n      > [!Warning]\n      > This attribute may contain sensitive information including user/PII data.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - key: gen_ai.memory.records\n    type: any\n    brief: The memory records stored or retrieved in a memory operation.\n    note: |\n      Instrumentations MUST follow [Memory records JSON schema](/docs/gen-ai/gen-ai-memory-records.json).\n      When the attribute is recorded on events, it MUST be recorded in structured\n      form. When recorded on spans, it MAY be recorded as a JSON string if structured\n      format is not supported and SHOULD be recorded in structured form otherwise.\n\n      > [!Warning]\n      > This attribute may contain sensitive information including user/PII data.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/85d937ca715844a5305b1213f52a0b0a845ecdbd/model/gen-ai/registry.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6BOBFZ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6BOMKC",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8b408795c01d24aa33014bf3f5a252477e318a32/reference/scenarios/aws-bedrock-agentcore/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/scenarios/aws-bedrock-agentcore/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/a225a5b594fc4bc1ae76ba7f1f502973513f6326"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def run_create_memory_store_reference(client):\n    \"\"\"Scenario: Bedrock AgentCore create_memory_store operation.\"\"\"\n    print(\"  [create_memory_store] Bedrock AgentCore create_memory_store\")",
+          "path": "reference/scenarios/aws-bedrock-agentcore/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/scenarios/aws-bedrock-agentcore/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "def run_create_memory_store_reference(client, stubber):\n    \"\"\"Scenario: AgentCore CreateMemory.\"\"\"\n    print(\"  [create_memory_store] Bedrock AgentCore CreateMemory\")",
+          "path": "reference/scenarios/aws-bedrock-agentcore/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8b408795c01d24aa33014bf3f5a252477e318a32/reference/scenarios/aws-bedrock-agentcore/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6Bhloe",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8b408795c01d24aa33014bf3f5a252477e318a32/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/00956dd9ed33f1133b076339fcb9e8e7c5c9f247"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "The `gen_ai.operation.name` SHOULD be one of `create_memory_store`, `search_memory`, `create_memory`,\n`update_memory`, `upsert_memory`, `delete_memory`, or `delete_memory_store`.\n\n`create_memory_store` and `delete_memory_store` cover memory store lifecycle operations.\n`create_memory`, `update_memory`, `upsert_memory`, `search_memory`, and `delete_memory`\ncover memory record operations.\n\nUse `create_memory` when the caller requests creation of new memory records.\nUse `update_memory` when the caller requests modification of known existing memory records.\nUse `upsert_memory` when the caller invokes a public API that may create, update, or consolidate\nmemory records without the caller choosing which.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/docs/gen-ai/gen-ai-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "  - [Create memory store](#create-memory-store)\n  - [Search memory](#search-memory)\n  - [Update memory](#update-memory)\n  - [Delete memory](#delete-memory)\n  - [Delete memory store](#delete-memory-store)",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8b408795c01d24aa33014bf3f5a252477e318a32/docs/gen-ai/gen-ai-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6BhvhZ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8b408795c01d24aa33014bf3f5a252477e318a32/CHANGELOG.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/CHANGELOG.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/a225a5b594fc4bc1ae76ba7f1f502973513f6326"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Add GenAI memory operation span and attributes for memory store lifecycle (create/delete),\n  memory record create/update/upsert/search/delete operations, and record counts.",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- Add GenAI memory operation spans and attributes for memory store lifecycle, create/update/upsert record\n  operations, and record counts.",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8b408795c01d24aa33014bf3f5a252477e318a32/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6Bhv3q",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6Bk70M",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM6BhvhZ",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6Bm4mT",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/00956dd9ed33f1133b076339fcb9e8e7c5c9f247/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/9c758c1dc78914e3bf1ddbffbe0f0ac2cdf3a841"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - key: gen_ai.memory.store.id\n    type: string\n    brief: The unique identifier of the memory store.\n    note: >\n      Semantic conventions for individual components SHOULD document what `gen_ai.memory.store.id` maps\n      to within the implementation.\n    examples: [\"ms_abc123\", \"user-preferences-store\"]\n    stability: development",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - key: gen_ai.memory.store.id\n    type: string\n    brief: The unique identifier of the memory store.\n    note: >\n      Instrumentations for individual memory components SHOULD pick a low-cardinality identifier and\n      SHOULD NOT set `gen_ai.memory.store.id` if no such identifier exists for this component. Semantic\n      conventions for individual components SHOULD document what `gen_ai.memory.store.id` maps to within\n      the implementation.\n    examples: [\"ms_abc123\", \"user-preferences-store\"]\n    stability: development",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/00956dd9ed33f1133b076339fcb9e8e7c5c9f247/model/gen-ai/registry.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6Bm5tv",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9c758c1dc78914e3bf1ddbffbe0f0ac2cdf3a841/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/docs/gen-ai/gen-ai-spans.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "**Span name** SHOULD be `{gen_ai.operation.name}`.\n\n**Span kind** SHOULD be `CLIENT` and MAY be set to `INTERNAL` on spans representing\ncalls to memory systems running in the same process. It's RECOMMENDED to use `CLIENT` kind\nwhen the memory system being instrumented usually runs in a different process than its\nclient or when the memory call happens over instrumented protocol such as HTTP.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/docs/gen-ai/gen-ai-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "**Span name** SHOULD be `create_memory_store`.\n\n**Span kind** SHOULD be `CLIENT`.",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/9c758c1dc78914e3bf1ddbffbe0f0ac2cdf3a841/docs/gen-ai/gen-ai-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6B1Lb-",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9c758c1dc78914e3bf1ddbffbe0f0ac2cdf3a841/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/03bf64463f8779b1efa006861a96da6c1b23725a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - type: gen_ai.memory.client\n    kind: client\n    name:\n      note: |\n        **Span name** SHOULD be `{gen_ai.operation.name}`.\n    brief: >\n      Describes a memory operation, including memory store lifecycle operations and memory record operations.\n    note: |\n      The `gen_ai.operation.name` SHOULD be one of `create_memory_store`, `search_memory`, `create_memory`,\n      `update_memory`, `upsert_memory`, `delete_memory`, or `delete_memory_store`.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - type: gen_ai.search_memory.client\n    kind: client\n    name:\n      note: |\n        **Span name** SHOULD be `search_memory`.\n    brief: >\n      Describes a memory search operation that queries a memory store for relevant memories.\n    note: |\n      The `gen_ai.operation.name` SHOULD be `search_memory`.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/9c758c1dc78914e3bf1ddbffbe0f0ac2cdf3a841/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6B3hsr",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5347476420effa8f74a63a45e02e64cc83825b4f/docs/gen-ai/non-normative/models.ipynb",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5347476420effa8f74a63a45e02e64cc83825b4f/docs/gen-ai/gen-ai-memory-records.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/docs/gen-ai/non-normative/models.ipynb",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/docs/gen-ai/gen-ai-memory-records.json",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/4beb7fdebf43dfe83d0095380d06a9549609b2a3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "{\n    \"$defs\": {\n        \"MemoryRecord\": {\n            \"additionalProperties\": true,",
+          "path": "docs/gen-ai/gen-ai-memory-records.json",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/docs/gen-ai/gen-ai-memory-records.json"
+        },
+        "reviewed": {
+          "excerpt": "{\n  \"$defs\": {\n    \"MemoryRecord\": {\n      \"additionalProperties\": true,",
+          "path": "docs/gen-ai/gen-ai-memory-records.json",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/5347476420effa8f74a63a45e02e64cc83825b4f/docs/gen-ai/gen-ai-memory-records.json"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6CKEDR",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6CK-p9",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM6BKtkt",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b37dbe134618f751eac247b963835ef15df50610/reference/scenarios/aws-bedrock-agentcore/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/scenarios/aws-bedrock-agentcore/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/69c3bb60dcd81e88922fb7406e6c200f646f3cb6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    control_client = create_agentcore_control_client()\n    data_client = create_agentcore_data_client()\n    memory_id = run_create_memory_store_reference(control_client)\n    memory_record_id = run_create_and_update_memory_reference(data_client, memory_id)\n    run_search_memory_reference(data_client, memory_id)\n    run_delete_memory_reference(data_client, memory_id, memory_record_id)\n    run_delete_memory_store_reference(control_client, memory_id)",
+          "path": "reference/scenarios/aws-bedrock-agentcore/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/scenarios/aws-bedrock-agentcore/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    control_client = create_agentcore_control_client()\n    data_client = create_agentcore_data_client()\n    with Stubber(control_client) as control_stubber, Stubber(data_client) as data_stubber:\n        run_create_memory_store_reference(control_client, control_stubber)\n        run_create_and_update_memory_reference(data_client, data_stubber)\n        run_search_memory_reference(data_client, data_stubber)\n        run_delete_memory_reference(data_client, data_stubber)\n        run_delete_memory_store_reference(control_client, control_stubber)",
+          "path": "reference/scenarios/aws-bedrock-agentcore/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/b37dbe134618f751eac247b963835ef15df50610/reference/scenarios/aws-bedrock-agentcore/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6CK-qU",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/69c3bb60dcd81e88922fb7406e6c200f646f3cb6/reference/scenarios/aws-bedrock-agentcore/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/69c3bb60dcd81e88922fb7406e6c200f646f3cb6/reference/src/semconv_genai/mock_server/bedrock_agentcore.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/scenarios/aws-bedrock-agentcore/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/src/semconv_genai/mock_server/bedrock_agentcore.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/9883f060f5f628a7ea98ef661d49fcb27ced5b65"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        span.set_attribute(\"gen_ai.memory.record.id\", memory_record_id)\n        span.set_attribute(\"gen_ai.memory.record.count\", 1)\n        client.delete_memory_record(\n            memoryId=memory_id,\n            memoryRecordId=memory_record_id,\n        )",
+          "path": "reference/scenarios/aws-bedrock-agentcore/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/scenarios/aws-bedrock-agentcore/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        span.set_attribute(\"gen_ai.memory.record.id\", MEMORY_RECORD_ID)\n        span.set_attribute(\"gen_ai.memory.record.count\", 1)\n        client.delete_memory_record(\n            memoryId=MEMORY_ID,\n            memoryRecordId=MEMORY_RECORD_ID,\n        )",
+          "path": "reference/scenarios/aws-bedrock-agentcore/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/69c3bb60dcd81e88922fb7406e6c200f646f3cb6/reference/scenarios/aws-bedrock-agentcore/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6CLk4n",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/69c3bb60dcd81e88922fb7406e6c200f646f3cb6/reference/src/semconv_genai/mock_server/bedrock_agentcore.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/src/semconv_genai/mock_server/bedrock_agentcore.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/69c3bb60dcd81e88922fb7406e6c200f646f3cb6/reference/scenarios/aws-bedrock-agentcore/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/scenarios/aws-bedrock-agentcore/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/9883f060f5f628a7ea98ef661d49fcb27ced5b65"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    successful = []\n    failed = []\n    for rec in records:\n        record_id = rec[\"memoryRecordId\"]\n        if record_id in by_id:\n            by_id[record_id][\"content\"] = rec.get(\"content\", by_id[record_id].get(\"content\", {}))\n            successful.append({\"memoryRecordId\": record_id, \"status\": \"SUCCEEDED\"})\n        else:\n            failed.append(\n                {\n                    \"memoryRecordId\": record_id,\n                    \"status\": \"FAILED\",\n                    \"errorCode\": 404,\n                    \"errorMessage\": f\"Memory record {record_id} not found\",\n                }\n            )\n    return _json({\"successfulRecords\": successful, \"failedRecords\": failed})",
+          "path": "reference/src/semconv_genai/mock_server/bedrock_agentcore.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/src/semconv_genai/mock_server/bedrock_agentcore.py"
+        },
+        "reviewed": {
+          "excerpt": "    successful = []\n    for rec in records:\n        record_id = rec[\"memoryRecordId\"]\n        if record_id in by_id:\n            by_id[record_id][\"content\"] = rec.get(\"content\", by_id[record_id].get(\"content\", {}))\n        successful.append({\"memoryRecordId\": record_id, \"status\": \"SUCCEEDED\"})\n    return _json({\"successfulRecords\": successful, \"failedRecords\": []})",
+          "path": "reference/src/semconv_genai/mock_server/bedrock_agentcore.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/69c3bb60dcd81e88922fb7406e6c200f646f3cb6/reference/src/semconv_genai/mock_server/bedrock_agentcore.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6CLk5a",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/69c3bb60dcd81e88922fb7406e6c200f646f3cb6/reference/src/semconv_genai/mock_server/bedrock_agentcore.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/src/semconv_genai/mock_server/bedrock_agentcore.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/69c3bb60dcd81e88922fb7406e6c200f646f3cb6/reference/scenarios/aws-bedrock-agentcore/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/scenarios/aws-bedrock-agentcore/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/9883f060f5f628a7ea98ef661d49fcb27ced5b65"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def delete_memory_record(memory_id, record_id):\n    if memory_id not in _MEMORIES:\n        return _json({\"message\": f\"Memory {memory_id} not found\"}, status=404)\n    store = _RECORDS[memory_id]\n    if not any(r[\"memoryRecordId\"] == record_id for r in store):\n        return _json({\"message\": f\"Memory record {record_id} not found\"}, status=404)\n    _RECORDS[memory_id] = [r for r in store if r[\"memoryRecordId\"] != record_id]\n    return _json({\"memoryRecordId\": record_id})",
+          "path": "reference/src/semconv_genai/mock_server/bedrock_agentcore.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/src/semconv_genai/mock_server/bedrock_agentcore.py"
+        },
+        "reviewed": {
+          "excerpt": "def delete_memory_record(memory_id, record_id):\n    store = _RECORDS.get(memory_id, [])\n    _RECORDS[memory_id] = [r for r in store if r[\"memoryRecordId\"] != record_id]\n    return _json({\"memoryRecordId\": record_id})",
+          "path": "reference/src/semconv_genai/mock_server/bedrock_agentcore.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/69c3bb60dcd81e88922fb7406e6c200f646f3cb6/reference/src/semconv_genai/mock_server/bedrock_agentcore.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6CLk5q",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/69c3bb60dcd81e88922fb7406e6c200f646f3cb6/reference/src/semconv_genai/mock_server/bedrock_agentcore.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/src/semconv_genai/mock_server/bedrock_agentcore.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/69c3bb60dcd81e88922fb7406e6c200f646f3cb6/reference/scenarios/aws-bedrock-agentcore/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/scenarios/aws-bedrock-agentcore/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/9883f060f5f628a7ea98ef661d49fcb27ced5b65"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def delete_memory(memory_id):\n    if memory_id not in _MEMORIES:\n        return _json({\"message\": f\"Memory {memory_id} not found\"}, status=404)\n    _MEMORIES.pop(memory_id, None)\n    _RECORDS.pop(memory_id, None)\n    return _json({\"memoryId\": memory_id, \"status\": \"DELETING\"})",
+          "path": "reference/src/semconv_genai/mock_server/bedrock_agentcore.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/src/semconv_genai/mock_server/bedrock_agentcore.py"
+        },
+        "reviewed": {
+          "excerpt": "def delete_memory(memory_id):\n    _MEMORIES.pop(memory_id, None)\n    _RECORDS.pop(memory_id, None)\n    return _json({\"memoryId\": memory_id, \"status\": \"DELETING\"})",
+          "path": "reference/src/semconv_genai/mock_server/bedrock_agentcore.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/69c3bb60dcd81e88922fb7406e6c200f646f3cb6/reference/src/semconv_genai/mock_server/bedrock_agentcore.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6CLk55",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/69c3bb60dcd81e88922fb7406e6c200f646f3cb6/reference/scenarios/aws-bedrock-agentcore/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/scenarios/aws-bedrock-agentcore/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/9883f060f5f628a7ea98ef661d49fcb27ced5b65"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    memory_id = run_create_memory_store_reference(control_client)\n    memory_record_id = run_create_and_update_memory_reference(data_client, memory_id)\n    run_search_memory_reference(data_client, memory_id)\n    run_delete_memory_reference(data_client, memory_id, memory_record_id)\n    run_delete_memory_store_reference(control_client, memory_id)",
+          "path": "reference/scenarios/aws-bedrock-agentcore/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/scenarios/aws-bedrock-agentcore/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    run_create_memory_store_reference(control_client)\n    run_create_and_update_memory_reference(data_client)\n    run_search_memory_reference(data_client)\n    run_delete_memory_reference(data_client)\n    run_delete_memory_store_reference(control_client)",
+          "path": "reference/scenarios/aws-bedrock-agentcore/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/69c3bb60dcd81e88922fb7406e6c200f646f3cb6/reference/scenarios/aws-bedrock-agentcore/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6CLk6K",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/69c3bb60dcd81e88922fb7406e6c200f646f3cb6/reference/src/semconv_genai/mock_server/bedrock_agentcore.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/src/semconv_genai/mock_server/bedrock_agentcore.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/69c3bb60dcd81e88922fb7406e6c200f646f3cb6/reference/scenarios/aws-bedrock-agentcore/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/scenarios/aws-bedrock-agentcore/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/9883f060f5f628a7ea98ef661d49fcb27ced5b65"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@bp.route(\"/memories/<memory_id>/memoryRecords/batchCreate\", methods=[\"POST\"])\ndef batch_create_memory_records(memory_id):\n    if memory_id not in _MEMORIES:\n        return _json({\"message\": f\"Memory {memory_id} not found\"}, status=404)\n    body = request.get_json(silent=True) or {}\n    records = body.get(\"records\", [])\n    store = _RECORDS[memory_id]\n    successful = []",
+          "path": "reference/src/semconv_genai/mock_server/bedrock_agentcore.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/src/semconv_genai/mock_server/bedrock_agentcore.py"
+        },
+        "reviewed": {
+          "excerpt": "@bp.route(\"/memories/<memory_id>/memoryRecords/batchCreate\", methods=[\"POST\"])\ndef batch_create_memory_records(memory_id):\n    body = request.get_json(silent=True) or {}\n    records = body.get(\"records\", [])\n    store = _RECORDS.setdefault(memory_id, [])\n    successful = []",
+          "path": "reference/src/semconv_genai/mock_server/bedrock_agentcore.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/69c3bb60dcd81e88922fb7406e6c200f646f3cb6/reference/src/semconv_genai/mock_server/bedrock_agentcore.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6CLk6d",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/69c3bb60dcd81e88922fb7406e6c200f646f3cb6/reference/src/semconv_genai/mock_server/bedrock_agentcore.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/src/semconv_genai/mock_server/bedrock_agentcore.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/9883f060f5f628a7ea98ef661d49fcb27ced5b65"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def batch_update_memory_records(memory_id):\n    if memory_id not in _MEMORIES:\n        return _json({\"message\": f\"Memory {memory_id} not found\"}, status=404)\n    body = request.get_json(silent=True) or {}\n    records = body.get(\"records\", [])\n    store = _RECORDS[memory_id]\n    by_id = {r[\"memoryRecordId\"]: r for r in store}",
+          "path": "reference/src/semconv_genai/mock_server/bedrock_agentcore.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/src/semconv_genai/mock_server/bedrock_agentcore.py"
+        },
+        "reviewed": {
+          "excerpt": "def batch_update_memory_records(memory_id):\n    body = request.get_json(silent=True) or {}\n    records = body.get(\"records\", [])\n    store = _RECORDS.setdefault(memory_id, [])\n    by_id = {r[\"memoryRecordId\"]: r for r in store}",
+          "path": "reference/src/semconv_genai/mock_server/bedrock_agentcore.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/69c3bb60dcd81e88922fb7406e6c200f646f3cb6/reference/src/semconv_genai/mock_server/bedrock_agentcore.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6CLk6u",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9883f060f5f628a7ea98ef661d49fcb27ced5b65/reference/scenarios/aws-bedrock-agentcore/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/scenarios/aws-bedrock-agentcore/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM6CL6s9",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9883f060f5f628a7ea98ef661d49fcb27ced5b65/reference/src/semconv_genai/mock_server/bedrock_agentcore.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/src/semconv_genai/mock_server/bedrock_agentcore.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/b30f50b69b3553693b46cb512e1367dd1ea3f2cd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@bp.route(\"/memories/<memory_id>/retrieve\", methods=[\"POST\"])\ndef retrieve_memory_records(memory_id):\n    if memory_id not in _MEMORIES:\n        return _json({\"message\": f\"Memory {memory_id} not found\"}, status=404)\n    body = request.get_json(silent=True) or {}\n    criteria = body.get(\"searchCriteria\", {})\n    top_k = criteria.get(\"topK\", 5)\n    namespace = body.get(\"namespace\", \"/\")\n    store = _RECORDS[memory_id]",
+          "path": "reference/src/semconv_genai/mock_server/bedrock_agentcore.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/src/semconv_genai/mock_server/bedrock_agentcore.py"
+        },
+        "reviewed": {
+          "excerpt": "@bp.route(\"/memories/<memory_id>/retrieve\", methods=[\"POST\"])\ndef retrieve_memory_records(memory_id):\n    body = request.get_json(silent=True) or {}\n    criteria = body.get(\"searchCriteria\", {})\n    top_k = criteria.get(\"topK\", 5)\n    namespace = body.get(\"namespace\", \"/\")\n    store = _RECORDS.get(memory_id, [])",
+          "path": "reference/src/semconv_genai/mock_server/bedrock_agentcore.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/9883f060f5f628a7ea98ef661d49fcb27ced5b65/reference/src/semconv_genai/mock_server/bedrock_agentcore.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6CL6sP",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f6d8a5cc7467f64c12dae518559db1ae2f9af7f2/reference/scenarios/google-adk/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/reference/scenarios/google-adk/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM6CMMEr",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5badfb2ab6b41558144a80614eaeaa067316bf58/docs/gen-ai/non-normative/models.ipynb",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/docs/gen-ai/non-normative/models.ipynb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    \"class MemoryRecord(BaseModel):\\n\",\n    \"    \\\"\\\"\\\"\\n\",\n    \"    Represents a single memory record stored in or retrieved from a memory store.\\n\",\n    \"    \\\"\\\"\\\"\\n\",\n    \"    content: Any = Field(description=\\\"The content of the memory record.\\\")\\n\",\n    \"    id: str = Field(default=None, description=\\\"A unique identifier for the memory record.\\\")\\n\",",
+          "path": "docs/gen-ai/non-normative/models.ipynb",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/docs/gen-ai/non-normative/models.ipynb"
+        },
+        "reviewed": {
+          "excerpt": "    \"def omit_default(schema: dict[str, Any]) -> None:\\n\",\n    \"    schema.pop(\\\"default\\\", None)\\n\",\n    \"\\n\",\n    \"class MemoryRecord(BaseModel):\\n\",\n    \"    \\\"\\\"\\\"\\n\",\n    \"    Represents a single memory record stored in or retrieved from a memory store.\\n\",\n    \"    \\\"\\\"\\\"\\n\",\n    \"    content: Any = Field(description=\\\"The content of the memory record.\\\", json_schema_extra=omit_default)\\n\",\n    \"    id: str = Field(default=None, description=\\\"A unique identifier for the memory record.\\\", json_schema_extra=omit_default)\\n\",",
+          "path": "docs/gen-ai/non-normative/models.ipynb",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/5badfb2ab6b41558144a80614eaeaa067316bf58/docs/gen-ai/non-normative/models.ipynb"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6C9x-U",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5badfb2ab6b41558144a80614eaeaa067316bf58/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/model/gen-ai/spans.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    stability: development\n    attributes:\n      - ref: gen_ai.operation.name\n        requirement_level: required\n      - ref_group: attributes.gen_ai.address_and_port\n      - ref_group: attributes.gen_ai.error",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/be551f816a53c893e9af7234bf30394d01876dd1/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - id: attributes.gen_ai.memory.client\n    visibility: internal\n    attributes:\n      - ref: gen_ai.operation.name\n        requirement_level: required\n      - ref_group: attributes.gen_ai.address_and_port\n      - ref_group: attributes.gen_ai.error",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/5badfb2ab6b41558144a80614eaeaa067316bf58/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6C-LHR",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e72dc3c0a039f210174d1514f4b2108e619d553a328e5669920bb64d56ce0abd",
+  "input_digest": "57ed5ee756750f21fa255186681e92bca4ebfc3f1d957c7773103d7ca4bf4e52",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e59bd4d9ff9c6c07d32afdc4b2f259cdf9de7264/.github/workflows/copilot-review-guidance-post.yml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e03c84119ad392b94c1a6c64b49d6687f61c4bc8/.github/workflows/pull-request-dashboard.yml"
+      ],
+      "id": "PRRT_kwDOSUeMrM6EU6EQ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e59bd4d9ff9c6c07d32afdc4b2f259cdf9de7264/.github/workflows/copilot-review-guidance.yml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e03c84119ad392b94c1a6c64b49d6687f61c4bc8/.github/workflows/copilot-review-guidance.yml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e03c84119ad392b94c1a6c64b49d6687f61c4bc8/.github/workflows/pull-request-dashboard.yml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": ".github/workflows/copilot-review-guidance.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e03c84119ad392b94c1a6c64b49d6687f61c4bc8/.github/workflows/copilot-review-guidance.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2\n        with:\n          name: copilot-review-guidance\n          path: pr-number\n          if-no-files-found: error",
+          "path": ".github/workflows/copilot-review-guidance.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e59bd4d9ff9c6c07d32afdc4b2f259cdf9de7264/.github/workflows/copilot-review-guidance.yml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6EU6Ec",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

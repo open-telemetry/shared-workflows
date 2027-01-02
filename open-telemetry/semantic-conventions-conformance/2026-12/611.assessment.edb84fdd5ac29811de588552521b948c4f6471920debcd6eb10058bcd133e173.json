@@ -1,0 +1,62 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d457bf82ecebe81013c290485859294651e1ae0ff1aa0cdf5021c0087f276ab0",
+  "input_digest": "edb84fdd5ac29811de588552521b948c4f6471920debcd6eb10058bcd133e173",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/aec4c761815be50d775dbe28ceb74cfa1761169e/tools/gen-ai/mock-server/tests/test_web_search.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/aaf36ff11c636f0f5b30e7be39f40dfd80d1dfde/tools/gen-ai/mock-server/tests/test_web_search.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/aec4c761815be50d775dbe28ceb74cfa1761169e/tools/gen-ai/mock-server/tests/test_mock_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/aaf36ff11c636f0f5b30e7be39f40dfd80d1dfde/tools/gen-ai/mock-server/tests/test_mock_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/aaf36ff11c636f0f5b30e7be39f40dfd80d1dfde"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assert text[\"type\"] == \"text\"\n    assert result[\"usage\"][\"server_tool_use\"] == {\"web_fetch_requests\": 0, \"web_search_requests\": 1}\n    assert result[\"usage\"][\"output_tokens_details\"] == {\"thinking_tokens\": 4}\n\n\ndef test_anthropic_custom_function_named_web_search_stays_a_client_tool(",
+          "path": "tools/gen-ai/mock-server/tests/test_web_search.py",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/aaf36ff11c636f0f5b30e7be39f40dfd80d1dfde/tools/gen-ai/mock-server/tests/test_web_search.py"
+        },
+        "reviewed": {
+          "excerpt": "    assert text[\"type\"] == \"text\"\n    assert result[\"usage\"][\"server_tool_use\"] == {\"web_fetch_requests\": 0, \"web_search_requests\": 1}\n\n\ndef test_anthropic_custom_function_named_web_search_stays_a_client_tool(",
+          "path": "tools/gen-ai/mock-server/tests/test_web_search.py",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/aec4c761815be50d775dbe28ceb74cfa1761169e/tools/gen-ai/mock-server/tests/test_web_search.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7C8lMl",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/aec4c761815be50d775dbe28ceb74cfa1761169e/tools/gen-ai/mock-server/tests/test_mock_server.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/aaf36ff11c636f0f5b30e7be39f40dfd80d1dfde/tools/gen-ai/mock-server/tests/test_mock_server.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def test_anthropic_message_reports_thinking_tokens_within_output_tokens(client):\n    response = _post_deterministically(client, \"/v1/messages\", {\n        \"model\": \"claude-sonnet-4-20250514\", \"max_tokens\": 1024,\n        \"messages\": [{\"role\": \"user\", \"content\": \"hi\"}],\n    })",
+          "path": "tools/gen-ai/mock-server/tests/test_mock_server.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/aaf36ff11c636f0f5b30e7be39f40dfd80d1dfde/tools/gen-ai/mock-server/tests/test_mock_server.py"
+        },
+        "reviewed": {
+          "excerpt": "def test_anthropic_message_reports_thinking_tokens_within_output_tokens(client):\n    response = _post_deterministically(client, \"/v1/messages\", {\n        \"model\": \"test-claude\", \"messages\": [{\"role\": \"user\", \"content\": \"hi\"}],\n    })",
+          "path": "tools/gen-ai/mock-server/tests/test_mock_server.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/aec4c761815be50d775dbe28ceb74cfa1761169e/tools/gen-ai/mock-server/tests/test_mock_server.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7C8lNa",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

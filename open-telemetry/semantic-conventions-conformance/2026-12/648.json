@@ -1,0 +1,145 @@
+{
+  "head": "13280d07d103e7a7060c6c545131deabb3403e6c",
+  "merge": "f0f56729ba2b140408483431e247496d12dc155a",
+  "merged": "2026-12-14T16:09:55Z",
+  "missing_roots": 0,
+  "number": 648,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nThe shared HTTP driver distinguishes an early server exit from a readiness timeout.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/73#discussion_r3849404331",
+      "created": "2026-12-13T23:37:03Z",
+      "hunk": "@@ -6,4 +6,8 @@ applyTo: \"scenarios/http/**\"\n \n - Shared HTTP server workloads declare matching routes in their framework's native routing model, using native parameterized mappings where supported. The shared contract specifies concrete exchanges, not a route-template syntax to implement across frameworks.\n \n+- HTTP server scenarios run by `otel-http-drive` exit with an error on startup or serving failure without waiting for stdin to close. EOF triggers normal shutdown.",
+      "id": "PRRT_kwDOTuzK5c7DkU6M",
+      "opened": "2026-12-13T23:37:03Z",
+      "path": ".github/instructions/http-scenarios.instructions.md",
+      "replies": [],
+      "reviewed": "38f2271a5172aba80947be78dd66624d39e2e2c7",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/648#discussion_r4906882408"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nA listener address is not a configured virtual server name.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/141#discussion_r3942927506",
+      "created": "2026-12-13T23:37:04Z",
+      "hunk": "@@ -6,4 +6,8 @@ applyTo: \"scenarios/http/**\"\n \n - Shared HTTP server workloads declare matching routes in their framework's native routing model, using native parameterized mappings where supported. The shared contract specifies concrete exchanges, not a route-template syntax to implement across frameworks.\n \n+- HTTP server scenarios run by `otel-http-drive` exit with an error on startup or serving failure without waiting for stdin to close. EOF triggers normal shutdown.\n+\n+- If Go HTTP server middleware takes a primary server name, leave it unset unless the workload configures one. Let the instrumentation derive `server.address` from the request rather than passing the listener's bind address as the server name.",
+      "id": "PRRT_kwDOTuzK5c7DkU63",
+      "opened": "2026-12-13T23:37:04Z",
+      "path": ".github/instructions/http-scenarios.instructions.md",
+      "replies": [],
+      "reviewed": "38f2271a5172aba80947be78dd66624d39e2e2c7",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/648#discussion_r4906882482"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nThe per-language guide should show Python authors which shared helpers to use when adding a sender.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/73#discussion_r3849404333",
+      "created": "2026-12-13T23:37:05Z",
+      "hunk": "@@ -119,7 +119,9 @@ under test.\n \n - [`python/`](python) — `otel_http_test_client`: the `otel-http-drive` command\n   every language's server scenarios are driven by, `respond()` for answering\n-  concrete requests, and `serve()` for a Python server scenario.\n+  concrete requests, and `serve()` for a Python server scenario. Client senders\n+  use `mock_server_url()` and `client_headers(body)` and set the library's\n+  timeout from `REQUEST_TIMEOUT_SECONDS`.",
+      "id": "PRRT_kwDOTuzK5c7DkU72",
+      "opened": "2026-12-13T23:37:05Z",
+      "path": "tools/http/test-client/README.md",
+      "replies": [],
+      "reviewed": "38f2271a5172aba80947be78dd66624d39e2e2c7",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/648#discussion_r4906882573"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nThe shared Java helper delegates the request to the sender, which owns the response timeout.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/75#discussion_r3849219533",
+      "created": "2026-12-13T23:37:06Z",
+      "hunk": "@@ -4,6 +4,10 @@\n `HttpServerWorkload.respond` looks up answers for any JVM framework, and\n `HttpClientWorkload.drive` sends the one selected request.\n \n+If the library doesn't already bound the wait for a response, apply\n+`HttpClientWorkload.REQUEST_TIMEOUT` in the sender. A connect timeout alone\n+does not cover a mock server that accepts the connection but never replies.",
+      "id": "PRRT_kwDOTuzK5c7DkU8w",
+      "opened": "2026-12-13T23:37:06Z",
+      "path": "tools/http/test-client/java/README.md",
+      "replies": [],
+      "reviewed": "38f2271a5172aba80947be78dd66624d39e2e2c7",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/648#discussion_r4906882671"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nA successful Gradle build does not register a scenario for measurement.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/75#discussion_r3849219537\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/75#discussion_r3849219538",
+      "created": "2026-12-13T23:37:07Z",
+      "hunk": "@@ -50,10 +50,13 @@ Servlet has no `obi` package because OBI's Java agent injection can deadlock\n at startup ([open-telemetry/opentelemetry-ebpf-instrumentation#4244](https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation/issues/4244)).\n \n Every Java package is built and started the same way, so\n-[`otel-conformance-java`](../../../tools/java) holds the toolchain and a\n-`conformance.yaml` names its Gradle launch project and main class, plus whether\n-the JVM should attach an agent. A mechanism only needs packages for the\n-capabilities it supports; it does not need a dual-mode executable.\n+[`otel-conformance-java`](../../../tools/java) holds the toolchain. Register\n+each measured entry point's Gradle launch project and main class in that side's\n+`conformance.yaml`: CI discovers these files, not the main classes built by\n+Gradle.",
+      "id": "PRRT_kwDOTuzK5c7DkU9e",
+      "opened": "2026-12-13T23:37:07Z",
+      "path": "scenarios/http/java/README.md",
+      "replies": [],
+      "reviewed": "38f2271a5172aba80947be78dd66624d39e2e2c7",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/648#discussion_r4906882753"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nThe report groups implementations by declared library, not by their directory name.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/89#discussion_r3854273911",
+      "created": "2026-12-13T23:37:08Z",
+      "hunk": "@@ -28,6 +28,8 @@ OpenTelemetry instrumentation for the openai client and\n instrumentation reaching OpenAI through `langchain-openai`. Both names are\n labels for reading the tree. The runner never reads a path for meaning, so\n what a run is about is whatever its `conformance.yaml` declares.\n+Implementations that share a client package's workloads use the same\n+`instrumented_library` so the report compares them as peers.",
+      "id": "PRRT_kwDOTuzK5c7DkU-C",
+      "opened": "2026-12-13T23:37:08Z",
+      "path": "scenarios/gen-ai/README.md",
+      "replies": [],
+      "reviewed": "38f2271a5172aba80947be78dd66624d39e2e2c7",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/648#discussion_r4906882825"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nThe Java guide can direct authors to the existing shared infrastructure filters.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/120#discussion_r3889964285",
+      "created": "2026-12-13T23:37:09Z",
+      "hunk": "@@ -99,6 +99,10 @@ the agent's startup logs and the prepared runtime's\n `agent/otel-conformance-agent-control.jar`. If the runtime is incomplete or\n stale, rerun `otel-conformance-java prepare <project>` before retrying.\n \n+For the standard Java SDK and exporter finding filters in HTTP and database\n+scenarios, point `weaver.config` at the [shared Weaver configuration](weaver.toml)\n+instead of copying the filters into a domain.",
+      "id": "PRRT_kwDOTuzK5c7DkU-h",
+      "opened": "2026-12-13T23:37:09Z",
+      "path": "tools/java/README.md",
+      "replies": [],
+      "reviewed": "38f2271a5172aba80947be78dd66624d39e2e2c7",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/648#discussion_r4906882893"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nA successful mock response does not establish that the real provider supports the requested mode.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/122#discussion_r3885099818\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/122#discussion_r3885099802",
+      "created": "2026-12-13T23:37:10Z",
+      "hunk": "@@ -18,6 +18,8 @@ applyTo: \"scenarios/gen-ai/**\"\n \n - `inference` and `streaming` requests include each sampling option with a GenAI semantic convention attribute if the client API accepts it, and omit it otherwise. Use the SDK's parameter names.\n \n+- For `multimodal` and `structured_output` workloads, use a model the provider accepts for the exact modality or output mode requested, including strict schema mode when used. A successful mock response does not verify model support.",
+      "id": "PRRT_kwDOTuzK5c7DkU_g",
+      "opened": "2026-12-13T23:37:10Z",
+      "path": ".github/instructions/gen-ai-scenarios.instructions.md",
+      "replies": [],
+      "reviewed": "38f2271a5172aba80947be78dd66624d39e2e2c7",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/648#discussion_r4906882994"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Because this file applies to `scenarios/**`, the defaults-only rule also covers GenAI content capture, which `.github/instructions/gen-ai-scenarios.instructions.md` explicitly requires enabling. Those workloads can run without capture, so the stated exception does not apply; following it would remove required message/event coverage. Please exempt overrides required by domain-specific guidance.",
+      "created": "2026-12-14T00:26:19Z",
+      "hunk": "@@ -6,7 +6,7 @@ applyTo: \"scenarios/**\"\n \n - Shared workloads exercise the library without selecting instrumentation or initializing OpenTelemetry. Any explicit setup belongs to the implementation-specific launcher or agent so the same workload can run unchanged under another implementation.\n \n-- Java-agent library scenarios leave instrumentation for the library and its underlying stack at the agent defaults. Check what the agent emits without requiring a particular instrumentation scope.\n+- Leave instrumentation options at their defaults unless the workload can't run without them. Where an API requires a value that sets telemetry, such as a server name, pass its unset value, like `\"\"`, so the scenario measures what the instrumentation derives. For the Java agent, this covers instrumentation for the library's underlying stack too; check what the agent emits without requiring a particular instrumentation scope.",
+      "id": "PRRT_kwDOTuzK5c7Dk3zb",
+      "opened": "2026-12-14T00:26:19Z",
+      "path": ".github/instructions/conformance-scenarios.instructions.md",
+      "replies": [],
+      "reviewed": "3c0268485c958ac37fea40df6409378f705aff2f",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/648#discussion_r4907107660"
+    }
+  ]
+}

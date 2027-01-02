@@ -1,0 +1,90 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "5f692dafe87049d02606b5fec30b12b9287e957d967737f103a3b05956fade27",
+  "input_digest": "32d89d85e0ffb8ebc81ded95a79e4132a5f356d445052bdfa4e0bd6ad4f8b7ff",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8e21c57ed4faa0b587b8d05a9ea37e22b85cae5d/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e07e65d27b66c4b4f65371b8e414961dad8e92f6/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/e07e65d27b66c4b4f65371b8e414961dad8e92f6"
+      ],
+      "id": "PRRT_kwDOSUeMrM7FKR2j",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8e21c57ed4faa0b587b8d05a9ea37e22b85cae5d/templates/registry/markdown/snippet.md.j2",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e07e65d27b66c4b4f65371b8e414961dad8e92f6/templates/registry/markdown/snippet.md.j2",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8e21c57ed4faa0b587b8d05a9ea37e22b85cae5d/templates/registry/markdown/event_macros.j2",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e07e65d27b66c4b4f65371b8e414961dad8e92f6/templates/registry/markdown/event_macros.j2",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/7aa76ecf7ea1efc83ce9b7d325402e49a7136b9f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "{%- elif _name and _attrs -%}\n{%- set event = {\"name\": _name, \"stability\": _stability, \"deprecated\": _deprecated, \"brief\": _brief, \"note\": _note, \"entity_associations\": (entity_associations | default(none))} -%}\n{{ ev.header(event, entity_registry_base_url) }}{{ at.generate(_attrs, attribute_registry_base_url, upstream_docs_base, \"Attributes\") }}",
+          "path": "templates/registry/markdown/snippet.md.j2",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e07e65d27b66c4b4f65371b8e414961dad8e92f6/templates/registry/markdown/snippet.md.j2"
+        },
+        "reviewed": {
+          "excerpt": "{%- elif _name and _attrs -%}\n{%- set event = {\"name\": _name, \"stability\": _stability, \"deprecated\": _deprecated, \"brief\": _brief, \"note\": _note, \"requirement_level\": _requirement_level, \"entity_associations\": (entity_associations | default(none)), \"annotations\": (annotations | default(none))} -%}\n{{ ev.header(event, entity_registry_base_url) }}{{ at.generate(_attrs, attribute_registry_base_url, upstream_docs_base, \"Attributes\") }}",
+          "path": "templates/registry/markdown/snippet.md.j2",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8e21c57ed4faa0b587b8d05a9ea37e22b85cae5d/templates/registry/markdown/snippet.md.j2"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7FKR2w",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8e21c57ed4faa0b587b8d05a9ea37e22b85cae5d/templates/registry/markdown/signal_requirement_level.j2",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e07e65d27b66c4b4f65371b8e414961dad8e92f6/templates/registry/markdown/signal_requirement_level.j2",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/8e21c57ed4faa0b587b8d05a9ea37e22b85cae5d/templates/registry/markdown/snippet.md.j2",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e07e65d27b66c4b4f65371b8e414961dad8e92f6/templates/registry/markdown/snippet.md.j2",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/7aa76ecf7ea1efc83ce9b7d325402e49a7136b9f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "{#- Spans and metrics: `Opt-In` when the signal sets `annotations.advisory.opt_in`. -#}\n{% macro render(signal) -%}\n{%- set advisory = (signal.annotations or {}).advisory or {} -%}\n{%- if advisory.opt_in -%}",
+          "path": "templates/registry/markdown/signal_requirement_level.j2",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/e07e65d27b66c4b4f65371b8e414961dad8e92f6/templates/registry/markdown/signal_requirement_level.j2"
+        },
+        "reviewed": {
+          "excerpt": "{#- Spans and metrics: `Opt-In` when the signal sets `annotations.advisory.opt_in`\n    or the legacy `requirement_level: opt_in` (no longer supported by weaver). -#}\n{% macro render(signal) -%}\n{%- set advisory = (signal.annotations or {}).advisory or {} -%}\n{%- if advisory.opt_in or signal.requirement_level == \"opt_in\" -%}",
+          "path": "templates/registry/markdown/signal_requirement_level.j2",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/8e21c57ed4faa0b587b8d05a9ea37e22b85cae5d/templates/registry/markdown/signal_requirement_level.j2"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7FKR3G",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7aa76ecf7ea1efc83ce9b7d325402e49a7136b9f/templates/registry/markdown/signal_requirement_level.j2",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7aa76ecf7ea1efc83ce9b7d325402e49a7136b9f/templates/registry/markdown/snippet.md.j2",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e07e65d27b66c4b4f65371b8e414961dad8e92f6/templates/registry/markdown/signal_requirement_level.j2",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/e07e65d27b66c4b4f65371b8e414961dad8e92f6/templates/registry/markdown/snippet.md.j2"
+      ],
+      "id": "PRRT_kwDOSUeMrM7FS_zG",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

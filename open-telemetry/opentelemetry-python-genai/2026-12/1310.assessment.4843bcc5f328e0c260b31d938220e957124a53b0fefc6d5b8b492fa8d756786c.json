@@ -1,0 +1,72 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "4fac22e8eb2d2a65dd4547400cd514b6fbc140e955b8d5dd58f2509c9bae8b3f",
+  "input_digest": "4843bcc5f328e0c260b31d938220e957124a53b0fefc6d5b8b492fa8d756786c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/84da867ab43b3ae277630c8a8c097f3e3c78a577/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3932e51a4b99499796e75e76665d945419c1ad5a/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/247188fe57ec1633c4152ede3772c0f783d58f50"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _on_stream_error(self, error: BaseException) -> None:\n        inner = self._self_inner_stream\n        if inner is not None and not inner._self_finalized:\n            # The outer generator won't resume the inner one, and this wrapper\n            # keeps it alive, so close it here. Activating first keeps the inner\n            # span current during cleanup, after it's been failed.\n            with inner._execution_context():\n                super()._on_stream_error(error)\n                with contextlib.suppress(Exception):\n                    inner.close()",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3932e51a4b99499796e75e76665d945419c1ad5a/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _on_stream_error(self, error: BaseException) -> None:\n        inner = self._self_inner_stream\n        if inner is not None and not inner._self_finalized:\n            # The outer generator won't resume the inner one, and this wrapper\n            # keeps it alive, so close it here.\n            with inner._execution_context():\n                try:\n                    with contextlib.suppress(Exception):\n                        inner._self_stream.close()\n                finally:\n                    inner._finalize_failure(error)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/84da867ab43b3ae277630c8a8c097f3e3c78a577/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Fy1QN",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4eccaaa9882b319b2d6c3d3dfdf4651745e324dd/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3932e51a4b99499796e75e76665d945419c1ad5a/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/e950f7cf001709878eec7920062aa5f70cc7f395"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _on_stream_error(self, error: BaseException) -> None:\n        inner = self._self_inner_stream\n        if inner is not None and not inner._self_finalized:\n            # The outer generator won't resume the inner one, and this wrapper\n            # keeps it alive, so close it here. Activating first keeps the inner\n            # span current during cleanup, after it's been failed.\n            with inner._execution_context():\n                super()._on_stream_error(error)\n                with contextlib.suppress(Exception):\n                    inner.close()",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3932e51a4b99499796e75e76665d945419c1ad5a/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _on_stream_error(self, error: BaseException) -> None:\n        inner = self._self_inner_stream\n        if inner is not None and not inner._self_finalized:\n            # The outer generator won't resume the inner one, and this wrapper\n            # keeps it alive, so close it here, while its span is still active.\n            with inner._execution_context():\n                with contextlib.suppress(Exception):\n                    inner.__wrapped__.close()\n                super()._on_stream_error(error)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4eccaaa9882b319b2d6c3d3dfdf4651745e324dd/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87F-FZ-",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e950f7cf001709878eec7920062aa5f70cc7f395/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3932e51a4b99499796e75e76665d945419c1ad5a/instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/stream.py"
+      ],
+      "id": "PRRT_kwDOSbspP87GPjxz",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

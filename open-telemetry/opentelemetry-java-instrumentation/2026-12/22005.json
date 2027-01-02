@@ -1,0 +1,31 @@
+{
+  "head": "9d57f6901fec2c8c1e9c29404488cdb53259a950",
+  "merge": "901b575b4efa8b25cd03a3dcde4d1d5390fcab57",
+  "merged": "2026-12-15T10:57:08Z",
+  "missing_roots": 0,
+  "number": 22005,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Please update draft PR #22005 directly in open-telemetry/opentelemetry-java-instrumentation on its existing head `copilot/fix-redisson-slice-audit-pr`. Keep the branch assigned by GitHub Copilot cloud agent. Do not rename it or create a replacement branch or a new PR as a workaround. Keep any platform-assigned follow-up branch if GitHub creates one.\n\n1. In `instrumentation/redisson/redisson-common-3.0`, rename the existing `RedissonErrorCapture.getServerErrorType()` helper to `getServerErrorCode()` and update all its production and test callers. Both `RedissonDbAttributesGetter.getDbResponseStatusCode()` and `getErrorType()` should call the renamed helper directly. Preserve the existing capture logic and telemetry exactly: read only the Redis reply code attached to the exception, leave `db.response.status_code` absent if none was captured, and keep the exception-class fallback only in `getErrorType()`. Do not parse exception messages or rename other capture helpers.\n2. In `AbstractRedissonClientTest.wrongTypeErrorIsRecordedInSpanAndMetrics`, rewrite the `WRONGTYPE` histogram point's `assertThat(attributes.asMap()).containsEntry(...)` chain using typed `hasAttributesSatisfying(equalTo(ERROR_TYPE, \"WRONGTYPE\"), equalTo(DB_RESPONSE_STATUS_CODE, \"WRONGTYPE\"))`. In `AbstractRedissonAsyncClientTest.asyncCustomServerErrorIsRecordedInSpanAndMetrics`, use the same typed form for both the span and histogram point, checking `CUSTOM` for both attributes. Keep subset matching, not `hasAttributesSatisfyingExactly`, and leave the existing synchronous span assertion unchanged.\n\nLimit the patch to these two cleanups. Preserve all existing test coverage and run the focused Redisson checks if feasible.",
+      "created": "2026-12-14T22:43:10Z",
+      "hunk": "@@ -55,6 +55,13 @@ public String getErrorType(\n     return error != null ? error.getClass().getName() : null;\n   }\n \n+  @Override\n+  @Nullable\n+  public String getDbResponseStatusCode(\n+      RedissonRequest request, @Nullable Void response, @Nullable Throwable error) {\n+    return RedissonErrorCapture.getServerErrorType(error);",
+      "id": "PRRT_kwDODJKVX87EGGPN",
+      "opened": "2026-12-14T22:43:10Z",
+      "path": "instrumentation/redisson/redisson-common-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/redisson/common/v3_0/RedissonDbAttributesGetter.java",
+      "replies": [
+        {
+          "at": "2026-12-14T22:53:26Z",
+          "body": "Addressed on the existing PR branch in commits `17bbe902` and `4777a8be`; the focused Redisson unit and integration checks pass.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22005#discussion_r4921487986"
+        }
+      ],
+      "reviewed": "a006f2fd9a7a2157d81991165afe7efd054251b4",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22005#discussion_r4921376692"
+    }
+  ]
+}

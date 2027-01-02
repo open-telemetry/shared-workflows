@@ -1,0 +1,102 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "46b769f5fa360599b9fcea19583036c9b4fa927748156ddcb5a105b34d1aaecf",
+  "input_digest": "d522d09488b797b9f377ed9baee0e7eac87437fbf5f63afeaae8d3ef2fb64d06",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/15c437b5392450fc1c577264a3597a4d1c5287f3/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f88e357c2248a814f0cb98a890f4c6aa9b925a1e/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f88e357c2248a814f0cb98a890f4c6aa9b925a1e/reference/tests/test_events.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM6yLVeh",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/15c437b5392450fc1c577264a3597a4d1c5287f3/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f88e357c2248a814f0cb98a890f4c6aa9b925a1e/reference/scenarios/openai/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        except Exception as e:\n            error_type = f\"{type(e).__module__}.{type(e).__qualname__}\"\n            span.set_status(StatusCode.ERROR, str(e))\n            span.set_attribute(\"error.type\", error_type)\n            metric_attributes = usage_metric_attributes(request_model, None, host, port)\n            metric_attributes[\"error.type\"] = error_type\n            _operation_input_tokens.record(0, metric_attributes)\n            _operation_output_tokens.record(0, metric_attributes)\n            reference_event_logger().emit(\n                event_name=\"gen_ai.client.inference.exception\",\n                severity_number=SeverityNumber.WARN,\n                exception=e,\n            )\n            raise",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f88e357c2248a814f0cb98a890f4c6aa9b925a1e/reference/scenarios/openai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        except openai.RateLimitError as error:\n            error_type = f\"{type(error).__module__}.{type(error).__qualname__}\"\n            span.set_status(StatusCode.ERROR, str(error))\n            span.set_attribute(\"error.type\", error_type)\n            reference_event_logger().emit(\n                event_name=\"gen_ai.client.inference.exception\",\n                severity_number=SeverityNumber.WARN,\n                attributes={\n                    \"exception.type\": error_type,\n                    \"exception.message\": str(error),\n                    \"exception.stacktrace\": \"\".join(traceback.format_exception(error)),\n                },\n            )\n        else:\n            raise AssertionError(\"Expected the SDK to reject the inference request\")",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/15c437b5392450fc1c577264a3597a4d1c5287f3/reference/scenarios/openai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6yLVez",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9cdf180d483b4ba09e6d49b1c78c9f764880e86f/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f88e357c2248a814f0cb98a890f4c6aa9b925a1e/reference/scenarios/openai/scenario.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            reference_event_logger().emit(\n                event_name=\"gen_ai.client.inference.exception\",\n                severity_number=SeverityNumber.WARN,\n                exception=e,\n            )",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f88e357c2248a814f0cb98a890f4c6aa9b925a1e/reference/scenarios/openai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "            reference_event_logger().emit(\n                event_name=\"gen_ai.client.inference.exception\",\n                severity_number=SeverityNumber.WARN,\n                attributes={\n                    \"exception.type\": error_type,\n                    \"exception.message\": str(error),\n                    \"exception.stacktrace\": \"\".join(traceback.format_exception(error)),\n                },\n            )",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/9cdf180d483b4ba09e6d49b1c78c9f764880e86f/reference/scenarios/openai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6yMkge",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/139335b6a76118be88299ed4c742131f5f86715a/model/gen-ai/events.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/139335b6a76118be88299ed4c742131f5f86715a/reference/src/semconv_genai/semconv_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f88e357c2248a814f0cb98a890f4c6aa9b925a1e/reference/src/semconv_genai/semconv_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/139335b6a76118be88299ed4c742131f5f86715a/reference/src/semconv_genai/data_files.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f88e357c2248a814f0cb98a890f4c6aa9b925a1e/reference/src/semconv_genai/data_files.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/139335b6a76118be88299ed4c742131f5f86715a/reference/src/semconv_genai/report.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f88e357c2248a814f0cb98a890f4c6aa9b925a1e/reference/src/semconv_genai/report.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/f88e357c2248a814f0cb98a890f4c6aa9b925a1e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "_EVENTS = {\n    \"gen_ai.client.inference.exception\": \"Client Inference Exception\",\n    \"gen_ai.client.inference.operation.details\": \"Inference Operation Details\",\n    \"gen_ai.evaluation.result\": \"Evaluation Result\",\n    \"gen_ai.client.realtime_session.started\": \"Realtime Session Started\",\n    \"gen_ai.client.realtime_session.ended\": \"Realtime Session Ended\",\n}",
+          "path": "reference/src/semconv_genai/semconv_model.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f88e357c2248a814f0cb98a890f4c6aa9b925a1e/reference/src/semconv_genai/semconv_model.py"
+        },
+        "reviewed": {
+          "excerpt": "_EVENTS = {\n    \"gen_ai.client.inference.operation.details\": \"Inference Operation Details\",\n    \"gen_ai.evaluation.result\": \"Evaluation Result\",\n}",
+          "path": "reference/src/semconv_genai/semconv_model.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/139335b6a76118be88299ed4c742131f5f86715a/reference/src/semconv_genai/semconv_model.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6yioqI",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

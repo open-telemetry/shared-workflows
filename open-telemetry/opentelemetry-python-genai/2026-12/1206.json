@@ -1,0 +1,250 @@
+{
+  "head": "9a177dcdbf4f45a3d71d969ac2aac89c292aea3b",
+  "merge": "602c383338d8589010cf6dc5b57a90efaf340f91",
+  "merged": "2026-12-14T21:29:42Z",
+  "missing_roots": 0,
+  "number": 1206,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "None of the Agno, DSPy, LangChain, or Portkey conformance scenarios exercises the renamed Mistral provider value, so these assertions never reach Weaver's schema validation. Add or extend scenarios to assert `gen_ai.provider.name == \"mistral\"` for the affected chat and embedding operations, as required by the [conformance guidance](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-08T17:08:59Z",
+      "hunk": "@@ -480,9 +480,10 @@ def extract_session_id(\n     \"vertexai\": GenAiProviderNameValues.GCP_VERTEX_AI.value,\n     \"google_vertexai\": GenAiProviderNameValues.GCP_VERTEX_AI.value,\n     \"gcp_vertex_ai\": GenAiProviderNameValues.GCP_VERTEX_AI.value,\n-    \"mistral\": GenAiProviderNameValues.MISTRAL_AI.value,\n-    \"mistralai\": GenAiProviderNameValues.MISTRAL_AI.value,\n-    \"mistral_ai\": GenAiProviderNameValues.MISTRAL_AI.value,\n+    # Renamed from mistral_ai to mistral in semantic-conventions-genai#506.\n+    \"mistral\": \"mistral\",\n+    \"mistralai\": \"mistral\",\n+    \"mistral_ai\": \"mistral\",",
+      "id": "PRRT_kwDOSbspP87BUYAQ",
+      "opened": "2026-12-08T17:09:02Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+      "replies": [
+        {
+          "at": "2026-12-08T21:20:09Z",
+          "body": "Dismissing until `SEMCONV_GENAI_REF` is bumped: `versions.env` is still pinned to `94f432d7126f5884d30a2cdde6f4e89908ebb6fd` (pre-`open-telemetry/semantic-conventions-genai#506`, where the registry still defines `mistral_ai`), Weaver treats unknown `gen_ai.provider.name` variants as `information`-level, and none of these four packages currently include Mistral SDK test dependencies or cassettes.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1206#discussion_r4847891207"
+        }
+      ],
+      "reviewed": "6ad96db6e37655e213da858cfd2c10f36f10cd33",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1206#discussion_r4844592298"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`MistralEmbedder` is only checked by calling `resolve_embedder_provider()` directly in `tests/test_embedder.py:554`, so this does not verify that an instrumented Agno call emits the new provider value on an exported span. There is also no public-API test for the changed `MistralChat`/`Mistral` class mappings (`utils.py:767-768`); please exercise these Agno APIs under instrumentation and assert the resulting spans.",
+      "created": "2026-12-08T17:09:00Z",
+      "hunk": "@@ -519,7 +520,7 @@ def extract_session_id(\n     \"AzureOpenAIEmbedder\": GenAiProviderNameValues.AZURE_AI_OPENAI.value,\n     \"AwsBedrockEmbedder\": GenAiProviderNameValues.AWS_BEDROCK.value,\n     \"CohereEmbedder\": GenAiProviderNameValues.COHERE.value,\n-    \"MistralEmbedder\": GenAiProviderNameValues.MISTRAL_AI.value,\n+    \"MistralEmbedder\": \"mistral\",",
+      "id": "PRRT_kwDOSbspP87BUYB9",
+      "opened": "2026-12-08T17:09:02Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-agno/src/opentelemetry/instrumentation/genai/agno/utils.py",
+      "replies": [],
+      "reviewed": "6ad96db6e37655e213da858cfd2c10f36f10cd33",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1206#discussion_r4844592465"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The `mistral_ai/...` model prefix still emits `mistral_ai` because both LM and embedder resolution pass through unmapped provider identifiers. Map the legacy underscore alias to `mistral` too, and cover it through the LM and Embedder APIs.",
+      "created": "2026-12-08T17:09:00Z",
+      "hunk": "@@ -78,7 +78,8 @@ def config(self) -> object | None: ...\n     \"gemini\": GenAiProviderNameValues.GCP_GEMINI.value,\n     \"google\": GenAiProviderNameValues.GCP_GEMINI.value,\n     \"groq\": GenAiProviderNameValues.GROQ.value,\n-    \"mistral\": GenAiProviderNameValues.MISTRAL_AI.value,\n+    # Renamed from mistral_ai to mistral in semantic-conventions-genai#506.\n+    \"mistral\": \"mistral\",",
+      "id": "PRRT_kwDOSbspP87BUYDL",
+      "opened": "2026-12-08T17:09:02Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/utils.py",
+      "replies": [],
+      "reviewed": "6ad96db6e37655e213da858cfd2c10f36f10cd33",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1206#discussion_r4844592574"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new hosted-embedding regression test substitutes a hand-built `SimpleNamespace` response for LiteLLM's response, so it cannot detect SDK field-shape mismatches. Exercise `dspy.Embedder` with a recorded provider response instead, retaining the exact `mistral` assertion, as required by the [instrumentation test guidance](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-08T17:09:00Z",
+      "hunk": "@@ -300,6 +300,54 @@ async def _fake_aembedding(\n     assert attrs.get(GenAI.GEN_AI_EMBEDDINGS_DIMENSION_COUNT) == 2\n \n \n+def test_sync_embedder_mistral_prefix_provider(\n+    tracer_provider: TracerProvider,\n+    logger_provider: LoggerProvider,\n+    meter_provider: MeterProvider,\n+    span_exporter: InMemorySpanExporter,\n+    monkeypatch: pytest.MonkeyPatch,\n+) -> None:\n+    def _fake_embedding(\n+        model: str, input: list[str], **kwargs: Any\n+    ) -> SimpleNamespace:\n+        return SimpleNamespace(\n+            model=\"mistral-embed\",\n+            data=[{\"embedding\": [0.1, 0.2]} for _ in input],\n+            usage=SimpleNamespace(prompt_tokens=2),",
+      "id": "PRRT_kwDOSbspP87BUYEH",
+      "opened": "2026-12-08T17:09:02Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_embedder.py",
+      "replies": [
+        {
+          "at": "2026-12-09T14:44:47Z",
+          "body": "Replaced the `SimpleNamespace` stub in `edd755a7` with real `dspy.Embedder` -> `litellm.embedding()` calls against `genai_mock_server`'s `/mistral/v1/embeddings` endpoint (matching `test_lm_http.py`), keeping the exact `mistral` assertion. Skipping adding a VCR cassette since the `dspy` test suite doesn't use VCR and `resolve_embedder_provider_and_model()` derives `gen_ai.provider.name` from the input `model` string rather than the HTTP response.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1206#discussion_r4858291354"
+        }
+      ],
+      "reviewed": "6ad96db6e37655e213da858cfd2c10f36f10cd33",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1206#discussion_r4844592669"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "With `provider=\"mistral_ai\"`, `get_provider()` still passes through the old value, splitting Mistral telemetry between `mistral_ai` and `mistral`. Add the legacy underscore alias to this mapping and the provider-mapping test.",
+      "created": "2026-12-08T17:09:01Z",
+      "hunk": "@@ -53,9 +53,10 @@\n     \"google\": GenAIAttributes.GenAiProviderNameValues.GCP_GEMINI.value,\n     \"gemini\": GenAIAttributes.GenAiProviderNameValues.GCP_GEMINI.value,\n     \"google-generativeai\": GenAIAttributes.GenAiProviderNameValues.GCP_GEMINI.value,\n-    \"mistral\": GenAIAttributes.GenAiProviderNameValues.MISTRAL_AI.value,\n-    \"mistral-ai\": GenAIAttributes.GenAiProviderNameValues.MISTRAL_AI.value,\n-    \"mistralai\": GenAIAttributes.GenAiProviderNameValues.MISTRAL_AI.value,\n+    # Renamed from mistral_ai to mistral in semantic-conventions-genai#506.\n+    \"mistral\": \"mistral\",\n+    \"mistral-ai\": \"mistral\",\n+    \"mistralai\": \"mistral\",",
+      "id": "PRRT_kwDOSbspP87BUYF9",
+      "opened": "2026-12-08T17:09:02Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py",
+      "replies": [],
+      "reviewed": "6ad96db6e37655e213da858cfd2c10f36f10cd33",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1206#discussion_r4844592838"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "With `ls_provider=\"mistral_ai\"`, `normalize_provider()` still passes through the old value, splitting Mistral telemetry between `mistral_ai` and `mistral`. Add the legacy underscore alias to this mapping and the new parametrized test.",
+      "created": "2026-12-08T17:09:01Z",
+      "hunk": "@@ -55,8 +55,9 @@\n     \"google_vertexai\": GenAIAttributes.GenAiProviderNameValues.GCP_VERTEX_AI.value,\n     \"google_genai\": GenAIAttributes.GenAiProviderNameValues.GCP_GEN_AI.value,\n     \"google_generativeai\": GenAIAttributes.GenAiProviderNameValues.GCP_GEMINI.value,\n-    \"mistralai\": GenAIAttributes.GenAiProviderNameValues.MISTRAL_AI.value,\n-    \"mistral\": GenAIAttributes.GenAiProviderNameValues.MISTRAL_AI.value,\n+    # Renamed from mistral_ai to mistral in semantic-conventions-genai#506.\n+    \"mistralai\": \"mistral\",\n+    \"mistral\": \"mistral\",",
+      "id": "PRRT_kwDOSbspP87BUYFE",
+      "opened": "2026-12-08T17:09:02Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+      "replies": [],
+      "reviewed": "6ad96db6e37655e213da858cfd2c10f36f10cd33",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1206#discussion_r4844592759"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This regression test fabricates the Mistral SDK modules and embedding response, so it cannot detect incompatible SDK imports or response fields. Exercise `MistralEmbedder.get_embedding()` with the supported SDK and a recorded/HTTP response instead, following the [instrumentation test guidance](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests), while retaining the exact provider assertion.",
+      "created": "2026-12-10T15:11:02Z",
+      "hunk": "@@ -468,6 +468,69 @@ def test_embedder_provider_extraction_openai_like(\n     assert spans[0].attributes.get(GEN_AI_PROVIDER_NAME) == \"unknown\"\n \n \n+def test_embedder_provider_extraction_mistral(\n+    monkeypatch: pytest.MonkeyPatch,\n+    instrument_agno,\n+    span_exporter,\n+) -> None:\n+    \"\"\"Test provider extraction for MistralEmbedder under instrumentation.\"\"\"\n+    import importlib.util\n+    import sys\n+    import types\n+\n+    stubbed_mistralai = importlib.util.find_spec(\"mistralai\") is None\n+    if stubbed_mistralai:\n+        mistral_cls = type(\"Mistral\", (), {})\n+        embedding_response_cls = type(\"EmbeddingResponse\", (), {})\n+        # Cover both mistralai v1 (Agno 2.x) and v2 (Agno 3.x) import paths.\n+        stubs: dict[str, dict[str, Any]] = {\n+            \"mistralai\": {\"__path__\": [], \"Mistral\": mistral_cls},\n+            \"mistralai.client\": {\"__path__\": [], \"Mistral\": mistral_cls},\n+            \"mistralai.client.models\": {\n+                \"EmbeddingResponse\": embedding_response_cls\n+            },\n+            \"mistralai.models\": {\"__path__\": []},\n+            \"mistralai.models.embeddingresponse\": {\n+                \"EmbeddingResponse\": embedding_response_cls\n+            },\n+        }\n+        for mod_name, attrs in stubs.items():\n+            mod = types.ModuleType(mod_name)\n+            for attr, value in attrs.items():\n+                setattr(mod, attr, value)\n+            monkeypatch.setitem(sys.modules, mod_name, mod)\n+        monkeypatch.delitem(\n+            sys.modules, \"agno.knowledge.embedder.mistral\", raising=False\n+        )\n+\n+    try:\n+        from agno.knowledge.embedder.mistral import MistralEmbedder\n+\n+        mock_client = MagicMock()\n+        mock_client.embeddings.create.return_value = _create_mock_response(\n+            [0.1, 0.2]\n+        )",
+      "id": "PRRT_kwDOSbspP87CZIyv",
+      "opened": "2026-12-10T15:11:03Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_embedder.py",
+      "replies": [
+        {
+          "at": "2026-12-10T17:53:51Z",
+          "body": "Keeping the stub as-is: `mistralai` is not in `agno/tests/requirements.{latest,oldest}.txt` (and differs between v1 and v2 import paths across Agno 2.x and 3.x), so adding a new SDK dependency is out of scope for this `mistral_ai` -> `mistral` provider-name rename.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1206#discussion_r4876714445"
+        }
+      ],
+      "reviewed": "a87b66f7ae5122583ce3240ef6558b76c97f2dda",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1206#discussion_r4874514374"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The server startup and teardown duplicate `tests/test_lm_http.py:56–68`, creating two lifecycle implementations to maintain. Extract a shared server helper into `tests/conftest.py` that accepts the WSGI application, preserving the LM tests' request recorder while letting each fixture choose its endpoint URL.",
+      "created": "2026-12-10T15:11:03Z",
+      "hunk": "@@ -300,6 +305,74 @@ async def _fake_aembedding(\n     assert attrs.get(GenAI.GEN_AI_EMBEDDINGS_DIMENSION_COUNT) == 2\n \n \n+@pytest.fixture\n+def _mistral_mock_server_url() -> Iterator[str]:\n+    server = make_server(\"127.0.0.1\", 0, genai_mock_app, threaded=True)\n+    thread = threading.Thread(target=server.serve_forever, daemon=True)\n+    thread.start()\n+    try:\n+        yield f\"http://127.0.0.1:{server.server_port}/mistral/v1\"",
+      "id": "PRRT_kwDOSbspP87CZI0N",
+      "opened": "2026-12-10T15:11:03Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_embedder.py",
+      "replies": [
+        {
+          "at": "2026-12-10T17:22:43Z",
+          "body": "Fixed in 324c1fbc by extracting `run_wsgi_server` into `tests/conftest.py` and reusing it in both `test_lm_http.py` (preserving `MockServer` request recording) and `test_embedder.py`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1206#discussion_r4876276955"
+        }
+      ],
+      "reviewed": "a87b66f7ae5122583ce3240ef6558b76c97f2dda",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1206#discussion_r4874514532"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Raising an `assert` during fixture cleanup can mask the original test failure/exception, making debugging harder. Prefer converting this into a non-assertion error with an explicit message (or logging) that preserves the original exception context (e.g., only raise if the test otherwise succeeded, or use `pytest.fail(..., pytrace=False)` in a way that does not overwrite earlier failures).",
+      "created": "2026-12-10T17:56:43Z",
+      "hunk": "@@ -16,6 +20,21 @@\n pytest_plugins = [\"opentelemetry.test_util_genai.fixtures\"]\n \n \n+@contextmanager\n+def run_wsgi_server(wsgi_app: Any) -> Iterator[str]:\n+    \"\"\"Run a threaded local WSGI server and yield its base URL.\"\"\"\n+    server = make_server(\"127.0.0.1\", 0, wsgi_app, threaded=True)\n+    thread = threading.Thread(target=server.serve_forever, daemon=True)\n+    thread.start()\n+    try:\n+        yield f\"http://127.0.0.1:{server.server_port}\"\n+    finally:\n+        server.shutdown()\n+        server.server_close()\n+        thread.join(timeout=5)\n+        assert not thread.is_alive()",
+      "id": "PRRT_kwDOSbspP87CeRnJ",
+      "opened": "2026-12-10T17:56:44Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conftest.py",
+      "replies": [],
+      "reviewed": "324c1fbce0c9f090c77e27555f6111dd1a88ef7d",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1206#discussion_r4876752517"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Same issue as in other integrations: this introduces a string literal for the canonical provider value, unlike the other enum-based entries. Consider centralizing provider normalization (or using an enum value for Mistral with a backward-compatible fallback) so all instrumentations share the same source of truth.",
+      "created": "2026-12-10T17:56:43Z",
+      "hunk": "@@ -55,8 +55,10 @@\n     \"google_vertexai\": GenAIAttributes.GenAiProviderNameValues.GCP_VERTEX_AI.value,\n     \"google_genai\": GenAIAttributes.GenAiProviderNameValues.GCP_GEN_AI.value,\n     \"google_generativeai\": GenAIAttributes.GenAiProviderNameValues.GCP_GEMINI.value,\n-    \"mistralai\": GenAIAttributes.GenAiProviderNameValues.MISTRAL_AI.value,\n-    \"mistral\": GenAIAttributes.GenAiProviderNameValues.MISTRAL_AI.value,\n+    # Renamed from mistral_ai to mistral in semantic-conventions-genai#506.\n+    \"mistralai\": \"mistral\",\n+    \"mistral\": \"mistral\",\n+    \"mistral_ai\": \"mistral\",",
+      "id": "PRRT_kwDOSbspP87CeRnp",
+      "opened": "2026-12-10T17:56:44Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+      "replies": [],
+      "reviewed": "324c1fbce0c9f090c77e27555f6111dd1a88ef7d",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1206#discussion_r4876752589"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "These mappings hardcode the canonical provider value as a raw string while the rest of the table uses `GenAIAttributes.GenAiProviderNameValues.*.value`. To keep provider values consistent and avoid drift/typos, prefer referencing the semconv enum value for Mistral (and, if needed for compatibility across semconv versions, resolve it via a small helper (e.g., `getattr`-based) that returns the correct string).",
+      "created": "2026-12-10T17:56:44Z",
+      "hunk": "@@ -53,9 +53,11 @@\n     \"google\": GenAIAttributes.GenAiProviderNameValues.GCP_GEMINI.value,\n     \"gemini\": GenAIAttributes.GenAiProviderNameValues.GCP_GEMINI.value,\n     \"google-generativeai\": GenAIAttributes.GenAiProviderNameValues.GCP_GEMINI.value,\n-    \"mistral\": GenAIAttributes.GenAiProviderNameValues.MISTRAL_AI.value,\n-    \"mistral-ai\": GenAIAttributes.GenAiProviderNameValues.MISTRAL_AI.value,\n-    \"mistralai\": GenAIAttributes.GenAiProviderNameValues.MISTRAL_AI.value,\n+    # Renamed from mistral_ai to mistral in semantic-conventions-genai#506.\n+    \"mistral\": \"mistral\",\n+    \"mistral-ai\": \"mistral\",\n+    \"mistral_ai\": \"mistral\",\n+    \"mistralai\": \"mistral\",",
+      "id": "PRRT_kwDOSbspP87CeRoc",
+      "opened": "2026-12-10T17:56:44Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py",
+      "replies": [],
+      "reviewed": "324c1fbce0c9f090c77e27555f6111dd1a88ef7d",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1206#discussion_r4876752663"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: `test_resolve_embedder_provider_unit` already covers the `MistralEmbedder` mapping, and this test needs 60 lines of `sys.modules` stubbing and cleanup to get the same result. Consider dropping it.",
+      "created": "2026-12-12T00:42:58Z",
+      "hunk": "@@ -468,6 +468,69 @@ def test_embedder_provider_extraction_openai_like(\n     assert spans[0].attributes.get(GEN_AI_PROVIDER_NAME) == \"unknown\"\n \n \n+def test_embedder_provider_extraction_mistral(",
+      "id": "PRRT_kwDOSbspP87DKBRg",
+      "opened": "2026-12-12T00:46:11Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_embedder.py",
+      "replies": [
+        {
+          "at": "2026-12-14T17:43:05Z",
+          "body": "Ack removed this..",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1206#discussion_r4917465426"
+        }
+      ],
+      "reviewed": "ad9e2867dfaff5c8b3d9cf9c981afde13a84d714",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1206#discussion_r4895764784"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This only asserts `resolve_embedder_provider()` on a stub class; it never calls `get_embedding()` through `instrument_agno` or checks the exported span, so a wiring regression in the changed Mistral embedder mapping can pass. Add a public-API test using an Agno embedder test double and assert the emitted `gen_ai.provider.name` is `mistral`.",
+      "created": "2026-12-14T16:00:06Z",
+      "hunk": "@@ -551,7 +551,7 @@ class JinaEmbedder(Embedder):\n \n     assert resolve_embedder_provider(AwsBedrockEmbedder()) == \"aws.bedrock\"\n     assert resolve_embedder_provider(CohereEmbedder()) == \"cohere\"\n-    assert resolve_embedder_provider(MistralEmbedder()) == \"mistral_ai\"\n+    assert resolve_embedder_provider(MistralEmbedder()) == \"mistral\"",
+      "id": "PRRT_kwDOSbspP87D5iws",
+      "opened": "2026-12-14T16:00:07Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_embedder.py",
+      "replies": [],
+      "reviewed": "9a177dcdbf4f45a3d71d969ac2aac89c292aea3b",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1206#discussion_r4915917914"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new regression case covers only `mistral-`, leaving the changed `codestral-`, `pixtral-`, `ministral-`, and `mixtral-` mappings untested. Add these model IDs to the existing cases so each must emit exactly `mistral`, as required by the [test guidance](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-14T16:00:07Z",
+      "hunk": "@@ -6709,7 +6728,8 @@ def _make_async_client() -> openai.AsyncOpenAI:\n         ({\"id\": \"litellm_proxy/groq/llama-3.3-70b-versatile\"}, \"groq\"),\n         ({\"id\": \"moonshot/kimi-k2.5\"}, \"moonshot_ai\"),\n         ({\"id\": \"sarvam/sarvam-105b\"}, \"sarvam\"),\n-        ({\"id\": \"my-custom-alias\", \"provider\": \"Mistral\"}, \"mistral_ai\"),\n+        ({\"id\": \"my-custom-alias\", \"provider\": \"Mistral\"}, \"mistral\"),\n+        ({\"id\": \"mistral-large-latest\"}, \"mistral\"),",
+      "id": "PRRT_kwDOSbspP87D5ix2",
+      "opened": "2026-12-14T16:00:07Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+      "replies": [],
+      "reviewed": "9a177dcdbf4f45a3d71d969ac2aac89c292aea3b",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1206#discussion_r4915918032"
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7e956957791fd4d04cee19f08972adbb8dd3dcb0f4b0a6d1b454dceb8e540796",
+  "input_digest": "e707e9a52ff86b8281b106e63caf3a53709dc070fd916f068c21fb8cc2adc21a",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4bff47ca421a02bbd53d7bbb9a31f7a26099f4d9/.github/workflows/release.yml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4dbe333bb0e0d52097a5f7d6472deaef1c618c0f/.github/workflows/release.yml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4bff47ca421a02bbd53d7bbb9a31f7a26099f4d9/.github/workflows/prepare-release.yml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4dbe333bb0e0d52097a5f7d6472deaef1c618c0f/.github/workflows/prepare-release.yml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      # Releases are cut from main, so main always moves to the next minor.\n      - name: Bump schema_url\n        env:\n          VERSION: ${{ needs.release.outputs.version }}\n        run: |\n          # A late re-run must not roll back a main that has already moved on.\n          if ! grep -q \"^schema_url: .*/semconv-genai-dev/${VERSION}-dev$\" model/manifest.yaml; then\n            echo \"main no longer has the v${VERSION} schema_url, skipping\"\n            exit 0\n          fi\n          IFS=. read -r major minor _ <<< \"$VERSION\"\n          next_version=\"$major.$((minor + 1)).0\"\n          echo \"NEXT_VERSION=$next_version\" >> \"$GITHUB_ENV\"\n          make set-schema-url-unreleased VERSION=\"$next_version\"",
+          "path": ".github/workflows/release.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4dbe333bb0e0d52097a5f7d6472deaef1c618c0f/.github/workflows/release.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Compute next version\n        id: next\n        run: |\n          IFS=. read -r major minor patch <<< \"$VERSION\"\n          if [[ \"$patch\" != \"0\" ]]; then\n            echo \"patch release, main is not bumped\"\n            echo \"skip=true\" >> \"$GITHUB_OUTPUT\"\n            exit 0\n          fi\n          echo \"NEXT_VERSION=$major.$((minor + 1)).0\" >> \"$GITHUB_ENV\"",
+          "path": ".github/workflows/release.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4bff47ca421a02bbd53d7bbb9a31f7a26099f4d9/.github/workflows/release.yml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65tVl1",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4bff47ca421a02bbd53d7bbb9a31f7a26099f4d9/RELEASING.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4bff47ca421a02bbd53d7bbb9a31f7a26099f4d9/.github/workflows/release.yml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4dbe333bb0e0d52097a5f7d6472deaef1c618c0f/RELEASING.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4dbe333bb0e0d52097a5f7d6472deaef1c618c0f/.github/workflows/release.yml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "On merge, the workflow only runs for pull requests with the `release` label.\nIt can also be run manually against `main` if the release pull request was\nmerged without triggering it. If only the bump job failed, re-run the failed\njob.",
+          "path": "RELEASING.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4dbe333bb0e0d52097a5f7d6472deaef1c618c0f/RELEASING.md"
+        },
+        "reviewed": {
+          "excerpt": "If the Release workflow fails, fix the cause and re-run it manually with the\nversion and the merge commit SHA.",
+          "path": "RELEASING.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4bff47ca421a02bbd53d7bbb9a31f7a26099f4d9/RELEASING.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65tVnD",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/80bfe4a699b3a8dac83bacbd1764d9e4b1f27d8d/.github/workflows/release.yml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4dbe333bb0e0d52097a5f7d6472deaef1c618c0f/.github/workflows/release.yml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/7cc58188be2e9366efe78814e40b98d7d9dc4737"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          git checkout -b \"$branch\"\n          git commit -a -m \"$message\"\n          # --force lets a re-run replace the branch left by a failed attempt.\n          git push --force --set-upstream origin \"$branch\"",
+          "path": ".github/workflows/release.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4dbe333bb0e0d52097a5f7d6472deaef1c618c0f/.github/workflows/release.yml"
+        },
+        "reviewed": {
+          "excerpt": "          git checkout -b \"$branch\"\n          git commit -a -m \"$message\"\n          git push --set-upstream origin \"$branch\"",
+          "path": ".github/workflows/release.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/80bfe4a699b3a8dac83bacbd1764d9e4b1f27d8d/.github/workflows/release.yml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65w3MA",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7cc58188be2e9366efe78814e40b98d7d9dc4737/.github/workflows/release.yml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4dbe333bb0e0d52097a5f7d6472deaef1c618c0f/.github/workflows/release.yml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/55bc2027264ab8b483348e7c296c5ab2154522e9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: Bump schema_url\n        env:\n          VERSION: ${{ needs.release.outputs.version }}\n        run: |\n          # A late re-run must not roll back a main that has already moved on.\n          if ! grep -q \"^schema_url: .*/semconv-genai-dev/${VERSION}-dev$\" model/manifest.yaml; then\n            echo \"main no longer has the v${VERSION} schema_url, skipping\"\n            exit 0\n          fi\n          IFS=. read -r major minor _ <<< \"$VERSION\"\n          next_version=\"$major.$((minor + 1)).0\"\n          echo \"NEXT_VERSION=$next_version\" >> \"$GITHUB_ENV\"\n          make set-schema-url-unreleased VERSION=\"$next_version\"",
+          "path": ".github/workflows/release.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4dbe333bb0e0d52097a5f7d6472deaef1c618c0f/.github/workflows/release.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Bump schema_url\n        env:\n          VERSION: ${{ needs.release.outputs.version }}\n        run: |\n          IFS=. read -r major minor _ <<< \"$VERSION\"\n          next_version=\"$major.$((minor + 1)).0\"\n          echo \"NEXT_VERSION=$next_version\" >> \"$GITHUB_ENV\"\n          make set-schema-url-unreleased VERSION=\"$next_version\"",
+          "path": ".github/workflows/release.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/7cc58188be2e9366efe78814e40b98d7d9dc4737/.github/workflows/release.yml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65xOUv",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7cc58188be2e9366efe78814e40b98d7d9dc4737/RELEASING.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/4dbe333bb0e0d52097a5f7d6472deaef1c618c0f/RELEASING.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/55bc2027264ab8b483348e7c296c5ab2154522e9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "2. Review and merge the pull request. If a non-chore pull request merges to\n   `main` while it's open, close the release pull request and run the workflow\n   again.",
+          "path": "RELEASING.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/4dbe333bb0e0d52097a5f7d6472deaef1c618c0f/RELEASING.md"
+        },
+        "reviewed": {
+          "excerpt": "2. Review and merge the pull request.",
+          "path": "RELEASING.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/7cc58188be2e9366efe78814e40b98d7d9dc4737/RELEASING.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65yhKa",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

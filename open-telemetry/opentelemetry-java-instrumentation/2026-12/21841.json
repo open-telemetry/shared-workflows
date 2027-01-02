@@ -1,0 +1,61 @@
+{
+  "head": "2b929f6aeb8b36937e25e20b3466c1c576f202ac",
+  "merge": "758eee49399a5145f249480743894a6bb287570e",
+  "merged": "2026-12-10T16:31:44Z",
+  "missing_roots": 0,
+  "number": 21841,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n  // Micrometer's DefaultMeter stores measurements to return from measure().\n  // This bridge doesn't support that read, but the meter still needs to keep the\n  // measurements alive while registered because SDK callbacks hold them weakly.\n```",
+      "created": "2026-12-03T16:22:22Z",
+      "hunk": "@@ -18,12 +18,18 @@\n import java.util.ArrayList;\n import java.util.List;\n import java.util.concurrent.atomic.AtomicBoolean;\n+import javax.annotation.Nullable;\n \n final class OpenTelemetryMeter extends AbstractMeter\n     implements Meter, RemovableMeter, OpenTelemetryInstrument {\n \n   private final List<AutoCloseable> observableInstruments;\n \n+  // Keep measurements alive while the meter is registered. Callbacks hold only weak references.",
+      "id": "PRRT_kwDODJKVX86_QoIL",
+      "opened": "2026-12-03T16:22:22Z",
+      "path": "instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryMeter.java",
+      "replies": [],
+      "reviewed": "d440a1ab933f16ec8834f2f2809cd4e2548d624c",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21841#discussion_r4787782547"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Declare `private final List<Measurement> measurements = new ArrayList<>();`, add to it with `this.measurements.add(measurement)` in the constructor loop, and call `measurements.clear()` in `onRemove()` instead of setting it to `null`. This removes the `measurementReferences` local, the extra assignment at the end of the constructor, `@SuppressWarnings(\"UnusedVariable\")`, and `@Nullable` along with its `javax.annotation.Nullable` import.\n\n**Why:** The behavior stays the same. The list still keeps the measurements reachable while the meter is registered, and `clear()` releases them on removal. `onRemove()` is already protected by the `removed` compare-and-set, so it only runs once. In Error Prone 2.53.0, `UnusedVariable` counts the receiver of a method call as a use ([visitMemberSelect](https://github.com/google/error-prone/blob/v2.53.0/core/src/main/java/com/google/errorprone/bugpatterns/UnusedVariable.java#L1069-L1082)), so the suppression is no longer needed. `ModifiedButNotUsed` checks only local variables, not fields ([matchVariable](https://github.com/google/error-prone/blob/v2.53.0/core/src/main/java/com/google/errorprone/bugpatterns/ModifiedButNotUsed.java#L187-L197)). The `this.` qualifier is required because the constructor parameter is also named `measurements`.",
+      "created": "2026-12-04T17:02:21Z",
+      "hunk": "@@ -18,12 +18,20 @@\n import java.util.ArrayList;\n import java.util.List;\n import java.util.concurrent.atomic.AtomicBoolean;\n+import javax.annotation.Nullable;\n \n final class OpenTelemetryMeter extends AbstractMeter\n     implements Meter, RemovableMeter, OpenTelemetryInstrument {\n \n   private final List<AutoCloseable> observableInstruments;\n \n+  // Micrometer's DefaultMeter stores measurements to return from measure().\n+  // This bridge doesn't support that read, but the meter still needs to keep the\n+  // measurements alive while registered because SDK callbacks hold them weakly.\n+  @SuppressWarnings(\"UnusedVariable\")\n+  @Nullable\n+  private List<Measurement> measurements;",
+      "id": "PRRT_kwDODJKVX86_zmuV",
+      "opened": "2026-12-04T17:02:21Z",
+      "path": "instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryMeter.java",
+      "replies": [
+        {
+          "at": "2026-12-04T17:44:21Z",
+          "body": "Applied in `2b929f6aeb8b`. The constructor now adds each measurement directly to the final list, and `onRemove()` clears it after the existing once-only guard. The nullable field and unused-variable suppression are gone.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21841#discussion_r4803531369"
+        }
+      ],
+      "reviewed": "dc7366dd33355647ca2c8637c598009ece64088f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21841#discussion_r4803017597"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Address the measurement-retention simplification in https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21841#discussion_r4803017597. Update this PR directly at `open-telemetry/opentelemetry-java-instrumentation:trask-micrometer-custom-measurements`; do not open a follow-up PR as a workaround. Keep any branch GitHub assigns if it creates a follow-up automatically; do not rename or replace that branch.\n\nIn `instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryMeter.java`, initialize `private final List<Measurement> measurements = new ArrayList<>();` and use `this.measurements.add(measurement)` in the constructor loop. In `onRemove()`, call `measurements.clear()` in place of assigning null, after the existing once-only guard. Remove the `measurementReferences` local and its final assignment, `@SuppressWarnings(\"UnusedVariable\")`, and `@Nullable` and its import. Keep the comment explaining the strong references, the existing meter and observable lifecycle behavior, and the GC regression test. The list must keep measurements reachable while registered and release those references on removal. Run the relevant Micrometer library tests and formatting, and report any validation blocker. Keep the change scoped to this suggestion and leave the review thread for the coordinator to reply to and resolve.",
+      "created": "2026-12-04T17:33:09Z",
+      "hunk": "@@ -18,12 +18,20 @@\n import java.util.ArrayList;\n import java.util.List;\n import java.util.concurrent.atomic.AtomicBoolean;\n+import javax.annotation.Nullable;\n \n final class OpenTelemetryMeter extends AbstractMeter\n     implements Meter, RemovableMeter, OpenTelemetryInstrument {\n \n   private final List<AutoCloseable> observableInstruments;\n \n+  // Micrometer's DefaultMeter stores measurements to return from measure().\n+  // This bridge doesn't support that read, but the meter still needs to keep the\n+  // measurements alive while registered because SDK callbacks hold them weakly.\n+  @SuppressWarnings(\"UnusedVariable\")\n+  @Nullable\n+  private List<Measurement> measurements;",
+      "id": "PRRT_kwDODJKVX86_0dEN",
+      "opened": "2026-12-04T17:33:09Z",
+      "path": "instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryMeter.java",
+      "replies": [],
+      "reviewed": "232a8221d0369c1ad63096ae9ef4b3225f86f066",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21841#discussion_r4803388388"
+    }
+  ]
+}

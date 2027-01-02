@@ -1,0 +1,84 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b932083079e71da8711b75548a725039c98ae01b378b8ae10ad5a04d8f49b9d3",
+  "input_digest": "5002491b9aea6d8292aeec03ae9b130f4933d5f7df4562e292d24eae4475a924",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4b8921df9079955cfb392ce52431b446ecf9a683/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/CgroupV2ContainerIdExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/187269e794b685047f4506fade6337fbb9c5cc6a/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/CgroupV2ContainerIdExtractor.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final Pattern CONTAINER_ID_RE =\n      Pattern.compile(\"^\\\\d+ \\\\d+ \\\\d+:\\\\d+ [^ ]*/containers/[^ ]*?([0-9a-f]{64})\");",
+          "path": "instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/CgroupV2ContainerIdExtractor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/187269e794b685047f4506fade6337fbb9c5cc6a/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/CgroupV2ContainerIdExtractor.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final Pattern CONTAINER_ID_RE =\n      Pattern.compile(\"^[0-9 :]+[/a-z]*/containers/.*([0-9a-f]{64})/.*$\");",
+          "path": "instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/CgroupV2ContainerIdExtractor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4b8921df9079955cfb392ce52431b446ecf9a683/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/CgroupV2ContainerIdExtractor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85-dEWf",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3766ef7b4a53a629ced68745fea5954ef6d1abe6/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/CgroupV2ContainerIdExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/187269e794b685047f4506fade6337fbb9c5cc6a/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/CgroupV2ContainerIdExtractor.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final Pattern CONTAINER_ID_RE =\n      Pattern.compile(\"^\\\\d+ \\\\d+ \\\\d+:\\\\d+ [^ ]*/containers/[^ ]*?([0-9a-f]{64})\");",
+          "path": "instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/CgroupV2ContainerIdExtractor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/187269e794b685047f4506fade6337fbb9c5cc6a/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/CgroupV2ContainerIdExtractor.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final Pattern CONTAINER_ID_RE =\n      Pattern.compile(\"^[0-9 :]+[^ ]*/containers/.*([0-9a-f]{64})/.*$\");",
+          "path": "instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/CgroupV2ContainerIdExtractor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3766ef7b4a53a629ced68745fea5954ef6d1abe6/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/CgroupV2ContainerIdExtractor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85-kCKp",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3766ef7b4a53a629ced68745fea5954ef6d1abe6/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/CgroupV2ContainerIdExtractor.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/187269e794b685047f4506fade6337fbb9c5cc6a/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/CgroupV2ContainerIdExtractor.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (containerIds.size() > 1) {\n      logger.log(WARNING, \"Multiple container ids found in v2 cgroup path: {0}\", containerIds);\n    }",
+          "path": "instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/CgroupV2ContainerIdExtractor.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/187269e794b685047f4506fade6337fbb9c5cc6a/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/CgroupV2ContainerIdExtractor.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (containerIds.size() > 1) {\n      logger.log(WARNING, \"Multiple container ids found in v2 cgroup path: \" + containerIds);\n    }",
+          "path": "instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/CgroupV2ContainerIdExtractor.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3766ef7b4a53a629ced68745fea5954ef6d1abe6/instrumentation/resources/library/src/main/java/io/opentelemetry/instrumentation/resources/CgroupV2ContainerIdExtractor.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85-kDfJ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

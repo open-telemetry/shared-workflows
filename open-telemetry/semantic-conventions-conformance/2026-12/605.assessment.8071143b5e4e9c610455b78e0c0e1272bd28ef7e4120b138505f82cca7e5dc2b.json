@@ -1,0 +1,37 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d4db7d8c548cde062f5b56346c4e9a551f76721abb67fced932d3f03ac4fec6d",
+  "input_digest": "8071143b5e4e9c610455b78e0c0e1272bd28ef7e4120b138505f82cca7e5dc2b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/659f1fffca65219777dcaab3e215072800b94774/tools/runner/tests/test_session.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/da91130a7d2f2dbbf603c8bdcc1cd09f44b8c561/tools/runner/tests/test_session.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/659f1fffca65219777dcaab3e215072800b94774/tools/runner/tests/test_spec.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/da91130a7d2f2dbbf603c8bdcc1cd09f44b8c561/tools/runner/tests/test_spec.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/cde36a2693a7287555ad519b53d7bd38c89a10da"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        \"Server\",\n        lambda *args, **kwargs: nullcontext(\n            SimpleNamespace(url=\"http://mock-server:1234\")\n        ),\n    )\n    monkeypatch.setattr(_session, \"_run_command\", run)\n    monkeypatch.setenv(\"MOCK_SERVER_URL\", \"http://ambient\")\n    monkeypatch.delenv(\"CUSTOM_BASE_URL\", raising=False)\n    spec = load_spec(directory)\n    spec = replace(\n        spec,\n        server=ServerSpec(health=\"/\"),\n        env={\"CUSTOM_BASE_URL\": \"${MOCK_SERVER_URL}/v1\"},\n    )\n\n    with conformance_session(\n        directory,\n        data_file=tmp_path / \"data.json\",\n        variables={\"MOCK_SERVER_URL\": \"http://variable\"},\n        weaver=WeaverSpec(registry=\"model\"),\n        server=ServerSpec(run=(\"serve\",)),\n        spec=spec,\n    ) as opened:\n        completed = opened._execute(\n            spec.scenarios[\"inference\"], \"http://collector\"\n        )\n\n    assert completed.returncode == 0\n    assert captured[\"MOCK_SERVER_URL\"] == \"http://mock-server:1234\"\n    assert captured[\"CUSTOM_BASE_URL\"] == \"http://mock-server:1234/v1\"",
+          "path": "tools/runner/tests/test_session.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/da91130a7d2f2dbbf603c8bdcc1cd09f44b8c561/tools/runner/tests/test_session.py"
+        },
+        "reviewed": {
+          "excerpt": "    monkeypatch.setenv(\"MOCK_SERVER_URL\", \"http://ambient\")\n    monkeypatch.delenv(\"CUSTOM_BASE_URL\", raising=False)\n    spec = load_spec(directory)\n    spec = replace(\n        spec,\n        server=ServerSpec(health=\"/\"),\n        env={\"CUSTOM_BASE_URL\": \"${MOCK_SERVER_URL}/v1\"},\n    )\n    scenario = replace(\n        spec.scenarios[\"inference\"],\n        run=(\n            sys.executable,\n            \"-c\",\n            \"import json, os; print(json.dumps([os.environ['MOCK_SERVER_URL'], \"\n            \"os.environ['CUSTOM_BASE_URL']]))\",\n        ),\n    )\n\n    with conformance_session(\n        directory,\n        data_file=tmp_path / \"data.json\",\n        variables={\"MOCK_SERVER_URL\": \"http://variable\"},\n        weaver=WeaverSpec(registry=\"model\"),\n        server=ServerSpec(\n            run=(\n                sys.executable,\n                \"-m\",\n                \"http.server\",\n                \"${PORT}\",\n                \"--bind\",\n                \"127.0.0.1\",\n            ),\n        ),\n        spec=spec,",
+          "path": "tools/runner/tests/test_session.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/659f1fffca65219777dcaab3e215072800b94774/tools/runner/tests/test_session.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Cqag6",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

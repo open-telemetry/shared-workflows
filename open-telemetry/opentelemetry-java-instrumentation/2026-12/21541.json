@@ -1,0 +1,109 @@
+{
+  "head": "90040c6864d91eaa20744a8adf5a504db5ac96d7",
+  "merge": "a405c9ea43ced6caa6bcd1a5d7d1532ed018a9aa",
+  "merged": "2026-12-03T18:45:34Z",
+  "missing_roots": 0,
+  "number": 21541,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Replace deprecated RestTemplate usage in the Spring Boot 4 starter smoke test with RestClient. Update this existing PR directly in open-telemetry/opentelemetry-java-instrumentation on its verified head branch trask-smoke-dependency-pins; do not create a duplicate PR or update another PR. Keep the branch assigned by GitHub Copilot cloud agent, including any platform-assigned follow-up branch; do not rename it or create a replacement branch.\n\nIn smoke-tests-otel-starter/spring-boot-4/src/test/java/io/opentelemetry/spring/smoketest/OtelSpringStarterSmokeTest.java, remove the RestTemplateBuilder dependency, RestTemplate usage, and their deprecation/removal suppressions. Use the autowired RestClient.Builder for the remaining HTTP calls. Adapt the shared smoke-test hook and test naming in spring-boot-common and directly dependent subclasses as needed so names accurately describe generic client calls, while preserving Boot 2/3's existing RestTemplate coverage. Preserve the existing startup telemetry, client/server spans, header propagation, and URL-parameter redaction assertions. Avoid duplicating RestClient smoke coverage if the converted shared test already covers it.\n\nSmoke tests should establish working starter wiring, not repeat a full deprecated-client test suite. Dedicated spring-web library and javaagent instrumentation tests already cover RestTemplate; leave those tests and production instrumentation unchanged. Do not remove supported RestTemplate functionality, expand the change into unrelated tests, or modify the stacked PR separately. Run the narrowest relevant formatting and tests, including affected shared-fixture consumers where feasible, and report any validation blockers. Acceptance: the Boot 4 smoke fixture no longer uses deprecated RestTemplate APIs or their suppressions, still verifies its real HTTP telemetry through RestClient, and Boot 2/3 remain consistent with the shared fixture.",
+      "created": "2026-11-27T19:26:53Z",
+      "hunk": "@@ -37,27 +31,30 @@\n       \"otel.instrumentation.common.thread_details.enabled=true\",\n       \"logging.level.org.springframework.boot.autoconfigure=DEBUG\",\n     })\n-@AutoConfigureTestRestTemplate\n class OtelSpringStarterSmokeTest extends AbstractOtelSpringStarterSmokeTest {\n \n-  @Autowired protected TestRestTemplate testRestTemplate;\n-  @Autowired private RestTemplateBuilder restTemplateBuilder;\n+  @Autowired\n+  @SuppressWarnings({\"deprecation\", \"removal\"}) // exercises RestTemplate instrumentation",
+      "id": "PRRT_kwDODJKVX8686ZCn",
+      "opened": "2026-11-27T19:26:53Z",
+      "path": "smoke-tests-otel-starter/spring-boot-4/src/test/java/io/opentelemetry/spring/smoketest/OtelSpringStarterSmokeTest.java",
+      "replies": [
+        {
+          "at": "2026-11-27T19:35:14Z",
+          "body": "Updated in dd8651eb. Boot 4 now uses RestClient through the shared generic HTTP-client hook, with the duplicate RestClient test removed; Boot 2/3 still use RestTemplate in the shared checks. Focused tests and formatting passed for Boot 2, 3, and 4.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21541#discussion_r4723078723"
+        }
+      ],
+      "reviewed": "cdb76e17273b52126cdb6e464d9407899ba47ed6",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21541#discussion_r4723027070"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Fix the root Gradle property-access convention violation identified in Copilot review 6092730550 on head dd8651ebe6a58b255cd0985c8d8afede073cb522. The user explicitly authorized this additional scoped fix. Update this existing PR directly in open-telemetry/opentelemetry-java-instrumentation on its verified head branch trask-smoke-dependency-pins. Keep the branch assigned by GitHub Copilot cloud agent, including any platform-assigned follow-up branch; do not rename it or create a replacement branch. Do not create a duplicate PR or update the stacked PR.\n\nIn root build.gradle.kts, the newly added latest-dependency smoke-project partition exclusion reads providers.gradleProperty(\"testLatestDeps\").orNull == \"true\". Repository instructions require using otelProps for modeled repository properties. Apply otel.dsl-conventions in the root project's plugins block as needed and replace this manual parsing with otelProps.testLatestDeps. The convention registers OtelPropsExtension; its testLatestDeps accessor already supplies the repository's boolean semantics. Preserve configuration-cache behavior by capturing the boolean at configuration time for the task action rather than accessing a project extension from doLast. Preserve the existing smoke-project exclusions, partition ordering, and default non-latest test selection.\n\nKeep this fix limited to the new root partitioning property read and necessary plugin wiring. Preserve the delivered Boot 4 RestClient cleanup, Boot 2/3 coverage, and all unrelated changes. Run the narrowest formatting and validation that exercises listTestsInPartition with and without -PtestLatestDeps=true and verifies smoke projects are excluded only in the latest-dependency case. Report any validation blockers; do not monitor or wait for CI.",
+      "created": "2026-11-27T19:52:24Z",
+      "hunk": "@@ -101,14 +101,19 @@ if (gradle.startParameter.taskNames.contains(\"listTestsInPartition\")) {\n       }\n \n       val partitionTasks = ArrayList<String>()\n+      val testLatestDeps = providers.gradleProperty(\"testLatestDeps\").orNull == \"true\"",
+      "id": "PRRT_kwDODJKVX8686wgf",
+      "opened": "2026-11-27T19:52:23Z",
+      "path": "build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-11-27T20:04:44Z",
+          "body": "Fixed in `9e3e5349`: applied `otel.dsl-conventions` at the root and captured `otelProps.testLatestDeps` during configuration. Default partition listing passed; check-enabled latest listing was blocked by unreachable Restlet metadata.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21541#discussion_r4723263870"
+        }
+      ],
+      "reviewed": "dd8651ebe6a58b255cd0985c8d8afede073cb522",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21541#discussion_r4723184769"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Narrow this existing PR to the Spring Boot 4 starter smoke-test HTTP client cleanup. Update #21541 directly on its verified head in open-telemetry/opentelemetry-java-instrumentation, branch trask-smoke-dependency-pins. Do not create a duplicate PR, update any other PR, merge anything, or change stack membership. Keep the branch assigned by GitHub Copilot cloud agent, including any platform-assigned follow-up branch; do not rename it or create a replacement branch.\n\nRestore the PR base's Spring Boot smoke-test dependency selection and test scheduling. Keep the existing baseline and -PtestLatestDeps=true matrices, including Boot 2.6.15, Boot 3.1.0, the separate Boot 3.2.0 RestClient module, Boot 4.0.0, the latest versions selected through the current checked-in pins and plugin catalogs, the reactive Boot 3 Gateway dependency branches, and existing MongoDB compatibility overrides. Undo this PR's pinning, Renovate rules, latest-dep resolver/JSON/catalog deletions, unrelated smoke fixture BOM bumps, and the smoke-test partition exclusion and DSL plugin addition that supported it. Preserve unrelated changes from the base; the dependency and scheduling diffs for this PR should go away rather than be replaced with a new mechanism.\n\nKeep Boot 4's use of the injected RestClient.Builder for the enabled smoke fixture and RestTestClient for the SDK-disabled test, plus the shared fixture hook rename and corresponding Boot 2/3 subclasses still using RestTemplate. Preserve functional coverage for header capture, HTTP spans, URL redaction, and SDK disablement. Check that the retained Boot 4 fixture works on the 4.0.0 baseline as well as the existing pinned latest release, without relying on an API added after 4.0.0. Keep any necessary adjustments limited to the smoke tests; do not change production instrumentation or the declarative PRs above this one.\n\nApply the narrowest formatting and run focused Boot 4 smoke validation in both dependency modes where feasible. Report any blockers, and do not wait for hosted CI. Acceptance: the final diff from this PR's intended base is limited to the Boot 4 smoke-client cleanup and directly dependent shared fixture changes, with both CI modes and the version matrix preserved.",
+      "created": "2026-12-02T03:23:42Z",
+      "hunk": "@@ -116,12 +117,16 @@ if (gradle.startParameter.taskNames.contains(\"listTestsInPartition\")) {\n         }\n       }\n \n+      val testLatestDeps = otelProps.testLatestDeps\n+      val smokeTestProjects = setOf(\"smoke-tests\", \"smoke-tests-osgi\", \"smoke-tests-otel-starter\")\n       doLast {\n         File(\"test-tasks.txt\").printWriter().use { writer ->\n           partitionTasks.forEach { taskPath ->\n-            // smoke tests are run separately\n+            val skipSmokeTest = testLatestDeps &&",
+      "id": "PRRT_kwDODJKVX86-aYGD",
+      "opened": "2026-12-02T03:23:42Z",
+      "path": "build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-02T03:36:45Z",
+          "body": "Updated in `bef793aa`. Formatting checks passed, and the enabled and disabled Boot 4 smoke tests passed on both 4.0.0 and 4.2.0. The final diff contains only the client cleanup and shared-fixture changes.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21541#discussion_r4764383803"
+        }
+      ],
+      "reviewed": "fee5461b06f029c5f67da3439ba754ac4ed5d338",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21541#discussion_r4764299489"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Replacing this request with RestClient removes the Boot 4 smoke coverage for RestTemplateBuilder customization, which remains supported by `SpringWebInstrumentationSpringBoot4AutoConfiguration.otelRestTemplateCustomizer`. A regression in that separate customizer could now leave builder-created clients uninstrumented without these smoke tests detecting it. Retain a dedicated Boot 4 RestTemplateBuilder request test with emitted-trace assertions alongside the RestClient coverage.",
+      "created": "2026-12-02T03:41:17Z",
+      "hunk": "@@ -37,39 +25,25 @@\n       \"otel.instrumentation.common.thread_details.enabled=true\",\n       \"logging.level.org.springframework.boot.autoconfigure=DEBUG\",\n     })\n-@AutoConfigureTestRestTemplate\n class OtelSpringStarterSmokeTest extends AbstractOtelSpringStarterSmokeTest {\n \n-  @Autowired protected TestRestTemplate testRestTemplate;\n-  @Autowired private RestTemplateBuilder restTemplateBuilder;\n   @Autowired private RestClient.Builder restClientBuilder;\n \n   @Override\n   void makeClientCall() {\n-    HttpHeaders headers = new HttpHeaders();\n-    headers.add(\"key\", \"value\");\n-\n-    testRestTemplate.exchange(\n-        new RequestEntity<>(\n-            null, headers, HttpMethod.GET, URI.create(OtelSpringStarterSmokeTestController.PING)),\n-        String.class);\n+    restClientBuilder\n+        .baseUrl(\"http://localhost:\" + port)\n+        .build()\n+        .get()\n+        .uri(OtelSpringStarterSmokeTestController.PING)\n+        .header(\"key\", \"value\")\n+        .retrieve()\n+        .body(String.class);\n   }\n \n   @Override\n-  void restTemplateCall(String path) {\n-    RestTemplate restTemplate = restTemplateBuilder.rootUri(\"http://localhost:\" + port).build();\n-    restTemplate.getForObject(path, String.class);\n-  }\n-\n-  @Test\n-  void restClientBuilder() {\n+  void httpClientCall(String path) {\n     RestClient restClient = restClientBuilder.baseUrl(\"http://localhost:\" + port).build();\n-    restClient.get().uri(OtelSpringStarterSmokeTestController.PING).retrieve().body(String.class);\n-\n-    testing.waitAndAssertTraces(traceAssert ->\n-        traceAssert.hasSpansSatisfyingExactly(\n-            span -> HttpSpanDataAssert.create(span).assertClientGetRequest(\"/ping\"),\n-            span -> span.hasKind(SpanKind.SERVER).hasAttribute(HTTP_ROUTE, \"/ping\"),\n-            AbstractSpringStarterSmokeTest::withSpanAssert));\n+    restClient.get().uri(path).retrieve().body(String.class);",
+      "id": "PRRT_kwDODJKVX86-aouF",
+      "opened": "2026-12-02T03:41:17Z",
+      "path": "smoke-tests-otel-starter/spring-boot-4/src/test/java/io/opentelemetry/spring/smoketest/OtelSpringStarterSmokeTest.java",
+      "replies": [
+        {
+          "at": "2026-12-02T04:04:13Z",
+          "body": "Added a Boot 4 autoconfiguration test in e8577db244 that builds a client with Boot's `RestTemplateBuilder` and checks for the OpenTelemetry interceptor. The client isn't a Spring bean, so the bean post-processor can't make the test pass if the builder customizer is broken. The spring-web library suite still tests the interceptor's HTTP spans, so the end-to-end starter smoke test can stay on `RestClient`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21541#discussion_r4764567595"
+        }
+      ],
+      "reviewed": "bef793aa76403d745e85c656ddde54741e8621df",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21541#discussion_r4764413256"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Preserve coverage of the specific Spring Boot 4 RestTemplateBuilder customization lost by the smoke-client migration, without bringing RestTemplate back into the smoke test. Update existing #21541 directly on open-telemetry/opentelemetry-java-instrumentation branch trask-smoke-dependency-pins. Do not update other PRs, create a duplicate PR, or change stack membership. Keep the branch assigned by GitHub Copilot cloud agent, including any platform-assigned follow-up branch; do not rename it or create a replacement branch.\n\nCopilot review 6144384002, comment 4764413256, correctly notes that SpringWebInstrumentationSpringBoot4AutoConfiguration.otelRestTemplateCustomizer is separate from the RestTemplateBeanPostProcessor. The existing Boot 4 SpringWebInstrumentationAutoConfigurationTest inherits checks for a user-created RestTemplate bean and the bean post-processor, not clients produced by Boot's builder. Add one focused case in that existing test class under instrumentation/spring/spring-boot-autoconfigure/src/testSpring4. Exercise Boot 4's actual RestTemplateBuilder auto-configuration together with the instrumentation auto-configuration and verify a RestTemplate built by Boot's builder has the OpenTelemetry interceptor. The built client must not itself be a Spring bean, so the case fails if only the post-processor remains. Follow the existing test conventions. No real server or second end-to-end span test is needed: the spring-web library suite already exercises the interceptor's HTTP telemetry.\n\nKeep the RestClient/RestTestClient smoke migration, all existing dependency selection and CI scheduling, and production instrumentation unchanged. Limit the follow-up to the focused test. Use the existing testSpring4 suite to validate it on the Boot 4 baseline and in latest mode where feasible; report blockers without waiting for hosted CI. Do not reply to or resolve the review thread; the coordinator will verify delivery and handle it.",
+      "created": "2026-12-02T03:47:15Z",
+      "hunk": "@@ -37,39 +25,25 @@\n       \"otel.instrumentation.common.thread_details.enabled=true\",\n       \"logging.level.org.springframework.boot.autoconfigure=DEBUG\",\n     })\n-@AutoConfigureTestRestTemplate\n class OtelSpringStarterSmokeTest extends AbstractOtelSpringStarterSmokeTest {\n \n-  @Autowired protected TestRestTemplate testRestTemplate;\n-  @Autowired private RestTemplateBuilder restTemplateBuilder;\n   @Autowired private RestClient.Builder restClientBuilder;\n \n   @Override\n   void makeClientCall() {\n-    HttpHeaders headers = new HttpHeaders();\n-    headers.add(\"key\", \"value\");\n-\n-    testRestTemplate.exchange(\n-        new RequestEntity<>(\n-            null, headers, HttpMethod.GET, URI.create(OtelSpringStarterSmokeTestController.PING)),\n-        String.class);\n+    restClientBuilder\n+        .baseUrl(\"http://localhost:\" + port)\n+        .build()\n+        .get()\n+        .uri(OtelSpringStarterSmokeTestController.PING)\n+        .header(\"key\", \"value\")",
+      "id": "PRRT_kwDODJKVX86-aukl",
+      "opened": "2026-12-02T03:47:15Z",
+      "path": "smoke-tests-otel-starter/spring-boot-4/src/test/java/io/opentelemetry/spring/smoketest/OtelSpringStarterSmokeTest.java",
+      "replies": [],
+      "reviewed": "bef793aa76403d745e85c656ddde54741e8621df",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21541#discussion_r4764452903"
+    }
+  ]
+}

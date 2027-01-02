@@ -1,0 +1,31 @@
+{
+  "head": "308c654f2f6255646bb30dcf58d8633ca0427949",
+  "merge": "410e33d6ae4e7170f6b9b121c3a7891bac588ea7",
+  "merged": "2026-12-17T05:33:35Z",
+  "missing_roots": 0,
+  "number": 22064,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please split successful initialization and rejected initialization into separate tests. These parameter values require different execution and verification flows—asserting a return value versus capturing an exception—which introduces nullable `thrown` state and conditional exception assertions. Separate tests would make each outcome explicit without branching through unrelated assertions.",
+      "created": "2026-12-17T04:01:49Z",
+      "hunk": "@@ -1581,6 +1583,67 @@ void incrException() {\n                     equalTo(SERVER_PORT, (long) memcachedAddress.getPort()))));\n   }\n \n+  @ParameterizedTest\n+  @ValueSource(booleans = {false, true})\n+  void initializeMissingCounter(boolean oversized) {",
+      "id": "PRRT_kwDODJKVX87FYFuQ",
+      "opened": "2026-12-17T04:01:49Z",
+      "path": "instrumentation/spymemcached-2.12/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/spymemcached/v2_12/SpymemcachedTest.java",
+      "replies": [
+        {
+          "at": "2026-12-17T04:20:47Z",
+          "body": "Split the cases in 308c654f. The success test checks the returned counter value. Only the rejection test uses the oversized transcoder and checks the exception against the span. Both tests passed in default and experimental modes.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22064#discussion_r4957204012"
+        }
+      ],
+      "reviewed": "d9cf488e60b20fbef22de0e57e2b521137bc43f1",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22064#discussion_r4957071497"
+    }
+  ]
+}

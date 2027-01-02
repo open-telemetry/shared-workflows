@@ -1,0 +1,315 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b21d6ada75dae80b1e925cf2ea5b4366064bb54336e08e9a2afb02d29f6697cd",
+  "input_digest": "4a331648ff698b9939a5afe9650f32f74124efe202d0268d43fad73c437fb0ec",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5cbbc538f59eb50813f1c0a705f7af581f5b3442/conventions/src/main/kotlin/io.opentelemetry.instrumentation.base.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f5615c9b552011f80e7a909a0ec5a7d8f681f8e/conventions/src/main/kotlin/io.opentelemetry.instrumentation.base.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  } else if (version != null && version.contains(\"+\")) {\n    val rangeKey = \"$group:$name#$version\"\n    val rangeVersion = pinned[rangeKey]\n    if (rangeVersion != null) {\n      rangeVersion\n    } else {\n      // Range-specific key is missing from the pinned versions JSON.\n      // Do NOT fall back to the base key because it could be a different major version\n      // (e.g. base key resolves to 4.x but the range \"2.+\" expects 2.x).\n      // Run resolveLatestDepVersions to populate the missing key.\n      throw GradleException(\n        \"Pinned version missing for range key \\\"$rangeKey\\\". \" +\n          \"Run ./gradlew resolveLatestDepVersions -PtestLatestDeps=true -PresolveLatestDeps=true \" +\n          \"to regenerate .github/config/latest-dep-versions.json\"\n      )\n    }",
+          "path": "conventions/src/main/kotlin/io.opentelemetry.instrumentation.base.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f5615c9b552011f80e7a909a0ec5a7d8f681f8e/conventions/src/main/kotlin/io.opentelemetry.instrumentation.base.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  } else if (version != null && version.contains(\"+\")) {\n    pinned[\"$group:$name#$version\"] ?: pinned[\"$group:$name\"]",
+          "path": "conventions/src/main/kotlin/io.opentelemetry.instrumentation.base.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5cbbc538f59eb50813f1c0a705f7af581f5b3442/conventions/src/main/kotlin/io.opentelemetry.instrumentation.base.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85yYMGu",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5cbbc538f59eb50813f1c0a705f7af581f5b3442/conventions/src/main/kotlin/otel.resolve-latest-dep-versions.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5cbbc538f59eb50813f1c0a705f7af581f5b3442/conventions/src/main/kotlin/io.opentelemetry.instrumentation.base.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f5615c9b552011f80e7a909a0ec5a7d8f681f8e/conventions/src/main/kotlin/otel.resolve-latest-dep-versions.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f5615c9b552011f80e7a909a0ec5a7d8f681f8e/conventions/src/main/kotlin/io.opentelemetry.instrumentation.base.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      fun recordVersion(key: String, version: String) {\n        val existing = versions[key]\n        if (existing == null) {\n          versions[key] = version\n        } else {\n          val existingStable = AcceptableVersions.isStable(existing)\n          val newStable = AcceptableVersions.isStable(version)\n          // Prefer stable over pre-release even if numerically lower, so that a pre-release\n          // already in the JSON (e.g. 5.7.0-beta1) gets replaced by the latest stable (5.6.4).\n          if ((!existingStable && newStable) ||\n            (existingStable == newStable && versionScheme.parseVersion(version) > versionScheme.parseVersion(existing))) {\n            versions[key] = version\n          }\n        }\n      }",
+          "path": "conventions/src/main/kotlin/otel.resolve-latest-dep-versions.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f5615c9b552011f80e7a909a0ec5a7d8f681f8e/conventions/src/main/kotlin/otel.resolve-latest-dep-versions.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "      fun recordVersion(key: String, version: String) {\n        if (isPreRelease(version)) {\n          logger.info(\"Skipping pre-release version $key:$version\")\n          return\n        }\n        val existing = versions[key]\n        if (existing == null || isHigherVersion(version, existing)) {\n          versions[key] = version\n        }\n      }",
+          "path": "conventions/src/main/kotlin/otel.resolve-latest-dep-versions.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5cbbc538f59eb50813f1c0a705f7af581f5b3442/conventions/src/main/kotlin/otel.resolve-latest-dep-versions.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85yYSLI",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/eb008201c6882081f909f3cbe341f70d01f13191/.github/workflows/build-pull-request.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f5615c9b552011f80e7a909a0ec5a7d8f681f8e/.github/workflows/build-pull-request.yml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  required-status-check:\n    needs:\n      - common\n      - test-latest-deps\n      - muzzle\n      - markdown-lint-check",
+          "path": ".github/workflows/build-pull-request.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f5615c9b552011f80e7a909a0ec5a7d8f681f8e/.github/workflows/build-pull-request.yml"
+        },
+        "reviewed": {
+          "excerpt": "  required-status-check:\n    # test-latest-deps is now included in the required status checks because\n    # latest dependency versions are pinned (see .github/config/latest-dep-versions.json),\n    # so test-latest-deps should no longer fail due to newly released library versions.\n    #\n    # (muzzle can also fail when a new library version is released to maven central\n    # but that happens much less often)\n    #\n    # only the \"common\" checks are required for release branch PRs in order to avoid any unnecessary\n    # release branch maintenance (especially for patches)\n    #\n    # TODO also add test-latest-deps as a required status check in the GitHub branch protection\n    # settings (requires repo admin)\n    needs:\n      - common\n      - test-latest-deps\n      - muzzle\n      - markdown-lint-check",
+          "path": ".github/workflows/build-pull-request.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/eb008201c6882081f909f3cbe341f70d01f13191/.github/workflows/build-pull-request.yml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85yo7hJ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/eb008201c6882081f909f3cbe341f70d01f13191/.github/workflows/reusable-muzzle.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f5615c9b552011f80e7a909a0ec5a7d8f681f8e/.github/workflows/reusable-muzzle.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/eb008201c6882081f909f3cbe341f70d01f13191/.github/config/latest-dep-versions.json",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f5615c9b552011f80e7a909a0ec5a7d8f681f8e/.github/config/latest-dep-versions.json"
+      ],
+      "id": "PRRT_kwDODJKVX85yo8Yg",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d53d245f2d5fd61de83897fa06a0f3dae74a9881/.github/config/latest-dep-versions.json",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f5615c9b552011f80e7a909a0ec5a7d8f681f8e/.github/config/latest-dep-versions.json",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d53d245f2d5fd61de83897fa06a0f3dae74a9881/conventions/src/main/kotlin/otel.resolve-latest-dep-versions.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f5615c9b552011f80e7a909a0ec5a7d8f681f8e/conventions/src/main/kotlin/otel.resolve-latest-dep-versions.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    \"com.datastax.oss:java-driver-core#+\": \"4.17.0\",\n    \"com.datastax.oss:java-driver-core#4.3.+\": \"4.3.1\",",
+          "path": ".github/config/latest-dep-versions.json",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f5615c9b552011f80e7a909a0ec5a7d8f681f8e/.github/config/latest-dep-versions.json"
+        },
+        "reviewed": {
+          "excerpt": "  \"com.datastax.oss:java-driver-core\": \"4.3.1\",\n  \"com.datastax.oss:java-driver-core#4.3.+\": \"4.3.1\",",
+          "path": ".github/config/latest-dep-versions.json",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d53d245f2d5fd61de83897fa06a0f3dae74a9881/.github/config/latest-dep-versions.json"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85zHqJ9",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d53d245f2d5fd61de83897fa06a0f3dae74a9881/.github/workflows/build-pull-request.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f5615c9b552011f80e7a909a0ec5a7d8f681f8e/.github/workflows/build-pull-request.yml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    steps:\n      - if: |\n          needs.common.result != 'success' ||\n          needs.test-latest-deps.result != 'success' ||\n          needs.muzzle.result != 'success' ||\n          needs.markdown-lint-check.result != 'success'\n        run: exit 1 # fail",
+          "path": ".github/workflows/build-pull-request.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f5615c9b552011f80e7a909a0ec5a7d8f681f8e/.github/workflows/build-pull-request.yml"
+        },
+        "reviewed": {
+          "excerpt": "    steps:\n      - if: |\n          needs.common.result != 'success' ||\n          (\n            !startsWith(github.base_ref, 'release/') &&\n            (\n              needs.test-latest-deps.result != 'success' ||\n              needs.muzzle.result != 'success' ||\n              needs.markdown-lint-check.result != 'success'\n            )\n          )\n        run: exit 1 # fail",
+          "path": ".github/workflows/build-pull-request.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d53d245f2d5fd61de83897fa06a0f3dae74a9881/.github/workflows/build-pull-request.yml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85zHrvm",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX85zHr3H",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d53d245f2d5fd61de83897fa06a0f3dae74a9881/.github/workflows/build-pull-request.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f5615c9b552011f80e7a909a0ec5a7d8f681f8e/.github/workflows/build-pull-request.yml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  required-status-check:\n    needs:\n      - common\n      - test-latest-deps\n      - muzzle\n      - markdown-lint-check",
+          "path": ".github/workflows/build-pull-request.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f5615c9b552011f80e7a909a0ec5a7d8f681f8e/.github/workflows/build-pull-request.yml"
+        },
+        "reviewed": {
+          "excerpt": "  required-status-check:\n    # test-latest-deps and muzzle are included in the required status checks because\n    # latest dependency versions are pinned (see .github/config/latest-dep-versions.json),\n    # so they should no longer fail due to newly released library versions.\n    #\n    # only the \"common\" checks are required for release branch PRs in order to avoid any unnecessary\n    # release branch maintenance (especially for patches)\n    needs:\n      - common\n      - test-latest-deps\n      - muzzle\n      - markdown-lint-check",
+          "path": ".github/workflows/build-pull-request.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d53d245f2d5fd61de83897fa06a0f3dae74a9881/.github/workflows/build-pull-request.yml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85zHsbI",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d53d245f2d5fd61de83897fa06a0f3dae74a9881/.github/workflows/update-latest-dep-versions.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f5615c9b552011f80e7a909a0ec5a7d8f681f8e/.github/workflows/update-latest-dep-versions.yml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          git push --force-with-lease --set-upstream origin $branch\n\n          # only create a new PR if one doesn't already exist\n          existing_pr=$(gh pr list --head \"$branch\" --state open --json number --jq '.[0].number')\n          if [ -z \"$existing_pr\" ]; then\n            gh pr create --title \"$message\" \\\n                         --body \"$body\" \\\n                         --base main\n          fi",
+          "path": ".github/workflows/update-latest-dep-versions.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f5615c9b552011f80e7a909a0ec5a7d8f681f8e/.github/workflows/update-latest-dep-versions.yml"
+        },
+        "reviewed": {
+          "excerpt": "          # close any existing PR on the same branch\n          existing_pr=$(gh pr list --head \"$branch\" --state open --json number --jq '.[0].number')\n          if [ -n \"$existing_pr\" ]; then\n            gh pr close \"$existing_pr\"\n          fi\n\n          git checkout -b $branch\n          git add .github/config/latest-dep-versions.json\n          git commit -m \"$message\"\n          git push --force --set-upstream origin $branch\n          gh pr create --title \"$message\" \\\n                       --body \"$body\" \\\n                       --base main",
+          "path": ".github/workflows/update-latest-dep-versions.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d53d245f2d5fd61de83897fa06a0f3dae74a9881/.github/workflows/update-latest-dep-versions.yml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85zH0nv",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d53d245f2d5fd61de83897fa06a0f3dae74a9881/docs/contributing/running-tests.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f5615c9b552011f80e7a909a0ec5a7d8f681f8e/docs/contributing/running-tests.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6f5615c9b552011f80e7a909a0ec5a7d8f681f8e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "To run these tests locally, add `-PtestLatestDeps=true` to your existing `gradlew` command line.\n\n### Executing single test",
+          "path": "docs/contributing/running-tests.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f5615c9b552011f80e7a909a0ec5a7d8f681f8e/docs/contributing/running-tests.md"
+        },
+        "reviewed": {
+          "excerpt": "To run these tests locally, add `-PtestLatestDeps=true` to your existing `gradlew` command line.\n\n#### Pinned latest dep versions\n\nBy default, `testLatestDeps` builds use pinned dependency versions from\n`.github/config/latest-dep-versions.json` for reproducible results. This file is a flat JSON\nmapping of `group:artifact` (or `group:artifact#range` for constrained ranges) to a specific\nversion.",
+          "path": "docs/contributing/running-tests.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d53d245f2d5fd61de83897fa06a0f3dae74a9881/docs/contributing/running-tests.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85zH7XE",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d53d245f2d5fd61de83897fa06a0f3dae74a9881/conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/VersionFilters.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d53d245f2d5fd61de83897fa06a0f3dae74a9881/gradle-plugins/src/main/kotlin/io/opentelemetry/javaagent/muzzle/AcceptableVersions.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d53d245f2d5fd61de83897fa06a0f3dae74a9881/conventions/src/main/kotlin/io.opentelemetry.instrumentation.base.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d53d245f2d5fd61de83897fa06a0f3dae74a9881/conventions/src/main/kotlin/otel.resolve-latest-dep-versions.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f5615c9b552011f80e7a909a0ec5a7d8f681f8e/conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/VersionFilters.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f5615c9b552011f80e7a909a0ec5a7d8f681f8e/gradle-plugins/src/main/kotlin/io/opentelemetry/javaagent/muzzle/AcceptableVersions.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f5615c9b552011f80e7a909a0ec5a7d8f681f8e/conventions/src/main/kotlin/io.opentelemetry.instrumentation.base.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f5615c9b552011f80e7a909a0ec5a7d8f681f8e/conventions/src/main/kotlin/otel.resolve-latest-dep-versions.gradle.kts"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@CacheableRule\nabstract class TestLatestDepsRule : ComponentMetadataRule {\n  override fun execute(context: ComponentMetadataContext) {\n    if (!AcceptableVersions.isStable(context.details.id.version)) {\n      context.details.status = \"milestone\"\n    }\n  }\n}",
+          "path": "conventions/src/main/kotlin/io.opentelemetry.instrumentation.base.gradle.kts",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f5615c9b552011f80e7a909a0ec5a7d8f681f8e/conventions/src/main/kotlin/io.opentelemetry.instrumentation.base.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "@CacheableRule\nabstract class TestLatestDepsRule : ComponentMetadataRule {\n  override fun execute(context: ComponentMetadataContext) {\n    if (VersionFilters.isUnstable(context.details.id.version)) {\n      context.details.status = \"milestone\"\n    }\n  }\n}",
+          "path": "conventions/src/main/kotlin/io.opentelemetry.instrumentation.base.gradle.kts",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d53d245f2d5fd61de83897fa06a0f3dae74a9881/conventions/src/main/kotlin/io.opentelemetry.instrumentation.base.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85zIBLF",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3fce9ba3b1ac315d2f241a61ff6f5f4a04dfa58c/conventions/src/main/kotlin/io.opentelemetry.instrumentation.base.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f5615c9b552011f80e7a909a0ec5a7d8f681f8e/conventions/src/main/kotlin/io.opentelemetry.instrumentation.base.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/158dfbb765bd395278ae70420a69b48fd9d53523"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "/** Common setup for manual instrumentation of libraries and javaagent instrumentation. */\n\nimport io.opentelemetry.instrumentation.gradle.OtelPropsExtension\nimport io.opentelemetry.javaagent.muzzle.AcceptableVersions",
+          "path": "conventions/src/main/kotlin/io.opentelemetry.instrumentation.base.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f5615c9b552011f80e7a909a0ec5a7d8f681f8e/conventions/src/main/kotlin/io.opentelemetry.instrumentation.base.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "import io.opentelemetry.javaagent.muzzle.AcceptableVersions\n\n/** Common setup for manual instrumentation of libraries and javaagent instrumentation. */\n\nimport io.opentelemetry.instrumentation.gradle.OtelPropsExtension",
+          "path": "conventions/src/main/kotlin/io.opentelemetry.instrumentation.base.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3fce9ba3b1ac315d2f241a61ff6f5f4a04dfa58c/conventions/src/main/kotlin/io.opentelemetry.instrumentation.base.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX858D48K",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3fce9ba3b1ac315d2f241a61ff6f5f4a04dfa58c/gradle-plugins/src/main/kotlin/io.opentelemetry.instrumentation.muzzle-check.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f5615c9b552011f80e7a909a0ec5a7d8f681f8e/gradle-plugins/src/main/kotlin/io.opentelemetry.instrumentation.muzzle-check.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/158dfbb765bd395278ae70420a69b48fd9d53523"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "fun resolveUpperBound(group: String, module: String): Version {\n  val key = \"$group:$module#+\"\n  val pinnedVersion = muzzlePinnedVersions[key]\n    ?: throw GradleException(\n      \"Pinned version missing for muzzle artifact \\\"$key\\\". \" +\n        \"Run ./gradlew resolveLatestDepVersions -PtestLatestDeps=true -PresolveLatestDeps=true \" +\n        \"to regenerate .github/config/latest-dep-versions.json\"\n    )\n  return GenericVersionScheme().parseVersion(pinnedVersion)\n}",
+          "path": "gradle-plugins/src/main/kotlin/io.opentelemetry.instrumentation.muzzle-check.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f5615c9b552011f80e7a909a0ec5a7d8f681f8e/gradle-plugins/src/main/kotlin/io.opentelemetry.instrumentation.muzzle-check.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "fun resolveUpperBound(group: String, module: String, system: RepositorySystem, session: RepositorySystemSession, repos: List<RemoteRepository>): Version {\n  val key = \"$group:$module#+\"\n  val pinnedVersion = muzzlePinnedVersions[key]\n    ?: throw GradleException(\n      \"Pinned version missing for muzzle artifact \\\"$key\\\". \" +\n        \"Run ./gradlew resolveLatestDepVersions -PtestLatestDeps=true -PresolveLatestDeps=true \" +\n        \"to regenerate .github/config/latest-dep-versions.json\"\n    )\n  return GenericVersionScheme().parseVersion(pinnedVersion)\n}",
+          "path": "gradle-plugins/src/main/kotlin/io.opentelemetry.instrumentation.muzzle-check.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3fce9ba3b1ac315d2f241a61ff6f5f4a04dfa58c/gradle-plugins/src/main/kotlin/io.opentelemetry.instrumentation.muzzle-check.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX858D48P",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

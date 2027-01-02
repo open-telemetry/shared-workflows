@@ -1,0 +1,25 @@
+{
+  "head": "7b7e6300872f815b2417fa887720a5022cbc633c",
+  "merge": "24c7ca3ea89f2bbf12488478e83058ae1dc11b2d",
+  "merged": "2026-12-01T23:27:56Z",
+  "missing_roots": 0,
+  "number": 1154,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This changed value is only asserted in the mocked unit test; the cassette-backed `GenerateContentScenario` does not set `top_k` or assert the exported `gen_ai.request.top_k`. Please cover this value and its integer type in the conformance scenario so replayed public-API telemetry validates the updated attribute.",
+      "created": "2026-12-01T22:38:04Z",
+      "hunk": "@@ -82,6 +82,7 @@ def test_option_reflected_to_span_attribute_top_k(self):\n             config=GenerateContentConfig(top_k=20)\n         )\n         self.assertEqual(span.attributes[\"gen_ai.request.top_k\"], 20)\n+        self.assertIsInstance(span.attributes[\"gen_ai.request.top_k\"], int)",
+      "id": "PRRT_kwDOSbspP86-VKoW",
+      "opened": "2026-12-01T22:38:05Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/generate_content/test_config_span_attributes.py",
+      "replies": [],
+      "reviewed": "77255342a8cb0fef817babdabad1ad4400cce3af",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1154#discussion_r4762021319"
+    }
+  ]
+}

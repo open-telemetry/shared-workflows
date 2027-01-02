@@ -1,0 +1,130 @@
+{
+  "assessment_version": "b125ab435e1a3ad3546cdfb38f9d035a482f782453edb36fea88c1f02c5bb226",
+  "evidence_digest": "ddac2c7a0425ba65a714fa3919aade30ee80fbf42c4ea298e2d4e3c08c6e9dfb",
+  "input_digest": "93eb9830b11fb3110371a04bf9c76a2ed27dbf7d4a25a6f7d64b948bce005b4b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f8a6a85a1c5bad93b3da23c319cb2b79c58ddbd0/instrumentation/rxjava/rxjava-2.0/library/src/main/java/io/opentelemetry/instrumentation/rxjava/v2_0/TracingAssembly.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/instrumentation/rxjava/rxjava-2.0/library/src/main/java/io/opentelemetry/instrumentation/rxjava/v2_0/TracingAssembly.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f8a6a85a1c5bad93b3da23c319cb2b79c58ddbd0/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/cache/weaklockfree/AbstractWeakConcurrentMap.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/cache/weaklockfree/AbstractWeakConcurrentMap.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f8a6a85a1c5bad93b3da23c319cb2b79c58ddbd0/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/cache/weaklockfree/WeakConcurrentMap.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/cache/weaklockfree/WeakConcurrentMap.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/978311b0dd8f4532e55ee2695fffc4e6de04b157"
+      ],
+      "id": "PRRT_kwDODJKVX869wxYS",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/978311b0dd8f4532e55ee2695fffc4e6de04b157/instrumentation/rxjava/rxjava-2.0/library/src/main/java/io/opentelemetry/instrumentation/rxjava/v2_0/TracingConditionalSubscriber.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/instrumentation/rxjava/rxjava-2.0/library/src/main/java/io/opentelemetry/instrumentation/rxjava/v2_0/TracingConditionalSubscriber.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c12fbc15b7b8f090172299db051d8a6a60a17266"
+      ],
+      "id": "PRRT_kwDODJKVX869xvv7",
+      "kind": "improvement",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c12fbc15b7b8f090172299db051d8a6a60a17266/instrumentation/rxjava/rxjava-2.0/library/src/main/java/io/opentelemetry/instrumentation/rxjava/v2_0/TracingConditionalSubscriber.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/instrumentation/rxjava/rxjava-2.0/library/src/main/java/io/opentelemetry/instrumentation/rxjava/v2_0/TracingConditionalSubscriber.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c12fbc15b7b8f090172299db051d8a6a60a17266/.github/instructions/java-style.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/.github/instructions/java-style.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7841fa4a167b8dbc8677e6069e3e4cd7d2c849d2"
+      ],
+      "id": "PRRT_kwDODJKVX869yPc1",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7841fa4a167b8dbc8677e6069e3e4cd7d2c849d2/instrumentation/reactor/reactor-3.1/library/src/main/java/io/opentelemetry/instrumentation/reactor/v3_1/ContextPropagationOperator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/instrumentation/reactor/reactor-3.1/library/src/main/java/io/opentelemetry/instrumentation/reactor/v3_1/ContextPropagationOperator.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7841fa4a167b8dbc8677e6069e3e4cd7d2c849d2/instrumentation/reactor/reactor-3.1/library/src/main/java/io/opentelemetry/instrumentation/reactor/v3_1/TracingSubscriber.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/instrumentation/reactor/reactor-3.1/library/src/main/java/io/opentelemetry/instrumentation/reactor/v3_1/TracingSubscriber.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7841fa4a167b8dbc8677e6069e3e4cd7d2c849d2/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/cache/weaklockfree/AbstractWeakConcurrentMap.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/cache/weaklockfree/AbstractWeakConcurrentMap.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7841fa4a167b8dbc8677e6069e3e4cd7d2c849d2/instrumentation/spring/spring-webflux/spring-webflux-5.3/library/src/main/java/io/opentelemetry/instrumentation/spring/webflux/v5_3/internal/WebClientTracingFilter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/instrumentation/spring/spring-webflux/spring-webflux-5.3/library/src/main/java/io/opentelemetry/instrumentation/spring/webflux/v5_3/internal/WebClientTracingFilter.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7841fa4a167b8dbc8677e6069e3e4cd7d2c849d2/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/cache/weaklockfree/WeakConcurrentMap.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/cache/weaklockfree/WeakConcurrentMap.java"
+      ],
+      "id": "PRRT_kwDODJKVX869ynno",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "id": "PRRT_kwDODJKVX869yswu",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX869ynno",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d0474afa6f5b02036eace9c05d6cdaed9411200d/.github/instructions/java-style.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/.github/instructions/java-style.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/96b7abbd65d5eb27be0c90aab802fc860ed6c509"
+      ],
+      "id": "PRRT_kwDODJKVX869zQbC",
+      "kind": "improvement",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/96b7abbd65d5eb27be0c90aab802fc860ed6c509/.github/instructions/java-style.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/.github/instructions/java-style.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/96b7abbd65d5eb27be0c90aab802fc860ed6c509/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/cache/weaklockfree/AbstractWeakConcurrentMap.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/cache/weaklockfree/AbstractWeakConcurrentMap.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/96b7abbd65d5eb27be0c90aab802fc860ed6c509/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/cache/weaklockfree/WeakConcurrentMap.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/cache/weaklockfree/WeakConcurrentMap.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c34cf9353256da7f46f46222ca654e7b0da6875a"
+      ],
+      "id": "PRRT_kwDODJKVX869zaNE",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c34cf9353256da7f46f46222ca654e7b0da6875a/.github/instructions/java-style.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/.github/instructions/java-style.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3a5a5c26837db893deb8d3237c86ba6122f494c6"
+      ],
+      "id": "PRRT_kwDODJKVX869zpC8",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5895df1a7904dbe2bd41e8599f0535124d77b68b/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/cache/weaklockfree/AbstractWeakConcurrentMap.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5895df1a7904dbe2bd41e8599f0535124d77b68b/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/cache/weaklockfree/WeakConcurrentMap.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/cache/weaklockfree/AbstractWeakConcurrentMap.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/490ce501257bad17549d4b44c3039162d2a4dcfe/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/cache/weaklockfree/WeakConcurrentMap.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d1c3fb4716a386cbccad7ea89f26e1d7b734d9bf"
+      ],
+      "id": "PRRT_kwDODJKVX8690Aeq",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

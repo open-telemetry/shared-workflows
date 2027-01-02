@@ -1,0 +1,62 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b3fdabcf2cd3ffaf006605b61fd06b2648f3176d73027a5ad8f83349d9574063",
+  "input_digest": "94232b23343f506480b4a6070ab03a8014c38428d9846e07ed7f8d6e245476f6",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/53b80062c9d7853015a7c353234faaaf1354904e/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/test_models.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6591f692d287b9ff3cdcc539eba8adae882de5cb/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/test_models.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/994c2cda3fdef18162aed371962e281713763f1f"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def test_generate_records_a_data_url_image_as_a_blob(\n    instrument_with_content, span_exporter\n) -> None:\n    transformers_model().generate(messages=DATA_URL_IMAGE_MESSAGES)\n\n    (span,) = spans_by_operation(span_exporter.get_finished_spans(), \"chat\")\n    inputs = parse_messages(span, GenAI.GEN_AI_INPUT_MESSAGES)\n    assert inputs[0][\"parts\"] == [\n        {\"type\": \"text\", \"content\": \"Where is this?\"},\n        {\n            \"type\": \"blob\",\n            \"mime_type\": \"image/jpeg\",\n            \"modality\": \"image\",\n            \"content\": b\"iVBORw0KGgo\",\n        },\n    ]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/test_models.py",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6591f692d287b9ff3cdcc539eba8adae882de5cb/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/test_models.py"
+        },
+        "reviewed": {
+          "excerpt": "def test_to_input_messages_decodes_image_url_data_url() -> None:\n    url = \"data:image/jpeg;base64,aVZCT1J3MEtHZ28=\"\n    messages = to_input_messages(\n        [\n            {\n                \"role\": \"user\",\n                \"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": url}}],\n            }\n        ]\n    )\n    assert messages[0].parts == [\n        BlobPart(\n            mime_type=\"image/jpeg\", modality=\"image\", content=b\"iVBORw0KGgo\"\n        )\n    ]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/test_models.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/53b80062c9d7853015a7c353234faaaf1354904e/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/test_models.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87J-axF",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/994c2cda3fdef18162aed371962e281713763f1f/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/test_models.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6591f692d287b9ff3cdcc539eba8adae882de5cb/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/test_models.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6591f692d287b9ff3cdcc539eba8adae882de5cb/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/test_models.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/c2b0fc9055b4cae57a86b4daf92928c0f201a164"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    output = transformers_model().generate(\n        messages=[\n            {\n                \"role\": \"user\",\n                \"content\": [\n                    {\"type\": \"text\", \"text\": \"Where is this?\"},\n                    {\n                        \"type\": \"image_url\",\n                        \"image_url\": {\n                            \"url\": \"data:image/jpeg;base64,not base64!!!!\"\n                        },\n                    },\n                ],\n            }\n        ]\n    )\n    assert output.content == \"In Paris\"\n\n    (span,) = spans_by_operation(span_exporter.get_finished_spans(), \"chat\")\n    assert span.status.status_code == StatusCode.UNSET\n    inputs = parse_messages(span, GenAI.GEN_AI_INPUT_MESSAGES)\n    assert inputs[0][\"parts\"] == [\n        {\"type\": \"text\", \"content\": \"Where is this?\"}\n    ]\n\n\ndef test_data_url_image_is_not_recorded_without_content(\n    instrument_no_content, span_exporter\n) -> None:\n    transformers_model().generate(messages=DATA_URL_IMAGE_MESSAGES)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/test_models.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6591f692d287b9ff3cdcc539eba8adae882de5cb/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/test_models.py"
+        },
+        "reviewed": {
+          "excerpt": "def test_generate_records_a_data_url_image_as_a_blob(\n    instrument_with_content, span_exporter\n) -> None:\n    transformers_model().generate(messages=DATA_URL_IMAGE_MESSAGES)\n\n    (span,) = spans_by_operation(span_exporter.get_finished_spans(), \"chat\")\n    inputs = parse_messages(span, GenAI.GEN_AI_INPUT_MESSAGES)\n    assert inputs[0][\"parts\"] == [\n        {\"type\": \"text\", \"content\": \"Where is this?\"},\n        {\n            \"type\": \"blob\",\n            \"mime_type\": \"image/jpeg\",\n            \"modality\": \"image\",\n            \"content\": b\"iVBORw0KGgo\",\n        },\n    ]\n\n\ndef test_data_url_image_is_not_recorded_without_content(\n    instrument_no_content, span_exporter\n) -> None:\n    transformers_model().generate(messages=DATA_URL_IMAGE_MESSAGES)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/test_models.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/994c2cda3fdef18162aed371962e281713763f1f/instrumentation/opentelemetry-instrumentation-genai-smolagents/tests/test_models.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87LCkam",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

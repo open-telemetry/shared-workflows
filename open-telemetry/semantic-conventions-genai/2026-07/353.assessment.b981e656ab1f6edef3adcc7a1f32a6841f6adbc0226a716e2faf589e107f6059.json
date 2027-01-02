@@ -1,0 +1,451 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "98e7b9e97e686d4e05f7fd78d4a09910cd14a4948ed8de7d3367e4852f74fd00",
+  "input_digest": "b981e656ab1f6edef3adcc7a1f32a6841f6adbc0226a716e2faf589e107f6059",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f7afd3b797d98a7faedb04f30f992f59a663f231/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f7afd3b797d98a7faedb04f30f992f59a663f231/reference/src/semconv_genai/mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/reference/src/semconv_genai/mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/20af8cec92163a4b2dde8f6c6c131031df75985d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    run_chat_tool_call_reference(client)\n    run_chat_with_document_input_reference(client)\n    run_responses_with_prompt_template_reference(client)\n    run_fetch_response_reference(client)\n    run_embeddings_reference(client)",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/reference/scenarios/openai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    run_chat_tool_call_reference(client)\n    run_chat_with_document_input_reference(client)\n    run_responses_with_prompt_template_reference(client)\n    run_embeddings_reference(client)",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f7afd3b797d98a7faedb04f30f992f59a663f231/reference/scenarios/openai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6NqGBH",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f7afd3b797d98a7faedb04f30f992f59a663f231/changelog.d/%2B.enhancement.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/changelog.d/353.enhancement.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/changelog.d/%2B.enhancement.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/20af8cec92163a4b2dde8f6c6c131031df75985d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Add the `fetch_response` operation and `gen_ai.fetch_response.client` span for fetching a previously generated model response by its identifier without performing inference, with an OpenAI-specific refinement for the Responses API. The span also records `gen_ai.request.stream_cursor` when the fetch resumes a streamed response from a prior position, and `gen_ai.response.status` to capture the lifecycle status of the fetched response.",
+          "path": "changelog.d/353.enhancement.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/changelog.d/353.enhancement.md"
+        },
+        "reviewed": {
+          "excerpt": "Add the `get_response` operation and `gen_ai.get_response.client` span for fetching a previously generated model response by its identifier without performing inference, with an OpenAI-specific refinement for the Responses API.",
+          "path": "changelog.d/+.enhancement.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f7afd3b797d98a7faedb04f30f992f59a663f231/changelog.d/%2B.enhancement.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6NqGBm",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f1b59db3933972de4bd2ad14f0deb1caa8953788/changelog.d/353.enhancement.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/changelog.d/353.enhancement.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/18d491b1883070c37a670097a5692d406a25d551"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Add the `fetch_response` operation and `gen_ai.fetch_response.client` span for fetching a previously generated model response by its identifier without performing inference, with an OpenAI-specific refinement for the Responses API. The span also records `gen_ai.request.stream_cursor` when the fetch resumes a streamed response from a prior position, and `gen_ai.response.status` to capture the lifecycle status of the fetched response.",
+          "path": "changelog.d/353.enhancement.md",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/changelog.d/353.enhancement.md"
+        },
+        "reviewed": {
+          "excerpt": "Add the `get_response` operation and `gen_ai.get_response.client` span for fetching a previously generated model response by its identifier without performing inference, with an OpenAI-specific refinement for the Responses API.",
+          "path": "changelog.d/353.enhancement.md",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f1b59db3933972de4bd2ad14f0deb1caa8953788/changelog.d/353.enhancement.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6ObqKO",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f1b59db3933972de4bd2ad14f0deb1caa8953788/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/18d491b1883070c37a670097a5692d406a25d551"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - type: gen_ai.fetch_response.client\n    kind: client\n    name:\n      note: |\n        **Span name** SHOULD be `{gen_ai.operation.name}`. Semantic conventions\n        for individual GenAI providers MAY specify a different span name format.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - type: gen_ai.get_response.client\n    kind: client\n    name:\n      note: |\n        **Span name** SHOULD be `{gen_ai.operation.name} {gen_ai.response.id}`. Semantic conventions\n        for individual GenAI providers MAY specify a different span name format.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f1b59db3933972de4bd2ad14f0deb1caa8953788/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6ObqoB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f1b59db3933972de4bd2ad14f0deb1caa8953788/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/6ad357ad07192f9cffc918902784d9298544e1cc"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    brief: >\n      Describes a request to a Generative AI provider that fetches a\n      previously generated model response by its identifier.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    brief: >\n      Describes a GenAI get response span. A request to a Generative AI provider that fetches a\n      previously generated model response by its identifier.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f1b59db3933972de4bd2ad14f0deb1caa8953788/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6ObquF",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f1b59db3933972de4bd2ad14f0deb1caa8953788/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/docs/gen-ai/gen-ai-spans.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/e6b1506102bd9ef13ecb89a921f98ab6d9020ec9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| `update_memory` | Update existing memory records | ![Development](https://img.shields.io/badge/-development-blue) |\n| `upsert_memory` | Create or update memory records without the caller choosing which | ![Development](https://img.shields.io/badge/-development-blue) |\n\n**[13]:** Instrumentations SHOULD NOT report token usage (as attributes or metrics) for this operation.\n\n---",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/docs/gen-ai/gen-ai-spans.md"
+        },
+        "reviewed": {
+          "excerpt": "| `update_memory` | Update existing memory records | ![Development](https://img.shields.io/badge/-development-blue) |\n| `upsert_memory` | Create or update memory records without the caller choosing which | ![Development](https://img.shields.io/badge/-development-blue) |\n\n---",
+          "path": "docs/gen-ai/gen-ai-spans.md",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f1b59db3933972de4bd2ad14f0deb1caa8953788/docs/gen-ai/gen-ai-spans.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6ObsZT",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f1b59db3933972de4bd2ad14f0deb1caa8953788/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/2c7619238b087cadd3c41665b5e8eed9d5a43e4d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      **Span name** SHOULD be `{gen_ai.operation.name}`. The response identifier is high\n      cardinality, so it is not included in the span name. Semantic conventions for individual\n      GenAI providers MAY specify a different span name format.\n\n    stability: development\n    attributes:\n      - ref_group: attributes.gen_ai.address_and_port",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      **Span name** SHOULD be `{gen_ai.operation.name} {gen_ai.response.id}`. Semantic conventions\n      for individual GenAI providers MAY specify a different span name format.\n\n      **Span kind** SHOULD be `CLIENT` and MAY be set to `INTERNAL` on spans representing\n      calls to a provider running in the same process. It's RECOMMENDED to use `CLIENT` kind\n      when the provider being instrumented usually runs in a different process than its client\n      or when the call happens over an instrumented protocol such as HTTP.\n    stability: development\n    attributes:\n      - ref_group: attributes.gen_ai.address_and_port",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f1b59db3933972de4bd2ad14f0deb1caa8953788/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6Obst-",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6ObtQU",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6ObteI",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f1b59db3933972de4bd2ad14f0deb1caa8953788/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/18d491b1883070c37a670097a5692d406a25d551"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: gen_ai.response.finish_reasons\n        requirement_level: recommended\n        note: >\n          Conveys the outcome of the original generation as recorded on the fetched response,\n          derived from its status: a completed generation maps to its stop reason, an incomplete\n          one to why it was cut short (for example `length` or `content_filter`), and a failed or\n          cancelled generation to `error`.\n\n  - type: gen_ai.memory.client",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: gen_ai.response.finish_reasons\n        requirement_level: recommended\n      - ref: gen_ai.usage.input_tokens\n        requirement_level: opt_in\n        note: >\n          Reflects the original response generation, not this fetch operation, and MUST NOT be\n          reported to the `gen_ai.client.token.usage` metric.\n      - ref: gen_ai.usage.output_tokens\n        requirement_level: opt_in\n        note: >\n          Reflects the original response generation, not this fetch operation, and MUST NOT be\n          reported to the `gen_ai.client.token.usage` metric.\n\n  - type: gen_ai.memory.client",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f1b59db3933972de4bd2ad14f0deb1caa8953788/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6Obtme",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6ObvBa",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6PvQcJ",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM6ObsZT",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6PvQpy",
+      "kind": null,
+      "original": "PRRT_kwDOSUeMrM6ObsZT",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ac274b122a9a33cc59495be346b263161940f294/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/77e65f8529323b242db1aa896d3fea9a1554ba42"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: server.port\n        sampling_relevant: true\n      - ref: gen_ai.response.id\n        requirement_level: required\n        note: >\n          The identifier of the response being fetched, as used in the request and returned in the response.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: server.port\n        sampling_relevant: true\n      - ref: gen_ai.response.id\n        requirement_level: required\n        sampling_relevant: true",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ac274b122a9a33cc59495be346b263161940f294/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6PvR1x",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ac274b122a9a33cc59495be346b263161940f294/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/2bb887735c759535f41dd5a1c9c1d4217684b960"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    note: |\n      The `gen_ai.operation.name` SHOULD be `fetch_response`.\n\n      **Span name** SHOULD be `{gen_ai.operation.name}`. The response identifier is high\n      cardinality, so it is not included in the span name. Semantic conventions for individual\n      GenAI providers MAY specify a different span name format.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    note: |\n      The `gen_ai.operation.name` SHOULD be `fetch_response`.\n\n      Instrumentations MUST NOT report token usage or metrics for this operation.\n\n      `error.type` and the span status describe failures of the fetch itself. Successfully\n      fetching a response whose original generation failed or was left incomplete is not an\n      error of this operation; that outcome is conveyed through `gen_ai.response.finish_reasons`.\n\n      **Span name** SHOULD be `{gen_ai.operation.name}`. The response identifier is high\n      cardinality, so it is not included in the span name. Semantic conventions for individual\n      GenAI providers MAY specify a different span name format.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ac274b122a9a33cc59495be346b263161940f294/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6PvSX-",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ac274b122a9a33cc59495be346b263161940f294/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/1c86472594cc4fcc237272b53ad974fb4c1f3af1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          For this operation `openai.api.type` SHOULD be set to `responses`.\n      - ref: gen_ai.response.status\n        requirement_level: recommended\n        note: >\n          Set from the fetched response `status` field, whose values (`queued`, `in_progress`,\n          `completed`, `incomplete`, `failed`, `cancelled`) map directly onto this attribute.\n      - ref: gen_ai.response.finish_reasons\n        requirement_level: recommended\n        note: >\n          Derived from the fetched response `status`: a `completed` response maps to its stop\n          reason, a `failed` or `cancelled` response to `error`, and an `incomplete` response to\n          its `incomplete_details.reason` (for example `max_output_tokens` maps to `length` and\n          `content_filter` to `content_filter`).\n      - ref: openai.response.service_tier",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "          For this operation `openai.api.type` SHOULD be set to `responses`.\n      - ref: openai.response.service_tier",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ac274b122a9a33cc59495be346b263161940f294/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6PvVS9",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/1c86472594cc4fcc237272b53ad974fb4c1f3af1/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/3a871dac79261167b507402db65faabb9de4546c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if instructions:\n            span.set_attribute(\n                \"gen_ai.system_instructions\",\n                json.dumps([{\"type\": \"text\", \"content\": instructions}]),\n            )",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/reference/scenarios/openai/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        if instructions:\n            span.set_attribute(\n                \"gen_ai.system_instructions\",\n                json.dumps([{\"parts\": [{\"type\": \"text\", \"content\": instructions}]}]),\n            )",
+          "path": "reference/scenarios/openai/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/1c86472594cc4fcc237272b53ad974fb4c1f3af1/reference/scenarios/openai/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6Q6zoQ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/1c86472594cc4fcc237272b53ad974fb4c1f3af1/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/1c86472594cc4fcc237272b53ad974fb4c1f3af1/changelog.d/353.enhancement.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/changelog.d/353.enhancement.md"
+      ],
+      "id": "PRRT_kwDOSUeMrM6Q6zoo",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6TXGGd",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/01008b0399a79013d2422bdea0874495103ffb5b/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/model/gen-ai/registry.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM6TXZM6",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/01008b0399a79013d2422bdea0874495103ffb5b/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/reference/scenarios/openai/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/01008b0399a79013d2422bdea0874495103ffb5b/docs/gen-ai/openai.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/docs/gen-ai/openai.md"
+      ],
+      "id": "PRRT_kwDOSUeMrM6TXgZx",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDOSUeMrM6TYCm0",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/01008b0399a79013d2422bdea0874495103ffb5b/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/model/gen-ai/spans.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: gen_ai.response.model\n        requirement_level: recommended\n      - ref: gen_ai.response.status\n        requirement_level: recommended\n        note: >\n          The lifecycle status of the fetched response as reported by the provider, mapped onto the\n          cross-provider enum. For a background or streamed response this conveys whether generation\n          is still queued or in progress, or has reached a terminal state such as completed, failed,\n          or cancelled.\n      - ref: gen_ai.response.finish_reasons\n        requirement_level: recommended",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: gen_ai.response.model\n        requirement_level: recommended\n      - ref: gen_ai.response.finish_reasons\n        requirement_level: recommended\n        note: >\n          Conveys the outcome of the original generation as recorded on the fetched response,\n          derived from its status: a completed generation maps to its stop reason, an incomplete\n          one to why it was cut short (for example `length` or `content_filter`), and a failed or\n          cancelled generation to `error`.",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/01008b0399a79013d2422bdea0874495103ffb5b/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6TYf1d",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b138723854cacd389749b2a54a712162d5aef3e6/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/3f8da69a7b9bfc8b14d960147935226efcc55f44"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      The value SHOULD be the provider's response status mapped onto the closest member of this\n      enum or a provider-specific value when none of these apply.\n      Semantic conventions for individual GenAI providers SHOULD document how their status\n      values map to this attribute.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/683d28da9fc8e5fc87a7d64200ac88799b9202c2/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      The value SHOULD be the provider's response status mapped onto the closest member of this\n      enum. Semantic conventions for individual GenAI providers SHOULD document how their status\n      values map to this attribute.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/b138723854cacd389749b2a54a712162d5aef3e6/model/gen-ai/registry.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6U_Wjp",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

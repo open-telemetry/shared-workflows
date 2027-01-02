@@ -1,0 +1,31 @@
+{
+  "head": "ead8d9c8961034e2e1d327c220b59bb7e2d19d2f",
+  "merge": "aa0a8a44ef3fcf51eb3db95e1ddfb836deaba3c5",
+  "merged": "2026-11-29T12:18:07Z",
+  "missing_roots": 0,
+  "number": 21582,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The existing `TwilioClientTest` cases return only `Message` or `Call`, which use the direct-access branches, so this new cache is not exercised even by `testExperimental`. Please add an installed-agent test using other generated resource types, including one missing a getter, and repeat an operation on one type. Assert the emitted attributes to verify that cached accessors and missing-getter results remain isolated per resource class.",
+      "created": "2026-11-28T15:02:53Z",
+      "hunk": "@@ -24,6 +26,22 @@ class TwilioExperimentalAttributesExtractor implements AttributesExtractor<Strin\n   private static final Logger logger =\n       Logger.getLogger(TwilioExperimentalAttributesExtractor.class.getName());\n \n+  private static final ClassValue<Map<String, Method>> getters =\n+      new ClassValue<Map<String, Method>>() {\n+        @Override\n+        protected Map<String, Method> computeValue(Class<?> type) {",
+      "id": "PRRT_kwDODJKVX869FFKd",
+      "opened": "2026-11-28T15:02:53Z",
+      "path": "instrumentation/twilio-6.6/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/twilio/v6_6/TwilioExperimentalAttributesExtractor.java",
+      "replies": [
+        {
+          "at": "2026-11-28T21:28:10Z",
+          "body": "Added an installed-agent regression in ead8d9c896. It fetches an `Application`, an `Account`, then a second `Application`. The span assertions check that missing getters on one type don’t suppress attributes on the other and that the second `Application` emits its own SID.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21582#discussion_r4728873275"
+        }
+      ],
+      "reviewed": "eec0bacdd4ac49bda830e3738d1de734690dfc2d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21582#discussion_r4727561677"
+    }
+  ]
+}

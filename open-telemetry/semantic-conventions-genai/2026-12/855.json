@@ -1,0 +1,250 @@
+{
+  "head": "a4253d9a5cf3ef9977f164af074635330749c2f7",
+  "merge": "e9fe301a15c62ef65dc2ff7d40c60ab0dba8a76c",
+  "merged": "2026-12-19T21:28:37Z",
+  "missing_roots": 0,
+  "number": 855,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nA fragment can miss signals that inherit the rule being changed.\n\n- https://github.com/open-telemetry/semantic-conventions-genai/pull/678#discussion_r4488751503\n- https://github.com/open-telemetry/semantic-conventions-genai/pull/759#discussion_r4764922645\n- https://github.com/open-telemetry/semantic-conventions-genai/pull/759#discussion_r4764922756",
+      "created": "2026-12-15T20:51:51Z",
+      "hunk": "@@ -8,3 +8,7 @@ applyTo: \"changelog.d/*.*.md\"\n   [changelog guide](../../changelog.d/README.md).\n - Write each fragment entry on one logical line. Towncrier wraps the text when\n   it generates release notes.\n+- Cover every signal affected by the change described in the fragment, including\n+  signals that inherit a changed rule through a shared attribute group.",
+      "id": "PRRT_kwDOSUeMrM7EpO9w",
+      "opened": "2026-12-15T20:51:51Z",
+      "path": ".github/instructions/changelog-fragments.instructions.md",
+      "replies": [],
+      "reviewed": "21c25a17ed20cb8e2ae085c85ee6c2a3e800078c",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/855#discussion_r4936593450"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nConsumers should not infer a stronger or broader change from the fragment than from the convention.\n\n- https://github.com/open-telemetry/semantic-conventions-genai/pull/678#discussion_r4486604720\n- https://github.com/open-telemetry/semantic-conventions-genai/pull/776#discussion_r4788168060",
+      "created": "2026-12-15T20:51:53Z",
+      "hunk": "@@ -8,3 +8,7 @@ applyTo: \"changelog.d/*.*.md\"\n   [changelog guide](../../changelog.d/README.md).\n - Write each fragment entry on one logical line. Towncrier wraps the text when\n   it generates release notes.\n+- Cover every signal affected by the change described in the fragment, including\n+  signals that inherit a changed rule through a shared attribute group.\n+- Describe what actually changes, preserving the convention's requirement\n+  strength. For example, don't summarize a `SHOULD` as \"always\".",
+      "id": "PRRT_kwDOSUeMrM7EpO_6",
+      "opened": "2026-12-15T20:51:52Z",
+      "path": ".github/instructions/changelog-fragments.instructions.md",
+      "replies": [],
+      "reviewed": "21c25a17ed20cb8e2ae085c85ee6c2a3e800078c",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/855#discussion_r4936593668"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nThe existing type list does not explain how to classify a replacement of an existing telemetry value.\n\n- https://github.com/open-telemetry/semantic-conventions-genai/pull/678#discussion_r4673798795",
+      "created": "2026-12-15T20:51:54Z",
+      "hunk": "@@ -12,7 +12,8 @@ Without a pull request number, use `+<description>.<type>.md`, for example\n \n Supported types:\n \n-- `breaking` - breaking changes\n+- `breaking` - breaking changes, including replacing a previously specified\n+  recorded value for the same recording condition",
+      "id": "PRRT_kwDOSUeMrM7EpPCj",
+      "opened": "2026-12-15T20:51:54Z",
+      "path": "changelog.d/README.md",
+      "replies": [],
+      "reviewed": "21c25a17ed20cb8e2ae085c85ee6c2a3e800078c",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/855#discussion_r4936593920"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nA condition that says when recording is required does not by itself tell producers when to omit the attribute.\n\n- https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4622168082\n- https://github.com/open-telemetry/semantic-conventions-genai/pull/689#discussion_r4631534735\n- https://github.com/open-telemetry/semantic-conventions-genai/pull/718#discussion_r4623746192\n- https://github.com/open-telemetry/semantic-conventions-genai/pull/718#discussion_r4623746188",
+      "created": "2026-12-15T20:51:55Z",
+      "hunk": "@@ -2,8 +2,14 @@\n applyTo: \"model/**/*.yaml\"\n ---\n \n-# Requirement-level condition notes\n+# Model YAML\n \n - Start inline condition notes on `conditionally_required:` and `recommended:`\n   with a capital letter and end them with a period. Prefer a short condition\n   phrase (for example, \"When available.\") to restating the requirement level.\n+- Use \"if and only if\" or an explicit omission note when the convention calls\n+  for leaving an attribute unset outside a stated condition.",
+      "id": "PRRT_kwDOSUeMrM7EpPFb",
+      "opened": "2026-12-15T20:51:55Z",
+      "path": ".github/instructions/model-style.instructions.md",
+      "replies": [],
+      "reviewed": "21c25a17ed20cb8e2ae085c85ee6c2a3e800078c",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/855#discussion_r4936594205"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nGenerated documentation can be up to date yet carry guidance intended for a different signal.\n\n- https://github.com/open-telemetry/semantic-conventions-genai/pull/721#discussion_r4616107018\n- https://github.com/open-telemetry/semantic-conventions-genai/pull/721#discussion_r4619934053\n- https://github.com/open-telemetry/semantic-conventions-genai/pull/721#discussion_r4619934090",
+      "created": "2026-12-15T20:51:56Z",
+      "hunk": "@@ -2,8 +2,14 @@\n applyTo: \"model/**/*.yaml\"\n ---\n \n-# Requirement-level condition notes\n+# Model YAML\n \n - Start inline condition notes on `conditionally_required:` and `recommended:`\n   with a capital letter and end them with a period. Prefer a short condition\n   phrase (for example, \"When available.\") to restating the requirement level.\n+- Use \"if and only if\" or an explicit omission note when the convention calls\n+  for leaving an attribute unset outside a stated condition.\n+- Keep shared attribute wording and requirement levels valid for the signals\n+  that inherit them. Put signal-specific attribute guidance on the signal's\n+  own `ref`, and check the resolved consumers when editing a `ref_group` or\n+  its definition.",
+      "id": "PRRT_kwDOSUeMrM7EpPHk",
+      "opened": "2026-12-15T20:51:56Z",
+      "path": ".github/instructions/model-style.instructions.md",
+      "replies": [],
+      "reviewed": "21c25a17ed20cb8e2ae085c85ee6c2a3e800078c",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/855#discussion_r4936594419"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nRunning the scenario does not establish that its expectations prove the changed behavior.\n\n- https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4701045398\n- https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4866592132\n- https://github.com/open-telemetry/semantic-conventions-genai/pull/680#discussion_r4608828430\n- https://github.com/open-telemetry/semantic-conventions-genai/pull/765#discussion_r4792703115",
+      "created": "2026-12-15T20:51:57Z",
+      "hunk": "@@ -38,5 +38,8 @@ applyTo: \"model/**,docs/gen-ai/**,reference/scenarios/**\"\n   from the library under test.\n - Put [scenario checks](../../reference/AGENTS.md) in the conformance run\n   instead of a standalone suite.\n+- In conformance checks for a change, match the relevant call or run it\n+  separately. Check the span kind, values, counts, or omissions that establish\n+  the changed behavior, not incidental fixture details.",
+      "id": "PRRT_kwDOSUeMrM7EpPJ6",
+      "opened": "2026-12-15T20:51:57Z",
+      "path": ".github/instructions/reference-coverage.instructions.md",
+      "replies": [],
+      "reviewed": "21c25a17ed20cb8e2ae085c85ee6c2a3e800078c",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/855#discussion_r4936594664"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nA passing snapshot does not show that the replacement fixture still tests the same union branch.\n\n- https://github.com/open-telemetry/semantic-conventions-genai/pull/769#discussion_r4745817162",
+      "created": "2026-12-15T20:51:58Z",
+      "hunk": "@@ -43,5 +43,7 @@ JSON schemas they generate, and the\n   accepting malformed documents.\n - Cover new schema behavior with a valid case that uses the new field or\n   part type. Add an invalid case when the change introduces a restriction.\n+- When replacing a union fixture, retain coverage of any still-supported\n+  branch or valid omission that the old fixture uniquely exercised.",
+      "id": "PRRT_kwDOSUeMrM7EpPMN",
+      "opened": "2026-12-15T20:51:58Z",
+      "path": ".github/instructions/json-schemas.instructions.md",
+      "replies": [],
+      "reviewed": "21c25a17ed20cb8e2ae085c85ee6c2a3e800078c",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/855#discussion_r4936594911"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nRegenerating tables does not update the payloads in hand-written examples.\n\n- https://github.com/open-telemetry/semantic-conventions-genai/pull/752#discussion_r4794924347",
+      "created": "2026-12-15T20:51:59Z",
+      "hunk": "@@ -53,6 +53,9 @@ This regenerates the attribute registry pages under `docs/registry/`,\n refreshes the generated tables embedded in the hand-written docs under\n `docs/gen-ai/` and regenerates the status reports.\n \n+When a provider mapping changes, also update any affected hand-written\n+telemetry examples under `docs/gen-ai/non-normative/`.",
+      "id": "PRRT_kwDOSUeMrM7EpPOl",
+      "opened": "2026-12-15T20:51:59Z",
+      "path": "CONTRIBUTING.md",
+      "replies": [],
+      "reviewed": "21c25a17ed20cb8e2ae085c85ee6c2a3e800078c",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/855#discussion_r4936595151"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nThe runner guide explains where the mock comes from but not when contributors should extend it.\n\n- https://github.com/open-telemetry/semantic-conventions-genai/pull/516#discussion_r4607793289\n- https://github.com/open-telemetry/semantic-conventions-genai/pull/765#discussion_r4792720025",
+      "created": "2026-12-15T20:52:01Z",
+      "hunk": "@@ -34,6 +34,10 @@ vendored here: it is fetched at the `CONFORMANCE_REF` pinned in the\n repository-root [versions.env](../versions.env) and cached under\n `~/.cache/semconv-genai/conformance/`.\n \n+Prefer extending the shared mock and updating `CONFORMANCE_REF` for reusable\n+provider behavior rather than duplicating it in a local transport. A local\n+fixture is appropriate when a case needs scenario-specific control.",
+      "id": "PRRT_kwDOSUeMrM7EpPRH",
+      "opened": "2026-12-15T20:52:00Z",
+      "path": "reference/CONTRIBUTING.md",
+      "replies": [],
+      "reviewed": "21c25a17ed20cb8e2ae085c85ee6c2a3e800078c",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/855#discussion_r4936595418"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "\"match the relevant call or run it separately\" is hard to act on. Maybe:\n\n```suggestion\n- Target conformance checks at the call that demonstrates the change. Assert\n  the span kind, values, counts, or omissions that prove it, not incidental\n  fixture values.\n```",
+      "created": "2026-12-19T01:25:20Z",
+      "hunk": "@@ -38,5 +38,8 @@ applyTo: \"model/**,docs/gen-ai/**,reference/scenarios/**\"\n   from the library under test.\n - Put [scenario checks](../../reference/AGENTS.md) in the conformance run\n   instead of a standalone suite.\n+- In conformance checks for a change, match the relevant call or run it\n+  separately. Check the span kind, values, counts, or omissions that establish\n+  the changed behavior, not incidental fixture details.",
+      "id": "PRRT_kwDOSUeMrM7GZcWE",
+      "opened": "2026-12-19T01:30:41Z",
+      "path": ".github/instructions/reference-coverage.instructions.md",
+      "replies": [],
+      "reviewed": "21c25a17ed20cb8e2ae085c85ee6c2a3e800078c",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/855#discussion_r4985423030"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "This may push reviewers to ask for exhaustive signal lists. The PR description says related signals can be named together - worth keeping that here:\n\n```suggestion\n- Cover every signal affected by the change described in the fragment, including\n  signals that inherit a changed rule through a shared attribute group. Name\n  related signals together (for example, \"inference spans and metrics\").\n```",
+      "created": "2026-12-19T01:25:20Z",
+      "hunk": "@@ -8,3 +8,7 @@ applyTo: \"changelog.d/*.*.md\"\n   [changelog guide](../../changelog.d/README.md).\n - Write each fragment entry on one logical line. Towncrier wraps the text when\n   it generates release notes.\n+- Cover every signal affected by the change described in the fragment, including\n+  signals that inherit a changed rule through a shared attribute group.",
+      "id": "PRRT_kwDOSUeMrM7GZcWQ",
+      "opened": "2026-12-19T01:30:41Z",
+      "path": ".github/instructions/changelog-fragments.instructions.md",
+      "replies": [],
+      "reviewed": "21c25a17ed20cb8e2ae085c85ee6c2a3e800078c",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/855#discussion_r4985423045"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "\"provider mapping\" isn't a term used elsewhere in the repo; the examples go stale whenever emitted telemetry changes.\n\n```suggestion\nWhen a change alters emitted telemetry, also update affected hand-written\nexamples in `docs/gen-ai/non-normative/examples-*.md`.\n```",
+      "created": "2026-12-19T01:25:20Z",
+      "hunk": "@@ -53,6 +53,9 @@ This regenerates the attribute registry pages under `docs/registry/`,\n refreshes the generated tables embedded in the hand-written docs under\n `docs/gen-ai/` and regenerates the status reports.\n \n+When a provider mapping changes, also update any affected hand-written\n+telemetry examples under `docs/gen-ai/non-normative/`.",
+      "id": "PRRT_kwDOSUeMrM7GZcWT",
+      "opened": "2026-12-19T01:30:41Z",
+      "path": "CONTRIBUTING.md",
+      "replies": [],
+      "reviewed": "21c25a17ed20cb8e2ae085c85ee6c2a3e800078c",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/855#discussion_r4985423048"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: simpler wording\n\n```suggestion\n- `breaking` - breaking changes, including changing the value recorded for an\n  existing case\n```",
+      "created": "2026-12-19T01:25:20Z",
+      "hunk": "@@ -12,7 +12,8 @@ Without a pull request number, use `+<description>.<type>.md`, for example\n \n Supported types:\n \n-- `breaking` - breaking changes\n+- `breaking` - breaking changes, including replacing a previously specified\n+  recorded value for the same recording condition",
+      "id": "PRRT_kwDOSUeMrM7GZcWV",
+      "opened": "2026-12-19T01:30:41Z",
+      "path": "changelog.d/README.md",
+      "replies": [],
+      "reviewed": "21c25a17ed20cb8e2ae085c85ee6c2a3e800078c",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/855#discussion_r4985423052"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "\"resolved consumers\" is hard to act on. Maybe:\n\n```suggestion\n- Keep shared attribute wording and requirement levels true for every signal\n  that references the group. Put signal-specific guidance on the signal's own\n  `ref`.\n```",
+      "created": "2026-12-19T01:28:35Z",
+      "hunk": "@@ -2,8 +2,14 @@\n applyTo: \"model/**/*.yaml\"\n ---\n \n-# Requirement-level condition notes\n+# Model YAML\n \n - Start inline condition notes on `conditionally_required:` and `recommended:`\n   with a capital letter and end them with a period. Prefer a short condition\n   phrase (for example, \"When available.\") to restating the requirement level.\n+- Use \"if and only if\" or an explicit omission note when the convention calls\n+  for leaving an attribute unset outside a stated condition.\n+- Keep shared attribute wording and requirement levels valid for the signals\n+  that inherit them. Put signal-specific attribute guidance on the signal's\n+  own `ref`, and check the resolved consumers when editing a `ref_group` or\n+  its definition.",
+      "id": "PRRT_kwDOSUeMrM7GZekr",
+      "opened": "2026-12-19T01:30:41Z",
+      "path": ".github/instructions/model-style.instructions.md",
+      "replies": [],
+      "reviewed": "21c25a17ed20cb8e2ae085c85ee6c2a3e800078c",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/855#discussion_r4985437815"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "\"shared mock\" and \"local transport\" aren't defined here; the section above calls it the runner's mock LLM server.\n\n```suggestion\nFor provider behavior other scenarios can reuse, extend the conformance\nrunner's mock LLM server and bump `CONFORMANCE_REF` instead of adding a\nscenario-local transport. Keep local fixtures for cases that need\nscenario-specific control.\n```",
+      "created": "2026-12-19T01:28:36Z",
+      "hunk": "@@ -34,6 +34,10 @@ vendored here: it is fetched at the `CONFORMANCE_REF` pinned in the\n repository-root [versions.env](../versions.env) and cached under\n `~/.cache/semconv-genai/conformance/`.\n \n+Prefer extending the shared mock and updating `CONFORMANCE_REF` for reusable\n+provider behavior rather than duplicating it in a local transport. A local\n+fixture is appropriate when a case needs scenario-specific control.",
+      "id": "PRRT_kwDOSUeMrM7GZelI",
+      "opened": "2026-12-19T01:30:41Z",
+      "path": "reference/CONTRIBUTING.md",
+      "replies": [],
+      "reviewed": "21c25a17ed20cb8e2ae085c85ee6c2a3e800078c",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/855#discussion_r4985437877"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Requiring shared defaults to hold for every referencing signal can incorrectly flag intentional overrides. For example, `model/gen-ai/common.yaml:57-59` requires `gen_ai.provider.name`, while retrieval spans override it to conditionally required in `model/gen-ai/spans.yaml:516-518`. Check resolved attributes and apply the shared-default rule only where the signal inherits that wording or requirement level unchanged.",
+      "created": "2026-12-19T21:17:48Z",
+      "hunk": "@@ -2,9 +2,14 @@\n applyTo: \"model/**/*.yaml\"\n ---\n \n-# Requirement-level condition notes\n+# Model YAML\n \n - Start inline condition notes on `conditionally_required:` and `recommended:`\n   with a capital letter and end them with a period. Prefer a short condition\n   phrase (for example, \"When available.\") to restating the requirement level,\n   but keep any explicit fallback level in the same note.\n+- Use \"if and only if\" or an explicit omission note when the convention calls\n+  for leaving an attribute unset outside a stated condition.\n+- Keep shared attribute wording and requirement levels true for every signal\n+  that references the group. Put signal-specific guidance on the signal's own\n+  `ref`.",
+      "id": "PRRT_kwDOSUeMrM7GkP0q",
+      "opened": "2026-12-19T21:17:49Z",
+      "path": ".github/instructions/model-style.instructions.md",
+      "replies": [],
+      "reviewed": "b74c01f94f6b191c241e8518ecda48ca040da324",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/855#discussion_r4989983821"
+    }
+  ]
+}

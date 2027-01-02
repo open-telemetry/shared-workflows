@@ -1,0 +1,498 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e15541e8e112c885d1bffb929731760245511e69d139945c7d4d642b6696dfcd",
+  "input_digest": "909bbf15782a850d4a485ac27642f0edeff86b97592cada0166ac6d1ec181d92",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/71a0c9220dc59a1763bc7ff85ad9bca35e15b7e5/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1236.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/71a0c9220dc59a1763bc7ff85ad9bca35e15b7e5/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1236.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1237.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Reduce memory use of streamed chat completions when content capture is disabled.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1237.fixed",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1237.fixed"
+        },
+        "reviewed": {
+          "excerpt": "Do not buffer streamed chat response text, refusals or tool-call arguments when content capture is off; only finish reasons and usage are still recorded.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1236.fixed",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/71a0c9220dc59a1763bc7ff85ad9bca35e15b7e5/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1236.fixed"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87DM5R7",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/71a0c9220dc59a1763bc7ff85ad9bca35e15b7e5/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            if not self._self_capture_content:\n                continue",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py"
+        },
+        "reviewed": {
+          "excerpt": "            if not self._self_capture_content:\n                # Nothing reads the text, refusal or tool-call arguments when\n                # content capture is off, and buffering them would make the\n                # instrumentation's memory grow with the whole stream. Only\n                # the finish reason and usage above are still reported.\n                continue",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/71a0c9220dc59a1763bc7ff85ad9bca35e15b7e5/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87DM5SC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/71a0c9220dc59a1763bc7ff85ad9bca35e15b7e5/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@pytest.mark.asyncio()\n@pytest.mark.parametrize(\n    \"cassette, prompt, expected\",\n    [\n        (\"test_chat_completion_streaming.yaml\", USER_ONLY_PROMPT, None),\n        (\n            \"test_chat_completion_streaming_refusal.yaml\",\n            REFUSAL_PROMPT,\n            REFUSAL_TEXT,\n        ),\n    ],\n)\nasync def test_async_chat_completion_streaming_capture_off_drops_text_and_refusal(\n    span_exporter,\n    async_openai_client,\n    instrument_no_content,\n    vcr,\n    cassette,\n    prompt,\n    expected,\n):\n    with vcr.use_cassette(cassette):\n        stream = await async_openai_client.chat.completions.create(\n            model=DEFAULT_MODEL,\n            messages=prompt,\n            stream=True,\n            stream_options={\"include_usage\": True},\n        )\n        streamed = \"\"\n        async for chunk in stream:\n            if chunk.choices:\n                delta = chunk.choices[0].delta\n                streamed += (delta.content or \"\") + (\n                    getattr(delta, \"refusal\", None) or \"\"\n                )\n\n    assert streamed\n    if expected is not None:\n        assert streamed == expected\n    (choice,) = stream._self_choice_buffers\n    assert choice.text_content == []\n    assert choice.refusal == []\n    assert choice.tool_calls_buffers == []\n    (span,) = span_exporter.get_finished_spans()\n    assert \"gen_ai.output.messages\" not in span.attributes",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py"
+        },
+        "reviewed": {
+          "excerpt": "def _drain(tracer_provider, capture_content: bool) -> ChatStreamWrapper:\n    invocation = TelemetryHandler(tracer_provider=tracer_provider).inference(\n        \"openai\", request_model=\"gpt-4o\"\n    )\n\n    def produce() -> Iterator[ChatCompletionChunk]:\n        yield from _CHUNKS\n\n    stream = ChatStreamWrapper(produce(), invocation, capture_content)\n    assert len(list(stream)) == len(_CHUNKS)\n    return stream\n\n\ndef test_streamed_content_is_not_buffered_when_capture_is_off(\n    tracer_provider, span_exporter\n) -> None:\n    \"\"\"#1236: no content capture means no content in memory.\"\"\"\n    stream = _drain(tracer_provider, capture_content=False)\n\n    (choice,) = stream._self_choice_buffers\n    assert choice.text_content == []\n    assert choice.refusal == []\n    assert choice.tool_calls_buffers == []\n\n    # Everything that is still reported must stay accurate.\n    (span,) = span_exporter.get_finished_spans()\n    assert span.attributes[\"gen_ai.response.finish_reasons\"] == (\"stop\",)\n    assert \"gen_ai.output.messages\" not in span.attributes",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/71a0c9220dc59a1763bc7ff85ad9bca35e15b7e5/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87DM5SN",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP87DM8Cp",
+      "kind": null,
+      "original": "PRRT_kwDOSbspP87DM5SN",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDOSbspP87DM8Cq",
+      "kind": null,
+      "original": "PRRT_kwDOSbspP87DM5R7",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/71a0c9220dc59a1763bc7ff85ad9bca35e15b7e5/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1236.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/71a0c9220dc59a1763bc7ff85ad9bca35e15b7e5/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1237.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1236.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1237.fixed"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Reduce memory use of streamed chat completions when content capture is disabled.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1237.fixed",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1237.fixed"
+        },
+        "reviewed": {
+          "excerpt": "Do not buffer streamed chat response text, refusals or tool-call arguments when content capture is off; only finish reasons and usage are still recorded.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1236.fixed",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/71a0c9220dc59a1763bc7ff85ad9bca35e15b7e5/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1236.fixed"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87ECLeB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/deaaba887c89f33b531730cef533d78d2f8bc461/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b9c740c656628d26c3ee58016831f257783ca237"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py"
+        },
+        "reviewed": {
+          "excerpt": "@pytest.fixture(scope=\"module\", autouse=True)\ndef fixture_vcr() -> None:\n    \"\"\"These tests build chunks in memory, so no cassette is involved.\"\"\"\n    return",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/deaaba887c89f33b531730cef533d78d2f8bc461/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87EvN0N",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/deaaba887c89f33b531730cef533d78d2f8bc461/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1237.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/deaaba887c89f33b531730cef533d78d2f8bc461/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1236.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1237.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1236.fixed"
+      ],
+      "id": "PRRT_kwDOSbspP87EvN1B",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/96b120568f205db70434ee55ae41778a35fe5851/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b9c740c656628d26c3ee58016831f257783ca237"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py"
+        },
+        "reviewed": {
+          "excerpt": "def _drain(tracer_provider, capture_content: bool) -> ChatStreamWrapper:\n    invocation = TelemetryHandler(tracer_provider=tracer_provider).inference(\n        \"openai\", request_model=\"gpt-4o\"\n    )\n\n    def produce() -> Iterator[ChatCompletionChunk]:\n        yield from _CHUNKS\n\n    stream = ChatStreamWrapper(produce(), invocation, capture_content)\n    assert len(list(stream)) == len(_CHUNKS)\n    return stream",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/96b120568f205db70434ee55ae41778a35fe5851/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87EwBPD",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e09d6092f1c37f9b20fefcc78564bd679a0d4cf8/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/d21a429c3d9cc854f2cc7adad38ba3fe48fb9080"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            if not self._self_capture_content:\n                continue",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py"
+        },
+        "reviewed": {
+          "excerpt": "            if not self._self_capture_content:\n                # Nothing reads the text, refusal or tool-call arguments when\n                # content capture is off, and buffering them would make the\n                # instrumentation's memory grow with the whole stream. The\n                # finish reason above, response metadata (id, model, service\n                # tier) and usage are still recorded.\n                continue",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e09d6092f1c37f9b20fefcc78564bd679a0d4cf8/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/chat_wrappers.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87IaBN9",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e09d6092f1c37f9b20fefcc78564bd679a0d4cf8/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e09d6092f1c37f9b20fefcc78564bd679a0d4cf8/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_refusal.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_refusal.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b9c740c656628d26c3ee58016831f257783ca237",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/d21a429c3d9cc854f2cc7adad38ba3fe48fb9080"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py"
+        },
+        "reviewed": {
+          "excerpt": "def _drain(tracer_provider, capture_content: bool) -> ChatStreamWrapper:\n    capturing_mode = (\n        ContentCapturingMode.SPAN_ONLY\n        if capture_content\n        else ContentCapturingMode.NO_CONTENT\n    )\n    invocation = TelemetryHandler(\n        tracer_provider=tracer_provider,\n        content_capturing_mode=capturing_mode,\n    ).inference(\"openai\", request_model=\"gpt-4o\")\n\n    def produce() -> Iterator[ChatCompletionChunk]:\n        yield from _CHUNKS\n\n    stream = ChatStreamWrapper(produce(), invocation, capture_content)\n    assert len(list(stream)) == len(_CHUNKS)\n    return stream",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e09d6092f1c37f9b20fefcc78564bd679a0d4cf8/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87IaBNq",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e09d6092f1c37f9b20fefcc78564bd679a0d4cf8/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/d21a429c3d9cc854f2cc7adad38ba3fe48fb9080"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if getattr(chunk, \"usage\", None):\n            response_stream_usage = chunk.usage\n            response_stream_model = chunk.model\n            response_stream_id = chunk.id\n\n    # sanity check\n    assert \"tool_calls\" == finish_reason\n\n    if not expect_content:\n        (choice,) = response._self_choice_buffers\n        assert choice.text_content == []\n        assert choice.refusal == []\n        assert choice.tool_calls_buffers == []",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py"
+        },
+        "reviewed": {
+          "excerpt": "def test_public_stream_capture_off_does_not_buffer_content(\n    span_exporter, openai_client, instrument_no_content, vcr\n) -> None:\n    \"\"\"#1236: the instrumented sync client carries capture off end to end.\"\"\"\n    response_id = response_model = None\n    usage = None\n    with vcr.use_cassette(\"test_chat_completion_streaming.yaml\"):\n        stream = openai_client.chat.completions.create(\n            model=DEFAULT_MODEL,\n            messages=USER_ONLY_PROMPT,\n            stream=True,\n            stream_options={\"include_usage\": True},\n        )\n        for chunk in stream:\n            if chunk.id:\n                response_id = chunk.id\n            if chunk.model:\n                response_model = chunk.model\n            if chunk.usage is not None:\n                usage = chunk.usage\n\n    (choice,) = stream._self_choice_buffers\n    assert choice.text_content == []\n    assert choice.refusal == []\n    assert choice.tool_calls_buffers == []",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e09d6092f1c37f9b20fefcc78564bd679a0d4cf8/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87IaBNy",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e09d6092f1c37f9b20fefcc78564bd679a0d4cf8/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1237.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1237.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/d21a429c3d9cc854f2cc7adad38ba3fe48fb9080"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Reduce memory use of streamed chat completions when content capture is disabled.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1237.fixed",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1237.fixed"
+        },
+        "reviewed": {
+          "excerpt": "Do not buffer streamed chat response text, refusals or tool-call arguments when content capture is off; response metadata (id, model, service tier, finish reasons and usage) is still recorded.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1237.fixed",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e09d6092f1c37f9b20fefcc78564bd679a0d4cf8/instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1237.fixed"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87IaBOG",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d21a429c3d9cc854f2cc7adad38ba3fe48fb9080/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/779b3c98d0fe70c8782c8cbcbc3687a145cd43e9"
+      ],
+      "example": null,
+      "id": "PRRT_kwDOSbspP87IbAGh",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2f02263dac62397f8b362fde539ab05da9ab6acd/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_refusal.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_refusal.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        streamed = \"\"\n        async for chunk in stream:\n            if chunk.choices:\n                delta = chunk.choices[0].delta\n                streamed += (delta.content or \"\") + (\n                    getattr(delta, \"refusal\", None) or \"\"\n                )\n\n    assert streamed\n    if expected is not None:\n        assert streamed == expected\n    (choice,) = stream._self_choice_buffers\n    assert choice.text_content == []\n    assert choice.refusal == []\n    assert choice.tool_calls_buffers == []\n    (span,) = span_exporter.get_finished_spans()\n    assert \"gen_ai.output.messages\" not in span.attributes",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py"
+        },
+        "reviewed": {
+          "excerpt": "    if asynchronous:\n        stream = AsyncChatStreamWrapper(\n            aproduce(), invocation, capture_content\n        )\n        assert len([chunk async for chunk in stream]) == len(\n            _TEXT_AND_REFUSAL_CHUNKS\n        )\n    else:\n        stream = ChatStreamWrapper(produce(), invocation, capture_content)\n        assert len(list(stream)) == len(_TEXT_AND_REFUSAL_CHUNKS)\n\n    (choice,) = stream._self_choice_buffers\n    if capture_content:\n        assert choice.text_content == [\"Hello, \", \"world\"]\n        assert choice.refusal == [\"I can't help with that.\"]\n    else:\n        assert choice.text_content == []\n        assert choice.refusal == []",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_refusal.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2f02263dac62397f8b362fde539ab05da9ab6acd/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_refusal.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Ie_U9",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2f02263dac62397f8b362fde539ab05da9ab6acd/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_refusal.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2f02263dac62397f8b362fde539ab05da9ab6acd/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_refusal.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_buffering.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py"
+      ],
+      "id": "PRRT_kwDOSbspP87Ie_Ud",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "id": "PRRT_kwDOSbspP87IfAhd",
+      "kind": null,
+      "original": "PRRT_kwDOSbspP87Ie_U9",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/779b3c98d0fe70c8782c8cbcbc3687a145cd43e9/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/779b3c98d0fe70c8782c8cbcbc3687a145cd43e9/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/cassettes/test_chat_completion_streaming_refusal.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b9c740c656628d26c3ee58016831f257783ca237",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/c6d20c033cf4db5c3eee0b3271e70adb1878dbe8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        streamed_refusal = \"\"\n        async for chunk in stream:\n            if chunk.choices:\n                streamed_refusal += (\n                    getattr(chunk.choices[0].delta, \"refusal\", None) or \"\"\n                )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py"
+        },
+        "reviewed": {
+          "excerpt": "        streamed_refusal = \"\"\n        async for chunk in stream:\n            if chunk.choices:\n                streamed_refusal += chunk.choices[0].delta.refusal or \"\"",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/779b3c98d0fe70c8782c8cbcbc3687a145cd43e9/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Ifpm6",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/779b3c98d0fe70c8782c8cbcbc3687a145cd43e9/instrumentation/opentelemetry-instrumentation-genai-openai/tests/cassettes/test_chat_completion_streaming_refusal.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/cassettes/test_chat_completion_streaming_refusal.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/c6d20c033cf4db5c3eee0b3271e70adb1878dbe8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# TODO: this is generated by AI, re-record\ninteractions:\n- request:",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/cassettes/test_chat_completion_streaming_refusal.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/cassettes/test_chat_completion_streaming_refusal.yaml"
+        },
+        "reviewed": {
+          "excerpt": "interactions:\n- request:",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/cassettes/test_chat_completion_streaming_refusal.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/779b3c98d0fe70c8782c8cbcbc3687a145cd43e9/instrumentation/opentelemetry-instrumentation-genai-openai/tests/cassettes/test_chat_completion_streaming_refusal.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Ifpm_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/779b3c98d0fe70c8782c8cbcbc3687a145cd43e9/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/c6d20c033cf4db5c3eee0b3271e70adb1878dbe8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if not expect_content:\n        (choice,) = response._self_choice_buffers\n        assert choice.text_content == []\n        assert choice.refusal == []\n        assert choice.tool_calls_buffers == []",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py"
+        },
+        "reviewed": {
+          "excerpt": "    if not expect_content:\n        # #1236: no content capture means no content in memory.\n        (choice,) = response._self_choice_buffers\n        assert choice.text_content == []\n        assert choice.refusal == []\n        assert choice.tool_calls_buffers == []",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/779b3c98d0fe70c8782c8cbcbc3687a145cd43e9/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87IfpnG",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c6d20c033cf4db5c3eee0b3271e70adb1878dbe8/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/c600e69b7c026343b7956c2cbb8a582625285096"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@pytest.mark.parametrize(\n    \"cassette, prompt, expected\",\n    [\n        (\"test_chat_completion_streaming.yaml\", USER_ONLY_PROMPT, None),\n        (\n            \"test_chat_completion_streaming_refusal.yaml\",\n            REFUSAL_PROMPT,\n            REFUSAL_TEXT,\n        ),\n    ],\n)\ndef test_chat_completion_streaming_capture_off_drops_text_and_refusal(\n    span_exporter,\n    openai_client,\n    instrument_no_content,\n    vcr,\n    cassette,\n    prompt,\n    expected,\n):\n    with vcr.use_cassette(cassette):\n        response = openai_client.chat.completions.create(\n            model=DEFAULT_MODEL,\n            messages=prompt,\n            stream=True,\n            stream_options={\"include_usage\": True},\n        )\n        streamed = \"\"\n        for chunk in response:\n            if chunk.choices:\n                delta = chunk.choices[0].delta\n                streamed += (delta.content or \"\") + (\n                    getattr(delta, \"refusal\", None) or \"\"\n                )\n\n    assert streamed\n    if expected is not None:\n        assert streamed == expected\n    (choice,) = response._self_choice_buffers\n    assert choice.text_content == []\n    assert choice.refusal == []\n    assert choice.tool_calls_buffers == []\n    (span,) = span_exporter.get_finished_spans()\n    assert \"gen_ai.output.messages\" not in span.attributes",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py"
+        },
+        "reviewed": {
+          "excerpt": "def test_chat_completion_streaming_capture_off_drops_text_and_refusal(\n    span_exporter, openai_client, instrument_no_content, vcr\n):\n    with vcr.use_cassette(\"test_chat_completion_streaming.yaml\"):\n        response = openai_client.chat.completions.create(\n            model=DEFAULT_MODEL,\n            messages=USER_ONLY_PROMPT,\n            stream=True,\n            stream_options={\"include_usage\": True},\n        )\n        streamed_text = \"\"\n        for chunk in response:\n            if chunk.choices:\n                streamed_text += chunk.choices[0].delta.content or \"\"\n\n    assert streamed_text\n    (choice,) = response._self_choice_buffers\n    assert choice.text_content == []\n    assert choice.refusal == []\n    assert choice.tool_calls_buffers == []\n    (span,) = span_exporter.get_finished_spans()\n    assert \"gen_ai.output.messages\" not in span.attributes\n\n    with vcr.use_cassette(\"test_chat_completion_streaming_refusal.yaml\"):\n        response = openai_client.chat.completions.create(\n            messages=REFUSAL_PROMPT,\n            model=DEFAULT_MODEL,\n            stream=True,\n            stream_options={\"include_usage\": True},\n        )\n        streamed_refusal = \"\"\n        for chunk in response:\n            if chunk.choices:\n                streamed_refusal += (\n                    getattr(chunk.choices[0].delta, \"refusal\", None) or \"\"\n                )\n\n    assert streamed_refusal == REFUSAL_TEXT\n    (choice,) = response._self_choice_buffers\n    assert choice.text_content == []\n    assert choice.refusal == []\n    assert choice.tool_calls_buffers == []\n    spans = span_exporter.get_finished_spans()\n    assert \"gen_ai.output.messages\" not in spans[-1].attributes",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c6d20c033cf4db5c3eee0b3271e70adb1878dbe8/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_completions.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Isz7D",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c6d20c033cf4db5c3eee0b3271e70adb1878dbe8/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_refusal.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_refusal.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_async_chat_completions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b9c740c656628d26c3ee58016831f257783ca237",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/c600e69b7c026343b7956c2cbb8a582625285096"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_refusal.py",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b9c740c656628d26c3ee58016831f257783ca237/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_refusal.py"
+        },
+        "reviewed": {
+          "excerpt": "    if asynchronous:\n        stream = AsyncChatStreamWrapper(aproduce(), invocation, True)\n        assert len([chunk async for chunk in stream]) == len(_REFUSAL_CHUNKS)\n    else:\n        stream = ChatStreamWrapper(produce(), invocation, True)\n        assert len(list(stream)) == len(_REFUSAL_CHUNKS)\n\n    (span,) = span_exporter.get_finished_spans()\n    assert span.attributes[\"gen_ai.output.messages\"] == (\n        {\n            \"role\": \"assistant\",\n            \"parts\": (\n                {\n                    \"type\": \"text\",\n                    \"content\": \"I'm sorry, I can't help with that.\",\n                },\n            ),\n            \"finish_reason\": \"stop\",\n        },\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_refusal.py",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/c6d20c033cf4db5c3eee0b3271e70adb1878dbe8/instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_stream_refusal.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Isz7J",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,423 @@
+{
+  "head": "bceff64f49b72ffe47959facc08a868d215c9257",
+  "merge": "a4080acaa36f52fea89e9646d50cdecffc88c0d7",
+  "merged": "2026-12-01T22:15:28Z",
+  "missing_roots": 0,
+  "number": 1074,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`0` is a valid reported cached-token count, but `or None` changes it to “not reported.” Remote-agent interactions therefore lose `gen_ai.usage.cache_read.input_tokens=0`, making no cache hits indistinguishable from missing usage. Preserve the SDK value directly, as required by the [numeric-value rule](../../instrumentation/AGENTS.md#common-bugs).",
+      "created": "2026-11-10T21:44:34Z",
+      "hunk": "@@ -212,7 +213,7 @@ def _apply_interaction_response_attributes(\n \n     invocation.input_tokens = usage.total_input_tokens\n     invocation.output_tokens = usage.total_output_tokens\n-    invocation.cache_read_input_tokens = usage.total_cached_tokens\n+    invocation.cache_read_input_tokens = usage.total_cached_tokens or None",
+      "id": "PRRT_kwDOSbspP8616hpg",
+      "opened": "2026-11-10T21:44:34Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [],
+      "reviewed": "d9ed75ecd77bfd344be2597c60341203fdab35ab",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4530910549"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new parser regressions bypass exported telemetry, and neither nested `function_call.arguments` nor dictionary-tool `parameters` has a regression assertion; the SDK-tool test expects `parameters:null`. Add cassette-backed sync/async public-client tests for the new parser cases and nested arguments, results, and parameters, asserting exact exported content with capture enabled and its absence with capture disabled. This follows the [behavior-change test rule](../../instrumentation/AGENTS.md#tests) and protects the serialization fixes end to end.",
+      "created": "2026-11-10T21:44:34Z",
+      "hunk": "@@ -218,3 +218,143 @@ def test_response_to_messages_includes_tool_steps(self) -> None:\n             },\n         )\n         self.assertEqual(parts[2], TextPart(content=\"Search complete\"))\n+\n+    def test_response_to_messages_tool_call_only_no_trailing_empty_text(\n+        self,\n+    ) -> None:\n+        interaction = Interaction.model_validate(\n+            {\n+                \"id\": \"interaction-tool-only\",\n+                \"created\": \"2026-06-24T18:51:26Z\",\n+                \"updated\": \"2026-06-24T18:51:26Z\",\n+                \"status\": \"requires_action\",\n+                \"output_text\": \"\",\n+                \"steps\": [\n+                    {\n+                        \"type\": \"function_call\",\n+                        \"id\": \"call-1\",\n+                        \"name\": \"get_weather\",\n+                        \"arguments\": {\"city\": \"Paris\"},\n+                    }\n+                ],\n+            }\n+        )\n+\n+        messages = _interactions_response_to_messages(interaction)\n+\n+        self.assertEqual(len(messages), 1)\n+        self.assertEqual(messages[0].finish_reason, \"stop\")\n+        self.assertEqual(\n+            messages[0].parts,\n+            [\n+                ToolCallRequestPart(\n+                    id=\"call-1\",\n+                    name=\"get_weather\",\n+                    arguments={\"city\": \"Paris\"},\n+                )\n+            ],\n+        )\n+\n+    def test_response_to_messages_empty_returns_empty_list(self) -> None:\n+        interaction = Interaction.model_validate(\n+            {\n+                \"id\": \"interaction-empty\",\n+                \"created\": \"2026-06-24T18:51:26Z\",\n+                \"updated\": \"2026-06-24T18:51:26Z\",\n+                \"status\": \"in_progress\",\n+                \"output_text\": \"\",\n+                \"steps\": [],\n+            }\n+        )\n+\n+        self.assertEqual(_interactions_response_to_messages(interaction), [])\n+\n+    def test_response_to_messages_excludes_function_result_input_step(\n+        self,\n+    ) -> None:\n+        interaction = Interaction.model_validate(\n+            {\n+                \"id\": \"interaction-fetched-followup\",\n+                \"created\": \"2026-06-24T18:51:26Z\",\n+                \"updated\": \"2026-06-24T18:51:26Z\",\n+                \"status\": \"completed\",\n+                \"output_text\": \"It is 22C and Sunny.\",\n+                \"steps\": [\n+                    {\n+                        \"type\": \"function_result\",\n+                        \"call_id\": \"call-1\",\n+                        \"name\": \"get_weather\",\n+                        \"result\": \"22C and Sunny\",\n+                    },\n+                    {\n+                        \"type\": \"model_output\",\n+                        \"content\": [\n+                            {\"type\": \"text\", \"text\": \"It is 22C and Sunny.\"}\n+                        ],\n+                    },\n+                ],\n+            }\n+        )\n+\n+        messages = _interactions_response_to_messages(interaction)\n+\n+        self.assertEqual(len(messages), 1)\n+        self.assertEqual(\n+            messages[0].parts,\n+            [TextPart(content=\"It is 22C and Sunny.\")],\n+        )\n+\n+    def test_input_to_messages_user_input_step(self) -> None:\n+        steps = [\n+            {\n+                \"type\": \"user_input\",\n+                \"content\": [\n+                    {\"type\": \"text\", \"text\": \"Hello from user_input\"},\n+                    {\n+                        \"type\": \"document\",\n+                        \"mime_type\": \"application/pdf\",\n+                        \"uri\": \"https://example.com/doc.pdf\",\n+                    },\n+                ],\n+            }\n+        ]\n+        messages = _interactions_input_to_messages(steps)\n+        self.assertEqual(len(messages), 1)\n+        self.assertEqual(\n+            messages[0].parts,\n+            [\n+                TextPart(content=\"Hello from user_input\"),\n+                UriPart(\n+                    modality=\"document\",\n+                    mime_type=\"application/pdf\",\n+                    uri=\"https://example.com/doc.pdf\",\n+                ),\n+            ],\n+        )\n+\n+    def test_input_to_messages_function_result_with_sdk_models(self) -> None:\n+        try:\n+            from google.genai._gaos.types.interactions import (\n+                FunctionResultStep,\n+                TextContent,\n+            )\n+        except ImportError:\n+            from google.genai._interactions.types import (\n+                FunctionResultStep,\n+                TextContent,\n+            )\n+\n+        step = FunctionResultStep(\n+            type=\"function_result\",\n+            call_id=\"call-123\",\n+            name=\"get_weather\",\n+            result=[TextContent(type=\"text\", text=\"22C and Sunny\")],\n+        )\n+        messages = _interactions_input_to_messages([step])",
+      "id": "PRRT_kwDOSbspP8616hqU",
+      "opened": "2026-11-10T21:44:34Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_parser.py",
+      "replies": [],
+      "reviewed": "d9ed75ecd77bfd344be2597c60341203fdab35ab",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4530910628"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new helper accepts `Any` and accesses SDK content fields through `_get_field`, so invalid field names and incompatible SDK content types remain unchecked. Please use the supported SDK content/input unions plus typed dictionary inputs and narrow them before reading fields, as required by the [typing guidelines](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/AGENTS.md#guidelines).",
+      "created": "2026-11-11T19:30:57Z",
+      "hunk": "@@ -323,36 +327,59 @@ def _to_server_tool_part(\n     )\n \n \n-def _interaction_item_to_part(\n+def _interaction_output_item_to_part(\n     item: Step | dict[str, object],\n ) -> MessagePart | None:\n     if isinstance(item, dict):\n         item_type = item.get(\"type\")\n         item_id = item.get(\"id\")\n         name = item.get(\"name\")\n         arguments = item.get(\"arguments\")\n-        call_id = item.get(\"call_id\")\n-        result = item.get(\"result\")\n     else:\n         item_type = item.type\n         item_id = item.id if item_type == \"function_call\" else None\n         name = item.name if item_type == \"function_call\" else None\n         arguments = item.arguments if item_type == \"function_call\" else None\n-        call_id = item.call_id if item_type == \"function_result\" else None\n-        result = item.result if item_type == \"function_result\" else None\n \n     if item_type == \"function_call\":\n         return ToolCallRequestPart(\n             id=item_id if isinstance(item_id, str) else None,\n             name=name if isinstance(name, str) else \"\",\n-            arguments=arguments,\n+            arguments=_as_json_value(arguments),\n         )\n+    return _to_server_tool_part(item)\n+\n+\n+def _interaction_item_to_part(\n+    item: Step | dict[str, object],\n+) -> MessagePart | None:\n+    item_type = item.get(\"type\") if isinstance(item, dict) else item.type\n     if item_type == \"function_result\":\n+        call_id = (\n+            item.get(\"call_id\") if isinstance(item, dict) else item.call_id\n+        )\n+        result = item.get(\"result\") if isinstance(item, dict) else item.result\n         return ToolCallResponsePart(\n             id=call_id if isinstance(call_id, str) else None,\n-            response=result,\n+            response=_as_json_value(result),\n         )\n-    return _to_server_tool_part(item)\n+    return _interaction_output_item_to_part(item)\n+\n+\n+def _content_item_to_part(item: Any) -> MessagePart | None:",
+      "id": "PRRT_kwDOSbspP862VEf7",
+      "opened": "2026-11-11T19:30:57Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [
+        {
+          "at": "2026-11-17T14:05:29Z",
+          "body": "Fixed in 65e50b3e: replaced `Any` and `_get_field` in `_content_item_to_part` and `_interactions_input_to_messages` with explicit `Content | ContentParam | dict[str, object] | str` typing and narrowed dictionary/model access.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4600651492"
+        }
+      ],
+      "reviewed": "4f4e921cc4bb6418b21e60de065233e50d38d5fa",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4542379247"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new regressions bypass SDK serialization and response parsing by replacing `create`/`get` or calling private parsers, so they cannot catch mismatches with actual SDK request and response shapes. Add recorded sync/async client cases in `test_e2e.py` for SDK tool models and fetched `function_result` steps, asserting exported telemetry with content capture enabled and disabled, as required by the [testing rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests). Apply the same approach to the new cases in `test_parser.py:243` and `fetch_base.py:647`.",
+      "created": "2026-11-11T19:30:57Z",
+      "hunk": "@@ -768,3 +768,222 @@ def test_interaction_with_builtin_tools_records_definitions(\n             span.attributes[\"gen_ai.tool.definitions\"],\n             '[{\"name\":\"google_search\",\"type\":\"google_search\"},{\"name\":\"code_execution\",\"type\":\"code_execution\"}]',\n         )\n+\n+    def test_interaction_with_sdk_tool_models_records_definitions(\n+        self,\n+    ) -> None:\n+        from opentelemetry.instrumentation.google_genai.interactions import (\n+            Interaction,\n+        )\n+\n+        parsed = Interaction.model_validate(\n+            {\n+                \"id\": \"interaction-tools\",\n+                \"created\": \"2026-06-24T18:51:26Z\",\n+                \"updated\": \"2026-06-24T18:51:26Z\",\n+                \"status\": \"completed\",\n+                \"steps\": [],\n+                \"tools\": [\n+                    {\n+                        \"type\": \"function\",\n+                        \"name\": \"sdk_tool\",\n+                        \"description\": \"SDK tool desc\",\n+                        \"parameters\": {\n+                            \"type\": \"object\",\n+                            \"properties\": {\"x\": {\"type\": \"integer\"}},\n+                        },\n+                    },\n+                    {\"type\": \"google_search\"},\n+                ],\n+            }\n+        )\n+        self.configure_valid_interaction()\n+        self.run_interaction(\n+            model=\"gemini-2.5-flash\",\n+            input=\"Test SDK tool models\",\n+            tools=parsed.tools,",
+      "id": "PRRT_kwDOSbspP862VEgj",
+      "opened": "2026-11-11T19:30:57Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/base.py",
+      "replies": [
+        {
+          "at": "2026-11-17T14:05:31Z",
+          "body": "Fixed in 65e50b3e: removed the mock/private-parser tests from `base.py`, `fetch_base.py`, and `test_parser.py` and replaced them with cassette-backed sync/async client tests in `test_e2e.py` (`test_sync_interactions_create_tool_call_and_steps`, `test_async_interactions_create_tool_call_and_steps`, `test_sync_interactions_get_with_tools_and_function_result`, `test_async_interactions_get_with_tools_and_function_result`, plus the in-progress `create` check in `test_sync_interactions_get_streaming`) covering both `capture_content` and `no_content_capture`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4600651959"
+        }
+      ],
+      "reviewed": "4f4e921cc4bb6418b21e60de065233e50d38d5fa",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4542379310"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new `user_input` traversal also sends inline documents through this branch. The SDK supports `DocumentContent(data=..., mime_type=\"application/pdf\")` without a URI, but this produces a URI part with `uri=\"\"` and discards the document data. Handle data-backed documents with a `BlobPart` and retain `UriPart` for URI-backed documents, with a client-level regression for the inline case, as required by the [content mapping rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#messages-and-content-parts).",
+      "created": "2026-11-17T14:13:17Z",
+      "hunk": "@@ -323,36 +339,70 @@ def _to_server_tool_part(\n     )\n \n \n-def _interaction_item_to_part(\n+def _interaction_output_item_to_part(\n     item: Step | dict[str, object],\n ) -> MessagePart | None:\n     if isinstance(item, dict):\n         item_type = item.get(\"type\")\n         item_id = item.get(\"id\")\n         name = item.get(\"name\")\n         arguments = item.get(\"arguments\")\n-        call_id = item.get(\"call_id\")\n-        result = item.get(\"result\")\n     else:\n         item_type = item.type\n         item_id = item.id if item_type == \"function_call\" else None\n         name = item.name if item_type == \"function_call\" else None\n         arguments = item.arguments if item_type == \"function_call\" else None\n-        call_id = item.call_id if item_type == \"function_result\" else None\n-        result = item.result if item_type == \"function_result\" else None\n \n     if item_type == \"function_call\":\n         return ToolCallRequestPart(\n             id=item_id if isinstance(item_id, str) else None,\n             name=name if isinstance(name, str) else \"\",\n-            arguments=arguments,\n+            arguments=_as_json_value(arguments),\n         )\n+    return _to_server_tool_part(item)\n+\n+\n+def _interaction_item_to_part(\n+    item: Step | dict[str, object],\n+) -> MessagePart | None:\n+    item_type = item.get(\"type\") if isinstance(item, dict) else item.type\n     if item_type == \"function_result\":\n+        call_id = (\n+            item.get(\"call_id\") if isinstance(item, dict) else item.call_id\n+        )\n+        result = item.get(\"result\") if isinstance(item, dict) else item.result\n         return ToolCallResponsePart(\n             id=call_id if isinstance(call_id, str) else None,\n-            response=result,\n+            response=_as_json_value(result),\n         )\n-    return _to_server_tool_part(item)\n+    return _interaction_output_item_to_part(item)\n+\n+\n+def _content_item_to_part(\n+    item: Content | ContentParam | dict[str, object] | str,\n+) -> MessagePart | None:\n+    if isinstance(item, str):\n+        return TextPart(content=item)\n+    if isinstance(item, dict):\n+        item_type = item.get(\"type\")\n+        text = item.get(\"text\") if item_type == \"text\" else None\n+        mime_type = item.get(\"mime_type\") if item_type == \"document\" else None\n+        uri = item.get(\"uri\") if item_type == \"document\" else None\n+    else:\n+        item_type = item.type\n+        text = item.text if item_type == \"text\" else None\n+        mime_type = item.mime_type if item_type == \"document\" else None\n+        uri = item.uri if item_type == \"document\" else None\n+\n+    if item_type == \"text\":\n+        return TextPart(content=text if isinstance(text, str) else \"\")\n+    if item_type == \"document\":\n+        return UriPart(\n+            mime_type=mime_type if isinstance(mime_type, str) else None,\n+            modality=Modality.DOCUMENT,\n+            uri=uri if isinstance(uri, str) else \"\",",
+      "id": "PRRT_kwDOSbspP864eNUL",
+      "opened": "2026-11-17T14:13:18Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [],
+      "reviewed": "65e50b3e9e380b3a15ecfad2de4d633805b9462d",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4600759409"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "With content capture enabled, malformed input such as `input=[None]` now raises `AttributeError` before the SDK is called. Because this extraction runs after the invocation starts but outside the wrappers' `try` blocks, the span is left open and attached to the caller's context. Narrow to supported SDK input models before reading `.type` and skip unsupported values, leaving validation to the SDK.",
+      "created": "2026-11-17T14:13:18Z",
+      "hunk": "@@ -382,7 +432,7 @@ def _interactions_input_to_messages(\n             parts.append(TextPart(content=item))\n             continue\n \n-        item_type = _get_field(item, \"type\")\n+        item_type = item.get(\"type\") if isinstance(item, dict) else item.type",
+      "id": "PRRT_kwDOSbspP864eNVE",
+      "opened": "2026-11-17T14:13:18Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [],
+      "reviewed": "65e50b3e9e380b3a15ecfad2de4d633805b9462d",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4600759500"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "This conversion drops explicit `null` fields from SDK tool results. With `google-genai==3.0.0`, `{\"answer\": null, \"ok\": true}` is sent correctly, but the telemetry records only `{\"ok\": true}` because the helper uses `exclude_none=True`. Please preserve these values and add a regression test using an SDK result object—a plain dictionary doesn’t expose the issue.",
+      "created": "2026-11-18T20:26:56Z",
+      "hunk": "@@ -323,36 +339,70 @@ def _to_server_tool_part(\n     )\n \n \n-def _interaction_item_to_part(\n+def _interaction_output_item_to_part(\n     item: Step | dict[str, object],\n ) -> MessagePart | None:\n     if isinstance(item, dict):\n         item_type = item.get(\"type\")\n         item_id = item.get(\"id\")\n         name = item.get(\"name\")\n         arguments = item.get(\"arguments\")\n-        call_id = item.get(\"call_id\")\n-        result = item.get(\"result\")\n     else:\n         item_type = item.type\n         item_id = item.id if item_type == \"function_call\" else None\n         name = item.name if item_type == \"function_call\" else None\n         arguments = item.arguments if item_type == \"function_call\" else None\n-        call_id = item.call_id if item_type == \"function_result\" else None\n-        result = item.result if item_type == \"function_result\" else None\n \n     if item_type == \"function_call\":\n         return ToolCallRequestPart(\n             id=item_id if isinstance(item_id, str) else None,\n             name=name if isinstance(name, str) else \"\",\n-            arguments=arguments,\n+            arguments=_as_json_value(arguments),\n         )\n+    return _to_server_tool_part(item)\n+\n+\n+def _interaction_item_to_part(\n+    item: Step | dict[str, object],\n+) -> MessagePart | None:\n+    item_type = item.get(\"type\") if isinstance(item, dict) else item.type\n     if item_type == \"function_result\":\n+        call_id = (\n+            item.get(\"call_id\") if isinstance(item, dict) else item.call_id\n+        )\n+        result = item.get(\"result\") if isinstance(item, dict) else item.result\n         return ToolCallResponsePart(\n             id=call_id if isinstance(call_id, str) else None,\n-            response=result,\n+            response=_as_json_value(result),",
+      "id": "PRRT_kwDOSbspP865Lpfo",
+      "opened": "2026-11-18T20:26:57Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [
+        {
+          "at": "2026-11-19T18:58:23Z",
+          "body": "Ack made a change to preserve null fields",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4633589075"
+        }
+      ],
+      "reviewed": "65e50b3e9e380b3a15ecfad2de4d633805b9462d",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4620316486"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This adds inline document blobs to Interactions input capture, but no conformance scenario exercises document input: `InferenceScenario` still sends only a string. Please add and register an Interactions scenario with inline document content and validate its `gen_ai.input.messages` representation, including modality, MIME type, and encoded content. The new E2E assertions do not run Weaver validation for this content form, as required by the [conformance review rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md#top-checks).",
+      "created": "2026-11-19T18:23:50Z",
+      "hunk": "@@ -323,36 +397,95 @@ def _to_server_tool_part(\n     )\n \n \n-def _interaction_item_to_part(\n+def _interaction_output_item_to_part(\n     item: Step | dict[str, object],\n ) -> MessagePart | None:\n-    if isinstance(item, dict):\n-        item_type = item.get(\"type\")\n+    if isinstance(item, FunctionCallStep):\n+        return ToolCallRequestPart(\n+            id=item.id if isinstance(item.id, str) else None,\n+            name=item.name if isinstance(item.name, str) else \"\",\n+            arguments=_as_json_value(item.arguments),\n+        )\n+    if isinstance(item, dict) and item.get(\"type\") == \"function_call\":\n         item_id = item.get(\"id\")\n         name = item.get(\"name\")\n-        arguments = item.get(\"arguments\")\n-        call_id = item.get(\"call_id\")\n-        result = item.get(\"result\")\n-    else:\n-        item_type = item.type\n-        item_id = item.id if item_type == \"function_call\" else None\n-        name = item.name if item_type == \"function_call\" else None\n-        arguments = item.arguments if item_type == \"function_call\" else None\n-        call_id = item.call_id if item_type == \"function_result\" else None\n-        result = item.result if item_type == \"function_result\" else None\n-\n-    if item_type == \"function_call\":\n         return ToolCallRequestPart(\n             id=item_id if isinstance(item_id, str) else None,\n             name=name if isinstance(name, str) else \"\",\n-            arguments=arguments,\n+            arguments=_as_json_value(item.get(\"arguments\")),\n+        )\n+    return _to_server_tool_part(item)\n+\n+\n+def _interaction_item_to_part(\n+    item: Step | dict[str, object],\n+) -> MessagePart | None:\n+    if isinstance(item, FunctionResultStep):\n+        return ToolCallResponsePart(\n+            id=item.call_id if isinstance(item.call_id, str) else None,\n+            response=_as_json_value(item.result),\n         )\n-    if item_type == \"function_result\":\n+    if isinstance(item, dict) and item.get(\"type\") == \"function_result\":\n+        call_id = item.get(\"call_id\")\n         return ToolCallResponsePart(\n             id=call_id if isinstance(call_id, str) else None,\n-            response=result,\n+            response=_as_json_value(item.get(\"result\")),\n         )\n-    return _to_server_tool_part(item)\n+    return _interaction_output_item_to_part(item)\n+\n+\n+def _document_to_part(\n+    *,\n+    mime_type: str | None,\n+    uri: str | None,\n+    data: str | None,\n+) -> MessagePart | None:\n+    if uri:\n+        return UriPart(\n+            mime_type=mime_type,\n+            modality=Modality.DOCUMENT,\n+            uri=uri,\n+        )\n+    if data:\n+        decoded = decode_base64(data)\n+        if decoded is None:\n+            return None\n+        return BlobPart(\n+            mime_type=mime_type,\n+            modality=Modality.DOCUMENT,\n+            content=decoded,\n+        )",
+      "id": "PRRT_kwDOSbspP865pZ0g",
+      "opened": "2026-11-19T18:23:51Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [],
+      "reviewed": "e6a5e12b41ec2b94901c825fb9d39f4f539201ea",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4633189891"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Both malformed-input tests accept any exception other than `AttributeError`, so an unrelated failure during VCR playback can satisfy the error assertions without verifying the SDK's rejection. Assert the expected SDK validation/API exception and its status or message for each supported SDK path, together with the corresponding `error.type`, as required by the [testing rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-11-19T18:23:51Z",
+      "hunk": "@@ -1084,3 +1091,411 @@ def test_sync_interactions_get_resumed_stream(\n         f\"last_event_id={cursor}\" in request.uri\n         for request in vcr_cassette.requests\n     )\n+\n+\n+_INLINE_DOCUMENT_BYTES = b\"%PDF-1.4\\ninline document\"\n+_INLINE_DOCUMENT_B64 = base64.b64encode(_INLINE_DOCUMENT_BYTES).decode(\"ascii\")\n+\n+\n+def _create_tool_call_and_steps_args() -> tuple[list[Any], list[Any]]:\n+    try:\n+        from google.genai._interactions.types import (\n+            DocumentContent,\n+            Function,\n+            FunctionResultStep,\n+            TextContent,\n+            UserInputStep,\n+        )\n+        from google.genai._interactions.types.tool import GoogleSearch\n+\n+        null_result: Any = {\"answer\": None, \"ok\": True}\n+    except ImportError:\n+        from google.genai._gaos.types.interactions import (\n+            DocumentContent,\n+            Function,\n+            FunctionResultStep,\n+            FunctionResultStepResult,\n+            GoogleSearch,\n+            TextContent,\n+            UserInputStep,\n+        )\n+\n+        null_result = FunctionResultStepResult(answer=None, ok=True)\n+\n+    steps: list[Any] = [\n+        UserInputStep(\n+            type=\"user_input\",\n+            content=[\n+                TextContent(type=\"text\", text=\"What is the weather in Paris?\"),\n+                DocumentContent(\n+                    type=\"document\",\n+                    mime_type=\"application/pdf\",\n+                    uri=\"https://example.com/doc.pdf\",\n+                ),\n+                DocumentContent(\n+                    type=\"document\",\n+                    mime_type=\"application/pdf\",\n+                    data=_INLINE_DOCUMENT_B64,\n+                ),\n+            ],\n+        ),\n+        {\n+            \"type\": \"user_input\",\n+            \"content\": [\n+                {\"type\": \"text\", \"text\": \"And in London?\"},\n+                {\n+                    \"type\": \"document\",\n+                    \"mime_type\": \"application/pdf\",\n+                    \"uri\": \"https://example.com/london.pdf\",\n+                },\n+                {\n+                    \"type\": \"document\",\n+                    \"mime_type\": \"application/pdf\",\n+                    \"data\": _INLINE_DOCUMENT_B64,\n+                },\n+            ],\n+        },\n+        FunctionResultStep(\n+            type=\"function_result\",\n+            call_id=\"call-123\",\n+            name=\"get_weather\",\n+            result=[TextContent(type=\"text\", text=\"22C and Sunny\")],\n+        ),\n+        FunctionResultStep(\n+            type=\"function_result\",\n+            call_id=\"call-456\",\n+            name=\"get_alert\",\n+            result=null_result,\n+        ),\n+    ]\n+    tools: list[Any] = [\n+        Function(\n+            type=\"function\",\n+            name=\"get_weather\",\n+            description=\"Get the current weather for a city.\",\n+            parameters={\n+                \"type\": \"object\",\n+                \"properties\": {\"city\": {\"type\": \"string\"}},\n+                \"required\": [\"city\"],\n+            },\n+        ),\n+        GoogleSearch(type=\"google_search\"),\n+        {\n+            \"type\": \"function\",\n+            \"name\": \"get_forecast\",\n+            \"description\": \"Get forecast.\",\n+            \"parameters\": {\n+                \"type\": \"object\",\n+                \"properties\": {\"days\": {\"type\": \"integer\"}},\n+            },\n+        },\n+    ]\n+    return steps, tools\n+\n+\n+def _assert_create_tool_call_and_steps_span(\n+    otel_mocker: OTelMocker, response: Any, content_mode: str\n+) -> None:\n+    assert response.status == \"requires_action\"\n+    span = otel_mocker.get_span_named(\"interactions.create gemini-2.5-flash\")\n+    assert span is not None\n+    assert span.attributes[\"gen_ai.response.finish_reasons\"] == (\"tool_calls\",)\n+    assert span.attributes[\"gen_ai.usage.input_tokens\"] == 42\n+    assert span.attributes[\"gen_ai.usage.output_tokens\"] == 15\n+    assert span.attributes[\"gen_ai.usage.cache_read.input_tokens\"] == 5\n+    if content_mode == \"no_content_capture\":\n+        assert GenAIAttributes.GEN_AI_INPUT_MESSAGES not in span.attributes\n+        assert GenAIAttributes.GEN_AI_OUTPUT_MESSAGES not in span.attributes\n+        assert \"gen_ai.tool.definitions\" not in span.attributes\n+        return\n+\n+    assert get_content_attribute(\n+        span.attributes, \"gen_ai.tool.definitions\"\n+    ) == [\n+        {\n+            \"type\": \"function\",\n+            \"name\": \"get_weather\",\n+            \"description\": \"Get the current weather for a city.\",\n+            \"parameters\": {\n+                \"type\": \"object\",\n+                \"properties\": {\"city\": {\"type\": \"string\"}},\n+                \"required\": [\"city\"],\n+            },\n+        },\n+        {\"type\": \"google_search\", \"name\": \"google_search\"},\n+        {\n+            \"type\": \"function\",\n+            \"name\": \"get_forecast\",\n+            \"description\": \"Get forecast.\",\n+            \"parameters\": {\n+                \"type\": \"object\",\n+                \"properties\": {\"days\": {\"type\": \"integer\"}},\n+            },\n+        },\n+    ]\n+    assert get_content_attribute(\n+        span.attributes, GenAIAttributes.GEN_AI_INPUT_MESSAGES\n+    ) == [\n+        {\n+            \"role\": \"user\",\n+            \"parts\": [\n+                {\"type\": \"text\", \"content\": \"What is the weather in Paris?\"},\n+                {\n+                    \"type\": \"uri\",\n+                    \"modality\": \"document\",\n+                    \"mime_type\": \"application/pdf\",\n+                    \"uri\": \"https://example.com/doc.pdf\",\n+                },\n+                {\n+                    \"type\": \"blob\",\n+                    \"modality\": \"document\",\n+                    \"mime_type\": \"application/pdf\",\n+                    \"content\": _INLINE_DOCUMENT_BYTES,\n+                },\n+                {\"type\": \"text\", \"content\": \"And in London?\"},\n+                {\n+                    \"type\": \"uri\",\n+                    \"modality\": \"document\",\n+                    \"mime_type\": \"application/pdf\",\n+                    \"uri\": \"https://example.com/london.pdf\",\n+                },\n+                {\n+                    \"type\": \"blob\",\n+                    \"modality\": \"document\",\n+                    \"mime_type\": \"application/pdf\",\n+                    \"content\": _INLINE_DOCUMENT_BYTES,\n+                },\n+                {\n+                    \"type\": \"tool_call_response\",\n+                    \"id\": \"call-123\",\n+                    \"response\": [{\"type\": \"text\", \"text\": \"22C and Sunny\"}],\n+                },\n+                {\n+                    \"type\": \"tool_call_response\",\n+                    \"id\": \"call-456\",\n+                    \"response\": {\"answer\": None, \"ok\": True},\n+                },\n+            ],\n+        }\n+    ]\n+    assert get_content_attribute(\n+        span.attributes, GenAIAttributes.GEN_AI_OUTPUT_MESSAGES\n+    ) == [\n+        {\n+            \"role\": \"assistant\",\n+            \"parts\": [\n+                {\n+                    \"type\": \"tool_call\",\n+                    \"id\": \"call-2\",\n+                    \"name\": \"get_forecast\",\n+                    \"arguments\": {\n+                        \"location\": {\"city\": \"London\"},\n+                        \"days\": 3,\n+                    },\n+                }\n+            ],\n+        }\n+    ]\n+\n+\n+def _assert_malformed_input_span(\n+    otel_mocker: OTelMocker, exc: BaseException, content_mode: str\n+) -> None:\n+    assert not isinstance(exc, AttributeError)\n+    assert not get_current_span().get_span_context().is_valid\n+    span = otel_mocker.get_span_named(\"interactions.create gemini-2.5-flash\")\n+    assert span is not None\n+    assert span.status.status_code == StatusCode.ERROR\n+    assert span.attributes[\"error.type\"] != \"AttributeError\"",
+      "id": "PRRT_kwDOSbspP865pZ1M",
+      "opened": "2026-11-19T18:23:51Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py",
+      "replies": [],
+      "reviewed": "e6a5e12b41ec2b94901c825fb9d39f4f539201ea",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4633189967"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "When nothing maps, this still records `[{\"role\": \"user\", \"parts\": []}]` (the malformed-input tests pin it). Maybe skip it the same way the output side now does?\n\n```suggestion\n    if not parts:\n        return []\n    return [InputMessage(role=Role.USER.value, parts=parts)]\n```",
+      "created": "2026-11-20T05:00:55Z",
+      "hunk": "@@ -382,25 +517,50 @@ def _interactions_input_to_messages(\n             parts.append(TextPart(content=item))\n             continue\n \n-        item_type = _get_field(item, \"type\")\n-        message_part = None\n         if isinstance(item, dict):\n-            message_part = _interaction_item_to_part(item)\n-        elif item_type in _TOOL_STEP_TYPES:\n-            message_part = _interaction_item_to_part(cast(Step, item))\n-\n-        if message_part is not None:\n-            parts.append(message_part)\n-        elif item_type == \"text\":\n-            part = TextPart(content=_get_field(item, \"text\") or \"\")\n-            parts.append(part)\n-        elif item_type == \"document\":\n-            part = UriPart(\n-                mime_type=_get_field(item, \"mime_type\"),\n-                modality=Modality.DOCUMENT,\n-                uri=_get_field(item, \"uri\") or \"\",\n-            )\n-            parts.append(part)\n+            item_dict = cast(dict[str, object], item)\n+            message_part = _interaction_item_to_part(item_dict)\n+            if message_part is not None:\n+                parts.append(message_part)\n+                continue\n+            item_type = item_dict.get(\"type\")\n+            if item_type == \"user_input\":\n+                content = item_dict.get(\"content\")\n+                if isinstance(content, Sequence) and not isinstance(\n+                    content, (str, bytes, bytearray)\n+                ):\n+                    for sub_item in content:\n+                        if isinstance(sub_item, dict):\n+                            part = _content_item_to_part(\n+                                cast(dict[str, object], sub_item)\n+                            )\n+                        elif isinstance(\n+                            sub_item, (str, TextContent, DocumentContent)\n+                        ):\n+                            part = _content_item_to_part(sub_item)\n+                        else:\n+                            part = None\n+                        if part is not None:\n+                            parts.append(part)\n+            elif item_type in (\"text\", \"document\"):\n+                if part := _content_item_to_part(item_dict):\n+                    parts.append(part)\n+            continue\n+\n+        if isinstance(item, UserInputStep):\n+            for sub_item in item.content or ():\n+                if part := _content_item_to_part(sub_item):\n+                    parts.append(part)\n+            continue\n+\n+        if isinstance(item, (TextContent, DocumentContent)):\n+            if part := _content_item_to_part(item):\n+                parts.append(part)\n+            continue\n+\n+        if isinstance(item, _STEP_MODEL_TYPES):\n+            if part := _interaction_item_to_part(cast(Step, item)):\n+                parts.append(part)\n \n     return [InputMessage(role=Role.USER.value, parts=parts)]",
+      "id": "PRRT_kwDOSbspP8651-oA",
+      "opened": "2026-11-20T05:09:59Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [
+        {
+          "at": "2026-11-20T16:18:15Z",
+          "body": "Ack, updated to skip it",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4644835267"
+        }
+      ],
+      "reviewed": "4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4638664023"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Now that `user_input` steps are unpacked, image/audio/video content in them is silently dropped while text and documents next to it are captured, so the recorded input looks complete when it isn't. Those content types have the same `data`/`uri`/`mime_type` shape - could `_document_to_part` take a modality and cover them too? totally fine to follow up",
+      "created": "2026-11-20T05:00:55Z",
+      "hunk": "@@ -323,36 +397,95 @@ def _to_server_tool_part(\n     )\n \n \n-def _interaction_item_to_part(\n+def _interaction_output_item_to_part(\n     item: Step | dict[str, object],\n ) -> MessagePart | None:\n-    if isinstance(item, dict):\n-        item_type = item.get(\"type\")\n+    if isinstance(item, FunctionCallStep):\n+        return ToolCallRequestPart(\n+            id=item.id if isinstance(item.id, str) else None,\n+            name=item.name if isinstance(item.name, str) else \"\",\n+            arguments=_as_json_value(item.arguments),\n+        )\n+    if isinstance(item, dict) and item.get(\"type\") == \"function_call\":\n         item_id = item.get(\"id\")\n         name = item.get(\"name\")\n-        arguments = item.get(\"arguments\")\n-        call_id = item.get(\"call_id\")\n-        result = item.get(\"result\")\n-    else:\n-        item_type = item.type\n-        item_id = item.id if item_type == \"function_call\" else None\n-        name = item.name if item_type == \"function_call\" else None\n-        arguments = item.arguments if item_type == \"function_call\" else None\n-        call_id = item.call_id if item_type == \"function_result\" else None\n-        result = item.result if item_type == \"function_result\" else None\n-\n-    if item_type == \"function_call\":\n         return ToolCallRequestPart(\n             id=item_id if isinstance(item_id, str) else None,\n             name=name if isinstance(name, str) else \"\",\n-            arguments=arguments,\n+            arguments=_as_json_value(item.get(\"arguments\")),\n+        )\n+    return _to_server_tool_part(item)\n+\n+\n+def _interaction_item_to_part(\n+    item: Step | dict[str, object],\n+) -> MessagePart | None:\n+    if isinstance(item, FunctionResultStep):\n+        return ToolCallResponsePart(\n+            id=item.call_id if isinstance(item.call_id, str) else None,\n+            response=_as_json_value(item.result),\n         )\n-    if item_type == \"function_result\":\n+    if isinstance(item, dict) and item.get(\"type\") == \"function_result\":\n+        call_id = item.get(\"call_id\")\n         return ToolCallResponsePart(\n             id=call_id if isinstance(call_id, str) else None,\n-            response=result,\n+            response=_as_json_value(item.get(\"result\")),\n         )\n-    return _to_server_tool_part(item)\n+    return _interaction_output_item_to_part(item)\n+\n+\n+def _document_to_part(\n+    *,\n+    mime_type: str | None,\n+    uri: str | None,\n+    data: str | None,\n+) -> MessagePart | None:\n+    if uri:\n+        return UriPart(\n+            mime_type=mime_type,\n+            modality=Modality.DOCUMENT,\n+            uri=uri,\n+        )\n+    if data:\n+        decoded = decode_base64(data)\n+        if decoded is None:\n+            return None\n+        return BlobPart(\n+            mime_type=mime_type,\n+            modality=Modality.DOCUMENT,\n+            content=decoded,\n+        )\n+    return None\n+\n+\n+def _content_item_to_part(\n+    item: Content | ContentParam | dict[str, object] | str,\n+) -> MessagePart | None:\n+    if isinstance(item, str):\n+        return TextPart(content=item)\n+    if isinstance(item, TextContent):\n+        return TextPart(content=item.text)\n+    if isinstance(item, DocumentContent):\n+        return _document_to_part(\n+            mime_type=item.mime_type,\n+            uri=item.uri,\n+            data=item.data,\n+        )",
+      "id": "PRRT_kwDOSbspP8651-oG",
+      "opened": "2026-11-20T05:09:59Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [
+        {
+          "at": "2026-11-20T16:19:02Z",
+          "body": "Ack added that in. Turned out to be very simple as the bytes are always base64 encoded strings in memory for all modality types, so we just decode that to bytes.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4644843914"
+        },
+        {
+          "at": "2026-11-20T16:21:12Z",
+          "body": "Note that we need the next release of otel python to get bytes truncation via `OTEL_SPAN_ATTRIBUTE_VALUE_LENGTH_LIMIT` -- without that these bytes sizes will be huge and the telemetry is going to be rejected",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4644868929"
+        }
+      ],
+      "reviewed": "4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4638664033"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: the input-side fixes (`user_input` steps, inline documents) are user-visible too.\n\n```suggestion\nFix Interactions API input capture of user input steps and inline documents, output message parts, tool definitions, and nested SDK model serialization.\n```",
+      "created": "2026-11-20T05:00:55Z",
+      "hunk": "@@ -0,0 +1 @@\n+Fix Interactions API output message parts, tool definitions, and nested SDK model serialization.",
+      "id": "PRRT_kwDOSbspP8651-oI",
+      "opened": "2026-11-20T05:09:59Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/.changelog/1074.fixed",
+      "replies": [
+        {
+          "at": "2026-11-20T16:19:13Z",
+          "body": "Applied",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4644845805"
+        }
+      ],
+      "reviewed": "4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4638664039"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "The util already converts nested SDK models with `object_to_any_value` when it emits, so `_as_json_value` isn't needed here. Could we pass the raw values instead (same for `arguments` and tool `parameters` below)?\n\n```suggestion\n            response=item.result,\n```",
+      "created": "2026-11-20T05:08:34Z",
+      "hunk": "@@ -323,36 +397,95 @@ def _to_server_tool_part(\n     )\n \n \n-def _interaction_item_to_part(\n+def _interaction_output_item_to_part(\n     item: Step | dict[str, object],\n ) -> MessagePart | None:\n-    if isinstance(item, dict):\n-        item_type = item.get(\"type\")\n+    if isinstance(item, FunctionCallStep):\n+        return ToolCallRequestPart(\n+            id=item.id if isinstance(item.id, str) else None,\n+            name=item.name if isinstance(item.name, str) else \"\",\n+            arguments=_as_json_value(item.arguments),\n+        )\n+    if isinstance(item, dict) and item.get(\"type\") == \"function_call\":\n         item_id = item.get(\"id\")\n         name = item.get(\"name\")\n-        arguments = item.get(\"arguments\")\n-        call_id = item.get(\"call_id\")\n-        result = item.get(\"result\")\n-    else:\n-        item_type = item.type\n-        item_id = item.id if item_type == \"function_call\" else None\n-        name = item.name if item_type == \"function_call\" else None\n-        arguments = item.arguments if item_type == \"function_call\" else None\n-        call_id = item.call_id if item_type == \"function_result\" else None\n-        result = item.result if item_type == \"function_result\" else None\n-\n-    if item_type == \"function_call\":\n         return ToolCallRequestPart(\n             id=item_id if isinstance(item_id, str) else None,\n             name=name if isinstance(name, str) else \"\",\n-            arguments=arguments,\n+            arguments=_as_json_value(item.get(\"arguments\")),\n+        )\n+    return _to_server_tool_part(item)\n+\n+\n+def _interaction_item_to_part(\n+    item: Step | dict[str, object],\n+) -> MessagePart | None:\n+    if isinstance(item, FunctionResultStep):\n+        return ToolCallResponsePart(\n+            id=item.call_id if isinstance(item.call_id, str) else None,\n+            response=_as_json_value(item.result),",
+      "id": "PRRT_kwDOSbspP8652Ftg",
+      "opened": "2026-11-20T05:09:59Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [
+        {
+          "at": "2026-11-20T16:21:26Z",
+          "body": "Ack, yes done here and everywhere",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4644871404"
+        }
+      ],
+      "reviewed": "4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4638711296"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "```suggestion\n            response=item.get(\"result\"),\n```",
+      "created": "2026-11-20T05:08:35Z",
+      "hunk": "@@ -323,36 +397,95 @@ def _to_server_tool_part(\n     )\n \n \n-def _interaction_item_to_part(\n+def _interaction_output_item_to_part(\n     item: Step | dict[str, object],\n ) -> MessagePart | None:\n-    if isinstance(item, dict):\n-        item_type = item.get(\"type\")\n+    if isinstance(item, FunctionCallStep):\n+        return ToolCallRequestPart(\n+            id=item.id if isinstance(item.id, str) else None,\n+            name=item.name if isinstance(item.name, str) else \"\",\n+            arguments=_as_json_value(item.arguments),\n+        )\n+    if isinstance(item, dict) and item.get(\"type\") == \"function_call\":\n         item_id = item.get(\"id\")\n         name = item.get(\"name\")\n-        arguments = item.get(\"arguments\")\n-        call_id = item.get(\"call_id\")\n-        result = item.get(\"result\")\n-    else:\n-        item_type = item.type\n-        item_id = item.id if item_type == \"function_call\" else None\n-        name = item.name if item_type == \"function_call\" else None\n-        arguments = item.arguments if item_type == \"function_call\" else None\n-        call_id = item.call_id if item_type == \"function_result\" else None\n-        result = item.result if item_type == \"function_result\" else None\n-\n-    if item_type == \"function_call\":\n         return ToolCallRequestPart(\n             id=item_id if isinstance(item_id, str) else None,\n             name=name if isinstance(name, str) else \"\",\n-            arguments=arguments,\n+            arguments=_as_json_value(item.get(\"arguments\")),\n+        )\n+    return _to_server_tool_part(item)\n+\n+\n+def _interaction_item_to_part(\n+    item: Step | dict[str, object],\n+) -> MessagePart | None:\n+    if isinstance(item, FunctionResultStep):\n+        return ToolCallResponsePart(\n+            id=item.call_id if isinstance(item.call_id, str) else None,\n+            response=_as_json_value(item.result),\n         )\n-    if item_type == \"function_result\":\n+    if isinstance(item, dict) and item.get(\"type\") == \"function_result\":\n+        call_id = item.get(\"call_id\")\n         return ToolCallResponsePart(\n             id=call_id if isinstance(call_id, str) else None,\n-            response=result,\n+            response=_as_json_value(item.get(\"result\")),",
+      "id": "PRRT_kwDOSbspP8652FuT",
+      "opened": "2026-11-20T05:09:59Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [],
+      "reviewed": "4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4638711396"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "```suggestion\n            arguments=item.arguments,\n```",
+      "created": "2026-11-20T05:08:36Z",
+      "hunk": "@@ -323,36 +397,95 @@ def _to_server_tool_part(\n     )\n \n \n-def _interaction_item_to_part(\n+def _interaction_output_item_to_part(\n     item: Step | dict[str, object],\n ) -> MessagePart | None:\n-    if isinstance(item, dict):\n-        item_type = item.get(\"type\")\n+    if isinstance(item, FunctionCallStep):\n+        return ToolCallRequestPart(\n+            id=item.id if isinstance(item.id, str) else None,\n+            name=item.name if isinstance(item.name, str) else \"\",\n+            arguments=_as_json_value(item.arguments),",
+      "id": "PRRT_kwDOSbspP8652Fu-",
+      "opened": "2026-11-20T05:09:59Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [],
+      "reviewed": "4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4638711472"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "```suggestion\n            arguments=item.get(\"arguments\"),\n```",
+      "created": "2026-11-20T05:08:37Z",
+      "hunk": "@@ -323,36 +397,95 @@ def _to_server_tool_part(\n     )\n \n \n-def _interaction_item_to_part(\n+def _interaction_output_item_to_part(\n     item: Step | dict[str, object],\n ) -> MessagePart | None:\n-    if isinstance(item, dict):\n-        item_type = item.get(\"type\")\n+    if isinstance(item, FunctionCallStep):\n+        return ToolCallRequestPart(\n+            id=item.id if isinstance(item.id, str) else None,\n+            name=item.name if isinstance(item.name, str) else \"\",\n+            arguments=_as_json_value(item.arguments),\n+        )\n+    if isinstance(item, dict) and item.get(\"type\") == \"function_call\":\n         item_id = item.get(\"id\")\n         name = item.get(\"name\")\n-        arguments = item.get(\"arguments\")\n-        call_id = item.get(\"call_id\")\n-        result = item.get(\"result\")\n-    else:\n-        item_type = item.type\n-        item_id = item.id if item_type == \"function_call\" else None\n-        name = item.name if item_type == \"function_call\" else None\n-        arguments = item.arguments if item_type == \"function_call\" else None\n-        call_id = item.call_id if item_type == \"function_result\" else None\n-        result = item.result if item_type == \"function_result\" else None\n-\n-    if item_type == \"function_call\":\n         return ToolCallRequestPart(\n             id=item_id if isinstance(item_id, str) else None,\n             name=name if isinstance(name, str) else \"\",\n-            arguments=arguments,\n+            arguments=_as_json_value(item.get(\"arguments\")),",
+      "id": "PRRT_kwDOSbspP8652Fvy",
+      "opened": "2026-11-20T05:09:59Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [],
+      "reviewed": "4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4638711566"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "```suggestion\n                    parameters=tool.get(\"parameters\"),\n```",
+      "created": "2026-11-20T05:08:38Z",
+      "hunk": "@@ -1024,7 +1183,7 @@ def _maybe_get_tool_definitions(\n                 FunctionToolDefinition(\n                     name=tool.get(\"name\") or \"function\",\n                     description=tool.get(\"description\"),\n-                    parameters=tool.get(\"parameters\"),\n+                    parameters=_as_json_value(tool.get(\"parameters\")),",
+      "id": "PRRT_kwDOSbspP8652Fwk",
+      "opened": "2026-11-20T05:09:59Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [],
+      "reviewed": "4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4638711655"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "With content capture enabled, recursively converting caller-supplied server-tool dictionaries through `_as_payload` can raise `RecursionError` on cyclic values before the SDK call and leave the invocation unfinished; it also turns nested dataclasses into repr strings. Preserve the shallow dictionary copy and let the util's cycle-safe content serializer handle nested values, reserving SDK dumping for model inputs.",
+      "created": "2026-11-20T16:30:38Z",
+      "hunk": "@@ -297,10 +396,9 @@ def _to_server_tool_part(\n     if tool_name is None and response_name is None:\n         return None\n \n-    if isinstance(item, dict):\n-        payload = dict(item)\n-    else:\n-        payload = item.model_dump(exclude_none=True, mode=\"json\")\n+    payload = _as_payload(item)",
+      "id": "PRRT_kwDOSbspP866Ey_E",
+      "opened": "2026-11-20T16:30:39Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [],
+      "reviewed": "dfa8e3a112faa12e4e033dc964a87da5068ea826",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4644972369"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This scenario exercises only an inline document, while the new parser also adds image/audio/video capture and URI mappings. None of the other conformance scenarios exercises those Interactions media paths, so their emitted shapes and modalities remain unchecked by Weaver even though the new end-to-end tests cover them. Please extend the conformance coverage with inline and URI inputs for the newly supported modalities and assertions that each part round-trips, as required by the [conformance rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md).",
+      "created": "2026-11-20T16:30:39Z",
+      "hunk": "@@ -0,0 +1,131 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Conformance scenario: google-genai interactions with inline document input.\"\"\"\n+\n+from __future__ import annotations\n+\n+import base64\n+import os\n+from typing import Any\n+\n+from google.genai import Client\n+from google.genai.interactions import (\n+    DocumentContent,\n+    TextContent,\n+    UserInputStep,\n+)\n+\n+from opentelemetry.instrumentation.google_genai import (\n+    GoogleGenAiSdkInstrumentor,\n+)\n+from opentelemetry.sdk._logs import LoggerProvider\n+from opentelemetry.sdk.metrics import MeterProvider\n+from opentelemetry.sdk.trace import TracerProvider\n+from opentelemetry.test.weaver_live_check import LiveCheckReport\n+from opentelemetry.test_util_genai.conformance import (\n+    ExpectedViolation,\n+    Scenario,\n+)\n+from opentelemetry.test_util_genai.instrumentor import instrument\n+\n+_MINIMAL_PDF = (\n+    b\"%PDF-1.4\\n\"\n+    b\"1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\\n\"\n+    b\"2 0 obj<</Type/Pages/Count 1/Kids[3 0 R]>>endobj\\n\"\n+    b\"3 0 obj<</Type/Page/MediaBox[0 0 200 200]/Parent 2 0 R/Resources<</Font<</F1 4 0 R>>>>/Contents 5 0 R>>endobj\\n\"\n+    b\"4 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\\n\"\n+    b\"5 0 obj<</Length 44>>stream\\nBT /F1 12 Tf 20 100 Td (City: Paris) Tj ET\\nendstream\\nendobj\\n\"\n+    b\"xref\\n0 6\\n0000000000 65535 f \\n0000000009 00000 n \\n0000000056 00000 n \\n0000000111 00000 n \\n0000000232 00000 n \\n0000000297 00000 n \\n\"\n+    b\"trailer<</Size 6/Root 1 0 R>>\\nstartxref\\n391\\n%%EOF\\n\"\n+)\n+_MINIMAL_PDF_B64 = base64.b64encode(_MINIMAL_PDF).decode(\"ascii\")\n+_PROMPT = \"What city is named in this PDF? Reply with the city name only.\"\n+\n+\n+def _attr(span: dict[str, Any], name: str) -> Any:\n+    for attr in span[\"attributes\"]:\n+        if attr[\"name\"] == name:\n+            return attr[\"value\"]\n+    return None\n+\n+\n+class InteractionsDocumentInputScenario(Scenario):\n+    expected_spans = {\"interactions.create\": 1}\n+    expected_metrics = (\n+        \"gen_ai.client.operation.duration\",\n+        \"gen_ai.client.token.usage\",\n+    )\n+    expected_violations = (\n+        ExpectedViolation(\n+            advice_id=\"genai_operation_name_unknown\",\n+            message_substring=\"interactions.create\",\n+        ),\n+    )\n+\n+    def run(\n+        self,\n+        *,\n+        tracer_provider: TracerProvider,\n+        meter_provider: MeterProvider,\n+        logger_provider: LoggerProvider,\n+        vcr: Any,\n+    ) -> None:\n+        api_key = (\n+            os.environ.get(\"GOOGLE_API_KEY\")\n+            or os.environ.get(\"GEMINI_API_KEY\")\n+            or \"test_google_genai_api_key\"\n+        )\n+        with instrument(\n+            GoogleGenAiSdkInstrumentor(),\n+            tracer_provider=tracer_provider,\n+            logger_provider=logger_provider,\n+            meter_provider=meter_provider,\n+            content_capture=\"SPAN_ONLY\",\n+        ):\n+            with vcr.use_cassette(\n+                \"interactions_document_input_conformance.yaml\"\n+            ):\n+                client = Client(api_key=api_key, vertexai=False)\n+                client.interactions.create(\n+                    model=\"gemini-2.5-flash\",\n+                    input=[\n+                        UserInputStep(\n+                            type=\"user_input\",\n+                            content=[\n+                                TextContent(type=\"text\", text=_PROMPT),\n+                                DocumentContent(\n+                                    type=\"document\",\n+                                    mime_type=\"application/pdf\",\n+                                    data=_MINIMAL_PDF_B64,",
+      "id": "PRRT_kwDOSbspP866Ey_3",
+      "opened": "2026-11-20T16:30:39Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/conformance/interactions_document_input.py",
+      "replies": [],
+      "reviewed": "dfa8e3a112faa12e4e033dc964a87da5068ea826",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4644972449"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: the dict `user_input` path re-does the narrowing `_content_item_to_part` already does, so it drifts from the `UserInputStep` path below. Could `_content_item_to_part` take the raw sub-item and return `None` for anything unsupported, so both paths share one loop?",
+      "created": "2026-11-20T23:46:49Z",
+      "hunk": "@@ -382,26 +490,69 @@ def _interactions_input_to_messages(\n             parts.append(TextPart(content=item))\n             continue\n \n-        item_type = _get_field(item, \"type\")\n-        message_part = None\n         if isinstance(item, dict):\n-            message_part = _interaction_item_to_part(item)\n-        elif item_type in _TOOL_STEP_TYPES:\n-            message_part = _interaction_item_to_part(cast(Step, item))\n-\n-        if message_part is not None:\n-            parts.append(message_part)\n-        elif item_type == \"text\":\n-            part = TextPart(content=_get_field(item, \"text\") or \"\")\n-            parts.append(part)\n-        elif item_type == \"document\":\n-            part = UriPart(\n-                mime_type=_get_field(item, \"mime_type\"),\n-                modality=Modality.DOCUMENT,\n-                uri=_get_field(item, \"uri\") or \"\",\n-            )\n-            parts.append(part)\n+            item_dict = cast(dict[str, object], item)\n+            message_part = _interaction_item_to_part(item_dict)\n+            if message_part is not None:\n+                parts.append(message_part)\n+                continue\n+            item_type = item_dict.get(\"type\")\n+            if item_type == \"user_input\":\n+                content = item_dict.get(\"content\")\n+                if isinstance(content, Sequence) and not isinstance(\n+                    content, (str, bytes, bytearray)\n+                ):\n+                    for sub_item in content:\n+                        if isinstance(sub_item, dict):\n+                            part = _content_item_to_part(\n+                                cast(dict[str, object], sub_item)\n+                            )\n+                        elif isinstance(\n+                            sub_item,\n+                            (\n+                                str,\n+                                TextContent,\n+                                AudioContent,\n+                                DocumentContent,\n+                                ImageContent,\n+                                VideoContent,\n+                            ),\n+                        ):\n+                            part = _content_item_to_part(sub_item)\n+                        else:\n+                            part = None\n+                        if part is not None:\n+                            parts.append(part)",
+      "id": "PRRT_kwDOSbspP866OF9Q",
+      "opened": "2026-11-20T23:51:15Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [
+        {
+          "at": "2026-11-24T19:20:14Z",
+          "body": "Ack good idea. Done",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4685285972"
+        }
+      ],
+      "reviewed": "264043ddff859d3275e61cc8e14341508d7497ac",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4649011217"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "With content capture enabled, an SDK tool whose parameters fail JSON serialization can raise from `_as_payload()` before the SDK is called. Both create wrappers have already started an invocation but have not entered `invocation.activate()`, so this telemetry exception also leaves the span unfinished. Extract tool fields without eager serialization, preserving default tool types and leaving nested values to the util's safe converter; add sync/async public-client regressions for serialization failures.",
+      "created": "2026-11-24T22:45:16Z",
+      "hunk": "@@ -984,8 +1100,11 @@ def _maybe_get_tool_definitions(\n     if not isinstance(tools, Sequence) or isinstance(tools, (str, bytes)):\n         return None\n     definitions: list[ToolDefinition] = []\n-    for tool in tools:\n-        # Tool must be a list of dictionaries\n+    for raw_tool in tools:\n+        tool = (\n+            raw_tool if isinstance(raw_tool, dict) else _as_payload(raw_tool)\n+        )",
+      "id": "PRRT_kwDOSbspP867oOtM",
+      "opened": "2026-11-24T22:45:18Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [],
+      "reviewed": "8d9da85f7776fa203b78952fe6ee81de62ef8844",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4687559977"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new SDK-tool-model path is not exercised by any conformance scenario, so Weaver cannot catch message-shape regressions for Interactions function calls and nested results. Add and register a cassette-backed Interactions scenario using SDK `Function` models and a follow-up `FunctionResultStep` containing nested SDK content, as required by the [conformance guidance](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#conformance-tests). Assert `gen_ai.tool.definitions`, output `tool_call` parts, and input `tool_call_response` parts.",
+      "created": "2026-11-25T20:33:16Z",
+      "hunk": "@@ -977,53 +1101,98 @@ def __init__(\n         self._init_stream_state(telemetry_handler)\n \n \n+_GENERIC_TOOL_TYPES = frozenset(\n+    {\n+        \"bash\",\n+        \"code_execution\",\n+        \"filesystem\",\n+        \"file_search\",\n+        \"google_maps\",\n+        \"google_search\",\n+        \"url_context\",\n+        \"computer_use\",\n+    }\n+)\n+\n+\n+def _tool_definition_from_model(tool: Tool) -> ToolDefinition | None:\n+    if isinstance(tool, Function):\n+        return FunctionToolDefinition(\n+            name=tool.name or \"function\",\n+            description=tool.description,\n+            parameters=tool.parameters,\n+        )\n+    if isinstance(tool, MCPServer):\n+        return GenericToolDefinition(\n+            name=tool.name or tool.url or \"mcp_server\",\n+            type=\"mcp_server\",\n+        )\n+    if tool.type in _GENERIC_TOOL_TYPES:\n+        return GenericToolDefinition(\n+            name=tool.type,\n+            type=tool.type,\n+        )\n+    return None\n+\n+\n # See https://ai.google.dev/gemini-api/docs/function-calling\n def _maybe_get_tool_definitions(\n-    tools: Any | None,\n+    tools: object,\n ) -> list[ToolDefinition] | None:\n     if not isinstance(tools, Sequence) or isinstance(tools, (str, bytes)):\n         return None\n     definitions: list[ToolDefinition] = []\n-    for tool in tools:\n-        # Tool must be a list of dictionaries\n-        if not isinstance(tool, dict):\n+    for raw_tool in tools:\n+        if isinstance(raw_tool, _TOOL_MODEL_TYPES):\n+            if definition := _tool_definition_from_model(cast(Tool, raw_tool)):\n+                definitions.append(definition)",
+      "id": "PRRT_kwDOSbspP868GLsV",
+      "opened": "2026-11-25T20:33:17Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [],
+      "reviewed": "e207443fef968600a9245f4bcf585f00f1759ce2",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4700532343"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new SDK-tool, `UserInputStep`, and media regressions only call non-streaming `create`; the existing streaming client cases still use text inputs. This leaves these capture changes unverified when `create(stream=True)` returns a lazy response, including whether input messages/tool definitions are retained and whether all content stays absent with capture disabled. Please add cassette-backed sync/async streaming cases using the new request shapes and exact telemetry assertions, as required by the [testing rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-11-30T14:12:24Z",
+      "hunk": "@@ -1358,6 +1522,9 @@ def _start_interactions_invocation(\n     _apply_interaction_request_attributes(invocation, request)\n \n     if telemetry_handler.should_capture_content():\n+        invocation.tool_definitions = _maybe_get_tool_definitions(\n+            _get_field(request, \"tools\")\n+        )\n         invocation.input_messages = _interactions_input_to_messages(\n             _get_field(request, \"input\")",
+      "id": "PRRT_kwDOSbspP869jGOW",
+      "opened": "2026-11-30T14:12:24Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [],
+      "reviewed": "2969d4b0e66ba5fee91ef4d04c01f97d5f7fce90",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4740343258"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This drops valid file-backed media inputs: a dictionary such as `{\"type\": \"image\", \"data\": io.BytesIO(image_bytes)}` reaches this branch before SDK validation, so `data` becomes `None` and no image part is captured, although the SDK sends the image. The SDK supports file objects and paths through [Base64FileInput](https://github.com/googleapis/python-genai/blob/d519d958d13f135c5b3b85d5d5e0073ec2b2210e/google/genai/_gaos/types/base64fileinput.py#L28-L33) (default-branch evidence, also confirmed in the tested v3.0.0 source). Please capture these forms through SDK consumption rather than eagerly reading them, and add file-backed dictionary regressions.",
+      "created": "2026-11-30T14:57:34Z",
+      "hunk": "@@ -386,36 +422,112 @@ def _to_server_tool_part(\n     )\n \n \n-def _interaction_item_to_part(\n+def _interaction_output_item_to_part(\n     item: Step | dict[str, object],\n ) -> MessagePart | None:\n-    if isinstance(item, dict):\n-        item_type = item.get(\"type\")\n+    if isinstance(item, FunctionCallStep):\n+        return ToolCallRequestPart(\n+            id=item.id if isinstance(item.id, str) else None,\n+            name=item.name if isinstance(item.name, str) else \"\",\n+            arguments=item.arguments,\n+        )\n+    if isinstance(item, dict) and item.get(\"type\") == \"function_call\":\n         item_id = item.get(\"id\")\n         name = item.get(\"name\")\n-        arguments = item.get(\"arguments\")\n-        call_id = item.get(\"call_id\")\n-        result = item.get(\"result\")\n-    else:\n-        item_type = item.type\n-        item_id = item.id if item_type == \"function_call\" else None\n-        name = item.name if item_type == \"function_call\" else None\n-        arguments = item.arguments if item_type == \"function_call\" else None\n-        call_id = item.call_id if item_type == \"function_result\" else None\n-        result = item.result if item_type == \"function_result\" else None\n-\n-    if item_type == \"function_call\":\n         return ToolCallRequestPart(\n             id=item_id if isinstance(item_id, str) else None,\n             name=name if isinstance(name, str) else \"\",\n-            arguments=arguments,\n+            arguments=item.get(\"arguments\"),\n         )\n-    if item_type == \"function_result\":\n+    return _to_server_tool_part(item)\n+\n+\n+def _interaction_item_to_part(\n+    item: Step | dict[str, object],\n+) -> MessagePart | None:\n+    if isinstance(item, FunctionResultStep):\n+        return ToolCallResponsePart(\n+            id=item.call_id if isinstance(item.call_id, str) else None,\n+            response=item.result,\n+        )\n+    if isinstance(item, dict) and item.get(\"type\") == \"function_result\":\n+        call_id = item.get(\"call_id\")\n         return ToolCallResponsePart(\n             id=call_id if isinstance(call_id, str) else None,\n-            response=result,\n+            response=item.get(\"result\"),\n         )\n-    return _to_server_tool_part(item)\n+    return _interaction_output_item_to_part(item)\n+\n+\n+_MEDIA_CONTENT_MODALITIES: dict[str, Modality] = {\n+    \"audio\": Modality.AUDIO,\n+    \"document\": Modality.DOCUMENT,\n+    \"image\": Modality.IMAGE,\n+    \"video\": Modality.VIDEO,\n+}\n+\n+\n+def _media_to_part(\n+    *,\n+    modality: Modality,\n+    mime_type: str | None,\n+    uri: str | None,\n+    data: str | None,\n+) -> MessagePart | None:\n+    if uri:\n+        return UriPart(\n+            mime_type=mime_type,\n+            modality=modality,\n+            uri=uri,\n+        )\n+    if data:\n+        decoded = decode_base64(data)\n+        if decoded is None:\n+            return None\n+        return BlobPart(\n+            mime_type=mime_type,\n+            modality=modality,\n+            content=decoded,\n+        )\n+    return None\n+\n+\n+def _content_item_to_part(\n+    item: object,\n+) -> MessagePart | None:\n+    if isinstance(item, str):\n+        return TextPart(content=item)\n+    if isinstance(item, TextContent):\n+        return TextPart(content=item.text)\n+    if isinstance(\n+        item, (AudioContent, DocumentContent, ImageContent, VideoContent)\n+    ):\n+        return _media_to_part(\n+            modality=_MEDIA_CONTENT_MODALITIES[item.type],\n+            mime_type=item.mime_type,\n+            uri=item.uri,\n+            data=item.data,\n+        )\n+    if isinstance(item, dict):\n+        item_dict = cast(dict[str, object], item)\n+        item_type = item_dict.get(\"type\")\n+        if item_type == \"text\" or (item_type is None and \"text\" in item_dict):\n+            # The SDK types untyped content blocks as text before sending.\n+            text = item_dict.get(\"text\")\n+            return TextPart(content=text if isinstance(text, str) else \"\")\n+        if isinstance(item_type, str) and (\n+            modality := _MEDIA_CONTENT_MODALITIES.get(item_type)\n+        ):\n+            mime_type = item_dict.get(\"mime_type\")\n+            uri = item_dict.get(\"uri\")\n+            data = item_dict.get(\"data\")\n+            return _media_to_part(\n+                modality=modality,\n+                mime_type=mime_type if isinstance(mime_type, str) else None,\n+                uri=uri if isinstance(uri, str) else None,\n+                data=data if isinstance(data, str) else None,",
+      "id": "PRRT_kwDOSbspP869keJI",
+      "opened": "2026-11-30T14:57:34Z",
+      "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+      "replies": [],
+      "reviewed": "f96e3f38235ed5384eef8c26c10a9a3d95dc0a44",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1074#discussion_r4740935655"
+    }
+  ]
+}

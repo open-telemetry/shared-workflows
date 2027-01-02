@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "82e454bc5f9a5c00f6f91558d15ff86ade1856db30c6ea026265159aeb4bbef4",
+  "input_digest": "f3010cc63139c40c4344af1966b18e8cbf395241e67d4fd315985493005fb2f9",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cabee8519516e23de8e086a1a3e9a0dbc3aeef22/.github/instructions/testing-modes.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5fb98229858e4a99c5b51c13bb8925f4689bb564/.github/instructions/testing-modes.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0359705ca0422c89ab937e4073a41c4bd9d2fb6b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Use the feature's actual supported configuration. For selectable stable conventions, the property\n  is `otel.semconv-stability.opt-in=<domain>`. `<domain>` is a placeholder for a supported selector,\n  not a literal value. Domains can be comma-separated.",
+          "path": ".github/instructions/testing-modes.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5fb98229858e4a99c5b51c13bb8925f4689bb564/.github/instructions/testing-modes.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- Use the feature's actual supported configuration. For selectable stable conventions, the property\n  is `otel.semconv-stability.opt-in=<domain>`. `<domain>` is a placeholder for a supported selector,\n  not a literal value. Domains can be comma-separated. For preview features, use the feature's\n  documented setting rather than assuming a shared preview property.",
+          "path": ".github/instructions/testing-modes.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cabee8519516e23de8e086a1a3e9a0dbc3aeef22/.github/instructions/testing-modes.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87FuCqi",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cabee8519516e23de8e086a1a3e9a0dbc3aeef22/.github/instructions/testing-modes.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5fb98229858e4a99c5b51c13bb8925f4689bb564/.github/instructions/testing-modes.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0359705ca0422c89ab937e4073a41c4bd9d2fb6b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Assert invariant keys and values directly. Keep short mode-dependent expected values inline.\n  Use `null` when the attribute must be absent. For mutually exclusive values, use a single\n  conditional, such as `span.hasName(testLatestDeps() ? \"GET\" : \"HTTP GET\")`.",
+          "path": ".github/instructions/testing-modes.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5fb98229858e4a99c5b51c13bb8925f4689bb564/.github/instructions/testing-modes.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- Assert invariant keys and values directly. Keep short mode-dependent expected values inline.\n  For example, assert the gRPC status directly:\n\n  ```java\n  span.hasAttributesSatisfyingExactly(equalTo(RPC_STATUS_CODE, \"OK\"));\n  ```\n\n  Use `null` when the attribute must be absent. For mutually exclusive values, use a single\n  conditional, such as `span.hasName(testLatestDeps() ? \"GET\" : \"HTTP GET\")`.",
+          "path": ".github/instructions/testing-modes.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cabee8519516e23de8e086a1a3e9a0dbc3aeef22/.github/instructions/testing-modes.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87FuCqw",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

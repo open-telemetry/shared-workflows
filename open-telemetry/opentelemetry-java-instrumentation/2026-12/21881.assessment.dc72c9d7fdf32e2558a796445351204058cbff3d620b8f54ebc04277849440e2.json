@@ -1,0 +1,221 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "bd2a0edae145b4e376aff78b5ffda6fb35731428f464489457f87f49c21208a3",
+  "input_digest": "dc72c9d7fdf32e2558a796445351204058cbff3d620b8f54ebc04277849440e2",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/31f7d8b5e35d30103e33c7cd32f8c1a97fbfb2b6/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5112f10c9317247ad48ca42516868f400f21f112/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      Throwable failure = error;\n      try {\n        completionHook.accept(value, error);\n      } catch (Throwable t) {\n        if (failure == null) {\n          failure = t instanceof CompletionException ? t : new CompletionException(t);\n        }\n      }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5112f10c9317247ad48ca42516868f400f21f112/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java"
+        },
+        "reviewed": {
+          "excerpt": "      Throwable failure = error;\n      try {\n        completionHook.accept(value, error);\n      } catch (Throwable t) {\n        if (failure == null) {\n          failure = t;\n        }\n      }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/31f7d8b5e35d30103e33c7cd32f8c1a97fbfb2b6/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87ABXWC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/31f7d8b5e35d30103e33c7cd32f8c1a97fbfb2b6/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5112f10c9317247ad48ca42516868f400f21f112/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/31f7d8b5e35d30103e33c7cd32f8c1a97fbfb2b6/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridgeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5112f10c9317247ad48ca42516868f400f21f112/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridgeTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    CompletableFuture<T> result = new CancellationForwardingFuture<>(source, callerContext);\n    source.whenComplete((value, error) -> {\n      Throwable failure = error;\n      try {\n        completionHook.accept(value, error);\n      } catch (Throwable t) {\n        if (failure == null) {\n          failure = t instanceof CompletionException ? t : new CompletionException(t);\n        }\n      }\n      try (Scope ignored = callerContext.makeCurrent()) {\n        if (failure == null) {\n          result.complete(value);\n        } else {\n          result.completeExceptionally(failure);\n        }\n      }\n    });\n    return result;\n  }\n\n  private CompletableFutureBridge() {}\n\n  @IgnoreJRERequirement\n  private static final class CancellationForwardingFuture<T> extends CompletableFuture<T> {\n    @Nullable private volatile CancellationState<T> cancellationState;\n\n    private CancellationForwardingFuture(CompletableFuture<T> source, Context callerContext) {\n      cancellationState = new CancellationState<>(source, callerContext);\n      whenComplete((value, error) -> cancellationState = null);\n    }\n\n    @Override\n    public boolean cancel(boolean mayInterruptIfRunning) {\n      CancellationState<T> state = cancellationState;\n      if (state == null || isDone()) {\n        return isCancelled();\n      }\n      if (!state.source.cancel(mayInterruptIfRunning)) {\n        return false;\n      }\n      try (Scope ignored = state.callerContext.makeCurrent()) {\n        return super.cancel(mayInterruptIfRunning);\n      }\n    }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5112f10c9317247ad48ca42516868f400f21f112/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java"
+        },
+        "reviewed": {
+          "excerpt": "    CompletableFuture<T> result = new CancellationForwardingFuture<>(source);\n    source.whenComplete((value, error) -> {\n      Throwable failure = error;\n      try {\n        completionHook.accept(value, error);\n      } catch (Throwable t) {\n        if (failure == null) {\n          failure = t;\n        }\n      }\n      try (Scope ignored = callerContext.makeCurrent()) {\n        if (failure == null) {\n          result.complete(value);\n        } else {\n          result.completeExceptionally(failure);\n        }\n      }\n    });\n    return result;\n  }\n\n  private CompletableFutureBridge() {}\n\n  @IgnoreJRERequirement\n  private static final class CancellationForwardingFuture<T> extends CompletableFuture<T> {\n    private final CompletableFuture<T> source;\n\n    private CancellationForwardingFuture(CompletableFuture<T> source) {\n      this.source = source;\n    }\n\n    @Override\n    public boolean cancel(boolean mayInterruptIfRunning) {\n      if (isDone()) {\n        return isCancelled();\n      }\n      // Only source completion publishes an outcome, so cancellation cannot bypass the hook.\n      return source.cancel(mayInterruptIfRunning) && isCancelled();\n    }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/31f7d8b5e35d30103e33c7cd32f8c1a97fbfb2b6/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87ABYPp",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cf15c0f131e3409ff037124294b39e941873fb47/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5112f10c9317247ad48ca42516868f400f21f112/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final class CancellationForwardingFuture<T> extends CompletableFuture<T> {\n    @Nullable private volatile CancellationState<T> cancellationState;\n\n    private CancellationForwardingFuture(CompletableFuture<T> source, Context callerContext) {\n      cancellationState = new CancellationState<>(source, callerContext);\n      whenComplete((value, error) -> cancellationState = null);\n    }\n\n    @Override\n    public boolean cancel(boolean mayInterruptIfRunning) {\n      CancellationState<T> state = cancellationState;\n      if (state == null || isDone()) {\n        return isCancelled();\n      }\n      if (!state.source.cancel(mayInterruptIfRunning)) {\n        return false;\n      }\n      try (Scope ignored = state.callerContext.makeCurrent()) {\n        return super.cancel(mayInterruptIfRunning);\n      }\n    }\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5112f10c9317247ad48ca42516868f400f21f112/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final class CancellationForwardingFuture<T> extends CompletableFuture<T> {\n    private final CompletableFuture<T> source;\n    private final Context callerContext;\n\n    private CancellationForwardingFuture(CompletableFuture<T> source, Context callerContext) {\n      this.source = source;\n      this.callerContext = callerContext;\n    }\n\n    @Override\n    public boolean cancel(boolean mayInterruptIfRunning) {\n      if (isDone()) {\n        return isCancelled();\n      }\n      if (!source.cancel(mayInterruptIfRunning)) {\n        return false;\n      }\n      try (Scope ignored = callerContext.makeCurrent()) {\n        return super.cancel(mayInterruptIfRunning);\n      }\n    }\n  }",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cf15c0f131e3409ff037124294b39e941873fb47/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87ABidN",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cf15c0f131e3409ff037124294b39e941873fb47/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchTransportInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cf15c0f131e3409ff037124294b39e941873fb47/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5112f10c9317247ad48ca42516868f400f21f112/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchTransportInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5112f10c9317247ad48ca42516868f400f21f112/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java"
+      ],
+      "id": "PRRT_kwDODJKVX87ABidd",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX87ABjqU",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX87ABidN",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9fa844f9f905c7ee2c4e460119ef7215afc1f7ac/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchAsyncCancellationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5112f10c9317247ad48ca42516868f400f21f112/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchAsyncCancellationTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/opensearch/opensearch-java-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchAsyncCancellationTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5112f10c9317247ad48ca42516868f400f21f112/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchAsyncCancellationTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    @Override\n    public <RequestT, ResponseT, ErrorT> ResponseT performRequest(\n        RequestT request,\n        Endpoint<RequestT, ResponseT, ErrorT> endpoint,\n        TransportOptions options) {\n      throw new UnsupportedOperationException();\n    }\n\n    @Override\n    @SuppressWarnings(\"unchecked\")\n    public <RequestT, ResponseT, ErrorT> CompletableFuture<ResponseT> performRequestAsync(\n        RequestT request,\n        Endpoint<RequestT, ResponseT, ErrorT> endpoint,\n        TransportOptions options) {\n      return (CompletableFuture<ResponseT>) source;\n    }",
+          "path": "instrumentation/opensearch/opensearch-java-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchAsyncCancellationTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9fa844f9f905c7ee2c4e460119ef7215afc1f7ac/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchAsyncCancellationTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87AMC3Y",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b67e42320ec63306ac06d339f32daa4b0c86c97b/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchTransportInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5112f10c9317247ad48ca42516868f400f21f112/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchTransportInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b67e42320ec63306ac06d339f32daa4b0c86c97b/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchAsyncCancellationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5112f10c9317247ad48ca42516868f400f21f112/instrumentation/opensearch/opensearch-java-3.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/opensearch/v3_0/OpenSearchAsyncCancellationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b67e42320ec63306ac06d339f32daa4b0c86c97b/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridgeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5112f10c9317247ad48ca42516868f400f21f112/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridgeTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX87ANjUN",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b67e42320ec63306ac06d339f32daa4b0c86c97b/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5112f10c9317247ad48ca42516868f400f21f112/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b67e42320ec63306ac06d339f32daa4b0c86c97b/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridgeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5112f10c9317247ad48ca42516868f400f21f112/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridgeTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "public final class CompletableFutureBridge {\n\n  /**\n   * Runs the hook once before the source completion handler publishes its outcome. Successful\n   * caller cancellation can publish first if source observation is running or deferred. A hook\n   * failure fails an otherwise successful result; a source failure or cancellation takes\n   * precedence.\n   */\n  public static <T> CompletableFuture<T> wrap(\n      CompletableFuture<T> source,\n      Context callerContext,\n      BiConsumer<? super T, ? super Throwable> completionHook) {",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5112f10c9317247ad48ca42516868f400f21f112/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java"
+        },
+        "reviewed": {
+          "excerpt": "public final class CompletableFutureBridge {\n\n  public static <T> CompletableFuture<T> wrap(CompletableFuture<T> source, Context callerContext) {\n    return wrap(source, callerContext, (value, error) -> {});\n  }\n\n  /**\n   * Runs the hook once before the source completion handler publishes its outcome. Successful\n   * caller cancellation can publish first if source observation is running or deferred. A hook\n   * failure fails an otherwise successful result; a source failure or cancellation takes\n   * precedence.\n   */\n  public static <T> CompletableFuture<T> wrap(\n      CompletableFuture<T> source,\n      Context callerContext,\n      BiConsumer<? super T, ? super Throwable> completionHook) {",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b67e42320ec63306ac06d339f32daa4b0c86c97b/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87AN_7X",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX87APtSP",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b67e42320ec63306ac06d339f32daa4b0c86c97b/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5112f10c9317247ad48ca42516868f400f21f112/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b67e42320ec63306ac06d339f32daa4b0c86c97b/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridgeTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5112f10c9317247ad48ca42516868f400f21f112/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridgeTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "public final class CompletableFutureBridge {\n\n  /**\n   * Runs the hook once before the source completion handler publishes its outcome. Successful\n   * caller cancellation can publish first if source observation is running or deferred. A hook\n   * failure fails an otherwise successful result; a source failure or cancellation takes\n   * precedence.\n   */\n  public static <T> CompletableFuture<T> wrap(\n      CompletableFuture<T> source,\n      Context callerContext,\n      BiConsumer<? super T, ? super Throwable> completionHook) {",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5112f10c9317247ad48ca42516868f400f21f112/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java"
+        },
+        "reviewed": {
+          "excerpt": "public final class CompletableFutureBridge {\n\n  public static <T> CompletableFuture<T> wrap(CompletableFuture<T> source, Context callerContext) {\n    return wrap(source, callerContext, (value, error) -> {});\n  }\n\n  /**\n   * Runs the hook once before the source completion handler publishes its outcome. Successful\n   * caller cancellation can publish first if source observation is running or deferred. A hook\n   * failure fails an otherwise successful result; a source failure or cancellation takes\n   * precedence.\n   */\n  public static <T> CompletableFuture<T> wrap(\n      CompletableFuture<T> source,\n      Context callerContext,\n      BiConsumer<? super T, ? super Throwable> completionHook) {",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b67e42320ec63306ac06d339f32daa4b0c86c97b/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87APw2b",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a650fae5fedec1dc5b54fcb33c2333a6503d5d03/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5112f10c9317247ad48ca42516868f400f21f112/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/CompletableFutureBridge.java"
+      ],
+      "id": "PRRT_kwDODJKVX87BL76I",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX87BW2Q3",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX87BL76I",
+      "status": "duplicate"
+    }
+  ]
+}

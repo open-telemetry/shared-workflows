@@ -1,0 +1,37 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "5f7e866683074002bd67b1d5c6d6625f475f110bd3b0c9535fdc41303d3725c2",
+  "input_digest": "3938b2d14c228c00c2929ae16979e4d4613a17e17198112d0dcf95c4b5d0ccb1",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/90e2b470ad1c8ac44391bd2a51b8f14915f1eeb1/scenarios/http/java/ktor/opentelemetry-javaagent/server/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c6088c517b17ad2a98a5ca0c9a60ccd68cc27927/scenarios/http/java/ktor/opentelemetry-javaagent/server/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/90e2b470ad1c8ac44391bd2a51b8f14915f1eeb1/scenarios/http/java/ktor/opentelemetry-javaagent/server/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c6088c517b17ad2a98a5ca0c9a60ccd68cc27927/scenarios/http/java/ktor/opentelemetry-javaagent/server/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/39186068c76d12fbd90fc21cdc8be239043aa825"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "env:\n  OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED: \"false\"\n\nweaver:\n  config: ../../../../../../tools/java/weaver.toml\n\nsetup: otel-conformance-java prepare ktor:opentelemetry-javaagent\n\nscenarios:\n  server:\n    run: otel-http-drive --serve otel-conformance-java run ktor:opentelemetry-javaagent io.opentelemetry.conformance.http.ktor.KtorServerScenario",
+          "path": "scenarios/http/java/ktor/opentelemetry-javaagent/server/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c6088c517b17ad2a98a5ca0c9a60ccd68cc27927/scenarios/http/java/ktor/opentelemetry-javaagent/server/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "env:\n  OTEL_INSTRUMENTATION_RUNTIME_TELEMETRY_ENABLED: \"false\"\n  # Measure Ktor rather than the underlying Netty server.\n  OTEL_INSTRUMENTATION_NETTY_ENABLED: \"false\"\n\nweaver:\n  config: ../../../../../../tools/java/weaver.toml\n\nsetup: otel-conformance-java prepare ktor:opentelemetry-javaagent\n\nscenarios:\n  server:\n    run: otel-http-drive --serve otel-conformance-java run ktor:opentelemetry-javaagent io.opentelemetry.conformance.http.ktor.KtorServerScenario\n    spans:\n      - match:\n          kind: SERVER\n        expect:\n          # Five contract exchanges plus the readiness request.\n          count: 6\n          instrumentation_scope:\n            name: io.opentelemetry.ktor-3.0\n    metrics:\n      - http.server.request.duration",
+          "path": "scenarios/http/java/ktor/opentelemetry-javaagent/server/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/90e2b470ad1c8ac44391bd2a51b8f14915f1eeb1/scenarios/http/java/ktor/opentelemetry-javaagent/server/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DS8hd",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

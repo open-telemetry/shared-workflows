@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "5a33309070392d5f18eb9b628a37fbf8b282a63e757b9197be3da85ce5faf79e",
+  "input_digest": "52041f9e3dfdce3e58599ffed4105751ff308468ac766d6548a2926233578536",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d187df578bead0ae50427ba2abbf1d7cc8c642cf/instrumentation/ktor/ktor-common-2.0/library/src/main/kotlin/io/opentelemetry/instrumentation/ktor/common/v2_0/internal/KtorServerTelemetryUtil.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e5bbb7e185032ce3fce73ef6c33a89e4cdd76766/instrumentation/ktor/ktor-common-2.0/library/src/main/kotlin/io/opentelemetry/instrumentation/ktor/common/v2_0/internal/KtorServerTelemetryUtil.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2466d850121385e33bc3ddc1e785ba58a39b779b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private class EmptyInterceptor(val dispatcher: CoroutineDispatcher) : ContinuationInterceptor {\n    override val key: CoroutineContext.Key<*> = ContinuationInterceptor\n\n    override fun <T> interceptContinuation(continuation: Continuation<T>): Continuation<T> = dispatcher.interceptContinuation(continuation)\n\n    override fun releaseInterceptedContinuation(continuation: Continuation<*>) {\n      dispatcher.releaseInterceptedContinuation(continuation)\n    }\n  }",
+          "path": "instrumentation/ktor/ktor-common-2.0/library/src/main/kotlin/io/opentelemetry/instrumentation/ktor/common/v2_0/internal/KtorServerTelemetryUtil.kt",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e5bbb7e185032ce3fce73ef6c33a89e4cdd76766/instrumentation/ktor/ktor-common-2.0/library/src/main/kotlin/io/opentelemetry/instrumentation/ktor/common/v2_0/internal/KtorServerTelemetryUtil.kt"
+        },
+        "reviewed": {
+          "excerpt": "  private class EmptyInterceptor(val dispatcher: CoroutineDispatcher) : ContinuationInterceptor {\n    override val key: CoroutineContext.Key<*> = ContinuationInterceptor\n\n    override fun <T> interceptContinuation(continuation: Continuation<T>): Continuation<T> {\n      val c = dispatcher.interceptContinuation(continuation)\n\n      return object : Continuation<T> {\n        override val context = c.context\n        override fun resumeWith(result: Result<T>) {\n          c.resumeWith(result)\n        }\n      }\n    }\n  }",
+          "path": "instrumentation/ktor/ktor-common-2.0/library/src/main/kotlin/io/opentelemetry/instrumentation/ktor/common/v2_0/internal/KtorServerTelemetryUtil.kt",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d187df578bead0ae50427ba2abbf1d7cc8c642cf/instrumentation/ktor/ktor-common-2.0/library/src/main/kotlin/io/opentelemetry/instrumentation/ktor/common/v2_0/internal/KtorServerTelemetryUtil.kt"
+        }
+      },
+      "id": "PRRT_kwDODJKVX85_Opop",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,330 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "0643181e24a7378a258ca050d07aa714d5b9b1238d4a9b101003f58340519b26",
+  "input_digest": "7a106309376f6ac3ccb27d5185792ea7f938ef7e8ec373304d5cfa74c7633e5b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/796a7a398c5593bc9a344e577d9dd186f1e69628/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/07d0e39fd8285d1874344741c7588cffe36da388/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/796a7a398c5593bc9a344e577d9dd186f1e69628/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/07d0e39fd8285d1874344741c7588cffe36da388/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+      ],
+      "id": "PRRT_kwDOSbspP86E2e8o",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/796a7a398c5593bc9a344e577d9dd186f1e69628/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/07d0e39fd8285d1874344741c7588cffe36da388/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py"
+      ],
+      "id": "PRRT_kwDOSbspP86E2e9f",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/796a7a398c5593bc9a344e577d9dd186f1e69628/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/07d0e39fd8285d1874344741c7588cffe36da388/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py"
+      ],
+      "id": "PRRT_kwDOSbspP86E2e-C",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86F6fl0",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11a452cf8c883b789a13dd259b94d2b863492df0/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/07d0e39fd8285d1874344741c7588cffe36da388/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/3dee20604e201554c3570ecf5f84c5f22b10f794"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @stream.setter\n    def stream(self, stream: \"ResponseStream[TextFormatT]\") -> None:\n        self.__wrapped__ = stream\n        self._self_stream = stream\n        self._self_iterator = iter(stream)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/07d0e39fd8285d1874344741c7588cffe36da388/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py"
+        },
+        "reviewed": {
+          "excerpt": "    @stream.setter\n    def stream(self, stream: \"ResponseStream[TextFormatT]\") -> None:\n        self._self_stream = stream\n        self._self_iterator = iter(stream)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11a452cf8c883b789a13dd259b94d2b863492df0/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86F6hCK",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11a452cf8c883b789a13dd259b94d2b863492df0/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/07d0e39fd8285d1874344741c7588cffe36da388/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/3dee20604e201554c3570ecf5f84c5f22b10f794"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @stream.setter\n    def stream(self, stream: \"AsyncResponseStream[TextFormatT]\") -> None:\n        self.__wrapped__ = stream\n        self._self_stream = stream\n        self._self_aiter = aiter(stream)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/07d0e39fd8285d1874344741c7588cffe36da388/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py"
+        },
+        "reviewed": {
+          "excerpt": "    @stream.setter\n    def stream(self, stream: \"AsyncResponseStream[TextFormatT]\") -> None:\n        self._self_stream = stream\n        self._self_aiter = aiter(stream)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11a452cf8c883b789a13dd259b94d2b863492df0/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86F6hCL",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11a452cf8c883b789a13dd259b94d2b863492df0/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/07d0e39fd8285d1874344741c7588cffe36da388/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/3dee20604e201554c3570ecf5f84c5f22b10f794"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @stream.setter\n    def stream(\n        self,\n        stream: Stream[RawMessageStreamEvent] | MessageStream[ResponseFormatT],\n    ) -> None:\n        self.__wrapped__ = stream\n        self._self_stream = stream\n        self._self_iterator = iter(stream)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/07d0e39fd8285d1874344741c7588cffe36da388/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py"
+        },
+        "reviewed": {
+          "excerpt": "    @stream.setter\n    def stream(\n        self,\n        stream: Stream[RawMessageStreamEvent] | MessageStream[ResponseFormatT],\n    ) -> None:\n        self._self_stream = stream\n        self._self_iterator = iter(stream)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11a452cf8c883b789a13dd259b94d2b863492df0/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86F6hCO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11a452cf8c883b789a13dd259b94d2b863492df0/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/07d0e39fd8285d1874344741c7588cffe36da388/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/3dee20604e201554c3570ecf5f84c5f22b10f794"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @stream.setter\n    def stream(\n        self,\n        stream: AsyncStream[RawMessageStreamEvent]\n        | AsyncMessageStream[ResponseFormatT],\n    ) -> None:\n        self.__wrapped__ = stream\n        self._self_stream = stream\n        self._self_aiter = aiter(stream)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/07d0e39fd8285d1874344741c7588cffe36da388/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py"
+        },
+        "reviewed": {
+          "excerpt": "    @stream.setter\n    def stream(\n        self,\n        stream: AsyncStream[RawMessageStreamEvent]\n        | AsyncMessageStream[ResponseFormatT],\n    ) -> None:\n        self._self_stream = stream\n        self._self_aiter = aiter(stream)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11a452cf8c883b789a13dd259b94d2b863492df0/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86F6hCP",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11a452cf8c883b789a13dd259b94d2b863492df0/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/07d0e39fd8285d1874344741c7588cffe36da388/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/3dee20604e201554c3570ecf5f84c5f22b10f794"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @stream.setter\n    def stream(self, stream: \"ResponseStream[TextFormatT]\") -> None:\n        self.__wrapped__ = stream\n        self._self_stream = stream\n        self._self_iterator = iter(stream)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/07d0e39fd8285d1874344741c7588cffe36da388/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py"
+        },
+        "reviewed": {
+          "excerpt": "    @stream.setter\n    def stream(self, stream: \"ResponseStream[TextFormatT]\") -> None:\n        self._self_stream = stream\n        self._self_iterator = iter(stream)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11a452cf8c883b789a13dd259b94d2b863492df0/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86F6hCQ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11a452cf8c883b789a13dd259b94d2b863492df0/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/07d0e39fd8285d1874344741c7588cffe36da388/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/3dee20604e201554c3570ecf5f84c5f22b10f794"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @stream.setter\n    def stream(self, stream: \"AsyncResponseStream[TextFormatT]\") -> None:\n        self.__wrapped__ = stream\n        self._self_stream = stream\n        self._self_aiter = aiter(stream)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/07d0e39fd8285d1874344741c7588cffe36da388/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py"
+        },
+        "reviewed": {
+          "excerpt": "    @stream.setter\n    def stream(self, stream: \"AsyncResponseStream[TextFormatT]\") -> None:\n        self._self_stream = stream\n        self._self_aiter = aiter(stream)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11a452cf8c883b789a13dd259b94d2b863492df0/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86F6hCU",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11a452cf8c883b789a13dd259b94d2b863492df0/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/07d0e39fd8285d1874344741c7588cffe36da388/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/3dee20604e201554c3570ecf5f84c5f22b10f794"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @stream.setter\n    def stream(\n        self,\n        stream: Stream[RawMessageStreamEvent] | MessageStream[ResponseFormatT],\n    ) -> None:\n        self.__wrapped__ = stream\n        self._self_stream = stream\n        self._self_iterator = iter(stream)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/07d0e39fd8285d1874344741c7588cffe36da388/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py"
+        },
+        "reviewed": {
+          "excerpt": "    @stream.setter\n    def stream(\n        self,\n        stream: Stream[RawMessageStreamEvent] | MessageStream[ResponseFormatT],\n    ) -> None:\n        self._self_stream = stream\n        self._self_iterator = iter(stream)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11a452cf8c883b789a13dd259b94d2b863492df0/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86F6hCY",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11a452cf8c883b789a13dd259b94d2b863492df0/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/07d0e39fd8285d1874344741c7588cffe36da388/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/3dee20604e201554c3570ecf5f84c5f22b10f794"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @stream.setter\n    def stream(\n        self,\n        stream: AsyncStream[RawMessageStreamEvent]\n        | AsyncMessageStream[ResponseFormatT],\n    ) -> None:\n        self.__wrapped__ = stream\n        self._self_stream = stream\n        self._self_aiter = aiter(stream)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/07d0e39fd8285d1874344741c7588cffe36da388/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py"
+        },
+        "reviewed": {
+          "excerpt": "    @stream.setter\n    def stream(\n        self,\n        stream: AsyncStream[RawMessageStreamEvent]\n        | AsyncMessageStream[ResponseFormatT],\n    ) -> None:\n        self._self_stream = stream\n        self._self_aiter = aiter(stream)",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11a452cf8c883b789a13dd259b94d2b863492df0/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86F6hCZ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86F6ilg",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11a452cf8c883b789a13dd259b94d2b863492df0/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/07d0e39fd8285d1874344741c7588cffe36da388/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11a452cf8c883b789a13dd259b94d2b863492df0/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/07d0e39fd8285d1874344741c7588cffe36da388/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/3dee20604e201554c3570ecf5f84c5f22b10f794"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _stop(self) -> None:\n        if self._self_message_telemetry_finalized:\n            return\n        _set_response_attributes(\n            self._self_invocation,\n            self._self_message,\n            self._self_capture_content,\n        )\n        self._self_invocation.stop()\n        self._self_message_telemetry_finalized = True\n\n    def _fail(self, exc: BaseException) -> None:\n        if self._self_message_telemetry_finalized:\n            return\n        self._self_invocation.fail(exc)\n        self._self_message_telemetry_finalized = True",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/07d0e39fd8285d1874344741c7588cffe36da388/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _stop(self) -> None:\n        if self._self_message_finalized:\n            return\n        _set_response_attributes(\n            self._self_invocation,\n            self._self_message,\n            self._self_capture_content,\n        )\n        self._self_invocation.stop()\n        self._self_message_finalized = True\n        self._self_finalized = True\n\n    def _fail(self, exc: BaseException) -> None:\n        if self._self_message_finalized:\n            return\n        self._self_invocation.fail(exc)\n        self._self_message_finalized = True\n        self._self_finalized = True",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11a452cf8c883b789a13dd259b94d2b863492df0/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86G2WHz",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/11a452cf8c883b789a13dd259b94d2b863492df0/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/07d0e39fd8285d1874344741c7588cffe36da388/instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_wrappers.py"
+      ],
+      "id": "PRRT_kwDOSbspP86G3cOQ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/262790f81db55a6a660b8414ddc5d9ae1cc85e5a/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/07d0e39fd8285d1874344741c7588cffe36da388/instrumentation/opentelemetry-instrumentation-genai-anthropic/src/opentelemetry/instrumentation/genai/anthropic/wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/262790f81db55a6a660b8414ddc5d9ae1cc85e5a/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/07d0e39fd8285d1874344741c7588cffe36da388/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_wrappers.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/07d0e39fd8285d1874344741c7588cffe36da388",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/f1ed09dac8cc91d5f32eed394eef204115443ce5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    with pytest.raises(StopIteration):\n        next(wrapper)\n\n    assert stopped == [True]\n\n\ndef test_sync_stream_wrapper_uses_current_message_snapshot():\n    event = SimpleNamespace(type=\"message_delta\")\n    snapshot = SimpleNamespace(id=\"msg_sync\")\n    stream = _FakeSyncStream(\n        events=[event],\n        current_message_snapshot=snapshot,\n    )\n    wrapper = _make_stream_wrapper(stream)\n\n    result = next(wrapper)\n\n    assert result is event\n    assert wrapper._self_message is snapshot\n\n\ndef test_sync_stream_wrapper_fails_and_reraises_stream_errors():",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_wrappers.py",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/07d0e39fd8285d1874344741c7588cffe36da388/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_wrappers.py"
+        },
+        "reviewed": {
+          "excerpt": "    with pytest.raises(StopIteration):\n        next(wrapper)\n\n    assert stopped == [True]\n\n\ndef test_sync_stream_wrapper_fails_and_reraises_stream_errors():",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_wrappers.py",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/262790f81db55a6a660b8414ddc5d9ae1cc85e5a/instrumentation/opentelemetry-instrumentation-genai-anthropic/tests/test_async_wrappers.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86Heofc",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

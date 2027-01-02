@@ -1,0 +1,214 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "32a50d158cb14664b5e0bb2e6bfb9a845f52f34ec4784a7b0c36370c480ac601",
+  "input_digest": "2a461fb9e56b21eccd9f32505c69260d6fcd2bfff0f0a2544c458d55c84dc5f5",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a0ac8ce0929a6f0d5117bfc34e4e2cab1015620f/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/63df37263927c3d80da4668ad1541698751de7cd/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a0ac8ce0929a6f0d5117bfc34e4e2cab1015620f/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/63df37263927c3d80da4668ad1541698751de7cd/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a0ac8ce0929a6f0d5117bfc34e4e2cab1015620f/docs/gen-ai/client-invoke-agent.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/63df37263927c3d80da4668ad1541698751de7cd/docs/gen-ai/client-invoke-agent.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/061038ceb6e73696be2a42ebd27579d88d8ec446"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: gen_ai.provider.name\n        requirement_level:\n          conditionally_required: If the GenAI provider of the agent service is known to the instrumentation.\n        sampling_relevant: true",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/63df37263927c3d80da4668ad1541698751de7cd/model/gen-ai/spans.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: gen_ai.provider.name\n        requirement_level:\n          conditionally_required: If the agent is hosted by a named GenAI provider or service.\n        sampling_relevant: true",
+          "path": "model/gen-ai/spans.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/a0ac8ce0929a6f0d5117bfc34e4e2cab1015620f/model/gen-ai/spans.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM63mRrF",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a0ac8ce0929a6f0d5117bfc34e4e2cab1015620f/docs/gen-ai/client-invoke-agent.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/63df37263927c3d80da4668ad1541698751de7cd/docs/gen-ai/client-invoke-agent.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/63df37263927c3d80da4668ad1541698751de7cd/model/gen-ai/metrics.yaml"
+      ],
+      "id": "PRRT_kwDOSUeMrM63mRrS",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a0ac8ce0929a6f0d5117bfc34e4e2cab1015620f/reference/scenarios/openai-assistants/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/63df37263927c3d80da4668ad1541698751de7cd/reference/scenarios/openai-assistants/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM63mRrd",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/061038ceb6e73696be2a42ebd27579d88d8ec446/docs/gen-ai/client-invoke-agent.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/63df37263927c3d80da4668ad1541698751de7cd/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/63df37263927c3d80da4668ad1541698751de7cd/docs/gen-ai/client-invoke-agent.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/63df37263927c3d80da4668ad1541698751de7cd",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/d4869981b58b0e3f261850bc0d881ec4b78c3115"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "**[1]:** Represents the end-to-end duration of a remote agent invocation, measured from when the client issues the invocation request to when the final response is fully received or the operation ends with an error or cancellation.\nWhen this metric is reported alongside a `gen_ai.client.invoke_agent` span, the metric value SHOULD be the same as the span duration.\n`gen_ai.provider.name` identifies the GenAI provider of the agent service, for example `openai` or `aws.bedrock`. Instrumentation SHOULD NOT set it to a protocol or framework name, such as `a2a`.\n\n**Requirement level:** [Recommended](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/general/signal-requirement-level.md).",
+          "path": "docs/gen-ai/client-invoke-agent.md",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/63df37263927c3d80da4668ad1541698751de7cd/docs/gen-ai/client-invoke-agent.md"
+        },
+        "reviewed": {
+          "excerpt": "**[1]:** Represents the end-to-end duration of a remote agent invocation, measured from when the client issues the invocation request to when the final response is fully received or the operation ends with an error or cancellation.\nWhen this metric is reported alongside a `gen_ai.client.invoke_agent` span, the metric value SHOULD be the same as the span duration.\n\n**Requirement level:** [Recommended](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/general/signal-requirement-level.md).",
+          "path": "docs/gen-ai/client-invoke-agent.md",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/061038ceb6e73696be2a42ebd27579d88d8ec446/docs/gen-ai/client-invoke-agent.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65I26b",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/061038ceb6e73696be2a42ebd27579d88d8ec446/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/63df37263927c3d80da4668ad1541698751de7cd/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/061038ceb6e73696be2a42ebd27579d88d8ec446/docs/gen-ai/client-invoke-agent.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/63df37263927c3d80da4668ad1541698751de7cd/docs/gen-ai/client-invoke-agent.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/d4869981b58b0e3f261850bc0d881ec4b78c3115"
+      ],
+      "id": "PRRT_kwDOSUeMrM65qj5c",
+      "kind": "bug",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/061038ceb6e73696be2a42ebd27579d88d8ec446/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/63df37263927c3d80da4668ad1541698751de7cd/model/gen-ai/spans.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/061038ceb6e73696be2a42ebd27579d88d8ec446/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/63df37263927c3d80da4668ad1541698751de7cd/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/34ce91bc50b408aefa9f90892951cdb1268c6788"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: gen_ai.provider.name\n        requirement_level:\n          conditionally_required: If the GenAI provider of the agent service is known to the instrumentation.",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/63df37263927c3d80da4668ad1541698751de7cd/model/gen-ai/metrics.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: gen_ai.provider.name\n        requirement_level:\n          conditionally_required: If the provider hosting the agent is known to the instrumentation.",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/061038ceb6e73696be2a42ebd27579d88d8ec446/model/gen-ai/metrics.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65qj5w",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/061038ceb6e73696be2a42ebd27579d88d8ec446/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/63df37263927c3d80da4668ad1541698751de7cd/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/34ce91bc50b408aefa9f90892951cdb1268c6788"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - ref: gen_ai.provider.name\n        requirement_level:\n          conditionally_required: If the GenAI provider of the agent service is known to the instrumentation.",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/63df37263927c3d80da4668ad1541698751de7cd/model/gen-ai/metrics.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - ref: gen_ai.provider.name\n        requirement_level:\n          conditionally_required: If the provider hosting the agent is known to the instrumentation.",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/061038ceb6e73696be2a42ebd27579d88d8ec446/model/gen-ai/metrics.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65qj5z",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/34ce91bc50b408aefa9f90892951cdb1268c6788/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/63df37263927c3d80da4668ad1541698751de7cd/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/34ce91bc50b408aefa9f90892951cdb1268c6788/docs/gen-ai/client-invoke-agent.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/63df37263927c3d80da4668ad1541698751de7cd/docs/gen-ai/client-invoke-agent.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/b6bbc3b1fc23275a939bc08e42196ec1cb3b4618"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      When this metric is reported alongside a `gen_ai.client.invoke_agent`\n      span, the metric value SHOULD be the same as the span duration.\n\n      `gen_ai.provider.name` identifies the GenAI provider of the agent service,\n      for example `openai` or `aws.bedrock`. Instrumentation SHOULD NOT set it\n      to a protocol or framework name, such as `a2a`.\n    stability: development",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/63df37263927c3d80da4668ad1541698751de7cd/model/gen-ai/metrics.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      When this metric is reported alongside a `gen_ai.client.invoke_agent`\n      span, the metric value SHOULD be the same as the span duration.\n    stability: development",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/34ce91bc50b408aefa9f90892951cdb1268c6788/model/gen-ai/metrics.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM654508",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f06438aea0f67b9e7057f495485429aeff0fc382/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/63df37263927c3d80da4668ad1541698751de7cd/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f06438aea0f67b9e7057f495485429aeff0fc382/docs/gen-ai/client-invoke-agent.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/63df37263927c3d80da4668ad1541698751de7cd/docs/gen-ai/client-invoke-agent.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/3a51e360b94eec688a08958fb3372831ed5ddbc6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      `gen_ai.provider.name` identifies the GenAI provider of the agent service,\n      for example `openai` or `aws.bedrock`. Instrumentation SHOULD NOT set it\n      to a protocol or framework name, such as `a2a`.",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/63df37263927c3d80da4668ad1541698751de7cd/model/gen-ai/metrics.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      `gen_ai.provider.name` identifies the GenAI provider of the agent service,\n      for example `openai` or `aws.bedrock`. Instrumentation SHOULD NOT set it\n      to a protocol or framework name, such as `a2a`, or to the platform that\n      runs a self-hosted agent.",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f06438aea0f67b9e7057f495485429aeff0fc382/model/gen-ai/metrics.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM66Hv0Y",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

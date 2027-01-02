@@ -1,0 +1,327 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "403fa8241bbdb9de83afc096c4eeb2fb6e84b4bb16a9fe64e8de0889deaefbce",
+  "input_digest": "655be1cb653e1f72b9f7c0373efca537ab887d86cf95141cce8b4de45e5cc30e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "id": "PRRT_kwDODJKVX86EyMUH",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3fe18aa809466f367dfbc2a970e09a5ffe742e8d/docs/instrumentation-list.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/69e74ca8c5fc8301814aab3b9966bd26210ba03c/docs/instrumentation-list.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/60d2bc62b2c7396bb8e19e609ab1bc90732ff275"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - name: otel.instrumentation.common.logging.span-id-key\n    declarative_name: java.common.logging.span_id_key\n    description: |\n      Specifies the key name used to store the span ID in the logging context.\n    type: string\n    default: span_id\n  - name: otel.instrumentation.common.logging.trace-flags-key\n    declarative_name: java.common.logging.trace_flags_key\n    description: |\n      Specifies the key name used to store the trace flags in the logging context.\n    type: string\n    default: trace_flags",
+          "path": "docs/instrumentation-list.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/69e74ca8c5fc8301814aab3b9966bd26210ba03c/docs/instrumentation-list.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - name: otel.instrumentation.common.logging.span-id\n    declarative_name: java.common.logging.span_id\n    description: |\n      Specifies the key name used to store the span ID in the logging context.\n    type: string\n    default: span_id\n  - name: otel.instrumentation.common.logging.trace-flags\n    declarative_name: java.common.logging.trace_flags\n    description: |\n      Specifies the key name used to store the trace flags in the logging context.\n    type: string\n    default: trace_flags",
+          "path": "docs/instrumentation-list.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3fe18aa809466f367dfbc2a970e09a5ffe742e8d/docs/instrumentation-list.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86E32XT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3fe18aa809466f367dfbc2a970e09a5ffe742e8d/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/69e74ca8c5fc8301814aab3b9966bd26210ba03c/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/60d2bc62b2c7396bb8e19e609ab1bc90732ff275"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private final String spanIdKey;\n  private final String traceFlagsKey;\n\n  public static ContextDataKeys create(OpenTelemetry openTelemetry) {\n    DeclarativeConfigProperties logging =\n        DeclarativeConfigUtil.getInstrumentationConfig(openTelemetry, \"common\").get(\"logging\");",
+          "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/69e74ca8c5fc8301814aab3b9966bd26210ba03c/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java"
+        },
+        "reviewed": {
+          "excerpt": "  private final String spanIdKey;\n  private final String traceFlags;\n\n  @SuppressWarnings(\"deprecation\") // using deprecated config property\n  public static ContextDataKeys create(OpenTelemetry openTelemetry) {\n    DeclarativeConfigProperties logging =\n        DeclarativeConfigUtil.getInstrumentationConfig(openTelemetry, \"common\").get(\"logging\");",
+          "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3fe18aa809466f367dfbc2a970e09a5ffe742e8d/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86E32X-",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/84263f4ad83b840dcbe4151f581e604de2cf3796/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/69e74ca8c5fc8301814aab3b9966bd26210ba03c/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/18d9f421c73337994d0e850eb049ab44bc147eb4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    jvmArgs(\"-Dotel.instrumentation.common.logging.trace-id-key=trace_id_test\")\n    jvmArgs(\"-Dotel.instrumentation.common.logging.span-id-key=span_id_test\")\n    jvmArgs(\"-Dotel.instrumentation.common.logging.trace-flags-key=trace_flags_test\")",
+          "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/build.gradle.kts",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/69e74ca8c5fc8301814aab3b9966bd26210ba03c/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "    jvmArgs(\"-Dotel.instrumentation.common.logging.trace-id=trace_id_test\")\n    jvmArgs(\"-Dotel.instrumentation.common.logging.span-id=span_id_test\")\n    jvmArgs(\"-Dotel.instrumentation.common.logging.trace-flags=trace_flags_test\")",
+          "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/build.gradle.kts",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/84263f4ad83b840dcbe4151f581e604de2cf3796/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86HnHVP",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/18d9f421c73337994d0e850eb049ab44bc147eb4/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/logging/LogbackAppenderInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/69e74ca8c5fc8301814aab3b9966bd26210ba03c/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/logging/LogbackAppenderInstaller.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  private static String getLoggingProperty(\n      ConfigurableEnvironment environment, String newProperty, String oldProperty) {\n    String value = getLoggingProperty(environment, newProperty);\n    if (value != null) {",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/logging/LogbackAppenderInstaller.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/69e74ca8c5fc8301814aab3b9966bd26210ba03c/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/logging/LogbackAppenderInstaller.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  private static String getLoggingProperty(\n      ConfigurableEnvironment environment, String newProperty, String oldProperty) {\n    String value = environment.getProperty(newProperty, String.class);\n    if (value != null) {",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/logging/LogbackAppenderInstaller.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/18d9f421c73337994d0e850eb049ab44bc147eb4/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/logging/LogbackAppenderInstaller.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86HnLE0",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2231fe064b9e3b438bb8d5822baba869cc2595c8/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/69e74ca8c5fc8301814aab3b9966bd26210ba03c/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/94706b7a6548394a9be70cba1e7335c22640cf85"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private ContextDataKeys(String traceIdKey, String spanIdKey, String traceFlagsKey) {\n    this.traceIdKey = traceIdKey;\n    this.spanIdKey = spanIdKey;\n    this.traceFlagsKey = traceFlagsKey;\n  }\n\n  public String getTraceIdKey() {\n    return traceIdKey;\n  }\n\n  public String getSpanIdKey() {\n    return spanIdKey;\n  }\n\n  public String getTraceFlagsKey() {\n    return traceFlagsKey;\n  }",
+          "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/69e74ca8c5fc8301814aab3b9966bd26210ba03c/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java"
+        },
+        "reviewed": {
+          "excerpt": "  private ContextDataKeys(String traceIdKey, String spanIdKey, String traceFlags) {\n    this.traceIdKey = traceIdKey;\n    this.spanIdKey = spanIdKey;\n    this.traceFlags = traceFlags;\n  }\n\n  public String getTraceIdKey() {\n    return traceIdKey;\n  }\n\n  public String getSpanIdKey() {\n    return spanIdKey;\n  }\n\n  public String getTraceFlags() {\n    return traceFlags;\n  }",
+          "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2231fe064b9e3b438bb8d5822baba869cc2595c8/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86HsuIA",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2231fe064b9e3b438bb8d5822baba869cc2595c8/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/CommonConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/69e74ca8c5fc8301814aab3b9966bd26210ba03c/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/CommonConfig.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/785c1ecff9a5f338b7b575ddb3aea9de46be85b4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    value = config.getString(oldDeclarativeKey);\n    if (value != null) {\n      if (warnedDeprecatedProperties.add(oldProperty)) {\n        logger.warning(\n            \"The \"\n                + oldProperty\n                + \" setting and the equivalent declarative configuration property\"\n                + \" are deprecated and will be removed in 3.0. Use \"\n                + newProperty\n                + \" or equivalent declarative configuration instead.\");\n      }\n      return value;\n    }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/CommonConfig.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/69e74ca8c5fc8301814aab3b9966bd26210ba03c/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/CommonConfig.java"
+        },
+        "reviewed": {
+          "excerpt": "    value = config.getString(oldDeclarativeKey);\n    if (value != null) {\n      logger.warning(\n          \"The \"\n              + oldProperty\n              + \" setting and the equivalent declarative configuration property\"\n              + \" are deprecated and will be removed in 3.0. Use \"\n              + newProperty\n              + \" or equivalent declarative configuration instead.\");\n      return value;\n    }",
+          "path": "instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/CommonConfig.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2231fe064b9e3b438bb8d5822baba869cc2595c8/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/config/internal/CommonConfig.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86HsuIH",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f536275f41c4b6c41df10990b76e38588494f5d/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f536275f41c4b6c41df10990b76e38588494f5d/instrumentation/log4j/log4j-appender-2.17/library/src/main/java/io/opentelemetry/instrumentation/log4j/appender/v2_17/OpenTelemetryAppender.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/69e74ca8c5fc8301814aab3b9966bd26210ba03c/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/69e74ca8c5fc8301814aab3b9966bd26210ba03c/instrumentation/log4j/log4j-appender-2.17/library/src/main/java/io/opentelemetry/instrumentation/log4j/appender/v2_17/OpenTelemetryAppender.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      ContextDataKeys contextDataKeys = ContextDataKeys.create(openTelemetry);\n      String traceId = contextDataAccessor.getValue(contextData, contextDataKeys.getTraceIdKey());\n      String spanId = contextDataAccessor.getValue(contextData, contextDataKeys.getSpanIdKey());\n      String traceFlags =\n          contextDataAccessor.getValue(contextData, contextDataKeys.getTraceFlagsKey());",
+          "path": "instrumentation/log4j/log4j-appender-2.17/library/src/main/java/io/opentelemetry/instrumentation/log4j/appender/v2_17/OpenTelemetryAppender.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/69e74ca8c5fc8301814aab3b9966bd26210ba03c/instrumentation/log4j/log4j-appender-2.17/library/src/main/java/io/opentelemetry/instrumentation/log4j/appender/v2_17/OpenTelemetryAppender.java"
+        },
+        "reviewed": {
+          "excerpt": "      ContextDataKeys contextDataKeys = ContextDataKeys.create(openTelemetry);\n      String traceId = contextDataAccessor.getValue(contextData, contextDataKeys.getTraceIdKey());\n      String spanId = contextDataAccessor.getValue(contextData, contextDataKeys.getSpanIdKey());\n      String traceFlags =\n          contextDataAccessor.getValue(contextData, contextDataKeys.getTraceFlags());",
+          "path": "instrumentation/log4j/log4j-appender-2.17/library/src/main/java/io/opentelemetry/instrumentation/log4j/appender/v2_17/OpenTelemetryAppender.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f536275f41c4b6c41df10990b76e38588494f5d/instrumentation/log4j/log4j-appender-2.17/library/src/main/java/io/opentelemetry/instrumentation/log4j/appender/v2_17/OpenTelemetryAppender.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Hs0xB",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/785c1ecff9a5f338b7b575ddb3aea9de46be85b4/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/69e74ca8c5fc8301814aab3b9966bd26210ba03c/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c0ffb4878c496003025c3327b7fd562af843d622"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    value = ConfigPropertiesUtil.getString(oldProperty);\n    if (value != null) {\n      logDeprecationWarning(\n          oldProperty,\n          \"The '\"\n              + oldProperty\n              + \"' system property is deprecated and will be removed in 3.0. Use '\"\n              + newProperty\n              + \"' instead.\");\n      return value;\n    }\n    return defaultValue;\n  }\n\n  private static void logDeprecationWarning(String deprecatedProperty, String message) {\n    if (warnedDeprecatedProperties.add(deprecatedProperty)) {\n      logger.warning(message);\n    }\n  }",
+          "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/69e74ca8c5fc8301814aab3b9966bd26210ba03c/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java"
+        },
+        "reviewed": {
+          "excerpt": "    value = ConfigPropertiesUtil.getString(oldProperty);\n    if (value != null) {\n      logger.warning(\n          \"The '\"\n              + oldProperty\n              + \"' system property is deprecated and will be removed in 3.0. Use '\"\n              + newProperty\n              + \"' instead.\");\n      return value;\n    }\n    return defaultValue;\n  }",
+          "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/785c1ecff9a5f338b7b575ddb3aea9de46be85b4/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86HtobS",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/785c1ecff9a5f338b7b575ddb3aea9de46be85b4/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/69e74ca8c5fc8301814aab3b9966bd26210ba03c/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c0ffb4878c496003025c3327b7fd562af843d622"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    value = config.getString(oldDeclarativeKey);\n    if (value != null) {\n      logDeprecationWarning(\n          oldProperty,\n          \"The \"\n              + oldProperty\n              + \" setting and the equivalent declarative configuration property\"\n              + \" are deprecated and will be removed in 3.0. Use \"\n              + newProperty\n              + \" or equivalent declarative configuration instead.\");\n      return value;\n    }",
+          "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/69e74ca8c5fc8301814aab3b9966bd26210ba03c/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java"
+        },
+        "reviewed": {
+          "excerpt": "    value = config.getString(oldDeclarativeKey);\n    if (value != null) {\n      logger.warning(\n          \"The \"\n              + oldProperty\n              + \" setting and the equivalent declarative configuration property\"\n              + \" are deprecated and will be removed in 3.0. Use \"\n              + newProperty\n              + \" or equivalent declarative configuration instead.\");\n      return value;\n    }",
+          "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/785c1ecff9a5f338b7b575ddb3aea9de46be85b4/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86HtobZ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/785c1ecff9a5f338b7b575ddb3aea9de46be85b4/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/69e74ca8c5fc8301814aab3b9966bd26210ba03c/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c0ffb4878c496003025c3327b7fd562af843d622"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    value = ConfigPropertiesUtil.getString(oldProperty);\n    if (value != null) {\n      logDeprecationWarning(\n          oldProperty,\n          \"The '\"\n              + oldProperty\n              + \"' system property is deprecated and will be removed in 3.0. Use '\"\n              + newProperty\n              + \"' instead.\");\n      return value;\n    }\n    return defaultValue;\n  }\n\n  private static void logDeprecationWarning(String deprecatedProperty, String message) {\n    if (warnedDeprecatedProperties.add(deprecatedProperty)) {\n      logger.warning(message);\n    }\n  }",
+          "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/69e74ca8c5fc8301814aab3b9966bd26210ba03c/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java"
+        },
+        "reviewed": {
+          "excerpt": "    value = ConfigPropertiesUtil.getString(oldProperty);\n    if (value != null) {\n      logger.warning(\n          \"The '\"\n              + oldProperty\n              + \"' system property is deprecated and will be removed in 3.0. Use '\"\n              + newProperty\n              + \"' instead.\");\n      return value;\n    }\n    return defaultValue;\n  }",
+          "path": "instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/785c1ecff9a5f338b7b575ddb3aea9de46be85b4/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Htobd",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c0ffb4878c496003025c3327b7fd562af843d622/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/logging/LogbackAppenderInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/69e74ca8c5fc8301814aab3b9966bd26210ba03c/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/logging/LogbackAppenderInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1afd9c9083cfa78303125bb1e9d7c099f47b0bb6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static void addOpenTelemetryAppender(\n      ApplicationEnvironmentPreparedEvent applicationEnvironmentPreparedEvent) {\n    ch.qos.logback.classic.Logger logbackLogger =\n        (ch.qos.logback.classic.Logger)\n            LoggerFactory.getILoggerFactory().getLogger(Logger.ROOT_LOGGER_NAME);\n    OpenTelemetryAppender openTelemetryAppender = new OpenTelemetryAppender();\n    initializeOpenTelemetryAppenderFromProperties(\n        applicationEnvironmentPreparedEvent, openTelemetryAppender);\n    openTelemetryAppender.start();\n    logbackLogger.addAppender(openTelemetryAppender);\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/logging/LogbackAppenderInstaller.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/69e74ca8c5fc8301814aab3b9966bd26210ba03c/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/logging/LogbackAppenderInstaller.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static void addOpenTelemetryAppender(\n      ApplicationEnvironmentPreparedEvent applicationEnvironmentPreparedEvent) {\n    ch.qos.logback.classic.Logger logger =\n        (ch.qos.logback.classic.Logger)\n            LoggerFactory.getILoggerFactory().getLogger(Logger.ROOT_LOGGER_NAME);\n    OpenTelemetryAppender openTelemetryAppender = new OpenTelemetryAppender();\n    initializeOpenTelemetryAppenderFromProperties(\n        applicationEnvironmentPreparedEvent, openTelemetryAppender);\n    openTelemetryAppender.start();\n    logger.addAppender(openTelemetryAppender);\n  }",
+          "path": "instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/logging/LogbackAppenderInstaller.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c0ffb4878c496003025c3327b7fd562af843d622/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/logging/LogbackAppenderInstaller.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86HtsdI",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c0ffb4878c496003025c3327b7fd562af843d622/instrumentation/log4j/log4j-appender-2.17/library/src/main/java/io/opentelemetry/instrumentation/log4j/appender/v2_17/OpenTelemetryAppender.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c0ffb4878c496003025c3327b7fd562af843d622/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/69e74ca8c5fc8301814aab3b9966bd26210ba03c/instrumentation/log4j/log4j-appender-2.17/library/src/main/java/io/opentelemetry/instrumentation/log4j/appender/v2_17/OpenTelemetryAppender.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/69e74ca8c5fc8301814aab3b9966bd26210ba03c/instrumentation/log4j/log4j-context-data/log4j-context-data-2.17/library-autoconfigure/src/main/java/io/opentelemetry/instrumentation/log4j/contextdata/v2_17/internal/ContextDataKeys.java"
+      ],
+      "id": "PRRT_kwDODJKVX86HtsdW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/becb15fbef09d36289a261e7a51842b2214b4569/instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/69e74ca8c5fc8301814aab3b9966bd26210ba03c/instrumentation/spring/spring-boot-autoconfigure/src/main/resources/META-INF/additional-spring-configuration-metadata.json",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/69e74ca8c5fc8301814aab3b9966bd26210ba03c",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/becb15fbef09d36289a261e7a51842b2214b4569/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/logging/LogbackAppenderInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/69e74ca8c5fc8301814aab3b9966bd26210ba03c/instrumentation/spring/spring-boot-autoconfigure/src/main/java/io/opentelemetry/instrumentation/spring/autoconfigure/internal/instrumentation/logging/LogbackAppenderInstaller.java"
+      ],
+      "id": "PRRT_kwDODJKVX86I__4c",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "head": "20161ce621b29d24239275f438eed1ad2eb3f5b2",
+  "merge": "a5356e5aeb26f19f64bd4deee670772a989fec64",
+  "merged": "2026-12-01T20:24:53Z",
+  "missing_roots": 0,
+  "number": 21751,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "A callback-free retry nested inside an active batch still leaves a spanless invocation above the enclosing invocation. With `intercept(outer) → intercept(inner) → failure(inner) → intercept(inner) → success(outer)`, the final callback removes only the retry, leaving the outer span and scope open and its records retained. Match completion to its owning invocation while cleaning up abandoned retries, and add a regression for this combined sequence.",
+      "created": "2026-12-01T06:14:30Z",
+      "hunk": "@@ -50,7 +50,9 @@ public ConsumerRecords<K, V> intercept(ConsumerRecords<K, V> records, Consumer<K\n     try {\n       ConsumerRecords<K, V> result =\n           decorated == null ? records : decorated.intercept(records, consumer);\n-      if (result == null || context == null) {\n+      // In-memory retries can lack a completion callback. Retain a spanless invocation only\n+      // when its completion could otherwise consume an enclosing invocation.\n+      if (result == null || (context == null && invocation.previous == null)) {",
+      "id": "PRRT_kwDODJKVX8695d7B",
+      "opened": "2026-12-01T06:14:30Z",
+      "path": "instrumentation/spring/spring-kafka-2.7/library/src/main/java/io/opentelemetry/instrumentation/spring/kafka/v2_7/InstrumentedBatchInterceptor.java",
+      "replies": [],
+      "reviewed": "f9af8d00db9fd7022ec078686a94be4c1abe69da",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21751#discussion_r4750044710"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Narrow this existing PR #21751 to the Kafka iterator parent-context fix only. Update its existing head `open-telemetry/opentelemetry-java-instrumentation:otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-ae78c70b98f0205097107ae73dab3b568d9503ebb35f77adfa6549bc000e7a0f` directly. Keep any platform-assigned follow-up branch if GitHub creates one; do not rename, create a replacement branch or open a separate PR as a workaround.\n\nKeep the `TracingIterator` and `TracingIteratorTest` changes. Each `next()` resolves the fallback from the current context after closing the preceding record's scope, while the saved poll context still takes precedence. Keep the tests for delayed `next()` and `forEachRemaining()` traversal and different ambient parents per record. Preserve ownership and suppression behavior.\n\nRemove this PR's changes to Spring Kafka's `InstrumentedBatchInterceptor` and `SpringKafkaInterceptorTest`, including the nested completion and callback-free retry tests and their now-unused imports. Also remove this PR's nested-completion rewrite in `.github/instructions/messaging.instructions.md`; the base already documents resolving the processing parent at traversal entry. Restore only this PR's edits relative to its comparison base, retaining unrelated upstream changes, including #21757. Do not fix the deferred Spring issue here. The resulting PR diff should contain only the Kafka iterator and its tests. Run the targeted `TracingIteratorTest` suite. Do not merge the PR.",
+      "created": "2026-12-01T18:16:47Z",
+      "hunk": "@@ -50,7 +50,9 @@ public ConsumerRecords<K, V> intercept(ConsumerRecords<K, V> records, Consumer<K\n     try {\n       ConsumerRecords<K, V> result =\n           decorated == null ? records : decorated.intercept(records, consumer);\n-      if (result == null || context == null) {\n+      // In-memory retries can lack a completion callback. Retain a spanless invocation only\n+      // when its completion could otherwise consume an enclosing invocation.\n+      if (result == null || (context == null && invocation.previous == null)) {",
+      "id": "PRRT_kwDODJKVX86-NwcI",
+      "opened": "2026-12-01T18:16:47Z",
+      "path": "instrumentation/spring/spring-kafka-2.7/library/src/main/java/io/opentelemetry/instrumentation/spring/kafka/v2_7/InstrumentedBatchInterceptor.java",
+      "replies": [
+        {
+          "at": "2026-12-01T18:25:26Z",
+          "body": "Done in 6e1069c2. `TracingIteratorTest` passes; the merge result retains #21757 and changes only the iterator and its tests. CodeQL analysis was skipped because its database was too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21751#discussion_r4758905824"
+        }
+      ],
+      "reviewed": "f9af8d00db9fd7022ec078686a94be4c1abe69da",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21751#discussion_r4758790045"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Apply the saved poll-context optimization directly to PR #21751 on its existing head `open-telemetry/opentelemetry-java-instrumentation:otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-ae78c70b98f0205097107ae73dab3b568d9503ebb35f77adfa6549bc000e7a0f`. Keep any platform-assigned follow-up branch if GitHub creates one; do not rename, create a replacement branch, or open a separate PR as a workaround.\n\nIn `TracingIterator`, read `consumerContext.getContext()` into a constructor local named `receiveContext`. If non-null, sanitize it once with `KafkaConsumerContextUtil.withoutLeakedProcessSpan(receiveContext)` and store it in a nullable final `receiveParentContext` field; leave that field null if there was no saved context. Do not capture the ambient context in the constructor. In `next()`, after closing the previous record's scope, reuse the cached field if non-null; otherwise resolve `KafkaConsumerContextUtil.withoutLeakedProcessSpan(Context.current())` for that record. Use `receiveParentContext != null` as the existing saved-poll-context provenance check. Preserve poll-context precedence, ownership and suppression, traversal semantics, and the behavior of `withoutLeakedProcessSpan` itself.\n\nKeep this change scoped to the Kafka iterator and retain the existing regression tests. Run the targeted `TracingIteratorTest` suite. Leave Spring Kafka and the messaging instructions unchanged, and do not merge the PR.",
+      "created": "2026-12-01T18:48:10Z",
+      "hunk": "@@ -76,6 +69,11 @@ public ConsumerRecord<K, V> next() {\n     // in case they didn't call hasNext()...\n     closeScopeAndEndSpan();\n \n+    Context receiveContext = consumerContext.getContext();",
+      "id": "PRRT_kwDODJKVX86-OsfT",
+      "opened": "2026-12-01T18:48:10Z",
+      "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/main/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/TracingIterator.java",
+      "replies": [
+        {
+          "at": "2026-12-01T19:00:10Z",
+          "body": "Done in 4fcf5470. `TracingIteratorTest` passes. CodeQL analysis was skipped because the database was too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21751#discussion_r4759346556"
+        }
+      ],
+      "reviewed": "6e1069c2aa32dc88e82be974f3f9bb06aa12ee4b",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21751#discussion_r4759192623"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Simplify `TracingIteratorTest.java` on this existing PR #21751. Update `open-telemetry/opentelemetry-java-instrumentation:otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-ae78c70b98f0205097107ae73dab3b568d9503ebb35f77adfa6549bc000e7a0f` directly. Keep any platform-assigned follow-up branch if GitHub creates one; do not rename, create a replacement branch, or open a separate PR as a workaround.\n\nKeep `resolvesAmbientParentForEachRecord` and its two distinct traversal parents, including `hasNext()` inside each parent scope to end the Process span. Replace the boolean-parameterized `resolvesAmbientParentAtProcessingEntry` with one plain test of saved poll context precedence: save a poll parent in the `KafkaConsumerContext` supplied to `TracingIterator.wrap`, traverse while a different application span is current, and assert the resulting `process orders` span is a child of the saved poll parent, not the active application span. Use the existing real instrumenter and exported trace assertions. A plain `forEachRemaining()` in this new case is fine if it keeps the callback's existing child-span and context-restoration assertions without duplicating setup. Remove unused imports and parameterization. Keep this update test-only: do not modify `TracingIterator`, production code, Spring Kafka, or instructions. Run the targeted `TracingIteratorTest` suite. Do not merge the PR.",
+      "created": "2026-12-01T19:28:30Z",
+      "hunk": "@@ -0,0 +1,111 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.instrumentation.kafkaclients.common.v0_11.internal;\n+\n+import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.assertThat;\n+import static java.util.Arrays.asList;\n+import static java.util.Collections.singletonList;\n+\n+import io.opentelemetry.context.Context;\n+import io.opentelemetry.instrumentation.api.instrumenter.Instrumenter;\n+import io.opentelemetry.instrumentation.testing.junit.InstrumentationExtension;\n+import io.opentelemetry.instrumentation.testing.junit.LibraryInstrumentationExtension;\n+import java.util.Iterator;\n+import org.apache.kafka.clients.consumer.ConsumerRecord;\n+import org.junit.jupiter.api.Test;\n+import org.junit.jupiter.api.extension.RegisterExtension;\n+import org.junit.jupiter.params.ParameterizedTest;\n+import org.junit.jupiter.params.provider.ValueSource;\n+\n+class TracingIteratorTest {\n+\n+  @RegisterExtension\n+  static final InstrumentationExtension testing = LibraryInstrumentationExtension.create();\n+\n+  private final Instrumenter<KafkaProcessRequest, Void> instrumenter =\n+      new KafkaInstrumenterFactory(\n+              testing.getOpenTelemetry(), \"io.opentelemetry.kafka-clients-common-0.11\")\n+          .createConsumerProcessInstrumenter();\n+\n+  @ParameterizedTest\n+  @ValueSource(booleans = {false, true})\n+  void resolvesAmbientParentAtProcessingEntry(boolean forEachRemaining) {",
+      "id": "PRRT_kwDODJKVX86-P5oE",
+      "opened": "2026-12-01T19:28:30Z",
+      "path": "instrumentation/kafka/kafka-clients/kafka-clients-common-0.11/library/src/test/java/io/opentelemetry/instrumentation/kafkaclients/common/v0_11/internal/TracingIteratorTest.java",
+      "replies": [
+        {
+          "at": "2026-12-01T19:37:57Z",
+          "body": "Done in e1e23cf5. The targeted `TracingIteratorTest` suite passes.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21751#discussion_r4759841474"
+        }
+      ],
+      "reviewed": "4fcf54703a8c02f7d7322ed6dd371fcac75cb1e1",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21751#discussion_r4759719349"
+    }
+  ]
+}

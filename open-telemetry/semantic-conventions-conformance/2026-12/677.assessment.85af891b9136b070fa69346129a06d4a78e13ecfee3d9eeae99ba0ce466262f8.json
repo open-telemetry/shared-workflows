@@ -1,0 +1,184 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "de04629f0d268f91198f00107cdb0d3b08a445b303b74f61695222ed93b26232",
+  "input_digest": "85af891b9136b070fa69346129a06d4a78e13ecfee3d9eeae99ba0ce466262f8",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d646ef8d84c6669363676a982cfa6e9920605aed/scenarios/rpc/java/grpc/scenarios/src/main/java/io/opentelemetry/conformance/rpc/GrpcWorkload.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c08c822374d4fefde39965b016c786b155161955/scenarios/rpc/java/grpc/scenarios/src/main/java/io/opentelemetry/conformance/rpc/GrpcWorkload.java"
+      ],
+      "id": "PRRT_kwDOTuzK5c7EKq-b",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c7EK5SE",
+      "kind": null,
+      "original": "PRRT_kwDOTuzK5c7EKq-b",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d646ef8d84c6669363676a982cfa6e9920605aed/tools/report/tests/test_discover.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c08c822374d4fefde39965b016c786b155161955/tools/report/tests/test_discover.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/c93effa548902b5b4993a432ac333b9b6756935b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@pytest.mark.parametrize(\n    (\"domain\", \"library\", \"side\"),\n    [\n        (\"http\", \"okhttp\", \"client\"),\n        (\"rpc\", \"grpc\", \"server\"),\n    ],\n)\ndef test_the_side_segment_is_recognised(\n    tmp_path: Path, domain: str, library: str, side: str\n) -> None:\n    write_target(\n        tmp_path, f\"{domain}/java/{library}/opentelemetry-javaagent/{side}\"\n    )\n    (target,) = discover(tmp_path)\n    assert (target.domain, target.language, target.side) == (domain, \"java\", side)\n    assert target.library == library\n    assert target.instrumentation == \"opentelemetry-javaagent\"",
+          "path": "tools/report/tests/test_discover.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c08c822374d4fefde39965b016c786b155161955/tools/report/tests/test_discover.py"
+        },
+        "reviewed": {
+          "excerpt": "@pytest.mark.parametrize(\n    (\"identifier\", \"domain\"),\n    [\n        (\"http/java/okhttp/opentelemetry-javaagent/client\", \"http\"),\n        (\"rpc/java/grpc/opentelemetry-javaagent/server\", \"rpc\"),\n    ],\n)\ndef test_the_side_segment_is_recognised(\n    tmp_path: Path, identifier: str, domain: str\n) -> None:\n    write_target(tmp_path, identifier)\n    (target,) = discover(tmp_path)\n    assert (target.domain, target.language, target.side) == (\n        domain,\n        \"java\",\n        identifier.split(\"/\")[-1],\n    )\n    assert target.library == identifier.split(\"/\")[-3]\n    assert target.instrumentation == identifier.split(\"/\")[-2]",
+          "path": "tools/report/tests/test_discover.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/d646ef8d84c6669363676a982cfa6e9920605aed/tools/report/tests/test_discover.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7ELBXk",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c93effa548902b5b4993a432ac333b9b6756935b/tools/report/tests/test_discover.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c08c822374d4fefde39965b016c786b155161955/tools/report/tests/test_discover.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/9bcde534f5ccfb7bf7181a696393996b9a3e5a59"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "@pytest.mark.parametrize(\n    (\"domain\", \"library\", \"side\"),\n    [\n        (\"http\", \"okhttp\", \"client\"),\n        (\"rpc\", \"grpc\", \"server\"),\n    ],\n)\ndef test_the_side_segment_is_recognised(\n    tmp_path: Path, domain: str, library: str, side: str\n) -> None:\n    write_target(\n        tmp_path, f\"{domain}/java/{library}/opentelemetry-javaagent/{side}\"\n    )\n    (target,) = discover(tmp_path)\n    assert (target.domain, target.language, target.side) == (domain, \"java\", side)\n    assert target.library == library\n    assert target.instrumentation == \"opentelemetry-javaagent\"",
+          "path": "tools/report/tests/test_discover.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c08c822374d4fefde39965b016c786b155161955/tools/report/tests/test_discover.py"
+        },
+        "reviewed": {
+          "excerpt": "@pytest.mark.parametrize(\n    (\"identifier\", \"domain\"),\n    [\n        (\"http/java/okhttp/opentelemetry-javaagent/client\", \"http\"),\n        (\"rpc/java/grpc/opentelemetry-javaagent/server\", \"rpc\"),\n    ],\n)\ndef test_the_side_segment_is_recognised(\n    tmp_path: Path, identifier: str, domain: str\n) -> None:\n    write_target(tmp_path, identifier)\n    (target,) = discover(tmp_path)\n    assert (target.domain, target.language, target.side) == (\n        domain,\n        \"java\",\n        identifier.rsplit(\"/\", 1)[-1],\n    )\n    assert target.library == identifier.split(\"/\")[-3]\n    assert target.instrumentation == identifier.split(\"/\")[-2]",
+          "path": "tools/report/tests/test_discover.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c93effa548902b5b4993a432ac333b9b6756935b/tools/report/tests/test_discover.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7EMNy5",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c93effa548902b5b4993a432ac333b9b6756935b/scenarios/rpc/java/grpc/scenarios/src/main/java/io/opentelemetry/conformance/rpc/GrpcScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c93effa548902b5b4993a432ac333b9b6756935b/scenarios/rpc/java/grpc/opentelemetry-library/src/main/java/GrpcLibraryScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c08c822374d4fefde39965b016c786b155161955/scenarios/rpc/java/grpc/scenarios/src/main/java/io/opentelemetry/conformance/rpc/GrpcScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c08c822374d4fefde39965b016c786b155161955/scenarios/rpc/java/grpc/opentelemetry-library/src/main/java/GrpcLibraryScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/b2a187912917d432e65d96f647d6800864d18370"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static void server(UnaryOperator<ServerBuilder<?>> customize) throws Exception {\n    ExecutorService executor = Executors.newSingleThreadExecutor();\n    try {\n      Server server =\n          GrpcWorkload.startServer(builder -> customize.apply(builder).executor(executor));\n      try {\n        Process peer = peer(\"peer-client\", Integer.toString(server.getPort()));\n        finish(peer);\n      } finally {\n        if (!server.shutdownNow().awaitTermination(10, TimeUnit.SECONDS)) {\n          throw new IllegalStateException(\"gRPC server did not terminate\");\n        }\n      }\n\n      // Transport termination does not wait for queued call completion callbacks.\n      executor.shutdown();\n      if (!executor.awaitTermination(10, TimeUnit.SECONDS)) {\n        throw new IllegalStateException(\"gRPC server callbacks did not finish\");\n      }\n    } finally {\n      if (!executor.isTerminated()) {\n        executor.shutdownNow();\n      }\n    }\n  }",
+          "path": "scenarios/rpc/java/grpc/scenarios/src/main/java/io/opentelemetry/conformance/rpc/GrpcScenario.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c08c822374d4fefde39965b016c786b155161955/scenarios/rpc/java/grpc/scenarios/src/main/java/io/opentelemetry/conformance/rpc/GrpcScenario.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static void server(UnaryOperator<ServerBuilder<?>> customize) throws Exception {\n    Server server = GrpcWorkload.startServer(customize);\n    try {\n      Process peer = peer(\"peer-client\", Integer.toString(server.getPort()));\n      finish(peer);\n    } finally {\n      server.shutdownNow().awaitTermination(10, TimeUnit.SECONDS);\n    }\n  }",
+          "path": "scenarios/rpc/java/grpc/scenarios/src/main/java/io/opentelemetry/conformance/rpc/GrpcScenario.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c93effa548902b5b4993a432ac333b9b6756935b/scenarios/rpc/java/grpc/scenarios/src/main/java/io/opentelemetry/conformance/rpc/GrpcScenario.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7EMNym",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c93effa548902b5b4993a432ac333b9b6756935b/scenarios/rpc/java/grpc/scenarios/src/main/java/io/opentelemetry/conformance/rpc/GrpcScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c08c822374d4fefde39965b016c786b155161955/scenarios/rpc/java/grpc/scenarios/src/main/java/io/opentelemetry/conformance/rpc/GrpcScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/1ec1b85dd42e2a1a0d4541a5603fbf8604b412fc"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      System.out.println(server.getPort());\n      System.out.flush();\n      ScenarioLifecycle.waitForEof();",
+          "path": "scenarios/rpc/java/grpc/scenarios/src/main/java/io/opentelemetry/conformance/rpc/GrpcScenario.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c08c822374d4fefde39965b016c786b155161955/scenarios/rpc/java/grpc/scenarios/src/main/java/io/opentelemetry/conformance/rpc/GrpcScenario.java"
+        },
+        "reviewed": {
+          "excerpt": "      System.out.println(server.getPort());\n      System.out.flush();\n      System.in.read();",
+          "path": "scenarios/rpc/java/grpc/scenarios/src/main/java/io/opentelemetry/conformance/rpc/GrpcScenario.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c93effa548902b5b4993a432ac333b9b6756935b/scenarios/rpc/java/grpc/scenarios/src/main/java/io/opentelemetry/conformance/rpc/GrpcScenario.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7EMNyq",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c93effa548902b5b4993a432ac333b9b6756935b/scenarios/rpc/java/grpc/scenarios/src/main/java/io/opentelemetry/conformance/rpc/GrpcWorkload.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c08c822374d4fefde39965b016c786b155161955/scenarios/rpc/java/grpc/scenarios/src/main/java/io/opentelemetry/conformance/rpc/GrpcWorkload.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/44328f1fb11eb96130e5a672d20f12999046bca8"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    try {\n      byte[] request = \"hello\".getBytes(StandardCharsets.UTF_8);\n      byte[] response =\n          ClientCalls.blockingUnaryCall(\n              channel,\n              SUCCESS,\n              io.grpc.CallOptions.DEFAULT.withDeadlineAfter(10, TimeUnit.SECONDS),\n              request);\n      if (!java.util.Arrays.equals(request, response)) {\n        throw new AssertionError(\"incorrect echo response\");\n      }\n      try {\n        ClientCalls.blockingUnaryCall(\n            channel,\n            FAILURE,\n            io.grpc.CallOptions.DEFAULT.withDeadlineAfter(10, TimeUnit.SECONDS),\n            request);",
+          "path": "scenarios/rpc/java/grpc/scenarios/src/main/java/io/opentelemetry/conformance/rpc/GrpcWorkload.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c08c822374d4fefde39965b016c786b155161955/scenarios/rpc/java/grpc/scenarios/src/main/java/io/opentelemetry/conformance/rpc/GrpcWorkload.java"
+        },
+        "reviewed": {
+          "excerpt": "    try {\n      Channel timedChannel = channel;\n      byte[] request = \"hello\".getBytes(StandardCharsets.UTF_8);\n      byte[] response =\n          ClientCalls.blockingUnaryCall(\n              timedChannel,\n              SUCCESS,\n              io.grpc.CallOptions.DEFAULT.withDeadlineAfter(10, TimeUnit.SECONDS),\n              request);\n      if (!java.util.Arrays.equals(request, response)) {\n        throw new AssertionError(\"incorrect echo response\");\n      }\n      try {\n        ClientCalls.blockingUnaryCall(\n            timedChannel,\n            FAILURE,\n            io.grpc.CallOptions.DEFAULT.withDeadlineAfter(10, TimeUnit.SECONDS),\n            request);",
+          "path": "scenarios/rpc/java/grpc/scenarios/src/main/java/io/opentelemetry/conformance/rpc/GrpcWorkload.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c93effa548902b5b4993a432ac333b9b6756935b/scenarios/rpc/java/grpc/scenarios/src/main/java/io/opentelemetry/conformance/rpc/GrpcWorkload.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7EMNyv",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c93effa548902b5b4993a432ac333b9b6756935b/tools/rpc/runner/tests/test_rpc_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c08c822374d4fefde39965b016c786b155161955/tools/rpc/runner/tests/test_rpc_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/c022a2192fde38cb15dc56db4f087a1027dd048c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    span = model[\"spans\"][span_type]\n    assert span[\"kind\"] == kind\n    assert span[\"attributes\"][\"rpc.system.name\"] == \"required\"",
+          "path": "tools/rpc/runner/tests/test_rpc_model.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c08c822374d4fefde39965b016c786b155161955/tools/rpc/runner/tests/test_rpc_model.py"
+        },
+        "reviewed": {
+          "excerpt": "    span = model[\"spans\"][span_type]\n    assert span[\"kind\"] == kind\n    assert span[\"attributes\"][\"rpc.system.name\"] == \"required\"\n    assert (\n        span[\"attributes\"][\"rpc.method\"]\n        == \"conditionally_required_conditional\"\n    )",
+          "path": "tools/rpc/runner/tests/test_rpc_model.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c93effa548902b5b4993a432ac333b9b6756935b/tools/rpc/runner/tests/test_rpc_model.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7EMNzE",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

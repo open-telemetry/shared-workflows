@@ -1,0 +1,34 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "85a93958fc2c32188c9a1a641099bbd771d377f8b8469fafe3501088f6d82665",
+  "input_digest": "bbfb3f30c5b8fe6a1ba2e02f57c1bc88779633630a8be2dadecb4e430aa85363",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b8258921b6ce8727719f7a944fe12d2ba500060a/instrumentation/netty/netty-common-4.0/library/src/test/java/io/opentelemetry/instrumentation/netty/common/v4_0/internal/client/NettySocketAddressTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d075a021e20bcc300239b85960dda567ccdfc9ce/instrumentation/netty/netty-common-4.0/library/src/test/java/io/opentelemetry/instrumentation/netty/common/v4_0/internal/client/NettySocketAddressTest.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    when(channel.remoteAddress()).thenReturn(null);\n\n    NettyHttpClientAttributesGetter clientGetter = new NettyHttpClientAttributesGetter();\n    assertThat(clientGetter.getNetworkPeerSocketAddress(request, null)).isSameAs(peer);\n    assertThat(clientGetter.getNetworkTransport(request, null)).isEqualTo(\"unix\");\n\n    NettyHttpServerAttributesGetter serverGetter = new NettyHttpServerAttributesGetter();\n    assertThat(serverGetter.getNetworkPeerSocketAddress(request, null)).isSameAs(peer);\n    assertThat(serverGetter.getNetworkTransport(request, null)).isEqualTo(\"unix\");",
+          "path": "instrumentation/netty/netty-common-4.0/library/src/test/java/io/opentelemetry/instrumentation/netty/common/v4_0/internal/client/NettySocketAddressTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d075a021e20bcc300239b85960dda567ccdfc9ce/instrumentation/netty/netty-common-4.0/library/src/test/java/io/opentelemetry/instrumentation/netty/common/v4_0/internal/client/NettySocketAddressTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    when(channel.remoteAddress()).thenReturn(null);\n\n    NettyHttpClientAttributesGetter clientGetter = new NettyHttpClientAttributesGetter();\n    AttributesBuilder attributes = Attributes.builder();\n    NetworkAttributesExtractor.create(clientGetter)\n        .onEnd(attributes, Context.root(), request, null, null);\n    assertThat(attributes.build())\n        .containsOnly(\n            entry(NETWORK_PEER_ADDRESS, \"peer.sock\"),\n            entry(NETWORK_TRANSPORT, \"unix\"),\n            entry(NETWORK_PROTOCOL_NAME, \"http\"),\n            entry(NETWORK_PROTOCOL_VERSION, \"1.1\"));\n\n    NettyHttpServerAttributesGetter serverGetter = new NettyHttpServerAttributesGetter();\n    assertThat(serverGetter.getNetworkPeerSocketAddress(request, null)).isSameAs(peer);\n    assertThat(serverGetter.getNetworkTransport(request, null)).isEqualTo(\"unix\");",
+          "path": "instrumentation/netty/netty-common-4.0/library/src/test/java/io/opentelemetry/instrumentation/netty/common/v4_0/internal/client/NettySocketAddressTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b8258921b6ce8727719f7a944fe12d2ba500060a/instrumentation/netty/netty-common-4.0/library/src/test/java/io/opentelemetry/instrumentation/netty/common/v4_0/internal/client/NettySocketAddressTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX864uT0O",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

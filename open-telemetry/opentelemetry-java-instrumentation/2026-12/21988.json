@@ -1,0 +1,88 @@
+{
+  "head": "0b5a0a861bec203d81598e49de52c0f817f20367",
+  "merge": "b71ddf8c5cfd9ca453818afe39791e6e31345d74",
+  "merged": "2026-12-15T13:22:10Z",
+  "missing_roots": 0,
+  "number": 21988,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** Removing the `UNKNOWN..UNSUPPORTED_CLIENT_TYPE` range check lets the peer choose `rpc.status_code` and, after this PR, `error.type` too. The remote side can send any `i32`, and each value becomes its own attribute value on spans and on the `rpc.client.call.duration` metric.\n\n**Why:** In Thrift 0.13, `TApplicationException.read` sets `type_` to whatever `iprot.readI32()` returns, with no validation: https://github.com/apache/thrift/blob/v0.13.0/lib/java/src/org/apache/thrift/TApplicationException.java#L93-L122. `TServiceClient.receiveBase` calls `read` for every `EXCEPTION` reply: https://github.com/apache/thrift/blob/v0.13.0/lib/java/src/org/apache/thrift/TServiceClient.java#L78-L82. Thrift defines only codes 0 through 10. Both attributes are recorded as metric attributes: https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bdf4472f8a87d20a5c718b11e254932735f15ba3/instrumentation-api-incubator/src/main/java/io/opentelemetry/instrumentation/api/incubator/semconv/rpc/RpcMetricsAdvice.java#L27-L40. RPC semconv 1.45.0 says `error.type` SHOULD have low cardinality, and the repository's emitted-telemetry rules require a bounded value source. The base branch returned null for undefined codes and tested `-1`, `11`, and `Integer.MAX_VALUE`. With the range check restored, `getErrorType` falls back to `TApplicationException`'s class name for undefined codes. The `\"11,11\"` test case would then need to expect `null` and the class name.\n\n```suggestion\n  @Nullable\n  private static String getApplicationExceptionStatus(@Nullable Throwable error) {\n    if (error instanceof TApplicationException) {\n      int code = ((TApplicationException) error).getType();\n      if (code >= TApplicationException.UNKNOWN\n          && code <= TApplicationException.UNSUPPORTED_CLIENT_TYPE) {\n        return Integer.toString(code);\n      }\n    }\n    return null;\n  }\n```",
+      "created": "2026-12-14T01:40:09Z",
+      "hunk": "@@ -79,4 +76,12 @@ public String getErrorType(\n     }\n     return error == null ? null : error.getClass().getName();\n   }\n+\n+  @Nullable\n+  private static String getApplicationExceptionStatus(@Nullable Throwable error) {\n+    if (error instanceof TApplicationException) {\n+      return Integer.toString(((TApplicationException) error).getType());\n+    }\n+    return null;\n+  }",
+      "id": "PRRT_kwDODJKVX87Dlqlh",
+      "opened": "2026-12-14T01:40:09Z",
+      "path": "instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ThriftRpcAttributesGetter.java",
+      "replies": [
+        {
+          "at": "2026-12-15T01:47:21Z",
+          "body": "Restored the `0–10` bounds check in `0b5a0a86`. Defined codes still emit numeric values for both attributes. Undefined codes omit `rpc.status_code` and fall back to the exception class for `error.type`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21988#discussion_r4923047637"
+        }
+      ],
+      "reviewed": "bdf4472f8a87d20a5c718b11e254932735f15ba3",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21988#discussion_r4907445407"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "Wondering whether it would be better to use descriptive names instead of numeric error codes. For example grpc instrumenation used enum constant names instead of numeric codes. ",
+      "created": "2026-12-14T07:40:10Z",
+      "hunk": "@@ -79,4 +76,12 @@ public String getErrorType(\n     }\n     return error == null ? null : error.getClass().getName();\n   }\n+\n+  @Nullable\n+  private static String getApplicationExceptionStatus(@Nullable Throwable error) {\n+    if (error instanceof TApplicationException) {\n+      return Integer.toString(((TApplicationException) error).getType());",
+      "id": "PRRT_kwDODJKVX87Dq8_6",
+      "opened": "2026-12-14T07:40:10Z",
+      "path": "instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ThriftRpcAttributesGetter.java",
+      "replies": [],
+      "reviewed": "bdf4472f8a87d20a5c718b11e254932735f15ba3",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21988#discussion_r4909669407"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update PR #21988 directly on `open-telemetry/opentelemetry-java-instrumentation:trask-error-classification-guidance` to keep Thrift application exception telemetry bounded, as discussed in https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21988#discussion_r4907445407. Do not create a follow-up PR as a workaround. If GitHub assigns a follow-up branch, keep that branch; do not rename or replace it.\n\nIn `instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ThriftRpcAttributesGetter.java`, restore the inclusive `TApplicationException.UNKNOWN` through `TApplicationException.UNSUPPORTED_CLIENT_TYPE` bounds check in the shared `getApplicationExceptionStatus` helper. Defined codes should still be numeric strings for both `rpc.status_code` and `error.type`. For an undefined code, omit `rpc.status_code` and fall back to the exception class for `error.type`. Do not clamp codes, widen the range, use reflection, or change transport exception handling.\n\nIn the corresponding `ThriftRpcAttributesGetterTest`, replace the `11,11` expectation with coverage that checks the omitted status and exception-class fallback for `-1`, `11`, and `Integer.MAX_VALUE`. Keep defined-code coverage, including the inclusive endpoints and the existing internal-error behavior. Run the focused Thrift library tests. Leave unrelated changes and review threads alone.",
+      "created": "2026-12-15T00:50:35Z",
+      "hunk": "@@ -79,4 +76,12 @@ public String getErrorType(\n     }\n     return error == null ? null : error.getClass().getName();\n   }\n+\n+  @Nullable\n+  private static String getApplicationExceptionStatus(@Nullable Throwable error) {\n+    if (error instanceof TApplicationException) {\n+      return Integer.toString(((TApplicationException) error).getType());",
+      "id": "PRRT_kwDODJKVX87EI4Gc",
+      "opened": "2026-12-15T00:50:35Z",
+      "path": "instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ThriftRpcAttributesGetter.java",
+      "replies": [
+        {
+          "at": "2026-12-15T00:57:22Z",
+          "body": "Implemented in 0b5a0a86. The focused Thrift library tests passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21988#discussion_r4922647371"
+        }
+      ],
+      "reviewed": "bdf4472f8a87d20a5c718b11e254932735f15ba3",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21988#discussion_r4922590730"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The range check retains the allowlist that the PR description explicitly says to remove. For example, `TApplicationException(11)` still produces no `rpc.status_code` and uses the exception class for `error.type`, rather than preserving `\"11\"`. Please return the numeric type for every `TApplicationException` and update `undefinedApplicationExceptionStatus` to assert that behavior.",
+      "created": "2026-12-15T01:06:02Z",
+      "hunk": "@@ -79,4 +76,16 @@ public String getErrorType(\n     }\n     return error == null ? null : error.getClass().getName();\n   }\n+\n+  @Nullable\n+  private static String getApplicationExceptionStatus(@Nullable Throwable error) {\n+    if (error instanceof TApplicationException) {\n+      int code = ((TApplicationException) error).getType();\n+      if (code >= TApplicationException.UNKNOWN\n+          && code <= TApplicationException.UNSUPPORTED_CLIENT_TYPE) {",
+      "id": "PRRT_kwDODJKVX87EJLhI",
+      "opened": "2026-12-15T01:06:02Z",
+      "path": "instrumentation/thrift-0.13/library/src/main/java/io/opentelemetry/instrumentation/thrift/v0_13/internal/ThriftRpcAttributesGetter.java",
+      "replies": [
+        {
+          "at": "2026-12-15T01:09:52Z",
+          "body": "The range check in `0b5a0a861bec203d81598e49de52c0f817f20367` is intentional. Thrift defines codes `0` through `10`, but its Java client can decode any integer from an exception reply. Both attributes are used on RPC duration metrics, so we only emit numeric values for defined codes. For an undefined code like `11`, we omit `rpc.status_code` and use the exception class for `error.type`. I've corrected the PR description to match.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21988#discussion_r4922753831"
+        }
+      ],
+      "reviewed": "0b5a0a861bec203d81598e49de52c0f817f20367",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21988#discussion_r4922723115"
+    }
+  ]
+}

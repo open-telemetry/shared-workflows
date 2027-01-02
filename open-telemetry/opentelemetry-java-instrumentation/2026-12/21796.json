@@ -1,0 +1,46 @@
+{
+  "head": "8bfa46ecce41eff2ea82ccb3d6d7fd04f4fea167",
+  "merge": "2e7e90c11bfe71c9bf8a359564b5f73800d6047d",
+  "merged": "2026-12-02T07:53:04Z",
+  "missing_roots": 0,
+  "number": 21796,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Please update this draft PR #21796 directly on its existing head `open-telemetry/opentelemetry-java-instrumentation:copilot/draft-pr-for-gradle-test-fixture-renames`, not by creating another PR. Keep the branch assigned by GitHub Copilot cloud agent; do not rename it or create a replacement branch. Keep any platform-assigned follow-up branch if GitHub creates one anyway.\n\nPreserve test build policy after renaming `testing` to specific `test-*` fixture project names. In `conventions/src/main/kotlin/otel.errorprone-conventions.gradle.kts` the fixture relaxations are selected for `project.path.endsWith(\"testing\")` or `name.contains(\"Test\")`, so `compileJava` for the renamed runtime telemetry, Spring WS, and instrumentation API fixture projects no longer qualifies. Recognize the new `test-*` fixture project names in that same condition while retaining the legacy match, compile-task match and `custom-checks` exception. Keep production projects on the existing checks. Verify the affected compile tasks where feasible.\n\nKeep the draft-release-note adjustment scoped to the fixture project/directory name. The new `/test-` substring anywhere in the file path also changes the classification of files under `src/main` that are not in a newly named fixture project, such as `instrumentation/internal/internal-class-loader/javaagent-integration-tests/src/main/resources/test-resources/test-resource.txt`. Match a `test-*` segment only before `/src/main/`, preserving the existing legacy filters. Add a focused regression case for a `test-*` filename or resource directory below `src/main` in a normal project, alongside the fixture exclusions, and run the existing script tests.\n\nKeep the agreed renames, repository naming guidance and archive wiring unchanged. Do not copy the #21795 test-suite migration, expand scope or open a second PR.",
+      "created": "2026-12-02T00:48:06Z",
+      "hunk": "@@ -219,7 +219,7 @@ def is_module_cleanup_commit(subject: str) -> bool:\n     \"smoke-tests-otel-starter/\",\n     \"instrumentation-docs/\",\n )\n-_NON_USER_FACING_SUBSTRINGS = (\"/testing/\", \"-testing/\")\n+_NON_USER_FACING_SUBSTRINGS = (\"/testing/\", \"-testing/\", \"/test-\")",
+      "id": "PRRT_kwDODJKVX86-XzdE",
+      "opened": "2026-12-02T00:48:06Z",
+      "path": ".github/scripts/draft-release-notes/fetch.py",
+      "replies": [
+        {
+          "at": "2026-12-02T00:54:33Z",
+          "body": "Addressed in 4ac644ee. The release-note script tests, convention Spotless check, and all three affected fixture compile tasks passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21796#discussion_r4763229027"
+        }
+      ],
+      "reviewed": "2d17edec6f7821a25840a3090c44d6b8bacfcf07",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21796#discussion_r4763181197"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update draft PR #21796 directly on its existing head `open-telemetry/opentelemetry-java-instrumentation:copilot/draft-pr-for-gradle-test-fixture-renames`. Keep the branch assigned by GitHub Copilot cloud agent; do not rename it or create a replacement branch. Do not open a second PR; keep any platform-assigned follow-up branch if GitHub creates one anyway.\n\nRemove all nine `base.archivesName.set(...)` overrides added by this PR to preserve pre-rename fixture names. This applies to `test-camel-app`, `test-webapp` and `test-weblogic-app` under JMX; runtime telemetry `test-webapp`; `test-schema`; `test-instrumentation`; smoke-test `test-app` and `test-extension`; and `test-field-targets`. Use the usual Gradle conventions without new aliases or equivalent overrides for the old names. Update any fixture consumer with a hardcoded legacy filename to consume the task output or the new name, if needed. Leave unrelated archive settings already present on main, such as the explicit runtime fixture `app.war`, intact. Keep the project renames, test wiring, and naming instruction. Verify the final PR diff adds none of the legacy overrides and run the narrowest relevant fixture/consumer checks where feasible.",
+      "created": "2026-12-02T01:08:26Z",
+      "hunk": "@@ -2,6 +2,8 @@ plugins {\n   id(\"otel.java-conventions\")\n }\n \n+base.archivesName.set(\"camel-testing-app\")",
+      "id": "PRRT_kwDODJKVX86-YKKP",
+      "opened": "2026-12-02T01:08:26Z",
+      "path": "instrumentation/jmx-metrics/test-apps/test-camel-app/build.gradle.kts",
+      "replies": [],
+      "reviewed": "4ac644ee32761d5aa126dc50737aa07f244e4caa",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21796#discussion_r4763334210"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "head": "97587a89f4858efa29f81cfc8d71b28b5e365b8e",
+  "merge": "ddf2cb2eadcb4593a20688cfce27d5eb26257895",
+  "merged": "2026-12-16T17:02:47Z",
+  "missing_roots": 0,
+  "number": 1261,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: VCR here matches on method/URL only, not the request body, so the schema name doesn't affect replay and the subclass isn't needed.\n\n```suggestion\nclass ResponsesStructuredOutputScenario(_StructuredOutputScenario):\n    cassette = \"test_responses_parse_basic[content_mode0].yaml\"\n\n    def _parse(self, client: OpenAI) -> None:\n        client.responses.parse(\n            model=DEFAULT_MODEL,\n            instructions=\"You are a helpful assistant.\",\n            input=USER_ONLY_PROMPT[0][\"content\"],\n            text_format=CalendarEvent,\n            stream=False,\n```",
+      "created": "2026-12-15T17:30:07Z",
+      "hunk": "@@ -0,0 +1,96 @@\n+# Copyright The OpenTelemetry Authors\n+# SPDX-License-Identifier: Apache-2.0\n+\n+\"\"\"Conformance scenarios for OpenAI structured outputs.\"\"\"\n+\n+from __future__ import annotations\n+\n+from abc import abstractmethod\n+\n+from openai import OpenAI\n+from vcr import VCR\n+\n+from opentelemetry.instrumentation.genai.openai import OpenAIInstrumentor\n+from opentelemetry.sdk.logs import LoggerProvider\n+from opentelemetry.sdk.metrics import MeterProvider\n+from opentelemetry.sdk.trace import TracerProvider\n+from opentelemetry.semconv._incubating.attributes import gen_ai_attributes\n+from opentelemetry.semconv._incubating.metrics import gen_ai_metrics\n+from opentelemetry.test.weaver_live_check import LiveCheckReport\n+from opentelemetry.test_util_genai.conformance import Scenario\n+from opentelemetry.test_util_genai.instrumentor import instrument\n+\n+from ..structured_outputs_utils import STRUCTURED_OUTPUT_PROMPT, CalendarEvent\n+from ..test_utils import DEFAULT_MODEL, USER_ONLY_PROMPT\n+\n+\n+class _StructuredOutputScenario(Scenario):\n+    expected_spans = {gen_ai_attributes.GenAiOperationNameValues.CHAT.value: 1}\n+    expected_metrics = (\n+        gen_ai_metrics.GEN_AI_CLIENT_OPERATION_DURATION,\n+        gen_ai_metrics.GEN_AI_CLIENT_TOKEN_USAGE,\n+    )\n+    cassette: str\n+\n+    def run(\n+        self,\n+        *,\n+        tracer_provider: TracerProvider,\n+        meter_provider: MeterProvider,\n+        logger_provider: LoggerProvider,\n+        vcr: VCR,\n+    ) -> None:\n+        with instrument(\n+            OpenAIInstrumentor(),\n+            tracer_provider=tracer_provider,\n+            logger_provider=logger_provider,\n+            meter_provider=meter_provider,\n+            content_capture=\"SPAN_ONLY\",\n+        ):\n+            with vcr.use_cassette(self.cassette), OpenAI() as client:\n+                self._parse(client)\n+\n+    @abstractmethod\n+    def _parse(self, client: OpenAI) -> None: ...\n+\n+    def validate(self, report: LiveCheckReport) -> None:\n+        super().validate(report)\n+        output_types = [\n+            attr[\"value\"]\n+            for entry in report[\"samples\"]\n+            if \"span\" in entry\n+            for attr in entry[\"span\"][\"attributes\"]\n+            if attr[\"name\"] == gen_ai_attributes.GEN_AI_OUTPUT_TYPE\n+        ]\n+        assert output_types == [\n+            gen_ai_attributes.GenAiOutputTypeValues.JSON.value\n+        ]\n+\n+\n+class ChatCompletionsStructuredOutputScenario(_StructuredOutputScenario):\n+    cassette = \"test_structured_output_with_content.yaml\"\n+\n+    def _parse(self, client: OpenAI) -> None:\n+        client.chat.completions.parse(\n+            model=DEFAULT_MODEL,\n+            messages=STRUCTURED_OUTPUT_PROMPT,\n+            response_format=CalendarEvent,\n+        )\n+\n+\n+# The SDK uses the model class name as the schema name in the recorded request.\n+class _ParseCalendarEvent(CalendarEvent):\n+    pass\n+\n+\n+class ResponsesStructuredOutputScenario(_StructuredOutputScenario):\n+    cassette = \"test_responses_parse_basic[content_mode0].yaml\"\n+\n+    def _parse(self, client: OpenAI) -> None:\n+        client.responses.parse(\n+            model=DEFAULT_MODEL,\n+            instructions=\"You are a helpful assistant.\",\n+            input=USER_ONLY_PROMPT[0][\"content\"],\n+            text_format=_ParseCalendarEvent,\n+            stream=False,",
+      "id": "PRRT_kwDOSbspP87Ei2pF",
+      "opened": "2026-12-15T17:58:56Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/conformance/structured_outputs.py",
+      "replies": [],
+      "reviewed": "a11b6a109ea46a5ae745294eef78ec10ceab0ca0",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1261#discussion_r4933808036"
+    }
+  ]
+}

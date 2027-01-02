@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ae401079e25838c4c4e48316baf71637a95e590848fc2fadccb65b83eafb4314",
+  "input_digest": "39b297e469490bdf7c48bfca60713893f7c64025d6aa87b90146ac6373223f6c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/515e63682581293f64488985c82e7d124e604ceb/.github/scripts/pull-request-dashboard/dashboard.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/528c45308c35c4d0cc31d386238908b4a1e7fd8f/.github/scripts/pull-request-dashboard/dashboard.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/632c2876d596e86bb2b6178ccc1e954811d50b85"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def reviewer_actor_login(obj: dict[str, Any] | None) -> str:\n    login = actor_login(obj)\n    if login.lower() in _COPILOT_REVIEWER_LOGINS:\n        return \"copilot-pull-request-reviewer[bot]\"\n    return login",
+          "path": ".github/scripts/pull-request-dashboard/dashboard.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/528c45308c35c4d0cc31d386238908b4a1e7fd8f/.github/scripts/pull-request-dashboard/dashboard.py"
+        },
+        "reviewed": {
+          "excerpt": "def reviewer_actor_login(obj: dict[str, Any] | None) -> str:\n    login = actor_login(obj)\n    if login.lower() in _COPILOT_REVIEWER_LOGINS:\n        return \"copilot-pull-request-reviewer\"\n    return login",
+          "path": ".github/scripts/pull-request-dashboard/dashboard.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/515e63682581293f64488985c82e7d124e604ceb/.github/scripts/pull-request-dashboard/dashboard.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6KDuUd",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

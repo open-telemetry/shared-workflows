@@ -1,0 +1,158 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7d97839add6d383d72bf648105825fa0fcc37e30aa06b43784570edbe80e423b",
+  "input_digest": "ebbdd0d55ee38a388c16b6c045046a0ac2b112a46945b3d81ff629e7388655b8",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a305ab68eb61e3109ec9a93dbe1e5c827131c586/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/20cfd63b18e7d6e2ed31aead838ddba5427a41b9/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/6b6d105466ee91d7ab94f0a4e45bd34acc879a29"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "          bundle exec ruby -I../../../ruby/scenario-support/lib ../../../ruby/scenario-support/test/scenario_support_test.rb\n\n      - name: Test Ruby Net::HTTP scenario\n        working-directory: scenarios/http/ruby/net_http/opentelemetry-instrumentation-net_http/client\n        run: |\n          bundle install\n          bundle exec rake\n          bundle exec ruby -I../../../../../../tools/ruby/scenario-support/lib -I../../../../../../tools/ruby/scenario-sdk/lib ../../../../../../tools/ruby/scenario-sdk/test/scenario_sdk_test.rb\n          bundle exec ruby -I../../../../../../tools/ruby/scenario-sdk/lib ../../../../../../tools/ruby/scenario-sdk/test/scenario_sdk_integration_test.rb\n\n      - name: Test Ruby Rack scenario\n        working-directory: scenarios/http/ruby/rack/opentelemetry-instrumentation-rack/server\n        run: |\n          bundle install\n          bundle exec rake",
+          "path": ".github/workflows/runner.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/20cfd63b18e7d6e2ed31aead838ddba5427a41b9/.github/workflows/runner.yml"
+        },
+        "reviewed": {
+          "excerpt": "          bundle exec ruby -I../../../ruby/scenario-support/lib ../../../ruby/scenario-support/test/scenario_support_test.rb\n          bundle exec ruby -I../../../ruby/scenario-support/lib -I../../../ruby/scenario-sdk/lib ../../../ruby/scenario-sdk/test/scenario_sdk_test.rb\n\n      - name: Set up .NET",
+          "path": ".github/workflows/runner.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a305ab68eb61e3109ec9a93dbe1e5c827131c586/.github/workflows/runner.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6ddwuI",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a305ab68eb61e3109ec9a93dbe1e5c827131c586/tools/runner/src/opentelemetry/conformance/_session.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/20cfd63b18e7d6e2ed31aead838ddba5427a41b9/tools/runner/src/opentelemetry/conformance/_session.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/5641fdf1415d8129c80a13624cb598a36fb8ba28"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _execute(\n        self, scenario: ScenarioSpec, otlp_endpoint: str\n    ) -> subprocess.CompletedProcess[str]:\n        injected = {\n            \"OTEL_EXPORTER_OTLP_ENDPOINT\": otlp_endpoint,\n            \"OTEL_EXPORTER_OTLP_PROTOCOL\": self._spec.otlp_protocol,\n            \"OTEL_METRIC_EXPORT_INTERVAL\": str(METRIC_EXPORT_INTERVAL_MILLIS),\n        }\n        if scenario.index is not None:\n            injected[\"OTEL_CONFORMANCE_SCENARIO_INDEX\"] = str(scenario.index)\n        env = self._env(scenario.env, injected)\n        for variable in _OTLP_SIGNAL_ENV:\n            env.pop(variable, None)\n        return _run_command(\n            scenario.run,\n            cwd=scenario.directory,\n            env=env,\n        )",
+          "path": "tools/runner/src/opentelemetry/conformance/_session.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/20cfd63b18e7d6e2ed31aead838ddba5427a41b9/tools/runner/src/opentelemetry/conformance/_session.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _execute(\n        self, scenario: ScenarioSpec, otlp_endpoint: str\n    ) -> subprocess.CompletedProcess[str]:\n        otlp = {\n            \"OTEL_EXPORTER_OTLP_ENDPOINT\": otlp_endpoint,\n            \"OTEL_EXPORTER_OTLP_PROTOCOL\": self._spec.otlp_protocol,\n            \"OTEL_METRIC_EXPORT_INTERVAL\": str(\n                METRIC_EXPORT_INTERVAL_MILLIS\n            ),\n        }",
+          "path": "tools/runner/src/opentelemetry/conformance/_session.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a305ab68eb61e3109ec9a93dbe1e5c827131c586/tools/runner/src/opentelemetry/conformance/_session.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6ddwuR",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5641fdf1415d8129c80a13624cb598a36fb8ba28/tools/runner/src/opentelemetry/conformance/_otlp_http.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/20cfd63b18e7d6e2ed31aead838ddba5427a41b9/tools/runner/src/opentelemetry/conformance/_otlp_http.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/20cfd63b18e7d6e2ed31aead838ddba5427a41b9/tools/runner/tests/test_otlp_http.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/6fc4b7773a03023879223681b938b045b7c23309"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if encoding == \"gzip\":\n            try:\n                with gzip.GzipFile(fileobj=io.BytesIO(body)) as compressed:\n                    body = compressed.read(_MAX_BODY_BYTES + 1)\n            # zlib.error, for a corrupt deflate stream under an intact gzip\n            # header, derives from Exception rather than OSError.\n            except (gzip.BadGzipFile, EOFError, OSError, zlib.error):\n                self._error(HTTPStatus.BAD_REQUEST, \"invalid gzip body\")\n                return\n            if len(body) > _MAX_BODY_BYTES:\n                self._error(\n                    HTTPStatus.REQUEST_ENTITY_TOO_LARGE,\n                    f\"decompressed body exceeds {_MAX_BODY_BYTES} bytes\",\n                )\n                return",
+          "path": "tools/runner/src/opentelemetry/conformance/_otlp_http.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/20cfd63b18e7d6e2ed31aead838ddba5427a41b9/tools/runner/src/opentelemetry/conformance/_otlp_http.py"
+        },
+        "reviewed": {
+          "excerpt": "        if encoding == \"gzip\":\n            try:\n                body = gzip.decompress(body)\n            except (gzip.BadGzipFile, EOFError, OSError):\n                self._error(HTTPStatus.BAD_REQUEST, \"invalid gzip body\")\n                return",
+          "path": "tools/runner/src/opentelemetry/conformance/_otlp_http.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/5641fdf1415d8129c80a13624cb598a36fb8ba28/tools/runner/src/opentelemetry/conformance/_otlp_http.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6deY6m",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/21b25705d1738da5956cabadc71772d660597a98/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/20cfd63b18e7d6e2ed31aead838ddba5427a41b9/.github/workflows/runner.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/20cfd63b18e7d6e2ed31aead838ddba5427a41b9/.github/workflows/runner.yml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - name: Set up Ruby\n        if: matrix.language == 'ruby'\n        uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b # v1\n        with:\n          ruby-version: \"3.4\"\n          bundler-cache: true\n          working-directory: ${{ matrix.scenario_root }}",
+          "path": ".github/workflows/runner.yml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/20cfd63b18e7d6e2ed31aead838ddba5427a41b9/.github/workflows/runner.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - name: Set up Ruby\n        if: matrix.language == 'ruby'\n        uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b # v1\n        with:\n          ruby-version: \"3.4\"\n\n      - name: Cache Bundler\n        if: matrix.language == 'ruby'\n        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0\n        with:\n          path: scenarios/${{ matrix.domain }}/${{ matrix.language }}/**/build/bundle\n          key: bundler-${{ runner.os }}-ruby-3.4-${{ matrix.domain }}-${{ hashFiles(format('scenarios/{0}/{1}/**/Gemfile.lock', matrix.domain, matrix.language)) }}",
+          "path": ".github/workflows/runner.yml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/21b25705d1738da5956cabadc71772d660597a98/.github/workflows/runner.yml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6d0_xL",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/9359e3a43e022795b3783494237dceb6335ab33e/scenarios/http/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/9359e3a43e022795b3783494237dceb6335ab33e/tools/runner/src/opentelemetry/conformance/_session.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/20cfd63b18e7d6e2ed31aead838ddba5427a41b9/scenarios/http/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/20cfd63b18e7d6e2ed31aead838ddba5427a41b9/tools/runner/src/opentelemetry/conformance/_session.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/aee6242cf81ab696a90bdc37944dbff7cb0d2570"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "The runner gives the package a generic HTTP endpoint. The Ruby exporters append\nthe signal-specific `/v1/traces`, `/v1/metrics`, and `/v1/logs` paths. The\nrunner's local bridge accepts those protobuf requests and forwards them to\nWeaver over gRPC. Packages that use the default `grpc` protocol continue to\nexport directly to Weaver.",
+          "path": "scenarios/http/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/20cfd63b18e7d6e2ed31aead838ddba5427a41b9/scenarios/http/README.md"
+        },
+        "reviewed": {
+          "excerpt": "The runner gives the package an HTTP endpoint and signal-specific\n`/v1/traces`, `/v1/metrics`, and `/v1/logs` endpoints. Its local bridge accepts\nthose protobuf requests and forwards them to Weaver over gRPC. Packages that\nuse the default `grpc` protocol continue to export directly to Weaver.",
+          "path": "scenarios/http/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/9359e3a43e022795b3783494237dceb6335ab33e/scenarios/http/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6d5lNN",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a3f1439290dc8f5ad7f1fb07b74a7f48cc26d776/tools/ruby/scenario-sdk/lib/opentelemetry/conformance/scenario_sdk.rb",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/20cfd63b18e7d6e2ed31aead838ddba5427a41b9/tools/ruby/scenario-sdk/lib/opentelemetry/conformance/scenario_sdk.rb",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/20cfd63b18e7d6e2ed31aead838ddba5427a41b9/tools/ruby/scenario-sdk/test/scenario_sdk_integration_test.rb",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a3f1439290dc8f5ad7f1fb07b74a7f48cc26d776/scenarios/http/ruby/net_http/opentelemetry-instrumentation-net_http/client/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/20cfd63b18e7d6e2ed31aead838ddba5427a41b9/scenarios/http/ruby/net_http/opentelemetry-instrumentation-net_http/client/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/a3f1439290dc8f5ad7f1fb07b74a7f48cc26d776/scenarios/http/ruby/rack/opentelemetry-instrumentation-rack/server/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/20cfd63b18e7d6e2ed31aead838ddba5427a41b9/scenarios/http/ruby/rack/opentelemetry-instrumentation-rack/server/data.json"
+      ],
+      "id": "PRRT_kwDOTuzK5c6dij-9",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

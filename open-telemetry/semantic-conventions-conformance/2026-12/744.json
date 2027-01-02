@@ -1,0 +1,31 @@
+{
+  "head": "46b1a055d2be926dc5c2ba78bca8eff6397fabb9",
+  "merge": "9b4fb2cdafedbf20cd027b18fe3ecc75a44a0fe4",
+  "merged": "2026-12-24T22:01:47Z",
+  "missing_roots": 0,
+  "number": 744,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "adityareddy-dev"
+      },
+      "body": "The mock for Titan V2 embeddings returns a different shape to the one from Bedrock. Here the default for `dimensions` is 256 (vs 1024 on Bedrock), `embedding` is always returned (vs Bedrock which doesn't if `embeddingTypes` only contains `binary`), and `embeddingsByType` is not returned if `embeddingTypes` is not provided (vs Bedrock which always returns).\n\nThe result of the scenario in this PR is correct, since it requests 512 and float, but a scenario which doesn't specify would result in the wrong shape.",
+      "created": "2026-12-24T10:05:58Z",
+      "hunk": "@@ -131,9 +131,21 @@ def bedrock_converse_stream(model_id):\n \n # InvokeModel passes the model's own request and response bodies through\n # unchanged, so the payload shape is the model family's, not Bedrock's.\n-def _invoke_body(model_id):\n+def _invoke_body(model_id, body):\n     if \"embed\" in model_id:\n-        return {\"embedding\": [0.001] * 256, \"inputTextTokenCount\": 8}, 8, None\n+        dimensions = body.get(\"dimensions\")\n+        if not isinstance(dimensions, int) or isinstance(dimensions, bool) or dimensions <= 0:\n+            dimensions = 256\n+        vector = [0.001] * dimensions\n+        resp = {\"embedding\": vector, \"inputTextTokenCount\": 8}\n+        embedding_types = body.get(\"embeddingTypes\")\n+        if isinstance(embedding_types, list) and embedding_types:\n+            resp[\"embeddingsByType\"] = {\n+                kind: [0] * dimensions if kind == \"binary\" else vector\n+                for kind in embedding_types\n+                if isinstance(kind, str)\n+            }\n+        return resp, 8, None",
+      "id": "PRRT_kwDOTuzK5c7IikEP",
+      "opened": "2026-12-24T10:05:58Z",
+      "path": "tools/gen-ai/mock-server/src/genai_mock_server/bedrock.py",
+      "replies": [
+        {
+          "at": "2026-12-24T20:16:13Z",
+          "body": "addressed in https://github.com/open-telemetry/semantic-conventions-conformance/pull/744/commits/3c1bac6a729313c266d232e56d44cb945a85e157",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/744#discussion_r5049899006"
+        }
+      ],
+      "reviewed": "2fd25cc3ee0c22e97118dfb5535b24d93e9e9e33",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/744#discussion_r5044892659"
+    }
+  ]
+}

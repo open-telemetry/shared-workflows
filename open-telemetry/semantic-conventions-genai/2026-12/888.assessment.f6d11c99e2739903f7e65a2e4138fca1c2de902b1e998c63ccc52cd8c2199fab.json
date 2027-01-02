@@ -1,0 +1,36 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7b7d082bddb20dbe3931e0fa0b743e6b08a6cee0e04c7a0ea04bce23faeb06ae",
+  "input_digest": "f6d11c99e2739903f7e65a2e4138fca1c2de902b1e998c63ccc52cd8c2199fab",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d8397fb14e39ac4418760700155da28a2ff580e7/.github/workflows/ci.yml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f3fe45406c64ca178a14ec9a2d0b3601b4150137/.github/workflows/ci.yml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d8397fb14e39ac4418760700155da28a2ff580e7/reference/src/semconv_genai/weaver.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/f3fe45406c64ca178a14ec9a2d0b3601b4150137/reference/src/semconv_genai/weaver.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n        with:\n          persist-credentials: false\n\n      - name: Load shared version pins\n        id: versions\n        uses: $/.github/actions/load-version-pins\n\n      - name: Install Weaver\n        uses: open-telemetry/weaver/.github/actions/setup-weaver@f8e1b42fbd1e09df5263c26b7df6011eaafd454d\n        with:\n          version: '${{ steps.versions.outputs.weaver_version }}'\n\n      - uses: $/.github/actions/setup-reference-tooling\n\n      - name: Run implementation scenario",
+          "path": ".github/workflows/ci.yml",
+          "source": "merged-lookup-0-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/f3fe45406c64ca178a14ec9a2d0b3601b4150137/.github/workflows/ci.yml"
+        },
+        "reviewed": {
+          "excerpt": "      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n        with:\n          persist-credentials: false\n\n      - uses: $/.github/actions/setup-reference-tooling\n\n      - name: Run implementation scenario",
+          "path": ".github/workflows/ci.yml",
+          "source": "reviewed-lookup-0-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/d8397fb14e39ac4418760700155da28a2ff580e7/.github/workflows/ci.yml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7GkZf5",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

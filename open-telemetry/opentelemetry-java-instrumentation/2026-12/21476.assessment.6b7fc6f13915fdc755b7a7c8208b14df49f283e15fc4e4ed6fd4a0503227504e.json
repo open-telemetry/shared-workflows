@@ -1,0 +1,37 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "6c1ff75597f6a5f2657be18b390bbc7d8b1e4f08b5bae276fe63ecbe7f87e876",
+  "input_digest": "6b7fc6f13915fdc755b7a7c8208b14df49f283e15fc4e4ed6fd4a0503227504e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8a7e19f273ff67cd3c4f427be9179c7a854ffb96/instrumentation/aws-sdk/aws-sdk-2.2/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8a7e19f273ff67cd3c4f427be9179c7a854ffb96/instrumentation/aws-sdk/aws-sdk-2.2/library-autoconfigure/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0cac1e4c9dbac3b5c98c9dd42d3524b80208e0f4/instrumentation/aws-sdk/aws-sdk-2.2/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0cac1e4c9dbac3b5c98c9dd42d3524b80208e0f4/instrumentation/aws-sdk/aws-sdk-2.2/library-autoconfigure/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/226eedc7e87e2babec7041cea0a60f214948f428"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "SQS message processing and Bedrock streamed reply telemetry also need a\n[client wrapper](../library/README.md#wrap-sqs-and-asynchronous-bedrock-runtime-clients). Add the\n[library](../library/README.md#add-these-dependencies-to-your-project) as a compile-time dependency\nand wrap clients with `AwsSdkTelemetry.create(GlobalOpenTelemetry.get())`. Do not register another\ntracing interceptor.\n\n#### Capture Bedrock message content\n\nPass `-Dotel.instrumentation.genai.capture-message-content=true` to the JVM to capture prompts and\nnon-streaming replies. Enable content capture separately on the wrapper for streamed replies:\n\n```java\nAwsSdkTelemetry telemetry = AwsSdkTelemetry.builder(GlobalOpenTelemetry.get())\n    .setGenaiCaptureMessageContent(true)\n    .build();\nBedrockRuntimeAsyncClient bedrockClient =\n    telemetry.instrumentBedrockRuntimeClient(BedrockRuntimeAsyncClient.builder().build());\n```",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library-autoconfigure/README.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0cac1e4c9dbac3b5c98c9dd42d3524b80208e0f4/instrumentation/aws-sdk/aws-sdk-2.2/library-autoconfigure/README.md"
+        },
+        "reviewed": {
+          "excerpt": "Autoconfigure does not wrap SQS or asynchronous Bedrock Runtime clients. For SQS message processing\nor Bedrock streaming telemetry,\n[wrap the client after building it](../library/README.md#wrap-sqs-and-asynchronous-bedrock-runtime-clients).",
+          "path": "instrumentation/aws-sdk/aws-sdk-2.2/library-autoconfigure/README.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8a7e19f273ff67cd3c4f427be9179c7a854ffb96/instrumentation/aws-sdk/aws-sdk-2.2/library-autoconfigure/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX868-1CU",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

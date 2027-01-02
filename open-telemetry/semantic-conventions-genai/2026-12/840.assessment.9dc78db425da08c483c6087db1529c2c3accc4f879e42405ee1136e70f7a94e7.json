@@ -1,0 +1,80 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "31d567a3d281a12bf1908838964cc57e144008e0bdd0cad7f3c5416a92580d53",
+  "input_digest": "9dc78db425da08c483c6087db1529c2c3accc4f879e42405ee1136e70f7a94e7",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d1065d8b1108082d4ea2adbe06037e2a25fc6bf0/reference/src/semconv_genai/conformance.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d5e1d8d06d32c5c2f20d20e3720364edb87c1beb/reference/src/semconv_genai/conformance.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d1065d8b1108082d4ea2adbe06037e2a25fc6bf0/reference/src/semconv_genai/semconv_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d5e1d8d06d32c5c2f20d20e3720364edb87c1beb/reference/src/semconv_genai/semconv_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/dfb80e664208251b0dd2f2ef078540b77208a822"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def coverage_model() -> dict[str, dict]:\n    \"\"\"Read the runner's resolved model for the reference reports.\n\n    The runner removes its process-local file at exit, so the child\n    reads it and sends the JSON to the parent on stdout.\n    \"\"\"\n    command = [\n        _uv(),\n        \"run\",\n        \"--project\",\n        str(runner_project()),\n        \"--locked\",\n        \"python\",\n        \"-c\",\n        \"import sys; from pathlib import Path; \"\n        \"from opentelemetry.conformance import coverage_model_for; \"\n        \"sys.stdout.buffer.write(coverage_model_for(Path(sys.argv[1])).read_bytes())\",\n        str(MODEL_ROOT),\n    ]\n    completed = subprocess.run(command, cwd=SEMCONV_ROOT, env=_environment(), check=True, stdout=subprocess.PIPE)\n    return json.loads(completed.stdout)",
+          "path": "reference/src/semconv_genai/conformance.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/d5e1d8d06d32c5c2f20d20e3720364edb87c1beb/reference/src/semconv_genai/conformance.py"
+        },
+        "reviewed": {
+          "excerpt": "def coverage_model(output: Path = COVERAGE_MODEL) -> Path:\n    \"\"\"Copy the runner's coverage model for ``model/`` to ``output``.\n\n    The runner decides when its cached model can be reused. Its returned\n    path expires when the runner process exits, so copy it before then and\n    replace the report's copy only after the subprocess succeeds.\n    \"\"\"\n    output.parent.mkdir(parents=True, exist_ok=True)\n    with tempfile.TemporaryDirectory(dir=output.parent, prefix=\".coverage-model-\") as tmp:\n        staged = Path(tmp) / output.name\n        command = [\n            _uv(),\n            \"run\",\n            \"--project\",\n            str(runner_project()),\n            \"--locked\",\n            \"python\",\n            \"-c\",\n            \"import shutil, sys; from pathlib import Path; \"\n            \"from opentelemetry.conformance import coverage_model_for; \"\n            \"shutil.copyfile(coverage_model_for(Path(sys.argv[1])), sys.argv[2])\",\n            str(MODEL_ROOT),\n            str(staged),\n        ]\n        subprocess.run(command, cwd=SEMCONV_ROOT, env=_environment(), check=True)\n        staged.replace(output)\n    return output",
+          "path": "reference/src/semconv_genai/conformance.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/d1065d8b1108082d4ea2adbe06037e2a25fc6bf0/reference/src/semconv_genai/conformance.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7DjcMY",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/dfb80e664208251b0dd2f2ef078540b77208a822/reference/src/semconv_genai/conformance.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d5e1d8d06d32c5c2f20d20e3720364edb87c1beb/reference/src/semconv_genai/conformance.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/dfb80e664208251b0dd2f2ef078540b77208a822/reference/tests/test_conformance.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d5e1d8d06d32c5c2f20d20e3720364edb87c1beb/reference/tests/test_conformance.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/76c477483d1ce4387e2f1880fcaaa35a13a839e5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def coverage_model() -> dict[str, dict]:\n    \"\"\"Read the runner's resolved model for the reference reports.\n\n    The runner removes its process-local file at exit, so the child\n    reads it and sends the JSON to the parent on stdout.\n    \"\"\"\n    command = [\n        _uv(),\n        \"run\",\n        \"--project\",\n        str(runner_project()),\n        \"--locked\",\n        \"python\",\n        \"-c\",\n        \"import sys; from pathlib import Path; \"\n        \"from opentelemetry.conformance import coverage_model_for; \"\n        \"sys.stdout.buffer.write(coverage_model_for(Path(sys.argv[1])).read_bytes())\",\n        str(MODEL_ROOT),\n    ]\n    completed = subprocess.run(command, cwd=SEMCONV_ROOT, env=_environment(), check=True, stdout=subprocess.PIPE)\n    return json.loads(completed.stdout)",
+          "path": "reference/src/semconv_genai/conformance.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/d5e1d8d06d32c5c2f20d20e3720364edb87c1beb/reference/src/semconv_genai/conformance.py"
+        },
+        "reviewed": {
+          "excerpt": "def coverage_model() -> dict[str, dict]:\n    \"\"\"Read the runner's resolved model for the reference reports.\n\n    The runner's model can disappear when its process exits. Copy it\n    before that happens and keep only the parsed result.\n    \"\"\"\n    with tempfile.TemporaryDirectory(prefix=\".coverage-model-\") as tmp:\n        staged = Path(tmp) / \"coverage-model.json\"\n        command = [\n            _uv(),\n            \"run\",\n            \"--project\",\n            str(runner_project()),\n            \"--locked\",\n            \"python\",\n            \"-c\",\n            \"import shutil, sys; from pathlib import Path; \"\n            \"from opentelemetry.conformance import coverage_model_for; \"\n            \"shutil.copyfile(coverage_model_for(Path(sys.argv[1])), sys.argv[2])\",\n            str(MODEL_ROOT),\n            str(staged),\n        ]\n        subprocess.run(command, cwd=SEMCONV_ROOT, env=_environment(), check=True)\n        return json.loads(staged.read_text(encoding=\"utf-8\"))",
+          "path": "reference/src/semconv_genai/conformance.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/dfb80e664208251b0dd2f2ef078540b77208a822/reference/src/semconv_genai/conformance.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7FJxfM",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/dfb80e664208251b0dd2f2ef078540b77208a822/reference/src/semconv_genai/semconv_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d5e1d8d06d32c5c2f20d20e3720364edb87c1beb/reference/src/semconv_genai/semconv_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/dfb80e664208251b0dd2f2ef078540b77208a822/model/manifest.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d5e1d8d06d32c5c2f20d20e3720364edb87c1beb/model/manifest.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/dfb80e664208251b0dd2f2ef078540b77208a822/reference/src/semconv_genai/conformance.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/d5e1d8d06d32c5c2f20d20e3720364edb87c1beb/reference/src/semconv_genai/conformance.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM7FJxfm",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

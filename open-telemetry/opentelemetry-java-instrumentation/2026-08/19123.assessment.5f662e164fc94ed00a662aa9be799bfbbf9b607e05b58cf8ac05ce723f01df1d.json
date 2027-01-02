@@ -1,0 +1,165 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "1ff9432eb504ad10b321c5861bedc5b1a1eeb05cc8f3dbca06a009ba39095e5d",
+  "input_digest": "5f662e164fc94ed00a662aa9be799bfbbf9b607e05b58cf8ac05ce723f01df1d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c15bd4244b3f3dd8a62de65c87c435eefdbe0b34/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a9ee0c25c6991d969bd76a9d57a21f0d2fbf73a3/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/98e90b96b7679bc7f049c8c6ef9ec246a5b2048d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    Instrumenter<Map<String, String>, Map<String, String>> endingInstrumenter =\n        Instrumenter.<Map<String, String>, Map<String, String>>builder(\n                otelTesting.getOpenTelemetry(), \"test\", unused -> \"span\")\n            .addOperationListener(endingListener)\n            .buildServerInstrumenter(new MapGetter());\n\n    Context context = startingInstrumenter.start(Context.root(), REQUEST);\n    endingInstrumenter.end(context, REQUEST, RESPONSE, null);\n\n    assertThat(startingListener.started).isTrue();\n    assertThat(startingListener.ended).isTrue();\n    assertThat(endingListener.ended).isFalse();",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a9ee0c25c6991d969bd76a9d57a21f0d2fbf73a3/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    Instrumenter<Map<String, String>, Map<String, String>> endingInstrumenter =\n        Instrumenter.<Map<String, String>, Map<String, String>>builder(\n                otelTesting.getOpenTelemetry(), \"test\", unused -> \"span\")\n            .buildServerInstrumenter(new MapGetter());\n\n    Context context = startingInstrumenter.start(Context.root(), REQUEST);\n    endingInstrumenter.end(context, REQUEST, RESPONSE, null);\n\n    assertThat(startContext.get()).isTrue();\n    assertThat(endContext.get()).isTrue();",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c15bd4244b3f3dd8a62de65c87c435eefdbe0b34/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86QipyX",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/98e90b96b7679bc7f049c8c6ef9ec246a5b2048d/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a9ee0c25c6991d969bd76a9d57a21f0d2fbf73a3/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/72b0f70c32b2f78f3d4d29a2bad327b3d2760b19"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    Instrumenter<Map<String, String>, Map<String, String>> parentInstrumenter =\n        InstrumenterUtil.propagateOperationListenersToOnEnd(\n                Instrumenter.<Map<String, String>, Map<String, String>>builder(\n                        otelTesting.getOpenTelemetry(), \"test\", unused -> \"span\")\n                    .addOperationListener(parentListener))\n            .buildServerInstrumenter(new MapGetter());",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a9ee0c25c6991d969bd76a9d57a21f0d2fbf73a3/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    InstrumenterBuilder<Map<String, String>, Map<String, String>> parentBuilder =\n        Instrumenter.<Map<String, String>, Map<String, String>>builder(\n                otelTesting.getOpenTelemetry(), \"test\", unused -> \"span\")\n            .addOperationListener(parentOperationListener);\n    parentBuilder.propagateOperationListenersToOnEnd = true;\n    Instrumenter<Map<String, String>, Map<String, String>> parentInstrumenter =\n        parentBuilder.buildServerInstrumenter(new MapGetter());",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/98e90b96b7679bc7f049c8c6ef9ec246a5b2048d/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U5Io4",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/98e90b96b7679bc7f049c8c6ef9ec246a5b2048d/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a9ee0c25c6991d969bd76a9d57a21f0d2fbf73a3/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/72b0f70c32b2f78f3d4d29a2bad327b3d2760b19"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assertThat(childListener.started).isTrue();\n    assertThat(childListener.ended).isTrue();\n    assertThat(parentListener.ended).isFalse();\n\n    parentInstrumenter.end(parentContext, REQUEST, RESPONSE, null);\n    assertThat(parentListener.ended).isTrue();\n  }",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a9ee0c25c6991d969bd76a9d57a21f0d2fbf73a3/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    assertThat(childStartContext.get()).isTrue();\n    assertThat(childEndContext.get()).isTrue();\n    assertThat(parentEndContext.get()).isNull();\n\n    parentInstrumenter.end(parentContext, REQUEST, RESPONSE, null);\n  }",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/98e90b96b7679bc7f049c8c6ef9ec246a5b2048d/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U5Io7",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/98e90b96b7679bc7f049c8c6ef9ec246a5b2048d/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a9ee0c25c6991d969bd76a9d57a21f0d2fbf73a3/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/72b0f70c32b2f78f3d4d29a2bad327b3d2760b19"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static class RecordingOperationListener implements OperationListener {\n\n    final AtomicBoolean started = new AtomicBoolean();\n    final AtomicBoolean ended = new AtomicBoolean();\n\n    @Override\n    public Context onStart(Context context, Attributes startAttributes, long startNanos) {\n      started.set(true);\n      return context;\n    }\n\n    @Override\n    public void onEnd(Context context, Attributes endAttributes, long endNanos) {\n      ended.set(true);\n    }\n  }",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a9ee0c25c6991d969bd76a9d57a21f0d2fbf73a3/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    AtomicReference<Boolean> parentEndContext = new AtomicReference<>();\n    AtomicReference<Boolean> childStartContext = new AtomicReference<>();\n    AtomicReference<Boolean> childEndContext = new AtomicReference<>();\n\n    OperationListener parentOperationListener =\n        new OperationListener() {\n          @Override\n          public Context onStart(Context context, Attributes startAttributes, long startNanos) {\n            return context;\n          }\n\n          @Override\n          public void onEnd(Context context, Attributes endAttributes, long endNanos) {\n            parentEndContext.set(true);\n          }\n        };",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/98e90b96b7679bc7f049c8c6ef9ec246a5b2048d/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U5Iom",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/72b0f70c32b2f78f3d4d29a2bad327b3d2760b19/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a9ee0c25c6991d969bd76a9d57a21f0d2fbf73a3/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6209a2c4f1f524e6e68fd92ccfd7de2bf9d5625d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Test\n  void nestedInstrumenterOverridesPropagatedOperationListeners() {\n    RecordingOperationListener parentListener = new RecordingOperationListener();\n    RecordingOperationListener childListener = new RecordingOperationListener();",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a9ee0c25c6991d969bd76a9d57a21f0d2fbf73a3/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Test\n  void operationListenersFromNestedInstrumenterPropagateToDifferentInstrumenterEnd() {\n    AtomicBoolean parentListenerEnded = new AtomicBoolean();\n    AtomicBoolean childListenerStarted = new AtomicBoolean();\n    AtomicBoolean childListenerEnded = new AtomicBoolean();\n\n    OperationListener parentOperationListener =\n        new OperationListener() {\n          @Override\n          public Context onStart(Context context, Attributes startAttributes, long startNanos) {\n            return context;\n          }\n\n          @Override\n          public void onEnd(Context context, Attributes endAttributes, long endNanos) {\n            parentListenerEnded.set(true);\n          }\n        };",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/72b0f70c32b2f78f3d4d29a2bad327b3d2760b19/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86VHpjh",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/72b0f70c32b2f78f3d4d29a2bad327b3d2760b19/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a9ee0c25c6991d969bd76a9d57a21f0d2fbf73a3/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6209a2c4f1f524e6e68fd92ccfd7de2bf9d5625d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        InstrumenterUtil.propagateOperationListenersToOnEnd(\n                Instrumenter.<Map<String, String>, Map<String, String>>builder(\n                        otelTesting.getOpenTelemetry(), \"test\", unused -> \"span\")\n                    .addOperationListener(parentListener))\n            .buildServerInstrumenter(new MapGetter());\n    // The child does not enable propagation itself. It replaces the propagated parent listener\n    // because its parent context already carries operation listeners.\n    Instrumenter<Map<String, String>, Map<String, String>> childStartingInstrumenter =\n        Instrumenter.<Map<String, String>, Map<String, String>>builder(\n                otelTesting.getOpenTelemetry(), \"test\", unused -> \"span\")\n            .addOperationListener(childListener)\n            .buildServerInstrumenter(new MapGetter());",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a9ee0c25c6991d969bd76a9d57a21f0d2fbf73a3/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java"
+        },
+        "reviewed": {
+          "excerpt": "        InstrumenterUtil.propagateOperationListenersToOnEnd(\n                Instrumenter.<Map<String, String>, Map<String, String>>builder(\n                        otelTesting.getOpenTelemetry(), \"test\", unused -> \"span\")\n                    .addOperationListener(parentOperationListener))\n            .buildServerInstrumenter(new MapGetter());\n    Instrumenter<Map<String, String>, Map<String, String>> childStartingInstrumenter =\n        Instrumenter.<Map<String, String>, Map<String, String>>builder(\n                otelTesting.getOpenTelemetry(), \"test\", unused -> \"span\")\n            .addOperationListener(childOperationListener)\n            .buildServerInstrumenter(new MapGetter());",
+          "path": "instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/72b0f70c32b2f78f3d4d29a2bad327b3d2760b19/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86VHpjt",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

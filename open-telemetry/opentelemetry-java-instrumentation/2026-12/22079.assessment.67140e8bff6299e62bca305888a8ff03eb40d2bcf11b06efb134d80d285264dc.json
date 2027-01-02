@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d80584ec84e24a8301d2c40b3d99f6211d81b64b4e87636cd95a263a43b66c4a",
+  "input_digest": "67140e8bff6299e62bca305888a8ff03eb40d2bcf11b06efb134d80d285264dc",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7d85852bda7f31b130b48c7f4148f9c766d2a4eb/instrumentation/xxl-job/xxl-job-1.9/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/xxljob/v1_9/XxlJobTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/41b84f245e093636a3c375eb07164e1e2869dacc/instrumentation/xxl-job/xxl-job-1.9/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/xxljob/v1_9/XxlJobTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d32ccd9250295f3d4b415cdf33a1b98852c1cd04"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    } catch (ClassNotFoundException ignored) {\n      // available since 2.1.2\n      return null;\n    }",
+          "path": "instrumentation/xxl-job/xxl-job-1.9/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/xxljob/v1_9/XxlJobTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/41b84f245e093636a3c375eb07164e1e2869dacc/instrumentation/xxl-job/xxl-job-1.9/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/xxljob/v1_9/XxlJobTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    } catch (ClassNotFoundException e) {\n      // available since 2.1.2\n      return null;\n    }",
+          "path": "instrumentation/xxl-job/xxl-job-1.9/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/xxljob/v1_9/XxlJobTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7d85852bda7f31b130b48c7f4148f9c766d2a4eb/instrumentation/xxl-job/xxl-job-1.9/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/xxljob/v1_9/XxlJobTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87Fd0sE",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

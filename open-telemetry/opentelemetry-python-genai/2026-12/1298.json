@@ -1,0 +1,265 @@
+{
+  "head": "b78c9be466f733f4ca033766cd79839c6bb30d11",
+  "merge": "43a827307b9a4c3649041b6bb0d10439eced956c",
+  "merged": "2026-12-24T20:18:25Z",
+  "missing_roots": 0,
+  "number": 1298,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The updated fetch assertions check only input/output totals, while both fetch conformance scenarios replay zero cache/reasoning counts. The utility test sets these fields directly, leaving extraction of nonzero cache-read, cache-write, and reasoning usage from fetched SDK responses unverified. Please add public-client fetch tests asserting those exact attributes and integer types, and exercise them in fetch conformance, per the [test requirements](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md).",
+      "created": "2026-12-16T21:51:28Z",
+      "hunk": "@@ -1032,6 +1035,7 @@ def set_fetch_response_attributes(\n \n     invocation.response_model_name = served_model or response.model\n     invocation.response_status = response.status\n+    _set_response_usage(invocation, response)",
+      "id": "PRRT_kwDOSbspP87FQoH3",
+      "opened": "2026-12-16T21:51:28Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+      "replies": [],
+      "reviewed": "7b5cb2c9ae9ddc7826600c4ac620d04265a637f1",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1298#discussion_r4953782145"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new fetch path drops explicitly reported zero cache/reasoning counts because of these `or None` expressions. The existing retrieve cassette returns zero for all three details, so its span cannot distinguish known zero usage from unavailable usage. Preserve zero and omit only `None`, and update the new zero-usage test accordingly. See the [optional-value rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#common-bugs).",
+      "created": "2026-12-16T21:51:28Z",
+      "hunk": "@@ -110,14 +114,87 @@ def _parse_modality_tokens(\n     return text_tokens, image_tokens, audio_tokens\n \n \n-class _BaseInferenceInvocation(GenAIInvocation):\n+class _TokenUsageInvocation(GenAIInvocation):\n+    \"\"\"Usage reported on a response, independent of who records the metrics.\"\"\"\n+\n+    @property\n+    @abstractmethod\n+    def _token_usage_data(self) -> _TokenUsageData:\n+        \"\"\"Return the data backing the response token counts.\"\"\"\n+\n+    @property\n+    def input_tokens(self) -> int | None:\n+        return self._token_usage_data.usage_input_tokens\n+\n+    @input_tokens.setter\n+    def input_tokens(self, value: int | None) -> None:\n+        self._token_usage_data.usage_input_tokens = value\n+\n+    @property\n+    def output_tokens(self) -> int | None:\n+        return self._token_usage_data.usage_output_tokens\n+\n+    @output_tokens.setter\n+    def output_tokens(self, value: int | None) -> None:\n+        self._token_usage_data.usage_output_tokens = value\n+\n+    @property\n+    def thinking_tokens(self) -> int | None:\n+        return self._token_usage_data.usage_reasoning_output_tokens\n+\n+    @thinking_tokens.setter\n+    def thinking_tokens(self, value: int | None) -> None:\n+        self._token_usage_data.usage_reasoning_output_tokens = value\n+\n+    @property\n+    def cache_write_input_tokens(self) -> int | None:\n+        return self._token_usage_data.usage_cache_write_input_tokens\n+\n+    @cache_write_input_tokens.setter\n+    def cache_write_input_tokens(self, value: int | None) -> None:\n+        self._token_usage_data.usage_cache_write_input_tokens = value\n+\n+    @property\n+    def cache_read_input_tokens(self) -> int | None:\n+        return self._token_usage_data.usage_cache_read_input_tokens\n+\n+    @cache_read_input_tokens.setter\n+    def cache_read_input_tokens(self, value: int | None) -> None:\n+        self._token_usage_data.usage_cache_read_input_tokens = value\n+\n+    def _get_token_usage_attributes(self) -> dict[str, AttributeValue]:\n+        data = self._token_usage_data\n+        optional_attrs: tuple[tuple[str, AttributeValue | None], ...] = (\n+            (GenAI.GEN_AI_USAGE_INPUT_TOKENS, data.usage_input_tokens),\n+            (GenAI.GEN_AI_USAGE_OUTPUT_TOKENS, data.usage_output_tokens),\n+            (\n+                _GEN_AI_USAGE_CACHE_WRITE_INPUT_TOKENS,\n+                data.usage_cache_write_input_tokens or None,\n+            ),\n+            (\n+                GenAI.GEN_AI_USAGE_CACHE_READ_INPUT_TOKENS,\n+                data.usage_cache_read_input_tokens or None,",
+      "id": "PRRT_kwDOSbspP87FQoHO",
+      "opened": "2026-12-16T21:51:28Z",
+      "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_inference_base.py",
+      "replies": [],
+      "reviewed": "7b5cb2c9ae9ddc7826600c4ac620d04265a637f1",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1298#discussion_r4953782068"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "No public-client test exercises a pending fetch with `usage: null`, leaving the promised absence of usage attributes unprotected. Add sync/async `responses.retrieve()` tests asserting that all five usage attributes remain absent and only the fetch duration metric is emitted. See the [conditional-value test requirements](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-16T23:00:45Z",
+      "hunk": "@@ -1032,6 +1035,7 @@ def set_fetch_response_attributes(\n \n     invocation.response_model_name = served_model or response.model\n     invocation.response_status = response.status\n+    _set_response_usage(invocation, response)",
+      "id": "PRRT_kwDOSbspP87FSXlH",
+      "opened": "2026-12-16T23:00:46Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+      "replies": [],
+      "reviewed": "615cf77e2396b38b3327651cdf174c01c16c3665",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1298#discussion_r4954547924"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please also test populated usage followed by `fail(exc)`, asserting integer span values and that only the duration metric, carrying `error.type`, is emitted. The new usage tests only exercise successful finalization, while existing failure tests populate no usage, leaving the error-path contract unverified. The [utility test rules](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/util/opentelemetry-util-genai/AGENTS.md#7-tests) require both paths for attribute changes.",
+      "created": "2026-12-16T23:00:45Z",
+      "hunk": "@@ -259,11 +259,108 @@ def test_stop_sets_custom_attributes(self) -> None:\n     # metrics — a fetch performs no inference, so no token usage\n     # ------------------------------------------------------------------\n \n+    def test_fetch_records_original_usage_only_on_span(self) -> None:",
+      "id": "PRRT_kwDOSbspP87FSXlw",
+      "opened": "2026-12-16T23:00:46Z",
+      "path": "util/opentelemetry-util-genai/tests/test_handler_fetch_response.py",
+      "replies": [],
+      "reviewed": "615cf77e2396b38b3327651cdf174c01c16c3665",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1298#discussion_r4954548005"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "sangkyoonnam"
+      },
+      "body": "`gen_ai.client.token.usage` isn't emitted anymore. The util README lists it as replaced by the `gen_ai.client.inference.usage.*` counters and the `gen_ai.client.inference.operation.*_tokens` histograms.\n\n```suggestion\ndescribe the original generation, so fetches don't record token usage\nmetrics.\n```\n\nI dropped \"additional\" because it implies the create call already counted these tokens. When the create response has no usage (a queued `background=True` run, the case open-telemetry/semantic-conventions-genai#516 describes), nothing counts them. I checked through the handler: an inference without usage, then two fetches reporting 25 input and 12 output tokens. No `gen_ai.client.inference.usage.*` counter recorded anything, and only the fetch spans carried the counts.\n",
+      "created": "2026-12-17T13:51:22Z",
+      "hunk": "@@ -67,9 +67,10 @@ You can also optionally capture prompts and completions as log events.\n \n Fetching a stored response with ``client.responses.retrieve(...)`` performs no\n inference, so it is reported as a ``fetch_response`` operation rather than as an\n-inference call. Its span carries the fetched response's identifier, model,\n-status, and finish reasons, but no token usage — those counts belong to the\n-operation that originally generated the response.\n+inference call. The span includes the response identifier, model, status,\n+finish reasons, and any token counts returned by the provider. Those counts\n+describe the original generation. Repeated reads do not emit additional\n+``gen_ai.client.token.usage`` measurements.",
+      "id": "PRRT_kwDOSbspP87FmQuB",
+      "opened": "2026-12-17T13:51:22Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/README.rst",
+      "replies": [],
+      "reviewed": "30fea9fbe6ad9c686aa61421668e2d903684348e",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1298#discussion_r4963176968"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This assertion only checks that cache/reasoning breakdowns are absent, so the streaming scenario still passes if no usage attributes are recorded at all—the pre-PR behavior. Please also assert integer input/output totals of 23 and 6 from the cassette, as required by the [behavior-change test rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-17T13:56:21Z",
+      "hunk": "@@ -62,6 +81,7 @@ class ResponsesFetchStreamingScenario(Scenario):\n     def validate(self, report: LiveCheckReport) -> None:\n         super().validate(report)\n         assert_span_only_streaming(report, \"streaming fetch_response\")\n+        assert_fetch_usage_details(_fetch_attributes(report))",
+      "id": "PRRT_kwDOSbspP87Fmags",
+      "opened": "2026-12-17T13:56:22Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/conformance/responses_fetch.py",
+      "replies": [],
+      "reviewed": "30fea9fbe6ad9c686aa61421668e2d903684348e",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1298#discussion_r4963243481"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "Could we use a real retrieval recording for the nonzero breakdowns in Weaver? This hook rewrites all three counts, so it tests the mapping but doesn’t verify what OpenAI actually returns. The synthetic cases are useful in the sync and async tests.",
+      "created": "2026-12-18T19:51:14Z",
+      "hunk": "@@ -49,7 +67,11 @@ def run(\n             meter_provider=meter_provider,\n             content_capture=\"SPAN_ONLY\",\n         ):\n-            with vcr.use_cassette(\"responses_fetch_conformance.yaml\"):\n+            with vcr.use_cassette(\n+                \"responses_fetch_conformance.yaml\",\n+                record_mode=\"none\",\n+                before_record_response=with_fetch_usage_details,",
+      "id": "PRRT_kwDOSbspP87GSyk0",
+      "opened": "2026-12-18T19:51:14Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/conformance/responses_fetch.py",
+      "replies": [],
+      "reviewed": "251db9a9aad016b32ea2a4cdb3c0eeabfdca18f6",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1298#discussion_r4982539355"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "rads-1996"
+      },
+      "body": "Could this test leave `chat` usage unset and verify that both reads carry the counts without emitting token metrics? Copying the counts into `chat` by hand tests behavior this PR doesn’t implement.",
+      "created": "2026-12-18T19:51:43Z",
+      "hunk": "@@ -259,11 +259,127 @@ def test_stop_sets_custom_attributes(self) -> None:\n     # metrics — a fetch performs no inference, so no token usage\n     # ------------------------------------------------------------------\n \n+    def _assert_fetch_usage_on_span_only(\n+        self, error: ValueError | None = None\n+    ) -> None:\n+        invocation = self._fetch_response()\n+        invocation.input_tokens = 23\n+        invocation.output_tokens = 6\n+        invocation.cache_read_input_tokens = 8\n+        invocation.cache_write_input_tokens = 2\n+        invocation.thinking_tokens = 3\n+        if error is None:\n+            invocation.stop()\n+        else:\n+            invocation.fail(error)\n+\n+        (span,) = self._get_finished_spans()\n+        for key, expected in (\n+            (GenAI.GEN_AI_USAGE_INPUT_TOKENS, 23),\n+            (GenAI.GEN_AI_USAGE_OUTPUT_TOKENS, 6),\n+            (GenAI.GEN_AI_USAGE_CACHE_READ_INPUT_TOKENS, 8),\n+            (\"gen_ai.usage.cache_write.input_tokens\", 2),\n+            (GenAI.GEN_AI_USAGE_REASONING_OUTPUT_TOKENS, 3),\n+        ):\n+            self.assertIs(type(span.attributes[key]), int)\n+            self.assertEqual(span.attributes[key], expected)\n+        metrics = self._get_metrics()\n+        self.assertEqual(set(metrics), {\"gen_ai.client.operation.duration\"})\n+        (point,) = metrics[\"gen_ai.client.operation.duration\"].data.data_points\n+        self.assertEqual(point.count, 1)\n+        self.assertFalse(\n+            any(k.startswith(\"gen_ai.usage.\") for k in point.attributes)\n+        )\n+        if error is not None:\n+            self.assertEqual(span.status.status_code, StatusCode.ERROR)\n+            self.assertEqual(span.attributes[\"error.type\"], \"ValueError\")\n+            self.assertEqual(point.attributes[\"error.type\"], \"ValueError\")\n+\n+    def test_fetch_records_original_usage_only_on_span(self) -> None:\n+        self._assert_fetch_usage_on_span_only()\n+\n+    def test_failed_fetch_records_original_usage_only_on_span(self) -> None:\n+        self._assert_fetch_usage_on_span_only(ValueError(\"failed after usage\"))\n+\n+    def test_completed_poll_and_later_read_count_usage_once(self) -> None:\n+        with self.handler.inference(\n+            \"openai\", request_model=\"gpt-4o-mini\"\n+        ) as chat:\n+            with self._fetch_response() as poll:\n+                poll.input_tokens = 25\n+                poll.output_tokens = 12\n+            chat.response_id = RESPONSE_ID\n+            chat.input_tokens = poll.input_tokens",
+      "id": "PRRT_kwDOSbspP87GSzeq",
+      "opened": "2026-12-18T19:51:43Z",
+      "path": "util/opentelemetry-util-genai/tests/test_handler_fetch_response.py",
+      "replies": [],
+      "reviewed": "251db9a9aad016b32ea2a4cdb3c0eeabfdca18f6",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1298#discussion_r4982545391"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Both fetch conformance scenarios check that cache-read, cache-write, and reasoning counts are absent, so the newly supported nonzero attributes never reach schema validation. Add a nonzero-details replay and assert the exact integer values while retaining zero-omission coverage, as required by the [conformance rule](https://github.com/open-telemetry/opentelemetry-python-genai/blob/main/.github/instructions/instrumentation.instructions.md#top-checks).",
+      "created": "2026-12-22T21:15:31Z",
+      "hunk": "@@ -13,18 +13,37 @@\n from opentelemetry.sdk.logs import LoggerProvider\n from opentelemetry.sdk.metrics import MeterProvider\n from opentelemetry.sdk.trace import TracerProvider\n+from opentelemetry.semconv._incubating.attributes import (\n+    gen_ai_attributes as GenAIAttributes,\n+)\n from opentelemetry.test.weaver_live_check import LiveCheckReport\n from opentelemetry.test_util_genai.conformance import (\n     Scenario,\n     assert_span_only_streaming,\n )\n from opentelemetry.test_util_genai.instrumentor import instrument\n \n+from ..test_utils import assert_fetch_usage_details\n+\n RESPONSE_ID = \"resp_0a7ce3756805d7b1006af3356ea88087d2a5d9d1c9f9a62de4\"\n STREAM_RESPONSE_ID = \"resp_00ee3bff4090fb05006af335712cc087d29d67d187fd25e890\"\n STREAM_CURSOR = 3\n \n \n+def _assert_fetch_usage(report: LiveCheckReport) -> None:\n+    (span,) = (\n+        sample[\"span\"] for sample in report[\"samples\"] if \"span\" in sample\n+    )\n+    attributes = {attr[\"name\"]: attr[\"value\"] for attr in span[\"attributes\"]}\n+    for key, expected in (\n+        (GenAIAttributes.GEN_AI_USAGE_INPUT_TOKENS, 23),\n+        (GenAIAttributes.GEN_AI_USAGE_OUTPUT_TOKENS, 6),\n+    ):\n+        assert type(attributes[key]) is int\n+        assert attributes[key] == expected\n+    assert_fetch_usage_details(attributes)",
+      "id": "PRRT_kwDOSbspP87HzFX_",
+      "opened": "2026-12-22T21:15:31Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/conformance/responses_fetch.py",
+      "replies": [],
+      "reviewed": "995f73dd17b9709a61a35f20ff27fcc03809b11f",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1298#discussion_r5024022553"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Please drop this file and re-record `responses_fetch_conformance.yaml` with non-zero cache and reasoning tokens instead. An AI-generated cassette is fine if you don't have provider access:\n\nhttps://github.com/open-telemetry/opentelemetry-python-genai/blob/0631d13d2c625afd39e9e871b272753271e4cc36/CONTRIBUTING.md#L102-L106\n",
+      "created": "2026-12-22T21:54:40Z",
+      "hunk": "@@ -0,0 +1,198 @@\n+# Source: pydantic/pydantic-ai@a339c648847dae7bedd96551907c7f84a4dc6a96\n+# tests/models/cassettes/test_openai_background_reasoning/\n+# test_background_expired_web_search_and_code_interpreter_vcr.yaml, lines 953-1111\n+# Blob: f674ad600f628dd634e6f4c000a92288fedd9405\n+# Converted to VCR.py format with only content negotiation headers.\n+# Response, output item and container IDs are redacted. Usage is unchanged.\n+#\n+# The MIT License (MIT)\n+#\n+# Copyright (c) Pydantic Services Inc. 2024 to present\n+#\n+# Permission is hereby granted, free of charge, to any person obtaining a copy\n+# of this software and associated documentation files (the \"Software\"), to deal\n+# in the Software without restriction, including without limitation the rights\n+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n+# copies of the Software, and to permit persons to whom the Software is\n+# furnished to do so, subject to the following conditions:\n+#\n+# The above copyright notice and this permission notice shall be included in all\n+# copies or substantial portions of the Software.\n+#\n+# THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\n+# SOFTWARE.",
+      "id": "PRRT_kwDOSbspP87H0CRC",
+      "opened": "2026-12-22T22:26:36Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/cassettes/responses_fetch_usage.yaml",
+      "replies": [],
+      "reviewed": "de339a032c78167cd3d583495a4a0ede22684350",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1298#discussion_r5024450828"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: the new helper could be typed (with the invocation types imported under `TYPE_CHECKING` from `opentelemetry.util.genai.invocation`).\n\n```suggestion\ndef _set_response_usage(\n    invocation: InferenceInvocation | FetchResponseInvocation,\n    response: Response,\n) -> None:\n```",
+      "created": "2026-12-22T21:54:40Z",
+      "hunk": "@@ -972,6 +972,15 @@ def _parse_raw_response(\n         return None\n \n \n+def _set_response_usage(invocation, response: Response) -> None:",
+      "id": "PRRT_kwDOSbspP87H0CRH",
+      "opened": "2026-12-22T22:26:36Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/src/opentelemetry/instrumentation/genai/openai/response_extractors.py",
+      "replies": [],
+      "reviewed": "de339a032c78167cd3d583495a4a0ede22684350",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1298#discussion_r5024450835"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Please revert the changes here (remove this file). The existing fetch scenarios should already cover this once the cassette has non-zero details; exact values belong in unit tests.\n",
+      "created": "2026-12-22T22:20:17Z",
+      "hunk": "@@ -5,26 +5,51 @@\n \n from __future__ import annotations\n \n-from typing import Any\n+from typing import Any, ClassVar\n \n from openai import OpenAI\n \n from opentelemetry.instrumentation.genai.openai import OpenAIInstrumentor\n from opentelemetry.sdk.logs import LoggerProvider\n from opentelemetry.sdk.metrics import MeterProvider\n from opentelemetry.sdk.trace import TracerProvider\n+from opentelemetry.semconv._incubating.attributes import (\n+    gen_ai_attributes as GenAIAttributes,\n+)\n from opentelemetry.test.weaver_live_check import LiveCheckReport\n from opentelemetry.test_util_genai.conformance import (\n     Scenario,\n     assert_span_only_streaming,\n )\n from opentelemetry.test_util_genai.instrumentor import instrument\n \n+from ..test_utils import assert_fetch_usage_details\n+\n RESPONSE_ID = \"resp_0a7ce3756805d7b1006af3356ea88087d2a5d9d1c9f9a62de4\"\n STREAM_RESPONSE_ID = \"resp_00ee3bff4090fb05006af335712cc087d29d67d187fd25e890\"\n STREAM_CURSOR = 3\n \n \n+def _assert_fetch_usage(",
+      "id": "PRRT_kwDOSbspP87H0p9e",
+      "opened": "2026-12-22T22:26:36Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/conformance/responses_fetch.py",
+      "replies": [],
+      "reviewed": "de339a032c78167cd3d583495a4a0ede22684350",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1298#discussion_r5024725202"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Please assert real counts from a recording instead of patching them in.",
+      "created": "2026-12-22T22:20:18Z",
+      "hunk": "@@ -471,12 +471,81 @@ def assert_all_attributes(\n     )\n \n \n+def with_fetch_usage_details(response: dict[str, Any]) -> dict[str, Any]:",
+      "id": "PRRT_kwDOSbspP87H0p_V",
+      "opened": "2026-12-22T22:26:36Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_utils.py",
+      "replies": [],
+      "reviewed": "de339a032c78167cd3d583495a4a0ede22684350",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1298#discussion_r5024725401"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "This is still the copied pydantic-ai recording, just moved here, so https://github.com/open-telemetry/opentelemetry-python-genai/pull/1298#discussion_r5024450828 still applies - please record it directly or AI-generate it instead of vendoring a third-party cassette.\n",
+      "created": "2026-12-24T01:53:10Z",
+      "hunk": "@@ -1,37 +1,39 @@\n+# Source: pydantic/pydantic-ai@a339c648847dae7bedd96551907c7f84a4dc6a96\n+# tests/models/cassettes/test_openai_background_reasoning/\n+# test_background_expired_web_search_and_code_interpreter_vcr.yaml, lines 953-1111\n+# Blob: f674ad600f628dd634e6f4c000a92288fedd9405\n+# Converted to VCR.py format with only content negotiation headers.\n+# The request and response use the existing fixture ID. The default stream=false\n+# query parameter is omitted. Output item and container IDs are redacted.\n+# Token usage is unchanged.\n+#\n+# The MIT License (MIT)\n+#\n+# Copyright (c) Pydantic Services Inc. 2024 to present\n+#\n+# Permission is hereby granted, free of charge, to any person obtaining a copy\n+# of this software and associated documentation files (the \"Software\"), to deal\n+# in the Software without restriction, including without limitation the rights\n+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell\n+# copies of the Software, and to permit persons to whom the Software is\n+# furnished to do so, subject to the following conditions:\n+#\n+# The above copyright notice and this permission notice shall be included in all\n+# copies or substantial portions of the Software.\n+#\n+# THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\n+# SOFTWARE.\n interactions:",
+      "id": "PRRT_kwDOSbspP87IZXT-",
+      "opened": "2026-12-24T02:00:13Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/cassettes/responses_fetch_conformance.yaml",
+      "replies": [],
+      "reviewed": "dd337107bc095360f9a75712d3d2fa1e31376cf4",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1298#discussion_r5040917610"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: rewriting a completed recording into a pending one at replay time makes it hard to tell what the provider actually returns - a small dedicated cassette for the in-progress retrieval would be clearer.",
+      "created": "2026-12-24T01:53:10Z",
+      "hunk": "@@ -471,12 +471,70 @@ def assert_all_attributes(\n     )\n \n \n+def with_pending_fetch(response: dict[str, Any]) -> dict[str, Any]:\n+    \"\"\"Replay the retrieval before generation has finished.\"\"\"\n+    body = response[\"body\"]\n+    payload = json.loads(body[\"string\"])\n+    payload.update(\n+        status=\"in_progress\",\n+        usage=None,\n+        output=[],\n+        completed_at=None,\n+        background=True,\n+    )\n+    body[\"string\"] = json.dumps(payload).encode()\n+    return response",
+      "id": "PRRT_kwDOSbspP87IZXUE",
+      "opened": "2026-12-24T02:00:13Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_utils.py",
+      "replies": [],
+      "reviewed": "dd337107bc095360f9a75712d3d2fa1e31376cf4",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1298#discussion_r5040917621"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: this pins the inference recording 0 when usage is unknown, which isn't what this PR changes, so I'd drop it.\n\n```suggestion\n```",
+      "created": "2026-12-24T01:53:10Z",
+      "hunk": "@@ -259,11 +259,147 @@ def test_stop_sets_custom_attributes(self) -> None:\n     # metrics — a fetch performs no inference, so no token usage\n     # ------------------------------------------------------------------\n \n+    def _assert_fetch_usage_on_span_only(\n+        self, error: ValueError | None = None\n+    ) -> None:\n+        invocation = self._fetch_response()\n+        invocation.input_tokens = 23\n+        invocation.output_tokens = 6\n+        invocation.cache_read_input_tokens = 8\n+        invocation.cache_write_input_tokens = 2\n+        invocation.thinking_tokens = 3\n+        if error is None:\n+            invocation.stop()\n+        else:\n+            invocation.fail(error)\n+\n+        (span,) = self._get_finished_spans()\n+        for key, expected in (\n+            (GenAI.GEN_AI_USAGE_INPUT_TOKENS, 23),\n+            (GenAI.GEN_AI_USAGE_OUTPUT_TOKENS, 6),\n+            (GenAI.GEN_AI_USAGE_CACHE_READ_INPUT_TOKENS, 8),\n+            (\"gen_ai.usage.cache_write.input_tokens\", 2),\n+            (GenAI.GEN_AI_USAGE_REASONING_OUTPUT_TOKENS, 3),\n+        ):\n+            self.assertIs(type(span.attributes[key]), int)\n+            self.assertEqual(span.attributes[key], expected)\n+        metrics = self._get_metrics()\n+        self.assertEqual(set(metrics), {\"gen_ai.client.operation.duration\"})\n+        (point,) = metrics[\"gen_ai.client.operation.duration\"].data.data_points\n+        self.assertEqual(point.count, 1)\n+        self.assertFalse(\n+            any(k.startswith(\"gen_ai.usage.\") for k in point.attributes)\n+        )\n+        if error is not None:\n+            self.assertEqual(span.status.status_code, StatusCode.ERROR)\n+            self.assertEqual(span.attributes[\"error.type\"], \"ValueError\")\n+            self.assertEqual(point.attributes[\"error.type\"], \"ValueError\")\n+\n+    def test_fetch_records_original_usage_only_on_span(self) -> None:\n+        self._assert_fetch_usage_on_span_only()\n+\n+    def test_failed_fetch_records_original_usage_only_on_span(self) -> None:\n+        self._assert_fetch_usage_on_span_only(ValueError(\"failed after usage\"))\n+\n+    def test_fetches_keep_usage_on_spans_when_chat_usage_is_unset(\n+        self,\n+    ) -> None:\n+        with self.handler.inference(\n+            \"openai\", request_model=\"gpt-4o-mini\"\n+        ) as chat:\n+            with self._fetch_response() as poll:\n+                poll.input_tokens = 25\n+                poll.output_tokens = 12\n+            chat.response_id = RESPONSE_ID\n+\n+        with self._fetch_response() as later:\n+            later.input_tokens = 25\n+            later.output_tokens = 12\n+\n+        completed, inference, reread = self._get_finished_spans()\n+        self.assertEqual(completed.parent.span_id, inference.context.span_id)\n+        self.assertIsNone(reread.parent)\n+        for span in (completed, inference, reread):\n+            self.assertEqual(\n+                span.attributes[GenAI.GEN_AI_RESPONSE_ID], RESPONSE_ID\n+            )\n+        self.assertFalse(\n+            any(k.startswith(\"gen_ai.usage.\") for k in inference.attributes)\n+        )\n+        for span in (completed, reread):\n+            self.assertEqual(\n+                span.attributes[GenAI.GEN_AI_OPERATION_NAME], \"fetch_response\"\n+            )\n+            for key, expected in (\n+                (GenAI.GEN_AI_USAGE_INPUT_TOKENS, 25),\n+                (GenAI.GEN_AI_USAGE_OUTPUT_TOKENS, 12),\n+            ):\n+                self.assertIs(type(span.attributes[key]), int)\n+                self.assertEqual(span.attributes[key], expected)\n+\n+        metrics = self._get_metrics()\n+        token_histograms = (\n+            \"gen_ai.client.inference.operation.input_tokens\",\n+            \"gen_ai.client.inference.operation.output_tokens\",\n+        )\n+        self.assertEqual(\n+            set(metrics),\n+            {\n+                \"gen_ai.client.operation.duration\",\n+                \"gen_ai.client.inference.duration\",\n+                *token_histograms,\n+            },\n+        )\n+        (duration,) = metrics[\n+            \"gen_ai.client.operation.duration\"\n+        ].data.data_points\n+        self.assertEqual(duration.count, 2)\n+        self.assertEqual(\n+            duration.attributes[GenAI.GEN_AI_OPERATION_NAME], \"fetch_response\"\n+        )\n+        for name in token_histograms:\n+            (point,) = metrics[name].data.data_points\n+            self.assertEqual(\n+                point.attributes[GenAI.GEN_AI_OPERATION_NAME], \"chat\"\n+            )\n+            self.assertEqual(point.count, 1)\n+            self.assertEqual(point.sum, 0)",
+      "id": "PRRT_kwDOSbspP87IZXUK",
+      "opened": "2026-12-24T02:00:13Z",
+      "path": "util/opentelemetry-util-genai/tests/test_handler_fetch_response.py",
+      "replies": [],
+      "reviewed": "dd337107bc095360f9a75712d3d2fa1e31376cf4",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1298#discussion_r5040917629"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: \"again\" implies the tokens were already counted, which isn't true for background runs without usage on create.\n\n```suggestion\nRecord token usage on ``responses.retrieve()`` spans.\n```",
+      "created": "2026-12-24T01:53:10Z",
+      "hunk": "@@ -0,0 +1 @@\n+Record the original token counts on spans for ``responses.retrieve()`` without counting the tokens again in metrics.",
+      "id": "PRRT_kwDOSbspP87IZXUZ",
+      "opened": "2026-12-24T02:00:13Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-openai/.changelog/1298.added",
+      "replies": [],
+      "reviewed": "dd337107bc095360f9a75712d3d2fa1e31376cf4",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1298#discussion_r5040917647"
+    }
+  ]
+}

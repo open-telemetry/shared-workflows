@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "324549e7b8b2d122f0f0e13a2cbe58527ba62e75d45c2caf5abe48f76731c894",
+  "input_digest": "e7fb7ab272de3edec33727afb9546a99e9d8b9a291eda03024b69eda44acd3f1",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c7d428a9873f51b2d70befbf6c57f4bb020f0d9c/tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/9d0aa9515ad8890e74fc6ae42a0b6851119f42b1/tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/0f6b85a83fc5b7fc805871cc5a2715ceea246981"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    empty = \"[MOCK_EMPTY_COMPLETION]\" in _last_user_text(body)\n\n    if should_call_tool(body) and not empty:\n        yield from _stream_tool_call(body, model, chunk_id)\n        return",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/9d0aa9515ad8890e74fc6ae42a0b6851119f42b1/tools/gen-ai/mock-server/src/genai_mock_server/openai.py"
+        },
+        "reviewed": {
+          "excerpt": "    empty = \"[MOCK_EMPTY_COMPLETION]\" in message_text\n\n    if should_call_tool(body) and not empty:\n        yield from _stream_tool_call(body, model, chunk_id)\n        return",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c7d428a9873f51b2d70befbf6c57f4bb020f0d9c/tools/gen-ai/mock-server/src/genai_mock_server/openai.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6oNl3M",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

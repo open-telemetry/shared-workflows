@@ -1,0 +1,52 @@
+{
+  "head": "fee44876a1aebb3a56bbdf2edbc4d0b671c36f8b",
+  "merge": "aed44e2aed34007dacb53ea05fae5569b72a6481",
+  "merged": "2026-12-09T16:44:27Z",
+  "missing_roots": 0,
+  "number": 765,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "why is this needed? these tests validate conformance, not that code produces right values",
+      "created": "2026-12-03T22:53:53Z",
+      "hunk": "@@ -42,6 +42,16 @@ scenarios:\n           attributes:\n             gen_ai.operation.name: chat\n           type: gen_ai.client.inference\n+      - match:\n+          attributes:\n+            gen_ai.response.id: stream-usage\n+          type: gen_ai.client.inference\n+        expect:\n+          count: 1\n+          attributes:\n+            gen_ai.usage.input_tokens: 15\n+            gen_ai.usage.output_tokens: 12\n+            gen_ai.usage.reasoning.output_tokens: 5",
+      "id": "PRRT_kwDOSUeMrM6_b218",
+      "opened": "2026-12-03T22:53:53Z",
+      "path": "reference/scenarios/google-genai/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-04T08:40:22Z",
+          "body": "Removed the exact token-count assertions in `fee4487`. The companion change (open-telemetry/semantic-conventions-conformance#525) checks the two usage snapshots in the mock server’s own tests.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/765#discussion_r4797438343"
+        }
+      ],
+      "reviewed": "13db6b3331c86a92d6325fe7ad48d1783354a287",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/765#discussion_r4792703115"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "why do we need custom transport? should we update mock server in the conformance repo to support streaming (if it doesn't support it yet)? ",
+      "created": "2026-12-03T22:55:20Z",
+      "hunk": "@@ -732,7 +734,39 @@ def run_generate_media():\n             print(f\"    -> {label} output usage captured\")\n \n \n-def run_chat_streaming():\n+def _stream_usage_response(request):",
+      "id": "PRRT_kwDOSUeMrM6_b5WJ",
+      "opened": "2026-12-03T22:55:20Z",
+      "path": "reference/scenarios/google-genai/scenario.py",
+      "replies": [
+        {
+          "at": "2026-12-04T08:40:30Z",
+          "body": "The shared mock already supports Gemini streaming. What was missing was an intermediate usage count. I removed the custom transport in `fee4487` and opened open-telemetry/semantic-conventions-conformance#525 to add that case to the shared mock.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/765#discussion_r4797439740"
+        }
+      ],
+      "reviewed": "13db6b3331c86a92d6325fe7ad48d1783354a287",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/765#discussion_r4792720025"
+    }
+  ]
+}

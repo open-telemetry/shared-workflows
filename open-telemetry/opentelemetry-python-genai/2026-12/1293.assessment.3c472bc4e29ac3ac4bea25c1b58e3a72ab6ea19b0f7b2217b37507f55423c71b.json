@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "eaa15f7188ab6a33267e447787c8ced4f816125a8423fe70e6d93cc21b9eda49",
+  "input_digest": "3c472bc4e29ac3ac4bea25c1b58e3a72ab6ea19b0f7b2217b37507f55423c71b",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/23c15d0a6c97e87224488ad2a579f6a1e65099ea/util/opentelemetry-util-genai/.changelog/1293.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0466d921fa22c911dc4bf766af354b810560ddfd/util/opentelemetry-util-genai/.changelog/1293.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b495d8b4cd89b0a3f0c191557dcd855821e7cbd7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Fix `KeyError` and dropped uploads when `UploadCompletionHook` is called concurrently.",
+          "path": "util/opentelemetry-util-genai/.changelog/1293.fixed",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0466d921fa22c911dc4bf766af354b810560ddfd/util/opentelemetry-util-genai/.changelog/1293.fixed"
+        },
+        "reviewed": {
+          "excerpt": "Fix thread-safety race condition in `UploadCompletionHook` LRU cache under concurrent uploads.",
+          "path": "util/opentelemetry-util-genai/.changelog/1293.fixed",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/23c15d0a6c97e87224488ad2a579f6a1e65099ea/util/opentelemetry-util-genai/.changelog/1293.fixed"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87FQ2g2",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

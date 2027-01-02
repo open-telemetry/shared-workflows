@@ -1,0 +1,110 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "f87ce60f605810c068ad8f90a7890113105c6875ad20d7443de3aa5a0636db8c",
+  "input_digest": "e756867c72474121e7244577a610d55b97b959659f65898d44d78b2c2993c90d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "id": "PRRT_kwDODJKVX854Yr0F",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9061146fdf5a277de425fc5c0f4c1e00425aa827/instrumentation/kafka/kafka-connect-2.6/testing/src/test/java/io/opentelemetry/instrumentation/kafkaconnect/v2_6/KafkaConnectSinkTaskBaseTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/efe0b055aefc80ed902715eec58c8e755927a553/instrumentation/kafka/kafka-connect-2.6/testing/src/test/java/io/opentelemetry/instrumentation/kafkaconnect/v2_6/KafkaConnectSinkTaskBaseTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9061146fdf5a277de425fc5c0f4c1e00425aa827/instrumentation/kafka/kafka-connect-2.6/testing/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/efe0b055aefc80ed902715eec58c8e755927a553/instrumentation/kafka/kafka-connect-2.6/testing/build.gradle.kts"
+      ],
+      "id": "PRRT_kwDODJKVX854xENX",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9061146fdf5a277de425fc5c0f4c1e00425aa827/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/JtdsUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/efe0b055aefc80ed902715eec58c8e755927a553/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/JtdsUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/3fcba475593784afb63750d0b8e373ddf3d0974d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    // Note: for jTDS, parseUrl() maps the URL path to the database name\n    ctx.parseUrl(jdbcUrl);\n\n    // Handle jTDS/SQL Server-specific parameters\n    // For jTDS, the URL path parsed above represents the database name",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/JtdsUrlParser.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/efe0b055aefc80ed902715eec58c8e755927a553/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/JtdsUrlParser.java"
+        },
+        "reviewed": {
+          "excerpt": "    // Note: parseUrl() sets URL path to ctx.name, but for jTDS the path is the database\n    ctx.parseUrl(jdbcUrl);\n\n    // Handle jTDS/SQL Server-specific parameters\n    // For jTDS, URL path (already in ctx.name from parseUrl) represents database name",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/JtdsUrlParser.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9061146fdf5a277de425fc5c0f4c1e00425aa827/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/JtdsUrlParser.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX854xEN2",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9061146fdf5a277de425fc5c0f4c1e00425aa827/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/efe0b055aefc80ed902715eec58c8e755927a553/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ccf487119c0dc7ddf4eeac931f64d9eb1562e600"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      return ctx.toDbInfo();\n    } catch (RuntimeException e) {\n      logger.log(FINE, \"Error parsing URL\", e);\n      return ctx.toDbInfo();\n    }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionUrlParser.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/efe0b055aefc80ed902715eec58c8e755927a553/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionUrlParser.java"
+        },
+        "reviewed": {
+          "excerpt": "      return ctx.toDbInfo();\n    } catch (RuntimeException e) {\n      logger.log(FINE, \"Error parsing URL\", e);\n      return DEFAULT;\n    }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionUrlParser.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9061146fdf5a277de425fc5c0f4c1e00425aa827/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionUrlParser.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX854xENj",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9061146fdf5a277de425fc5c0f4c1e00425aa827/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/ParseContext.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/efe0b055aefc80ed902715eec58c8e755927a553/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/ParseContext.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/db7842a054db56642ba2cdaf94a1e9dde2e779ab"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "   * <p>If the URL contains a database path, it is applied to this context and overrides any\n   * previously set database name.",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/ParseContext.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/efe0b055aefc80ed902715eec58c8e755927a553/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/ParseContext.java"
+        },
+        "reviewed": {
+          "excerpt": "   * <p>Database path acts as fallback and does not override an existing database name.",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/ParseContext.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9061146fdf5a277de425fc5c0f4c1e00425aa827/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/ParseContext.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX854xENq",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX855i_uw",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

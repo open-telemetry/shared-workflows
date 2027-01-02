@@ -1,0 +1,314 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "baf5f256e34b40f9bb907e10e9c4664141502b1524f8e25bcc2e069412fbaf8d",
+  "input_digest": "b4fa6e35bf040ee77a031d237f7c9bce0b6cd9956cf4e95defb9b9c5b7a726a4",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd12158fd54e84dea1575e93644f57164d70a204/instrumentation/couchbase/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd12158fd54e84dea1575e93644f57164d70a204/instrumentation/couchbase/couchbase-3.1.6/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1_6/CouchbaseRequestTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66113301df2c5e80fe9807f97e514748f8c7ef1/instrumentation/couchbase/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66113301df2c5e80fe9807f97e514748f8c7ef1/instrumentation/couchbase/couchbase-3.1.6/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1_6/CouchbaseRequestTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6dc019bf2cd4b353e54ee82761a572350b6a2cc1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| `otel.instrumentation.couchbase.experimental-span-attributes` | Boolean | `false` | Enables experimental span attributes emitted from the underlying Couchbase library. |",
+          "path": "instrumentation/couchbase/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66113301df2c5e80fe9807f97e514748f8c7ef1/instrumentation/couchbase/README.md"
+        },
+        "reviewed": {
+          "excerpt": "| `otel.instrumentation.couchbase.experimental-span-attributes` | Boolean | `true`  | Enables the capture of experimental span attributes (default is `false` under `otel.instrumentation.common.v3-preview=true`). |",
+          "path": "instrumentation/couchbase/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd12158fd54e84dea1575e93644f57164d70a204/instrumentation/couchbase/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86HoThJ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd12158fd54e84dea1575e93644f57164d70a204/instrumentation/couchbase/couchbase-3.1/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd12158fd54e84dea1575e93644f57164d70a204/instrumentation/couchbase/couchbase-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1/CouchbaseRequestTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66113301df2c5e80fe9807f97e514748f8c7ef1/instrumentation/couchbase/couchbase-3.1/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66113301df2c5e80fe9807f97e514748f8c7ef1/instrumentation/couchbase/couchbase-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1/CouchbaseRequestTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6dc019bf2cd4b353e54ee82761a572350b6a2cc1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - name: otel.instrumentation.couchbase.experimental-span-attributes\n    declarative_name: java.couchbase.experimental_span_attributes/development\n    description: Enables experimental span attributes emitted from the underlying Couchbase library.\n    type: boolean\n    default: false",
+          "path": "instrumentation/couchbase/couchbase-3.1/metadata.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66113301df2c5e80fe9807f97e514748f8c7ef1/instrumentation/couchbase/couchbase-3.1/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - name: otel.instrumentation.couchbase.experimental-span-attributes\n    declarative_name: java.couchbase.experimental_span_attributes/development\n    description: Enables Couchbase-specific span attributes.\n    type: boolean\n    default: true # false under otel.instrumentation.common.v3-preview=true",
+          "path": "instrumentation/couchbase/couchbase-3.1/metadata.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd12158fd54e84dea1575e93644f57164d70a204/instrumentation/couchbase/couchbase-3.1/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86HoThL",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd12158fd54e84dea1575e93644f57164d70a204/instrumentation/couchbase/couchbase-3.1.6/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd12158fd54e84dea1575e93644f57164d70a204/instrumentation/couchbase/couchbase-3.1.6/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1_6/CouchbaseRequestTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66113301df2c5e80fe9807f97e514748f8c7ef1/instrumentation/couchbase/couchbase-3.1.6/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66113301df2c5e80fe9807f97e514748f8c7ef1/instrumentation/couchbase/couchbase-3.1.6/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1_6/CouchbaseRequestTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6dc019bf2cd4b353e54ee82761a572350b6a2cc1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - name: otel.instrumentation.couchbase.experimental-span-attributes\n    declarative_name: java.couchbase.experimental_span_attributes/development\n    description: Enables experimental span attributes emitted from the underlying Couchbase library.\n    type: boolean\n    default: false",
+          "path": "instrumentation/couchbase/couchbase-3.1.6/metadata.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66113301df2c5e80fe9807f97e514748f8c7ef1/instrumentation/couchbase/couchbase-3.1.6/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - name: otel.instrumentation.couchbase.experimental-span-attributes\n    declarative_name: java.couchbase.experimental_span_attributes/development\n    description: Enables Couchbase-specific span attributes.\n    type: boolean\n    default: true # false under otel.instrumentation.common.v3-preview=true",
+          "path": "instrumentation/couchbase/couchbase-3.1.6/metadata.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd12158fd54e84dea1575e93644f57164d70a204/instrumentation/couchbase/couchbase-3.1.6/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86HoThU",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd12158fd54e84dea1575e93644f57164d70a204/instrumentation/couchbase/couchbase-3.2/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd12158fd54e84dea1575e93644f57164d70a204/instrumentation/couchbase/couchbase-3.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_2/CouchbaseRequestTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66113301df2c5e80fe9807f97e514748f8c7ef1/instrumentation/couchbase/couchbase-3.2/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66113301df2c5e80fe9807f97e514748f8c7ef1/instrumentation/couchbase/couchbase-3.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_2/CouchbaseRequestTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6dc019bf2cd4b353e54ee82761a572350b6a2cc1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    type: boolean\n    default: false",
+          "path": "instrumentation/couchbase/couchbase-3.2/metadata.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66113301df2c5e80fe9807f97e514748f8c7ef1/instrumentation/couchbase/couchbase-3.2/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    type: boolean\n    default: true # false under otel.instrumentation.common.v3-preview=true",
+          "path": "instrumentation/couchbase/couchbase-3.2/metadata.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd12158fd54e84dea1575e93644f57164d70a204/instrumentation/couchbase/couchbase-3.2/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86HoThe",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd12158fd54e84dea1575e93644f57164d70a204/instrumentation/couchbase/couchbase-3.4/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd12158fd54e84dea1575e93644f57164d70a204/instrumentation/couchbase/couchbase-3.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_4/CouchbaseRequestTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66113301df2c5e80fe9807f97e514748f8c7ef1/instrumentation/couchbase/couchbase-3.4/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66113301df2c5e80fe9807f97e514748f8c7ef1/instrumentation/couchbase/couchbase-3.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_4/CouchbaseRequestTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6dc019bf2cd4b353e54ee82761a572350b6a2cc1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - name: otel.instrumentation.couchbase.experimental-span-attributes\n    declarative_name: java.couchbase.experimental_span_attributes/development\n    description: Enables experimental span attributes emitted from the underlying Couchbase library.\n    type: boolean\n    default: false",
+          "path": "instrumentation/couchbase/couchbase-3.4/metadata.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66113301df2c5e80fe9807f97e514748f8c7ef1/instrumentation/couchbase/couchbase-3.4/metadata.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - name: otel.instrumentation.couchbase.experimental-span-attributes\n    declarative_name: java.couchbase.experimental_span_attributes/development\n    description: Enables Couchbase-specific span attributes.\n    type: boolean\n    default: true # false under otel.instrumentation.common.v3-preview=true",
+          "path": "instrumentation/couchbase/couchbase-3.4/metadata.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cd12158fd54e84dea1575e93644f57164d70a204/instrumentation/couchbase/couchbase-3.4/metadata.yaml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86HoThq",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6ccdec60f1689737f0369355d29033c6e1749e45/instrumentation/couchbase/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6ccdec60f1689737f0369355d29033c6e1749e45/instrumentation/couchbase/couchbase-2.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66113301df2c5e80fe9807f97e514748f8c7ef1/instrumentation/couchbase/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66113301df2c5e80fe9807f97e514748f8c7ef1/instrumentation/couchbase/couchbase-2.0/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6dc019bf2cd4b353e54ee82761a572350b6a2cc1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| `otel.instrumentation.couchbase.experimental-span-attributes` | Boolean | `false` | Enables experimental span attributes emitted from the underlying Couchbase library. |",
+          "path": "instrumentation/couchbase/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66113301df2c5e80fe9807f97e514748f8c7ef1/instrumentation/couchbase/README.md"
+        },
+        "reviewed": {
+          "excerpt": "| `otel.instrumentation.couchbase.experimental-span-attributes` | Boolean | `true`  | Enables the capture of experimental span attributes (default is `false` under `otel.instrumentation.common.v3-preview=true`). |",
+          "path": "instrumentation/couchbase/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6ccdec60f1689737f0369355d29033c6e1749e45/instrumentation/couchbase/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86HsvuU",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6dc019bf2cd4b353e54ee82761a572350b6a2cc1/instrumentation/couchbase/couchbase-3.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_4/CouchbaseRequestTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66113301df2c5e80fe9807f97e514748f8c7ef1/instrumentation/couchbase/couchbase-3.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_4/CouchbaseRequestTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ba6dfec38bd95d6b313cd2209d78f13d993eafb5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @Override\n    public void attribute(String key, boolean value) {\n      if (emitStableDatabaseSemconv()) {\n        String stableKey = stableKey(key);\n        if (stableKey != null) {\n          delegate.attribute(stableKey, value);\n        } else if (captureExperimentalAttribute(key)) {\n          delegate.attribute(key, value);\n        }\n      }\n      if (emitOldDatabaseSemconv()) {\n        delegate.attribute(key, value);\n      }\n    }",
+          "path": "instrumentation/couchbase/couchbase-3.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_4/CouchbaseRequestTracer.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66113301df2c5e80fe9807f97e514748f8c7ef1/instrumentation/couchbase/couchbase-3.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_4/CouchbaseRequestTracer.java"
+        },
+        "reviewed": {
+          "excerpt": "    @Override\n    public void attribute(String key, boolean value) {\n      if (emitOldDatabaseSemconv()) {\n        delegate.attribute(key, value);\n      }\n    }",
+          "path": "instrumentation/couchbase/couchbase-3.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_4/CouchbaseRequestTracer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6dc019bf2cd4b353e54ee82761a572350b6a2cc1/instrumentation/couchbase/couchbase-3.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_4/CouchbaseRequestTracer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86HtquJ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6dc019bf2cd4b353e54ee82761a572350b6a2cc1/instrumentation/couchbase/couchbase-3.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_2/CouchbaseRequestTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66113301df2c5e80fe9807f97e514748f8c7ef1/instrumentation/couchbase/couchbase-3.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_2/CouchbaseRequestTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/52dbcbe7d533a4ccee280ca3f4a6bb660eee43fb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @Override\n    public void attribute(String key, boolean value) {\n      if (emitStableDatabaseSemconv()) {\n        String stableKey = stableKey(key);\n        if (stableKey != null) {\n          delegate.attribute(stableKey, value);\n        } else if (captureExperimentalAttribute(key)) {\n          delegate.attribute(key, value);\n        }\n      }\n      if (emitOldDatabaseSemconv()) {\n        delegate.attribute(key, value);\n      }\n    }",
+          "path": "instrumentation/couchbase/couchbase-3.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_2/CouchbaseRequestTracer.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66113301df2c5e80fe9807f97e514748f8c7ef1/instrumentation/couchbase/couchbase-3.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_2/CouchbaseRequestTracer.java"
+        },
+        "reviewed": {
+          "excerpt": "    @Override\n    public void attribute(String key, boolean value) {\n      if (emitOldDatabaseSemconv()) {\n        delegate.attribute(key, value);\n      }\n    }",
+          "path": "instrumentation/couchbase/couchbase-3.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_2/CouchbaseRequestTracer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6dc019bf2cd4b353e54ee82761a572350b6a2cc1/instrumentation/couchbase/couchbase-3.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_2/CouchbaseRequestTracer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Htqua",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6dc019bf2cd4b353e54ee82761a572350b6a2cc1/instrumentation/couchbase/couchbase-3.1.6/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1_6/CouchbaseRequestTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66113301df2c5e80fe9807f97e514748f8c7ef1/instrumentation/couchbase/couchbase-3.1.6/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1_6/CouchbaseRequestTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0d1e6de59c4a74b52988c1ef0bb72453bf763e89"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @Override\n    public void attribute(String key, boolean value) {\n      if (emitStableDatabaseSemconv()) {\n        String stableKey = stableKey(key);\n        if (stableKey != null) {\n          delegate.attribute(stableKey, value);\n        } else if (captureExperimentalAttribute(key)) {\n          delegate.attribute(key, value);\n        }\n      }\n      if (emitOldDatabaseSemconv()) {\n        delegate.attribute(key, value);\n      }\n    }",
+          "path": "instrumentation/couchbase/couchbase-3.1.6/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1_6/CouchbaseRequestTracer.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66113301df2c5e80fe9807f97e514748f8c7ef1/instrumentation/couchbase/couchbase-3.1.6/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1_6/CouchbaseRequestTracer.java"
+        },
+        "reviewed": {
+          "excerpt": "    @Override\n    public void attribute(String key, boolean value) {\n      if (emitOldDatabaseSemconv()) {\n        delegate.attribute(key, value);\n      }\n    }",
+          "path": "instrumentation/couchbase/couchbase-3.1.6/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1_6/CouchbaseRequestTracer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6dc019bf2cd4b353e54ee82761a572350b6a2cc1/instrumentation/couchbase/couchbase-3.1.6/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1_6/CouchbaseRequestTracer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Htqug",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6dc019bf2cd4b353e54ee82761a572350b6a2cc1/instrumentation/couchbase/couchbase-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1/CouchbaseRequestTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66113301df2c5e80fe9807f97e514748f8c7ef1/instrumentation/couchbase/couchbase-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1/CouchbaseRequestTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/4fa487f6ce30b07ee4e7cb224f77a857bd53a255"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @NoMuzzle\n    public void setAttribute(String key, boolean value) {\n      if (emitStableDatabaseSemconv()) {\n        String stableKey = stableKey(key);\n        if (stableKey != null) {\n          delegate.setAttribute(stableKey, value);\n        } else if (captureExperimentalAttribute(key)) {\n          delegate.setAttribute(key, value);\n        }\n      }\n      if (emitOldDatabaseSemconv()) {\n        delegate.setAttribute(key, value);\n      }\n    }",
+          "path": "instrumentation/couchbase/couchbase-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1/CouchbaseRequestTracer.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66113301df2c5e80fe9807f97e514748f8c7ef1/instrumentation/couchbase/couchbase-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1/CouchbaseRequestTracer.java"
+        },
+        "reviewed": {
+          "excerpt": "    @NoMuzzle\n    public void setAttribute(String key, boolean value) {\n      if (emitOldDatabaseSemconv()) {\n        delegate.setAttribute(key, value);\n      }\n    }",
+          "path": "instrumentation/couchbase/couchbase-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1/CouchbaseRequestTracer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6dc019bf2cd4b353e54ee82761a572350b6a2cc1/instrumentation/couchbase/couchbase-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/couchbase/v3_1/CouchbaseRequestTracer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Htquh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9369c06ccd3e83fb3049e4ae81f25693640fd78c/instrumentation/couchbase/couchbase-3.1.6/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66113301df2c5e80fe9807f97e514748f8c7ef1/instrumentation/couchbase/couchbase-3.1.6/metadata.yaml"
+      ],
+      "id": "PRRT_kwDODJKVX86IHV6Y",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9369c06ccd3e83fb3049e4ae81f25693640fd78c/instrumentation/couchbase/couchbase-3.2/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66113301df2c5e80fe9807f97e514748f8c7ef1/instrumentation/couchbase/couchbase-3.2/metadata.yaml"
+      ],
+      "id": "PRRT_kwDODJKVX86IHXwf",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9369c06ccd3e83fb3049e4ae81f25693640fd78c/instrumentation/couchbase/couchbase-3.4/metadata.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e66113301df2c5e80fe9807f97e514748f8c7ef1/instrumentation/couchbase/couchbase-3.4/metadata.yaml"
+      ],
+      "id": "PRRT_kwDODJKVX86IHYfO",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

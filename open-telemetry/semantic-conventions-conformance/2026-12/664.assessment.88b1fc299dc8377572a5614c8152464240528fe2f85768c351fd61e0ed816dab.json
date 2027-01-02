@@ -1,0 +1,80 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a622ceb46c5a5f11d4e8fe2bc874fbd388f58669c9dd2bc2a57fe896abc5d1cc",
+  "input_digest": "88b1fc299dc8377572a5614c8152464240528fe2f85768c351fd61e0ed816dab",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c9a003ca359087aaeb3e141ca65d7a62b7cb83be/scenarios/database/java/couchbase/java-client/native/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/798daffd5439259a3ffe34dbb3c163465c34a192/scenarios/database/java/couchbase/java-client/native/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/f21bc84c7b0f247a6d6bd865195b0d0a5ae6262e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - match:\n          kind: CLIENT\n          name: upsert\n        expect:\n          count: 1\n          attributes:\n            db.system: couchbase\n            db.couchbase.service: kv\n            db.name: conformance\n            db.couchbase.scope: _default\n            db.couchbase.collection: _default\n            db.couchbase.document_id: conformance:kv\n            db.operation: upsert\n            db.couchbase.retries: 0\n          semantic_conventions:\n            db.system.name: couchbase\n            db.namespace: conformance\n            db.collection.name: _default\n            db.operation.name: upsert\n            server.address: 127.0.0.1\n      - match:\n          kind: CLIENT\n          name: get\n        expect:\n          count: 1\n          attributes:\n            db.system: couchbase\n            db.couchbase.service: kv\n            db.name: conformance\n            db.couchbase.scope: _default\n            db.couchbase.collection: _default\n            db.couchbase.document_id: conformance:kv\n            db.operation: get\n            db.couchbase.retries: 0\n          semantic_conventions:\n            db.system.name: couchbase\n            db.namespace: conformance\n            db.collection.name: _default\n            db.operation.name: get\n            server.address: 127.0.0.1",
+          "path": "scenarios/database/java/couchbase/java-client/native/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/798daffd5439259a3ffe34dbb3c163465c34a192/scenarios/database/java/couchbase/java-client/native/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - match:\n          kind: CLIENT\n          name: upsert\n        expect:\n          count: 1\n          attributes:\n            db.system: couchbase\n            db.couchbase.service: kv\n            db.name: conformance\n            db.couchbase.scope: _default\n            db.couchbase.collection: _default\n            db.couchbase.document_id: conformance:kv\n            db.operation: upsert\n            db.couchbase.retries: 0\n          instrumentation_scope:\n            name: com.couchbase.client.jvm\n      - match:\n          kind: CLIENT\n          name: get\n        expect:\n          count: 1\n          attributes:\n            db.system: couchbase\n            db.couchbase.service: kv\n            db.name: conformance\n            db.couchbase.scope: _default\n            db.couchbase.collection: _default\n            db.couchbase.document_id: conformance:kv\n            db.operation: get\n            db.couchbase.retries: 0\n          instrumentation_scope:\n            name: com.couchbase.client.jvm",
+          "path": "scenarios/database/java/couchbase/java-client/native/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c9a003ca359087aaeb3e141ca65d7a62b7cb83be/scenarios/database/java/couchbase/java-client/native/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7EEIG9",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c9a003ca359087aaeb3e141ca65d7a62b7cb83be/scenarios/database/java/couchbase/java-client/native/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/798daffd5439259a3ffe34dbb3c163465c34a192/scenarios/database/java/couchbase/java-client/native/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c9a003ca359087aaeb3e141ca65d7a62b7cb83be/scenarios/database/contracts/couchbase.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/798daffd5439259a3ffe34dbb3c163465c34a192/scenarios/database/contracts/couchbase.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c9a003ca359087aaeb3e141ca65d7a62b7cb83be/scenarios/database/java/couchbase/java-client/native/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/798daffd5439259a3ffe34dbb3c163465c34a192/scenarios/database/java/couchbase/java-client/native/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c9a003ca359087aaeb3e141ca65d7a62b7cb83be/scenarios/database/java/shared/couchbase/java-client/native/build.gradle.kts",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/798daffd5439259a3ffe34dbb3c163465c34a192/scenarios/database/java/shared/couchbase/java-client/native/build.gradle.kts",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c9a003ca359087aaeb3e141ca65d7a62b7cb83be/scenarios/database/java/shared/couchbase/java-client/opentelemetry-javaagent/src/main/java/io/opentelemetry/conformance/database/couchbase/CouchbaseScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/798daffd5439259a3ffe34dbb3c163465c34a192/scenarios/database/java/shared/couchbase/java-client/scenarios/src/main/java/io/opentelemetry/conformance/database/couchbase/CouchbaseScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/f21bc84c7b0f247a6d6bd865195b0d0a5ae6262e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      - match:\n          kind: CLIENT\n          name: upsert\n        expect:\n          count: 1\n          attributes:\n            db.system: couchbase\n            db.couchbase.service: kv\n            db.name: conformance\n            db.couchbase.scope: _default\n            db.couchbase.collection: _default\n            db.couchbase.document_id: conformance:kv\n            db.operation: upsert\n            db.couchbase.retries: 0\n          semantic_conventions:\n            db.system.name: couchbase\n            db.namespace: conformance\n            db.collection.name: _default\n            db.operation.name: upsert\n            server.address: 127.0.0.1",
+          "path": "scenarios/database/java/couchbase/java-client/native/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/798daffd5439259a3ffe34dbb3c163465c34a192/scenarios/database/java/couchbase/java-client/native/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      - match:\n          kind: CLIENT\n          name: upsert\n        expect:\n          count: 1\n          attributes:\n            db.system: couchbase\n            db.couchbase.service: kv\n            db.name: conformance\n            db.couchbase.scope: _default\n            db.couchbase.collection: _default\n            db.couchbase.document_id: conformance:kv\n            db.operation: upsert\n            db.couchbase.retries: 0\n          instrumentation_scope:\n            name: com.couchbase.client.jvm",
+          "path": "scenarios/database/java/couchbase/java-client/native/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c9a003ca359087aaeb3e141ca65d7a62b7cb83be/scenarios/database/java/couchbase/java-client/native/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7EENvf",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f21bc84c7b0f247a6d6bd865195b0d0a5ae6262e/scenarios/database/java/couchbase/java-client/native/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/798daffd5439259a3ffe34dbb3c163465c34a192/scenarios/database/java/couchbase/java-client/native/conformance.yaml"
+      ],
+      "id": "PRRT_kwDOTuzK5c7EmoOa",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

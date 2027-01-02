@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "93d52551de62a9fcc209f898d7bf548319e0c02e2b68e03bdccbf378430474b4",
+  "input_digest": "ef3c65eb466daa6a04c7cb82768631ca7e67f436b45660bcd6ade5e093ca6bcc",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b381c787e89ba9f00d423621485604696ca8bfae/tools/http/runner/tests/test_http_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/39a7e87302ef2b8e1cf0f62fd046d2021196ff75/tools/http/runner/tests/test_http_model.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/719677f2779477c71cfca97e8ed2d43f41710c49"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assert entity[\"identity\"] == {\n        \"process.runtime.name\": \"required\",\n        \"process.runtime.version\": \"required\",\n    }",
+          "path": "tools/http/runner/tests/test_http_model.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/39a7e87302ef2b8e1cf0f62fd046d2021196ff75/tools/http/runner/tests/test_http_model.py"
+        },
+        "reviewed": {
+          "excerpt": "    assert entity[\"identity\"] == {\n        \"process.runtime.name\": \"required\",\n        \"process.runtime.version\": \"required\",\n    }\n    assert entity[\"description\"] == {\"process.runtime.description\": \"recommended\"}",
+          "path": "tools/http/runner/tests/test_http_model.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b381c787e89ba9f00d423621485604696ca8bfae/tools/http/runner/tests/test_http_model.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6z2XSM",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b381c787e89ba9f00d423621485604696ca8bfae/tools/runner/src/opentelemetry/conformance/weaver-templates/coverage-model/weaver.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/39a7e87302ef2b8e1cf0f62fd046d2021196ff75/tools/runner/src/opentelemetry/conformance/weaver-templates/coverage-model/weaver.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/719677f2779477c71cfca97e8ed2d43f41710c49"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      # All identity attributes are needed to identify an entity. Weaver's\n      # v2 model carries no requirement levels for identity attributes.",
+          "path": "tools/runner/src/opentelemetry/conformance/weaver-templates/coverage-model/weaver.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/39a7e87302ef2b8e1cf0f62fd046d2021196ff75/tools/runner/src/opentelemetry/conformance/weaver-templates/coverage-model/weaver.yaml"
+        },
+        "reviewed": {
+          "excerpt": "      # All identity attributes are needed to identify an entity. Weaver's\n      # v2 model no longer carries requirement levels for these attributes.",
+          "path": "tools/runner/src/opentelemetry/conformance/weaver-templates/coverage-model/weaver.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/b381c787e89ba9f00d423621485604696ca8bfae/tools/runner/src/opentelemetry/conformance/weaver-templates/coverage-model/weaver.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6z2XSQ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

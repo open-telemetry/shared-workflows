@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "fc0529e5709cb96475295a4abe97fe6b5932ae89208a3c70dc4fcc2416e00fcf",
+  "input_digest": "b3fd734fff3f004fc9414bf41e2a80db8f1a9069ff546245dadb976c9b09658d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ac74f596602506082baf4eab8db5ee1402becbe4/.github/workflows/module-cleanup.lock.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b956589ea4f19b26a1044156ecdde6469d247088/.github/workflows/module-cleanup.lock.yml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8406ba5b0c945aa7837ce58cee486f2bd39dbbca"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# gh-aw-metadata: {\"schema_version\":\"v3\",\"frontmatter_hash\":\"ae701414a5de2f1865ef972a01cf00719feda0bcc0fb6530a0b8c9d3ccdb07a4\",\"compiler_version\":\"v0.74.0\",\"agent_id\":\"copilot\",\"agent_model\":\"${{ vars.MODULE_CLEANUP_MODEL || 'gpt-5' }}\"}",
+          "path": ".github/workflows/module-cleanup.lock.yml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b956589ea4f19b26a1044156ecdde6469d247088/.github/workflows/module-cleanup.lock.yml"
+        },
+        "reviewed": {
+          "excerpt": "# gh-aw-metadata: {\"schema_version\":\"v3\",\"frontmatter_hash\":\"6bd31769350a50ce57302ca778d887599b9a5f57dda0b494a37bab0f05d322d1\",\"compiler_version\":\"v0.74.0\",\"agent_id\":\"copilot\",\"agent_model\":\"${{ vars.MODULE_CLEANUP_MODEL || 'gpt-5' }}\"}",
+          "path": ".github/workflows/module-cleanup.lock.yml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ac74f596602506082baf4eab8db5ee1402becbe4/.github/workflows/module-cleanup.lock.yml"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86PrsW9",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

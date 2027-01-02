@@ -1,0 +1,55 @@
+{
+  "head": "166c1516985257c801a409f09e3bbfe052e0bdca",
+  "merge": "f6e37f3d28996beb94f4e96e74e6f3ee2f97591d",
+  "merged": "2026-12-24T17:26:45Z",
+  "missing_roots": 0,
+  "number": 22229,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This describes `otel.metric.export.interval` as the time between discovery attempts, but it supplies the base delay, not the retry interval. For example, with a `500ms` export interval and no discovery override, `BeanFinder` clamps the base delay to `1000ms` and increases the interval on subsequent attempts. Please clarify the base-delay fallback and minimum in `instrumentation/jmx-metrics/metadata.yaml` so the next generated catalog reflects the actual behavior.",
+      "created": "2026-12-22T02:12:49Z",
+      "hunk": "@@ -1360,9 +1360,9 @@ definitions:\n     otel.jmx.discovery.delay:\n       name: otel.jmx.discovery.delay\n       declarative_name: java.jmx.discovery.delay\n-      description: Time in milliseconds between JMX MBean detection attempts.\n+      description: |\n+        Time in milliseconds between JMX MBean detection attempts. If unset, flat configuration uses otel.metric.export.interval when that is set; otherwise the delay is 60000 ms.",
+      "id": "PRRT_kwDODJKVX87HUnf4",
+      "opened": "2026-12-22T02:12:49Z",
+      "path": "docs/instrumentation-list.yaml",
+      "replies": [],
+      "reviewed": "e877c4f5568d131e8f3deea5d132fd7ad1f5837c",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22229#discussion_r5010721136"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This new Spring AI profile omits the `gen_ai.client.operation.duration` histogram that failed calls still record with `error.type`. The default metric definition does not list `error.type` either, so it cannot describe those points. Add a duration-metric assertion to `ChatModelTest.errorEmitsConfiguredExceptionSignal` so the metadata workflow captures the failure metric.",
+      "created": "2026-12-23T02:16:07Z",
+      "hunk": "@@ -17722,6 +17791,37 @@ libraries:\n     - gen_ai.choice-c87a79de\n     - gen_ai.tool.message-ebf6809d\n     - gen_ai.user.message-443462e0\n+  - when: otel.semconv.exception.signal.preview=logs",
+      "id": "PRRT_kwDODJKVX87H5LEZ",
+      "opened": "2026-12-23T02:16:07Z",
+      "path": "docs/instrumentation-list.yaml",
+      "replies": [],
+      "reviewed": "5ee8ceccd1a4c131b6c6d94de79e762aacead9f7",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22229#discussion_r5026735178"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This Bedrock profile lists operation duration but omits `gen_ai.client.token.usage`. Switching exception reporting to logs does not disable token metrics for successful requests; `testBedrockRuntimeExceptionSignalLogs` only collects failed requests. Include a success case such as `testConverseBasic` in that collection task so the generated profile includes token usage.",
+      "created": "2026-12-24T02:20:02Z",
+      "hunk": "@@ -8568,6 +8582,39 @@ libraries:\n     - gen_ai.choice-c87a79de\n     - gen_ai.tool.message-ebf6809d\n     - gen_ai.user.message-443462e0\n+  - when: otel.semconv.exception.signal.preview=logs\n+    metric_refs:\n+    - gen_ai.client.operation.duration-c495eceb",
+      "id": "PRRT_kwDODJKVX87IZwgu",
+      "opened": "2026-12-24T02:20:02Z",
+      "path": "docs/instrumentation-list.yaml",
+      "replies": [],
+      "reviewed": "166c1516985257c801a409f09e3bbfe052e0bdca",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22229#discussion_r5041093996"
+    }
+  ]
+}

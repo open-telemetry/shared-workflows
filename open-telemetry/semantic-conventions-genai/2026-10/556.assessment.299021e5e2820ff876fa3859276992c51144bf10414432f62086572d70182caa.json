@@ -1,0 +1,190 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7c7aadee75e73cce49bd94601f3e21b5c7185f7d75526875bbb329101b6820e2",
+  "input_digest": "299021e5e2820ff876fa3859276992c51144bf10414432f62086572d70182caa",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/1e35a60f31eac5fb6ebb90a8a2d4a415545b01eb/docs/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ce949a197884ca82ead650ccf8686044f7d49f9e/docs/gen-ai/README.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "* [`gen_ai.conversation.id`](/docs/registry/attributes/gen-ai.md#gen-ai-conversation-id)",
+          "path": "docs/gen-ai/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ce949a197884ca82ead650ccf8686044f7d49f9e/docs/gen-ai/README.md"
+        },
+        "reviewed": {
+          "excerpt": "| [`gen_ai.conversation.id`](/docs/registry/attributes/gen-ai.md) | Correlates [agent invocations](gen-ai-agent-spans.md#invoke-agent-client-span), [workflow invocations](gen-ai-agent-spans.md#invoke-workflow-span), [inference](gen-ai-spans.md#inference), and [tool executions](gen-ai-spans.md#execute-tool-span) belonging to the same conversation. | Not defined on GenAI metrics. |",
+          "path": "docs/gen-ai/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/1e35a60f31eac5fb6ebb90a8a2d4a415545b01eb/docs/gen-ai/README.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6oB_Wt",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ce066fb91ea1fc8a32ff9df2fac6a988119a09fe/docs/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ce949a197884ca82ead650ccf8686044f7d49f9e/docs/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/b21ec2c8354abff13867aa2a095e0097ce2ae4d1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "## Attributes shared across operations\n\nInstrumentations MAY propagate context containing attributes listed below to nested\ninstrumentations within the same process. This allows queries to select related\nspans without traversing the hierarchy.\n\nWhen an attribute is available both from the instrumented library and from outer\ncontext, instrumentation SHOULD prefer the library's value.\n\nInstrumentations SHOULD NOT propagate attributes not listed here.\nInstrumentations SHOULD NOT use these attributes on signals that don't reference them\nexplicitly.\n\n* [`gen_ai.conversation.id`](/docs/registry/attributes/gen-ai.md#gen-ai-conversation-id)",
+          "path": "docs/gen-ai/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ce949a197884ca82ead650ccf8686044f7d49f9e/docs/gen-ai/README.md"
+        },
+        "reviewed": {
+          "excerpt": "## Attributes shared across operations\n\nConversation and agent attributes appear on several GenAI operations, allowing\nqueries to select related work without traversing the span hierarchy. The table\nbelow summarizes their existing use. Follow each signal's attribute requirements\nand availability conditions when recording them.",
+          "path": "docs/gen-ai/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ce066fb91ea1fc8a32ff9df2fac6a988119a09fe/docs/gen-ai/README.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6rmitl",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ce066fb91ea1fc8a32ff9df2fac6a988119a09fe/docs/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ce949a197884ca82ead650ccf8686044f7d49f9e/docs/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/b21ec2c8354abff13867aa2a095e0097ce2ae4d1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Instrumentations SHOULD NOT propagate attributes not listed here.\nInstrumentations SHOULD NOT use these attributes on signals that don't reference them\nexplicitly.\n\n* [`gen_ai.conversation.id`](/docs/registry/attributes/gen-ai.md#gen-ai-conversation-id)",
+          "path": "docs/gen-ai/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ce949a197884ca82ead650ccf8686044f7d49f9e/docs/gen-ai/README.md"
+        },
+        "reviewed": {
+          "excerpt": "| Attribute | Use across spans | Use on metrics |\n| --- | --- | --- |\n| [`gen_ai.conversation.id`](/docs/registry/attributes/gen-ai.md) | Correlates [remote](gen-ai-agent-spans.md#invoke-agent-client-span) and [local](gen-ai-agent-spans.md#invoke-agent-internal-span) agent invocations, [workflow invocations](gen-ai-agent-spans.md#invoke-workflow-span), [inference](gen-ai-spans.md#inference), and [tool executions](gen-ai-spans.md#execute-tool-span) belonging to the same conversation. | Not defined on GenAI metrics. |",
+          "path": "docs/gen-ai/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ce066fb91ea1fc8a32ff9df2fac6a988119a09fe/docs/gen-ai/README.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6rmqC8",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ce066fb91ea1fc8a32ff9df2fac6a988119a09fe/docs/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ce949a197884ca82ead650ccf8686044f7d49f9e/docs/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/b21ec2c8354abff13867aa2a095e0097ce2ae4d1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "## Attributes shared across operations\n\nInstrumentations MAY propagate context containing attributes listed below to nested\ninstrumentations within the same process. This allows queries to select related\nspans without traversing the hierarchy.\n\nWhen an attribute is available both from the instrumented library and from outer\ncontext, instrumentation SHOULD prefer the library's value.\n\nInstrumentations SHOULD NOT propagate attributes not listed here.\nInstrumentations SHOULD NOT use these attributes on signals that don't reference them\nexplicitly.\n\n* [`gen_ai.conversation.id`](/docs/registry/attributes/gen-ai.md#gen-ai-conversation-id)",
+          "path": "docs/gen-ai/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ce949a197884ca82ead650ccf8686044f7d49f9e/docs/gen-ai/README.md"
+        },
+        "reviewed": {
+          "excerpt": "## Attributes shared across operations\n\nConversation and agent attributes appear on several GenAI operations, allowing\nqueries to select related work without traversing the span hierarchy. The table\nbelow summarizes their existing use. Follow each signal's attribute requirements\nand availability conditions when recording them.",
+          "path": "docs/gen-ai/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ce066fb91ea1fc8a32ff9df2fac6a988119a09fe/docs/gen-ai/README.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6rmrBM",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/b21ec2c8354abff13867aa2a095e0097ce2ae4d1/docs/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ce949a197884ca82ead650ccf8686044f7d49f9e/docs/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/6d76444bc71f342978082f0a9407aa836d1218f1"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Instrumentations SHOULD NOT use these attributes on signals that don't reference them\nexplicitly.\n\n* [`gen_ai.conversation.id`](/docs/registry/attributes/gen-ai.md#gen-ai-conversation-id)\n\n[DocumentStatus]: https://opentelemetry.io/docs/specs/otel/document-status",
+          "path": "docs/gen-ai/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ce949a197884ca82ead650ccf8686044f7d49f9e/docs/gen-ai/README.md"
+        },
+        "reviewed": {
+          "excerpt": "Instrumentations SHOULD NOT use these attributes on signals that don't reference them\nexplicitly.\n\n* [`gen_ai.conversation.id`](/docs/registry/attributes/gen-ai.md#gen-ai-conversation-id)\n* [`gen_ai.agent.name`](/docs/registry/attributes/gen-ai.md#gen-ai-agent-name)\n\n[DocumentStatus]: https://opentelemetry.io/docs/specs/otel/document-status",
+          "path": "docs/gen-ai/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/b21ec2c8354abff13867aa2a095e0097ce2ae4d1/docs/gen-ai/README.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6vu-kt",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/6d76444bc71f342978082f0a9407aa836d1218f1/docs/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ce949a197884ca82ead650ccf8686044f7d49f9e/docs/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/b4748832b9d5e11e09bab7bc6032e2a483e6ca85"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Instrumentations MAY propagate context containing attributes listed below to nested\ninstrumentations within the same process. This allows queries to select related\nspans without traversing the hierarchy.\n\nWhen an attribute is available both from the instrumented library and from outer\ncontext, instrumentation SHOULD prefer the library's value.",
+          "path": "docs/gen-ai/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ce949a197884ca82ead650ccf8686044f7d49f9e/docs/gen-ai/README.md"
+        },
+        "reviewed": {
+          "excerpt": "Instrumentations MAY propagate context containing attributes listed below to nested\ninstrumentations within the same process. This allows queries to select related\nspans without traversing the hierarchy.\n\nLanguage-specific helper packages (such as [`opentelemetry-util-genai`](https://github.com/open-telemetry/opentelemetry-python-contrib/tree/main/util/opentelemetry-util-genai))\nMAY support propagating these attributes within the process.\n\nWhen an attribute is available both from the instrumented library and from outer\ncontext, instrumentation SHOULD prefer the library's value.",
+          "path": "docs/gen-ai/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/6d76444bc71f342978082f0a9407aa836d1218f1/docs/gen-ai/README.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6yERSW",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/6d76444bc71f342978082f0a9407aa836d1218f1/docs/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ce949a197884ca82ead650ccf8686044f7d49f9e/docs/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/b4748832b9d5e11e09bab7bc6032e2a483e6ca85"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Instrumentations SHOULD NOT propagate attributes not listed here.",
+          "path": "docs/gen-ai/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ce949a197884ca82ead650ccf8686044f7d49f9e/docs/gen-ai/README.md"
+        },
+        "reviewed": {
+          "excerpt": "Instrumentations and helpers SHOULD NOT propagate attributes not listed here.",
+          "path": "docs/gen-ai/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/6d76444bc71f342978082f0a9407aa836d1218f1/docs/gen-ai/README.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6yERt_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

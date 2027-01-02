@@ -1,0 +1,277 @@
+{
+  "head": "d2f233a09ba74c8aa6057be289fad1ad08e7e449",
+  "merge": "11d7122ac0d11087a8feed3e9aed6d12a25c6708",
+  "merged": "2026-12-03T15:49:41Z",
+  "missing_roots": 0,
+  "number": 21569,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please make this wrapper implement `OpenTelemetryInstrument`, like the other bridge meters. `MicrometerSingletons.wrapIterator()` filters composite children using that marker, but it cannot recognize this wrapper through its `gauge` field. Consequently, a composite time-gauge read can select this forwarding-only child and return `NaN` instead of reading a child from a read-capable registry. Add the marker to the wrapper so it participates in the existing filtering.",
+      "created": "2026-11-28T03:53:49Z",
+      "hunk": "@@ -0,0 +1,37 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.instrumentation.micrometer.v1_5;\n+\n+import io.micrometer.core.instrument.AbstractMeter;\n+import io.micrometer.core.instrument.TimeGauge;\n+import java.util.concurrent.TimeUnit;\n+\n+final class OpenTelemetryTimeGauge extends AbstractMeter implements TimeGauge, RemovableMeter {",
+      "id": "PRRT_kwDODJKVX868_yoG",
+      "opened": "2026-11-28T03:53:50Z",
+      "path": "instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryTimeGauge.java",
+      "replies": [
+        {
+          "at": "2026-11-28T04:06:42Z",
+          "body": "Fixed in c6b1166b, with a single-child composite regression covering the fallback read and exported value.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21569#discussion_r4725398840"
+        }
+      ],
+      "reviewed": "753cccd995366ca3acbb3723a698f2657c32a12b",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21569#discussion_r4725343823"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Fix the TimeGauge composite-read finding in open-telemetry/opentelemetry-java-instrumentation#21569 on its live head branch `copilot/open-telemetryopentelemetry-java-instrumentation-2`. Update that existing draft PR directly; keep the GitHub Copilot cloud agent's assigned branch and any platform-assigned follow-up branch. Do not rename or replace branches or ask for another PR as a workaround. Keep `main` as the base, do not modify #21372 or dispatch the upper layer, and do not merge.\n\nThe review at https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21569#discussion_r4725343823 is correct about the new wrapper. `AbstractCompositeMeterInstrumentation` calls `MicrometerSingletons.wrapIterator()` in `firstChild()`. That filter checks `instanceof OpenTelemetryInstrument` on the actual child. `OpenTelemetryTimeGauge` delegates to a marked `OpenTelemetryGauge` but is not itself marked, so a composite read can pick the bridge and get `NaN`. Make `OpenTelemetryTimeGauge` implement `OpenTelemetryInstrument`, preserving `RemovableMeter` and the existing delegation for units and callback cleanup.\n\nAdd a focused agent regression that fails without the marker, without depending on iteration order. `CompositeCounterTest` shows the single agent child pattern: the composite must use Micrometer's no-op fallback for reads when the bridge is its only child, while the gauge still exports the real observed value. A Micrometer 1.5.0 no-op time gauge returns zero. Keep registry and meter cleanup scoped to the test. Run the narrowest relevant Spotless apply and focused Micrometer javaagent test, reporting results or blockers. Leave the other behavior and the weak-registration layer unchanged.",
+      "created": "2026-11-28T03:58:36Z",
+      "hunk": "@@ -0,0 +1,37 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.instrumentation.micrometer.v1_5;\n+\n+import io.micrometer.core.instrument.AbstractMeter;\n+import io.micrometer.core.instrument.TimeGauge;\n+import java.util.concurrent.TimeUnit;\n+\n+final class OpenTelemetryTimeGauge extends AbstractMeter implements TimeGauge, RemovableMeter {",
+      "id": "PRRT_kwDODJKVX868_1hF",
+      "opened": "2026-11-28T03:58:36Z",
+      "path": "instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryTimeGauge.java",
+      "replies": [
+        {
+          "at": "2026-11-28T04:06:42Z",
+          "body": "Fixed in c6b1166b. Focused Spotless and the javaagent test pass; the regression returns NaN without the marker. CodeQL analysis was skipped because the database is too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21569#discussion_r4725398826"
+        }
+      ],
+      "reviewed": "753cccd995366ca3acbb3723a698f2657c32a12b",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21569#discussion_r4725363510"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Add focused, wired coverage for the nested Spring Boot registry closer in open-telemetry/opentelemetry-java-instrumentation#21569 on its live head branch `copilot/open-telemetryopentelemetry-java-instrumentation-2`. Update that existing draft PR directly; keep the GitHub Copilot cloud agent's assigned branch and any platform-assigned follow-up branch. Do not rename or replace branches or request a new PR. Keep `main` as the base, do not modify #21372 or dispatch the upper layer, and do not merge.\n\nThe review at https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21569#pullrequestreview-6095744902 is correct that the default Boot 2.0 suite and latest Boot 4 standalone closer do not exercise the separate constructor advice. Boot 3.5.16 has the instrumented nested `MetricsAutoConfiguration$MeterRegistryCloser(ApplicationContext, boolean)` constructor and its close listener removes registries from `Metrics.globalRegistry`. In the Actuator javaagent module, add one narrow agent-test suite or equivalent repository-standard execution with the dependency graph pinned to that released Boot version. Reuse the current shutdown regression rather than copying the scenario or creating a full version matrix. Run on a compatible JDK, keep the version pin effective under latest-dependency mode, and wire it into normal verification using the existing versioned-suite conventions. Do not change the default or latest dependency selection.\n\nThe nested execution must show that closing the context leaves the agent registry attached and that freshly recorded increments for both an existing and a newly registered global meter still export, while the Spring-owned registry is closed and detached. Only check detachment where Boot is expected to do it; do not make Boot 2.0 detach a registry or change its established assertions. Keep c6b1166b's TimeGauge marker fix and regression intact. Prefer a test-only solution. Run the narrowest applicable Spotless apply, the new pinned shutdown regression, and the original focused shutdown regression with default/latest dependencies where feasible. Show the exact commands and results or blockers, and verify that the pinned regression detects a missing nested-closer protection if feasible.",
+      "created": "2026-11-28T04:21:27Z",
+      "hunk": "@@ -0,0 +1,59 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.spring.boot.actuator.autoconfigure.v2_0;\n+\n+import static io.opentelemetry.javaagent.extension.matcher.AgentElementMatchers.takesArguments;\n+import static net.bytebuddy.matcher.ElementMatchers.declaresField;\n+import static net.bytebuddy.matcher.ElementMatchers.fieldType;\n+import static net.bytebuddy.matcher.ElementMatchers.is;\n+import static net.bytebuddy.matcher.ElementMatchers.isConstructor;\n+import static net.bytebuddy.matcher.ElementMatchers.named;\n+import static net.bytebuddy.matcher.ElementMatchers.namedOneOf;\n+\n+import io.micrometer.core.instrument.MeterRegistry;\n+import io.opentelemetry.javaagent.extension.instrumentation.TypeInstrumentation;\n+import io.opentelemetry.javaagent.extension.instrumentation.TypeTransformer;\n+import io.opentelemetry.javaagent.instrumentation.micrometer.v1_5.MicrometerSingletons;\n+import java.util.Iterator;\n+import net.bytebuddy.asm.Advice;\n+import net.bytebuddy.description.type.TypeDescription;\n+import net.bytebuddy.matcher.ElementMatcher;\n+\n+class NestedMeterRegistryCloserInstrumentation implements TypeInstrumentation {\n+\n+  @Override\n+  public ElementMatcher<TypeDescription> typeMatcher() {\n+    return namedOneOf(\n+            \"org.springframework.boot.actuate.autoconfigure.metrics.MetricsAutoConfiguration$MeterRegistryCloser\",\n+            \"org.springframework.boot.micrometer.metrics.autoconfigure.MetricsAutoConfiguration$MeterRegistryCloser\")\n+        .and(declaresField(named(\"meterRegistries\").and(fieldType(Iterable.class))));\n+  }\n+\n+  @Override\n+  public void transform(TypeTransformer transformer) {\n+    transformer.applyAdviceToMethod(\n+        isConstructor()\n+            .and(\n+                takesArguments(\n+                    named(\"org.springframework.context.ApplicationContext\"), is(boolean.class))),\n+        getClass().getName() + \"$ConstructorAdvice\");\n+  }\n+\n+  @SuppressWarnings(\"unused\")\n+  public static class ConstructorAdvice {\n+\n+    @Advice.OnMethodExit(suppress = Throwable.class, inline = false)",
+      "id": "PRRT_kwDODJKVX869AGtO",
+      "opened": "2026-11-28T04:21:27Z",
+      "path": "instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/boot/actuator/autoconfigure/v2_0/NestedMeterRegistryCloserInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-11-28T04:37:13Z",
+          "body": "Added the pinned Boot 3.5.16 shutdown execution and strengthened the shared regression in commit `699b4d64`. The suite is wired into `check`, uses an exact version pin even under `testLatestDeps`, asserts the agent registry remains globally attached, and checks Spring registry detachment only in this Boot 3.5 run.\n\nValidation passed:\n- `./gradlew :instrumentation:spring:spring-boot-actuator-autoconfigure-2.0:javaagent:spotlessApply`\n- `./gradlew :instrumentation:spring:spring-boot-actuator-autoconfigure-2.0:javaagent:spotlessCheck`\n- `./gradlew :instrumentation:spring:spring-boot-actuator-autoconfigure-2.0:javaagent:springBoot3516Test -PmaxTestRetries=0`\n- The same pinned task with `-PtestLatestDeps=true -PmaxTestRetries=0`; the resolved graph still showed Boot 3.5.16 and Micrometer 1.15.12.\n- The original focused `test` with default and `-PtestLatestDeps=true` dependencies.\n- `:check --dry-run` includes `springBoot3516Test`.\n\nI also temporarily removed the nested-closer protection: the regression failed because the global registry no longer contained the agent registry. The production guard is restored. CodeQL reported no alerts but skipped analysis because the database is too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21569#discussion_r4725522546"
+        }
+      ],
+      "reviewed": "c6b1166b950f3735f8a99c015942937c6ce1471d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21569#discussion_r4725472297"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Normal `check` can skip the Spring Boot 3.5.16 shutdown regression because the new suite is registered lazily and nothing realizes it; `executions(...)` adds the lifecycle dependency only after realization. Add `tasks.check { dependsOn(testing.suites) }`, as required by `.github/instructions/instrumentation-gradle.instructions.md:169–176`.",
+      "created": "2026-11-28T04:48:53Z",
+      "hunk": "@@ -29,6 +31,38 @@ dependencies {\n   latestDepTestLibrary(\"ch.qos.logback:logback-classic:latest.release\")\n }\n \n+testing.suites {\n+  register<JvmTestSuite>(\"springBoot3516Test\") {\n+    sources {\n+      java.setSrcDirs(listOf(\"src/test/java\"))\n+      resources.setSrcDirs(listOf(\"src/test/resources\"))\n+    }\n+    dependencies {\n+      implementation(\"org.springframework.boot:spring-boot-starter-actuator:3.5.16\")\n+    }\n+  }\n+\n+  executions(\"springBoot3516Test\") {\n+    configureEach {\n+      filter {\n+        includeTestsMatching(\n+          \"io.opentelemetry.javaagent.instrumentation.spring.boot.actuator.autoconfigure.v2_0.ActuatorTest.closingContextDoesNotCloseGlobalRegistry\",\n+        )\n+      }\n+      systemProperty(\"testSpringBoot3516\", \"true\")\n+      jvmArgs(\"--add-opens=java.base/java.lang=ALL-UNNAMED\")\n+      jvmArgs(\"-XX:+IgnoreUnrecognizedVMOptions\")\n+      jvmArgs(\"-Dotel.instrumentation.spring-boot-actuator-autoconfigure.enabled=true\")\n+      val testJavaVersion = otelProps.testJavaVersion\n+      // Spring Boot 3.5 requires Java 17.\n+      enabled =\n+        enabled &&\n+        (testJavaVersion == null ||\n+          testJavaVersion.compareTo(JavaVersion.VERSION_17) >= 0)\n+    }\n+  }\n+}",
+      "id": "PRRT_kwDODJKVX869AT6K",
+      "opened": "2026-11-28T04:48:53Z",
+      "path": "instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-11-28T05:15:52Z",
+          "body": "Fixed in `bd42c278`. The Actuator module’s `check` now depends directly on `testing.suites`, so it selects the pinned Boot 3.5.16 regression in both default and latest-dependency builds.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21569#discussion_r4725636679"
+        }
+      ],
+      "reviewed": "699b4d64dc356e37fddffcc4a2ce2b674478c5a2",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21569#discussion_r4725557433"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Fix the Boot test lifecycle wiring on existing draft open-telemetry/opentelemetry-java-instrumentation#21569, on its live head branch `copilot/open-telemetryopentelemetry-java-instrumentation-2`. Keep the GitHub Copilot cloud agent's assigned branch and any platform-assigned follow-up branch. Do not rename or replace branches or request a new PR. Keep `main` as the base; do not modify #21372 or dispatch the upper layer, and do not merge.\n\nThe review at https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21569#discussion_r4725557433 points out that `register<JvmTestSuite>` and `executions(\"springBoot3516Test\")` are lazy, so the helper only wires `check` after something else realizes the suite. Even if the root `:check --dry-run` includes the task in this environment, the module should directly select the suite. Add the documented `tasks.check { dependsOn(testing.suites) }` wiring in the Actuator javaagent build file. Keep default and latest dependency selection, the Boot 3.5.16 pin, the JDK gate and assertions, and all production code unchanged. Run the narrowest applicable Spotless apply and confirm the pinned task is included in the Actuator module's standalone `check --dry-run` with both default and latest dependencies on a supported JDK. Report the exact commands and results or blockers.",
+      "created": "2026-11-28T04:54:14Z",
+      "hunk": "@@ -29,6 +31,38 @@ dependencies {\n   latestDepTestLibrary(\"ch.qos.logback:logback-classic:latest.release\")\n }\n \n+testing.suites {\n+  register<JvmTestSuite>(\"springBoot3516Test\") {\n+    sources {\n+      java.setSrcDirs(listOf(\"src/test/java\"))\n+      resources.setSrcDirs(listOf(\"src/test/resources\"))\n+    }\n+    dependencies {\n+      implementation(\"org.springframework.boot:spring-boot-starter-actuator:3.5.16\")\n+    }\n+  }\n+\n+  executions(\"springBoot3516Test\") {",
+      "id": "PRRT_kwDODJKVX869AWV4",
+      "opened": "2026-11-28T04:54:14Z",
+      "path": "instrumentation/spring/spring-boot-actuator-autoconfigure-2.0/javaagent/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-11-28T04:59:08Z",
+          "body": "Fixed in bd42c278. On Java 25, all passed:\n\n- `./gradlew :instrumentation:spring:spring-boot-actuator-autoconfigure-2.0:javaagent:spotlessApply`\n- `./gradlew :instrumentation:spring:spring-boot-actuator-autoconfigure-2.0:javaagent:check --dry-run`\n- `./gradlew :instrumentation:spring:spring-boot-actuator-autoconfigure-2.0:javaagent:check --dry-run -PtestLatestDeps=true`\n\nBoth dry runs include `springBoot3516Test`. CodeQL found no analyzable code changes.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21569#discussion_r4725590238"
+        }
+      ],
+      "reviewed": "699b4d64dc356e37fddffcc4a2ce2b674478c5a2",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21569#discussion_r4725574203"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update the existing draft PR open-telemetry/opentelemetry-java-instrumentation#21569 directly on its verified head `copilot/open-telemetryopentelemetry-java-instrumentation-2` in `open-telemetry/opentelemetry-java-instrumentation`, against `main`. Keep the cloud-assigned branch and any platform-assigned follow-up branch; do not rename or replace branches or request a new PR as a workaround. Do not modify the upper PR or merge anything.\n\nAlign `CompositeTimeGaugeTest` in the Micrometer 1.5 javaagent test suite with the existing `CompositeCounterTest` setup: register the `TimeGauge` directly with `Metrics.globalRegistry`, rather than extracting the agent child and constructing a second `CompositeMeterRegistry`. Drop the registry count assertion and manual composite lifecycle, and clean up the gauge registration without closing or detaching the shared agent registry. Preserve the regression checks that the composite read falls back to zero while OpenTelemetry exports `42 ms` as `0.042` seconds. Keep this test-only and leave production code, other tests, and PR metadata unchanged. Run the narrow Micrometer javaagent Spotless apply and focused composite time gauge and counter tests where feasible; report any blocker.",
+      "created": "2026-12-02T04:30:33Z",
+      "hunk": "@@ -0,0 +1,54 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.micrometer.v1_5;\n+\n+import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.assertThat;\n+import static java.util.concurrent.TimeUnit.MILLISECONDS;\n+\n+import io.micrometer.core.instrument.MeterRegistry;\n+import io.micrometer.core.instrument.Metrics;\n+import io.micrometer.core.instrument.TimeGauge;\n+import io.micrometer.core.instrument.composite.CompositeMeterRegistry;\n+import io.opentelemetry.instrumentation.testing.junit.AgentInstrumentationExtension;\n+import io.opentelemetry.instrumentation.testing.junit.InstrumentationExtension;\n+import java.util.concurrent.atomic.AtomicLong;\n+import org.junit.jupiter.api.Test;\n+import org.junit.jupiter.api.extension.RegisterExtension;\n+\n+class CompositeTimeGaugeTest {\n+\n+  @RegisterExtension\n+  static final InstrumentationExtension testing = AgentInstrumentationExtension.create();\n+\n+  @Test\n+  void readsFallbackAndExportsObservedValue() {\n+    assertThat(Metrics.globalRegistry.getRegistries()).hasSize(1);\n+    MeterRegistry agentRegistry = Metrics.globalRegistry.getRegistries().iterator().next();\n+    CompositeMeterRegistry composite = new CompositeMeterRegistry();\n+    composite.add(agentRegistry);\n+    AtomicLong value = new AtomicLong(42);\n+    TimeGauge gauge =\n+        TimeGauge.builder(\"testCompositeTimeGauge\", value, MILLISECONDS, AtomicLong::doubleValue)\n+            .register(composite);",
+      "id": "PRRT_kwDODJKVX86-bb83",
+      "opened": "2026-12-02T04:30:33Z",
+      "path": "instrumentation/micrometer/micrometer-1.5/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/CompositeTimeGaugeTest.java",
+      "replies": [
+        {
+          "at": "2026-12-02T04:40:10Z",
+          "body": "Updated in d7fb9f13. The test now registers directly with `Metrics.globalRegistry`, preserves the fallback and exported-value assertions, and removes test meters before and after without closing or detaching the agent registry. Spotless and both focused tests passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21569#discussion_r4764821162"
+        }
+      ],
+      "reviewed": "9ddc7d8c7d5c0f93d4118d8b9573fcf4b58d20ab",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21569#discussion_r4764757986"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n    // The agent exposes this shared registry as a Spring Boot bean.\n    // Shutting down one Spring context must not close it for others.\n```",
+      "created": "2026-12-02T21:34:09Z",
+      "hunk": "@@ -33,6 +34,8 @@ public class MicrometerSingletons {\n         DeclarativeConfigUtil.getInstrumentationConfig(GlobalOpenTelemetry.get(), \"micrometer\");\n     OpenTelemetryMeterRegistryBuilder builder =\n         OpenTelemetryMeterRegistry.builder(GlobalOpenTelemetry.get());\n+    // The agent registry is shared by the global registry and potentially multiple Spring contexts.",
+      "id": "PRRT_kwDODJKVX86-2Sog",
+      "opened": "2026-12-02T21:34:09Z",
+      "path": "instrumentation/micrometer/micrometer-1.5/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/micrometer/v1_5/MicrometerSingletons.java",
+      "replies": [],
+      "reviewed": "d7fb9f132f2aa62a968171672dba1c8714c44633",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21569#discussion_r4776383542"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update the existing PR open-telemetry/opentelemetry-java-instrumentation#21569 directly on its verified head branch `copilot/open-telemetryopentelemetry-java-instrumentation-2` in `open-telemetry/opentelemetry-java-instrumentation`. Keep the cloud-assigned branch and any platform-assigned follow-up branch. Do not rename or replace branches or request a new PR as a workaround. Keep the existing base and draft/ready state; do not merge.\n\nIn the Micrometer 1.5 library, replace the new `synchronized (this)` check-and-set removal guards with `AtomicBoolean.compareAndSet(false, true)` in `OpenTelemetryFunctionCounter`, `OpenTelemetryFunctionTimer`, `OpenTelemetryGauge`, `OpenTelemetryLongTaskTimer`, and `OpenTelemetryMeter`. Only the caller that wins the transition should perform cleanup. In `OpenTelemetryMeter`, verify that the retained `measurements` field is only initialized by the constructor and cleared by the winning remover; keep clearing it before closing the instruments and preserve the existing exception handling. Keep `OpenTelemetryTimeGauge` delegation and the existing volatile recording flags in regular counters, timers, and distribution summaries unchanged. Preserve current registry lifecycle behavior and existing tests. No unrelated changes.\n\nRun the narrow Micrometer 1.5 library `spotlessApply` directly, then run `ObservableCallbackLifecycleTest` and relevant focused tests where feasible. Report results or blockers.",
+      "created": "2026-12-02T21:44:23Z",
+      "hunk": "@@ -23,6 +23,7 @@ final class OpenTelemetryFunctionCounter<T> extends AbstractMeter\n     implements FunctionCounter, RemovableMeter, OpenTelemetryInstrument {\n \n   private final ObservableDoubleCounter observableCount;\n+  private boolean removed;",
+      "id": "PRRT_kwDODJKVX86-2kOY",
+      "opened": "2026-12-02T21:44:23Z",
+      "path": "instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryFunctionCounter.java",
+      "replies": [
+        {
+          "at": "2026-12-02T21:55:13Z",
+          "body": "Updated in `43e63897`. The five requested cleanup guards now use `AtomicBoolean.compareAndSet`; Spotless and the focused lifecycle/function-counter/function-timer/long-task-timer tests passed. CodeQL analysis was skipped because the Java database is too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21569#discussion_r4776634573"
+        }
+      ],
+      "reviewed": "14d00d33cc42fc46b2e84a56f033a69d4aa859d9",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21569#discussion_r4776503239"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update the existing draft PR open-telemetry/opentelemetry-java-instrumentation#21569 directly on its verified head branch `copilot/open-telemetryopentelemetry-java-instrumentation-2` in `open-telemetry/opentelemetry-java-instrumentation`. Keep the cloud-assigned branch and any platform-assigned follow-up branch. Do not rename or replace branches or request a new PR as a workaround. Keep the existing base and draft state; do not merge.\n\nAdd exactly two code comments in the Micrometer 1.5 library. In `OpenTelemetryMeter.java`, immediately above `@SuppressWarnings(\"UnusedVariable\")` on the `measurements` field, add `// Keep measurements alive while the meter is registered. Callbacks hold only weak references.` In `OpenTelemetryMeterRegistry.java`, immediately above the `for (Meter meter : super.getMeters())` loop in `close()`, add `// Unregister callbacks even for meters hidden from search.`\n\nMake only these two comment additions. Do not change behavior, tests, other comments, or PR metadata. Run the module's narrow `spotlessApply` directly and the focused `ObservableCallbackLifecycleTest` if feasible; report results or blockers.",
+      "created": "2026-12-02T22:34:23Z",
+      "hunk": "@@ -17,12 +17,20 @@\n import io.opentelemetry.instrumentation.micrometer.v1_5.internal.OpenTelemetryInstrument;\n import java.util.ArrayList;\n import java.util.List;\n+import java.util.concurrent.atomic.AtomicBoolean;\n+import javax.annotation.Nullable;\n \n final class OpenTelemetryMeter extends AbstractMeter\n     implements Meter, RemovableMeter, OpenTelemetryInstrument {\n \n   private final List<AutoCloseable> observableInstruments;\n \n+  @SuppressWarnings(\"UnusedVariable\")",
+      "id": "PRRT_kwDODJKVX86-33zi",
+      "opened": "2026-12-02T22:34:23Z",
+      "path": "instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryMeter.java",
+      "replies": [
+        {
+          "at": "2026-12-02T22:44:12Z",
+          "body": "Updated in `6c08a452`. Both `./gradlew :instrumentation:micrometer:micrometer-1.5:library:spotlessApply` and `./gradlew :instrumentation:micrometer:micrometer-1.5:library:test --tests '*ObservableCallbackLifecycleTest' -PmaxTestRetries=0` passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21569#discussion_r4777174564"
+        }
+      ],
+      "reviewed": "43e63897b8c6119f2e1d532e1d52db5283d2f9d9",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21569#discussion_r4777073177"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Prepare the callback-cleanup layer on existing draft PR open-telemetry/opentelemetry-java-instrumentation#21569, using its existing cloud branch `copilot/open-telemetryopentelemetry-java-instrumentation-2` in the same repository. The pre-update live head is `6c08a452ff47208a4c3838bd0247a0045e6e3d8e`. Keep the cloud-assigned branch and any platform-assigned follow-up branch; do not rename, replace, or create a branch or PR as a workaround. Do not edit the PR base, stack membership, or other PRs; the coordinator will handle restacking. Do not merge any PR.\n\nThe Spring Boot shared-registry protection was extracted and reviewed in #21835 on `copilot/extract-spring-boot-micrometer-fix` at `658577725f68c3086c35f407d3ff073f427a0798`. Use that exact commit as the parent/base of a linear callback-only change on #21569's existing branch. Replay only the callback slice from the old head, not the combined original commit wholesale. Relative to the foundation head, the result must keep the original PR's one-time AtomicBoolean callback removal, retained Measurement list and its comment, hidden-meter-safe `close()` cleanup via `super.getMeters()` and its comment, the TimeGauge wrapper and composite handling, and their existing library and javaagent regressions. Integrate `close()` with the foundation's `closeDisabled` guard, so callbacks still close for caller-owned registries and close remains a no-op for the agent singleton. Leave the foundation's Spring module, its shutdown tests, agent registry ownership setting, builder/internal flag, and API-diff baseline untouched. Do not bring in #21574's weak callback registration changes. No behavior changes beyond preserving the original combined behavior.\n\nBefore publishing, verify that the intended foundation SHA is an ancestor and inspect the diff against it, not against `main` (the PR will still temporarily target `main`). Run the narrow Micrometer 1.5 library and javaagent Spotless apply directly, then the focused `ObservableCallbackLifecycleTest` and `CompositeTimeGaugeTest` where feasible. Update only the existing #21569 source branch. If publishing requires a non-fast-forward push, only use an explicit `--force-with-lease=refs/heads/copilot/open-telemetryopentelemetry-java-instrumentation-2:6c08a452ff47208a4c3838bd0247a0045e6e3d8e` after verifying that exact remote tip and the unchanged foundation SHA. Never use a plain force push. If cloud cannot publish that update safely, stop and report the specific blocker and prepared result; do not substitute a merge commit, another branch, or a new PR. Report the resulting SHA, scoped diff, and validation or any blocker.",
+      "created": "2026-12-02T23:25:51Z",
+      "hunk": "@@ -212,4 +237,19 @@ private static void onMeterRemoved(Meter meter) {\n       ((RemovableMeter) meter).onRemove();\n     }\n   }\n+\n+  @Override\n+  public void close() {\n+    if (closeDisabled) {\n+      return;\n+    }\n+    try {\n+      super.close();\n+    } finally {\n+      // Unregister callbacks even for meters hidden from search.",
+      "id": "PRRT_kwDODJKVX86-5C9h",
+      "opened": "2026-12-02T23:25:51Z",
+      "path": "instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryMeterRegistry.java",
+      "replies": [
+        {
+          "at": "2026-12-02T23:35:26Z",
+          "body": "Prepared locally as `0d1076f4134da749aa91e3f4f9644e207f1474e3`, with `658577725f68c3086c35f407d3ff073f427a0798` as its sole parent. The foundation-scoped diff contains only nine Micrometer callback and regression files; all match the old head. Both Micrometer Spotless apply tasks and the focused `ObservableCallbackLifecycleTest` and `CompositeTimeGaugeTest` passed. No secrets were detected; CodeQL skipped Java analysis because its database is too large.\n\nPublishing is blocked: the available push tool cannot specify the required explicit `--force-with-lease`, and direct pushes are unavailable. The remote branch remains at `6c08a452ff47208a4c3838bd0247a0045e6e3d8e`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21569#discussion_r4777675800"
+        }
+      ],
+      "reviewed": "6c08a452ff47208a4c3838bd0247a0045e6e3d8e",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21569#discussion_r4777587577"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new measurement-retention lifetime has no collection regression, so premature loss of observations or retention of captured application state after cleanup could go unnoticed. Add a generic-meter test that creates measurements in a helper and verifies fresh observations after garbage collection, without caller-held measurement references. Then exercise removal and registry close separately, verifying that supplier-captured state becomes collectible while the meter handle remains retained.",
+      "created": "2026-12-02T23:55:13Z",
+      "hunk": "@@ -80,6 +91,7 @@ final class OpenTelemetryMeter extends AbstractMeter\n       }\n     }\n     this.observableInstruments = observableInstruments;\n+    this.measurements = measurementReferences;",
+      "id": "PRRT_kwDODJKVX86-5q6-",
+      "opened": "2026-12-02T23:55:13Z",
+      "path": "instrumentation/micrometer/micrometer-1.5/library/src/main/java/io/opentelemetry/instrumentation/micrometer/v1_5/OpenTelemetryMeter.java",
+      "replies": [
+        {
+          "at": "2026-12-03T05:43:58Z",
+          "body": "Commit `9f0bc693` removed the measurement keep-alive. The PR no longer changes how long generic meter measurements are retained, so there’s no new retention behavior to cover with a GC regression test.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21569#discussion_r4780418495"
+        }
+      ],
+      "reviewed": "2adc8a7252af7584e39dab3ae04f4cbb7c846f7b",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21569#discussion_r4777859988"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Simplify the Micrometer callback lifecycle tests in existing draft PR open-telemetry/opentelemetry-java-instrumentation#21569. Update the existing head `copilot/open-telemetryopentelemetry-java-instrumentation-2` in `open-telemetry/opentelemetry-java-instrumentation` directly. Keep the GitHub Copilot cloud agent's assigned branch and any platform-assigned follow-up branch if GitHub creates one. Do not rename or replace branches or request a new PR as a workaround. Keep the existing base `copilot/extract-spring-boot-micrometer-fix` and draft state, and do not merge.\n\nIn `instrumentation/micrometer/micrometer-1.5/library`, keep the registry-close regression for a registry that hides its meters from search. Drop the separate visible-registry case and simplify the helper accordingly. Keep coverage that `closeDisabled` leaves the shared-registry style instance exporting. Remove the redundant regular-gauge removal assertion from that case, but still remove the registered gauge for cleanup because close is disabled.\n\nMove the `TimeGauge` removal regression out of `ObservableCallbackLifecycleTest` and into the existing library `GaugeTest`. Use one direct, non-parameterized case: register a `TimeGauge`, verify that it exports, remove the returned `TimeGauge`, then verify on a fresh collection that it no longer exports. The registered wrapper is the distinct callback owner this catches. Ordinary gauges, function counters, function timers, long-task timers, and generic meters already have removal coverage in the shared test suite. Do not add a removal matrix or change the javaagent `CompositeTimeGaugeTest`, which covers a separate read behavior. Follow the repository's metric absence guidance for synchronous cleanup. Keep the change test-only and leave PR metadata and production code unchanged.\n\nRun the narrow Micrometer 1.5 library `spotlessApply` directly, then run `GaugeTest` and `ObservableCallbackLifecycleTest` where feasible. Report results or blockers.",
+      "created": "2026-12-03T05:24:03Z",
+      "hunk": "@@ -0,0 +1,129 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.instrumentation.micrometer.v1_5;\n+\n+import static io.opentelemetry.instrumentation.micrometer.v1_5.AbstractCounterTest.INSTRUMENTATION_NAME;\n+import static io.opentelemetry.sdk.testing.assertj.OpenTelemetryAssertions.assertThat;\n+import static java.util.concurrent.TimeUnit.MILLISECONDS;\n+\n+import io.micrometer.core.instrument.Gauge;\n+import io.micrometer.core.instrument.MeterRegistry;\n+import io.micrometer.core.instrument.TimeGauge;\n+import io.opentelemetry.instrumentation.micrometer.v1_5.internal.Internal;\n+import io.opentelemetry.instrumentation.testing.junit.InstrumentationExtension;\n+import io.opentelemetry.instrumentation.testing.junit.LibraryInstrumentationExtension;\n+import java.util.concurrent.atomic.AtomicLong;\n+import org.assertj.core.api.AbstractIterableAssert;\n+import org.junit.jupiter.api.Test;\n+import org.junit.jupiter.api.extension.RegisterExtension;\n+import org.junit.jupiter.params.ParameterizedTest;\n+import org.junit.jupiter.params.provider.ValueSource;\n+\n+class ObservableCallbackLifecycleTest {\n+\n+  @RegisterExtension\n+  static final InstrumentationExtension testing = LibraryInstrumentationExtension.create();\n+\n+  @Test\n+  void closeUnregistersCallbacksWhenMetersAreVisible() {\n+    verifyCloseUnregistersCallbacks(false);\n+  }\n+\n+  @Test\n+  void closeUnregistersCallbacksWhenMetersAreHidden() {\n+    verifyCloseUnregistersCallbacks(true);\n+  }\n+\n+  @Test\n+  void closeDisabledStillAllowsMeterRemoval() {\n+    OpenTelemetryMeterRegistryBuilder builder =\n+        OpenTelemetryMeterRegistry.builder(testing.getOpenTelemetry());\n+    Internal.setCloseDisabled(builder, true);\n+    MeterRegistry registry = builder.build();\n+    AtomicLong value = new AtomicLong(42);\n+    Gauge gauge =\n+        Gauge.builder(\"test.registry.shared\", value, AtomicLong::doubleValue).register(registry);\n+\n+    registry.close();\n+    testing.waitAndAssertMetrics(\n+        INSTRUMENTATION_NAME,\n+        metric ->\n+            metric\n+                .hasName(\"test.registry.shared\")\n+                .hasDoubleGaugeSatisfying(\n+                    data -> data.hasPointsSatisfying(point -> point.hasValue(42))));\n+\n+    registry.remove(gauge);\n+    testing.clearData();\n+    testing.waitAndAssertMetrics(\n+        INSTRUMENTATION_NAME, \"test.registry.shared\", AbstractIterableAssert::isEmpty);\n+  }\n+\n+  @ParameterizedTest\n+  @ValueSource(booleans = {false, true})\n+  void removeUnregistersTimeGaugeCallback(boolean hidden) {",
+      "id": "PRRT_kwDODJKVX86-_Na3",
+      "opened": "2026-12-03T05:24:03Z",
+      "path": "instrumentation/micrometer/micrometer-1.5/library/src/test/java/io/opentelemetry/instrumentation/micrometer/v1_5/ObservableCallbackLifecycleTest.java",
+      "replies": [
+        {
+          "at": "2026-12-03T05:31:41Z",
+          "body": "Updated in `aff7977a`. Both passed on Java 25:\n- `./gradlew :instrumentation:micrometer:micrometer-1.5:library:spotlessApply`\n- `./gradlew :instrumentation:micrometer:micrometer-1.5:library:test --tests '*GaugeTest' --tests '*ObservableCallbackLifecycleTest' -PmaxTestRetries=0`",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21569#discussion_r4780335979"
+        }
+      ],
+      "reviewed": "9f0bc693e846001296eef3696143719dbc22fbb5",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21569#discussion_r4780284912"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Move the TimeGauge removal regression into the shared gauge suite on existing draft PR open-telemetry/opentelemetry-java-instrumentation#21569. Update its existing head `copilot/open-telemetryopentelemetry-java-instrumentation-2` in the same repository directly. Keep the GitHub Copilot cloud agent's assigned branch and any platform-assigned follow-up branch if GitHub creates one. Do not rename or replace branches or request a new PR as a workaround. Keep the existing base `copilot/extract-spring-boot-micrometer-fix` and draft state; do not merge.\n\nUnder `instrumentation/micrometer/micrometer-1.5`, move `removeTimeGaugeUnregistersCallback` from the library `GaugeTest` into `testing`'s `AbstractGaugeTest`, so it runs in both the library and javaagent `GaugeTest` suites. Follow the shared `testGauge()` setup by registering a `TimeGauge` on `Metrics.globalRegistry`. Assert it exports `42 ms` as `0.042` with unit `seconds`, remove the returned `TimeGauge` through the global registry, and verify that the metric is absent after removal using the shared harness. Ensure the absence check observes post-removal collection rather than an empty snapshot from before collection. Keep only one definition of the removal regression. Leave `ObservableCallbackLifecycleTest`, `CompositeTimeGaugeTest`, production code, and PR metadata unchanged.\n\nRun the narrow `spotlessApply` tasks directly, then run the Micrometer 1.5 library and javaagent `GaugeTest` suites where feasible. Report results or blockers.",
+      "created": "2026-12-03T05:44:28Z",
+      "hunk": "@@ -22,4 +30,32 @@ class GaugeTest extends AbstractGaugeTest {\n   protected InstrumentationExtension testing() {\n     return testing;\n   }\n+\n+  @Test\n+  void removeTimeGaugeUnregistersCallback() {",
+      "id": "PRRT_kwDODJKVX86-_h4U",
+      "opened": "2026-12-03T05:44:28Z",
+      "path": "instrumentation/micrometer/micrometer-1.5/library/src/test/java/io/opentelemetry/instrumentation/micrometer/v1_5/GaugeTest.java",
+      "replies": [
+        {
+          "at": "2026-12-03T05:52:14Z",
+          "body": "Updated in `ab89629a`. Both passed on Java 25:\n- `./gradlew :instrumentation:micrometer:micrometer-1.5:testing:spotlessApply :instrumentation:micrometer:micrometer-1.5:library:spotlessApply`\n- `./gradlew :instrumentation:micrometer:micrometer-1.5:library:test :instrumentation:micrometer:micrometer-1.5:javaagent:test --tests '*GaugeTest' -PmaxTestRetries=0`",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21569#discussion_r4780477030"
+        }
+      ],
+      "reviewed": "aff7977a8b6c02abc69fa5f92a9026b462ca4baf",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21569#discussion_r4780421708"
+    }
+  ]
+}

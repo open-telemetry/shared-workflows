@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "5dfae8449b810cb2764ca9fb5ff6e5bdbd5c71c60b3a832e587ad9123d580820",
+  "input_digest": "d8395c3544467e0b31f206386de51f4a09a6507f4434af47df449f6206a2defb",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2089712af4abec4aae3067e3d4783820b9bac5bc/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bacd5f07a2763698a3e6c9003b5da51a1debdb16/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/2d235ba28d856d22aaa607b74a7f634ede89e29d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Remove deprecated `otel.instrumentation.jboss-logmanager.experimental.capture-mdc-attributes`\n  in favor of `otel.instrumentation.jboss-logmanager.experimental.mdc-attributes.included`.\n  The replacement treats `*` and `?` as glob wildcards and cannot match them literally.",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bacd5f07a2763698a3e6c9003b5da51a1debdb16/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- Remove deprecated `otel.instrumentation.jboss-logmanager.experimental.capture-mdc-attributes`\n  in favor of `otel.instrumentation.jboss-logmanager.experimental.mdc-attributes.included`.\n  In declarative YAML, replace `capture_mdc_attributes/development` with\n  `mdc_attributes/development.included` under `java.jboss_logmanager`.\n  The replacement treats `*` and `?` as glob wildcards and cannot match them literally.",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2089712af4abec4aae3067e3d4783820b9bac5bc/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87F3uhC",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

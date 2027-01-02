@@ -1,0 +1,169 @@
+{
+  "head": "05452f0b57785aabf6f212955a98dc7896a859a8",
+  "merge": "8093ec3766a7c23b55c3432c5a8858d6b9978b14",
+  "merged": "2026-12-21T22:58:07Z",
+  "missing_roots": 0,
+  "number": 789,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "steverao"
+      },
+      "body": "Could we scope the missing-token exceptions to spans with `gen_ai.response.cached == true`? The [pinned rule](https://github.com/open-telemetry/semantic-conventions-conformance/blob/00c0e86daae738ccb8b67e4ab2fac13111ead42e/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego#L178-L198) reports only the operation and missing attribute, and the [runner](https://github.com/open-telemetry/semantic-conventions-conformance/blob/00c0e86daae738ccb8b67e4ab2fac13111ead42e/tools/runner/src/opentelemetry/conformance/_checks.py#L470-L501) accepts every matching finding. That means a cache miss in the same scenario can also lose its token attributes and still pass. A cache-hit condition in the check, or an explicit usage assertion on the miss spans, would keep that regression visible.\n",
+      "created": "2026-12-07T14:49:38Z",
+      "hunk": "@@ -28,3 +28,19 @@ scenarios:\n           attributes:\n             gen_ai.operation.name: embeddings\n           type: gen_ai.client.embeddings\n+    expected_violations:",
+      "id": "PRRT_kwDOSUeMrM7Ar7oi",
+      "opened": "2026-12-07T14:49:41Z",
+      "path": "reference/scenarios/litellm/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-07T16:56:48Z",
+          "body": "Ack, I split it into it's own scenario.. Once this is merged I can update [`genai_span_validation.rego`](https://github.com/open-telemetry/semantic-conventions-conformance/blob/main/tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego) in the weaver repo (to not require token attributes when the cached attribute is present) and collapse the scenarios back into 1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/789#discussion_r4828870633"
+        }
+      ],
+      "reviewed": "7bcad4f5351826216021978cebbf31c9f91bf42f",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/789#discussion_r4827035935"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The metric-name lists here and in `reference/scenarios/dspy/conformance.yaml:42-47` do not check cache-hit suppression. Because the miss emits every listed metric, recording them again on the hit would still satisfy these expectations. Add emitted-telemetry assertions in both `scenario.py` files that each histogram has one observation and each counter total matches only the miss's usage, following `reference/AGENTS.md`.",
+      "created": "2026-12-07T17:04:34Z",
+      "hunk": "@@ -28,3 +28,75 @@ scenarios:\n           attributes:\n             gen_ai.operation.name: embeddings\n           type: gen_ai.client.embeddings\n+\n+  cached:\n+    run: uv run --frozen --python 3.12 --project . python scenario.py --cached\n+    spans:\n+      - match:\n+          attributes:\n+            gen_ai.operation.name: chat\n+            gen_ai.response.cached: null\n+          type: gen_ai.client.inference\n+        expect:\n+          count: 1\n+          attributes:\n+            gen_ai.usage.input_tokens:\n+              present: true\n+            gen_ai.usage.output_tokens:\n+              present: true\n+      - match:\n+          attributes:\n+            gen_ai.operation.name: chat\n+            gen_ai.response.cached: true\n+          type: gen_ai.client.inference\n+        expect:\n+          count: 1\n+          attributes:\n+            gen_ai.usage.input_tokens:\n+              present: false\n+            gen_ai.usage.output_tokens:\n+              present: false\n+      - match:\n+          attributes:\n+            gen_ai.operation.name: embeddings\n+            gen_ai.response.cached: null\n+          type: gen_ai.client.embeddings\n+        expect:\n+          count: 1\n+          attributes:\n+            gen_ai.usage.input_tokens:\n+              present: true\n+      - match:\n+          attributes:\n+            gen_ai.operation.name: embeddings\n+            gen_ai.response.cached: true\n+          type: gen_ai.client.embeddings\n+        expect:\n+          count: 1\n+          attributes:\n+            gen_ai.usage.input_tokens:\n+              present: false\n+    metrics:\n+      - gen_ai.client.embeddings.duration\n+      - gen_ai.client.embeddings.operation.input_tokens\n+      - gen_ai.client.inference.duration\n+      - gen_ai.client.inference.operation.input_tokens",
+      "id": "PRRT_kwDOSUeMrM7AwgMp",
+      "opened": "2026-12-07T17:04:35Z",
+      "path": "reference/scenarios/litellm/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-07T18:52:22Z",
+          "body": "Addressed in 5577b604: added `InMemoryMetricReader` + `InMemoryLogRecordExporter` assertions to both `reference/scenarios/litellm/scenario.py` and `reference/scenarios/dspy/scenario.py` (`--cached`) verifying each duration/operation-token histogram has 1 observation, each token counter total matches only the miss usage, and cached `gen_ai.client.inference.operation.details` events omit `gen_ai.usage.*`.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/789#discussion_r4830417977"
+        }
+      ],
+      "reviewed": "a716c3f09a52a1064b2c8297bb47a5263740f831",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/789#discussion_r4828993699"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The cached LiteLLM and DSPy cases only make non-streaming calls, so they do not demonstrate the new cache suppression rules for either streaming timing metric. LiteLLM's existing `run_chat_streaming()` does not enable caching or record these metrics. Please add a cached streaming reference case that obtains the hit indicator from the SDK stream and verifies timing measurements on the miss but none on the hit, or defer these rules. Reference coverage is required for convention changes by `reference/CONTRIBUTING.md`.",
+      "created": "2026-12-08T15:15:07Z",
+      "hunk": "@@ -157,6 +169,8 @@ metrics:\n       Instrumentations SHOULD report this metric for streaming calls when the first chunk is received, SHOULD NOT report it for non-streaming calls, and MUST NOT report it if no chunk is received.\n \n       The chunk definition and measurement boundaries are the same as for [`gen_ai.response.time_to_first_chunk`](/docs/registry/attributes/gen-ai.md#gen-ai-response-time-to-first-chunk).\n+\n+      Instrumentations SHOULD NOT record this metric when the response is served from a client-side or framework cache.",
+      "id": "PRRT_kwDOSUeMrM7BQpHo",
+      "opened": "2026-12-08T15:15:08Z",
+      "path": "model/gen-ai/metrics.yaml",
+      "replies": [],
+      "reviewed": "97285695915d95ea7f5566b7e0623472725824c7",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/789#discussion_r4842964287"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "These new detail events omit severity, although `model/gen-ai/events.yaml:68` recommends DEBUG, severity number 5. Pass `severity_number=SeverityNumber.DEBUG` for both cache outcomes. Apply the same change in `reference/scenarios/dspy/scenario.py:257`, adding the `SeverityNumber` import from `opentelemetry._logs` there.",
+      "created": "2026-12-08T15:15:08Z",
+      "hunk": "@@ -350,19 +385,258 @@ def run_embeddings():\n             _embeddings_input_tokens.record(input_token_count, metric_attributes)\n \n \n-def main():\n+def run_chat_cached():\n+    \"\"\"Scenario: chat completion cache miss followed by a client-side cache hit.\"\"\"\n+    import litellm\n+    from litellm.caching.caching import Cache\n+\n+    print(\"  [chat_cached] cached chat completion via LiteLLM (reference implementation)\")\n+    request_model = \"gpt-4o-mini\"\n+    litellm_model = f\"openai/{request_model}\"\n+    provider_name = _provider_name(litellm_model)\n+    request_messages = [{\"role\": \"user\", \"content\": \"Summarize response caching.\"}]\n+    miss_usage = None\n+    previous_cache = litellm.cache\n+    litellm.cache = Cache(type=\"local\")\n+    try:\n+        for attempt in range(2):\n+            span_attributes = {\n+                \"gen_ai.operation.name\": \"chat\",\n+                \"gen_ai.provider.name\": provider_name,\n+                \"gen_ai.request.model\": request_model,\n+                \"server.address\": _SERVER_ADDRESS,\n+                \"server.port\": _SERVER_PORT,\n+            }\n+            start_time = time.perf_counter()\n+            metric_attributes = dict(span_attributes)\n+            with _reference_tracer.start_as_current_span(\n+                \"chat gpt-4o-mini\", kind=SpanKind.CLIENT, attributes=span_attributes\n+            ) as span:\n+                span.set_attribute(\n+                    \"gen_ai.input.messages\",\n+                    [\n+                        {\"role\": message[\"role\"], \"parts\": [{\"type\": \"text\", \"content\": message[\"content\"]}]}\n+                        for message in request_messages\n+                    ],\n+                )\n+                resp = litellm.completion(\n+                    model=litellm_model,\n+                    messages=request_messages,\n+                    api_base=MOCK_BASE_URL,\n+                    api_key=\"mock-key\",\n+                )\n+                is_cached = getattr(resp, \"_hidden_params\", {}).get(\"cache_hit\") is True\n+                assert is_cached is (attempt == 1), f\"expected cache_hit={attempt == 1}, got {is_cached}\"\n+\n+                span.set_attribute(\"gen_ai.response.model\", resp.model)\n+                span.set_attribute(\"gen_ai.response.id\", resp.id)\n+                span.set_attribute(\"gen_ai.response.finish_reasons\", [c.finish_reason for c in resp.choices])\n+                output_messages = [\n+                    {\n+                        \"role\": \"assistant\",\n+                        \"parts\": [{\"type\": \"text\", \"content\": choice.message.content}],\n+                    }\n+                    for choice in resp.choices\n+                    if choice.message.content\n+                ]\n+                span.set_attribute(\"gen_ai.output.messages\", output_messages)\n+\n+                event_attrs = {\n+                    \"gen_ai.operation.name\": \"chat\",\n+                    \"gen_ai.provider.name\": provider_name,\n+                    \"gen_ai.request.model\": request_model,\n+                    \"gen_ai.response.id\": resp.id,\n+                    \"gen_ai.response.model\": resp.model,\n+                    \"gen_ai.response.finish_reasons\": [c.finish_reason for c in resp.choices],\n+                    \"gen_ai.input.messages\": [\n+                        {\"role\": m[\"role\"], \"parts\": [{\"type\": \"text\", \"content\": m[\"content\"]}]}\n+                        for m in request_messages\n+                    ],\n+                    \"gen_ai.output.messages\": output_messages,\n+                }\n+                if is_cached:\n+                    span.set_attribute(\"gen_ai.response.cached\", True)\n+                    event_attrs[\"gen_ai.response.cached\"] = True\n+                else:\n+                    if resp.model:\n+                        metric_attributes[\"gen_ai.response.model\"] = resp.model\n+                    _inference_duration.record(time.perf_counter() - start_time, metric_attributes)\n+                    assert resp.usage is not None\n+                    assert resp.usage.prompt_tokens > 0\n+                    assert resp.usage.completion_tokens > 0\n+                    miss_usage = (resp.usage.prompt_tokens, resp.usage.completion_tokens)\n+                    span.set_attribute(\"gen_ai.usage.input_tokens\", resp.usage.prompt_tokens)\n+                    span.set_attribute(\"gen_ai.usage.output_tokens\", resp.usage.completion_tokens)\n+                    event_attrs[\"gen_ai.usage.input_tokens\"] = resp.usage.prompt_tokens\n+                    event_attrs[\"gen_ai.usage.output_tokens\"] = resp.usage.completion_tokens\n+                    modality_attrs = {**metric_attributes, \"gen_ai.token.modality\": \"unknown\"}\n+                    _inference_operation_input_tokens.record(resp.usage.prompt_tokens, metric_attributes)\n+                    _inference_operation_output_tokens.record(resp.usage.completion_tokens, metric_attributes)\n+                    _inference_input_tokens.add(resp.usage.prompt_tokens, modality_attrs)\n+                    _inference_output_tokens.add(resp.usage.completion_tokens, modality_attrs)\n+\n+                reference_event_logger().emit(\n+                    event_name=\"gen_ai.client.inference.operation.details\",",
+      "id": "PRRT_kwDOSUeMrM7BQpJy",
+      "opened": "2026-12-08T15:15:08Z",
+      "path": "reference/scenarios/litellm/scenario.py",
+      "replies": [],
+      "reviewed": "97285695915d95ea7f5566b7e0623472725824c7",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/789#discussion_r4842964516"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The cached streaming call replays non-empty chunks, but this attribute is only set on a cache miss. `model/gen-ai/registry.yaml:309` recommends recording it whenever the first chunk arrives; the new cache exception suppresses the timing metric, not the span attribute. Record the span's first-chunk time on both paths while keeping metric recording inside the cache-miss guard.",
+      "created": "2026-12-10T15:13:52Z",
+      "hunk": "@@ -350,19 +400,401 @@ def run_embeddings():\n             _embeddings_input_tokens.record(input_token_count, metric_attributes)\n \n \n-def main():\n+def run_chat_cached():\n+    \"\"\"Scenario: chat completion cache miss followed by a client-side cache hit.\"\"\"\n+    import litellm\n+    from litellm.caching.caching import Cache\n+\n+    print(\"  [chat_cached] cached chat completion via LiteLLM (reference implementation)\")\n+    request_model = \"gpt-4o-mini\"\n+    litellm_model = f\"openai/{request_model}\"\n+    provider_name = _provider_name(litellm_model)\n+    request_messages = [{\"role\": \"user\", \"content\": \"Summarize response caching.\"}]\n+    miss_usage = None\n+    previous_cache = litellm.cache\n+    litellm.cache = Cache(type=\"local\")\n+    try:\n+        for attempt in range(2):\n+            span_attributes = {\n+                \"gen_ai.operation.name\": \"chat\",\n+                \"gen_ai.provider.name\": provider_name,\n+                \"gen_ai.request.model\": request_model,\n+                \"server.address\": _SERVER_ADDRESS,\n+                \"server.port\": _SERVER_PORT,\n+            }\n+            start_time = time.perf_counter()\n+            metric_attributes = dict(span_attributes)\n+            with _reference_tracer.start_as_current_span(\n+                \"chat gpt-4o-mini\", kind=SpanKind.CLIENT, attributes=span_attributes\n+            ) as span:\n+                span.set_attribute(\n+                    \"gen_ai.input.messages\",\n+                    [\n+                        {\"role\": message[\"role\"], \"parts\": [{\"type\": \"text\", \"content\": message[\"content\"]}]}\n+                        for message in request_messages\n+                    ],\n+                )\n+                resp = litellm.completion(\n+                    model=litellm_model,\n+                    messages=request_messages,\n+                    api_base=MOCK_BASE_URL,\n+                    api_key=\"mock-key\",\n+                )\n+                is_cached = getattr(resp, \"_hidden_params\", {}).get(\"cache_hit\") is True\n+                assert is_cached is (attempt == 1), f\"expected cache_hit={attempt == 1}, got {is_cached}\"\n+\n+                span.set_attribute(\"gen_ai.response.model\", resp.model)\n+                span.set_attribute(\"gen_ai.response.id\", resp.id)\n+                span.set_attribute(\"gen_ai.response.finish_reasons\", [c.finish_reason for c in resp.choices])\n+                output_messages = [\n+                    {\n+                        \"role\": \"assistant\",\n+                        \"parts\": [{\"type\": \"text\", \"content\": choice.message.content}],\n+                    }\n+                    for choice in resp.choices\n+                    if choice.message.content\n+                ]\n+                span.set_attribute(\"gen_ai.output.messages\", output_messages)\n+\n+                event_attrs = {\n+                    \"gen_ai.operation.name\": \"chat\",\n+                    \"gen_ai.provider.name\": provider_name,\n+                    \"gen_ai.request.model\": request_model,\n+                    \"gen_ai.response.id\": resp.id,\n+                    \"gen_ai.response.model\": resp.model,\n+                    \"gen_ai.response.finish_reasons\": [c.finish_reason for c in resp.choices],\n+                    \"gen_ai.input.messages\": [\n+                        {\"role\": m[\"role\"], \"parts\": [{\"type\": \"text\", \"content\": m[\"content\"]}]}\n+                        for m in request_messages\n+                    ],\n+                    \"gen_ai.output.messages\": output_messages,\n+                }\n+                if is_cached:\n+                    span.set_attribute(\"gen_ai.response.cached\", True)\n+                    event_attrs[\"gen_ai.response.cached\"] = True\n+                else:\n+                    if resp.model:\n+                        metric_attributes[\"gen_ai.response.model\"] = resp.model\n+                    _inference_duration.record(time.perf_counter() - start_time, metric_attributes)\n+                    assert resp.usage is not None\n+                    assert resp.usage.prompt_tokens > 0\n+                    assert resp.usage.completion_tokens > 0\n+                    miss_usage = (resp.usage.prompt_tokens, resp.usage.completion_tokens)\n+                    span.set_attribute(\"gen_ai.usage.input_tokens\", resp.usage.prompt_tokens)\n+                    span.set_attribute(\"gen_ai.usage.output_tokens\", resp.usage.completion_tokens)\n+                    event_attrs[\"gen_ai.usage.input_tokens\"] = resp.usage.prompt_tokens\n+                    event_attrs[\"gen_ai.usage.output_tokens\"] = resp.usage.completion_tokens\n+                    modality_attrs = {**metric_attributes, \"gen_ai.token.modality\": \"unknown\"}\n+                    _inference_operation_input_tokens.record(resp.usage.prompt_tokens, metric_attributes)\n+                    _inference_operation_output_tokens.record(resp.usage.completion_tokens, metric_attributes)\n+                    _inference_input_tokens.add(resp.usage.prompt_tokens, modality_attrs)\n+                    _inference_output_tokens.add(resp.usage.completion_tokens, modality_attrs)\n+\n+                reference_event_logger().emit(\n+                    event_name=\"gen_ai.client.inference.operation.details\",\n+                    severity_number=SeverityNumber.DEBUG,\n+                    body=\"Inference operation details\",\n+                    attributes=event_attrs,\n+                )\n+                print(f\"    -> attempt {attempt + 1} cached={is_cached}: {resp.choices[0].message.content[:60]}\")\n+    finally:\n+        litellm.cache = previous_cache\n+\n+    assert miss_usage is not None\n+    return miss_usage\n+\n+\n+def run_chat_streaming_cached():\n+    \"\"\"Scenario: streaming chat cache miss followed by a client-side cache hit.\"\"\"\n+    import litellm\n+    from litellm.caching.caching import Cache\n+\n+    print(\"  [chat_streaming_cached] cached streaming chat via LiteLLM (reference implementation)\")\n+    request_model = \"gpt-4o-mini\"\n+    litellm_model = f\"openai/{request_model}\"\n+    provider_name = _provider_name(litellm_model)\n+    request_messages = [{\"role\": \"user\", \"content\": \"Stream a summary of response caching.\"}]\n+    miss_usage = None\n+    miss_output_chunks = 0\n+    hit_output_chunks = 0\n+    previous_cache = litellm.cache\n+    litellm.cache = Cache(type=\"local\")\n+    try:\n+        for attempt in range(2):\n+            metric_attributes = {\n+                \"gen_ai.operation.name\": \"chat\",\n+                \"gen_ai.provider.name\": provider_name,\n+                \"gen_ai.request.model\": request_model,\n+                \"server.address\": _SERVER_ADDRESS,\n+                \"server.port\": _SERVER_PORT,\n+            }\n+            span_attributes = {**metric_attributes, \"gen_ai.request.stream\": True}\n+            start_time = time.perf_counter()\n+            with _reference_tracer.start_as_current_span(\n+                \"chat gpt-4o-mini\", kind=SpanKind.CLIENT, attributes=span_attributes\n+            ) as span:\n+                span.set_attribute(\n+                    \"gen_ai.input.messages\",\n+                    [\n+                        {\"role\": message[\"role\"], \"parts\": [{\"type\": \"text\", \"content\": message[\"content\"]}]}\n+                        for message in request_messages\n+                    ],\n+                )\n+                resp = litellm.completion(\n+                    model=litellm_model,\n+                    messages=request_messages,\n+                    api_base=MOCK_BASE_URL,\n+                    api_key=\"mock-key\",\n+                    stream=True,\n+                    stream_options={\"include_usage\": True},\n+                )\n+                is_cached = getattr(resp, \"_hidden_params\", {}).get(\"cache_hit\") is True\n+                assert is_cached is (attempt == 1), f\"expected cache_hit={attempt == 1}, got {is_cached}\"\n+\n+                text = \"\"\n+                seen_choice_indexes = set()\n+                finish_reasons_by_index = {}\n+                response_id = None\n+                response_model = None\n+                usage = None\n+                chunk_attributes = None\n+                previous_output_received_at = None\n+                output_chunks = 0\n+                for chunk in resp:\n+                    received_at = time.perf_counter()\n+                    response_id = response_id or chunk.id\n+                    response_model = response_model or chunk.model\n+                    usage = getattr(chunk, \"usage\", None) or usage\n+                    has_output = any(choice.delta.content for choice in chunk.choices)\n+                    if has_output:\n+                        output_chunks += 1\n+                        if not is_cached:\n+                            if chunk_attributes is None:\n+                                chunk_attributes = dict(metric_attributes)\n+                                if response_model:\n+                                    chunk_attributes[\"gen_ai.response.model\"] = response_model\n+                                ttfc = received_at - start_time\n+                                span.set_attribute(\"gen_ai.response.time_to_first_chunk\", ttfc)\n+                                _inference_time_to_first_chunk.record(ttfc, chunk_attributes)",
+      "id": "PRRT_kwDOSUeMrM7CZPA5",
+      "opened": "2026-12-10T15:13:52Z",
+      "path": "reference/scenarios/litellm/scenario.py",
+      "replies": [],
+      "reviewed": "e5feaf93f991c49571955e48aed4789e7629f4ab",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/789#discussion_r4874557146"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The runnable scenarios cover only local LiteLLM and DSPy caches, so they do not demonstrate remote-hit detection or the different duration-metric rule in `model/gen-ai/metrics.yaml:117-121,144-148`. Add an OpenAI-client scenario against a caching LiteLLM proxy for inference and embeddings that derives the hit from response metadata and checks that token usage is omitted while client duration is recorded. Otherwise, defer the remote-cache guidance.",
+      "created": "2026-12-14T21:07:46Z",
+      "hunk": "@@ -309,6 +309,27 @@ attributes:\n       Instrumentations SHOULD set this attribute when the first chunk is received and MUST NOT set it if no chunk is received.\n     examples: [0.5, 1.2]\n     stability: development\n+  - key: gen_ai.response.cached\n+    type: boolean\n+    brief: Indicates whether the entire response was served from a response cache without invoking the model.\n+    note: |\n+      This attribute is a positive indicator of a full-response cache hit, exact or\n+      semantic, served by a client-side cache, framework cache, or remote caching\n+      gateway or proxy. Instrumentations SHOULD set it to `true` only when they can\n+      reliably determine that the response came from a cache. Instrumentations SHOULD",
+      "id": "PRRT_kwDOSUeMrM7EDfIG",
+      "opened": "2026-12-14T21:07:47Z",
+      "path": "model/gen-ai/registry.yaml",
+      "replies": [],
+      "reviewed": "38ce5c17a3456624ca7d691a4b5af317944e3fa8",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/789#discussion_r4920238906"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Neither cached scenario emits the `gen_ai.client.inference.usage.cache_read.input_tokens`, `gen_ai.client.inference.usage.cache_write.input_tokens`, or `gen_ai.client.inference.usage.reasoning.output_tokens` counters, so their new full-response-hit suppression rules lack runnable coverage. Extend the LiteLLM miss/hit cases with nonzero provider-reported usage for these counters, record it on the miss, and assert that replaying the response does not increase their totals. The same gap applies at lines 104-107 and 132-133.",
+      "created": "2026-12-14T21:07:46Z",
+      "hunk": "@@ -64,6 +69,11 @@ metrics:\n \n       When a contribution's modality cannot reliably be determined,\n       instrumentation MUST set `gen_ai.token.modality` to `unknown`.\n+\n+      Instrumentations SHOULD NOT record this metric when the entire response is\n+      served from a response cache (`gen_ai.response.cached` is `true`), whether\n+      client-side, framework-level, or remote gateway, because no model tokens were\n+      consumed by the cached call.",
+      "id": "PRRT_kwDOSUeMrM7EDfJX",
+      "opened": "2026-12-14T21:07:47Z",
+      "path": "model/gen-ai/token-metrics.yaml",
+      "replies": [],
+      "reviewed": "38ce5c17a3456624ca7d691a4b5af317944e3fa8",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/789#discussion_r4920239032"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The full-response-cache scenarios check only total input/output usage, leaving the new suppression rules for cache-read, cache-write, and reasoning usage counters unproved. Extend LiteLLM's miss/hit cases with positive SDK-reported counts for these counters and assert that cached replay adds no contributions. The same coverage gap applies to the rules at lines 102–104 and 129–131 in this file.",
+      "created": "2026-12-14T21:37:10Z",
+      "hunk": "@@ -64,6 +68,10 @@ metrics:\n \n       When a contribution's modality cannot reliably be determined,\n       instrumentation MUST set `gen_ai.token.modality` to `unknown`.\n+\n+      Instrumentations SHOULD NOT record this metric when the entire response is\n+      served from a response cache (`gen_ai.response.cached` is `true`), even if\n+      the cached response includes token counts from the original call.",
+      "id": "PRRT_kwDOSUeMrM7EEU_N",
+      "opened": "2026-12-14T21:37:10Z",
+      "path": "model/gen-ai/token-metrics.yaml",
+      "replies": [
+        {
+          "at": "2026-12-16T20:01:40Z",
+          "body": "Extended LiteLLM's cached chat scenario in 50876137 (using the Responses API mock) so the miss and cached replay both report positive `cache_read`, `cache_write`, and `reasoning` token counts from the SDK, and asserted that cached replay suppresses all three usage counters as well as the corresponding span/event attributes.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/789#discussion_r4952359972"
+        }
+      ],
+      "reviewed": "1e9c0ae507229e691caf8721c1ac9970055969c6",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/789#discussion_r4920604098"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "mind creating an issue in conformance repo for it? thanks!",
+      "created": "2026-12-16T19:39:56Z",
+      "hunk": "@@ -11,3 +11,48 @@ env:\n scenarios:\n   reference:\n     run: uv run --frozen --python 3.12 --project . python scenario.py\n+\n+  cached:\n+    run: uv run --frozen --python 3.12 --project . python scenario.py --cached\n+    spans:\n+      - match:\n+          attributes:\n+            gen_ai.operation.name: chat\n+            gen_ai.response.cached: null\n+          type: gen_ai.client.inference\n+        expect:\n+          count: 1\n+          attributes:\n+            gen_ai.usage.input_tokens:\n+              present: true\n+            gen_ai.usage.output_tokens:\n+              present: true\n+      - match:\n+          attributes:\n+            gen_ai.operation.name: chat\n+            gen_ai.response.cached: true\n+          type: gen_ai.client.inference\n+        expect:\n+          count: 1\n+          attributes:\n+            gen_ai.usage.input_tokens:\n+              present: false\n+            gen_ai.usage.output_tokens:\n+              present: false\n+    metrics:\n+      - gen_ai.client.inference.duration\n+      - gen_ai.client.inference.operation.input_tokens\n+      - gen_ai.client.inference.operation.output_tokens\n+      - gen_ai.client.inference.usage.input_tokens\n+      - gen_ai.client.inference.usage.output_tokens\n+    expected_violations:\n+      - id: genai_expected_attribute_missing\n+        context:\n+          missing_attribute: gen_ai.usage.input_tokens\n+          operation: chat\n+        reason: Cached response span intentionally omits token usage attributes; the conformance policy does not yet skip usage attributes when gen_ai.response.cached is true.\n+      - id: genai_expected_attribute_missing",
+      "id": "PRRT_kwDOSUeMrM7FMtMb",
+      "opened": "2026-12-16T19:39:55Z",
+      "path": "reference/scenarios/dspy/conformance.yaml",
+      "replies": [
+        {
+          "at": "2026-12-16T20:01:38Z",
+          "body": "Opened https://github.com/open-telemetry/semantic-conventions-conformance/issues/695 and linked it from the `expected_violations` reasons in 50876137.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/789#discussion_r4952359439"
+        }
+      ],
+      "reviewed": "1e9c0ae507229e691caf8721c1ac9970055969c6",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/789#discussion_r4952054729"
+    }
+  ]
+}

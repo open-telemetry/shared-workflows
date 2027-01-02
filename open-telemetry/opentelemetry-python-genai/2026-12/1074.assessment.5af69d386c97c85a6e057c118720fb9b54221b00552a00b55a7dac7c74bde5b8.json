@@ -1,0 +1,539 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "57869d6a00228330bf591eecbd33f20ea89fab1d38bf6178f0cfd083dadd99d0",
+  "input_digest": "5af69d386c97c85a6e057c118720fb9b54221b00552a00b55a7dac7c74bde5b8",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d9ed75ecd77bfd344be2597c60341203fdab35ab/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    invocation.cache_read_input_tokens = _sum_tokens(\n        usage.total_cached_tokens for usage in hop_usages\n    )\n\n    if isinstance(invocation, InferenceInvocation):\n        invocation.thinking_tokens = _sum_tokens(\n            usage.total_thought_tokens for usage in hop_usages\n        )\n        invocation.set_input_tokens(\n            _modality_tokens(hop_usages, \"input_tokens_by_modality\")\n        )\n        invocation.set_output_tokens(\n            _modality_tokens(hop_usages, \"output_tokens_by_modality\")\n        )\n        invocation.set_cache_read_input_tokens(\n            _modality_tokens(hop_usages, \"cached_tokens_by_modality\")\n        )\n\n\ndef _sum_tokens(counts: Iterable[int | None]) -> int | None:\n    present = [count for count in counts if count is not None]\n    return sum(present) if present else None",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        },
+        "reviewed": {
+          "excerpt": "    invocation.cache_read_input_tokens = usage.total_cached_tokens or None",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d9ed75ecd77bfd344be2597c60341203fdab35ab/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP8616hpg",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d9ed75ecd77bfd344be2597c60341203fdab35ab/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_parser.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_parser.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py"
+      ],
+      "id": "PRRT_kwDOSbspP8616hqU",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4f4e921cc4bb6418b21e60de065233e50d38d5fa/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "id": "PRRT_kwDOSbspP862VEf7",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4f4e921cc4bb6418b21e60de065233e50d38d5fa/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/base.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4f4e921cc4bb6418b21e60de065233e50d38d5fa/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/fetch_base.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4f4e921cc4bb6418b21e60de065233e50d38d5fa/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_parser.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_parser.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        span\n        for span in otel_mocker.get_finished_spans()\n        if span.name == \"fetch_response\"\n    ]\n    assert len(fetch_spans) == 2\n\n    expected_parts_1 = expected_interaction_output_parts(fetched1)\n    call_part = _extract_tool_call(expected_parts_1, \"get_weather\")\n    assert call_part[\"id\"] == expected_call_id\n\n    expected_parts_2 = expected_interaction_output_parts(fetched2)\n    assert any(\n        getattr(step, \"type\", None) == \"function_result\"\n        for step in (fetched2.steps or [])\n    )\n    assert any(\n        part[\"type\"] == \"text\" and part[\"content\"] for part in expected_parts_2\n    )\n    assert all(\n        part[\"type\"] != \"tool_call_response\" for part in expected_parts_2\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py"
+        },
+        "reviewed": {
+          "excerpt": "                        \"type\": \"function_result\",\n                        \"call_id\": \"call-1\",\n                        \"name\": \"get_weather\",\n                        \"result\": \"22C and Sunny\",\n                    },\n                    {\n                        \"type\": \"model_output\",\n                        \"content\": [\n                            {\"type\": \"text\", \"text\": \"It is 22C and Sunny.\"}\n                        ],\n                    },\n                ],\n            }\n        )\n\n        messages = _interactions_response_to_messages(interaction)\n\n        self.assertEqual(len(messages), 1)\n        self.assertEqual(\n            messages[0].parts,\n            [TextPart(content=\"It is 22C and Sunny.\")],\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_parser.py",
+          "source": "reviewed-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4f4e921cc4bb6418b21e60de065233e50d38d5fa/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_parser.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP862VEgj",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/65e50b3e9e380b3a15ecfad2de4d633805b9462d/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _media_to_part(\n    *,\n    modality: Modality,\n    mime_type: str | None,\n    uri: str | None,\n    data: str | None,\n) -> MessagePart | None:\n    if uri:\n        return UriPart(\n            mime_type=mime_type,\n            modality=modality,\n            uri=uri,\n        )\n    if data:\n        decoded = decode_base64(data)\n        if decoded is None:\n            return None\n        return BlobPart(\n            mime_type=mime_type,\n            modality=modality,\n            content=decoded,\n        )\n    return None",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        },
+        "reviewed": {
+          "excerpt": "    if item_type == \"document\":\n        return UriPart(\n            mime_type=mime_type if isinstance(mime_type, str) else None,\n            modality=Modality.DOCUMENT,\n            uri=uri if isinstance(uri, str) else \"\",\n        )\n    return None",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/65e50b3e9e380b3a15ecfad2de4d633805b9462d/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP864eNUL",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/65e50b3e9e380b3a15ecfad2de4d633805b9462d/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        else:\n            user_input_content = None\n\n        if user_input_content is not None:\n            for sub_item in user_input_content:\n                if (part := _content_item_to_part(sub_item)) is not None:\n                    parts.append(part)\n            continue\n\n        if isinstance(item, dict):\n            item_dict = cast(dict[str, object], item)\n            if (part := _interaction_item_to_part(item_dict)) is not None or (\n                part := _content_item_to_part(item_dict)\n            ) is not None:\n                parts.append(part)\n            continue\n\n        if (part := _content_item_to_part(item)) is not None:",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        },
+        "reviewed": {
+          "excerpt": "    for item in input_data:\n        if isinstance(item, str):\n            parts.append(TextPart(content=item))\n            continue\n\n        item_type = item.get(\"type\") if isinstance(item, dict) else item.type",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/65e50b3e9e380b3a15ecfad2de4d633805b9462d/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP864eNVE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/65e50b3e9e380b3a15ecfad2de4d633805b9462d/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if hasattr(value, \"model_dump\"):\n        dumped = value.model_dump(\n            exclude_unset=_MODEL_DUMP_EXCLUDE_UNSET,\n            mode=\"json\",\n        )\n        return dumped if isinstance(dumped, dict) else None",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        },
+        "reviewed": {
+          "excerpt": "    if hasattr(value, \"model_dump\"):\n        dumped = value.model_dump(exclude_none=True, mode=\"json\")\n        return dumped if isinstance(dumped, dict) else None",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/65e50b3e9e380b3a15ecfad2de4d633805b9462d/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP865Lpfo",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e6a5e12b41ec2b94901c825fb9d39f4f539201ea/instrumentation/opentelemetry-instrumentation-google-genai/tests/test_conformance.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/test_conformance.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/cassettes/interactions_media_input_conformance.yaml"
+      ],
+      "id": "PRRT_kwDOSbspP865pZ0g",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e6a5e12b41ec2b94901c825fb9d39f4f539201ea/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    request.getfixturevalue(content_mode)\n    expected_exc = _expected_malformed_input_exception()\n    with pytest.raises(expected_exc) as exc_info:\n        client.interactions.create(\n            model=\"gemini-2.5-flash\",\n            input=[None, {\"type\": \"user_input\", \"content\": [None]}],\n        )\n\n    _assert_malformed_input_span(otel_mocker, exc_info.value)",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py"
+        },
+        "reviewed": {
+          "excerpt": "    request.getfixturevalue(content_mode)\n    with pytest.raises(Exception) as exc_info:\n        client.interactions.create(\n            model=\"gemini-2.5-flash\",\n            input=[None, {\"type\": \"user_input\", \"content\": [None]}],\n        )\n\n    _assert_malformed_input_span(otel_mocker, exc_info.value, content_mode)",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e6a5e12b41ec2b94901c825fb9d39f4f539201ea/instrumentation/opentelemetry-instrumentation-google-genai/tests/interactions/test_e2e.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP865pZ1M",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if isinstance(item, _STEP_MODEL_TYPES):\n            if (\n                part := _interaction_item_to_part(cast(Step, item))\n            ) is not None:\n                parts.append(part)\n\n    if not parts:\n        return []\n    return [InputMessage(role=Role.USER.value, parts=parts)]",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        },
+        "reviewed": {
+          "excerpt": "        if isinstance(item, _STEP_MODEL_TYPES):\n            if part := _interaction_item_to_part(cast(Step, item)):\n                parts.append(part)\n\n    return [InputMessage(role=Role.USER.value, parts=parts)]",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP8651-oA",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/cassettes/interactions_media_input_conformance.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if isinstance(item_type, str) and (\n            modality := _MEDIA_CONTENT_MODALITIES.get(item_type)\n        ):\n            mime_type = item_dict.get(\"mime_type\")\n            uri = item_dict.get(\"uri\")\n            data = item_dict.get(\"data\")\n            return _media_to_part(\n                modality=modality,\n                mime_type=mime_type if isinstance(mime_type, str) else None,\n                uri=uri if isinstance(uri, str) else None,\n                data=data if isinstance(data, str) else None,\n            )",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        },
+        "reviewed": {
+          "excerpt": "        if item_type == \"document\":\n            mime_type = item.get(\"mime_type\")\n            uri = item.get(\"uri\")\n            data = item.get(\"data\")\n            return _document_to_part(\n                mime_type=mime_type if isinstance(mime_type, str) else None,\n                uri=uri if isinstance(uri, str) else None,\n                data=data if isinstance(data, str) else None,\n            )",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP8651-oG",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426/instrumentation/opentelemetry-instrumentation-google-genai/.changelog/1074.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/.changelog/1074.fixed",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/cassettes/interactions_media_input_conformance.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Fix Interactions API input capture of user input steps and media content, output message parts, tool definitions, and nested SDK model serialization.",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/.changelog/1074.fixed",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/.changelog/1074.fixed"
+        },
+        "reviewed": {
+          "excerpt": "Fix Interactions API output message parts, tool definitions, and nested SDK model serialization.",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/.changelog/1074.fixed",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426/instrumentation/opentelemetry-instrumentation-google-genai/.changelog/1074.fixed"
+        }
+      },
+      "id": "PRRT_kwDOSbspP8651-oI",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if isinstance(item, FunctionResultStep):\n        return ToolCallResponsePart(\n            id=item.call_id if isinstance(item.call_id, str) else None,\n            response=item.result,\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        },
+        "reviewed": {
+          "excerpt": "    if isinstance(item, FunctionResultStep):\n        return ToolCallResponsePart(\n            id=item.call_id if isinstance(item.call_id, str) else None,\n            response=_as_json_value(item.result),\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP8652Ftg",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if isinstance(item, dict) and item.get(\"type\") == \"function_result\":\n        call_id = item.get(\"call_id\")\n        return ToolCallResponsePart(\n            id=call_id if isinstance(call_id, str) else None,\n            response=item.get(\"result\"),\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        },
+        "reviewed": {
+          "excerpt": "    if isinstance(item, dict) and item.get(\"type\") == \"function_result\":\n        call_id = item.get(\"call_id\")\n        return ToolCallResponsePart(\n            id=call_id if isinstance(call_id, str) else None,\n            response=_as_json_value(item.get(\"result\")),\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP8652FuT",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if isinstance(item, FunctionCallStep):\n        return ToolCallRequestPart(\n            id=item.id if isinstance(item.id, str) else None,\n            name=item.name if isinstance(item.name, str) else \"\",\n            arguments=item.arguments,\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        },
+        "reviewed": {
+          "excerpt": "    if isinstance(item, FunctionCallStep):\n        return ToolCallRequestPart(\n            id=item.id if isinstance(item.id, str) else None,\n            name=item.name if isinstance(item.name, str) else \"\",\n            arguments=_as_json_value(item.arguments),\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP8652Fu-",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if isinstance(item, dict) and item.get(\"type\") == \"function_call\":\n        item_id = item.get(\"id\")\n        name = item.get(\"name\")\n        return ToolCallRequestPart(\n            id=item_id if isinstance(item_id, str) else None,\n            name=name if isinstance(name, str) else \"\",\n            arguments=item.get(\"arguments\"),\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        },
+        "reviewed": {
+          "excerpt": "    if isinstance(item, dict) and item.get(\"type\") == \"function_call\":\n        item_id = item.get(\"id\")\n        name = item.get(\"name\")\n        return ToolCallRequestPart(\n            id=item_id if isinstance(item_id, str) else None,\n            name=name if isinstance(name, str) else \"\",\n            arguments=_as_json_value(item.get(\"arguments\")),\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP8652Fvy",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        elif tool_type == \"function\":\n            name = tool.get(\"name\")\n            description = tool.get(\"description\")\n            definitions.append(\n                FunctionToolDefinition(\n                    name=name\n                    if isinstance(name, str) and name\n                    else \"function\",\n                    description=(\n                        description if isinstance(description, str) else None\n                    ),\n                    parameters=tool.get(\"parameters\"),\n                )\n            )",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        },
+        "reviewed": {
+          "excerpt": "        elif tool_type == \"function\":\n            definitions.append(\n                FunctionToolDefinition(\n                    name=tool.get(\"name\") or \"function\",\n                    description=tool.get(\"description\"),\n                    parameters=_as_json_value(tool.get(\"parameters\")),\n                )\n            )",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/4d2ed83ad5b94d7cb66bc00b04e5fe2c5cb23426/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP8652Fwk",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/dfa8e3a112faa12e4e033dc964a87da5068ea826/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    payload = dict(item) if isinstance(item, dict) else _as_payload(item)\n    if payload is None:\n        return None\n\n    item_id = payload.pop(\"id\", None)\n    call_id = payload.pop(\"call_id\", None)\n    payload.pop(\"type\", None)\n    name = payload.pop(\"name\", None)",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        },
+        "reviewed": {
+          "excerpt": "    payload = _as_payload(item)\n    if payload is None:\n        return None\n\n    item_id = payload.pop(\"id\", None)\n    call_id = payload.pop(\"call_id\", None)\n    payload.pop(\"type\", None)\n    name = payload.pop(\"name\", None)",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/dfa8e3a112faa12e4e033dc964a87da5068ea826/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP866Ey_E",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/dfa8e3a112faa12e4e033dc964a87da5068ea826/instrumentation/opentelemetry-instrumentation-google-genai/tests/conformance/interactions_document_input.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/conformance/interactions_media_input.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        assert _attr(spans[0], \"gen_ai.input.messages\") == [\n            {\n                \"role\": \"user\",\n                \"parts\": [\n                    {\"type\": \"text\", \"content\": _PROMPT},\n                    *sample_media_expected_parts(),\n                ],\n            }\n        ]",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/conformance/interactions_media_input.py",
+          "source": "merged-3",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/conformance/interactions_media_input.py"
+        },
+        "reviewed": {
+          "excerpt": "        input_messages = _attr(spans[0], \"gen_ai.input.messages\")\n        assert input_messages == [\n            {\n                \"role\": \"user\",\n                \"parts\": [\n                    {\"type\": \"text\", \"content\": _PROMPT},\n                    {\n                        \"type\": \"blob\",\n                        \"modality\": \"document\",\n                        \"mime_type\": \"application/pdf\",\n                        \"content\": _MINIMAL_PDF,\n                    },\n                ],\n            }\n        ]",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/tests/conformance/interactions_document_input.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/dfa8e3a112faa12e4e033dc964a87da5068ea826/instrumentation/opentelemetry-instrumentation-google-genai/tests/conformance/interactions_document_input.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP866Ey_3",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/264043ddff859d3275e61cc8e14341508d7497ac/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        if isinstance(item, UserInputStep):\n            user_input_content: Sequence[object] | None = item.content or ()\n        elif isinstance(item, dict) and item.get(\"type\") == \"user_input\":\n            content = cast(dict[str, object], item).get(\"content\")\n            user_input_content = (\n                content\n                if isinstance(content, Sequence)\n                and not isinstance(content, (str, bytes, bytearray))\n                else ()\n            )\n        else:\n            user_input_content = None\n\n        if user_input_content is not None:\n            for sub_item in user_input_content:\n                if (part := _content_item_to_part(sub_item)) is not None:\n                    parts.append(part)\n            continue",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        },
+        "reviewed": {
+          "excerpt": "                    for sub_item in content:\n                        if isinstance(sub_item, dict):\n                            part = _content_item_to_part(\n                                cast(dict[str, object], sub_item)\n                            )\n                        elif isinstance(\n                            sub_item,\n                            (\n                                str,\n                                TextContent,\n                                AudioContent,\n                                DocumentContent,\n                                ImageContent,\n                                VideoContent,\n                            ),\n                        ):\n                            part = _content_item_to_part(sub_item)\n                        else:\n                            part = None",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/264043ddff859d3275e61cc8e14341508d7497ac/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP866OF9Q",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8d9da85f7776fa203b78952fe6ee81de62ef8844/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    for raw_tool in tools:\n        if isinstance(raw_tool, _TOOL_MODEL_TYPES):\n            if definition := _tool_definition_from_model(cast(Tool, raw_tool)):\n                definitions.append(definition)\n            continue\n        if not isinstance(raw_tool, dict):\n            continue",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        },
+        "reviewed": {
+          "excerpt": "    for raw_tool in tools:\n        tool = (\n            raw_tool if isinstance(raw_tool, dict) else _as_payload(raw_tool)\n        )\n        # Tool must be a dictionary or an SDK model that dumps to one\n        if not isinstance(tool, dict):\n            continue",
+          "path": "instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8d9da85f7776fa203b78952fe6ee81de62ef8844/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP867oOtM",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e207443fef968600a9245f4bcf585f00f1759ce2/instrumentation/opentelemetry-instrumentation-google-genai/tests/test_conformance.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/test_conformance.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/cassettes/interactions_tool_calling_conformance.yaml"
+      ],
+      "id": "PRRT_kwDOSbspP868GLsV",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2969d4b0e66ba5fee91ef4d04c01f97d5f7fce90/instrumentation/opentelemetry-instrumentation-google-genai/tests/cassettes/interactions_media_input_conformance.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/cassettes/interactions_media_input_conformance.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/2969d4b0e66ba5fee91ef4d04c01f97d5f7fce90/instrumentation/opentelemetry-instrumentation-google-genai/tests/cassettes/interactions_tool_calling_conformance.yaml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/tests/cassettes/interactions_tool_calling_conformance.yaml"
+      ],
+      "id": "PRRT_kwDOSbspP869jGOW",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/f96e3f38235ed5384eef8c26c10a9a3d95dc0a44/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a4080acaa36f52fea89e9646d50cdecffc88c0d7/instrumentation/opentelemetry-instrumentation-google-genai/src/opentelemetry/instrumentation/google_genai/interactions.py"
+      ],
+      "id": "PRRT_kwDOSbspP869keJI",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "11873b893e8c51f9b5a53ca0f61acd2291985ce617510c0a1f6342a27fe1c19c",
+  "input_digest": "7a57390ddebcbfc2d96b914bbdf420e125df647c547d20feef9b6172c8aca6f8",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/972873c6815bff2c319f3241c6583252c474ac3a/instrumentation/reactor/reactor-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/reactor/v3_1/HooksInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0f4b8428cdf630698de1e4872619ba9d528c6913/instrumentation/reactor/reactor-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/reactor/v3_1/HooksInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0f4b8428cdf630698de1e4872619ba9d528c6913/instrumentation/reactor/reactor-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/reactor/v3_1/ReactorSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/60be7a98c82fb0175ae67e9d043c86d8c1abd5b6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    public static void postReset() {\n      ReactorSingletons.reregisterOnEachOperator();\n    }",
+          "path": "instrumentation/reactor/reactor-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/reactor/v3_1/HooksInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0f4b8428cdf630698de1e4872619ba9d528c6913/instrumentation/reactor/reactor-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/reactor/v3_1/HooksInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "    public static void postResetAll() {\n      // Hooks.resetOnEachOperator() has removed our hook without telling the operator, which\n      // still considers it registered and would ignore a plain registration.\n      ContextPropagationOperator operator =\n          ContextPropagationOperator.builder()\n              .setCaptureExperimentalSpanAttributes(\n                  DeclarativeConfigUtil.getInstrumentationConfig(\n                          GlobalOpenTelemetry.get(), \"reactor\")\n                      .getBoolean(\"experimental_span_attributes/development\", false))\n              .build();\n      operator.resetOnEachOperator();\n      operator.registerOnEachOperator();\n    }",
+          "path": "instrumentation/reactor/reactor-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/reactor/v3_1/HooksInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/972873c6815bff2c319f3241c6583252c474ac3a/instrumentation/reactor/reactor-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/reactor/v3_1/HooksInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86vGzaL",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/60be7a98c82fb0175ae67e9d043c86d8c1abd5b6/instrumentation/reactor/reactor-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/reactor/v3_1/ReactorSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/60be7a98c82fb0175ae67e9d043c86d8c1abd5b6/.github/instructions/java-style.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0f4b8428cdf630698de1e4872619ba9d528c6913/instrumentation/reactor/reactor-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/reactor/v3_1/ReactorSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1a3bbe64aba00901dce211ee7bf3f23b9cfb8d0a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static final ContextPropagationOperator operator =\n      ContextPropagationOperator.builder()\n          .setCaptureExperimentalSpanAttributes(\n              DeclarativeConfigUtil.getInstrumentationConfig(GlobalOpenTelemetry.get(), \"reactor\")\n                  .getBoolean(\"experimental_span_attributes/development\", false))\n          .build();\n\n  static void registerOnEachOperator() {\n    operator.registerOnEachOperator();\n  }\n\n  // Hooks.resetOnEachOperator() removes the hook without going through the operator, which still\n  // considers it registered and would ignore a plain registration.\n  static void reregisterOnEachOperator() {\n    operator.resetOnEachOperator();\n    operator.registerOnEachOperator();\n  }",
+          "path": "instrumentation/reactor/reactor-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/reactor/v3_1/ReactorSingletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0f4b8428cdf630698de1e4872619ba9d528c6913/instrumentation/reactor/reactor-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/reactor/v3_1/ReactorSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final ContextPropagationOperator OPERATOR =\n      ContextPropagationOperator.builder()\n          .setCaptureExperimentalSpanAttributes(\n              DeclarativeConfigUtil.getInstrumentationConfig(GlobalOpenTelemetry.get(), \"reactor\")\n                  .getBoolean(\"experimental_span_attributes/development\", false))\n          .build();\n\n  static void registerOnEachOperator() {\n    OPERATOR.registerOnEachOperator();\n  }\n\n  // Hooks.resetOnEachOperator() removes the hook without going through the operator, which still\n  // considers it registered and would ignore a plain registration.\n  static void reregisterOnEachOperator() {\n    OPERATOR.resetOnEachOperator();\n    OPERATOR.registerOnEachOperator();\n  }",
+          "path": "instrumentation/reactor/reactor-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/reactor/v3_1/ReactorSingletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/60be7a98c82fb0175ae67e9d043c86d8c1abd5b6/instrumentation/reactor/reactor-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/reactor/v3_1/ReactorSingletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86vHdEY",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

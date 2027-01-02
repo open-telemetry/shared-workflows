@@ -1,0 +1,46 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c8cc1bb6a62821eee6aa78818585c576a3b211fd2d0906901f7caf6f78f91e37",
+  "input_digest": "b4b49fa545b0b0bf89861f3294797d712be2104edf70a268268f483fce8b807e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8f2c907131d81b6b5a45f29b5ae5f8d279fa2a01/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3c78346abaea84d0c4ff7e1abee8118d9d022317/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/df96cb683cfba4ce1195507d7941cddaa68d2d3b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  \"opentelemetry-instrumentation-genai-agno[instruments]\",\n  \"opentelemetry-instrumentation-genai-anthropic[instruments]\",\n  \"opentelemetry-instrumentation-genai-bedrock[instruments]\",\n  \"opentelemetry-instrumentation-genai-claude-agent-sdk[instruments]\",\n  # instruments extras for crewai, qwenpaw and openai-agents conflict, see [tool.uv] conflicts\n  \"opentelemetry-instrumentation-genai-crewai\",\n  \"opentelemetry-instrumentation-genai-dspy[instruments]\",\n  \"opentelemetry-instrumentation-google-genai[instruments]\",\n  \"opentelemetry-instrumentation-genai-langchain[instruments]\",\n  \"opentelemetry-instrumentation-genai-llama-index[instruments]\",\n  \"opentelemetry-instrumentation-genai-ollama[instruments]\",\n  \"opentelemetry-instrumentation-genai-openai[instruments]\",\n  \"opentelemetry-instrumentation-genai-openai-agents\",\n  \"opentelemetry-instrumentation-genai-qwen-agent[instruments]\",\n  \"opentelemetry-instrumentation-genai-qwenpaw\",\n  \"opentelemetry-instrumentation-genai-smolagents[instruments]\",\n  \"opentelemetry-instrumentation-genai-weaviate-client[instruments]\",",
+          "path": "pyproject.toml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3c78346abaea84d0c4ff7e1abee8118d9d022317/pyproject.toml"
+        },
+        "reviewed": {
+          "excerpt": "  \"opentelemetry-instrumentation-genai-agno\",\n  \"opentelemetry-instrumentation-genai-anthropic\",\n  \"opentelemetry-instrumentation-genai-bedrock\",\n  \"opentelemetry-instrumentation-genai-claude-agent-sdk\",\n  \"opentelemetry-instrumentation-genai-crewai\",\n  \"opentelemetry-instrumentation-genai-dspy\",\n  \"opentelemetry-instrumentation-google-genai\",\n  \"opentelemetry-instrumentation-genai-langchain\",\n  \"opentelemetry-instrumentation-genai-llama-index\",\n  \"opentelemetry-instrumentation-genai-ollama\",\n  \"opentelemetry-instrumentation-genai-openai\",\n  \"opentelemetry-instrumentation-genai-openai-agents\",\n  \"opentelemetry-instrumentation-genai-qwen-agent\",\n  \"opentelemetry-instrumentation-genai-qwenpaw\",\n  \"opentelemetry-instrumentation-genai-smolagents\",\n  \"opentelemetry-instrumentation-genai-weaviate-client\",",
+          "path": "pyproject.toml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8f2c907131d81b6b5a45f29b5ae5f8d279fa2a01/pyproject.toml"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87HRLro",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/8f2c907131d81b6b5a45f29b5ae5f8d279fa2a01/pyproject.toml",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/3c78346abaea84d0c4ff7e1abee8118d9d022317/pyproject.toml"
+      ],
+      "id": "PRRT_kwDOSbspP87HRLsH",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

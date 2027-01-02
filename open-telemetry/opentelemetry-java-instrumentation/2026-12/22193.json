@@ -1,0 +1,25 @@
+{
+  "head": "5bd68003c193f76aaa11cb681e3636074575960c",
+  "merge": "18bdcf73fd64451e7d51a006851ae04c601b4e3c",
+  "merged": "2026-12-21T22:36:56Z",
+  "missing_roots": 0,
+  "number": 22193,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new late-registration branch has no regression coverage, so the callback leak could return unnoticed. Add a deterministic test that blocks discovery after registering an SDK callback but before returning its handle, interrupts shutdown so registrar cleanup runs, then releases discovery. Verify that the late handle closes exactly once and fresh metric collection no longer invokes its callback while the meter provider remains open.",
+      "created": "2026-12-21T22:15:09Z",
+      "hunk": "@@ -288,18 +295,32 @@ private Meter getMeter(boolean unstable, @Nullable String schemaUrl) {\n \n   private void register(AutoCloseable instrument) {\n     requireNonNull(instrument);\n-    instruments.add(instrument);\n+    synchronized (instruments) {\n+      if (!closed) {\n+        instruments.add(instrument);\n+        return;\n+      }\n+    }\n+    closeInstrument(instrument);",
+      "id": "PRRT_kwDODJKVX87HQEwL",
+      "opened": "2026-12-21T22:15:09Z",
+      "path": "instrumentation/jmx-metrics/library/src/main/java/io/opentelemetry/instrumentation/jmx/internal/engine/MetricRegistrar.java",
+      "replies": [],
+      "reviewed": "5bd68003c193f76aaa11cb681e3636074575960c",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22193#discussion_r5008714708"
+    }
+  ]
+}

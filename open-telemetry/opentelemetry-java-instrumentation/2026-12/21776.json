@@ -1,0 +1,31 @@
+{
+  "head": "532a8981fc2544cae9931cb794a290571f43d140",
+  "merge": "a3cc1bd6b8d7751888101e1860a7dcc7437d8463",
+  "merged": "2026-12-01T21:15:17Z",
+  "missing_roots": 0,
+  "number": 21776,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR directly, targeting `open-telemetry/opentelemetry-java-instrumentation` head branch `otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-76330cc0abb50da374e483eb21d09e1dbba1a3a62aeb23e3f3e755f951596414`. Do not create a replacement PR or branch. Keep any platform-assigned execution or follow-up branch if GitHub creates one; do not rename it.\n\nRemove this PR's changes to `instrumentation/ratpack/ratpack-1.4/testing/src/main/java/io/opentelemetry/instrumentation/ratpack/server/AbstractRatpackErrorContextTest.java`. The original already keeps the test-controlled latch and reverse-order resume in one short block. Preserve all four error paths, reverse-order resume for overlapping suspended requests, and their original response and trace assertions. Restore only this PR's edits, not changes that landed independently on the base.\n\nIn `instrumentation/hibernate/hibernate-4.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/hibernate/v4_0/EntityManagerTest.java`, keep the separate fixture rows for merge and delete so neither can alter another test's input. Keep the distinction between immediate SQL under the entity action and flushed SQL under `Transaction.commit`. Reduce duplication by sharing the repeated SQL span assertions between those flows without weakening parent, ordering, exact attribute, or span-count checks. Keep the find version-specific behavior and current action coverage. Prefer a small shared assertion over adding a scenario wrapper or flags that mix the flows again.\n\nLeave the other PR files unchanged. Run the relevant focused Hibernate tests and check the final diff. The Ratpack file should no longer appear in this PR's diff.",
+      "created": "2026-12-01T20:39:19Z",
+      "hunk": "@@ -57,10 +60,52 @@ protected void stopServer() throws Exception {\n   }\n \n   @ParameterizedTest\n-  @EnumSource(ErrorPath.class)\n+  @EnumSource(\n+      value = ErrorPath.class,\n+      names = {\"SYNC\", \"BLOCKING\"})\n   void errorsUseRequestContext(ErrorPath errorPath) throws Exception {\n+    WebClient client =\n+        startErrorServer(ctx -> {\n+          String id = ctx.getPathTokens().get(\"id\");\n+          if (errorPath == ErrorPath.SYNC) {\n+            fail(id);\n+          } else {\n+            Blocking.get(() -> fail(id)).then(ctx::render);\n+          }\n+        });\n+\n+    CompletableFuture<AggregatedHttpResponse> first = client.get(\"/error/first\").aggregate();\n+    CompletableFuture<AggregatedHttpResponse> second = client.get(\"/error/second\").aggregate();\n+    assertErrorResponses(first, second);\n+  }\n+\n+  @ParameterizedTest\n+  @EnumSource(\n+      value = ErrorPath.class,\n+      names = {\"ASYNC\", \"FORK\"})\n+  void suspendedErrorsUseRequestContext(ErrorPath errorPath) throws Exception {",
+      "id": "PRRT_kwDODJKVX86-SDUo",
+      "opened": "2026-12-01T20:39:19Z",
+      "path": "instrumentation/ratpack/ratpack-1.4/testing/src/main/java/io/opentelemetry/instrumentation/ratpack/server/AbstractRatpackErrorContextTest.java",
+      "replies": [
+        {
+          "at": "2026-12-01T20:49:55Z",
+          "body": "Addressed in 532a8981. Focused Hibernate tests passed for default, experimental, Hibernate 5.0, and latest Hibernate 5; Spotless passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21776#discussion_r4760793295"
+        }
+      ],
+      "reviewed": "7df9d73a05ecdc3c9d51228b8f5ac6986361c32d",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21776#discussion_r4760661610"
+    }
+  ]
+}

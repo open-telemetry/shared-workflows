@@ -1,0 +1,143 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "8e770bcc89ebc03899ed953932a7c44eac63e1c34d7a3a27900dd5287d5bde96",
+  "input_digest": "696aced34f6d5b4238546aeb57e137dd558879bcb3dc5d7a756d0a516abefe8d",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/70728bd18fef95462568452abf553a680518b715/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b164937d84d378c8fcb7e2cf4190aa21f03aba26/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/70728bd18fef95462568452abf553a680518b715/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_workflow_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b164937d84d378c8fcb7e2cf4190aa21f03aba26/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_workflow_invocation.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/d806ce8efd573c7c72b750c36c2a7d9befa88083"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def _get_messages_for_span(self) -> dict[str, AttributeValue]:\n        if not self._should_capture_content_on_span:\n            return {}\n        optional_attrs = (\n            (\n                GenAI.GEN_AI_INPUT_MESSAGES,\n                gen_ai_json_dumps([asdict(m) for m in self.input_messages])\n                if self.input_messages\n                else None,\n            ),",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_workflow_invocation.py",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b164937d84d378c8fcb7e2cf4190aa21f03aba26/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_workflow_invocation.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _get_messages_for_span(self) -> dict[str, AttributeValue]:\n        if not self._should_capture_content_on_span:\n            return {}\n        optional_attrs = (\n            (\n                GenAI.GEN_AI_INPUT_MESSAGES,\n                gen_ai_json_dumps(\n                    [\n                        _asdict_without_optional_none(m)\n                        for m in self.input_messages\n                    ]\n                )\n                if self.input_messages\n                else None,\n            ),",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/_workflow_invocation.py",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/70728bd18fef95462568452abf553a680518b715/util/opentelemetry-util-genai/src/opentelemetry/util/genai/_workflow_invocation.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP862DJkh",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d806ce8efd573c7c72b750c36c2a7d9befa88083/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b164937d84d378c8fcb7e2cf4190aa21f03aba26/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/2013838af2facb2626645a6a99ec5c7b3d440108"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _dump_model(value: object) -> object | None:\n    if is_dataclass(value) and not isinstance(value, type):\n        dumped = {f.name: getattr(value, f.name) for f in fields(value)}\n        if type(value).__module__ == _GENAI_TYPES_MODULE:\n            # None means \"not set\" in util-genai types. User dataclasses, such\n            # as those inside tool payloads, keep their None values.\n            dumped = {k: v for k, v in dumped.items() if v is not None}\n        return dumped",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b164937d84d378c8fcb7e2cf4190aa21f03aba26/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py"
+        },
+        "reviewed": {
+          "excerpt": "def _dump_model(value: object) -> object | None:\n    if is_dataclass(value) and not isinstance(value, type):\n        return {f.name: getattr(value, f.name) for f in fields(value)}",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/d806ce8efd573c7c72b750c36c2a7d9befa88083/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP862O4dm",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e192f66ba5a18edcac43d08fb526bff36937e7c3/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b164937d84d378c8fcb7e2cf4190aa21f03aba26/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/e092a5e7963998d6aa31e13e4698930709abd0ec"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _dump_model(value: object) -> object | None:\n    if is_dataclass(value) and not isinstance(value, type):\n        dumped = {f.name: getattr(value, f.name) for f in fields(value)}\n        if type(value).__module__ == _GENAI_TYPES_MODULE:\n            # None means \"not set\" in util-genai types. User dataclasses, such\n            # as those inside tool payloads, keep their None values.\n            dumped = {k: v for k, v in dumped.items() if v is not None}\n        return dumped",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b164937d84d378c8fcb7e2cf4190aa21f03aba26/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py"
+        },
+        "reviewed": {
+          "excerpt": "    hints = get_type_hints(cls)\n    return frozenset(f.name for f in fields(cls) if hints[f.name] is not Any)\n\n\ndef _dump_model(value: object) -> object | None:\n    if is_dataclass(value) and not isinstance(value, type):\n        dumped = {f.name: getattr(value, f.name) for f in fields(value)}\n        if type(value).__module__ == _GENAI_TYPES_MODULE:\n            # User dataclasses, such as those inside tool payloads, keep\n            # their None values.\n            unset = _unset_when_none(type(value))\n            dumped = {\n                k: v\n                for k, v in dumped.items()\n                if v is not None or k not in unset\n            }\n        return dumped",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e192f66ba5a18edcac43d08fb526bff36937e7c3/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP862T-3O",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e192f66ba5a18edcac43d08fb526bff36937e7c3/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b164937d84d378c8fcb7e2cf4190aa21f03aba26/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/e092a5e7963998d6aa31e13e4698930709abd0ec"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _dump_model(value: object) -> object | None:\n    if is_dataclass(value) and not isinstance(value, type):\n        dumped = {f.name: getattr(value, f.name) for f in fields(value)}\n        if type(value).__module__ == _GENAI_TYPES_MODULE:\n            # None means \"not set\" in util-genai types. User dataclasses, such\n            # as those inside tool payloads, keep their None values.\n            dumped = {k: v for k, v in dumped.items() if v is not None}\n        return dumped",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b164937d84d378c8fcb7e2cf4190aa21f03aba26/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py"
+        },
+        "reviewed": {
+          "excerpt": "@cache\ndef _unset_when_none(cls: type) -> frozenset[str]:\n    \"\"\"Fields of a util-genai type for which None means \"not set\".\n\n    Fields typed ``Any`` hold a payload, so None there is a real value.\n    \"\"\"\n    hints = get_type_hints(cls)\n    return frozenset(f.name for f in fields(cls) if hints[f.name] is not Any)\n\n\ndef _dump_model(value: object) -> object | None:\n    if is_dataclass(value) and not isinstance(value, type):\n        dumped = {f.name: getattr(value, f.name) for f in fields(value)}\n        if type(value).__module__ == _GENAI_TYPES_MODULE:\n            # User dataclasses, such as those inside tool payloads, keep\n            # their None values.\n            unset = _unset_when_none(type(value))",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e192f66ba5a18edcac43d08fb526bff36937e7c3/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP862ZYEv",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e092a5e7963998d6aa31e13e4698930709abd0ec/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b164937d84d378c8fcb7e2cf4190aa21f03aba26/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e092a5e7963998d6aa31e13e4698930709abd0ec/util/opentelemetry-util-genai/tests/test_utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b164937d84d378c8fcb7e2cf4190aa21f03aba26/util/opentelemetry-util-genai/tests/test_utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/0bf06a00c80da35c7d9a15d3d7c795ba78f003bc"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _dump_model(value: object) -> object | None:\n    if is_dataclass(value) and not isinstance(value, type):\n        dumped = {f.name: getattr(value, f.name) for f in fields(value)}\n        if type(value).__module__ == _GENAI_TYPES_MODULE:\n            # None means \"not set\" in util-genai types. User dataclasses, such\n            # as those inside tool payloads, keep their None values.\n            dumped = {k: v for k, v in dumped.items() if v is not None}\n        return dumped",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b164937d84d378c8fcb7e2cf4190aa21f03aba26/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py"
+        },
+        "reviewed": {
+          "excerpt": "def _dump_model(value: object) -> object | None:\n    if is_dataclass(value) and not isinstance(value, type):\n        dumped = {f.name: getattr(value, f.name) for f in fields(value)}\n        if type(value).__module__ == _GENAI_TYPES_MODULE:\n            # None means \"not set\" in util-genai types. A tool response is\n            # required by semconv, so a None response is kept as null. User\n            # dataclasses, such as those inside tool payloads, keep their\n            # None values.\n            is_tool_response = isinstance(value, ToolCallResponsePart)\n            dumped = {\n                k: v\n                for k, v in dumped.items()\n                if v is not None or (is_tool_response and k == \"response\")\n            }\n        return dumped",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/e092a5e7963998d6aa31e13e4698930709abd0ec/util/opentelemetry-util-genai/src/opentelemetry/util/genai/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP862db_0",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

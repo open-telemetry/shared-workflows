@@ -1,0 +1,52 @@
+{
+  "head": "e1dfc5e31e245246b9873117f3b0f2c7a5413d5f",
+  "merge": "619da92cd9030241c326e59efb63bad760084871",
+  "merged": "2026-12-16T22:26:10Z",
+  "missing_roots": 0,
+  "number": 1300,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This assertion's failure message points to `_SCHEMA_URL` in `handler.py`, but the value being asserted here is the duplicated `_SCHEMA_URL` defined in this test module (and the metrics/util tests duplicate it too). Updating only `handler.py` after a Renovate bump will leave this assertion failing, so the message should direct the maintainer to update all schema URL constants or, preferably, use one shared expected value.",
+      "created": "2026-12-16T21:43:30Z",
+      "hunk": "@@ -85,3 +87,16 @@ def test_version_without_name_falls_back_to_util_scope(self) -> None:\n         span = self.memory_exporter.get_finished_spans()[0]\n         self.assertEqual(span.instrumentation_scope.name, _UTIL_SCOPE)\n         self.assertEqual(span.instrumentation_scope.version, __version__)\n+\n+\n+def test_schema_url_matches_pinned_semconv_genai() -> None:\n+    # A semconv-genai release vX.Y.Z publishes semconv-genai-dev/X.Y.Z-dev.\n+    ref = re.search(\n+        r\"^SEMCONV_GENAI_REF=v(\\S+)$\",\n+        _VERSIONS_ENV.read_text(encoding=\"utf-8\"),\n+        re.MULTILINE,\n+    )\n+    assert ref is not None\n+    assert _SCHEMA_URL == (\n+        f\"https://opentelemetry.io/schemas/semconv-genai-dev/{ref[1]}-dev\"\n+    ), \"Update _SCHEMA_URL in handler.py to match SEMCONV_GENAI_REF\"",
+      "id": "PRRT_kwDOSbspP87FQadp",
+      "opened": "2026-12-16T21:43:30Z",
+      "path": "util/opentelemetry-util-genai/tests/test_handler_scope.py",
+      "replies": [
+        {
+          "at": "2026-12-16T21:55:36Z",
+          "body": "Fixed in https://github.com/open-telemetry/opentelemetry-python-genai/commit/67b1a9027658fb30666b95e5672acbbe8d43dabe - tests now import `_SCHEMA_URL` from `handler.py`, so only `handler.py` needs updating on a bump.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1300#discussion_r4953831702"
+        }
+      ],
+      "reviewed": "5afc84551443103e6ffe1e8e55d0688d60258b45",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1300#discussion_r4953688936"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Converting every `bytes` value before validation can make invalid models pass: for example, a `TextPart` with `content=b\"...\"` is transformed into a base64 string and satisfies the text schema, even though only a `blob` part's `content` is allowed to be bytes by `types.py`. Restrict this conversion to the `content` field of dictionaries whose `type` is `blob` so this helper still rejects malformed parts.",
+      "created": "2026-12-16T21:54:06Z",
+      "hunk": "@@ -42,6 +43,17 @@ def _to_json_like(value: Any, path: str) -> Any:\n     return value\n \n \n+def _bytes_to_base64(value: Any) -> Any:\n+    # The schema expects blob content as a base64 string, as in OTLP JSON.\n+    if isinstance(value, bytes):\n+        return base64.b64encode(value).decode(\"ascii\")\n+    if isinstance(value, list):\n+        return [_bytes_to_base64(v) for v in value]\n+    if isinstance(value, dict):\n+        return {k: _bytes_to_base64(v) for k, v in value.items()}\n+    return value",
+      "id": "PRRT_kwDOSbspP87FQssR",
+      "opened": "2026-12-16T21:54:06Z",
+      "path": "util/opentelemetry-test-util-genai/src/opentelemetry/test_util_genai/content.py",
+      "replies": [
+        {
+          "at": "2026-12-16T21:57:26Z",
+          "body": "Fixed in https://github.com/open-telemetry/opentelemetry-python-genai/commit/e1dfc5e31e245246b9873117f3b0f2c7a5413d5f - only `content` of `blob` parts is base64-encoded now.\n",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1300#discussion_r4953853101"
+        }
+      ],
+      "reviewed": "67b1a9027658fb30666b95e5672acbbe8d43dabe",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1300#discussion_r4953813015"
+    }
+  ]
+}

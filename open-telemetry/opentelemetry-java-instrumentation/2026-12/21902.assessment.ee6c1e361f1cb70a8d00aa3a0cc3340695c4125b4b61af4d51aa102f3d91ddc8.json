@@ -1,0 +1,893 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "4c1384b31741db3c02016eb346b736dc3c448fc5692baa4cec874c9ee1d2d0cd",
+  "input_digest": "ee6c1e361f1cb70a8d00aa3a0cc3340695c4125b4b61af4d51aa102f3d91ddc8",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2f41bb26e78d7c89dd66c1d36d1952cd56b758c0/instrumentation/logback/logback-mdc-1.0/javaagent/src/addBaggageTest/java/io/opentelemetry/javaagent/instrumentation/logback/v1_0/LogbackWithBaggageTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/addBaggageTest/java/io/opentelemetry/javaagent/instrumentation/logback/v1_0/LogbackWithBaggageTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8e087016e62e7d78874b3ad46522d647d7a7fd7d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "import io.opentelemetry.instrumentation.logback.mdc.v1_0.AbstractLogbackTest;\nimport io.opentelemetry.instrumentation.testing.junit.AgentInstrumentationExtension;\nimport io.opentelemetry.instrumentation.testing.junit.InstrumentationExtension;\nimport org.junit.jupiter.api.extension.RegisterExtension;\n\nclass LogbackWithBaggageTest extends AbstractLogbackTest {",
+          "path": "instrumentation/logback/logback-mdc-1.0/javaagent/src/addBaggageTest/java/io/opentelemetry/javaagent/instrumentation/logback/v1_0/LogbackWithBaggageTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/addBaggageTest/java/io/opentelemetry/javaagent/instrumentation/logback/v1_0/LogbackWithBaggageTest.java"
+        },
+        "reviewed": {
+          "excerpt": "import static org.assertj.core.api.Assertions.assertThat;\n\nimport ch.qos.logback.classic.Logger;\nimport ch.qos.logback.classic.spi.ILoggingEvent;\nimport ch.qos.logback.core.read.ListAppender;\nimport io.opentelemetry.api.baggage.Baggage;\nimport io.opentelemetry.context.Scope;\nimport io.opentelemetry.instrumentation.logback.mdc.v1_0.AbstractLogbackTest;\nimport io.opentelemetry.instrumentation.logback.mdc.v1_0.OpenTelemetryAppender;\nimport io.opentelemetry.instrumentation.logback.mdc.v1_0.internal.MdcContext;\nimport io.opentelemetry.instrumentation.testing.junit.AgentInstrumentationExtension;\nimport io.opentelemetry.instrumentation.testing.junit.InstrumentationExtension;\nimport java.util.Map;\nimport org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.extension.RegisterExtension;\nimport org.slf4j.LoggerFactory;\nimport org.slf4j.MDC;\n\nclass LogbackWithBaggageTest extends AbstractLogbackTest {",
+          "path": "instrumentation/logback/logback-mdc-1.0/javaagent/src/addBaggageTest/java/io/opentelemetry/javaagent/instrumentation/logback/v1_0/LogbackWithBaggageTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2f41bb26e78d7c89dd66c1d36d1952cd56b758c0/instrumentation/logback/logback-mdc-1.0/javaagent/src/addBaggageTest/java/io/opentelemetry/javaagent/instrumentation/logback/v1_0/LogbackWithBaggageTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87AcrLn",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2f41bb26e78d7c89dd66c1d36d1952cd56b758c0/instrumentation/logback/logback-mdc-1.0/javaagent/src/addBaggageTest/java/io/opentelemetry/javaagent/instrumentation/logback/v1_0/LogbackWithBaggageTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/addBaggageTest/java/io/opentelemetry/javaagent/instrumentation/logback/v1_0/LogbackWithBaggageTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/8e087016e62e7d78874b3ad46522d647d7a7fd7d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  protected boolean expectBaggage() {\n    return true;\n  }\n}",
+          "path": "instrumentation/logback/logback-mdc-1.0/javaagent/src/addBaggageTest/java/io/opentelemetry/javaagent/instrumentation/logback/v1_0/LogbackWithBaggageTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/addBaggageTest/java/io/opentelemetry/javaagent/instrumentation/logback/v1_0/LogbackWithBaggageTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  protected boolean expectBaggage() {\n    return true;\n  }\n\n  @Test\n  void preservesApplicationMdcWithLibraryAppender() {\n    Logger logger = (Logger) LoggerFactory.getLogger(\"combined-mdc-test\");\n    logger.setAdditive(false);\n    ListAppender<ILoggingEvent> sink = new ListAppender<>();\n    sink.start();\n    OpenTelemetryAppender appender = new OpenTelemetryAppender();\n    appender.setContext(logger.getLoggerContext());\n    appender.setAddBaggage(true);\n    appender.addAppender(sink);\n    appender.start();\n    logger.addAppender(appender);\n    MDC.put(\"trace_id\", \"application-trace\");\n    MDC.put(\"baggage.existing\", \"application-value\");\n    try (Scope ignored =\n        Baggage.builder()\n            .put(\"existing\", \"from-baggage\")\n            .put(\"new\", \"new-value\")\n            .build()\n            .makeCurrent()) {\n      logger.info(\"message\");\n      sink.list.get(0).prepareForDeferredProcessing();\n    } finally {\n      MDC.clear();\n      logger.detachAndStopAllAppenders();\n      sink.stop();\n    }\n\n    Map<String, String> eventMdc = sink.list.get(0).getMDCPropertyMap();\n    assertThat(eventMdc)\n        .containsEntry(\"trace_id\", \"application-trace\")\n        .containsEntry(\"baggage.existing\", \"application-value\")\n        .containsEntry(\"baggage.new\", \"new-value\");\n    assertThat(MdcContext.getApplicationMdc(eventMdc))\n        .containsOnlyKeys(\"trace_id\", \"baggage.existing\");\n  }\n}",
+          "path": "instrumentation/logback/logback-mdc-1.0/javaagent/src/addBaggageTest/java/io/opentelemetry/javaagent/instrumentation/logback/v1_0/LogbackWithBaggageTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2f41bb26e78d7c89dd66c1d36d1952cd56b758c0/instrumentation/logback/logback-mdc-1.0/javaagent/src/addBaggageTest/java/io/opentelemetry/javaagent/instrumentation/logback/v1_0/LogbackWithBaggageTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87AcrV2",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8e087016e62e7d78874b3ad46522d647d7a7fd7d/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d21adbc77201c4b66fc7c24a7c9286c57d0cea08"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- The Java agent adds enabled baggage and selected resource attributes to Logback event MDC even\n  when the application supplies a trace ID. Selected resource attributes also appear on events\n  without captured context, such as manually constructed events read before logger dispatch.",
+          "path": "CHANGELOG.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- When Log4j or Logback baggage capture is enabled, events with an existing trace ID now expose\n  baggage that was previously omitted. Review baggage contents for sensitive data before upgrading,\n  or disable baggage capture.",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8e087016e62e7d78874b3ad46522d647d7a7fd7d/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87AxL_-",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d21adbc77201c4b66fc7c24a7c9286c57d0cea08/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9f8899fdb193008fa36d472a7abd93d8df27e944"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      Context context = CONTEXT.get(event);\n      if (context == null && RESOURCE_ATTRIBUTES.isEmpty()) {\n        return contextData;\n      }\n\n      // Without a trace ID, the other correlation fields don't identify a trace.\n      // Check only the trace ID to avoid extra lookups on the logging hot path.\n      boolean hasExistingTraceCorrelation =\n          contextData != null && contextData.containsKey(TRACE_ID_KEY);\n\n      Baggage baggage =\n          ADD_BAGGAGE && context != null ? Baggage.fromContext(context) : Baggage.empty();\n      if (hasExistingTraceCorrelation && baggage.isEmpty() && RESOURCE_ATTRIBUTES.isEmpty()) {\n        return contextData;\n      }\n\n      Map<String, String> enrichedContextData = new MdcContext(contextData);\n      enrichedContextData.putAll(RESOURCE_ATTRIBUTES);\n      baggage.forEach((key, value) -> enrichedContextData.put(\"baggage.\" + key, value.getValue()));\n\n      if (!hasExistingTraceCorrelation && context != null) {\n        SpanContext spanContext = Span.fromContext(context).getSpanContext();\n        if (spanContext.isValid()) {\n          enrichedContextData.put(TRACE_ID_KEY, spanContext.getTraceId());\n          enrichedContextData.put(SPAN_ID_KEY, spanContext.getSpanId());\n          enrichedContextData.put(TRACE_FLAGS_KEY, spanContext.getTraceFlags().asHex());\n        }\n      }\n      return enrichedContextData;",
+          "path": "instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      boolean hasTraceId =\n          contextData != null && contextData.containsKey(AgentCommonConfig.get().getTraceIdKey());\n      if (hasTraceId && !ADD_BAGGAGE) {\n        return contextData;\n      }\n\n      Context context = CONTEXT.get(event);\n      if (context == null) {\n        return contextData;\n      }\n\n      Baggage baggage = ADD_BAGGAGE ? Baggage.fromContext(context) : Baggage.empty();\n      if (hasTraceId && baggage.isEmpty()) {\n        return contextData;\n      }\n\n      Map<String, String> spanContextData =\n          hasTraceId ? new MdcContext(contextData) : new HashMap<>();\n      if (!hasTraceId && contextData != null) {\n        spanContextData.putAll(contextData);\n      }\n\n      SpanContext spanContext = Span.fromContext(context).getSpanContext();\n\n      if (!hasTraceId && spanContext.isValid()) {\n        spanContextData.put(TRACE_ID_KEY, spanContext.getTraceId());\n        spanContextData.put(SPAN_ID_KEY, spanContext.getSpanId());\n        spanContextData.put(TRACE_FLAGS_KEY, spanContext.getTraceFlags().asHex());\n      }\n      if (!hasTraceId) {\n        spanContextData.putAll(ConfiguredResourceAttributesHolder.getResourceAttributes());\n      }",
+          "path": "instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d21adbc77201c4b66fc7c24a7c9286c57d0cea08/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87A6T_E",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f8899fdb193008fa36d472a7abd93d8df27e944/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f8899fdb193008fa36d472a7abd93d8df27e944/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/CHANGELOG.md"
+      ],
+      "id": "PRRT_kwDODJKVX87A6okH",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f8899fdb193008fa36d472a7abd93d8df27e944/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/23a40eba9c7b95d35f91b32bd5d1cc89c70c0127"
+      ],
+      "id": "PRRT_kwDODJKVX87A6siF",
+      "kind": "bug",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/23a40eba9c7b95d35f91b32bd5d1cc89c70c0127/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/23a40eba9c7b95d35f91b32bd5d1cc89c70c0127/instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/6f13df6e0d198b09b46c6626e2e0e448341827be"
+      ],
+      "id": "PRRT_kwDODJKVX87A7Jye",
+      "kind": "bug",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f13df6e0d198b09b46c6626e2e0e448341827be/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f13df6e0d198b09b46c6626e2e0e448341827be/instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/a953abff5e5d4dbdd302f992568705849d7539fa"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      // Without a trace ID, the other correlation fields don't identify a trace.\n      // Check only the trace ID to avoid extra lookups on the logging hot path.\n      boolean hasExistingTraceCorrelation =\n          contextData != null && contextData.containsKey(TRACE_ID_KEY);",
+          "path": "instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      // Trace ID presence alone skips correlation; checking span ID or trace flags adds hot-path\n      // MDC lookups.\n      boolean hasTraceId =\n          contextData != null && contextData.containsKey(AgentCommonConfig.get().getTraceIdKey());",
+          "path": "instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/6f13df6e0d198b09b46c6626e2e0e448341827be/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87A7iOm",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c7a02f3d85fb0ff3122464ac8a75e74b1a28af/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/62c7a02f3d85fb0ff3122464ac8a75e74b1a28af/instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/39b360b67f1a69d724d367e0ac26179817db8b38"
+      ],
+      "id": "PRRT_kwDODJKVX87DUw-R",
+      "kind": "improvement",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX87DVL7b",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/162122fcb6f19b3cd0883fe033862f84ae3166cf/instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0e85eade6de0a14333fd00532ec32abf03ec02e5"
+      ],
+      "id": "PRRT_kwDODJKVX87DVOSY",
+      "kind": "improvement",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e85eade6de0a14333fd00532ec32abf03ec02e5/instrumentation/logback/logback-mdc-1.0/testing/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/AbstractLogbackTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/testing/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/AbstractLogbackTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e85eade6de0a14333fd00532ec32abf03ec02e5/instrumentation/logback/logback-mdc-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e85eade6de0a14333fd00532ec32abf03ec02e5/instrumentation/logback/logback-mdc-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/logback/v1_0/LogbackTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/logback/v1_0/LogbackTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX87DVbF0",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5cfebdfad43701594d7c80cd6ff740088bc17f43/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5cfebdfad43701594d7c80cd6ff740088bc17f43/instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/64812344083e0bae49f677ef06c342c28569b6be"
+      ],
+      "id": "PRRT_kwDODJKVX87DVsZM",
+      "kind": "improvement",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/64812344083e0bae49f677ef06c342c28569b6be/instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/64812344083e0bae49f677ef06c342c28569b6be/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-appender-1.0/javaagent/src/mdcCollisionTest/java/io/opentelemetry/javaagent/instrumentation/logback/appender/v1_0/LogbackMdcCollisionTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1ed35f45254481360ae6df2f045aa4c6e4facb1e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (!hasExistingTraceCorrelation) {\n      SpanContext spanContext = Span.fromContext(context).getSpanContext();\n      if (spanContext.isValid()) {\n        contextData.put(traceIdKey, spanContext.getTraceId());\n        contextData.put(spanIdKey, spanContext.getSpanId());\n        contextData.put(traceFlagsKey, spanContext.getTraceFlags().asHex());\n      }\n    }",
+          "path": "instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (!hasExistingTraceCorrelation) {\n      SpanContext spanContext = Span.fromContext(context).getSpanContext();\n      if (spanContext.isValid()) {\n        putMissingCorrelationField(contextData, traceIdKey, spanContext.getTraceId());\n        putMissingCorrelationField(contextData, spanIdKey, spanContext.getSpanId());\n        putMissingCorrelationField(contextData, traceFlagsKey, spanContext.getTraceFlags().asHex());\n      }\n    }",
+          "path": "instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/64812344083e0bae49f677ef06c342c28569b6be/instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87DV4nu",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX87DV5U_",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX87DV4nu",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ed35f45254481360ae6df2f045aa4c6e4facb1e/instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/1ed35f45254481360ae6df2f045aa4c6e4facb1e/instrumentation/logback/logback-appender-1.0/library/src/test/java/io/opentelemetry/instrumentation/logback/appender/v1_0/OpenTelemetryAppenderMdcExportTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-appender-1.0/library/src/test/java/io/opentelemetry/instrumentation/logback/appender/v1_0/OpenTelemetryAppenderMdcExportTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/524ea31dd295d70384099c8a0b8f5bb4ad69744d"
+      ],
+      "id": "PRRT_kwDODJKVX87DjtNC",
+      "kind": "bug",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/524ea31dd295d70384099c8a0b8f5bb4ad69744d/instrumentation/logback/logback-appender-1.0/library/src/asyncAppenderTest/java/io/opentelemetry/instrumentation/logback/appender/v1_0/AsyncOpenTelemetryAppenderTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-appender-1.0/library/src/asyncAppenderTest/java/io/opentelemetry/instrumentation/logback/appender/v1_0/AsyncOpenTelemetryAppenderTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/101d230ad039b26a8f7d0ff9de6dd2d6294546c1"
+      ],
+      "id": "PRRT_kwDODJKVX87Dj5sJ",
+      "kind": "bug",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/101d230ad039b26a8f7d0ff9de6dd2d6294546c1/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/fbce0608e1dac4f0830127676c75e31104788481"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- The Java agent adds enabled baggage and selected resource attributes to Logback event MDC even\n  when the application supplies a trace ID. Selected resource attributes also appear on events\n  without captured context, such as manually constructed events read before logger dispatch.",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- Logback baggage and configured resource attributes now fill only missing MDC keys, including on\n  events without a prepopulated trace ID. Review baggage and configured resource keys for sensitive\n  data before upgrading.",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/101d230ad039b26a8f7d0ff9de6dd2d6294546c1/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87Dk3R0",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/101d230ad039b26a8f7d0ff9de6dd2d6294546c1/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/fbce0608e1dac4f0830127676c75e31104788481"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      boolean hasExistingTraceCorrelation =\n          contextData != null && contextData.containsKey(TRACE_ID_KEY);",
+          "path": "instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      boolean hasExistingTraceCorrelation =\n          contextData != null && contextData.containsKey(AgentCommonConfig.get().getTraceIdKey());",
+          "path": "instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/101d230ad039b26a8f7d0ff9de6dd2d6294546c1/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87Dk3R2",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/101d230ad039b26a8f7d0ff9de6dd2d6294546c1/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/fbce0608e1dac4f0830127676c75e31104788481"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      if (hasExistingTraceCorrelation && baggage.isEmpty() && RESOURCE_ATTRIBUTES.isEmpty()) {\n        return contextData;\n      }",
+          "path": "instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      if (hasExistingTraceCorrelation) {\n        if (baggage.isEmpty() && resourceAttributes.isEmpty()) {\n          return contextData;\n        }\n      }",
+          "path": "instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/101d230ad039b26a8f7d0ff9de6dd2d6294546c1/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87Dk3R7",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/101d230ad039b26a8f7d0ff9de6dd2d6294546c1/instrumentation/logback/logback-mdc-1.0/testing/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/AbstractLogbackTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/testing/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/AbstractLogbackTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/fbce0608e1dac4f0830127676c75e31104788481"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assertThat(listAppender.list)\n        .extracting(ILoggingEvent::getMessage)\n        .containsExactly(\"without span\", \"with span\");\n    assertThat(listAppender.list)\n        .allSatisfy(event -> {\n          assertThat(event.getMDCPropertyMap())\n              .containsEntry(getLoggingKey(\"trace_id\"), \"application-trace\")\n              .containsEntry(getLoggingKey(\"span_id\"), \"application-span\")\n              .containsEntry(\"application-key\", \"application-value\")\n              .doesNotContainKey(getLoggingKey(\"trace_flags\"));\n          assertThat(event.getMDCPropertyMap().get(\"baggage.baggage_key\"))\n              .isEqualTo(expectBaggage() ? \"baggage_value\" : null);\n        });\n  }",
+          "path": "instrumentation/logback/logback-mdc-1.0/testing/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/AbstractLogbackTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/testing/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/AbstractLogbackTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    assertThat(listAppender.list)\n        .satisfiesExactly(\n            event -> assertBaggageWithExistingTraceId(event, \"without span\"),\n            event -> assertBaggageWithExistingTraceId(event, \"with span\"));\n  }\n\n  private void assertBaggageWithExistingTraceId(ILoggingEvent event, String message) {\n    assertThat(event.getMessage()).isEqualTo(message);\n    assertThat(event.getMDCPropertyMap())\n        .containsEntry(getLoggingKey(\"trace_id\"), \"application-trace\")\n        .containsEntry(\"baggage.existing\", \"application-value\")\n        .containsEntry(\"baggage.null\", null)\n        .doesNotContainKeys(getLoggingKey(\"span_id\"), getLoggingKey(\"trace_flags\"));\n    assertThat(event.getMDCPropertyMap().get(\"baggage.new\"))\n        .isEqualTo(expectBaggage() ? \"new-value\" : null);\n  }",
+          "path": "instrumentation/logback/logback-mdc-1.0/testing/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/AbstractLogbackTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/101d230ad039b26a8f7d0ff9de6dd2d6294546c1/instrumentation/logback/logback-mdc-1.0/testing/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/AbstractLogbackTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87Dk3Rj",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/101d230ad039b26a8f7d0ff9de6dd2d6294546c1/instrumentation/logback/logback-mdc-1.0/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/101d230ad039b26a8f7d0ff9de6dd2d6294546c1/instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/library/README.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/fbce0608e1dac4f0830127676c75e31104788481"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "If you set `<addBaggage>true</addBaggage>` in your `logback.xml` configuration,\nkey/value pairs in [baggage](https://opentelemetry.io/docs/concepts/signals/baggage/) will also be added to the MDC.\n\n- `baggage.<entry_name>`",
+          "path": "instrumentation/logback/logback-mdc-1.0/library/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/library/README.md"
+        },
+        "reviewed": {
+          "excerpt": "If you set `<addBaggage>true</addBaggage>` in your `logback.xml` configuration,\nkey/value pairs in [baggage](https://opentelemetry.io/docs/concepts/signals/baggage/) will also be added to the MDC.\n\n- `baggage.<entry_name>`\n\nBaggage is exposed even without a valid span or when the configured trace ID key already exists.\nIn the latter case, existing `baggage.*` MDC values are retained.",
+          "path": "instrumentation/logback/logback-mdc-1.0/library/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/101d230ad039b26a8f7d0ff9de6dd2d6294546c1/instrumentation/logback/logback-mdc-1.0/library/README.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87Dk3Rs",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX87DleYc",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX87Dk3R0",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fbce0608e1dac4f0830127676c75e31104788481/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fbce0608e1dac4f0830127676c75e31104788481/instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d70501da373f1b74033cb6b570e4bf63eeccfc7d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      Map<String, String> enrichedContextData = new MdcContext(contextData);\n      enrichedContextData.putAll(RESOURCE_ATTRIBUTES);\n      baggage.forEach((key, value) -> enrichedContextData.put(\"baggage.\" + key, value.getValue()));\n\n      if (!hasExistingTraceCorrelation && context != null) {\n        SpanContext spanContext = Span.fromContext(context).getSpanContext();\n        if (spanContext.isValid()) {\n          enrichedContextData.put(TRACE_ID_KEY, spanContext.getTraceId());\n          enrichedContextData.put(SPAN_ID_KEY, spanContext.getSpanId());\n          enrichedContextData.put(TRACE_FLAGS_KEY, spanContext.getTraceFlags().asHex());\n        }\n      }\n      return enrichedContextData;\n    }",
+          "path": "instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      Map<String, String> enrichedContextData = new MdcContext(contextData);\n      if (ADD_BAGGAGE) {\n        baggage.forEach((key, value) ->\n            putMissingEnrichment(enrichedContextData, \"baggage.\" + key, value.getValue()));\n      }\n      resourceAttributes.forEach(\n          (key, value) -> putMissingEnrichment(enrichedContextData, key, value));\n\n      if (!hasExistingTraceCorrelation) {\n        SpanContext spanContext = Span.fromContext(context).getSpanContext();\n        if (spanContext.isValid()) {\n          enrichedContextData.put(TRACE_ID_KEY, spanContext.getTraceId());\n          enrichedContextData.put(SPAN_ID_KEY, spanContext.getSpanId());\n          enrichedContextData.put(TRACE_FLAGS_KEY, spanContext.getTraceFlags().asHex());\n        }\n      }\n      return enrichedContextData;\n    }\n\n    private static void putMissingEnrichment(\n        Map<String, String> contextData, String key, String value) {\n      if (!isCorrelationKey(key) && !contextData.containsKey(key)) {\n        contextData.put(key, value);\n      }\n    }",
+          "path": "instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/fbce0608e1dac4f0830127676c75e31104788481/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87DmIrz",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d70501da373f1b74033cb6b570e4bf63eeccfc7d/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-appender-1.0/javaagent/src/mdcCollisionTest/java/io/opentelemetry/javaagent/instrumentation/logback/appender/v1_0/LogbackMdcCollisionTest.java"
+      ],
+      "id": "PRRT_kwDODJKVX87DmZyM",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d70501da373f1b74033cb6b570e4bf63eeccfc7d/instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java"
+      ],
+      "id": "PRRT_kwDODJKVX87DmZyg",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d70501da373f1b74033cb6b570e4bf63eeccfc7d/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LogbackSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LogbackSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d70501da373f1b74033cb6b570e4bf63eeccfc7d/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d70501da373f1b74033cb6b570e4bf63eeccfc7d/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f9d63e334ce8c15fec9001482d887b5a422797bd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public static final Map<String, String> RESOURCE_ATTRIBUTES =\n      ConfiguredResourceAttributesHolder.getResourceAttributes();\n\n  public static final VirtualField<ILoggingEvent, Context> CONTEXT =\n      VirtualField.find(ILoggingEvent.class, Context.class);\n\n  private LogbackSingletons() {}",
+          "path": "instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LogbackSingletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LogbackSingletons.java"
+        },
+        "reviewed": {
+          "excerpt": "  public static final Map<String, String> RESOURCE_ATTRIBUTES = getResourceAttributes();\n\n  public static final VirtualField<ILoggingEvent, Context> CONTEXT =\n      VirtualField.find(ILoggingEvent.class, Context.class);\n\n  private static Map<String, String> getResourceAttributes() {\n    Map<String, String> resourceAttributes = new HashMap<>();\n    ConfiguredResourceAttributesHolder.getResourceAttributes()\n        .forEach((key, value) -> {\n          if (!isCorrelationKey(key)) {\n            resourceAttributes.put(key, value);\n          }\n        });\n    return Collections.unmodifiableMap(resourceAttributes);\n  }\n\n  private static boolean isCorrelationKey(String key) {\n    return key.equals(TRACE_ID_KEY) || key.equals(SPAN_ID_KEY) || key.equals(TRACE_FLAGS_KEY);\n  }\n\n  private LogbackSingletons() {}",
+          "path": "instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LogbackSingletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d70501da373f1b74033cb6b570e4bf63eeccfc7d/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LogbackSingletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87DnXBj",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX87Dnmf6",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX87A7Jye",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDODJKVX87DnmgL",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX87A7Jye",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f9d63e334ce8c15fec9001482d887b5a422797bd/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f9d63e334ce8c15fec9001482d887b5a422797bd/instrumentation/logback/logback-mdc-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/logback/v1_0/LogbackTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/logback/v1_0/LogbackTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/b379cfa0c91a401301ecde8bdd425091901e740e"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      Context context = CONTEXT.get(event);\n      if (context == null && RESOURCE_ATTRIBUTES.isEmpty()) {\n        return contextData;\n      }\n\n      // Without a trace ID, the other correlation fields don't identify a trace.\n      // Check only the trace ID to avoid extra lookups on the logging hot path.\n      boolean hasExistingTraceCorrelation =\n          contextData != null && contextData.containsKey(TRACE_ID_KEY);\n\n      Baggage baggage =\n          ADD_BAGGAGE && context != null ? Baggage.fromContext(context) : Baggage.empty();\n      if (hasExistingTraceCorrelation && baggage.isEmpty() && RESOURCE_ATTRIBUTES.isEmpty()) {\n        return contextData;\n      }\n\n      Map<String, String> enrichedContextData = new MdcContext(contextData);\n      enrichedContextData.putAll(RESOURCE_ATTRIBUTES);\n      baggage.forEach((key, value) -> enrichedContextData.put(\"baggage.\" + key, value.getValue()));\n\n      if (!hasExistingTraceCorrelation && context != null) {\n        SpanContext spanContext = Span.fromContext(context).getSpanContext();",
+          "path": "instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      Context context = CONTEXT.get(event);\n      if (context == null) {\n        return contextData;\n      }\n\n      Baggage baggage = ADD_BAGGAGE ? Baggage.fromContext(context) : Baggage.empty();\n      if (hasExistingTraceCorrelation && baggage.isEmpty() && RESOURCE_ATTRIBUTES.isEmpty()) {\n        return contextData;\n      }\n\n      Map<String, String> enrichedContextData = new MdcContext(contextData);\n      RESOURCE_ATTRIBUTES.forEach(enrichedContextData::put);\n      if (ADD_BAGGAGE) {\n        baggage.forEach(\n            (key, value) -> enrichedContextData.put(\"baggage.\" + key, value.getValue()));\n      }\n\n      if (!hasExistingTraceCorrelation) {\n        SpanContext spanContext = Span.fromContext(context).getSpanContext();",
+          "path": "instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f9d63e334ce8c15fec9001482d887b5a422797bd/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87D8Utn",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b379cfa0c91a401301ecde8bdd425091901e740e/instrumentation/logback/logback-appender-1.0/library/src/asyncAppenderTest/java/io/opentelemetry/instrumentation/logback/appender/v1_0/AsyncOpenTelemetryAppenderTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-appender-1.0/library/src/asyncAppenderTest/java/io/opentelemetry/instrumentation/logback/appender/v1_0/AsyncOpenTelemetryAppenderTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b379cfa0c91a401301ecde8bdd425091901e740e/instrumentation/logback/logback-appender-1.0/library/src/test/java/io/opentelemetry/instrumentation/logback/appender/v1_0/OpenTelemetryAppenderMdcExportTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-appender-1.0/library/src/test/java/io/opentelemetry/instrumentation/logback/appender/v1_0/OpenTelemetryAppenderMdcExportTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/bde3520e23107d588995711a500ccc6e377f7bf5"
+      ],
+      "id": "PRRT_kwDODJKVX87D9vnS",
+      "kind": "improvement",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b379cfa0c91a401301ecde8bdd425091901e740e/instrumentation/logback/logback-mdc-1.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/logback/v1_0/LogbackTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b379cfa0c91a401301ecde8bdd425091901e740e/instrumentation/logback/logback-appender-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b379cfa0c91a401301ecde8bdd425091901e740e/instrumentation/logback/logback-appender-1.0/javaagent/src/mdcCollisionTest/java/io/opentelemetry/javaagent/instrumentation/logback/appender/v1_0/LogbackMdcCollisionTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-appender-1.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-appender-1.0/javaagent/src/mdcCollisionTest/java/io/opentelemetry/javaagent/instrumentation/logback/appender/v1_0/LogbackMdcCollisionTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/12d5ce352fa9a6723e7fab8cb58993e8a30c26d9"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      assertThat(delivered.await(10, SECONDS)).isTrue();\n      boolean baggageEnabled = Boolean.getBoolean(\"otel.instrumentation.logback-mdc.add-baggage\");\n      boolean resourceEnabled =\n          \"service.name\"\n              .equals(System.getProperty(\"otel.instrumentation.common.mdc.resource-attributes\"));\n      assertThat(output.get())\n          .containsEntry(\n              \"service.name\", resourceEnabled ? \"mdc-collision-test\" : \"application-service\")\n          .containsEntry(\"baggage.foo\", baggageEnabled ? \"agent-baggage\" : \"application-baggage\")\n          .doesNotContainKeys(\"span_id\", \"trace_flags\");\n      if (existingTraceId) {\n        assertThat(output.get()).containsEntry(\"trace_id\", \"application-trace\");\n      } else {\n        assertThat(output.get()).doesNotContainKey(\"trace_id\");\n      }\n\n      AttributesBuilder expectedBuilder =\n          Attributes.builder()\n              .put(stringKey(\"service.name\"), \"application-service\")\n              .put(stringKey(\"baggage.foo\"), \"application-baggage\");\n      if (existingTraceId) {\n        expectedBuilder.put(stringKey(\"trace_id\"), \"application-trace\");\n      }\n      Attributes expected = expectedBuilder.build();\n      testing.waitAndAssertLogRecords(record -> {\n        record.hasBody(\"collision message\");\n        record.hasAttributes(expected);\n      });",
+          "path": "instrumentation/logback/logback-appender-1.0/javaagent/src/mdcCollisionTest/java/io/opentelemetry/javaagent/instrumentation/logback/appender/v1_0/LogbackMdcCollisionTest.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-appender-1.0/javaagent/src/mdcCollisionTest/java/io/opentelemetry/javaagent/instrumentation/logback/appender/v1_0/LogbackMdcCollisionTest.java"
+        },
+        "reviewed": {
+          "excerpt": null,
+          "path": "instrumentation/logback/logback-appender-1.0/javaagent/src/mdcCollisionTest/java/io/opentelemetry/javaagent/instrumentation/logback/appender/v1_0/LogbackMdcCollisionTest.java",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b379cfa0c91a401301ecde8bdd425091901e740e/instrumentation/logback/logback-appender-1.0/javaagent/src/mdcCollisionTest/java/io/opentelemetry/javaagent/instrumentation/logback/appender/v1_0/LogbackMdcCollisionTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87D--64",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/12d5ce352fa9a6723e7fab8cb58993e8a30c26d9/instrumentation/logback/logback-appender-1.0/library/src/test/java/io/opentelemetry/instrumentation/logback/appender/v1_0/OpenTelemetryAppenderMdcExportTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-appender-1.0/library/src/test/java/io/opentelemetry/instrumentation/logback/appender/v1_0/OpenTelemetryAppenderMdcExportTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/12d5ce352fa9a6723e7fab8cb58993e8a30c26d9/instrumentation/logback/logback-appender-1.0/library/src/asyncAppenderTest/java/io/opentelemetry/instrumentation/logback/appender/v1_0/AsyncOpenTelemetryAppenderTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-appender-1.0/library/src/asyncAppenderTest/java/io/opentelemetry/instrumentation/logback/appender/v1_0/AsyncOpenTelemetryAppenderTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/380c154e5265f9911b354a8fd2c5ea8dfb2ce91a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    MDC.put(\"baggage.key\", \"application-baggage\");\n    Span span = testing.getOpenTelemetry().getTracer(\"test\").spanBuilder(\"test\").startSpan();\n    try (Scope ignored = span.makeCurrent();\n        Scope ignoredBaggage =\n            Baggage.builder().put(\"key\", \"enriched-baggage\").build().makeCurrent()) {\n      logger.info(\"test log\");\n    } finally {\n      span.end();\n    }\n    MDC.clear();\n    if (replay) {\n      exporter.setOpenTelemetry(testing.getOpenTelemetry());\n    }\n\n    testing.waitAndAssertLogRecords(log ->\n        log.hasBody(\"test log\")\n            .hasAttributesSatisfyingExactly(\n                equalTo(stringKey(\"request-id\"), \"123\"),\n                equalTo(stringKey(\"span_id\"), \"application-span\"),\n                equalTo(stringKey(\"trace_flags\"), \"application-flags\"),\n                equalTo(stringKey(\"baggage.key\"), \"application-baggage\")));\n    assertThat(applicationAppender.list)\n        .singleElement()\n        .satisfies(event ->\n            assertThat(event.getMDCPropertyMap())\n                .containsEntry(\"trace_id\", span.getSpanContext().getTraceId())\n                .containsEntry(\"span_id\", span.getSpanContext().getSpanId())\n                .containsEntry(\"trace_flags\", span.getSpanContext().getTraceFlags().asHex())\n                .containsEntry(\"baggage.key\", \"enriched-baggage\")\n                .containsEntry(\"request-id\", \"123\"));",
+          "path": "instrumentation/logback/logback-appender-1.0/library/src/test/java/io/opentelemetry/instrumentation/logback/appender/v1_0/OpenTelemetryAppenderMdcExportTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-appender-1.0/library/src/test/java/io/opentelemetry/instrumentation/logback/appender/v1_0/OpenTelemetryAppenderMdcExportTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    MDC.put(\"baggage.key\", \"application-baggage\");\n    Span span = testing.getOpenTelemetry().getTracer(\"test\").spanBuilder(\"test\").startSpan();\n    try (Scope ignored = span.makeCurrent();\n        Scope ignoredBaggage =\n            Baggage.builder()\n                .put(\"key\", \"enriched-baggage\")\n                .put(\"added\", \"enriched-baggage\")\n                .build()\n                .makeCurrent()) {\n      logger.info(\"test log\");\n    } finally {\n      span.end();\n    }\n    MDC.clear();\n    if (replay) {\n      exporter.setOpenTelemetry(testing.getOpenTelemetry());\n    }\n\n    testing.waitAndAssertLogRecords(log ->\n        log.hasBody(\"test log\")\n            .hasAttributesSatisfyingExactly(\n                equalTo(stringKey(\"request-id\"), \"123\"),\n                equalTo(stringKey(\"span_id\"), \"application-span\"),\n                equalTo(stringKey(\"trace_flags\"), \"application-flags\"),\n                equalTo(stringKey(\"baggage.key\"), \"application-baggage\")));\n    assertThat(applicationAppender.list)\n        .singleElement()\n        .satisfies(event ->\n            assertThat(event.getMDCPropertyMap())\n                .containsEntry(\"trace_id\", span.getSpanContext().getTraceId())\n                .containsEntry(\"span_id\", span.getSpanContext().getSpanId())\n                .containsEntry(\"trace_flags\", span.getSpanContext().getTraceFlags().asHex())\n                .containsEntry(\"baggage.added\", \"enriched-baggage\")\n                .containsEntry(\"request-id\", \"123\"));",
+          "path": "instrumentation/logback/logback-appender-1.0/library/src/test/java/io/opentelemetry/instrumentation/logback/appender/v1_0/OpenTelemetryAppenderMdcExportTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/12d5ce352fa9a6723e7fab8cb58993e8a30c26d9/instrumentation/logback/logback-appender-1.0/library/src/test/java/io/opentelemetry/instrumentation/logback/appender/v1_0/OpenTelemetryAppenderMdcExportTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87EELEu",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2bdc353b2ab3cae5e9984337c2f9830ca5fab919/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/12c6b77b31e994b28d97ebaa078a2e8ee0d1b2e3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- The Java agent adds enabled baggage and selected resource attributes to Logback event MDC even\n  when the application supplies a trace ID. Selected resource attributes also appear on events\n  without captured context, such as manually constructed events read before logger dispatch.",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- The Java agent adds enabled baggage and selected resource attributes to Logback event MDC even\n  when the application supplies a trace ID. Selected resource attributes can also appear on events\n  logged outside a trace. Check which values can now appear in logs or replace application MDC\n  values.",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2bdc353b2ab3cae5e9984337c2f9830ca5fab919/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87EHNdy",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/12c6b77b31e994b28d97ebaa078a2e8ee0d1b2e3/instrumentation/logback/logback-appender-1.0/javaagent/src/mdcCollisionTest/java/io/opentelemetry/javaagent/instrumentation/logback/appender/v1_0/LogbackMdcCollisionTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/12c6b77b31e994b28d97ebaa078a2e8ee0d1b2e3/instrumentation/logback/logback-mdc-1.0/testing/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/AbstractLogbackTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-appender-1.0/javaagent/src/mdcCollisionTest/java/io/opentelemetry/javaagent/instrumentation/logback/appender/v1_0/LogbackMdcCollisionTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/testing/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/AbstractLogbackTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ef084642b8e2ca7a7bb7b1eec3fbdd23fb9cd284"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @ParameterizedTest\n  @CsvSource({\"false, false\", \"false, true\", \"true, false\", \"true, true\"})\n  void exportsOriginalMdcValuesEvenWhenEventMdcIsEnriched(boolean async, boolean existingTraceId)\n      throws Exception {\n    Logger logger = (Logger) LoggerFactory.getLogger(\"mdc-collision\");",
+          "path": "instrumentation/logback/logback-appender-1.0/javaagent/src/mdcCollisionTest/java/io/opentelemetry/javaagent/instrumentation/logback/appender/v1_0/LogbackMdcCollisionTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-appender-1.0/javaagent/src/mdcCollisionTest/java/io/opentelemetry/javaagent/instrumentation/logback/appender/v1_0/LogbackMdcCollisionTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  @ParameterizedTest\n  @CsvSource({\"false, false\", \"false, true\", \"true, false\", \"true, true\"})\n  void applicationOutputAndExport(boolean async, boolean existingTraceId) throws Exception {\n    Logger logger = (Logger) LoggerFactory.getLogger(\"mdc-collision\");",
+          "path": "instrumentation/logback/logback-appender-1.0/javaagent/src/mdcCollisionTest/java/io/opentelemetry/javaagent/instrumentation/logback/appender/v1_0/LogbackMdcCollisionTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/12c6b77b31e994b28d97ebaa078a2e8ee0d1b2e3/instrumentation/logback/logback-appender-1.0/javaagent/src/mdcCollisionTest/java/io/opentelemetry/javaagent/instrumentation/logback/appender/v1_0/LogbackMdcCollisionTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87EHeEe",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ef084642b8e2ca7a7bb7b1eec3fbdd23fb9cd284/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-appender-1.0/javaagent/src/mdcCollisionTest/java/io/opentelemetry/javaagent/instrumentation/logback/appender/v1_0/LogbackMdcCollisionTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/bde3520e23107d588995711a500ccc6e377f7bf5"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      if (suppressMdcEnrichment().get() == event) {\n        return contextData == null ? emptyMap() : MdcContext.getApplicationMdc(contextData);\n      }",
+          "path": "instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      if (suppressMdcEnrichment().get() == event) {\n        return contextData == null ? emptyMap() : contextData;\n      }",
+          "path": "instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ef084642b8e2ca7a7bb7b1eec3fbdd23fb9cd284/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87EJ0OD",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ef084642b8e2ca7a7bb7b1eec3fbdd23fb9cd284/instrumentation/logback/logback-appender-1.0/javaagent/src/mdcCollisionTest/java/io/opentelemetry/javaagent/instrumentation/logback/appender/v1_0/LogbackMdcCollisionTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-appender-1.0/javaagent/src/mdcCollisionTest/java/io/opentelemetry/javaagent/instrumentation/logback/appender/v1_0/LogbackMdcCollisionTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/bcf5b847d36625fe378ba0bc666b7ae33380506d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      AttributesBuilder expectedBuilder =\n          Attributes.builder()\n              .put(stringKey(\"service.name\"), \"application-service\")\n              .put(stringKey(\"baggage.foo\"), \"application-baggage\");\n      if (existingTraceId) {\n        expectedBuilder.put(stringKey(\"trace_id\"), \"application-trace\");\n      }\n      Attributes expected = expectedBuilder.build();",
+          "path": "instrumentation/logback/logback-appender-1.0/javaagent/src/mdcCollisionTest/java/io/opentelemetry/javaagent/instrumentation/logback/appender/v1_0/LogbackMdcCollisionTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-appender-1.0/javaagent/src/mdcCollisionTest/java/io/opentelemetry/javaagent/instrumentation/logback/appender/v1_0/LogbackMdcCollisionTest.java"
+        },
+        "reviewed": {
+          "excerpt": "      Attributes expected =\n          existingTraceId\n              ? Attributes.of(\n                  stringKey(\"service.name\"),\n                  \"application-service\",\n                  stringKey(\"baggage.foo\"),\n                  \"application-baggage\",\n                  stringKey(\"trace_id\"),\n                  \"application-trace\")\n              : Attributes.of(\n                  stringKey(\"service.name\"),\n                  \"application-service\",\n                  stringKey(\"baggage.foo\"),\n                  \"application-baggage\");",
+          "path": "instrumentation/logback/logback-appender-1.0/javaagent/src/mdcCollisionTest/java/io/opentelemetry/javaagent/instrumentation/logback/appender/v1_0/LogbackMdcCollisionTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ef084642b8e2ca7a7bb7b1eec3fbdd23fb9cd284/instrumentation/logback/logback-appender-1.0/javaagent/src/mdcCollisionTest/java/io/opentelemetry/javaagent/instrumentation/logback/appender/v1_0/LogbackMdcCollisionTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87EJ0OG",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ef084642b8e2ca7a7bb7b1eec3fbdd23fb9cd284/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/bcf5b847d36625fe378ba0bc666b7ae33380506d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- The Java agent adds enabled baggage and selected resource attributes to Logback event MDC even\n  when the application supplies a trace ID. Selected resource attributes also appear on events\n  without captured context, such as manually constructed events read before logger dispatch.",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- The Java agent adds enabled baggage and selected resource attributes to Logback event MDC even\n  when the application supplies a trace ID. Selected resource attributes can also appear on events\n  logged outside a trace.",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ef084642b8e2ca7a7bb7b1eec3fbdd23fb9cd284/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87EJ0OL",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ef084642b8e2ca7a7bb7b1eec3fbdd23fb9cd284/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/bcf5b847d36625fe378ba0bc666b7ae33380506d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      Map<String, String> enrichedContextData = new MdcContext(contextData);\n      enrichedContextData.putAll(RESOURCE_ATTRIBUTES);\n      baggage.forEach((key, value) -> enrichedContextData.put(\"baggage.\" + key, value.getValue()));",
+          "path": "instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      Map<String, String> enrichedContextData = new MdcContext(contextData);\n      RESOURCE_ATTRIBUTES.forEach(enrichedContextData::put);\n      if (ADD_BAGGAGE) {\n        baggage.forEach(\n            (key, value) -> enrichedContextData.put(\"baggage.\" + key, value.getValue()));\n      }",
+          "path": "instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ef084642b8e2ca7a7bb7b1eec3fbdd23fb9cd284/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87EJ0OU",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ef084642b8e2ca7a7bb7b1eec3fbdd23fb9cd284/instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/bcf5b847d36625fe378ba0bc666b7ae33380506d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    Map<String, String> contextData = new MdcContext(eventContext);\n    baggage.forEach((key, value) -> contextData.put(\"baggage.\" + key, value.getValue()));\n    if (!hasExistingTraceCorrelation) {",
+          "path": "instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java"
+        },
+        "reviewed": {
+          "excerpt": "    Map<String, String> contextData = new MdcContext(eventContext);\n    if (addBaggage) {\n      baggage.forEach((key, value) -> contextData.put(\"baggage.\" + key, value.getValue()));\n    }\n    if (!hasExistingTraceCorrelation) {",
+          "path": "instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ef084642b8e2ca7a7bb7b1eec3fbdd23fb9cd284/instrumentation/logback/logback-mdc-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/mdc/v1_0/OpenTelemetryAppender.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87EJ0Od",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX87EKIOx",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX87EJ0OL",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDODJKVX87EKjUo",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX87EJ0OD",
+      "status": "duplicate"
+    },
+    {
+      "id": "PRRT_kwDODJKVX87EK9iB",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX87EELEu",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4e55fccfc12c1d0dda79bfef7b6bc5409c5239d6/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f5bbafd5f860c99f412fa54d359508e1226b63b6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      Context context = CONTEXT.get(event);\n      if (context == null && RESOURCE_ATTRIBUTES.isEmpty()) {\n        return contextData;\n      }\n\n      // Without a trace ID, the other correlation fields don't identify a trace.\n      // Check only the trace ID to avoid extra lookups on the logging hot path.\n      boolean hasExistingTraceCorrelation =\n          contextData != null && contextData.containsKey(TRACE_ID_KEY);",
+          "path": "instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      // Without a trace ID, the other correlation fields don't identify a trace.\n      // Check only the trace ID to avoid extra lookups on the logging hot path.\n      boolean hasExistingTraceCorrelation =\n          contextData != null && contextData.containsKey(TRACE_ID_KEY);\n\n      Context context = CONTEXT.get(event);\n      if (context == null && RESOURCE_ATTRIBUTES.isEmpty()) {\n        return contextData;\n      }",
+          "path": "instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4e55fccfc12c1d0dda79bfef7b6bc5409c5239d6/instrumentation/logback/logback-mdc-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/logback/mdc/v1_0/LoggingEventInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87EQ6uz",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX87Ebuej",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX87EQ6uz",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f3c2bd3fa030e7fe72d65bc3337bfabc07f49f6/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/5bc963a6b00f7b3aaf68c244a81419a67be485c3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- The standalone Logback MDC appender adds enabled baggage even when the application supplies a\n  trace ID. Baggage can replace same-key values in event MDC.\n- The standalone Log4j 2.17+ context data provider now supplies enabled baggage even when the\n  application supplies a trace ID.\n- Remove deprecated `otel.instrumentation.{log4j-appender,logback-appender}.experimental.capture-mdc-attributes`",
+          "path": "CHANGELOG.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0e4ab093c42e560a57f1d8f0b238a7323f25cd7e/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- The standalone Logback MDC appender adds enabled baggage even when the application supplies a\n  trace ID. Baggage can replace same-key values in event MDC.\n\n- The standalone Log4j 2.17+ context data provider now supplies enabled baggage even when the\n  application supplies a trace ID.\n\n- Remove deprecated `otel.instrumentation.{log4j-appender,logback-appender}.experimental.capture-mdc-attributes`",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f3c2bd3fa030e7fe72d65bc3337bfabc07f49f6/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87Ec48b",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,276 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "399002e90fda8cc0ba40539c55dd3f6a114300e4ba264965a6c6ab66fab95c4e",
+  "input_digest": "682b997b0583ed25fd7f4cac95c59504af415c1a889d56786136f98d0bb73763",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ad96db6e37655e213da858cfd2c10f36f10cd33/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_lm_http.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/602c383338d8589010cf6dc5b57a90efaf340f91/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_lm_http.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/edd755a79e1be13399493af8a587f9f480a9763a",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/9a177dcdbf4f45a3d71d969ac2aac89c292aea3b"
+      ],
+      "id": "PRRT_kwDOSbspP87BUYAQ",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ad96db6e37655e213da858cfd2c10f36f10cd33/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_embedder.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/602c383338d8589010cf6dc5b57a90efaf340f91/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_embedder.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/602c383338d8589010cf6dc5b57a90efaf340f91/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/9a177dcdbf4f45a3d71d969ac2aac89c292aea3b",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/edd755a79e1be13399493af8a587f9f480a9763a"
+      ],
+      "id": "PRRT_kwDOSbspP87BUYB9",
+      "kind": "test coverage gap",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ad96db6e37655e213da858cfd2c10f36f10cd33/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/602c383338d8589010cf6dc5b57a90efaf340f91/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/edd755a79e1be13399493af8a587f9f480a9763a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    # Renamed from mistral_ai to mistral in semantic-conventions-genai#506.\n    \"mistral\": \"mistral\",\n    \"mistral_ai\": \"mistral\",\n    \"deepseek\": GenAiProviderNameValues.DEEPSEEK.value,",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/602c383338d8589010cf6dc5b57a90efaf340f91/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/utils.py"
+        },
+        "reviewed": {
+          "excerpt": "    # Renamed from mistral_ai to mistral in semantic-conventions-genai#506.\n    \"mistral\": \"mistral\",\n    \"deepseek\": GenAiProviderNameValues.DEEPSEEK.value,",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ad96db6e37655e213da858cfd2c10f36f10cd33/instrumentation/opentelemetry-instrumentation-genai-dspy/src/opentelemetry/instrumentation/genai/dspy/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87BUYDL",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ad96db6e37655e213da858cfd2c10f36f10cd33/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_embedder.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/602c383338d8589010cf6dc5b57a90efaf340f91/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_embedder.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/602c383338d8589010cf6dc5b57a90efaf340f91/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conftest.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    with instrument(\n        DSPyInstrumentor(),\n        tracer_provider=tracer_provider,\n        logger_provider=logger_provider,\n        meter_provider=meter_provider,\n    ):\n        embedder = dspy.Embedder(\n            model,\n            caching=False,\n            api_base=f\"{mock_server.base_url}/mistral/v1\",\n            api_key=\"local-test-key\",\n            **extra_kwargs,\n        )\n        result = embedder([\"hello\"])\n        assert result.shape == (1, 256)\n\n    (span,) = span_exporter.get_finished_spans()\n    assert span.name == \"embeddings mistral-embed\"\n    attrs = span.attributes or {}\n    assert attrs.get(GenAI.GEN_AI_OPERATION_NAME) == \"embeddings\"\n    assert attrs.get(GenAI.GEN_AI_PROVIDER_NAME) == \"mistral\"\n    assert attrs.get(GenAI.GEN_AI_REQUEST_MODEL) == \"mistral-embed\"\n    assert attrs.get(GenAI.GEN_AI_USAGE_INPUT_TOKENS) == 8\n    assert attrs.get(GenAI.GEN_AI_EMBEDDINGS_DIMENSION_COUNT) == 256",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_embedder.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/602c383338d8589010cf6dc5b57a90efaf340f91/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_embedder.py"
+        },
+        "reviewed": {
+          "excerpt": "    def _fake_embedding(\n        model: str, input: list[str], **kwargs: Any\n    ) -> SimpleNamespace:\n        return SimpleNamespace(\n            model=\"mistral-embed\",\n            data=[{\"embedding\": [0.1, 0.2]} for _ in input],\n            usage=SimpleNamespace(prompt_tokens=2),\n        )\n\n    fake_litellm = SimpleNamespace(\n        cache=None,\n        embedding=MagicMock(side_effect=_fake_embedding),\n    )\n    monkeypatch.setattr(\n        dspy.clients.embedding,\n        \"_get_litellm\",\n        lambda: fake_litellm,\n        raising=False,\n    )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_embedder.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ad96db6e37655e213da858cfd2c10f36f10cd33/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_embedder.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87BUYEH",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ad96db6e37655e213da858cfd2c10f36f10cd33/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/602c383338d8589010cf6dc5b57a90efaf340f91/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/602c383338d8589010cf6dc5b57a90efaf340f91/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_chat_completions.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/edd755a79e1be13399493af8a587f9f480a9763a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    # Renamed from mistral_ai to mistral in semantic-conventions-genai#506.\n    \"mistral\": \"mistral\",\n    \"mistral-ai\": \"mistral\",\n    \"mistral_ai\": \"mistral\",\n    \"mistralai\": \"mistral\",",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/602c383338d8589010cf6dc5b57a90efaf340f91/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py"
+        },
+        "reviewed": {
+          "excerpt": "    # Renamed from mistral_ai to mistral in semantic-conventions-genai#506.\n    \"mistral\": \"mistral\",\n    \"mistral-ai\": \"mistral\",\n    \"mistralai\": \"mistral\",",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ad96db6e37655e213da858cfd2c10f36f10cd33/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87BUYF9",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ad96db6e37655e213da858cfd2c10f36f10cd33/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/602c383338d8589010cf6dc5b57a90efaf340f91/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ad96db6e37655e213da858cfd2c10f36f10cd33/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/602c383338d8589010cf6dc5b57a90efaf340f91/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_llm_call.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/edd755a79e1be13399493af8a587f9f480a9763a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    # Renamed from mistral_ai to mistral in semantic-conventions-genai#506.\n    \"mistralai\": \"mistral\",\n    \"mistral\": \"mistral\",\n    \"mistral_ai\": \"mistral\",\n}",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/602c383338d8589010cf6dc5b57a90efaf340f91/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py"
+        },
+        "reviewed": {
+          "excerpt": "    # Renamed from mistral_ai to mistral in semantic-conventions-genai#506.\n    \"mistralai\": \"mistral\",\n    \"mistral\": \"mistral\",\n}",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/6ad96db6e37655e213da858cfd2c10f36f10cd33/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87BUYFE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a87b66f7ae5122583ce3240ef6558b76c97f2dda/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_embedder.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/602c383338d8589010cf6dc5b57a90efaf340f91/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_embedder.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/9a177dcdbf4f45a3d71d969ac2aac89c292aea3b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assert spans[0].attributes.get(GEN_AI_PROVIDER_NAME) == \"unknown\"\n\n\ndef test_resolve_embedder_provider_unit() -> None:\n    \"\"\"Test resolve_embedder_provider maps known classes and falls back to unknown.\"\"\"\n    # Standard semconv values",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_embedder.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/602c383338d8589010cf6dc5b57a90efaf340f91/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_embedder.py"
+        },
+        "reviewed": {
+          "excerpt": "    try:\n        from agno.knowledge.embedder.mistral import MistralEmbedder\n\n        mock_client = MagicMock()\n        mock_client.embeddings.create.return_value = _create_mock_response(\n            [0.1, 0.2]\n        )\n        embedder = MistralEmbedder(\n            api_key=\"fake\",\n            mistral_client=mock_client,\n        )\n        res = embedder.get_embedding(\"test\")\n        assert res == [0.1, 0.2]\n\n        (span,) = span_exporter.get_finished_spans()\n        assert span.name == \"embeddings mistral-embed\"\n        assert span.attributes.get(GEN_AI_OPERATION_NAME) == \"embeddings\"\n        assert span.attributes.get(GEN_AI_PROVIDER_NAME) == \"mistral\"\n        assert span.attributes.get(GEN_AI_REQUEST_MODEL) == \"mistral-embed\"\n        assert span.attributes.get(GEN_AI_EMBEDDINGS_DIMENSION_COUNT) == 2",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_embedder.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a87b66f7ae5122583ce3240ef6558b76c97f2dda/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_embedder.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87CZIyv",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a87b66f7ae5122583ce3240ef6558b76c97f2dda/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_embedder.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a87b66f7ae5122583ce3240ef6558b76c97f2dda/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_lm_http.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/602c383338d8589010cf6dc5b57a90efaf340f91/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_embedder.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/602c383338d8589010cf6dc5b57a90efaf340f91/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conftest.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/602c383338d8589010cf6dc5b57a90efaf340f91/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_lm_http.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/324c1fbce0c9f090c77e27555f6111dd1a88ef7d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def test_sync_embedder_mistral_provider(\n    mock_server: MockServer,\n    tracer_provider: TracerProvider,\n    logger_provider: LoggerProvider,\n    meter_provider: MeterProvider,\n    span_exporter: InMemorySpanExporter,\n    model: str,\n    extra_kwargs: dict[str, Any],\n) -> None:\n    with instrument(\n        DSPyInstrumentor(),\n        tracer_provider=tracer_provider,\n        logger_provider=logger_provider,\n        meter_provider=meter_provider,\n    ):\n        embedder = dspy.Embedder(\n            model,\n            caching=False,\n            api_base=f\"{mock_server.base_url}/mistral/v1\",\n            api_key=\"local-test-key\",\n            **extra_kwargs,\n        )",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_embedder.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/602c383338d8589010cf6dc5b57a90efaf340f91/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_embedder.py"
+        },
+        "reviewed": {
+          "excerpt": "@pytest.fixture\ndef _mistral_mock_server_url() -> Iterator[str]:\n    server = make_server(\"127.0.0.1\", 0, genai_mock_app, threaded=True)\n    thread = threading.Thread(target=server.serve_forever, daemon=True)\n    thread.start()\n    try:\n        yield f\"http://127.0.0.1:{server.server_port}/mistral/v1\"\n    finally:\n        server.shutdown()\n        server.server_close()\n        thread.join(timeout=5)\n        assert not thread.is_alive()",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_embedder.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/a87b66f7ae5122583ce3240ef6558b76c97f2dda/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/test_embedder.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87CZI0N",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/324c1fbce0c9f090c77e27555f6111dd1a88ef7d/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conftest.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/602c383338d8589010cf6dc5b57a90efaf340f91/instrumentation/opentelemetry-instrumentation-genai-dspy/tests/conftest.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/ad9e2867dfaff5c8b3d9cf9c981afde13a84d714"
+      ],
+      "id": "PRRT_kwDOSbspP87CeRnJ",
+      "kind": "bug",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/324c1fbce0c9f090c77e27555f6111dd1a88ef7d/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/602c383338d8589010cf6dc5b57a90efaf340f91/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP87CeRnp",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/324c1fbce0c9f090c77e27555f6111dd1a88ef7d/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/602c383338d8589010cf6dc5b57a90efaf340f91/instrumentation/opentelemetry-instrumentation-genai-portkey/src/opentelemetry/instrumentation/genai/portkey/utils.py"
+      ],
+      "id": "PRRT_kwDOSbspP87CeRoc",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ad9e2867dfaff5c8b3d9cf9c981afde13a84d714/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_embedder.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/602c383338d8589010cf6dc5b57a90efaf340f91/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_embedder.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/9a177dcdbf4f45a3d71d969ac2aac89c292aea3b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    # Must NOT fall back to \"openai\" or \"agno\"\n    assert spans[0].attributes.get(GEN_AI_PROVIDER_NAME) == \"unknown\"\n\n\ndef test_resolve_embedder_provider_unit() -> None:\n    \"\"\"Test resolve_embedder_provider maps known classes and falls back to unknown.\"\"\"\n    # Standard semconv values",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_embedder.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/602c383338d8589010cf6dc5b57a90efaf340f91/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_embedder.py"
+        },
+        "reviewed": {
+          "excerpt": "    # Must NOT fall back to \"openai\" or \"agno\"\n    assert spans[0].attributes.get(GEN_AI_PROVIDER_NAME) == \"unknown\"\n\n\ndef test_embedder_provider_extraction_mistral(\n    monkeypatch: pytest.MonkeyPatch,\n    instrument_agno,\n    span_exporter,\n) -> None:\n    \"\"\"Test provider extraction for MistralEmbedder under instrumentation.\"\"\"\n    import importlib.util\n    import sys\n    import types\n\n    stubbed_mistralai = importlib.util.find_spec(\"mistralai\") is None",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_embedder.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ad9e2867dfaff5c8b3d9cf9c981afde13a84d714/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_embedder.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87DKBRg",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP87D5iws",
+      "kind": null,
+      "original": "PRRT_kwDOSbspP87BUYB9",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9a177dcdbf4f45a3d71d969ac2aac89c292aea3b/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/602c383338d8589010cf6dc5b57a90efaf340f91/instrumentation/opentelemetry-instrumentation-genai-agno/tests/test_model.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/602c383338d8589010cf6dc5b57a90efaf340f91"
+      ],
+      "id": "PRRT_kwDOSbspP87D5ix2",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

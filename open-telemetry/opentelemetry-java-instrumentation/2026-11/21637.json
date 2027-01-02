@@ -1,0 +1,25 @@
+{
+  "head": "1183bacd3d4f96b34a76ac2d3c6039ba3d53e48c",
+  "merge": "f0150e176e6c6ddd95f5644aea893ca5e2c0b895",
+  "merged": "2026-11-29T15:40:56Z",
+  "missing_roots": 0,
+  "number": 21637,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The close-order check and the underlying-stream declaration requirement can each be violated and fixed independently, but both are appended to the existing resource-lifetime bullet. `.github/instructions/instruction-authoring.instructions.md:12` requires independently actionable requirements to have separate top-level bullets. Please split these two additions into their own bullets, keeping the cleanup-boundary guidance with the existing try-with-resources rule.",
+      "created": "2026-11-29T04:18:08Z",
+      "hunk": "@@ -136,8 +136,15 @@ The remaining sections apply to test code and shared testing modules.\n - When auditing shared fixture fields, identify which tests can access the same state and how that\n   can cause stale state or missed cleanup. Check Gradle project and test task boundaries before\n   reporting cross-class interference in the same JVM.\n-- Keep try-with-resources for lifetimes that end before the rest of the test, such as a `Scope`,\n-  Mockito `MockedStatic`, response body, or short-lived stream.\n+- Use try-with-resources for owned resources whose lifetime ends before later test steps,\n+  especially when assertions or other work can throw, such as a `Scope`, Mockito\n+  `MockedStatic`, response body, or short-lived stream. Avoid introducing an empty block\n+  solely to replace a simple acquire-then-immediately-close sequence. Preserve the intended\n+  cleanup boundary. For conversions involving multiple resources, account for reverse\n+  declaration-order closing; explicitly flag changes from the prior close order and check\n+  that the new order matches the intended scope nesting. In these try-with-resources\n+  headers, when an underlying stream is opened before being passed to a wrapper constructor\n+  that can fail, declare the stream separately as an earlier resource in the same header.",
+      "id": "PRRT_kwDODJKVX869K1Sr",
+      "opened": "2026-11-29T04:18:09Z",
+      "path": ".github/instructions/java-tests.instructions.md",
+      "replies": [],
+      "reviewed": "19663c566e114d1de2b61ba2afbdc088bfb84bc7",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21637#discussion_r4729995625"
+    }
+  ]
+}

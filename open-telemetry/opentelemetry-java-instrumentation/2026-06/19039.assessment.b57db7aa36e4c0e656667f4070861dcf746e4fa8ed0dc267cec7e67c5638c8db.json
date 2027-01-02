@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "8327d98d7e2d6c06d03fafb1b4edf07a28c8214c012b275aa326fe70497ca45f",
+  "input_digest": "b57db7aa36e4c0e656667f4070861dcf746e4fa8ed0dc267cec7e67c5638c8db",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2ba80c682387f95c86a39ed9f9e78e8a753e4119/instrumentation/hbase-client-2.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a0b2d940fb385acd3ed2728ab416b1d2ba80f71/instrumentation/hbase-client-2.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/31f68c5a5028474b52d6ced99f2d6d50a8e239c4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private static class BatchScenario {\n    final List<Row> actions;\n    final String operationName;",
+          "path": "instrumentation/hbase-client-2.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a0b2d940fb385acd3ed2728ab416b1d2ba80f71/instrumentation/hbase-client-2.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static final class BatchScenario {\n    final List<Row> actions;\n    final String operationName;",
+          "path": "instrumentation/hbase-client-2.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2ba80c682387f95c86a39ed9f9e78e8a753e4119/instrumentation/hbase-client-2.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86K5ni_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2ba80c682387f95c86a39ed9f9e78e8a753e4119/instrumentation/hbase-client-2.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a0b2d940fb385acd3ed2728ab416b1d2ba80f71/instrumentation/hbase-client-2.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/31f68c5a5028474b52d6ced99f2d6d50a8e239c4"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    static class Builder {\n      private final List<Row> actions = new ArrayList<>();\n      private String operationName;",
+          "path": "instrumentation/hbase-client-2.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0a0b2d940fb385acd3ed2728ab416b1d2ba80f71/instrumentation/hbase-client-2.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    static final class Builder {\n      private final List<Row> actions = new ArrayList<>();\n      private String operationName;",
+          "path": "instrumentation/hbase-client-2.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2ba80c682387f95c86a39ed9f9e78e8a753e4119/instrumentation/hbase-client-2.0/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/hbase/testing/AbstractHbaseTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86K5nm6",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

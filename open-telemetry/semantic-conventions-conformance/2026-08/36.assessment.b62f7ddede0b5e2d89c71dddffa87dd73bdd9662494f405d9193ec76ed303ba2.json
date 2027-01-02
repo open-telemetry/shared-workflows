@@ -1,0 +1,34 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e1bea55abd44da991c48e69890bad570c69d96b306a9b559936d560ad8ea82ec",
+  "input_digest": "b62f7ddede0b5e2d89c71dddffa87dd73bdd9662494f405d9193ec76ed303ba2",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6784ff99b169b35ac933baf4a53c3e67a672de31/tools/runner/src/opentelemetry/conformance/_domain.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c5f6cfdaa1ebf5972ff333114e1654bc464ad260/tools/runner/src/opentelemetry/conformance/_domain.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    def main(self, argv: list[str] | None = None) -> int:\n        \"\"\"This domain's named CLI with the domain pinned.\"\"\"\n        from ._cli import main  # noqa: PLC0415  (cycle)\n\n        return main(argv, session=self.session, prog=self.name)",
+          "path": "tools/runner/src/opentelemetry/conformance/_domain.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/c5f6cfdaa1ebf5972ff333114e1654bc464ad260/tools/runner/src/opentelemetry/conformance/_domain.py"
+        },
+        "reviewed": {
+          "excerpt": "    def main(self, argv: list[str] | None = None) -> int:\n        \"\"\"This domain's CLI: ``otel-conformance`` with the domain pinned.\"\"\"\n        from ._cli import main  # noqa: PLC0415  (cycle)\n\n        return main(argv, session=self.session, prog=self.name)",
+          "path": "tools/runner/src/opentelemetry/conformance/_domain.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/6784ff99b169b35ac933baf4a53c3e67a672de31/tools/runner/src/opentelemetry/conformance/_domain.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6Zigbw",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

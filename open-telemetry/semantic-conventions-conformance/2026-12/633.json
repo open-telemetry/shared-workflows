@@ -1,0 +1,61 @@
+{
+  "head": "90da8febec571ad47d4a46b5ac2cddf951601564",
+  "merge": "1a5954bd1aee78bb5d1d5289a4eb3f698ed977fe",
+  "merged": "2026-12-22T04:09:39Z",
+  "missing_roots": 0,
+  "number": 633,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The added “Use inputs or state…” sentence repeats the existing requirement to catch broken behavior and ignored request options. Keep the valid-request example alongside that existing requirement rather than stating the same requirement twice.",
+      "created": "2026-12-15T19:20:55Z",
+      "hunk": "@@ -6,7 +6,7 @@ applyTo: \"tools/gen-ai/mock-server/**\"\n \n - Mock provider responses are byte-identical for identical stateless requests. Stored OpenAI responses may depend on an earlier create, but replaying the same sequence from the same starting state produces the same bytes.\n \n-- Cover each distinct mock provider response and behavior in `tools/gen-ai/mock-server/tests`. Use inputs and assertions that catch a broken behavior, including when the mock ignores a request option or value that should change the response. Check what clients or scenarios rely on, not incidental details such as exact delta counts.\n+- Cover each distinct mock provider response and behavior in `tools/gen-ai/mock-server/tests`. Use inputs and assertions that catch a broken behavior, including when the mock ignores a request option or value that should change the response. Check what clients or scenarios rely on, including stream framing, without pinning incidental details such as exact delta counts. Use inputs or state that make the test fail if the behavior is missing or its trigger is ignored. For example, test valid requests with and without the trigger.",
+      "id": "PRRT_kwDOTuzK5c7Emaij",
+      "opened": "2026-12-15T19:20:56Z",
+      "path": ".github/instructions/gen-ai-mock-server.instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-15T19:42:59Z",
+          "body": "Consolidated the two requirements in 765b30fe and put the valid-request example right after the rule. I kept state explicit because some mock responses depend on earlier calls.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/633#discussion_r4935672236"
+        }
+      ],
+      "reviewed": "cc9ecd85e8cbed5b6af6d5cefcedcafae2e4d8da",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/633#discussion_r4935359840"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: overlaps with \"check the whole request\" in the bullet above - maybe tighten so the two don't read as separate rules:\n\n```suggestion\n- Success-path fixtures representing real client calls use inputs the provider API accepts, including required fields and collection sizes. Check the whole request behind each new or changed success assertion, not just the lines the change touches. Tests of invalid input and intentional mock fallbacks are exempt.\n```",
+      "created": "2026-12-20T02:20:48Z",
+      "hunk": "@@ -16,8 +16,8 @@ applyTo: \"tools/gen-ai/mock-server/**\"\n \n - Test only requests that a client library for the provider can send, including malformed requests the client lets through. Do not test requests no client sends, such as wire fields the provider's API does not define. For hand-built fixtures, check the whole request against the SDK's normal validation and serialization.\n \n-- Success-path fixtures representing real client calls use inputs the provider API accepts, including required fields and collection sizes. This does not apply to tests of invalid input or intentional mock fallbacks.\n+- Success-path fixtures representing real client calls use inputs the provider API accepts, including required fields and collection sizes. This covers the whole request behind each new or changed success assertion, including unchanged setup lines and shared helpers. Tests of invalid input and intentional mock fallbacks are exempt.",
+      "id": "PRRT_kwDOTuzK5c7Gmn3b",
+      "opened": "2026-12-20T20:02:42Z",
+      "path": ".github/instructions/gen-ai-mock-server.instructions.md",
+      "replies": [],
+      "reviewed": "765b30fe6aba0c49a72b7fdc9b1469e8be9b21b0",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/633#discussion_r4990992430"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: an example from #611 would make this concrete:\n\n```suggestion\n- Expect the outcome the provider returns for the request. Successful responses must match the provider's format, including structured output, and requests the provider rejects must get an error rather than an invented success. Return a field or value only when the provider would, even when the value is canned - for example, no thinking-token count when thinking is off.\n```",
+      "created": "2026-12-20T02:20:48Z",
+      "hunk": "@@ -16,8 +16,8 @@ applyTo: \"tools/gen-ai/mock-server/**\"\n \n - Test only requests that a client library for the provider can send, including malformed requests the client lets through. Do not test requests no client sends, such as wire fields the provider's API does not define. For hand-built fixtures, check the whole request against the SDK's normal validation and serialization.\n \n-- Success-path fixtures representing real client calls use inputs the provider API accepts, including required fields and collection sizes. This does not apply to tests of invalid input or intentional mock fallbacks.\n+- Success-path fixtures representing real client calls use inputs the provider API accepts, including required fields and collection sizes. This covers the whole request behind each new or changed success assertion, including unchanged setup lines and shared helpers. Tests of invalid input and intentional mock fallbacks are exempt.\n \n-- Expect the outcome the provider returns for the request. Successful responses must match the provider's format, including structured output, and requests the provider rejects must get an error rather than an invented success.\n+- Expect the outcome the provider returns for the request. Successful responses must match the provider's format, including structured output, and requests the provider rejects must get an error rather than an invented success. Match the provider's conditions for returning a field or value, even when the value is canned.",
+      "id": "PRRT_kwDOTuzK5c7Gmn3f",
+      "opened": "2026-12-20T20:02:42Z",
+      "path": ".github/instructions/gen-ai-mock-server.instructions.md",
+      "replies": [],
+      "reviewed": "765b30fe6aba0c49a72b7fdc9b1469e8be9b21b0",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/633#discussion_r4990992435"
+    }
+  ]
+}

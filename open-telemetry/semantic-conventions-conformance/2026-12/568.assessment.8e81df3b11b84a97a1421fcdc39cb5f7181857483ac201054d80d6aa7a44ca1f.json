@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "9f0a1c53c9bd4a5d12c9684e718dc5e5de6f8703fac7593157f159c4f5ff51fb",
+  "input_digest": "8e81df3b11b84a97a1421fcdc39cb5f7181857483ac201054d80d6aa7a44ca1f",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/143ac8e9ac4faedac70e5e2e2d9240136a2203bf/tools/gen-ai/runner/tests/test_genai_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/13e9d338188f83bea46d4ed4c82c2a37650a8bd0/tools/gen-ai/runner/tests/test_genai_coverage.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/de4738b29245d9790550e093816c96da33aa9050"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    ) == {span_type}\n\n\ndef test_a2a_method_does_not_reclassify_an_internal_agent_span(\n    a2a_classify_span,\n) -> None:\n    assert a2a_classify_span(\n        \"invoke_agent echo-agent\",\n        \"internal\",\n        {\"a2a.method.name\": \"SendMessage\", \"gen_ai.agent.name\": \"echo-agent\"},\n    ) == {\"gen_ai.invoke_agent.internal\"}\n\n\ndef test_a2a_method_falls_back_when_registry_has_no_a2a_span_type() -> None:\n    classify_span = DOMAIN.classifier(\n        {\"spans\": {\"gen_ai.client.invoke_agent\": {\"kind\": \"client\"}}}\n    )\n\n    assert classify_span(\n        \"SendMessage\",\n        \"client\",\n        {\"a2a.method.name\": \"SendMessage\", \"gen_ai.agent.name\": \"echo-agent\"},\n    ) == {\"gen_ai.client.invoke_agent\"}\n\n\ndef test_the_registry_declares_the_a2a_span_types(model) -> None:\n    assert model[\"spans\"][\"a2a.client\"][\"kind\"] == \"client\"\n    assert model[\"spans\"][\"a2a.server\"][\"kind\"] == \"server\"",
+          "path": "tools/gen-ai/runner/tests/test_genai_coverage.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/13e9d338188f83bea46d4ed4c82c2a37650a8bd0/tools/gen-ai/runner/tests/test_genai_coverage.py"
+        },
+        "reviewed": {
+          "excerpt": "    ) == {span_type}\n\n\ndef test_the_registry_declares_the_a2a_span_types(model) -> None:\n    assert model[\"spans\"][\"a2a.client\"][\"kind\"] == \"client\"\n    assert model[\"spans\"][\"a2a.server\"][\"kind\"] == \"server\"",
+          "path": "tools/gen-ai/runner/tests/test_genai_coverage.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/143ac8e9ac4faedac70e5e2e2d9240136a2203bf/tools/gen-ai/runner/tests/test_genai_coverage.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7DJfXr",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

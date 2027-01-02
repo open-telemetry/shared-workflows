@@ -1,0 +1,62 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "9b69853d0a882e2cd56860e869b6358c255ad9adcc69d971c90a1246db1e925d",
+  "input_digest": "f6a50ec79e1a662bdbe43a01c76c9025da07c0439c880d8f6b83154c089a1a5c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c3fa71a7aff981311cfda6d9c5357d4d5baef5a/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/af337cedbdbb8889bc261f6afb40f4fb1cd45d33/CHANGELOG.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "### ⚠️ Breaking changes to non-stable APIs and experimental telemetry\n\n- SOFA RPC's `OpenTelemetryClientFilter` and `OpenTelemetryServerFilter` move from\n  `io.opentelemetry.instrumentation.sofarpc.v5_4` to\n  `io.opentelemetry.instrumentation.sofarpc.v5_4.autoconfigure`. Automatic filter discovery is\n  unchanged.\n- Rename `NatsTelemetry.configure(Options.Builder)` to `NatsTelemetry.instrument(Options.Builder)`.\n- Vert.x Redis telemetry now preserves command casing in span names, operation names, and query\n  text. Built-in commands use lowercase, for example `get` instead of `GET`.\n- Rename experimental Apache ShenYu span attributes from `apache-shenyu.meta.*` to\n  `shenyu.metadata.*`, replacing hyphens in attribute suffixes with underscores.",
+          "path": "CHANGELOG.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/af337cedbdbb8889bc261f6afb40f4fb1cd45d33/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "### ⚠️ Breaking changes to non-stable APIs and experimental telemetry\n\n- MCP client `tools/call` spans and `mcp.client.operation.duration` now record JSON-RPC error\n  codes as `rpc.status_code` instead of `rpc.response.status_code`.\n- Rename experimental Apache ShenYu span attributes from `apache-shenyu.meta.*` to\n  `shenyu.metadata.*`, replacing hyphens in attribute suffixes with underscores.",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c3fa71a7aff981311cfda6d9c5357d4d5baef5a/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87F9fVX",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c3fa71a7aff981311cfda6d9c5357d4d5baef5a/instrumentation/mcp-java-sdk-0.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpClientSessionInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/af337cedbdbb8889bc261f6afb40f4fb1cd45d33/instrumentation/mcp-java-sdk-0.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpClientSessionInstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c3fa71a7aff981311cfda6d9c5357d4d5baef5a/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/af337cedbdbb8889bc261f6afb40f4fb1cd45d33/instrumentation/mcp-java-sdk-0.14/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/dbe421cbc9a79ed6b42d6047b94bc7389cdf9835"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                    .hasException(thrown)\n                    .satisfies(spanData ->\n                        assertThat(spanData.getInstrumentationScopeInfo().getSchemaUrl())\n                            .isEqualTo(MCP_SCHEMA_URL))\n                    .hasAttributesSatisfyingExactly(\n                        equalTo(MCP_METHOD_NAME, \"tools/call\"),\n                        equalTo(GEN_AI_OPERATION_NAME, EXECUTE_TOOL),\n                        equalTo(GEN_AI_TOOL_NAME, \"missing-tool\"),\n                        equalTo(JSONRPC_REQUEST_ID, transport.getToolRequest().id().toString()),\n                        equalTo(ERROR_TYPE, \"-32601\"),\n                        equalTo(RPC_STATUS_CODE, \"-32601\"))));\n    testing.waitAndAssertMetrics(\n        INSTRUMENTATION_NAME,\n        metric ->\n            metric\n                .hasName(\"mcp.client.operation.duration\")\n                .satisfies(metricData ->\n                    assertThat(metricData.getInstrumentationScopeInfo().getSchemaUrl())\n                        .isEqualTo(MCP_SCHEMA_URL))\n                .hasHistogramPointsSatisfying(point ->",
+          "path": "instrumentation/mcp-java-sdk-0.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpClientSessionInstrumentationTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/af337cedbdbb8889bc261f6afb40f4fb1cd45d33/instrumentation/mcp-java-sdk-0.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpClientSessionInstrumentationTest.java"
+        },
+        "reviewed": {
+          "excerpt": "                    .hasException(thrown)\n                    .satisfies(spanData ->\n                        assertThat(spanData.getInstrumentationScopeInfo().getSchemaUrl()).isNull())\n                    .hasAttributesSatisfyingExactly(\n                        equalTo(MCP_METHOD_NAME, \"tools/call\"),\n                        equalTo(GEN_AI_OPERATION_NAME, EXECUTE_TOOL),\n                        equalTo(GEN_AI_TOOL_NAME, \"missing-tool\"),\n                        equalTo(JSONRPC_REQUEST_ID, transport.getToolRequest().id().toString()),\n                        equalTo(ERROR_TYPE, \"-32601\"),\n                        equalTo(RPC_STATUS_CODE, \"-32601\"))));\n    testing.waitAndAssertMetrics(\n        INSTRUMENTATION_NAME,\n        metric ->\n            metric\n                .hasName(\"mcp.client.operation.duration\")\n                .satisfies(metricData ->\n                    assertThat(metricData.getInstrumentationScopeInfo().getSchemaUrl()).isNull())\n                .hasHistogramPointsSatisfying(point ->",
+          "path": "instrumentation/mcp-java-sdk-0.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpClientSessionInstrumentationTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8c3fa71a7aff981311cfda6d9c5357d4d5baef5a/instrumentation/mcp-java-sdk-0.14/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/mcpsdk/v0_14/McpClientSessionInstrumentationTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87F9fVe",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,398 @@
+{
+  "head": "e4aaaf5d70e49eb5ec5bdf9efc16dc7440563ed0",
+  "merge": "9f2a20f10b9c28f4fa68f7668c83bc9b161563ee",
+  "merged": "2026-12-22T20:24:12Z",
+  "missing_roots": 0,
+  "number": 19511,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "`exposedClassNames()` here only makes this class visible to the application class loader so SOFA RPC's `ServiceLoader` can find the filter; an OpenTelemetry javaagent extension is loaded by a different class loader and cannot see it, so \"Java agent extension hook\" points callers at a mechanism that does not apply. The \"not a stable public API\" disclaimer is also redundant for anything in `io.opentelemetry.javaagent.instrumentation.*`. The only content worth keeping is the exactly-once guarantee, and it belongs on `TracingFilter.completeAsyncRequest`, where the compare-and-set actually implements it and there is currently no comment.",
+      "created": "2026-08-13T15:14:34Z",
+      "hunk": "@@ -35,6 +35,16 @@ public SofaResponse invoke(FilterInvoker invoker, SofaRequest request) {\n   @SuppressWarnings(\"rawtypes\")\n   public void onAsyncResponse(\n       ConsumerConfig config, SofaRequest request, SofaResponse response, Throwable exception) {\n-    delegate.onAsyncResponse(config, request, response, exception);\n+    completeAsyncResponse(config, request, response, exception);\n+  }\n+\n+  /**\n+   * Internal Java agent extension hook that completes telemetry for an asynchronous client request\n+   * whose transport does not invoke the standard SOFA RPC async filter callback. This method is not\n+   * a stable public API. Calling it more than once, or after the standard callback, has no effect.\n+   */",
+      "id": "PRRT_kwDODJKVX86Y-1Ap",
+      "opened": "2026-08-13T15:32:43Z",
+      "path": "instrumentation/sofa-rpc-5.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/sofarpc/v5_4/OpenTelemetryClientFilter.java",
+      "replies": [
+        {
+          "at": "2026-08-17T07:55:50Z",
+          "body": "Addressed in 32807ca7. I removed the misleading Java agent extension-hook documentation and moved the exactly-once contract to TracingFilter.completeAsyncRequest(), where the CAS enforces it. I also updated the PR description to clarify that the injected filter helper is intended for application-side custom transport callback code, not a javaagent extension class loader.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3794663303"
+        }
+      ],
+      "reviewed": "c6c64d0efa1119b5368a81db2e0e5e93a74c86ea",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3776591701"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "This only asserts that the call does not throw. The contract is that completion without async state is a no-op, so it passes today even if the call emitted a span.\n\n```suggestion\n    completeAsyncResponse.invoke(\n        null, new ConsumerConfig<>(), new SofaRequest(), new SofaResponse(), null);\n\n    assertThat(testing.spans()).isEmpty();\n  }\n```",
+      "created": "2026-08-13T15:29:07Z",
+      "hunk": "@@ -29,4 +51,166 @@ protected boolean hasPeerService() {\n   protected String genericMethodName() {\n     return \"$invoke\";\n   }\n+\n+  @Test\n+  void staticAsyncCompletionProducesSpanAndMetric() throws Exception {\n+    AsyncTestCall call = startAsyncTestCall(\"staticOnlySuccess\", \"ok\");\n+\n+    call.completeStatically(null);\n+\n+    assertSingleAsyncClientSpanAndMetric(\"staticOnlySuccess\", false);\n+  }\n+\n+  @Test\n+  void staticAsyncExceptionProducesSpanAndMetric() throws Exception {\n+    IllegalStateException callbackError = new IllegalStateException(\"callback failed\");\n+    AsyncTestCall call = startAsyncTestCall(\"staticOnlyException\", null);\n+\n+    call.completeStatically(callbackError);\n+\n+    assertSingleAsyncClientSpanAndMetric(\"staticOnlyException\", true);\n+  }\n+\n+  @Test\n+  void standardAndStaticAsyncCompletionEndOnlyOnce() throws Exception {\n+    AsyncTestCall call = startAsyncTestCall(\"completeOnce\", \"ok\");\n+\n+    ExecutorService executor = Executors.newFixedThreadPool(2);\n+    CountDownLatch ready = new CountDownLatch(2);\n+    CountDownLatch start = new CountDownLatch(1);\n+    try {\n+      Future<?> standardCompletion =\n+          executor.submit(\n+              () -> {\n+                ready.countDown();\n+                start.await();\n+                call.filter.onAsyncResponse(call.consumerConfig, call.request, call.response, null);\n+                return null;\n+              });\n+      Future<?> staticCompletion =\n+          executor.submit(\n+              () -> {\n+                ready.countDown();\n+                start.await();\n+                call.completeStatically(null);\n+                return null;\n+              });\n+\n+      ready.await();\n+      start.countDown();\n+      standardCompletion.get();\n+      staticCompletion.get();\n+    } finally {\n+      executor.shutdownNow();\n+    }\n+\n+    assertSingleAsyncClientSpanAndMetric(\"completeOnce\", false);\n+  }\n+\n+  @Test\n+  void staticCompletionWithoutAsyncStateIsNoOp() throws Exception {\n+    Method completeAsyncResponse = getStaticCompletionMethod();\n+\n+    completeAsyncResponse.invoke(\n+        null, new ConsumerConfig<>(), new SofaRequest(), new SofaResponse(), null);\n+  }",
+      "id": "PRRT_kwDODJKVX86Y_IYk",
+      "opened": "2026-08-13T15:32:43Z",
+      "path": "instrumentation/sofa-rpc-5.4/javaagent/src/testSofaRpc/java/io/opentelemetry/javaagent/instrumentation/sofarpc/v5_4/SofaRpcAgentTest.java",
+      "replies": [
+        {
+          "at": "2026-08-17T07:55:50Z",
+          "body": "Addressed in 32807ca7. The no-state test now asserts that no span was emitted.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3794663304"
+        }
+      ],
+      "reviewed": "c6c64d0efa1119b5368a81db2e0e5e93a74c86ea",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3776706381"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "`emitOld` is `version == 0 || dualEmit` and `emitStable` is `version >= 1`, so this disjunction is always true; the guard is dead and implies a mode that emits no RPC metric. The now-unused `emitOldRpcSemconv` static import needs to go too.\n\n```suggestion\n    testing.waitAndAssertMetrics(\n        \"io.opentelemetry.sofa-rpc-5.4\",\n        metricName,\n        metrics ->\n            metrics.anySatisfy(\n                metric ->\n                    assertThat(metric)\n                        .hasHistogramSatisfying(\n                            histogram ->\n                                histogram.hasPointsSatisfying(point -> point.hasCount(1)))));\n```",
+      "created": "2026-08-13T15:29:14Z",
+      "hunk": "@@ -29,4 +51,166 @@ protected boolean hasPeerService() {\n   protected String genericMethodName() {\n     return \"$invoke\";\n   }\n+\n+  @Test\n+  void staticAsyncCompletionProducesSpanAndMetric() throws Exception {\n+    AsyncTestCall call = startAsyncTestCall(\"staticOnlySuccess\", \"ok\");\n+\n+    call.completeStatically(null);\n+\n+    assertSingleAsyncClientSpanAndMetric(\"staticOnlySuccess\", false);\n+  }\n+\n+  @Test\n+  void staticAsyncExceptionProducesSpanAndMetric() throws Exception {\n+    IllegalStateException callbackError = new IllegalStateException(\"callback failed\");\n+    AsyncTestCall call = startAsyncTestCall(\"staticOnlyException\", null);\n+\n+    call.completeStatically(callbackError);\n+\n+    assertSingleAsyncClientSpanAndMetric(\"staticOnlyException\", true);\n+  }\n+\n+  @Test\n+  void standardAndStaticAsyncCompletionEndOnlyOnce() throws Exception {\n+    AsyncTestCall call = startAsyncTestCall(\"completeOnce\", \"ok\");\n+\n+    ExecutorService executor = Executors.newFixedThreadPool(2);\n+    CountDownLatch ready = new CountDownLatch(2);\n+    CountDownLatch start = new CountDownLatch(1);\n+    try {\n+      Future<?> standardCompletion =\n+          executor.submit(\n+              () -> {\n+                ready.countDown();\n+                start.await();\n+                call.filter.onAsyncResponse(call.consumerConfig, call.request, call.response, null);\n+                return null;\n+              });\n+      Future<?> staticCompletion =\n+          executor.submit(\n+              () -> {\n+                ready.countDown();\n+                start.await();\n+                call.completeStatically(null);\n+                return null;\n+              });\n+\n+      ready.await();\n+      start.countDown();\n+      standardCompletion.get();\n+      staticCompletion.get();\n+    } finally {\n+      executor.shutdownNow();\n+    }\n+\n+    assertSingleAsyncClientSpanAndMetric(\"completeOnce\", false);\n+  }\n+\n+  @Test\n+  void staticCompletionWithoutAsyncStateIsNoOp() throws Exception {\n+    Method completeAsyncResponse = getStaticCompletionMethod();\n+\n+    completeAsyncResponse.invoke(\n+        null, new ConsumerConfig<>(), new SofaRequest(), new SofaResponse(), null);\n+  }\n+\n+  private static AsyncTestCall startAsyncTestCall(String methodName, Object appResponse)\n+      throws Exception {\n+    Class<?> filterClass = getClientFilterClass();\n+    Filter filter = (Filter) filterClass.getConstructor().newInstance();\n+    ConsumerConfig<Object> consumerConfig = new ConsumerConfig<>();\n+    consumerConfig.setInterfaceId(AsyncService.class.getName());\n+    SofaRequest request = new SofaRequest();\n+    request.setInterfaceName(\"test.AsyncService\");\n+    request.setMethodName(methodName);\n+    request.setInvokeType(RpcConstants.INVOKER_TYPE_FUTURE);\n+    SofaResponse response = new SofaResponse();\n+    response.setAppResponse(appResponse);\n+    Filter terminalFilter =\n+        new Filter() {\n+          @Override\n+          public SofaResponse invoke(FilterInvoker invoker, SofaRequest request) {\n+            return response;\n+          }\n+        };\n+    FilterInvoker invoker = new FilterInvoker(terminalFilter, null, consumerConfig);\n+\n+    runWithSpan(\"parent\", () -> filter.invoke(invoker, request));\n+    return new AsyncTestCall(\n+        filter, getStaticCompletionMethod(), consumerConfig, request, response);\n+  }\n+\n+  private static Method getStaticCompletionMethod() throws Exception {\n+    return getClientFilterClass()\n+        .getMethod(\n+            \"completeAsyncResponse\",\n+            ConsumerConfig.class,\n+            SofaRequest.class,\n+            SofaResponse.class,\n+            Throwable.class);\n+  }\n+\n+  private static Class<?> getClientFilterClass() throws Exception {\n+    // Loading ExtensionLoader triggers the agent's helper and resource injection for SOFA RPC.\n+    Class.forName(\"com.alipay.sofa.rpc.ext.ExtensionLoader\");\n+    return Class.forName(CLIENT_FILTER_CLASS_NAME);\n+  }\n+\n+  private static void assertSingleAsyncClientSpanAndMetric(String methodName, boolean error) {\n+    testing.waitAndAssertTraces(\n+        trace ->\n+            trace.hasSpansSatisfyingExactly(\n+                span -> span.hasName(\"parent\").hasKind(SpanKind.INTERNAL).hasNoParent(),\n+                span -> {\n+                  span.hasName(\"test.AsyncService/\" + methodName)\n+                      .hasKind(SpanKind.CLIENT)\n+                      .hasParent(trace.getSpan(0));\n+                  if (error) {\n+                    span.hasStatus(StatusData.error());\n+                  }\n+                }));\n+\n+    String metricName = emitStableRpcSemconv() ? \"rpc.client.call.duration\" : \"rpc.client.duration\";\n+    if (emitOldRpcSemconv() || emitStableRpcSemconv()) {\n+      testing.waitAndAssertMetrics(\n+          \"io.opentelemetry.sofa-rpc-5.4\",\n+          metricName,\n+          metrics ->\n+              metrics.anySatisfy(\n+                  metric ->\n+                      assertThat(metric)\n+                          .hasHistogramSatisfying(\n+                              histogram ->\n+                                  histogram.hasPointsSatisfying(point -> point.hasCount(1)))));\n+    }",
+      "id": "PRRT_kwDODJKVX86Y_IjU",
+      "opened": "2026-08-13T15:32:43Z",
+      "path": "instrumentation/sofa-rpc-5.4/javaagent/src/testSofaRpc/java/io/opentelemetry/javaagent/instrumentation/sofarpc/v5_4/SofaRpcAgentTest.java",
+      "replies": [
+        {
+          "at": "2026-08-17T07:55:50Z",
+          "body": "Addressed in 32807ca7. Removed the always-true guard and the unused emitOldRpcSemconv import; the metric assertion now runs directly.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3794663300"
+        }
+      ],
+      "reviewed": "c6c64d0efa1119b5368a81db2e0e5e93a74c86ea",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3776707338"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This does not provide a directly callable application API: `exposedClassNames()` only makes the injected filter visible at runtime, while javaagent instrumentation classes are not published on an application's compile classpath. A custom transport therefore cannot make the strongly typed call described by this PR without reflection or depending on an internal build artifact. Please expose the completion facade from the published SOFA RPC library/API (or another consumable API artifact) and let this injected filter bridge to it.",
+      "created": "2026-08-17T09:28:31Z",
+      "hunk": "@@ -35,6 +35,11 @@ public SofaResponse invoke(FilterInvoker invoker, SofaRequest request) {\n   @SuppressWarnings(\"rawtypes\")\n   public void onAsyncResponse(\n       ConsumerConfig config, SofaRequest request, SofaResponse response, Throwable exception) {\n-    delegate.onAsyncResponse(config, request, response, exception);\n+    completeAsyncResponse(config, request, response, exception);\n+  }\n+\n+  public static void completeAsyncResponse(\n+      ConsumerConfig<?> config, SofaRequest request, SofaResponse response, Throwable exception) {\n+    clientFilter().onAsyncResponse(config, request, response, exception);",
+      "id": "PRRT_kwDODJKVX86Zv7BB",
+      "opened": "2026-08-17T09:28:31Z",
+      "path": "instrumentation/sofa-rpc-5.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/sofarpc/v5_4/OpenTelemetryClientFilter.java",
+      "replies": [
+        {
+          "at": "2026-08-17T10:03:42Z",
+          "body": "Addressed in 12b1b1c2. The strongly typed facade now lives on the published SOFA RPC library API as `SofaRpcTelemetry.completeAsyncResponse(...)`. Application code can compile against that artifact directly; the facade resolves the registered `openTelemetryClient` SOFA RPC filter and bridges into the injected filter's existing exactly-once state, without reflection or a dependency on an internal javaagent artifact. The javaagent tests now compile against and call the public API directly, including success, exception, no-state, and concurrent standard-versus-public completion cases.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3795440406"
+        }
+      ],
+      "reviewed": "32807ca70f80834074f7a4e4ad2c809440060d46",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3795216342"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "[General] Plain library users attach the filter with `setFilterRef` and never register an `openTelemetryClient` extension, so this returns at the guard and the new public API never completes their async spans. `TracingFilter.completeAsyncRequest` is static and reads the same `VirtualField`, so falling back to it when the lookup misses would cover library usage while keeping the extension path first for javaagent and library-autoconfigure users.",
+      "created": "2026-08-17T22:55:24Z",
+      "hunk": "@@ -28,6 +34,24 @@ public static SofaRpcTelemetryBuilder builder(OpenTelemetry openTelemetry) {\n     return new SofaRpcTelemetryBuilder(openTelemetry);\n   }\n \n+  /**\n+   * Completes telemetry for an asynchronous client request when a custom transport bypasses the\n+   * standard SOFARPC callback path.\n+   *\n+   * <p>This method must be called with the same {@link SofaRequest} instance that was passed to the\n+   * client filter. It safely does nothing when the request has no pending asynchronous telemetry or\n+   * has already been completed.\n+   */\n+  public static void completeAsyncResponse(\n+      SofaRequest request, @Nullable SofaResponse response, @Nullable Throwable exception) {\n+    ExtensionLoader<Filter> loader = ExtensionLoaderFactory.getExtensionLoader(Filter.class);\n+    if (loader.getExtensionClass(CLIENT_FILTER_NAME) == null) {\n+      return;\n+    }\n+    Filter filter = loader.getExtension(CLIENT_FILTER_NAME);\n+    filter.onAsyncResponse(null, request, response, exception);",
+      "id": "PRRT_kwDODJKVX86Z6y7L",
+      "opened": "2026-08-18T03:40:19Z",
+      "path": "instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java",
+      "replies": [
+        {
+          "at": "2026-08-24T02:06:34Z",
+          "body": "Addressed in 9f7ff03 and covered by 0800b39. `completeAsyncResponse(...)` now falls back to `TracingFilter.completeAsyncRequest(...)` when the `openTelemetryClient` extension is absent, so plain library users that install a filter with `setFilterRef` also complete their async spans. The library test exercises this fallback.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3840268174"
+        }
+      ],
+      "reviewed": "12b1b1c2fb2abd38efea414bd03a1125280c051a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3799390670"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "[Style] This splits the `create` and `builder` factories from the constructor. The repository style guide keeps static factories and constructors as one construction section, so move `completeAsyncResponse` below the constructor with the other methods.",
+      "created": "2026-08-17T22:55:24Z",
+      "hunk": "@@ -28,6 +34,24 @@ public static SofaRpcTelemetryBuilder builder(OpenTelemetry openTelemetry) {\n     return new SofaRpcTelemetryBuilder(openTelemetry);\n   }\n \n+  /**\n+   * Completes telemetry for an asynchronous client request when a custom transport bypasses the\n+   * standard SOFARPC callback path.\n+   *\n+   * <p>This method must be called with the same {@link SofaRequest} instance that was passed to the\n+   * client filter. It safely does nothing when the request has no pending asynchronous telemetry or\n+   * has already been completed.\n+   */\n+  public static void completeAsyncResponse(",
+      "id": "PRRT_kwDODJKVX86Z6y7O",
+      "opened": "2026-08-18T03:40:19Z",
+      "path": "instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java",
+      "replies": [
+        {
+          "at": "2026-08-24T02:06:35Z",
+          "body": "Addressed in 9f7ff03. `completeAsyncResponse(...)` now appears after the constructor, keeping the `create`/`builder` static factory section contiguous with construction.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3840268251"
+        }
+      ],
+      "reviewed": "12b1b1c2fb2abd38efea414bd03a1125280c051a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3799390673"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "`delegate` is assigned from `clientFilter()` in the constructor, so this resolves to the same singleton and changes nothing. It is left over from the static hook that 12b1b1c removed (`invoke` above and the `library-autoconfigure` filter still use `delegate`).\n\n```suggestion\n    delegate.onAsyncResponse(config, request, response, exception);\n```\n",
+      "created": "2026-08-24T17:32:21Z",
+      "hunk": "@@ -35,6 +35,6 @@ public SofaResponse invoke(FilterInvoker invoker, SofaRequest request) {\n   @SuppressWarnings(\"rawtypes\")\n   public void onAsyncResponse(\n       ConsumerConfig config, SofaRequest request, SofaResponse response, Throwable exception) {\n-    delegate.onAsyncResponse(config, request, response, exception);\n+    clientFilter().onAsyncResponse(config, request, response, exception);",
+      "id": "PRRT_kwDODJKVX86bymr0",
+      "opened": "2026-08-24T17:33:36Z",
+      "path": "instrumentation/sofa-rpc-5.4/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/sofarpc/v5_4/OpenTelemetryClientFilter.java",
+      "replies": [
+        {
+          "at": "2026-08-25T11:44:53Z",
+          "body": "Addressed in bea4f8b. `onAsyncResponse(...)` now delegates through the instance field, removing the redundant `clientFilter()` lookup.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3852614900"
+        }
+      ],
+      "reviewed": "0800b396ca61d4451fe3125858f7cd5acfff0897",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3845906967"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "[General] `Filter` is `@Extensible(singleton = false)`, so `getExtension` constructs a new filter on every call. Under `library-autoconfigure` that rebuilds both instrumenters and their metric instruments once per async completion, so cache the filter once the lookup succeeds.",
+      "created": "2026-08-25T18:42:18Z",
+      "hunk": "@@ -35,6 +41,25 @@ public static SofaRpcTelemetryBuilder builder(OpenTelemetry openTelemetry) {\n     this.clientInstrumenter = clientInstrumenter;\n   }\n \n+  /**\n+   * Completes telemetry for an asynchronous client request when a custom transport bypasses the\n+   * standard SOFARPC callback path.\n+   *\n+   * <p>This method must be called with the same {@link SofaRequest} instance that was passed to the\n+   * client filter. It safely does nothing when the request has no pending asynchronous telemetry or\n+   * has already been completed.\n+   */\n+  public static void completeAsyncResponse(\n+      SofaRequest request, @Nullable SofaResponse response, @Nullable Throwable exception) {\n+    ExtensionLoader<Filter> loader = ExtensionLoaderFactory.getExtensionLoader(Filter.class);\n+    if (loader.getExtensionClass(CLIENT_FILTER_NAME) == null) {\n+      TracingFilter.completeAsyncRequest(request, response, exception);\n+      return;\n+    }\n+    Filter filter = loader.getExtension(CLIENT_FILTER_NAME);",
+      "id": "PRRT_kwDODJKVX86cMlbI",
+      "opened": "2026-08-25T18:54:24Z",
+      "path": "instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java",
+      "replies": [
+        {
+          "at": "2026-08-27T08:11:03Z",
+          "body": "Addressed in 71027b2. The extension lookup now caches the Filter once it is found. The volatile fast path plus synchronized initialization avoids constructing another non-singleton Filter (and its instrumenters/metric instruments) for each completion, while keeping the static TracingFilter fallback when the extension is absent.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3869897752"
+        }
+      ],
+      "reviewed": "bea4f8b87570cc6e10ed7e6b7cc1403f5514d33a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3856131946"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "[Style] Both values can be null here — `invoke` passes a null response on its failure path — and the style guide says to annotate nullable parameters. (`AsyncState.end` has the same gap.)\n\n```suggestion\n  static void completeAsyncRequest(\n      SofaRequest request, @Nullable SofaResponse response, @Nullable Throwable exception) {\n```",
+      "created": "2026-08-25T18:42:18Z",
+      "hunk": "@@ -121,12 +128,51 @@ public void onAsyncResponse(\n     if (!isClientSide) {\n       return;\n     }\n-    Context context = (Context) request.getRequestProp(OTEL_CONTEXT_KEY);\n-    SofaRpcRequest sofaRpcRequest = (SofaRpcRequest) request.getRequestProp(OTEL_REQUEST_KEY);\n-    if (context == null || sofaRpcRequest == null) {\n+    completeAsyncRequest(request, response, exception);\n+  }\n+\n+  // Completes an asynchronous request at most once across transport failures, standard filter\n+  // callbacks, and custom completion callbacks.\n+  static void completeAsyncRequest(\n+      SofaRequest request, SofaResponse response, Throwable exception) {",
+      "id": "PRRT_kwDODJKVX86cMlbJ",
+      "opened": "2026-08-25T18:54:24Z",
+      "path": "instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java",
+      "replies": [
+        {
+          "at": "2026-08-27T08:11:05Z",
+          "body": "Addressed in 71027b2. Nullable annotations now cover response and exception in completeAsyncRequest(), plus response and error in AsyncState.end(), matching the invoke failure path and the normal no-error completion path.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3869897993"
+        }
+      ],
+      "reviewed": "bea4f8b87570cc6e10ed7e6b7cc1403f5514d33a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3856131948"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "Is this necessary? Having the library dependency for agent tests is a bit strange as the library classes bundled in the agent are shaded so event if you add the library dependency here you won't be able to cast anything from the agent to the library types.",
+      "created": "2026-08-27T12:11:39Z",
+      "hunk": "@@ -21,6 +21,7 @@ testing {\n   suites {\n     register<JvmTestSuite>(\"testSofaRpc\") {\n       dependencies {\n+        implementation(project(\":instrumentation:sofa-rpc-5.4:library\"))",
+      "id": "PRRT_kwDODJKVX86czu4M",
+      "opened": "2026-08-27T12:11:39Z",
+      "path": "instrumentation/sofa-rpc-5.4/javaagent/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-08-28T07:19:43Z",
+          "body": "Yes. This dependency deliberately models application code that compiles against the published library facade while the agent-installed filter owns the pending state. The test does not cast any agent object to a library type: it only exchanges SOFA RPC request/response/filter types, and proves that the application-side facade reaches the shaded agent helper through the SOFA extension boundary. Without this dependency the test cannot compile the public API call that this PR adds.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3878674483"
+        }
+      ],
+      "reviewed": "71027b2c27fc5f57342a33c854027548a92d4ab3",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3871557130"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "Does this mean that the custom transport is buggy?",
+      "created": "2026-08-27T12:12:31Z",
+      "hunk": "@@ -35,6 +43,47 @@ public static SofaRpcTelemetryBuilder builder(OpenTelemetry openTelemetry) {\n     this.clientInstrumenter = clientInstrumenter;\n   }\n \n+  /**\n+   * Completes telemetry for an asynchronous client request when a custom transport bypasses the\n+   * standard SOFARPC callback path.",
+      "id": "PRRT_kwDODJKVX86czv0u",
+      "opened": "2026-08-27T12:12:31Z",
+      "path": "instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java",
+      "replies": [
+        {
+          "at": "2026-08-28T07:19:45Z",
+          "body": "No. The standard SOFA RPC path dispatches FilterChain.onAsyncResponse(), but a custom transport may own its future-completion callback and not dispatch through that chain. This PR makes that integration opt-in: such a transport can report its completion with the original request, rather than treating the transport as generally faulty.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3878674724"
+        },
+        {
+          "at": "2026-08-28T09:49:43Z",
+          "body": "I have a hard time following this logic. If you have customized the framework so that the filters stop working correctly then how come it is not a bug in your customization? I guess you could say that it isn't a bug since your app doesn't use filters and everything works correctly but stuff breaks when the agent is added. Have you considered reworking you customization instead so that it would correctly handle the filters? Have I misunderstood something?",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3879638764"
+        },
+        {
+          "at": "2026-09-02T08:32:20Z",
+          "body": "You are right — after inspecting the actual mPaaS runtime artifacts, I agree that this is a bug in the customization. In `sofa-rpc-alipay-all-5.9.2`, both `AlipayInvokerCallback` and `AlipayFutureInvokeCallback` omit `FilterChain.onAsyncResponse(...)` on their success and failure paths, while the standard `BoltFutureInvokeCallback` in `sofa-rpc-all-5.12.0` invokes it in both paths. This prevents all async-completion filters, including the OpenTelemetry client filter, from being notified.\n\nI will pursue fixing the custom callbacks to preserve the normal SOFA RPC filter lifecycle. I will also rework this PR to separate the generic early-callback race (async state is currently registered only after transport invocation returns) from the custom-transport bridge, and reconsider/remove the public `completeAsyncResponse(...)` facade accordingly. Thanks for pushing on this.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3912222183"
+        }
+      ],
+      "reviewed": "71027b2c27fc5f57342a33c854027548a92d4ab3",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3871562906"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "If the transport doesn't bother to invoke these filters then why should we do it here? Wouldn't be enough to just run our span ending code?",
+      "created": "2026-08-27T12:16:17Z",
+      "hunk": "@@ -35,6 +43,47 @@ public static SofaRpcTelemetryBuilder builder(OpenTelemetry openTelemetry) {\n     this.clientInstrumenter = clientInstrumenter;\n   }\n \n+  /**\n+   * Completes telemetry for an asynchronous client request when a custom transport bypasses the\n+   * standard SOFARPC callback path.\n+   *\n+   * <p>This method must be called with the same {@link SofaRequest} instance that was passed to the\n+   * client filter. It safely does nothing when the request has no pending asynchronous telemetry or\n+   * has already been completed.\n+   */\n+  public static void completeAsyncResponse(\n+      SofaRequest request, @Nullable SofaResponse response, @Nullable Throwable exception) {\n+    Filter filter = getClientFilter();",
+      "id": "PRRT_kwDODJKVX86cz0y6",
+      "opened": "2026-08-27T12:16:16Z",
+      "path": "instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java",
+      "replies": [
+        {
+          "at": "2026-08-28T07:19:47Z",
+          "body": "The facade invokes only onAsyncResponse() on the registered OpenTelemetry client filter, not invoke() or a FilterChain, so it does not rerun request processing. In javaagent mode the pending state belongs to the shaded helper; the extension is the compatible application-to-agent bridge needed to reach its exactly-once ending logic. In library-autoconfigure mode, when that extension is absent, the facade uses the same library implementation directly.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3878674923"
+        }
+      ],
+      "reviewed": "71027b2c27fc5f57342a33c854027548a92d4ab3",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3871592974"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "An alternative could be using `SofaRequest.setSofaResponseCallback` to wrap the existing callback end use that to end the span. Would that work?",
+      "created": "2026-08-27T12:19:10Z",
+      "hunk": "@@ -45,22 +50,24 @@ public SofaResponse invoke(FilterInvoker invoker, SofaRequest request) {\n       return invoker.invoke(request);\n     }\n     Context context = instrumenter.start(parentContext, sofaRpcRequest);\n+    boolean isAsync = isClientSide && request.isAsync();\n+    if (isAsync) {\n+      ASYNC_STATE_FIELD.set(request, new AsyncState(instrumenter, context, sofaRpcRequest));\n+    }\n \n     SofaResponse response;\n-    boolean isSynchronous = true;\n     try (Scope ignored = context.makeCurrent()) {\n       response = invoker.invoke(request);",
+      "id": "PRRT_kwDODJKVX86cz4eK",
+      "opened": "2026-08-27T12:19:09Z",
+      "path": "instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java",
+      "replies": [
+        {
+          "at": "2026-08-28T07:19:56Z",
+          "body": "I checked the SOFA RPC 5.4 client path: SofaRequest.setSofaResponseCallback() is consulted only for INVOKER_TYPE_CALLBACK. INVOKER_TYPE_FUTURE calls transport.asyncSend() and stores the ResponseFuture without invoking that callback, so wrapping it would not cover this PR’s async-future completion gap (and would also need to preserve an existing application callback).",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3878675712"
+        }
+      ],
+      "reviewed": "71027b2c27fc5f57342a33c854027548a92d4ab3",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3871615937"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "laurit"
+      },
+      "body": "In library instrumentation virtual field is basically a map from request to the attached data. If it is possible to attach the data to the request directly then that is usually preferable.",
+      "created": "2026-08-27T12:21:07Z",
+      "hunk": "@@ -18,11 +19,15 @@\n import io.opentelemetry.context.Context;\n import io.opentelemetry.context.Scope;\n import io.opentelemetry.instrumentation.api.instrumenter.Instrumenter;\n+import io.opentelemetry.instrumentation.api.util.VirtualField;\n+import java.net.InetSocketAddress;\n+import java.util.concurrent.atomic.AtomicBoolean;\n+import javax.annotation.Nullable;\n \n final class TracingFilter extends Filter {\n \n-  private static final String OTEL_CONTEXT_KEY = \"otel.context\";\n-  private static final String OTEL_REQUEST_KEY = \"otel.request\";\n+  private static final VirtualField<SofaRequest, AsyncState> ASYNC_STATE_FIELD =",
+      "id": "PRRT_kwDODJKVX86cz6zW",
+      "opened": "2026-08-27T12:21:07Z",
+      "path": "instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java",
+      "replies": [
+        {
+          "at": "2026-08-28T07:19:58Z",
+          "body": "Addressed in dc23be1. The detached state is now attached directly to the original SofaRequest under an internal key and removed after the winning completion. This avoids the VirtualField map while preserving other request properties; the tests now verify property cleanup.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3878675864"
+        }
+      ],
+      "reviewed": "71027b2c27fc5f57342a33c854027548a92d4ab3",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3871629975"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The unconditional property write can overwrite an application-owned value already stored under `otel.async.state`, and completion then removes that value. This contradicts the PR's compatibility guarantee that application request properties are not overwritten. Please preserve/restore a pre-existing value without clobbering later application updates, or use state storage that cannot collide with application properties, and cover the same-key case.",
+      "created": "2026-08-28T07:25:08Z",
+      "hunk": "@@ -45,22 +48,25 @@ public SofaResponse invoke(FilterInvoker invoker, SofaRequest request) {\n       return invoker.invoke(request);\n     }\n     Context context = instrumenter.start(parentContext, sofaRpcRequest);\n+    boolean isAsync = isClientSide && request.isAsync();\n+    if (isAsync) {\n+      request.addRequestProp(\n+          ASYNC_STATE_KEY, new AsyncState(instrumenter, context, sofaRpcRequest));",
+      "id": "PRRT_kwDODJKVX86dF1tO",
+      "opened": "2026-08-28T07:25:09Z",
+      "path": "instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java",
+      "replies": [
+        {
+          "at": "2026-08-28T08:24:04Z",
+          "body": "Good catch. I tried the request-property approach in dc23be1, but the CI SOFA Bolt FUTURE test showed that requestProps is serialized and failed with SerializationException for the tracing state. I reverted that approach in 4f14215 and restored VirtualField storage, which avoids both application-key collisions and request-wire serialization. The PR description now records this constraint.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3879075511"
+        }
+      ],
+      "reviewed": "dc23be108d0e318150142e4da0d887c063e97dee",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r3878707452"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "On SOFA RPC 5.4.0, calling this facade before `FilterChain` initializes caches the filter extension loader without the listener that populates the automatic consumer/provider filter maps. Later `FilterChain` initialization reuses that loader without installing its listener, so even a no-state completion call can disable automatic filters for subsequent RPCs. Preserve `FilterChain`'s loader-initialization ownership—for example, register the completion bridge during normal filter initialization—and add a fresh-JVM regression for completion before SOFA initialization.",
+      "created": "2026-12-18T18:30:42Z",
+      "hunk": "@@ -35,6 +43,47 @@ public static SofaRpcTelemetryBuilder builder(OpenTelemetry openTelemetry) {\n     this.clientInstrumenter = clientInstrumenter;\n   }\n \n+  /**\n+   * Completes telemetry for an asynchronous client request when a custom transport bypasses the\n+   * standard SOFARPC callback path.\n+   *\n+   * <p>This method must be called with the same {@link SofaRequest} instance that was passed to the\n+   * client filter. It safely does nothing when the request has no pending asynchronous telemetry or\n+   * has already been completed.\n+   */\n+  public static void completeAsyncResponse(\n+      SofaRequest request, @Nullable SofaResponse response, @Nullable Throwable exception) {\n+    Filter filter = getClientFilter();\n+    if (filter == null) {\n+      TracingFilter.completeAsyncRequest(request, response, exception);\n+      return;\n+    }\n+    filter.onAsyncResponse(null, request, response, exception);\n+  }\n+\n+  @Nullable\n+  private static Filter getClientFilter() {\n+    Filter cachedFilter = cachedClientFilter;\n+    if (cachedFilter != null) {\n+      return cachedFilter;\n+    }\n+\n+    synchronized (SofaRpcTelemetry.class) {\n+      cachedFilter = cachedClientFilter;\n+      if (cachedFilter != null) {\n+        return cachedFilter;\n+      }\n+\n+      ExtensionLoader<Filter> loader = ExtensionLoaderFactory.getExtensionLoader(Filter.class);",
+      "id": "PRRT_kwDODJKVX87GQxaf",
+      "opened": "2026-12-18T18:30:42Z",
+      "path": "instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/SofaRpcTelemetry.java",
+      "replies": [
+        {
+          "at": "2026-12-22T18:37:30Z",
+          "body": "Removed the proposed `completeAsyncResponse()` API and its extension loader lookup in 73805049. `FilterChain` retains ownership of loader initialization, so there's no longer a pre-initialization call to cover with a fresh-JVM test.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r5022112120"
+        }
+      ],
+      "reviewed": "2cb003c146b44d3a83546b0889bff761d37b62eb",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r4981655656"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "For generic FUTURE/CALLBACK calls in SOFA RPC 5.12.0, `invokeType` is resolved by [`ConsumerGenericFilter`](https://github.com/sofastack/sofa-rpc/blob/v5.12.0/remoting/remoting-bolt/src/main/java/com/alipay/sofa/rpc/filter/ConsumerGenericFilter.java) after the OpenTelemetry filter runs, so this check sees `isAsync()` as false. No completion state is installed, and telemetry ends on the placeholder response rather than transport completion, losing duration and later errors. Register completion state before delegation without treating the entry-time mode as final, reconcile synchronous completion after mode resolution, and cover delayed/error generic callbacks.",
+      "created": "2026-12-18T18:30:42Z",
+      "hunk": "@@ -42,22 +46,24 @@ public SofaResponse invoke(FilterInvoker invoker, SofaRequest request) {\n       return invoker.invoke(request);\n     }\n     Context context = instrumenter.start(parentContext, sofaRpcRequest);\n+    boolean isAsync = isClientSide && request.isAsync();\n+    if (isAsync) {\n+      ASYNC_STATE_FIELD.set(request, new AsyncState(instrumenter, context, sofaRpcRequest));",
+      "id": "PRRT_kwDODJKVX87GQxbX",
+      "opened": "2026-12-18T18:30:42Z",
+      "path": "instrumentation/sofa-rpc-5.4/library/src/main/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilter.java",
+      "replies": [
+        {
+          "at": "2026-12-22T18:37:30Z",
+          "body": "Fixed in 73805049. The client filter now registers completion state before delegation when the invocation type is unknown or async, then checks the resolved mode on return. `genericAsyncCallEndsOnFailure` holds the server response until after `$invoke` returns, verifies that no client span has ended, then checks for one failed client span and one duration measurement. The test passed on SOFA RPC 5.12.0.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r5022112090"
+        }
+      ],
+      "reviewed": "2cb003c146b44d3a83546b0889bff761d37b62eb",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r4981655748"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please remove this GC-only test and its unused helper/imports. It supplies `Context.root()` and detached metadata, so there is no carrier back-reference or cleanup-dependent lifetime to exercise. `.github/instructions/instrumentation-state.instructions.md:116–118` excludes GC tests for this case; forcing collection here adds allocation pressure without testing an additional lifecycle contract.",
+      "created": "2026-12-22T18:43:47Z",
+      "hunk": "@@ -0,0 +1,288 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.instrumentation.sofarpc.v5_4;\n+\n+import static java.util.Collections.singletonList;\n+import static org.assertj.core.api.Assertions.assertThat;\n+import static org.assertj.core.api.Assertions.assertThatThrownBy;\n+import static org.mockito.ArgumentMatchers.any;\n+import static org.mockito.ArgumentMatchers.eq;\n+import static org.mockito.ArgumentMatchers.isNull;\n+import static org.mockito.ArgumentMatchers.same;\n+import static org.mockito.Mockito.reset;\n+import static org.mockito.Mockito.times;\n+import static org.mockito.Mockito.verify;\n+import static org.mockito.Mockito.verifyNoInteractions;\n+import static org.mockito.Mockito.when;\n+\n+import com.alipay.sofa.rpc.common.RpcConstants;\n+import com.alipay.sofa.rpc.config.ConsumerConfig;\n+import com.alipay.sofa.rpc.core.request.SofaRequest;\n+import com.alipay.sofa.rpc.core.response.SofaResponse;\n+import com.alipay.sofa.rpc.filter.Filter;\n+import com.alipay.sofa.rpc.filter.FilterChain;\n+import com.alipay.sofa.rpc.filter.FilterInvoker;\n+import io.opentelemetry.context.Context;\n+import io.opentelemetry.instrumentation.api.instrumenter.Instrumenter;\n+import io.opentelemetry.instrumentation.test.utils.GcUtils;\n+import java.lang.ref.WeakReference;\n+import java.time.Duration;\n+import java.util.concurrent.CountDownLatch;\n+import java.util.concurrent.ExecutorService;\n+import java.util.concurrent.Executors;\n+import java.util.concurrent.Future;\n+import java.util.concurrent.atomic.AtomicReference;\n+import org.junit.jupiter.api.BeforeEach;\n+import org.junit.jupiter.api.Test;\n+import org.junit.jupiter.api.extension.ExtendWith;\n+import org.mockito.ArgumentCaptor;\n+import org.mockito.Mock;\n+import org.mockito.junit.jupiter.MockitoExtension;\n+\n+@ExtendWith(MockitoExtension.class)\n+class TracingFilterTest {\n+\n+  @Mock private Instrumenter<SofaRpcRequest, SofaResponse> instrumenter;\n+\n+  private ConsumerConfig<?> consumerConfig;\n+  private SofaRequest request;\n+  private SofaResponse response;\n+  private FilterInvoker invoker;\n+  private TracingFilter filter;\n+\n+  @BeforeEach\n+  void setUp() {\n+    filter = new TracingFilter(instrumenter, true);\n+    consumerConfig = new ConsumerConfig<>();\n+    consumerConfig.setInterfaceId(Runnable.class.getName());\n+    request = new SofaRequest().setInvokeType(RpcConstants.INVOKER_TYPE_FUTURE);\n+    response = new SofaResponse();\n+    Filter terminalFilter =\n+        new Filter() {\n+          @Override\n+          public SofaResponse invoke(FilterInvoker invoker, SofaRequest request) {\n+            return response;\n+          }\n+        };\n+    invoker = new FilterInvoker(terminalFilter, null, consumerConfig);\n+  }\n+\n+  @Test\n+  void completesAsyncRequestOnlyOnce() {\n+    startAsyncRequest();\n+\n+    filter.onAsyncResponse(consumerConfig, request, response, null);\n+    filter.onAsyncResponse(consumerConfig, request, response, null);\n+\n+    ArgumentCaptor<SofaRpcRequest> startRequestCaptor =\n+        ArgumentCaptor.forClass(SofaRpcRequest.class);\n+    verify(instrumenter).start(any(), startRequestCaptor.capture());\n+    ArgumentCaptor<SofaRpcRequest> endRequestCaptor = ArgumentCaptor.forClass(SofaRpcRequest.class);\n+    verify(instrumenter)\n+        .end(eq(Context.root()), endRequestCaptor.capture(), same(response), isNull());\n+    assertThat(endRequestCaptor.getValue())\n+        .isNotSameAs(startRequestCaptor.getValue())\n+        .isEqualTo(startRequestCaptor.getValue());\n+    assertThat(request.getRequestProps()).isNull();\n+  }\n+\n+  @Test\n+  void concurrentCompletionsEndOnlyOnce() throws Exception {\n+    startAsyncRequest();\n+\n+    int completionCount = 16;\n+    ExecutorService executor = Executors.newFixedThreadPool(completionCount);\n+    CountDownLatch ready = new CountDownLatch(completionCount);\n+    CountDownLatch start = new CountDownLatch(1);\n+    try {\n+      Future<?>[] futures = new Future<?>[completionCount];\n+      for (int i = 0; i < completionCount; i++) {\n+        futures[i] =\n+            executor.submit(() -> {\n+              ready.countDown();\n+              start.await();\n+              filter.onAsyncResponse(consumerConfig, request, response, null);\n+              return null;\n+            });\n+      }\n+\n+      ready.await();\n+      start.countDown();\n+      for (Future<?> future : futures) {\n+        future.get();\n+      }\n+    } finally {\n+      executor.shutdownNow();\n+    }\n+\n+    verify(instrumenter, times(1)).end(any(), any(), any(), any());\n+    assertThat(request.getRequestProps()).isNull();\n+  }\n+\n+  @Test\n+  void callbackBeforeInvokeReturnsCompletesRequest() {\n+    when(instrumenter.shouldStart(any(), any())).thenReturn(true);\n+    when(instrumenter.start(any(), any())).thenReturn(Context.root());\n+    // The test terminal invoker does not set up SOFA's own client tracer.\n+    consumerConfig.setFilter(singletonList(\"-consumerTracer\"));\n+    consumerConfig.setFilterRef(singletonList(filter));\n+    AtomicReference<FilterChain> chain = new AtomicReference<>();\n+    Filter callbackBeforeReturnFilter =\n+        new Filter() {\n+          @Override\n+          public SofaResponse invoke(FilterInvoker invoker, SofaRequest request) {\n+            chain.get().onAsyncResponse(consumerConfig, request, response, null);\n+            return new SofaResponse();\n+          }\n+        };\n+\n+    chain.set(\n+        FilterChain.buildConsumerChain(\n+            consumerConfig, new FilterInvoker(callbackBeforeReturnFilter, null, consumerConfig)));\n+    chain.get().invoke(request);\n+\n+    verify(instrumenter, times(1)).end(any(), any(), same(response), isNull());\n+    assertThat(request.getRequestProps()).isNull();\n+  }\n+\n+  @Test\n+  void callbackCompletionAndLaterInvokeFailureEndOnlyOnce() {\n+    IllegalStateException invokeFailure = new IllegalStateException(\"invoke failed\");\n+    when(instrumenter.shouldStart(any(), any())).thenReturn(true);\n+    when(instrumenter.start(any(), any())).thenReturn(Context.root());\n+    Filter callbackThenFailureFilter =\n+        new Filter() {\n+          @Override\n+          public SofaResponse invoke(FilterInvoker invoker, SofaRequest request) {\n+            filter.onAsyncResponse(consumerConfig, request, response, null);\n+            throw invokeFailure;\n+          }\n+        };\n+\n+    assertThatThrownBy(() ->\n+            filter.invoke(\n+                new FilterInvoker(callbackThenFailureFilter, null, consumerConfig), request))\n+        .isSameAs(invokeFailure);\n+\n+    verify(instrumenter, times(1)).end(any(), any(), same(response), isNull());\n+    assertThat(request.getRequestProps()).isNull();\n+  }\n+\n+  @Test\n+  void invokeFailureAndLaterCallbackEndOnlyOnce() {\n+    IllegalStateException invokeFailure = new IllegalStateException(\"invoke failed\");\n+    when(instrumenter.shouldStart(any(), any())).thenReturn(true);\n+    when(instrumenter.start(any(), any())).thenReturn(Context.root());\n+    Filter failureFilter =\n+        new Filter() {\n+          @Override\n+          public SofaResponse invoke(FilterInvoker invoker, SofaRequest request) {\n+            throw invokeFailure;\n+          }\n+        };\n+\n+    assertThatThrownBy(\n+            () -> filter.invoke(new FilterInvoker(failureFilter, null, consumerConfig), request))\n+        .isSameAs(invokeFailure);\n+    filter.onAsyncResponse(consumerConfig, request, response, null);\n+\n+    verify(instrumenter, times(1)).end(any(), any(), isNull(), same(invokeFailure));\n+    assertThat(request.getRequestProps()).isNull();\n+  }\n+\n+  @Test\n+  void asyncStateDoesNotModifyRequestProperties() {\n+    request.addRequestProp(\"existing\", \"value\");\n+\n+    startAsyncRequest();\n+    filter.onAsyncResponse(consumerConfig, request, response, null);\n+\n+    assertThat(request.getRequestProps())\n+        .containsOnlyKeys(\"existing\")\n+        .containsEntry(\"existing\", \"value\");\n+  }\n+\n+  @Test\n+  void asyncStateDoesNotRetainRequestCarrier() throws Exception {\n+    WeakReference<SofaRequest> requestReference = startUncompletedAsyncRequest();\n+\n+    GcUtils.awaitGc(requestReference, Duration.ofSeconds(10));",
+      "id": "PRRT_kwDODJKVX87Hu9ng",
+      "opened": "2026-12-22T18:43:48Z",
+      "path": "instrumentation/sofa-rpc-5.4/library/src/test/java/io/opentelemetry/instrumentation/sofarpc/v5_4/TracingFilterTest.java",
+      "replies": [
+        {
+          "at": "2026-12-22T19:27:04Z",
+          "body": "Removed `asyncStateDoesNotRetainRequestCarrier()`, its helper, and the unused imports in 8d7a2b82.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r5022730218"
+        }
+      ],
+      "reviewed": "73805049f9543b87657512c8bd7ca872a1ebd38b",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19511#discussion_r5022187613"
+    }
+  ]
+}

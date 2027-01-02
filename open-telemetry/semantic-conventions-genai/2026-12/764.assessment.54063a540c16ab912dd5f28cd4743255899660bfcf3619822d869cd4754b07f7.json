@@ -1,0 +1,176 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "45454eed9e3dc3dd42dbfa6502eb20b7a6f6274ce1824525e9724fa976118f98",
+  "input_digest": "54063a540c16ab912dd5f28cd4743255899660bfcf3619822d869cd4754b07f7",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/000f99d2d6180386da527bebcc3399d0b0f9ff31/docs/gen-ai/gen-ai-token-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/10e557eac1032730c6fd20a6f9a98e174b979b08/docs/gen-ai/gen-ai-token-metrics.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "> For the full reasoning behind this design, see\n> [Token metrics design](/docs/gen-ai/non-normative/token-metrics-design.md).\n\n### Metric: `gen_ai.client.inference.usage.input_tokens`",
+          "path": "docs/gen-ai/gen-ai-token-metrics.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/10e557eac1032730c6fd20a6f9a98e174b979b08/docs/gen-ai/gen-ai-token-metrics.md"
+        },
+        "reviewed": {
+          "excerpt": "> For the full reasoning behind this design, see\n> [Token metrics design](/docs/gen-ai/non-normative/token-metrics-design.md).\n\n[`gen_ai.agent.name`](/docs/registry/attributes/gen-ai.md#gen-ai-agent-name) on inference token\nmetrics identifies the agent that makes the inference request. Tokens used by agents it delegates\nto are reported under those agents' names.\n\n### Metric: `gen_ai.client.inference.usage.input_tokens`",
+          "path": "docs/gen-ai/gen-ai-token-metrics.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/000f99d2d6180386da527bebcc3399d0b0f9ff31/docs/gen-ai/gen-ai-token-metrics.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM68GGMQ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/000f99d2d6180386da527bebcc3399d0b0f9ff31/model/gen-ai/registry.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/10e557eac1032730c6fd20a6f9a98e174b979b08/model/gen-ai/registry.yaml"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    note: |\n      This attribute MUST have low cardinality. It is NOT RECOMMENDED to use\n      instrumentation-time constants, framework defaults, or type names such as \"StateGraph\". When no meaningful,\n      low-cardinality name is available, this attribute MUST NOT be captured by default.\n\n      Semantic conventions for individual Generative AI frameworks SHOULD document\n      how `gen_ai.agent.name` is recorded in the context of that framework.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/10e557eac1032730c6fd20a6f9a98e174b979b08/model/gen-ai/registry.yaml"
+        },
+        "reviewed": {
+          "excerpt": "    note: |\n      This attribute MUST have low cardinality. It is NOT RECOMMENDED to use\n      instrumentation-time constants, framework defaults, or type names such as \"StateGraph\". When no meaningful,\n      low-cardinality name is available, this attribute MUST NOT be captured by default.\n\n      On operations that invoke or create an agent or workflow (such as `invoke_agent`,\n      `invoke_workflow`, or `create_agent`), the value is the name of the agent or workflow being\n      invoked or created. On other operations (such as inference or tool execution), it is the name\n      of the agent that performs the operation; it SHOULD NOT be set when no agent performs the\n      operation.\n\n      Semantic conventions for individual Generative AI frameworks SHOULD document\n      how `gen_ai.agent.name` is recorded in the context of that framework.",
+          "path": "model/gen-ai/registry.yaml",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/000f99d2d6180386da527bebcc3399d0b0f9ff31/model/gen-ai/registry.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM68GO0_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/9a9ef49c7fdba4d0dab8e64b7702b1cf2c465818/docs/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/10e557eac1032730c6fd20a6f9a98e174b979b08/docs/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/1fcfebbc15c4a5c08e1125930be391e3529daa04"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "On operations where `gen_ai.agent.name` identifies the target (`invoke_agent`,\n`create_agent`, or A2A client spans), instrumentations MUST NOT populate it from\nouter context.\n\nEach language ecosystem SHOULD provide a shared API with two operations on\nOpenTelemetry Context:\n\n- Given a Context, return the current agent name, if any.\n- Given a Context and an optional agent name, return a Context with that name\n  set or cleared, preserving all other values.\n\nAgent instrumentations SHOULD use this API to set `gen_ai.agent.name` to the\nagent's name, or clear it when the agent has no name, for operations performed\nby that agent.",
+          "path": "docs/gen-ai/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/10e557eac1032730c6fd20a6f9a98e174b979b08/docs/gen-ai/README.md"
+        },
+        "reviewed": {
+          "excerpt": "On operations where `gen_ai.agent.name` identifies the target (`invoke_agent`,\n`create_agent`, or A2A client spans), instrumentations MUST NOT populate it from\nouter context. Instrumentation of a nested agent SHOULD replace the propagated\n`gen_ai.agent.name` with that agent's name, or clear it when the agent has no\nname, for operations it performs.",
+          "path": "docs/gen-ai/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/9a9ef49c7fdba4d0dab8e64b7702b1cf2c465818/docs/gen-ai/README.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM68jNww",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c1da07c37b5a6cafb63f5723df98a78e50754ff9/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/10e557eac1032730c6fd20a6f9a98e174b979b08/model/gen-ai/metrics.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/d373e3ac2c3c6714814e432c92f1296d4d830994"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  - id: metric_attributes.gen_ai.inference\n    visibility: internal\n    attributes:\n      - ref: gen_ai.agent.name\n        brief: >\n          The human-readable name of the agent that makes the inference request.\n          When agents are nested, this is the name of the innermost agent active\n          for that request. If that agent is unnamed, leave the attribute unset.\n        requirement_level:\n          conditionally_required: If available.",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/10e557eac1032730c6fd20a6f9a98e174b979b08/model/gen-ai/metrics.yaml"
+        },
+        "reviewed": {
+          "excerpt": "  - id: metric_attributes.gen_ai.inference\n    visibility: internal\n    attributes:\n      - ref: gen_ai.agent.name\n        brief: The human-readable name of the agent that makes the inference request.\n        requirement_level:\n          conditionally_required: If available.",
+          "path": "model/gen-ai/metrics.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/c1da07c37b5a6cafb63f5723df98a78e50754ff9/model/gen-ai/metrics.yaml"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM6_gTDB",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c1da07c37b5a6cafb63f5723df98a78e50754ff9/docs/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/10e557eac1032730c6fd20a6f9a98e174b979b08/docs/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c1da07c37b5a6cafb63f5723df98a78e50754ff9/docs/gen-ai/gen-ai-token-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/10e557eac1032730c6fd20a6f9a98e174b979b08/docs/gen-ai/gen-ai-token-metrics.md"
+      ],
+      "id": "PRRT_kwDOSUeMrM6_gwRA",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5ead2d45d35a8ffce89013ec01cd1896c0fa306a/reference/scenarios/openai-agents/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/10e557eac1032730c6fd20a6f9a98e174b979b08/reference/scenarios/openai-agents/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/87be4c2b2dbfa81932bbe542df7bec09cda58ae3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "_operation_input_tokens = _reference_meter.create_histogram(\n    \"gen_ai.client.inference.operation.input_tokens\",\n    unit=\"{token}\",\n    description=\"The number of input (prompt) tokens used per inference operation.\",\n    explicit_bucket_boundaries_advisory=_TOKEN_USAGE_BUCKETS,\n)\n_operation_output_tokens = _reference_meter.create_histogram(\n    \"gen_ai.client.inference.operation.output_tokens\",\n    unit=\"{token}\",\n    description=\"The number of output (completion) tokens used per inference operation.\",\n    explicit_bucket_boundaries_advisory=_TOKEN_USAGE_BUCKETS,\n)",
+          "path": "reference/scenarios/openai-agents/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/10e557eac1032730c6fd20a6f9a98e174b979b08/reference/scenarios/openai-agents/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "_operation_input_tokens = _reference_meter.create_histogram(\n    \"gen_ai.client.inference.operation.input_tokens\",\n    unit=\"{token}\",\n    description=\"The number of input (prompt) tokens used per inference operation.\",\n)\n_operation_output_tokens = _reference_meter.create_histogram(\n    \"gen_ai.client.inference.operation.output_tokens\",\n    unit=\"{token}\",\n    description=\"The number of output (completion) tokens used per inference operation.\",\n)",
+          "path": "reference/scenarios/openai-agents/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/5ead2d45d35a8ffce89013ec01cd1896c0fa306a/reference/scenarios/openai-agents/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7Ar4lV",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/5ead2d45d35a8ffce89013ec01cd1896c0fa306a/reference/scenarios/openai-agents/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/10e557eac1032730c6fd20a6f9a98e174b979b08/reference/scenarios/openai-agents/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/87be4c2b2dbfa81932bbe542df7bec09cda58ae3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "            if captured_finish_reasons:\n                agent_span.set_attribute(\"gen_ai.response.finish_reasons\", captured_finish_reasons[-1])",
+          "path": "reference/scenarios/openai-agents/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/10e557eac1032730c6fd20a6f9a98e174b979b08/reference/scenarios/openai-agents/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "            if captured_responses:\n                last_response = captured_responses[-1]\n                finish_reasons = [\n                    getattr(choice, \"finish_reason\", None) or \"error\"\n                    for choice in getattr(last_response, \"choices\", []) or []\n                ]\n                if finish_reasons:\n                    agent_span.set_attribute(\"gen_ai.response.finish_reasons\", finish_reasons)",
+          "path": "reference/scenarios/openai-agents/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/5ead2d45d35a8ffce89013ec01cd1896c0fa306a/reference/scenarios/openai-agents/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7Ar4mP",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

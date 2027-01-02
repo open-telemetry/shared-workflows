@@ -1,0 +1,183 @@
+{
+  "head": "e7207b498024da2046291a0b2433ce0f75dcebf4",
+  "merge": "7f2c428282ee41f986bfa392fce25d3706f078c7",
+  "merged": "2026-12-09T16:51:58Z",
+  "missing_roots": 0,
+  "number": 769,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The system-instruction fixtures only test `_OTHER` with `type_original`, so they cannot catch a regression that lets the generic fallback accept its omission. The tool-definition fixtures have the same gap for `OtherToolDefinition` at `docs/gen-ai/non-normative/models.py:575-577`. Add `{\"type\": \"_OTHER\"}` cases for both schemas and regenerate the rejection snapshots.",
+      "created": "2026-11-29T19:59:13Z",
+      "hunk": "@@ -343,23 +408,17 @@ class GenericPart(BaseModel):\n # add other system instruction part types once there is an existing\n # provider with non-text system instructions.\n class GenericSystemInstructionPart(GenericPart):\n-    \"\"\"\n-    Fallback for consumers when a message part has a `type` not defined by this\n-    version of semantic conventions. When the instrumented API sends or returns\n-    content that none of the defined part types fit, record the part keeping\n-    the provider's fields. Consumers SHOULD expect parts with `type` values\n-    they don't recognize, including provider-specific parts and part types\n-    added in newer versions of semantic conventions.\n-    \"\"\"\n+    __doc__ = GenericPart.__doc__\n \n     type: str = Field(\n         description=GenericPart.model_fields[\"type\"].description,\n-        json_schema_extra=_not_known_types(TextPart),\n+        json_schema_extra=_not_known_types(Union[TextPart, OtherPart]),",
+      "id": "PRRT_kwDOSUeMrM69RstO",
+      "opened": "2026-11-29T19:59:13Z",
+      "path": "docs/gen-ai/non-normative/models.py",
+      "replies": [
+        {
+          "at": "2026-11-29T20:15:22Z",
+          "body": "Addressed in https://github.com/open-telemetry/semantic-conventions-genai/pull/769/commits/47d0c6ec400c9f6f36ad68d2fb0e059ae822f36b",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/769#discussion_r4732988597"
+        }
+      ],
+      "reviewed": "bc425bb369471b51e2b7bec88f3d6cc5786fbc75",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/769#discussion_r4732932949"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "No reference scenario records an `_OTHER` part in `gen_ai.system_instructions`, so this addition lacks evidence that a library exposes such a system-instruction value. Add a scenario that reads the original type from an SDK system-instruction argument or result, or omit this variant until a library can demonstrate it.",
+      "created": "2026-11-29T19:59:13Z",
+      "hunk": "@@ -343,23 +408,17 @@ class GenericPart(BaseModel):\n # add other system instruction part types once there is an existing\n # provider with non-text system instructions.\n class GenericSystemInstructionPart(GenericPart):\n-    \"\"\"\n-    Fallback for consumers when a message part has a `type` not defined by this\n-    version of semantic conventions. When the instrumented API sends or returns\n-    content that none of the defined part types fit, record the part keeping\n-    the provider's fields. Consumers SHOULD expect parts with `type` values\n-    they don't recognize, including provider-specific parts and part types\n-    added in newer versions of semantic conventions.\n-    \"\"\"\n+    __doc__ = GenericPart.__doc__\n \n     type: str = Field(\n         description=GenericPart.model_fields[\"type\"].description,\n-        json_schema_extra=_not_known_types(TextPart),\n+        json_schema_extra=_not_known_types(Union[TextPart, OtherPart]),\n     )\n \n \n SystemInstructionPart = Union[\n     TextPart,\n+    OtherPart,",
+      "id": "PRRT_kwDOSUeMrM69Rstc",
+      "opened": "2026-11-29T19:59:13Z",
+      "path": "docs/gen-ai/non-normative/models.py",
+      "replies": [
+        {
+          "at": "2026-11-29T20:15:25Z",
+          "body": "Addressed in https://github.com/open-telemetry/semantic-conventions-genai/pull/769/commits/47d0c6ec400c9f6f36ad68d2fb0e059ae822f36b",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/769#discussion_r4732988793"
+        }
+      ],
+      "reviewed": "bc425bb369471b51e2b7bec88f3d6cc5786fbc75",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/769#discussion_r4732932972"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "aabmass"
+      },
+      "body": "Should we keep `type_original` optional in the schema and enforce it as a producer SHOULD in the docs, matching #688? For protobuf/oneof providers (e.g., an unrecognized or empty Gemini `Part`), a client SDK may not have a type name string to emit without fabricating `\"\"`, and `_not_known_types` already keeps wrong-typed `_OTHER` payloads from falling through to `GenericPart`.",
+      "created": "2026-11-30T21:34:00Z",
+      "hunk": "@@ -280,16 +343,20 @@ class UriPart(BaseModel):\n     model_config = ConfigDict(extra=\"allow\")\n \n \n-def _not_known_types(known: Any) -> dict[str, Any]:\n-    \"\"\"Build a `{\"not\": {\"enum\": [...]}}` schema constraint from Literal `type` fields in `known`.\"\"\"\n-    models = get_args(known) or (known,)\n-    return {\n-        \"not\": {\n-            \"enum\": [\n-                get_args(m.model_fields[\"type\"].annotation)[0] for m in models\n-            ]\n-        }\n-    }\n+class OtherPart(BaseModel):\n+    \"\"\"\n+    Represents a message part that semantic conventions don't document. See\n+    [Undocumented types](/docs/gen-ai/gen-ai-spans.md#undocumented-types).\n+    \"\"\"\n+\n+    type: Literal[\"_OTHER\"] = Field(\n+        description=\"Set to `_OTHER` for a part type that semantic conventions don't document.\"\n+    )\n+    type_original: str = Field(",
+      "id": "PRRT_kwDOSUeMrM69vrDy",
+      "opened": "2026-12-02T05:04:02Z",
+      "path": "docs/gen-ai/non-normative/models.py",
+      "replies": [
+        {
+          "at": "2026-12-03T01:18:18Z",
+          "body": "`type_original` is the only hint about what the part is, so it stays required. When the library doesn't expose a type (e.g. google-genai drops unknown fields and returns an empty `Part`), instrumentation falls back to the fully qualified object type name - added that to the spec text.\n",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/769#discussion_r4778537026"
+        }
+      ],
+      "reviewed": "47d0c6ec400c9f6f36ad68d2fb0e059ae822f36b",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/769#discussion_r4745816453"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "aabmass"
+      },
+      "body": "Since the real Gemini API rejects non-text `system_instruction` parts (and `model_dump(exclude_none=True)` emits Python's `executable_code` rather than the wire key `executableCode`), this scenario relies on the mock server ignoring `systemInstruction`. Would AWS Bedrock Converse (`cachePoint` or `guardContent` in `system` in `aws-bedrock/scenario.py`) be a better fit for demonstrating an `_OTHER` system instruction part?",
+      "created": "2026-11-30T21:34:01Z",
+      "hunk": "@@ -349,6 +349,69 @@ def run_chat():\n         print(f\"    -> {response.text[:60]}\")\n \n \n+def run_chat_system_instruction_parts():\n+    \"\"\"Scenario: chat with a system instruction that has a part semantic conventions don't document.\n+\n+    The Gemini API accepts only text system instructions, but the SDK type takes any\n+    `Content`. The non-text part is recorded as `_OTHER` with its SDK field name as\n+    `type_original` and without content.\n+    \"\"\"\n+    from google import genai\n+    from google.genai import types\n+\n+    print(\"  [chat_system_instruction_parts] system instruction with an undocumented part\")\n+    client = genai.Client(\n+        api_key=\"mock-key\",\n+        http_options=types.HttpOptions(\n+            base_url=MOCK_BASE_URL,\n+            api_version=\"v1beta\",\n+        ),\n+    )\n+    request_model = \"gemini-2.0-flash\"\n+    system_instruction = types.Content(\n+        parts=[\n+            types.Part(text=\"You are a helpful bot.\"),\n+            types.Part(executable_code=types.ExecutableCode(language=\"PYTHON\", code=\"print('hello')\")),",
+      "id": "PRRT_kwDOSUeMrM69vrFW",
+      "opened": "2026-12-02T05:04:02Z",
+      "path": "reference/scenarios/google-genai/scenario.py",
+      "replies": [
+        {
+          "at": "2026-12-03T01:18:20Z",
+          "body": "The SDK accepts any `Content` as `system_instruction`, so instrumentation sees this part and has to record it - it runs before the request is sent, so whether the API accepts it doesn't change what's recorded. Added the Bedrock `cachePoint` system block as a second example.\n",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/769#discussion_r4778537236"
+        }
+      ],
+      "reviewed": "47d0c6ec400c9f6f36ad68d2fb0e059ae822f36b",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/769#discussion_r4745816626"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "aabmass"
+      },
+      "body": "Looks like a copy-paste from `OtherServerToolCallResponse` - `OtherServerToolCall` is only for calls, so `web_search_tool_result` doesn't fit here (e.g. `server_tool_use` for Anthropic).\n\n```suggestion\n        description=\"The provider's type of the call block, for example `code_interpreter_call` or `server_tool_use`.\",\n```",
+      "created": "2026-11-30T21:34:02Z",
+      "hunk": "@@ -91,34 +91,97 @@ class ToolCallResponsePart(BaseModel):\n     model_config = ConfigDict(extra=\"allow\")\n \n \n+def _not_known_types(known: Any) -> dict[str, Any]:\n+    \"\"\"Build a `{\"not\": {\"enum\": [...]}}` schema constraint from Literal `type` fields in `known`.\"\"\"\n+    models = get_args(known) or (known,)\n+    return {\n+        \"not\": {\n+            \"enum\": [\n+                get_args(m.model_fields[\"type\"].annotation)[0] for m in models\n+            ]\n+        }\n+    }\n+\n+\n+class OtherServerToolCall(BaseModel):\n+    \"\"\"\n+    Represents a server tool call with a type that semantic conventions don't\n+    document. See\n+    [Undocumented types](/docs/gen-ai/gen-ai-spans.md#undocumented-types).\n+    \"\"\"\n+\n+    type: Literal[\"_OTHER\"] = Field(\n+        description=\"Set to `_OTHER` for a server tool type that semantic conventions don't document.\"\n+    )\n+    type_original: str = Field(\n+        description=\"The provider's type of the call or result block, for example `code_interpreter_call` or `web_search_tool_result`.\",",
+      "id": "PRRT_kwDOSUeMrM69vrHi",
+      "opened": "2026-12-02T05:04:02Z",
+      "path": "docs/gen-ai/non-normative/models.py",
+      "replies": [
+        {
+          "at": "2026-12-03T01:18:24Z",
+          "body": "Fixed, thanks!\n",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/769#discussion_r4778537702"
+        }
+      ],
+      "reviewed": "47d0c6ec400c9f6f36ad68d2fb0e059ae822f36b",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/769#discussion_r4745816873"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "aabmass"
+      },
+      "body": "Changing this to `_OTHER` drops the only test case for `GenericToolDefinition` omitting `name`, since `OtherToolDefinition` doesn't define `name` and the other generic tool fixtures both set it. Maybe keep a generic entry without `name` here (e.g. `{ \"type\": \"anthropic.web_search\" }`), since `tool-definitions-other-tool.yaml` already covers `_OTHER`?",
+      "created": "2026-11-30T21:34:03Z",
+      "hunk": "@@ -3,7 +3,7 @@ description: Every tool definition needs a `type` discriminator, while `name` is\n schema: gen-ai-tool-definitions.json\n document: [\n   { \"type\": \"function\", \"description\": \"no name\" },\n-  { \"type\": \"web_search\" },\n+  { \"type\": \"_OTHER\", \"type_original\": \"web_search\" },",
+      "id": "PRRT_kwDOSUeMrM69vrKX",
+      "opened": "2026-12-02T05:04:02Z",
+      "path": "docs/gen-ai/non-normative/tests/cases/tool-definitions-optional-fields.yaml",
+      "replies": [
+        {
+          "at": "2026-12-03T01:18:26Z",
+          "body": "Fixed, thanks!\n",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/769#discussion_r4778537922"
+        }
+      ],
+      "reviewed": "47d0c6ec400c9f6f36ad68d2fb0e059ae822f36b",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/769#discussion_r4745817162"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "aabmass"
+      },
+      "body": "Some provider APIs rely on the json key instead of a separate `type` field for discriminating the union (e.g. Gemini `Part` or Bedrock `SystemContentBlock`). Do we want to provide guidance on if `type_original` should use \n1. the provider API's wire field name (e.g. `executableCode` or `cachePoint`) or \n2. a language SDK's casing (e.g. `executable_code`)?",
+      "created": "2026-11-30T21:34:04Z",
+      "hunk": "@@ -535,6 +535,23 @@ a byte array, not a string.\n Instrumentation MAY provide a configuration option allowing to truncate properties\n such as individual message contents, preserving JSON structure.\n \n+##### Undocumented types\n+\n+Semantic conventions for individual providers SHOULD document custom message\n+parts, tool definitions, and server tool calls and responses the provider\n+supports, with `type` prefixed by `gen_ai.provider.name` (for example\n+`anthropic.search_result`).\n+\n+Message parts, tool definitions, and server tool calls and responses that\n+semantic conventions don't document SHOULD be recorded with `type` set to\n+`_OTHER` and `type_original` set to the provider's type (for example",
+      "id": "PRRT_kwDOSUeMrM69vrMy",
+      "opened": "2026-12-02T05:04:02Z",
+      "path": "docs/gen-ai/gen-ai-spans.md",
+      "replies": [
+        {
+          "at": "2026-12-03T01:18:22Z",
+          "body": "`_OTHER` is for data we don't know the shape of, so we can't make it consistent across languages. `type_original` is whatever type the library reports, or the fully qualified object type as a fallback.\n",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/769#discussion_r4778537494"
+        },
+        {
+          "at": "2026-12-03T01:23:28Z",
+          "body": "Clarified that the over-the-wire value is preferred - this resolves language inconsistencies to the extent we can.\n",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/769#discussion_r4778578427"
+        }
+      ],
+      "reviewed": "47d0c6ec400c9f6f36ad68d2fb0e059ae822f36b",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/769#discussion_r4745817409"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The fully qualified object-type fallback has no reference demonstration. All current `type_original` emissions use explicit provider types or SDK union-field names, including the new Google scenario. Add a real SDK input or output without a reported type and derive its qualified class name, or omit this fallback until a library demonstrates it.",
+      "created": "2026-12-03T01:26:18Z",
+      "hunk": "@@ -535,6 +535,20 @@ a byte array, not a string.\n Instrumentation MAY provide a configuration option allowing to truncate properties\n such as individual message contents, preserving JSON structure.\n \n+##### Undocumented types\n+\n+Semantic conventions for individual providers SHOULD document custom message\n+parts, tool definitions, and server tool calls and responses the provider\n+supports, with `type` prefixed by `gen_ai.provider.name` (for example\n+`anthropic.search_result`).\n+\n+Message parts, tool definitions, and server tool calls and responses that\n+semantic conventions don't document SHOULD be recorded with `type` set to\n+`_OTHER` and `type_original` set to the type reported by the provider library\n+(for example `search_result`) or, when the library doesn't report one, the\n+fully qualified name of the object's type (for example\n+`google.genai.types.Part`). Their other fields have no stability guarantees.",
+      "id": "PRRT_kwDOSUeMrM6-7WSG",
+      "opened": "2026-12-03T01:26:19Z",
+      "path": "docs/gen-ai/gen-ai-spans.md",
+      "replies": [
+        {
+          "at": "2026-12-03T01:35:08Z",
+          "body": "Added scenario in https://github.com/open-telemetry/semantic-conventions-genai/pull/769/commits/e7207b498024da2046291a0b2433ce0f75dcebf4\n",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/769#discussion_r4778664226"
+        }
+      ],
+      "reviewed": "10e86d2605565106b612a5cce642e08fe9cdcd6b",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/769#discussion_r4778598343"
+    }
+  ]
+}

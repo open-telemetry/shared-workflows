@@ -1,0 +1,25 @@
+{
+  "head": "3fe4e23d3fe459dd178a00883075b973b49c9b77",
+  "merge": "712d3935a0b46bc8e9f0dc7e1c2fb378f46b0e95",
+  "merged": "2026-12-15T04:39:41Z",
+  "missing_roots": 0,
+  "number": 680,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n- Keep provider-specific protocol assertions in single-provider test functions.\n```",
+      "created": "2026-12-15T04:20:40Z",
+      "hunk": "@@ -12,7 +12,7 @@ applyTo: \"tools/gen-ai/mock-server/**\"\n \n - Provider tests reuse common assertions for shared behavior.\n \n-- Keep provider-specific protocol assertions in single-provider test functions.\n+- Keep provider-specific protocol checks, including response-envelope extraction, in single-provider test functions.",
+      "id": "PRRT_kwDOTuzK5c7EMmw-",
+      "opened": "2026-12-15T04:20:40Z",
+      "path": ".github/instructions/gen-ai-mock-server.instructions.md",
+      "replies": [],
+      "reviewed": "4b6416ab2782ee276338bc67d229e2a3cee85624",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/680#discussion_r4924211213"
+    }
+  ]
+}

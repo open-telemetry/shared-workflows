@@ -1,0 +1,73 @@
+{
+  "head": "f22ce08d545eb35dbb10f4565460994c8d667357",
+  "merge": "7f171255854a3d2e6b25a102b5627236ddf0f803",
+  "merged": "2026-12-21T19:58:56Z",
+  "missing_roots": 0,
+  "number": 714,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This test raises before Weaver runs and only verifies flag strings, so dependency lookup—the behavior that makes removing the filters safe—remains untested. Add a live-check regression with local registry/dependency fixtures asserting that dependency-only span and resource attributes avoid `missing_attribute`, while an unknown attribute still produces it. Also retain the reported v1-registry compatibility check as a regression test.",
+      "created": "2026-12-19T04:26:32Z",
+      "hunk": "@@ -325,6 +325,28 @@ def construct(**kwargs: object) -> None:\n     assert len(ports) == 3\n \n \n+def test_weaver_searches_dependency_attributes(\n+    directory: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch\n+) -> None:\n+    pytest.importorskip(\"opentelemetry.test.weaver_live_check\")\n+\n+    received: dict[str, object] = {}\n+\n+    def construct(**kwargs: object) -> None:\n+        received.update(kwargs)\n+        raise RuntimeError(\"weaver configured\")\n+\n+    monkeypatch.setattr(\n+        \"opentelemetry.test.weaver_live_check.WeaverLiveCheck\", construct\n+    )\n+\n+    with pytest.raises(RuntimeError, match=\"weaver configured\"):\n+        session(directory, tmp_path / \"data.json\").run(\"inference\")\n+\n+    extra_args = cast(\"list[str]\", received[\"extra_args\"])\n+    assert {\"--v2\", \"--search-all-attributes\"} <= set(extra_args)",
+      "id": "PRRT_kwDOTuzK5c7GbMel",
+      "opened": "2026-12-19T04:26:33Z",
+      "path": "tools/runner/tests/test_session.py",
+      "replies": [
+        {
+          "at": "2026-12-19T04:49:56Z",
+          "body": "The flag test was dropped. If the flags go away, the committed scenario data no longer matches and the coverage-freshness check fails.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/714#discussion_r4986256436"
+        }
+      ],
+      "reviewed": "70944194701710ca35414ea10ef070d84727f87d",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/714#discussion_r4986173105"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please regenerate and commit the affected scenario `data.json` files with these flags in this PR. For example, `scenarios/gen-ai/python/bedrock/opentelemetry-botocore/data.json:163–179` still records `missing_attribute` for `rpc.service` and `rpc.system`, which dependency lookup now resolves. The coverage-freshness check in `.github/workflows/runner-scenarios.yml:243–251` rejects generated-file changes even with `--report-only`, so deferring regeneration makes Runner fail.",
+      "created": "2026-12-19T04:37:34Z",
+      "hunk": "@@ -231,6 +231,8 @@ def start_weaver(policies: list[str]) -> WeaverLiveCheck:\n                 # Weaver binds OTLP/HTTP on 4318 unless told otherwise.\n                 extra_args=[\n                     f\"--otlp-http-port={http_port}\",\n+                    \"--v2\",\n+                    \"--search-all-attributes\",",
+      "id": "PRRT_kwDOTuzK5c7GbSCT",
+      "opened": "2026-12-19T04:37:35Z",
+      "path": "tools/runner/src/opentelemetry/conformance/_session.py",
+      "replies": [
+        {
+          "at": "2026-12-19T04:49:57Z",
+          "body": "Regenerated in f22ce08d.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/714#discussion_r4986256501"
+        }
+      ],
+      "reviewed": "bf77d715b6fe7ba8cb6c19fb5744d256f9d36b91",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/714#discussion_r4986210523"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The updated policy tests filter their results to custom policy IDs, so they never assert that dependency-only attributes stop producing `missing_attribute`; they would still pass if dependency lookup regressed. Please add a regression test covering core attributes on GenAI spans and resources, a genuinely unknown attribute that must still be reported, and the stated v1-registry compatibility. The runner already tests Weaver argument construction in `tools/runner/tests/test_session.py`, but neither new flag is asserted there either.",
+      "created": "2026-12-19T04:37:35Z",
+      "hunk": "@@ -231,6 +231,8 @@ def start_weaver(policies: list[str]) -> WeaverLiveCheck:\n                 # Weaver binds OTLP/HTTP on 4318 unless told otherwise.\n                 extra_args=[\n                     f\"--otlp-http-port={http_port}\",\n+                    \"--v2\",\n+                    \"--search-all-attributes\",",
+      "id": "PRRT_kwDOTuzK5c7GbSCk",
+      "opened": "2026-12-19T04:37:35Z",
+      "path": "tools/runner/src/opentelemetry/conformance/_session.py",
+      "replies": [
+        {
+          "at": "2026-12-19T04:49:58Z",
+          "body": "The scenario data is the regression test here. It records `missing_attribute` findings per run, and the freshness check fails if dependency lookup changes what's reported. That includes the core-registry (v1) domains, whose data didn't change with the flags.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/714#discussion_r4986256568"
+        }
+      ],
+      "reviewed": "bf77d715b6fe7ba8cb6c19fb5744d256f9d36b91",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/714#discussion_r4986210548"
+    }
+  ]
+}

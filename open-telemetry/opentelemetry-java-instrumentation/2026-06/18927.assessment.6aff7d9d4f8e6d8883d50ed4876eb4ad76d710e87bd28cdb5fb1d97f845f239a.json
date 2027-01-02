@@ -1,0 +1,63 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e6882a12f0e4fbb625c027a4ac0ebf527b9ed41086aaea1bae9db4786ef6ac95",
+  "input_digest": "6aff7d9d4f8e6d8883d50ed4876eb4ad76d710e87bd28cdb5fb1d97f845f239a",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfe90dfbf003013bccf31cf8da00d17957f2fa95/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfe90dfbf003013bccf31cf8da00d17957f2fa95/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/58763007748f9b2b65bf1e494a25787ae371a40f/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/58763007748f9b2b65bf1e494a25787ae371a40f/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        Arguments.of(\n            \"create table users (password VARCHAR(255))\",\n            expect(\n                \"create table users (password VARCHAR(?))\",\n                \"CREATE table\",\n                \"users\",\n                \"create table users\")),",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/58763007748f9b2b65bf1e494a25787ae371a40f/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "        Arguments.of(\n            \"create table users (password VARCHAR(255))\",\n            expect(\n                \"create table users (password VARCHAR(?))\",\n                \"CREATE\",\n                \"users\",\n                \"CREATE table users\")),",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfe90dfbf003013bccf31cf8da00d17957f2fa95/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86HoOmE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfe90dfbf003013bccf31cf8da00d17957f2fa95/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfe90dfbf003013bccf31cf8da00d17957f2fa95/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/58763007748f9b2b65bf1e494a25787ae371a40f/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/58763007748f9b2b65bf1e494a25787ae371a40f/instrumentation-api-incubator/src/main/jflex/SqlSanitizer.jflex"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        Arguments.of(\n            \"alter table users ADD COLUMN password VARCHAR(255)\",\n            expect(\n                \"alter table users ADD COLUMN password VARCHAR(?)\",\n                \"ALTER table\",\n                \"users\",\n                \"alter table users\")),",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/58763007748f9b2b65bf1e494a25787ae371a40f/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "        Arguments.of(\n            \"alter table users ADD COLUMN password VARCHAR(255)\",\n            expect(\n                \"alter table users ADD COLUMN password VARCHAR(?)\",\n                \"ALTER\",\n                \"users\",\n                \"ALTER table users\")),",
+          "path": "instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfe90dfbf003013bccf31cf8da00d17957f2fa95/instrumentation-api-incubator/src/test/java/io/opentelemetry/instrumentation/api/incubator/semconv/db/SqlQueryAnalyzerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86HoOmP",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

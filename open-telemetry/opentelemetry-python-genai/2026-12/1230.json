@@ -1,0 +1,190 @@
+{
+  "head": "229206a14c6ae0b260c959ef74c06bc5435480d1",
+  "merge": "51bbdfafdabece50236d71ae8bfaceda2a5d41ac",
+  "merged": "2026-12-21T20:38:38Z",
+  "missing_roots": 0,
+  "number": 1230,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "“No span on either side” contradicts README lines 126–129, which describe a CLI span covering the control-protocol round trip. Please distinguish the missing tool-body span from that CLI span so the release notes do not imply that SDK MCP calls have no tracing visibility.",
+      "created": "2026-12-10T18:11:23Z",
+      "hunk": "@@ -0,0 +1 @@\n+Document the environment variables that turn on Claude Code's built-in tracing, and note that SDK MCP tools get no span on either side.",
+      "id": "PRRT_kwDOSbspP87Ceuoi",
+      "opened": "2026-12-10T18:11:24Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/.changelog/1230.changed",
+      "replies": [],
+      "reviewed": "cdaea58c402735efb5018d8413b9b85d1db66019",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1230#discussion_r4876948873"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This PR documents existing behavior without changing what the package emits. `CONTRIBUTING.md:130` directs pure documentation changes to use the `Skip Changelog` label. Drop this fragment and use that label instead.",
+      "created": "2026-12-17T09:28:32Z",
+      "hunk": "@@ -0,0 +1 @@\n+Document the environment variables that turn on Claude Code's built-in tracing, and that a span the CLI emits for an SDK MCP tool covers only the control-protocol round trip.",
+      "id": "PRRT_kwDOSbspP87FeyYr",
+      "opened": "2026-12-17T09:28:34Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/.changelog/1230.changed",
+      "replies": [
+        {
+          "at": "2026-12-17T09:38:31Z",
+          "body": "Removed .changelog/1230.changed and asked for the Skip Changelog label on the PR.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1230#discussion_r4960060191"
+        }
+      ],
+      "reviewed": "1ef535d38e38b788dd5c5645abb207c1f24da606",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1230#discussion_r4959943413"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Pasting these assignments into a shell does not export newly set variables, so a Python SDK process started afterward won't see them. Use `export` here, as in the content-capture example above, to make the process-environment example work as written.",
+      "created": "2026-12-17T09:28:33Z",
+      "hunk": "@@ -101,6 +101,18 @@ The Claude Code CLI used by ``claude-agent-sdk`` ships its own\n disabled by default. When it's enabled, this instrumentation doesn't report\n ``query()`` calls to avoid duplicate spans.\n \n+Traces stay off until all three switches are set::\n+\n+    CLAUDE_CODE_ENABLE_TELEMETRY=1\n+    CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1\n+    OTEL_TRACES_EXPORTER=otlp",
+      "id": "PRRT_kwDOSbspP87FeyZo",
+      "opened": "2026-12-17T09:28:34Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+      "replies": [
+        {
+          "at": "2026-12-17T09:38:34Z",
+          "body": "Done — added export to the three variables, matching the content-capture example.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1230#discussion_r4960060772"
+        }
+      ],
+      "reviewed": "1ef535d38e38b788dd5c5645abb207c1f24da606",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1230#discussion_r4959943518"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "With both telemetry flags set, an empty `OTEL_TRACES_EXPORTER` is treated as unset, but an unsupported exporter name can suppress this package's `query()` spans without producing CLI spans. Tell readers to use a supported exporter and clarify that unset, empty, and `none` values do not enable built-in tracing.",
+      "created": "2026-12-17T09:28:33Z",
+      "hunk": "@@ -101,6 +101,18 @@ The Claude Code CLI used by ``claude-agent-sdk`` ships its own\n disabled by default. When it's enabled, this instrumentation doesn't report\n ``query()`` calls to avoid duplicate spans.\n \n+Traces stay off until all three switches are set::\n+\n+    CLAUDE_CODE_ENABLE_TELEMETRY=1\n+    CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1\n+    OTEL_TRACES_EXPORTER=otlp\n+\n+``OTEL_TRACES_EXPORTER`` takes any exporter other than ``none``; setting it\n+alone is not enough, and neither is the beta flag without it.",
+      "id": "PRRT_kwDOSbspP87FeyaM",
+      "opened": "2026-12-17T09:28:34Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+      "replies": [
+        {
+          "at": "2026-12-17T09:38:35Z",
+          "body": "Updated. Checked the Claude Code docs: OTEL_TRACES_EXPORTER takes otlp, console or none (the SDK docs say to use otlp and not console with the SDK). The README now says to use an exporter the CLI supports, such as otlp, and that unset, empty or none does not enable built-in tracing. The claim about unsupported exporter names suppressing query() spans isn't in the docs and I haven't reproduced it, so I left that part out.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1230#discussion_r4960061280"
+        }
+      ],
+      "reviewed": "1ef535d38e38b788dd5c5645abb207c1f24da606",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1230#discussion_r4959943588"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Clarify that the round-trip duration includes time spent running the tool. The current contrast can read as if the CLI span excludes the handler's execution time; the limitation is that the span cannot isolate it from control-protocol overhead.",
+      "created": "2026-12-17T09:28:33Z",
+      "hunk": "@@ -111,6 +123,11 @@ If the package is installed as a dependency of something else, disable it with\n The built-in tracing partially follows GenAI semantic conventions, doesn't emit\n GenAI metrics, log events and doesn't support upload hooks.\n \n+Tools created with ``create_sdk_mcp_server()`` run in your own process, so a\n+span the CLI emits for one of them covers the round trip over the control\n+protocol rather than the tool's own execution. This package emits no span for\n+them.",
+      "id": "PRRT_kwDOSbspP87Feyas",
+      "opened": "2026-12-17T09:28:34Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+      "replies": [
+        {
+          "at": "2026-12-17T09:38:37Z",
+          "body": "Done — reworded to say the CLI span covers the whole control-protocol round trip, including the tool's execution time, and cannot separate that time from protocol overhead.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1230#discussion_r4960061659"
+        }
+      ],
+      "reviewed": "1ef535d38e38b788dd5c5645abb207c1f24da606",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1230#discussion_r4959943645"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The SDK’s observability guide recommends against the `console` exporter even though the CLI supports it. Since this recipe is for SDK users, recommend `otlp` directly and call out that `console` should be avoided; otherwise the text suggests it is a valid substitute here.",
+      "created": "2026-12-17T09:41:58Z",
+      "hunk": "@@ -101,6 +101,20 @@ The Claude Code CLI used by ``claude-agent-sdk`` ships its own\n disabled by default. When it's enabled, this instrumentation doesn't report\n ``query()`` calls to avoid duplicate spans.\n \n+Traces stay off until all three switches are set::\n+\n+    export CLAUDE_CODE_ENABLE_TELEMETRY=1\n+    export CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1\n+    export OTEL_TRACES_EXPORTER=otlp\n+\n+Set ``OTEL_TRACES_EXPORTER`` to an exporter the CLI supports, for example\n+``otlp``. Leaving it unset or empty, or setting it to ``none``, does not enable\n+built-in tracing. Setting it alone is not enough, and neither is the beta flag\n+without it.",
+      "id": "PRRT_kwDOSbspP87FfJ9f",
+      "opened": "2026-12-17T09:41:58Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+      "replies": [
+        {
+          "at": "2026-12-17T09:47:43Z",
+          "body": "Done — the README now says to set OTEL_TRACES_EXPORTER to otlp and notes that console should not be used with the SDK, since the SDK uses standard output as its message channel.",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1230#discussion_r4960178165"
+        }
+      ],
+      "reviewed": "ea9229ffd1859a89d38b93a00f44f1b9840e30db",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1230#discussion_r4960102987"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "We'd rather not duplicate the Claude Code docs here - they can change under us, and the section already links to them. What this package owns is how it detects built-in tracing, so maybe just that?\n\n```suggestion\nThis instrumentation detects built-in tracing as enabled when\n``CLAUDE_CODE_ENABLE_TELEMETRY=1``, ``CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1`` and\n``OTEL_TRACES_EXPORTER`` (other than ``none``) are all set, in the process\nenvironment or ``ClaudeAgentOptions.env``.\n```\n\nSame for the `create_sdk_mcp_server()` paragraph below - what the CLI span covers is Claude Code's behavior, so I'd drop it.",
+      "created": "2026-12-19T21:05:43Z",
+      "hunk": "@@ -101,6 +101,21 @@ The Claude Code CLI used by ``claude-agent-sdk`` ships its own\n disabled by default. When it's enabled, this instrumentation doesn't report\n ``query()`` calls to avoid duplicate spans.\n \n+Traces stay off until all three switches are set::\n+\n+    export CLAUDE_CODE_ENABLE_TELEMETRY=1\n+    export CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1\n+    export OTEL_TRACES_EXPORTER=otlp\n+\n+Set ``OTEL_TRACES_EXPORTER`` to ``otlp``. The CLI also accepts ``console``, but\n+the SDK uses standard output as its message channel, so do not use ``console``\n+with the SDK. Leaving the variable unset or empty, or setting it to ``none``,\n+does not enable built-in tracing. Setting it alone is not enough, and neither\n+is the beta flag without it.\n+\n+The three can be set in the process environment or in ``ClaudeAgentOptions.env``.\n+A value in ``ClaudeAgentOptions.env`` overrides the process environment.",
+      "id": "PRRT_kwDOSbspP87GkJNt",
+      "opened": "2026-12-19T21:07:26Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+      "replies": [],
+      "reviewed": "6d3c5fa9e25af4356f74caf1c7c4a306e150b89a",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1230#discussion_r4989939561"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "This is not controlled by this instrumentation, it should be covered by Claude' docs\n \n```suggestion\n```",
+      "created": "2026-12-19T21:07:15Z",
+      "hunk": "@@ -111,6 +126,11 @@ If the package is installed as a dependency of something else, disable it with\n The built-in tracing partially follows GenAI semantic conventions, doesn't emit\n GenAI metrics, log events and doesn't support upload hooks.\n \n+Tools created with ``create_sdk_mcp_server()`` run in your own process. The\n+span the CLI emits for one of them covers the whole control-protocol round\n+trip, which includes the tool's own execution time; the span cannot separate\n+that time from the protocol overhead. This package emits no span for them.\n+",
+      "id": "PRRT_kwDOSbspP87GkKBd",
+      "opened": "2026-12-19T21:07:26Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+      "replies": [],
+      "reviewed": "6d3c5fa9e25af4356f74caf1c7c4a306e150b89a",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1230#discussion_r4989945037"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The settings can be split between the two sources, and `ClaudeAgentOptions.env` wins when a key appears in both. For example, a per-query `OTEL_TRACES_EXPORTER=none` overrides a process-wide `otlp` value, so this instrumentation still traces that query. Document the merge and precedence here.",
+      "created": "2026-12-20T03:10:56Z",
+      "hunk": "@@ -101,6 +101,11 @@ The Claude Code CLI used by ``claude-agent-sdk`` ships its own\n disabled by default. When it's enabled, this instrumentation doesn't report\n ``query()`` calls to avoid duplicate spans.\n \n+This instrumentation detects built-in tracing as enabled when\n+``CLAUDE_CODE_ENABLE_TELEMETRY=1``, ``CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1`` and\n+``OTEL_TRACES_EXPORTER`` (other than ``none``) are all set, in the process\n+environment or ``ClaudeAgentOptions.env``.",
+      "id": "PRRT_kwDOSbspP87Gm-ru",
+      "opened": "2026-12-20T03:10:56Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+      "replies": [],
+      "reviewed": "c72eb9abde427668ae043e05e3dd7825412ae09a",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1230#discussion_r4991143520"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "An explicitly empty `OTEL_TRACES_EXPORTER` is set and differs from `none`, but the instrumentation treats it as unset and still traces `query()`. It also merges both sources per key: for example, an empty exporter in `ClaudeAgentOptions.env` overrides `otlp` in the process environment. Document the non-empty requirement and the override order so readers can tell which settings suppress spans.",
+      "created": "2026-12-21T20:27:45Z",
+      "hunk": "@@ -101,6 +101,11 @@ The Claude Code CLI used by ``claude-agent-sdk`` ships its own\n disabled by default. When it's enabled, this instrumentation doesn't report\n ``query()`` calls to avoid duplicate spans.\n \n+This instrumentation detects built-in tracing as enabled when\n+``CLAUDE_CODE_ENABLE_TELEMETRY=1``, ``CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1`` and\n+``OTEL_TRACES_EXPORTER`` (other than ``none``) are all set, in the process\n+environment or ``ClaudeAgentOptions.env``.",
+      "id": "PRRT_kwDOSbspP87HNT9Y",
+      "opened": "2026-12-21T20:27:46Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-claude-agent-sdk/README.rst",
+      "replies": [],
+      "reviewed": "229206a14c6ae0b260c959ef74c06bc5435480d1",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1230#discussion_r5007509738"
+    }
+  ]
+}

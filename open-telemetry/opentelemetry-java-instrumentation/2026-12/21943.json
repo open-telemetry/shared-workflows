@@ -1,0 +1,52 @@
+{
+  "head": "2a33a18a65f9b9deb4c6b60b3955787bbf18b2b8",
+  "merge": "a0e1fc77b83e24f15a4431ab6e791437624e4786",
+  "merged": "2026-12-11T16:12:11Z",
+  "missing_roots": 0,
+  "number": 21943,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Completed runs reported as `timed_out` now reach the failure-only guard without any issue update. The removed notifier treated non-success results as failures and notified after attempt 2, so a timeout on attempt 3 loses that notification. Handle terminal timeout notifications at the existing threshold without making them eligible for retries.",
+      "created": "2026-12-10T22:49:21Z",
+      "hunk": "@@ -20,6 +20,11 @@ def main() -> None:\n     run = gh_get(f\"/repos/{owner}/{repo}/actions/runs/{run_id}\")\n     label = build_label(owner, repo, run)\n \n+    if run[\"status\"] == \"completed\" and run.get(\"conclusion\") == \"success\":\n+        if workflow_failure_issue_enabled():\n+            close_workflow_issue(owner, repo, run)\n+        return",
+      "id": "PRRT_kwDODJKVX87CmwvA",
+      "opened": "2026-12-10T22:49:22Z",
+      "path": ".github/scripts/rerun-failed-workflow-jobs.py",
+      "replies": [
+        {
+          "at": "2026-12-10T22:59:39Z",
+          "body": "Fixed in 2a33a18a65. Completed `timed_out` runs now open or update the failure issue once the retry limit is reached, while remaining ineligible for automatic retries.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21943#discussion_r4880554485"
+        }
+      ],
+      "reviewed": "c696d47081b7d8bf8c072ec2bdbbcc02a6b0ac26",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21943#discussion_r4880448898"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The shared concurrency group retains only one pending coordinator, even with `cancel-in-progress: false`; another completion replaces that pending run. With the per-workflow notifications removed, the discarded completion now loses its failure notification or recovery closure. Add `queue: max` to retain queued completions while preserving serialized issue updates.",
+      "created": "2026-12-10T22:49:22Z",
+      "hunk": "@@ -27,13 +27,12 @@ jobs:\n       issues: write\n     runs-on: ubuntu-latest\n     timeout-minutes: 10\n-    if: github.event.workflow_run.conclusion == 'failure'\n     steps:\n       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n         with:\n           persist-credentials: false\n \n-      - name: Rerun eligible failed jobs\n+      - name: Rerun eligible failed jobs and manage failure issues",
+      "id": "PRRT_kwDODJKVX87Cmwvz",
+      "opened": "2026-12-10T22:49:22Z",
+      "path": ".github/workflows/rerun-failed-daily-jobs.yml",
+      "replies": [
+        {
+          "at": "2026-12-10T22:59:39Z",
+          "body": "Fixed in 2a33a18a65. Added `queue: max` to retain pending completions while keeping issue updates serialized.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21943#discussion_r4880554500"
+        }
+      ],
+      "reviewed": "c696d47081b7d8bf8c072ec2bdbbcc02a6b0ac26",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21943#discussion_r4880448974"
+    }
+  ]
+}

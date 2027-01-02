@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ce28de09b6c6cd43be5cbb1c017560faee009eaa83e71b5d8de954881a3d4a59",
+  "input_digest": "550a9bd8af7a15cb7468b1cf3ebe54149b09cff9cbf93dfb3595377379f21f53",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cfa65609a7de357ef6f8b0b7164bf1662fda079/tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/00c0e86daae738ccb8b67e4ab2fac13111ead42e/tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/035a603c4f67ed2cc4e7d766acf9325456350c55"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _store_response(body, response, *, stream=False, pending_poll=False):\n    # SSE preserves the response's key order, unlike Flask's JSON replies.\n    payload = sse(response) if stream else response\n    response_hash = hashlib.sha256(\n        json.dumps([body, payload], sort_keys=True).encode()\n    ).hexdigest()[:16]\n    response_id = f\"resp-mock-{response_hash}\"\n    with _RESPONSE_LOCK:\n        if pending_poll:\n            occurrence = _QUEUED_RESPONSE_COUNTS.get(response_hash, 0) + 1\n            _QUEUED_RESPONSE_COUNTS[response_hash] = occurrence\n            if occurrence > 1:\n                response_id = f\"{response_id}-{occurrence}\"\n            _RUNNING_RESPONSES.add(response_id)\n        response[\"id\"] = response_id\n        _STORED_RESPONSES[response_id] = copy.deepcopy(response)",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/00c0e86daae738ccb8b67e4ab2fac13111ead42e/tools/gen-ai/mock-server/src/genai_mock_server/openai.py"
+        },
+        "reviewed": {
+          "excerpt": "    if body.get(\"store\"):\n        _STORED_RESPONSES[resp[\"id\"]] = copy.deepcopy(resp)\n    if body.get(\"stream\"):\n        # Background streaming create: emit lifecycle events then end before\n        # completion, as if the caller disconnected. Such a response can be\n        # resumed later via `GET .../{id}?stream=true&starting_after=<seq>`.\n        if body.get(\"background\"):\n            _RESUMABLE_RESPONSES.add(resp[\"id\"])\n            return Response(_stream_create(resp), mimetype=\"text/event-stream\")\n        return Response(_stream_response(resp), mimetype=\"text/event-stream\")\n    if body.get(\"background\") and body.get(\"store\"):\n        # Background create without streaming: answer before the generation\n        # completes, and let the next fetch find the response still running.\n        _RUNNING_RESPONSES.add(resp[\"id\"])\n        return _unfinished(resp, \"queued\")\n    return resp",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1cfa65609a7de357ef6f8b0b7164bf1662fda079/tools/gen-ai/mock-server/src/genai_mock_server/openai.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c657xAg",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f337f7351cef7d03c85c4352728c9f98be76a01a/tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/00c0e86daae738ccb8b67e4ab2fac13111ead42e/tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/029714767300d19494b2afb9ff4c7c8a9634dcc6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _stream_response(response):\n    \"\"\"Yield the SSE lifecycle of a streaming response that runs to completion.\"\"\"\n    in_progress = _unfinished(response, \"in_progress\")",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/00c0e86daae738ccb8b67e4ab2fac13111ead42e/tools/gen-ai/mock-server/src/genai_mock_server/openai.py"
+        },
+        "reviewed": {
+          "excerpt": "def _stream_response(response):\n    \"\"\"Yield the SSE lifecycle of a streaming response that runs to completion.\"\"\"\n    in_progress = copy.deepcopy(response)\n    in_progress[\"status\"] = \"in_progress\"\n    in_progress[\"output\"] = []\n    in_progress[\"usage\"] = None",
+          "path": "tools/gen-ai/mock-server/src/genai_mock_server/openai.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/f337f7351cef7d03c85c4352728c9f98be76a01a/tools/gen-ai/mock-server/src/genai_mock_server/openai.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c66MKT5",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

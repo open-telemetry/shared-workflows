@@ -1,0 +1,40 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "11da3ce98c6e5d63f67284c53552aecdf02376d3ad54edf8a18f5b4ebe4ed97a",
+  "input_digest": "d8e3507c8f3a40a1d0b284e860a985306cffd003b39957a932034a947d92eaf2",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8fc734865c02033d48f8d68049ce132ce0c355a0/instrumentation/rediscala-1.8/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaClientTest.scala",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/aa996db4b68d98c4a9018f17736c4459404c57ab/instrumentation/rediscala-1.8/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaClientTest.scala",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d69e861fac89d4acf1ffb6654fd29201bbcac07d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                  equalTo(DB_NAMESPACE, namespace(nonDefaultDbIndex)),\n                  equalTo(SERVER_ADDRESS, host),\n                  equalTo(SERVER_PORT, port)\n                )\n            }\n          }\n        )\n    })\n\n    assertDurationMetric(\n      testing,\n      \"io.opentelemetry.rediscala-1.8\",\n      DB_SYSTEM_NAME,\n      DB_OPERATION_NAME,\n      DB_NAMESPACE,\n      SERVER_ADDRESS,\n      SERVER_PORT\n    )\n  }",
+          "path": "instrumentation/rediscala-1.8/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaClientTest.scala",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/aa996db4b68d98c4a9018f17736c4459404c57ab/instrumentation/rediscala-1.8/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaClientTest.scala"
+        },
+        "reviewed": {
+          "excerpt": "                  equalTo(DB_NAMESPACE, nonDefaultNamespace),\n                  equalTo(SERVER_ADDRESS, host),\n                  equalTo(SERVER_PORT, port)\n                )\n            }\n          }\n        )\n    })\n  }",
+          "path": "instrumentation/rediscala-1.8/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaClientTest.scala",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/8fc734865c02033d48f8d68049ce132ce0c355a0/instrumentation/rediscala-1.8/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/rediscala/v1_8/RediscalaClientTest.scala"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86bPyq5",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86bn1kf",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

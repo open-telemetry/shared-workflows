@@ -1,0 +1,74 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "f74c524e17aa51f69a49cb20c831281b78e1d204740e74bb9eb589785c50f07f",
+  "input_digest": "db40a45beb81c770fc8b14f68bc4b41f0a345178b88e5e873560e0c36efad761",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/12ce2e7974037ab29d89b511d9fa25a883b58bd1/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/operation_mapping.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bc5aa033aa68b031f5dff8da63e1c4eba7875631/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/operation_mapping.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/12ce2e7974037ab29d89b511d9fa25a883b58bd1/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/agent_context.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bc5aa033aa68b031f5dff8da63e1c4eba7875631/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/agent_context.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/284194b428faa18f93b1859a652437ff09a4df96"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# deepagents builds on create_agent and replaces its integration marker.\nCREATE_AGENT_INTEGRATIONS = (\"langchain_create_agent\", \"deepagents\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/operation_mapping.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bc5aa033aa68b031f5dff8da63e1c4eba7875631/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/operation_mapping.py"
+        },
+        "reviewed": {
+          "excerpt": "# deepagents builds on create_agent and replaces its integration marker.\nCREATE_AGENT_INTEGRATIONS = frozenset({\"langchain_create_agent\", \"deepagents\"})",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/operation_mapping.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/12ce2e7974037ab29d89b511d9fa25a883b58bd1/instrumentation/opentelemetry-instrumentation-genai-langchain/src/opentelemetry/instrumentation/genai/langchain/operation_mapping.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87GTrWQ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/284194b428faa18f93b1859a652437ff09a4df96/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_agent_classification_corpus.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bc5aa033aa68b031f5dff8da63e1c4eba7875631/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_agent_classification_corpus.py"
+      ],
+      "id": "PRRT_kwDOSbspP87GUjIa",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0a805938240536eb6e493c09bf689c0363280dd2/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_agent_classification_corpus.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bc5aa033aa68b031f5dff8da63e1c4eba7875631/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_agent_classification_corpus.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/1be4c750c82b4698552cf5392ec0a3a9f4568df3"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "def _deep_agent(\n    name: str | None, model: FakeModel, tools: list[BaseTool]\n) -> Runnable:\n    # create_deep_agent returns a create_agent graph rebound with this metadata.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_agent_classification_corpus.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/bc5aa033aa68b031f5dff8da63e1c4eba7875631/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_agent_classification_corpus.py"
+        },
+        "reviewed": {
+          "excerpt": "def _deep_agent(name: str | None, model: FakeModel, tools: list[Any]) -> Any:\n    # create_deep_agent returns a create_agent graph rebound with this metadata.",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_agent_classification_corpus.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0a805938240536eb6e493c09bf689c0363280dd2/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_agent_classification_corpus.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Hsh9T",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

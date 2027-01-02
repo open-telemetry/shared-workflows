@@ -1,0 +1,329 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "69b1151ea01ac684ced64d9417e3611162d5eef6988cb5825caf33ad77e1bfbc",
+  "input_digest": "fd5554d5fadd64b612c1771243440af3abeadb275944b160b9698aaacd26f42a",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6085e52b96d9afb208adfbee85f89f205fced8c/instrumentation/spring/spring-webmvc/spring-webmvc-3.1/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc053ae775eb2eb5a7f85feb2390707a5ff242d/instrumentation/spring/spring-webmvc/spring-webmvc-3.1/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6085e52b96d9afb208adfbee85f89f205fced8c/instrumentation/spring/spring-webmvc/spring-webmvc-6.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc053ae775eb2eb5a7f85feb2390707a5ff242d/instrumentation/spring/spring-webmvc/spring-webmvc-6.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/76a2a0bfa36c73ba66905559194b4bee37af15c7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    jvmArgs(\"-XX:+IgnoreUnrecognizedVMOptions\")\n\n    systemProperty(\n      \"metadataConfig\",\n      \"otel.instrumentation.common.experimental.controller-telemetry.enabled=true,\" +\n        \"otel.instrumentation.common.experimental.view-telemetry.enabled=true\"\n    )\n    systemProperty(\"collectMetadata\", otelProps.collectMetadata)\n    jvmArgs(\"-Dotel.instrumentation.common.experimental.controller-telemetry.enabled=true\")\n    jvmArgs(\"-Dotel.instrumentation.common.experimental.view-telemetry.enabled=true\")\n  }",
+          "path": "instrumentation/spring/spring-webmvc/spring-webmvc-3.1/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc053ae775eb2eb5a7f85feb2390707a5ff242d/instrumentation/spring/spring-webmvc/spring-webmvc-3.1/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "    jvmArgs(\"-XX:+IgnoreUnrecognizedVMOptions\")\n\n    systemProperty(\"collectMetadata\", otelProps.collectMetadata)\n  }\n\n  test {\n    exclude(\"**/boot/**\", \"**/filter/**\")\n  }\n\n  val testControllerTelemetry by registering(Test::class) {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n    systemProperty(\n      \"metadataConfig\",\n      \"otel.instrumentation.common.experimental.controller-telemetry.enabled=true,\" +\n        \"otel.instrumentation.common.experimental.view-telemetry.enabled=true\"\n    )\n    jvmArgs(\"-Dotel.instrumentation.common.experimental.controller-telemetry.enabled=true\")\n    jvmArgs(\"-Dotel.instrumentation.common.experimental.view-telemetry.enabled=true\")\n  }",
+          "path": "instrumentation/spring/spring-webmvc/spring-webmvc-3.1/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6085e52b96d9afb208adfbee85f89f205fced8c/instrumentation/spring/spring-webmvc/spring-webmvc-3.1/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JD0U3",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6085e52b96d9afb208adfbee85f89f205fced8c/instrumentation/spring/spring-webmvc/spring-webmvc-6.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc053ae775eb2eb5a7f85feb2390707a5ff242d/instrumentation/spring/spring-webmvc/spring-webmvc-6.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/76a2a0bfa36c73ba66905559194b4bee37af15c7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "tasks {\n  withType<Test>().configureEach {\n    // required on jdk17\n    jvmArgs(\"--add-opens=java.base/java.lang=ALL-UNNAMED\")\n    jvmArgs(\"-XX:+IgnoreUnrecognizedVMOptions\")\n    jvmArgs(\"-Dotel.instrumentation.common.experimental.controller-telemetry.enabled=true\")\n    jvmArgs(\"-Dotel.instrumentation.common.experimental.view-telemetry.enabled=true\")\n\n    systemProperty(\n      \"metadataConfig\",\n      \"otel.instrumentation.common.experimental.controller-telemetry.enabled=true,\" +\n        \"otel.instrumentation.common.experimental.view-telemetry.enabled=true\"\n    )\n    systemProperty(\"collectMetadata\", otelProps.collectMetadata)\n    systemProperty(\"testLatestDeps\", otelProps.testLatestDeps)\n  }\n\n  val testExperimental = register<Test>(\"testExperimental\") {",
+          "path": "instrumentation/spring/spring-webmvc/spring-webmvc-6.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc053ae775eb2eb5a7f85feb2390707a5ff242d/instrumentation/spring/spring-webmvc/spring-webmvc-6.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "tasks {\n  withType<Test>().configureEach {\n    // required on jdk17\n    jvmArgs(\"--add-opens=java.base/java.lang=ALL-UNNAMED\")\n    jvmArgs(\"-XX:+IgnoreUnrecognizedVMOptions\")\n\n    systemProperty(\"collectMetadata\", otelProps.collectMetadata)\n    systemProperty(\"testLatestDeps\", otelProps.testLatestDeps)\n  }\n\n  test {\n    exclude(\"**/boot/**\", \"**/filter/**\")\n  }\n\n  val testControllerTelemetry by registering(Test::class) {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n    jvmArgs(\"-Dotel.instrumentation.common.experimental.controller-telemetry.enabled=true\")\n    jvmArgs(\"-Dotel.instrumentation.common.experimental.view-telemetry.enabled=true\")",
+          "path": "instrumentation/spring/spring-webmvc/spring-webmvc-6.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6085e52b96d9afb208adfbee85f89f205fced8c/instrumentation/spring/spring-webmvc/spring-webmvc-6.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JD0Ud",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6085e52b96d9afb208adfbee85f89f205fced8c/docs/instrumentation-list.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc053ae775eb2eb5a7f85feb2390707a5ff242d/docs/instrumentation-list.yaml"
+      ],
+      "id": "PRRT_kwDODJKVX86JD0V1",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6085e52b96d9afb208adfbee85f89f205fced8c/instrumentation/ratpack/ratpack-1.4/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc053ae775eb2eb5a7f85feb2390707a5ff242d/instrumentation/ratpack/ratpack-1.4/javaagent/build.gradle.kts"
+      ],
+      "id": "PRRT_kwDODJKVX86JD0VD",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6085e52b96d9afb208adfbee85f89f205fced8c/instrumentation/ratpack/ratpack-1.4/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc053ae775eb2eb5a7f85feb2390707a5ff242d/instrumentation/ratpack/ratpack-1.4/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/76a2a0bfa36c73ba66905559194b4bee37af15c7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  withType<Test>().configureEach {\n    systemProperty(\"testLatestDeps\", otelProps.testLatestDeps)\n    systemProperty(\"ratpack14Test\", true) // used in AbstractRatpackHttpClientTest\n    jvmArgs(\"-Dotel.instrumentation.common.experimental.controller-telemetry.enabled=true\")\n    systemProperty(\"collectMetadata\", otelProps.collectMetadata)\n    systemProperty(\"metadataConfig\", \"otel.instrumentation.common.experimental.controller-telemetry.enabled=true\")\n  }\n\n  val testStableSemconv = register<Test>(\"testStableSemconv\") {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n    jvmArgs(\"-Dotel.semconv-stability.opt-in=service.peer\")\n    systemProperty(\"metadataConfig\", \"otel.semconv-stability.opt-in=service.peer\")\n  }\n\n  check {\n    dependsOn(testStableSemconv)\n  }",
+          "path": "instrumentation/ratpack/ratpack-1.4/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc053ae775eb2eb5a7f85feb2390707a5ff242d/instrumentation/ratpack/ratpack-1.4/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "    include(\"**/server/**\")\n    jvmArgs(\"-Dotel.instrumentation.common.experimental.controller-telemetry.enabled=true\")\n    systemProperty(\n      \"metadataConfig\",\n      \"otel.instrumentation.common.experimental.controller-telemetry.enabled=true\"\n    )\n  }\n\n  val testStableSemconv by registering(Test::class) {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n    jvmArgs(\"-Dotel.instrumentation.common.experimental.controller-telemetry.enabled=true\")\n    jvmArgs(\"-Dotel.semconv-stability.opt-in=service.peer\")\n    systemProperty(\n      \"metadataConfig\",\n      \"otel.instrumentation.common.experimental.controller-telemetry.enabled=true,\" +\n        \"otel.semconv-stability.opt-in=service.peer\"\n    )\n  }\n\n  check {\n    dependsOn(testControllerTelemetry, testStableSemconv)\n  }",
+          "path": "instrumentation/ratpack/ratpack-1.4/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6085e52b96d9afb208adfbee85f89f205fced8c/instrumentation/ratpack/ratpack-1.4/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86JD0VT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6085e52b96d9afb208adfbee85f89f205fced8c/instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc053ae775eb2eb5a7f85feb2390707a5ff242d/instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/76a2a0bfa36c73ba66905559194b4bee37af15c7"
+      ],
+      "id": "PRRT_kwDODJKVX86JD0Vk",
+      "kind": "bug",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6085e52b96d9afb208adfbee85f89f205fced8c/docs/instrumentation-list.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc053ae775eb2eb5a7f85feb2390707a5ff242d/docs/instrumentation-list.yaml"
+      ],
+      "id": "PRRT_kwDODJKVX86JD0W4",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6085e52b96d9afb208adfbee85f89f205fced8c/docs/instrumentation-list.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc053ae775eb2eb5a7f85feb2390707a5ff242d/docs/instrumentation-list.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/76a2a0bfa36c73ba66905559194b4bee37af15c7"
+      ],
+      "id": "PRRT_kwDODJKVX86JD0WC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6085e52b96d9afb208adfbee85f89f205fced8c/docs/instrumentation-list.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc053ae775eb2eb5a7f85feb2390707a5ff242d/docs/instrumentation-list.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/76a2a0bfa36c73ba66905559194b4bee37af15c7"
+      ],
+      "id": "PRRT_kwDODJKVX86JD0Wb",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6085e52b96d9afb208adfbee85f89f205fced8c/instrumentation/ratpack/ratpack-1.4/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc053ae775eb2eb5a7f85feb2390707a5ff242d/instrumentation/ratpack/ratpack-1.4/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/76a2a0bfa36c73ba66905559194b4bee37af15c7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "tasks {\n  withType<Test>().configureEach {\n    systemProperty(\"testLatestDeps\", otelProps.testLatestDeps)\n    systemProperty(\"ratpack14Test\", true) // used in AbstractRatpackHttpClientTest\n    jvmArgs(\"-Dotel.instrumentation.common.experimental.controller-telemetry.enabled=true\")\n    systemProperty(\"collectMetadata\", otelProps.collectMetadata)\n    systemProperty(\"metadataConfig\", \"otel.instrumentation.common.experimental.controller-telemetry.enabled=true\")\n  }\n\n  val testStableSemconv = register<Test>(\"testStableSemconv\") {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n    jvmArgs(\"-Dotel.semconv-stability.opt-in=service.peer\")\n    systemProperty(\"metadataConfig\", \"otel.semconv-stability.opt-in=service.peer\")\n  }",
+          "path": "instrumentation/ratpack/ratpack-1.4/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc053ae775eb2eb5a7f85feb2390707a5ff242d/instrumentation/ratpack/ratpack-1.4/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "tasks {\n  withType<Test>().configureEach {\n    systemProperty(\"testLatestDeps\", otelProps.testLatestDeps)\n    systemProperty(\"ratpack14Test\", true) // used in AbstractRatpackHttpClientTest\n    systemProperty(\"collectMetadata\", otelProps.collectMetadata)\n  }\n\n  test {\n    exclude(\"**/server/**\")\n  }\n\n  val testControllerTelemetry by registering(Test::class) {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n    include(\"**/server/**\")\n    jvmArgs(\"-Dotel.instrumentation.common.experimental.controller-telemetry.enabled=true\")\n    systemProperty(\n      \"metadataConfig\",\n      \"otel.instrumentation.common.experimental.controller-telemetry.enabled=true\"\n    )\n  }",
+          "path": "instrumentation/ratpack/ratpack-1.4/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6085e52b96d9afb208adfbee85f89f205fced8c/instrumentation/ratpack/ratpack-1.4/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86KQwF_",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6085e52b96d9afb208adfbee85f89f205fced8c/instrumentation/spring/spring-webmvc/spring-webmvc-3.1/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc053ae775eb2eb5a7f85feb2390707a5ff242d/instrumentation/spring/spring-webmvc/spring-webmvc-3.1/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/76a2a0bfa36c73ba66905559194b4bee37af15c7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    jvmArgs(\"-XX:+IgnoreUnrecognizedVMOptions\")\n\n    systemProperty(\n      \"metadataConfig\",\n      \"otel.instrumentation.common.experimental.controller-telemetry.enabled=true,\" +\n        \"otel.instrumentation.common.experimental.view-telemetry.enabled=true\"\n    )\n    systemProperty(\"collectMetadata\", otelProps.collectMetadata)\n    jvmArgs(\"-Dotel.instrumentation.common.experimental.controller-telemetry.enabled=true\")\n    jvmArgs(\"-Dotel.instrumentation.common.experimental.view-telemetry.enabled=true\")\n  }",
+          "path": "instrumentation/spring/spring-webmvc/spring-webmvc-3.1/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc053ae775eb2eb5a7f85feb2390707a5ff242d/instrumentation/spring/spring-webmvc/spring-webmvc-3.1/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "    jvmArgs(\"-XX:+IgnoreUnrecognizedVMOptions\")\n\n    systemProperty(\"collectMetadata\", otelProps.collectMetadata)\n  }\n\n  test {\n    exclude(\"**/boot/**\", \"**/filter/**\")\n  }\n\n  val testControllerTelemetry by registering(Test::class) {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n    systemProperty(\n      \"metadataConfig\",\n      \"otel.instrumentation.common.experimental.controller-telemetry.enabled=true,\" +\n        \"otel.instrumentation.common.experimental.view-telemetry.enabled=true\"\n    )\n    jvmArgs(\"-Dotel.instrumentation.common.experimental.controller-telemetry.enabled=true\")\n    jvmArgs(\"-Dotel.instrumentation.common.experimental.view-telemetry.enabled=true\")\n  }",
+          "path": "instrumentation/spring/spring-webmvc/spring-webmvc-3.1/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6085e52b96d9afb208adfbee85f89f205fced8c/instrumentation/spring/spring-webmvc/spring-webmvc-3.1/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86KRup2",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6085e52b96d9afb208adfbee85f89f205fced8c/instrumentation/spring/spring-webmvc/spring-webmvc-6.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc053ae775eb2eb5a7f85feb2390707a5ff242d/instrumentation/spring/spring-webmvc/spring-webmvc-6.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/76a2a0bfa36c73ba66905559194b4bee37af15c7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "tasks {\n  withType<Test>().configureEach {\n    // required on jdk17\n    jvmArgs(\"--add-opens=java.base/java.lang=ALL-UNNAMED\")\n    jvmArgs(\"-XX:+IgnoreUnrecognizedVMOptions\")\n    jvmArgs(\"-Dotel.instrumentation.common.experimental.controller-telemetry.enabled=true\")\n    jvmArgs(\"-Dotel.instrumentation.common.experimental.view-telemetry.enabled=true\")\n\n    systemProperty(\n      \"metadataConfig\",\n      \"otel.instrumentation.common.experimental.controller-telemetry.enabled=true,\" +\n        \"otel.instrumentation.common.experimental.view-telemetry.enabled=true\"\n    )\n    systemProperty(\"collectMetadata\", otelProps.collectMetadata)\n    systemProperty(\"testLatestDeps\", otelProps.testLatestDeps)\n  }",
+          "path": "instrumentation/spring/spring-webmvc/spring-webmvc-6.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc053ae775eb2eb5a7f85feb2390707a5ff242d/instrumentation/spring/spring-webmvc/spring-webmvc-6.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "tasks {\n  withType<Test>().configureEach {\n    // required on jdk17\n    jvmArgs(\"--add-opens=java.base/java.lang=ALL-UNNAMED\")\n    jvmArgs(\"-XX:+IgnoreUnrecognizedVMOptions\")\n\n    systemProperty(\"collectMetadata\", otelProps.collectMetadata)\n    systemProperty(\"testLatestDeps\", otelProps.testLatestDeps)\n  }\n\n  test {\n    exclude(\"**/boot/**\", \"**/filter/**\")\n  }\n\n  val testControllerTelemetry by registering(Test::class) {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n    jvmArgs(\"-Dotel.instrumentation.common.experimental.controller-telemetry.enabled=true\")\n    jvmArgs(\"-Dotel.instrumentation.common.experimental.view-telemetry.enabled=true\")",
+          "path": "instrumentation/spring/spring-webmvc/spring-webmvc-6.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6085e52b96d9afb208adfbee85f89f205fced8c/instrumentation/spring/spring-webmvc/spring-webmvc-6.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86KRu1n",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6085e52b96d9afb208adfbee85f89f205fced8c/instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc053ae775eb2eb5a7f85feb2390707a5ff242d/instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6085e52b96d9afb208adfbee85f89f205fced8c/.github/scripts/instrumentations.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc053ae775eb2eb5a7f85feb2390707a5ff242d/.github/scripts/instrumentations.sh",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/76a2a0bfa36c73ba66905559194b4bee37af15c7"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  check {\n    dependsOn(\n      testControllerTelemetry,\n      testStableSemconv,\n      testControllerTelemetryStableSemconv,\n      testExceptionSignalLogs\n    )\n  }\n}\n\nif (otelProps.testLatestDeps) {",
+          "path": "instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc053ae775eb2eb5a7f85feb2390707a5ff242d/instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  check {\n    dependsOn(\n      testControllerTelemetry,\n      testStableSemconv,\n      testControllerTelemetryStableSemconv,\n      testExceptionSignalLogs\n    )\n  }\n\n  if (otelProps.collectMetadata) {\n    test {\n      finalizedBy(testControllerTelemetry)\n    }\n    testStableSemconv.configure {\n      finalizedBy(testControllerTelemetryStableSemconv)\n    }\n  }\n}\n\nif (otelProps.testLatestDeps) {",
+          "path": "instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6085e52b96d9afb208adfbee85f89f205fced8c/instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86KRx2B",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d6085e52b96d9afb208adfbee85f89f205fced8c/docs/instrumentation-list.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc053ae775eb2eb5a7f85feb2390707a5ff242d/docs/instrumentation-list.yaml",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ddc053ae775eb2eb5a7f85feb2390707a5ff242d"
+      ],
+      "example": null,
+      "id": "PRRT_kwDODJKVX86KRzA2",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93ba95b6e9c89826ddc6b22dee2f60c95c5972df/instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc053ae775eb2eb5a7f85feb2390707a5ff242d/instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d913c3b6ff2e19d7862df909b6179d24b92d1677"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  val testExceptionSignalLogs = register<Test>(\"testExceptionSignalLogs\") {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n    jvmArgs(\"-Dotel.instrumentation.common.experimental.controller-telemetry.enabled=true\")\n    jvmArgs(\"-Dotel.semconv.exception.signal.preview=logs\")",
+          "path": "instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc053ae775eb2eb5a7f85feb2390707a5ff242d/instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  val testExceptionSignalLogs = register<Test>(\"testExceptionSignalLogs\") {\n    testClassesDirs = sourceSets.test.get().output.classesDirs\n    classpath = sourceSets.test.get().runtimeClasspath\n    exclude(\"**/server/**\")\n    jvmArgs(\"-Dotel.instrumentation.common.experimental.controller-telemetry.enabled=true\")\n    jvmArgs(\"-Dotel.semconv.exception.signal.preview=logs\")",
+          "path": "instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93ba95b6e9c89826ddc6b22dee2f60c95c5972df/instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U3nJE",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93ba95b6e9c89826ddc6b22dee2f60c95c5972df/instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc053ae775eb2eb5a7f85feb2390707a5ff242d/instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/d913c3b6ff2e19d7862df909b6179d24b92d1677"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  test {\n    // server tests require controller-telemetry, which is off by default\n    exclude(\"**/server/**\")\n  }",
+          "path": "instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ddc053ae775eb2eb5a7f85feb2390707a5ff242d/instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  test {\n    exclude(\"**/server/**\")\n  }",
+          "path": "instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/93ba95b6e9c89826ddc6b22dee2f60c95c5972df/instrumentation/spring/spring-webflux/spring-webflux-5.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86U3okU",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

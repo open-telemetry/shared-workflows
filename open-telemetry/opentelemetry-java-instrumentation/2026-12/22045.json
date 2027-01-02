@@ -1,0 +1,31 @@
+{
+  "head": "8b69924a6009fe9238d1b07f867e11ba2c679adf",
+  "merge": "17d96afbc5224598f83070dacb33f200013bbc96",
+  "merged": "2026-12-17T05:34:43Z",
+  "missing_roots": 0,
+  "number": 22045,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** Move this entry to `Breaking changes to non-stable APIs`: the PR renames experimental opt-in attributes, not stable telemetry. Its current placement misclassifies the affected compatibility contract.\n\n**Why:** The target branch’s [changelog guidance](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/504b2af3478fa7c6e3b51da4850e7cf29f9a00f9/.github/instructions/changelog.instructions.md#L11-L13) requires classification by the affected contract. [KubernetesClientSingletons](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5c7a4c9c56b04f102b9b8089323619e39460deaa/instrumentation/kubernetes-client-7.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kubernetesclient/v7_0/KubernetesClientSingletons.java#L21-L37) registers this extractor only when experimental capture is enabled. Analogous experimental attribute renames already appear in the [non-stable section](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5c7a4c9c56b04f102b9b8089323619e39460deaa/CHANGELOG.md#L627-L641).",
+      "created": "2026-12-16T19:22:05Z",
+      "hunk": "@@ -4,6 +4,10 @@\n \n ### ⚠️ Breaking changes\n \n+- Kubernetes client experimental span attributes now use `kubernetes_client.object.namespace` and",
+      "id": "PRRT_kwDODJKVX87FMJth",
+      "opened": "2026-12-16T19:22:05Z",
+      "path": "CHANGELOG.md",
+      "replies": [
+        {
+          "at": "2026-12-17T04:11:01Z",
+          "body": "Moved the experimental Kubernetes client attribute renames to `Breaking changes to non-stable APIs` in 8b69924a. Both old-to-new attribute mappings are unchanged.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22045#discussion_r4957135996"
+        }
+      ],
+      "reviewed": "5c7a4c9c56b04f102b9b8089323619e39460deaa",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22045#discussion_r4951812963"
+    }
+  ]
+}

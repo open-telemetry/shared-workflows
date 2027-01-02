@@ -1,0 +1,166 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "e7c6dc23b5cae1ecf449b9f5dce904675022d85aa934ee04ebf3e0daa634734e",
+  "input_digest": "6b2bde7314019d85883afbc58cb0a95b7669b8b57c6def8c46f1c402aa4de421",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/a66fa269b295619ecd6974a44176ab7485603405/reference/scenarios/azure-ai-inference/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/49d4ca39b8a4e9b524060a5a564a8bbcc3b941aa/reference/scenarios/azure-ai-inference/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/c2f0896387054baa4468ea27f72fdd899de69f3b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        try:\n            for chunk in stream:\n                model = model or chunk.model\n                response_id = response_id or chunk.id\n                if chunk.usage is not None:\n                    metric[\"usage\"] = chunk.usage\n                for choice in chunk.choices:\n                    if choice.index == 0 and choice.delta and choice.delta.content:\n                        text += choice.delta.content\n                    finish_reasons_by_index.setdefault(choice.index, \"error\")\n                    if choice.finish_reason is not None:\n                        finish_reasons_by_index[choice.index] = choice.finish_reason\n        finally:\n            if model:\n                span.set_attribute(\"gen_ai.response.model\", model)\n                metric[\"attributes\"][\"gen_ai.response.model\"] = model\n            if response_id:\n                span.set_attribute(\"gen_ai.response.id\", response_id)\n            usage = metric[\"usage\"]",
+          "path": "reference/scenarios/azure-ai-inference/scenario.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/49d4ca39b8a4e9b524060a5a564a8bbcc3b941aa/reference/scenarios/azure-ai-inference/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        for chunk in stream:\n            model = model or getattr(chunk, \"model\", None)\n            response_id = response_id or getattr(chunk, \"id\", None)\n            usage = getattr(chunk, \"usage\", None) or usage\n            for choice in chunk.choices:\n                seen_choice_indexes.add(choice.index)\n                if choice.index == 0 and choice.delta and choice.delta.content:\n                    text += choice.delta.content\n                if choice.finish_reason is not None:\n                    finish_reasons_by_index[choice.index] = str(choice.finish_reason)\n        if model:\n            span.set_attribute(\"gen_ai.response.model\", model)\n            metric[\"attributes\"][\"gen_ai.response.model\"] = model\n        if response_id:\n            span.set_attribute(\"gen_ai.response.id\", response_id)\n        metric[\"usage\"] = usage",
+          "path": "reference/scenarios/azure-ai-inference/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/a66fa269b295619ecd6974a44176ab7485603405/reference/scenarios/azure-ai-inference/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7CrbzC",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c2f0896387054baa4468ea27f72fdd899de69f3b/reference/scenarios/azure-ai-inference/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/49d4ca39b8a4e9b524060a5a564a8bbcc3b941aa/reference/scenarios/azure-ai-inference/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/49d4ca39b8a4e9b524060a5a564a8bbcc3b941aa/reference/scenarios/azure-ai-inference/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/7669608447608291f5e21cd040df3cb6385ceceb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    except Exception as exc:\n        error_type = f\"{type(exc).__module__}.{type(exc).__qualname__}\"\n        span.set_attribute(\"error.type\", error_type)\n        metric[\"attributes\"][\"error.type\"] = error_type\n        reference_event_logger().emit(\n            event_name=\"gen_ai.client.inference.exception\",\n            severity_number=SeverityNumber.WARN,\n            exception=exc,\n        )\n        raise",
+          "path": "reference/scenarios/azure-ai-inference/scenario.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/49d4ca39b8a4e9b524060a5a564a8bbcc3b941aa/reference/scenarios/azure-ai-inference/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    except Exception as exc:\n        error_type = type(exc).__qualname__\n        span.set_attribute(\"error.type\", error_type)\n        metric[\"attributes\"][\"error.type\"] = error_type\n        raise",
+          "path": "reference/scenarios/azure-ai-inference/scenario.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/c2f0896387054baa4468ea27f72fdd899de69f3b/reference/scenarios/azure-ai-inference/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7EhMs-",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c2f0896387054baa4468ea27f72fdd899de69f3b/reference/scenarios/azure-ai-inference/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/49d4ca39b8a4e9b524060a5a564a8bbcc3b941aa/reference/scenarios/azure-ai-inference/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/7669608447608291f5e21cd040df3cb6385ceceb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    except Exception as exc:\n        error_type = f\"{type(exc).__module__}.{type(exc).__qualname__}\"\n        span.set_attribute(\"error.type\", error_type)\n        metric[\"attributes\"][\"error.type\"] = error_type",
+          "path": "reference/scenarios/azure-ai-inference/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/49d4ca39b8a4e9b524060a5a564a8bbcc3b941aa/reference/scenarios/azure-ai-inference/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    except Exception as exc:\n        error_type = type(exc).__qualname__\n        span.set_attribute(\"error.type\", error_type)\n        metric[\"attributes\"][\"error.type\"] = error_type",
+          "path": "reference/scenarios/azure-ai-inference/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/c2f0896387054baa4468ea27f72fdd899de69f3b/reference/scenarios/azure-ai-inference/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7EhMtf",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/c2f0896387054baa4468ea27f72fdd899de69f3b/reference/scenarios/azure-ai-inference/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/49d4ca39b8a4e9b524060a5a564a8bbcc3b941aa/reference/scenarios/azure-ai-inference/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/7669608447608291f5e21cd040df3cb6385ceceb"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    finally:\n        usage = metric[\"usage\"]\n        _operation_input_tokens.record(usage.prompt_tokens if usage else 0, metric[\"attributes\"])\n        _operation_output_tokens.record(usage.completion_tokens if usage else 0, metric[\"attributes\"])",
+          "path": "reference/scenarios/azure-ai-inference/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/49d4ca39b8a4e9b524060a5a564a8bbcc3b941aa/reference/scenarios/azure-ai-inference/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    finally:\n        usage = metric[\"usage\"]\n        _operation_input_tokens.record((usage.prompt_tokens if usage else None) or 0, metric[\"attributes\"])\n        _operation_output_tokens.record((usage.completion_tokens if usage else None) or 0, metric[\"attributes\"])",
+          "path": "reference/scenarios/azure-ai-inference/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/c2f0896387054baa4468ea27f72fdd899de69f3b/reference/scenarios/azure-ai-inference/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7EhMtq",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7669608447608291f5e21cd040df3cb6385ceceb/reference/scenarios/azure-ai-inference/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/49d4ca39b8a4e9b524060a5a564a8bbcc3b941aa/reference/scenarios/azure-ai-inference/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/36768cd1419ac4b484c5d1ab3c51e460d6fb0289"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    with (\n        ChatCompletionsClient(\n            endpoint=MOCK_BASE_URL, credential=AzureKeyCredential(\"mock-key\"), transport=transport\n        ) as client,\n        patch(f\"{__name__}._reference_tracer\", tracer_provider.get_tracer(\"gen_ai.reference\")),\n        patch(f\"{__name__}.reference_event_logger\", return_value=logger_provider.get_logger(\"gen_ai.reference\")),\n        patch.object(_operation_input_tokens, \"record\") as record_input,\n        patch.object(_operation_output_tokens, \"record\") as record_output,\n    ):\n        try:\n            run_chat_streaming_reference(client)",
+          "path": "reference/scenarios/azure-ai-inference/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/49d4ca39b8a4e9b524060a5a564a8bbcc3b941aa/reference/scenarios/azure-ai-inference/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "    with (\n        ExitStack() as cleanup,\n        ChatCompletionsClient(\n            endpoint=MOCK_BASE_URL, credential=AzureKeyCredential(\"mock-key\"), transport=transport\n        ) as client,\n        patch(f\"{__name__}._reference_tracer\", tracer_provider.get_tracer(\"gen_ai.reference\")),\n        patch(f\"{__name__}.reference_event_logger\", return_value=logger_provider.get_logger(\"gen_ai.reference\")),\n        patch.object(_operation_input_tokens, \"record\") as record_input,\n        patch.object(_operation_output_tokens, \"record\") as record_output,\n    ):\n        cleanup.callback(tracer_provider.shutdown)\n        cleanup.callback(logger_provider.shutdown)\n        try:\n            run_chat_streaming_reference(client)",
+          "path": "reference/scenarios/azure-ai-inference/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/7669608447608291f5e21cd040df3cb6385ceceb/reference/scenarios/azure-ai-inference/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7FKWs9",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/7669608447608291f5e21cd040df3cb6385ceceb/reference/scenarios/azure-ai-inference/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/49d4ca39b8a4e9b524060a5a564a8bbcc3b941aa/reference/scenarios/azure-ai-inference/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/36768cd1419ac4b484c5d1ab3c51e460d6fb0289"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        finish_reasons_by_index = {}\n        try:\n            for chunk in stream:\n                model = model or chunk.model\n                response_id = response_id or chunk.id\n                if chunk.usage is not None:\n                    metric[\"usage\"] = chunk.usage\n                for choice in chunk.choices:\n                    if choice.index == 0 and choice.delta and choice.delta.content:\n                        text += choice.delta.content\n                    finish_reasons_by_index.setdefault(choice.index, \"error\")\n                    if choice.finish_reason is not None:\n                        finish_reasons_by_index[choice.index] = choice.finish_reason\n        finally:\n            if model:\n                span.set_attribute(\"gen_ai.response.model\", model)\n                metric[\"attributes\"][\"gen_ai.response.model\"] = model\n            if response_id:\n                span.set_attribute(\"gen_ai.response.id\", response_id)\n            usage = metric[\"usage\"]\n            if usage is not None:\n                span.set_attribute(\"gen_ai.usage.input_tokens\", usage.prompt_tokens)\n                span.set_attribute(\"gen_ai.usage.output_tokens\", usage.completion_tokens)\n            if finish_reasons_by_index:\n                finish_reasons = [\n                    finish_reasons_by_index.get(index, \"error\") for index in range(max(finish_reasons_by_index) + 1)\n                ]\n                span.set_attribute(\"gen_ai.response.finish_reasons\", finish_reasons)",
+          "path": "reference/scenarios/azure-ai-inference/scenario.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/49d4ca39b8a4e9b524060a5a564a8bbcc3b941aa/reference/scenarios/azure-ai-inference/scenario.py"
+        },
+        "reviewed": {
+          "excerpt": "        seen_choice_indexes = set()\n        finish_reasons_by_index = {}\n        try:\n            for chunk in stream:\n                model = model or chunk.model\n                response_id = response_id or chunk.id\n                if chunk.usage is not None:\n                    metric[\"usage\"] = chunk.usage\n                for choice in chunk.choices:\n                    seen_choice_indexes.add(choice.index)\n                    if choice.index == 0 and choice.delta and choice.delta.content:\n                        text += choice.delta.content\n                    if choice.finish_reason is not None:\n                        finish_reasons_by_index[choice.index] = choice.finish_reason\n        finally:\n            if model:\n                span.set_attribute(\"gen_ai.response.model\", model)\n                metric[\"attributes\"][\"gen_ai.response.model\"] = model\n            if response_id:\n                span.set_attribute(\"gen_ai.response.id\", response_id)\n            usage = metric[\"usage\"]\n            if usage is not None:\n                span.set_attribute(\"gen_ai.usage.input_tokens\", usage.prompt_tokens)\n                span.set_attribute(\"gen_ai.usage.output_tokens\", usage.completion_tokens)\n            if seen_choice_indexes:\n                finish_reasons = [\n                    finish_reasons_by_index.get(index, \"error\") for index in range(max(seen_choice_indexes) + 1)\n                ]\n                span.set_attribute(\"gen_ai.response.finish_reasons\", finish_reasons)",
+          "path": "reference/scenarios/azure-ai-inference/scenario.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/7669608447608291f5e21cd040df3cb6385ceceb/reference/scenarios/azure-ai-inference/scenario.py"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM7FKWso",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

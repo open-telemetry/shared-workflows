@@ -1,0 +1,71 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "9b8187ade30120b52717942f82706ff7c03344c45c8243533b1a885abe5a72b8",
+  "input_digest": "5bdf4115b2dd82fa49b6eef7f1a397a739a97315f269017e0b3a372072b862e8",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/830fab15fff789aa38bfc6ab9a1b64f5bf93bff4/benchmark-overhead/src/test/java/io/opentelemetry/ProcessCpu.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/057544fa53505ba3a61ddf4f23654f92fbbb719c/benchmark-overhead/src/test/java/io/opentelemetry/ProcessCpu.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/830fab15fff789aa38bfc6ab9a1b64f5bf93bff4/benchmark-overhead/src/test/java/io/opentelemetry/PetclinicLoadTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/057544fa53505ba3a61ddf4f23654f92fbbb719c/benchmark-overhead/src/test/java/io/opentelemetry/PetclinicLoadTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7ba30b99f13e9a65f458a5d3e68013f2efbe5f18"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static List<Sample> sampleDuring(long pid, Path output, Runnable workload) throws Exception {\n    ProcessHandle process =\n        ProcessHandle.of(pid)\n            .orElseThrow(() -> new IllegalStateException(\"Process not found: \" + pid));\n    List<Sample> samples = new ArrayList<>();\n    samples.add(readSample(process));\n    ScheduledFuture<?> sampling;\n    try (var executor = Executors.newSingleThreadScheduledExecutor()) {\n      sampling =\n          executor.scheduleWithFixedDelay(\n              () -> samples.add(readSample(process)), 1, 1, TimeUnit.SECONDS);",
+          "path": "benchmark-overhead/src/test/java/io/opentelemetry/ProcessCpu.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/057544fa53505ba3a61ddf4f23654f92fbbb719c/benchmark-overhead/src/test/java/io/opentelemetry/ProcessCpu.java"
+        },
+        "reviewed": {
+          "excerpt": "  static List<Sample> sampleDuring(long pid, Path output, Runnable workload) throws Exception {\n    Path stat = Path.of(\"/proc\", Long.toString(pid), \"stat\");\n    long ticksPerSecond = clockTicksPerSecond();\n    List<Sample> samples = new ArrayList<>();\n    samples.add(readSample(stat, ticksPerSecond));\n    ScheduledFuture<?> sampling;\n    try (var executor = Executors.newSingleThreadScheduledExecutor()) {\n      sampling =\n          executor.scheduleWithFixedDelay(\n              () -> {\n                try {\n                  samples.add(readSample(stat, ticksPerSecond));\n                } catch (IOException e) {\n                  throw new UncheckedIOException(\"Could not read \" + stat, e);\n                }\n              },\n              1,\n              1,\n              TimeUnit.SECONDS);",
+          "path": "benchmark-overhead/src/test/java/io/opentelemetry/ProcessCpu.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/830fab15fff789aa38bfc6ab9a1b64f5bf93bff4/benchmark-overhead/src/test/java/io/opentelemetry/ProcessCpu.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86_Vgcy",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86_W3tC",
+      "kind": null,
+      "original": "PRRT_kwDODJKVX86_Vgcy",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ba30b99f13e9a65f458a5d3e68013f2efbe5f18/benchmark-overhead/src/test/java/io/opentelemetry/PetclinicLoad.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ba30b99f13e9a65f458a5d3e68013f2efbe5f18/benchmark-overhead/k6/petclinic.js",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/057544fa53505ba3a61ddf4f23654f92fbbb719c/benchmark-overhead/src/test/java/io/opentelemetry/PetclinicLoad.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/057544fa53505ba3a61ddf4f23654f92fbbb719c/benchmark-overhead/k6/petclinic.js",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/48ff2b4b20687b652d19ddd9e07e86ed6ebd72da"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    const scenarioStart = exec.scenario.startTime;\n    const scenarioEnd = scenarioStart + Number(__ENV.BENCHMARK_SECONDS) * 1000;\n    const response = http.get(\"http://petclinic:9966/petclinic/api/owners/1\", {\n        timeout: \"5s\",\n    });\n    recordWindowCompletion(\n        scenarioStart,\n        scenarioEnd,\n        Date.now(),\n        response.timings.duration,\n    );\n    check(response, { \"seeded owner\": isSeededOwner });\n}\n\nexport function recordWindowCompletion(startMillis, endMillis, completedAtMillis, durationMillis) {\n    if (completedAtMillis < startMillis || completedAtMillis >= endMillis) {\n        return false;\n    }\n    windowCompleted.add(1);\n    windowRequestDuration.add(durationMillis);\n    return true;\n}",
+          "path": "benchmark-overhead/k6/petclinic.js",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/057544fa53505ba3a61ddf4f23654f92fbbb719c/benchmark-overhead/k6/petclinic.js"
+        },
+        "reviewed": {
+          "excerpt": "    const response = http.get(\"http://petclinic:9966/petclinic/api/owners/1\", {\n        timeout: \"5s\",\n    });\n    check(response, { \"seeded owner\": isSeededOwner });\n}",
+          "path": "benchmark-overhead/k6/petclinic.js",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7ba30b99f13e9a65f458a5d3e68013f2efbe5f18/benchmark-overhead/k6/petclinic.js"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86_XhIS",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

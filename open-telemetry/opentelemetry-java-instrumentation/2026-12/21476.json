@@ -1,0 +1,31 @@
+{
+  "head": "0fc51086765bef8bc0845e470da17e0f835d8266",
+  "merge": "0cac1e4c9dbac3b5c98c9dd42d3524b80208e0f4",
+  "merged": "2026-12-15T13:23:02Z",
+  "missing_roots": 0,
+  "number": 21476,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "With autoconfigure, `otel.instrumentation.genai.capture-message-content=true` enables capture in the interceptor but leaves streaming reply content disabled in a wrapper created with `AwsSdkTelemetry.create(openTelemetry)`. Document that autoconfigure users must also build the wrapping telemetry with `GlobalOpenTelemetry.get()` and `setGenaiCaptureMessageContent(true)`.",
+      "created": "2026-11-28T01:49:11Z",
+      "hunk": "@@ -31,14 +62,32 @@ SqsAsyncClientBuilder sqsAsyncClientBuilder = SqsAsyncClient.builder();\n SqsAsyncClient sqsAsyncClient = telemetry.instrument(sqsAsyncClientBuilder.build());\n ```\n \n-For the Bedrock Runtime async client, an additional step is also needed:\n+Bedrock Runtime instrumentation requires AWS SDK version 2.25.63 or higher. Wrap the asynchronous\n+client after building it:\n \n ```java\n BedrockRuntimeAsyncClientBuilder bedrockClientBuilder = BedrockRuntimeAsyncClient.builder();\n ...\n BedrockRuntimeAsyncClient bedrockClient = telemetry.instrumentBedrockRuntimeClient(bedrockClientBuilder.build());\n ```\n \n+For example, call `invokeModelWithResponseStream` on the wrapped client:\n+\n+```java\n+InvokeModelWithResponseStreamRequest request =\n+    InvokeModelWithResponseStreamRequest.builder()\n+        .modelId(modelId)\n+        .contentType(\"application/json\")\n+        .body(SdkBytes.fromUtf8String(requestJson))\n+        .build();\n+bedrockClient.invokeModelWithResponseStream(request, responseHandler);\n+```\n+\n+For manual setup, call `setGenaiCaptureMessageContent(true)` on the `AwsSdkTelemetry` builder to\n+include full message content in Bedrock GenAI logs. This can record prompts, streaming and\n+non-streaming replies, and tool arguments and results. Enable it only if that content is safe to\n+export.",
+      "id": "PRRT_kwDODJKVX868-1CU",
+      "opened": "2026-11-28T01:49:11Z",
+      "path": "instrumentation/aws-sdk/aws-sdk-2.2/library/README.md",
+      "replies": [
+        {
+          "at": "2026-12-04T17:41:23Z",
+          "body": "Updated the autoconfigure guide in 226eedc7e8. It now shows that the JVM property opts the interceptor into content capture, and that streamed reply content also requires an explicit wrapper built with `GlobalOpenTelemetry.get()` and `setGenaiCaptureMessageContent(true)`. No second interceptor is needed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21476#discussion_r4803495784"
+        }
+      ],
+      "reviewed": "8a7e19f273ff67cd3c4f427be9179c7a854ffb96",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21476#discussion_r4724931565"
+    }
+  ]
+}

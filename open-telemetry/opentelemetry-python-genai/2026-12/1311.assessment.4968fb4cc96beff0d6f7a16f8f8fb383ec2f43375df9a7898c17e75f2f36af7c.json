@@ -1,0 +1,130 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "c2345060fce56eecb3af0d6f7e04a071cbd3c0acbf4cbbc7736e10f08fb66d03",
+  "input_digest": "4968fb4cc96beff0d6f7a16f8f8fb383ec2f43375df9a7898c17e75f2f36af7c",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ebc47a0ab6ed9045d23931ba994b9994531e22f6/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_async.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0d8f9776052a13c9442957216124302d18af572f/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_async.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b038dfe963e8dbf7fd362970b06cadc9db79ab9b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    spans = span_exporter.get_finished_spans()\n    assert len(spans) == 1\n    assert spans[0].status.status_code == StatusCode.UNSET\n    assert ErrorAttributes.ERROR_TYPE not in spans[0].attributes",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_async.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0d8f9776052a13c9442957216124302d18af572f/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_async.py"
+        },
+        "reviewed": {
+          "excerpt": "    spans = span_exporter.get_finished_spans()\n    assert len(spans) == 1\n    assert ErrorAttributes.ERROR_TYPE not in spans[0].attributes",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_async.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ebc47a0ab6ed9045d23931ba994b9994531e22f6/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_async.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Fy8wl",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ebc47a0ab6ed9045d23931ba994b9994531e22f6/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_async.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0d8f9776052a13c9442957216124302d18af572f/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_async.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/b038dfe963e8dbf7fd362970b06cadc9db79ab9b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    spans = span_exporter.get_finished_spans()\n    assert len(spans) == 1\n    assert spans[0].status.status_code == StatusCode.UNSET\n    assert ErrorAttributes.ERROR_TYPE not in spans[0].attributes",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_async.py",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0d8f9776052a13c9442957216124302d18af572f/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_async.py"
+        },
+        "reviewed": {
+          "excerpt": "    spans = span_exporter.get_finished_spans()\n    assert len(spans) == 1\n    assert ErrorAttributes.ERROR_TYPE not in spans[0].attributes",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_async.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ebc47a0ab6ed9045d23931ba994b9994531e22f6/instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_async.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87Fy8xl",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/ebc47a0ab6ed9045d23931ba994b9994531e22f6/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0d8f9776052a13c9442957216124302d18af572f/instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_stream_context.py"
+      ],
+      "id": "PRRT_kwDOSbspP87Fy8y2",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP87F3PvC",
+      "kind": null,
+      "original": "PRRT_kwDOSbspP87Fy8y2",
+      "status": "duplicate"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b038dfe963e8dbf7fd362970b06cadc9db79ab9b/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0d8f9776052a13c9442957216124302d18af572f/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_runtime.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/9c35e69ed264246907f862831d2c2b621944baaf"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assert span.status.status_code is (\n        StatusCode.ERROR if v2_0_0 else StatusCode.UNSET\n    )\n    if v2_0_0:\n        assert span.attributes[ERROR_TYPE] == \"RuntimeError\"\n    else:\n        assert ERROR_TYPE not in span.attributes\n    assert GenAI.GEN_AI_RESPONSE_FINISH_REASONS not in span.attributes\n    assert output_text(span) == [\"Runtime reply.\"]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_runtime.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0d8f9776052a13c9442957216124302d18af572f/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_runtime.py"
+        },
+        "reviewed": {
+          "excerpt": "    assert span.status.status_code is (\n        StatusCode.ERROR if v2_0_0 else StatusCode.UNSET\n    )\n    assert span.attributes.get(ERROR_TYPE) != \"ValueError\"\n    assert GenAI.GEN_AI_RESPONSE_FINISH_REASONS not in span.attributes\n    assert output_text(span) == [\"Runtime reply.\"]",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_runtime.py",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/b038dfe963e8dbf7fd362970b06cadc9db79ab9b/instrumentation/opentelemetry-instrumentation-genai-qwenpaw/tests/test_runtime.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87F3oYZ",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c35e69ed264246907f862831d2c2b621944baaf/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_token_usage.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0d8f9776052a13c9442957216124302d18af572f/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_token_usage.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/commit/c8705b82303012e2ffe0940dfbfd1dd3419b1ebf"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "# portkey-ai sync streams before 1.11.2 have neither ``with`` nor ``close()``.\n_SYNC_STREAM_SUPPORTS_WITH = hasattr(_PortkeyStream, \"__enter__\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_token_usage.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0d8f9776052a13c9442957216124302d18af572f/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_token_usage.py"
+        },
+        "reviewed": {
+          "excerpt": "# portkey-ai 1.x sync streams have neither ``with`` nor ``close()``.\n_SYNC_STREAM_SUPPORTS_WITH = hasattr(_PortkeyStream, \"__enter__\")",
+          "path": "instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_token_usage.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/9c35e69ed264246907f862831d2c2b621944baaf/instrumentation/opentelemetry-instrumentation-genai-portkey/tests/test_token_usage.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP87GliAo",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

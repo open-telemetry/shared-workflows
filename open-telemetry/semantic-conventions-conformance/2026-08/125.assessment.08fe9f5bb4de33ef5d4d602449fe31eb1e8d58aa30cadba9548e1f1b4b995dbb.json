@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ffae998395d25ec5e138285a0ff0595c6838a01315392ca482b0eb8cff077393",
+  "input_digest": "08fe9f5bb4de33ef5d4d602449fe31eb1e8d58aa30cadba9548e1f1b4b995dbb",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/169c57100438ba9548330d769aefa72716becc4a/scenarios/gen-ai/python/llama-index/scenarios/workflow.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ae9613fc3400efd584447d529f0ba6c27f216893/scenarios/gen-ai/python/llama-index/scenarios/workflow.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/d221ac5aced997d621aaf4a880a35530c2bfe5ff"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        response = await llm.achat(\n            [\n                ChatMessage(\n                    role=MessageRole.SYSTEM, content=\"You are a helpful assistant.\"\n                ),\n                ChatMessage(role=MessageRole.USER, content=event.question),\n            ]\n        )\n        return StopEvent(result=str(response))",
+          "path": "scenarios/gen-ai/python/llama-index/scenarios/workflow.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ae9613fc3400efd584447d529f0ba6c27f216893/scenarios/gen-ai/python/llama-index/scenarios/workflow.py"
+        },
+        "reviewed": {
+          "excerpt": "        response = await llm.acomplete(event.question)\n        return StopEvent(result=str(response))",
+          "path": "scenarios/gen-ai/python/llama-index/scenarios/workflow.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/169c57100438ba9548330d769aefa72716becc4a/scenarios/gen-ai/python/llama-index/scenarios/workflow.py"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dVV8C",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/39c8a2fcd31269494a77f09eddb4e0eced7cb0ac/scenarios/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ae9613fc3400efd584447d529f0ba6c27f216893/scenarios/gen-ai/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/a006c77d775d0a816892c4283b63f8362422975d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| `llama-index` | workflow, invoke_agent, automatic_tool_calling | `native`, `openinference`<br>no `openllmetry`:  does not record anything for modern versions |",
+          "path": "scenarios/gen-ai/README.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/ae9613fc3400efd584447d529f0ba6c27f216893/scenarios/gen-ai/README.md"
+        },
+        "reviewed": {
+          "excerpt": "| `llama-index` | workflow, invoke_agent, automatic_tool_calling | `native`, `openinference`<br>no `openllmetry`: it instruments the LlamaIndex dispatcher but records nothing on llama-index-core 0.14 |",
+          "path": "scenarios/gen-ai/README.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/39c8a2fcd31269494a77f09eddb4e0eced7cb0ac/scenarios/gen-ai/README.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c6dV_mk",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

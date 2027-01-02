@@ -1,0 +1,75 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "2ead1bdbe304b6d09b63eb8f00494bf37d51cea8843f7e0abb6007d4f12a430e",
+  "input_digest": "ad5a16116a225b94aef241e1efa82860288df859c1e505139b5b42cf3b43a6df",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0ba4f325030545ec52b21c8429aabc249a1420c4/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/088c2ecf2b23eaff81ad84b86d4971b07a0f6dee/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "class _AsyncStream(AsyncIterable[_ChunkT_co], Protocol[_ChunkT_co]):\n    \"\"\"Structural type for streams accepted by ``AsyncStreamWrapper``.\n\n    No close method is required: SDK streams spell it ``close``, async\n    generators spell it ``aclose``, and either is resolved at runtime by\n    ``AsyncStreamWrapper._close_stream``.\n    \"\"\"",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/088c2ecf2b23eaff81ad84b86d4971b07a0f6dee/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        },
+        "reviewed": {
+          "excerpt": "class _AsyncStream(AsyncIterable[_ChunkT_co], Protocol[_ChunkT_co]):\n    \"\"\"Structural type for streams accepted by ``AsyncStreamWrapper``.\"\"\"\n\n    async def close(self) -> None: ...",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0ba4f325030545ec52b21c8429aabc249a1420c4/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86ZbC8C",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0ba4f325030545ec52b21c8429aabc249a1420c4/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/088c2ecf2b23eaff81ad84b86d4971b07a0f6dee/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if TYPE_CHECKING:\n        # Declared for type checkers only. Defining them for real would make\n        # the wrapper advertise both names at runtime, and a ``__getattr__``\n        # visible to the checker would type every forwarded attribute as\n        # ``Any`` -- silently disabling attribute checking on every subclass.\n        async def close(self) -> None: ...\n\n        async def aclose(self) -> None: ...\n\n    else:\n\n        def __getattr__(self, name):",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/088c2ecf2b23eaff81ad84b86d4971b07a0f6dee/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        },
+        "reviewed": {
+          "excerpt": "    def __getattr__(self, name: str) -> Any:\n        # Forwards to the wrapped stream like ``wrapt.ObjectProxy.__getattr__``,",
+          "path": "util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0ba4f325030545ec52b21c8429aabc249a1420c4/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+        }
+      },
+      "id": "PRRT_kwDOSbspP86ZbC8U",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/0ba4f325030545ec52b21c8429aabc249a1420c4/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py",
+        "https://github.com/open-telemetry/opentelemetry-python-genai/blob/088c2ecf2b23eaff81ad84b86d4971b07a0f6dee/util/opentelemetry-util-genai/src/opentelemetry/util/genai/stream.py"
+      ],
+      "id": "PRRT_kwDOSbspP86ZbC8e",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDOSbspP86ZbMzs",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

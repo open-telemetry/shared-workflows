@@ -1,0 +1,94 @@
+{
+  "head": "95ece3e0085c6f044aa3a4e6947bf57e54658206",
+  "merge": "576d63138861c2632497ca79cd60c5f1c43b6bcd",
+  "merged": "2026-12-04T08:15:47Z",
+  "missing_roots": 0,
+  "number": 21855,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this draft PR directly on its existing head `open-telemetry/opentelemetry-java-instrumentation:copilot/align-release-compiler-toolchains`. Keep the branch assigned by GitHub Copilot cloud agent; do not rename it or create a replacement branch or a follow-up PR as a workaround. Keep any platform-assigned follow-up branch if GitHub creates one.\n\nRemove our repository-specific `otelJava.javaToolchainVersion` setting from `OtelJavaExtension.kt` and `otel.java-conventions.gradle.kts` and migrate all its remaining callers. Keep the root `.java-version` as the shared compiler pin for normal release production builds. Do not replace the removed property with another general-purpose override. Keep the compatibility targets and the alignment already in this PR.\n\nPreserve the two intentional test-related exceptions via narrowly scoped native Gradle configuration. In `instrumentation/executors/jdk21-testing`, make the preview test compiler match the existing selected test JVM/version, with its Java 21 minimum; preserve `--enable-preview` and explicit test JVM behavior. In the three `instrumentation/helidon-4.3` modules, preserve the JDK 27 compiler behavior when `testLatestDeps` is enabled, without changing their normal build compiler or Java 21 compatibility target. Match any existing launcher behavior needed for these modes rather than silently switching them to the shared compiler JDK.\n\nKeep this change limited to removing the custom setting and preserving these exceptional modes. Do not add a separate release verification gate, change unrelated toolchains, publish artifacts, or change the PR's draft state. Run the narrow formatter and targeted checks covering the preview tests and Helidon's normal and latest-dependency modes. Report any validation limits.",
+      "created": "2026-12-03T21:30:07Z",
+      "hunk": "@@ -30,7 +30,9 @@ afterEvaluate {\n }\n \n // Default Java toolchain version for compilation and tests.\n-val repositoryDefaultJavaToolchainVersion = JavaVersion.VERSION_25\n+val repositoryDefaultJavaToolchainVersion = JavaVersion.toVersion(",
+      "id": "PRRT_kwDODJKVX86_ZyLV",
+      "opened": "2026-12-03T21:30:06Z",
+      "path": "conventions/src/main/kotlin/otel.java-conventions.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-03T21:47:03Z",
+          "body": "Addressed in b0b06c8b. Formatting, preview tests (default JDK 25 and explicit JDK 21), and Helidon baseline and latest-dependency tests passed. Other JVM implementations were not tested; CodeQL did not analyze these Gradle-only changes.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21855#discussion_r4791989141"
+        }
+      ],
+      "reviewed": "c93b1ec1b16a10f46901b76201d0cf799c469d2e",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21855#discussion_r4791792626"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this draft PR directly on its existing head `open-telemetry/opentelemetry-java-instrumentation:copilot/align-release-compiler-toolchains`. Keep the branch assigned by GitHub Copilot cloud agent; do not rename it or create a replacement branch or a follow-up PR as a workaround. Keep any platform-assigned follow-up branch if GitHub creates one.\n\nIn `instrumentation/grails-3.0/javaagent/build.gradle.kts`, keep the JDK 21 launcher for `compileTestGroovy`, but remove the entire `if (otelProps.testJavaVersion == null)` block that forces `Test` tasks onto JDK 21. Without that block, Grails tests should run on the shared default JDK selected by `.java-version` (currently JDK 25); explicit `-PtestJavaVersion` choices must still go through the shared convention. Leave the production compiler, bytecode targets, and all unrelated toolchains and test settings unchanged.\n\nRun the narrow formatter and verify the Grails test task with no `-PtestJavaVersion` in both normal and `-PtestLatestDeps=true` modes. Confirm the test process runs on JDK 25 and `compileTestGroovy` still uses JDK 21. Only keep the removal if the Grails tests pass in both modes. If a real runtime incompatibility prevents it, retain the existing fallback and report the concrete failure rather than changing test dependencies or skipping tests. Report any validation limits; do not publish artifacts or change the PR draft state.",
+      "created": "2026-12-03T22:09:16Z",
+      "hunk": "@@ -70,6 +65,21 @@ spotless {\n }\n \n tasks {\n+  // Grails 3 uses a Groovy compiler that cannot run on JDK 25.\n+  named<GroovyCompile>(\"compileTestGroovy\") {\n+    javaLauncher.set(project.javaToolchains.launcherFor {\n+      languageVersion.set(JavaLanguageVersion.of(21))\n+    })\n+  }\n+\n+  if (otelProps.testJavaVersion == null) {",
+      "id": "PRRT_kwDODJKVX86_ayh3",
+      "opened": "2026-12-03T22:09:16Z",
+      "path": "instrumentation/grails-3.0/javaagent/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-03T22:22:42Z",
+          "body": "Addressed in 4cae97f0. Formatting and Grails tests passed in both dependency modes; both used JDK 21 for Groovy compilation and JDK 25 for tests. Each run had 20 passing tests and two existing assumption-aborted tests. Explicit `testJavaVersion` was not retested; CodeQL does not analyze this Gradle-only change.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21855#discussion_r4792377421"
+        }
+      ],
+      "reviewed": "b0b06c8b1d7e32cee332c0070a5379343b026314",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21855#discussion_r4792233787"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This selects JDK 21 only for Groovy compilation. Without `-PtestJavaVersion`, `test` still inherits the shared JDK 25 toolchain, contrary to the stated requirement to retain JDK 21 as Grails’ default test JVM. Also set `test.javaLauncher` to 21 when no explicit test JVM is selected.",
+      "created": "2026-12-03T22:29:18Z",
+      "hunk": "@@ -70,6 +65,13 @@ spotless {\n }\n \n tasks {\n+  // Grails 3 uses a Groovy compiler that cannot run on JDK 25.\n+  named<GroovyCompile>(\"compileTestGroovy\") {\n+    javaLauncher.set(project.javaToolchains.launcherFor {\n+      languageVersion.set(JavaLanguageVersion.of(21))\n+    })\n+  }\n+\n   test {",
+      "id": "PRRT_kwDODJKVX86_bRNd",
+      "opened": "2026-12-03T22:29:19Z",
+      "path": "instrumentation/grails-3.0/javaagent/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-03T22:30:42Z",
+          "body": "The JDK 25 test default is intentional. JDK 21 is required for Groovy compilation only. Both Grails dependency modes passed with the Groovy compiler on JDK 21 and test execution on JDK 25; explicit test JVM selection still goes through the shared convention. I updated the PR description to match.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21855#discussion_r4792460306"
+        }
+      ],
+      "reviewed": "4cae97f00ab8004e911e4856a7407ad3d9e27058",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21855#discussion_r4792445029"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update draft PR #21855 directly on its existing head `open-telemetry/opentelemetry-java-instrumentation:copilot/align-release-compiler-toolchains`. Keep the branch assigned by GitHub Copilot cloud agent; do not rename it or create a replacement branch or a follow-up PR as a workaround. Keep any platform-assigned follow-up branch if GitHub creates one.\n\nSplit `instrumentation/executors/jdk21-testing` by what it tests. Rename the existing test project to `virtual-thread-testing` and keep both `VirtualThreadExecutorTest` and `VirtualThreadTest` there. Use the normal compiler and test-launcher conventions, with a Java 21 minimum and `--release 21`, so the public virtual-thread executor tests run on the normal Java 21+ matrix with no preview flags. Keep the existing JUnit assumption that skips only `VirtualThreadTest.testDisableContextPropagation` on Java 24 and newer, and keep the existing `--add-opens=java.base/java.lang=ALL-UNNAMED` for its reflection on Java 21–23. No Gradle version condition is needed for that individual test. Do not remove the test, change its behavior, or change production instrumentation.\n\nMove only `StructuredTaskScopeTest` to a new `instrumentation/executors/structured-concurrency-testing` project. Run this experimental test only on the shared pinned JDK from `.java-version` (currently 25), with compilation release and execution major matching and `--enable-preview` scoped to its test compilation and execution. Do not introduce a separate hardcoded toolchain pin or fall back to `JavaVersion.current()`. Default builds and explicit `-PtestJavaVersion` runs matching the pin should execute it; an explicit nonmatching test JVM should skip that test task, not run the preview bytecode on the wrong JVM. Use the existing conventions where they suffice and leave unrelated test selection unchanged.\n\nReplace the old include and add the two new projects in alphabetical order in `settings.gradle.kts`. Keep both in the normal build and update any references to the old Gradle path. Run targeted formatting and tests: `virtual-thread-testing` on Java 21 and on the shared current JDK, and `structured-concurrency-testing` on the default pinned JDK; also check matching and nonmatching explicit test-JVM selection for the preview test. Report actual results and any validation limits. Keep the PR a draft, do not publish artifacts, and leave the rest of the toolchain alignment unchanged.",
+      "created": "2026-12-03T22:39:38Z",
+      "hunk": "@@ -11,20 +11,25 @@ dependencies {\n   testImplementation(project(\":instrumentation:executors:testing\"))\n }\n \n-otelJava {\n-  // StructuredTaskScopeTest that uses preview feature, requires that the test is compiled for the\n-  // same vm version that is going to execute the test. Choose whichever is greater 21 or the\n-  // version of the vm that is going to run test\n-  val testJavaVersion = otelProps.testJavaVersion ?: JavaVersion.current()\n-  minJavaVersionSupported.set(\n-    JavaVersion.toVersion(\n-      max(\n-        testJavaVersion.majorVersion.toInt(),\n-        JavaVersion.VERSION_21.majorVersion.toInt(),\n-      )\n-    )\n+// StructuredTaskScopeTest that uses preview feature, requires that the test is compiled for the\n+// same vm version that is going to execute the test. Choose whichever is greater 21 or the\n+// version of the vm that is going to run test\n+val testJavaVersion = otelProps.testJavaVersion ?: JavaVersion.current()",
+      "id": "PRRT_kwDODJKVX86_bg2c",
+      "opened": "2026-12-03T22:39:38Z",
+      "path": "instrumentation/executors/jdk21-testing/build.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-03T22:49:38Z",
+          "body": "Addressed in 95ece3e0. Formatting passed. Virtual-thread tests passed on JDK 21 (13 tests) and JDK 25 (12 passed, one assumption-skipped). Structured concurrency passed on default and explicitly selected JDK 25, and its task skipped with explicit JDK 21. Other JVMs were not tested. CodeQL skipped analysis because the Java database was too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21855#discussion_r4792659924"
+        }
+      ],
+      "reviewed": "4cae97f00ab8004e911e4856a7407ad3d9e27058",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21855#discussion_r4792552144"
+    }
+  ]
+}

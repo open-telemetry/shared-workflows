@@ -1,0 +1,68 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "ceda4cb6cb743be281a4ca6e0d2ff7691893e23d040d7bda6e440c1fd0fec690",
+  "input_digest": "2b742bb1154eced50d245ebaa912f0d5b4cb0fa6aa7beae83271f128d0853492",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/78e126033a3dfffb6cd6ee746d0efa5c973d98c5/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/LindormUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a87f68c7b5a170c6b82b2cc1ee95e897a869390c/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/LindormUrlParser.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/78e126033a3dfffb6cd6ee746d0efa5c973d98c5/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionUrlParserTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a87f68c7b5a170c6b82b2cc1ee95e897a869390c/instrumentation/jdbc/library/src/test/java/io/opentelemetry/instrumentation/jdbc/internal/JdbcConnectionUrlParserTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/aae155751e36c2edc9535c0ed75654f9516e158b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    for (int marker = jdbcUrl.indexOf(':', \"lindorm:\".length());\n        marker >= 0;\n        marker = jdbcUrl.indexOf(':', marker + 1)) {\n      if (jdbcUrl.regionMatches(true, marker, URL_MARKER, 0, URL_MARKER.length())) {\n        String realUrl = jdbcUrl.substring(marker + URL_MARKER.length());\n        GenericUrlParser.INSTANCE.parse(realUrl, ctx);\n        return;\n      }\n    }",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/LindormUrlParser.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a87f68c7b5a170c6b82b2cc1ee95e897a869390c/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/LindormUrlParser.java"
+        },
+        "reviewed": {
+          "excerpt": "    int marker = jdbcUrl.indexOf(URL_MARKER, \"lindorm:\".length());\n    if (marker < 0) {\n      return;\n    }\n\n    String realUrl = jdbcUrl.substring(marker + URL_MARKER.length());\n    GenericUrlParser.INSTANCE.parse(realUrl, ctx);",
+          "path": "instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/LindormUrlParser.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/78e126033a3dfffb6cd6ee746d0efa5c973d98c5/instrumentation/jdbc/library/src/main/java/io/opentelemetry/instrumentation/jdbc/internal/parser/LindormUrlParser.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87F9-CD",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/78e126033a3dfffb6cd6ee746d0efa5c973d98c5/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a87f68c7b5a170c6b82b2cc1ee95e897a869390c/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/aae155751e36c2edc9535c0ed75654f9516e158b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- JDBC `db.namespace` and `server.address` preserve the case of database names, schema names, and\n  server endpoints from connection URLs. Update filters that assumed lowercase values, including\n  filters on `db.client.connection.pool.name` when the name is derived from a namespace or endpoint.",
+          "path": "CHANGELOG.md",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a87f68c7b5a170c6b82b2cc1ee95e897a869390c/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- JDBC `server.address` preserves the case of hosts and SQL Server instance names configured in\n  connection URLs. Update filters that assumed lowercase addresses.",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/78e126033a3dfffb6cd6ee746d0efa5c973d98c5/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87F9-CG",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX87G49er",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

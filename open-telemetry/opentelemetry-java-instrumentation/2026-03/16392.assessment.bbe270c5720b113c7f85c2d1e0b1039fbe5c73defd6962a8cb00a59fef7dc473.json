@@ -1,0 +1,35 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d320b87a8e6e93e1d76a9f4257fa06b6caf70bdc60d9d4aa0205c40f810b9204",
+  "input_digest": "bbe270c5720b113c7f85c2d1e0b1039fbe5c73defd6962a8cb00a59fef7dc473",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/da99dd9ba7e93dfd0968349fe25780a2679bc370/instrumentation/ktor/ktor-1.0/library/src/main/kotlin/io/opentelemetry/instrumentation/ktor/v1_0/KtorHttpServerAttributesGetter.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f95ca7e0d66b27d4157a4aa30190af12029160c1/instrumentation/ktor/ktor-1.0/library/src/main/kotlin/io/opentelemetry/instrumentation/ktor/v1_0/KtorHttpServerAttributesGetter.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/da99dd9ba7e93dfd0968349fe25780a2679bc370/instrumentation/ktor/ktor-common-2.0/library/src/main/kotlin/io/opentelemetry/instrumentation/ktor/common/v2_0/KtorHttpServerAttributesGetter.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f95ca7e0d66b27d4157a4aa30190af12029160c1/instrumentation/ktor/ktor-common-2.0/library/src/main/kotlin/io/opentelemetry/instrumentation/ktor/common/v2_0/KtorHttpServerAttributesGetter.kt"
+      ],
+      "id": "PRRT_kwDODJKVX85yWovS",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/da99dd9ba7e93dfd0968349fe25780a2679bc370/instrumentation/ktor/ktor-common-2.0/library/src/main/kotlin/io/opentelemetry/instrumentation/ktor/common/v2_0/KtorHttpServerAttributesGetter.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f95ca7e0d66b27d4157a4aa30190af12029160c1/instrumentation/ktor/ktor-common-2.0/library/src/main/kotlin/io/opentelemetry/instrumentation/ktor/common/v2_0/KtorHttpServerAttributesGetter.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/da99dd9ba7e93dfd0968349fe25780a2679bc370/instrumentation/ktor/ktor-common-2.0/library/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f95ca7e0d66b27d4157a4aa30190af12029160c1/instrumentation/ktor/ktor-common-2.0/library/build.gradle.kts"
+      ],
+      "id": "PRRT_kwDODJKVX85yWsQw",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

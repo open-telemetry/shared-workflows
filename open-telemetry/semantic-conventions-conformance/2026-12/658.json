@@ -1,0 +1,70 @@
+{
+  "head": "842fa0c75f434c3ad32ba7ff519b3dee20666974",
+  "merge": "f0afe45a0477b1c9cb8bf7722bb68dc38dbd67c6",
+  "merged": "2026-12-14T22:33:40Z",
+  "missing_roots": 0,
+  "number": 658,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nMake matcher nesting explicit without imposing a YAML style rule.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/12#discussion_r3741432789\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/12#discussion_r3741433424",
+      "created": "2026-12-14T17:20:29Z",
+      "hunk": "@@ -334,17 +334,20 @@ Each entry has two halves, declared separately so an attribute used to *find*\n a span never reads like one being *checked* on it. `match` selects by\n attribute value, span `kind`, or exact span `name`, such as\n `match: {name: Execute statement}`. `expect` then asserts over what it selected:\n-`count` is exact, and a span no entry selects fails as undeclared. Each entry\n-under `expect.attributes` takes one of three forms:\n+`count` is exact, and a span no entry selects fails as undeclared.\n \n-| form | holds when |\n+Under `expect.attributes`, give each attribute name either an exact value or\n+a mapping with one check. In block YAML, indent `present` or `distinct`\n+under the attribute name.\n+\n+| value or check | holds when |\n | --- | --- |\n-| `gen_ai.request.stream: true` | every selected span carries the attribute, set to that value |\n+| exact value, e.g. `true` | every selected span carries the attribute with that value |\n | `present: true` | every selected span carries it, whatever the value (`false`: none does) |\n | `distinct: 2` | across the selected spans the attribute took exactly 2 different values |\n \n-So `gen_ai.tool.name: { distinct: 2 }` above says the two `execute_tool` spans\n-called two *different* tools, without pinning down which.\n+In the example above, `distinct: 2` under `gen_ai.tool.name` requires the two\n+`execute_tool` spans to name different tools, without pinning down which.",
+      "id": "PRRT_kwDOTuzK5c7D8Xca",
+      "opened": "2026-12-14T17:20:29Z",
+      "path": "tools/runner/README.md",
+      "replies": [],
+      "reviewed": "3bd8668df4fb1e6aa0b47a4faed02c3bdafc96b6",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/658#discussion_r4917125855"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nCorrect the comment that still describes the classification sets as mirroring the enum.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/30#discussion_r3754924059\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/30#discussion_r3758976733",
+      "created": "2026-12-14T17:20:31Z",
+      "hunk": "@@ -47,10 +47,10 @@ import rego.v1\n \n # ─── Operation classification ───────────────────────────────────────────────\n #\n-# Mirrors the semconv `gen_ai.operation.name` enum\n-# (model/gen-ai/registry.yaml). When semconv adds a new operation, append it\n-# to the matching set below — or leave it out if the new operation has its\n-# own span definition with different conventions.\n+# Valid operation names come from the resolved `gen_ai.operation.name` enum.\n+# Group operations below only if they share a registry span definition.\n+# `embeddings` uses a separate definition even though its span name follows\n+# the same pattern as inference.",
+      "id": "PRRT_kwDOTuzK5c7D8Xfy",
+      "opened": "2026-12-14T17:20:31Z",
+      "path": "tools/gen-ai/runner/src/genai_conformance/policies/genai_span_validation.rego",
+      "replies": [],
+      "reviewed": "3bd8668df4fb1e6aa0b47a4faed02c3bdafc96b6",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/658#discussion_r4917126209"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nMake the enum representation required for live comparisons explicit.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/30#discussion_r3758976708",
+      "created": "2026-12-14T17:20:32Z",
+      "hunk": "@@ -15,6 +15,9 @@\n templates:\n   - template: \"coverage-model.json.j2\"\n     application_mode: single\n+    # Use each enum member's value unchanged, not its registry ID. Advice\n+    # compares these with live attributes (e.g. \"CONNECT\", not \"connect\",\n+    # for http.request.method).",
+      "id": "PRRT_kwDOTuzK5c7D8Xjd",
+      "opened": "2026-12-14T17:20:32Z",
+      "path": "tools/runner/src/opentelemetry/conformance/weaver-templates/coverage-model/weaver.yaml",
+      "replies": [],
+      "reviewed": "3bd8668df4fb1e6aa0b47a4faed02c3bdafc96b6",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/658#discussion_r4917126591"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "opentelemetrybot"
+      },
+      "body": "Evidence for this change:\n\nDocument model reuse at the advice-data callback interface.\n\n- https://github.com/open-telemetry/semantic-conventions-conformance/pull/30#discussion_r3758976742",
+      "created": "2026-12-14T17:20:33Z",
+      "hunk": "@@ -67,6 +67,9 @@ class Domain:\n     # A callable because some registries need patching on the way — see the\n     # GenAI domain. It must not write into the registry it is given: that is\n     # somebody's working tree whenever the pin has been overridden.\n+    # A callback that uses the coverage model takes its path (or None) as a\n+    # second positional argument. Use the supplied file rather than resolving\n+    # again, so advice and reduction see the same registry view.",
+      "id": "PRRT_kwDOTuzK5c7D8Xmm",
+      "opened": "2026-12-14T17:20:33Z",
+      "path": "tools/runner/src/opentelemetry/conformance/_domain.py",
+      "replies": [],
+      "reviewed": "3bd8668df4fb1e6aa0b47a4faed02c3bdafc96b6",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/658#discussion_r4917126908"
+    }
+  ]
+}

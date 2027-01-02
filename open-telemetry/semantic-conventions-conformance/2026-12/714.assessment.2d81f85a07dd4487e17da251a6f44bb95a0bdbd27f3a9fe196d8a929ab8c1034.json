@@ -1,0 +1,58 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "8f27ba0602f4df5107b51e9056081dae3b3e66692b3b7387da4b6609045aaa94",
+  "input_digest": "2d81f85a07dd4487e17da251a6f44bb95a0bdbd27f3a9fe196d8a929ab8c1034",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/70944194701710ca35414ea10ef070d84727f87d/tools/runner/tests/test_session.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7f171255854a3d2e6b25a102b5627236ddf0f803/tools/runner/tests/test_session.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/70944194701710ca35414ea10ef070d84727f87d/tools/runner/src/opentelemetry/conformance/_session.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7f171255854a3d2e6b25a102b5627236ddf0f803/tools/runner/src/opentelemetry/conformance/_session.py"
+      ],
+      "id": "PRRT_kwDOTuzK5c7GbMel",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf77d715b6fe7ba8cb6c19fb5744d256f9d36b91/tools/runner/src/opentelemetry/conformance/_session.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf77d715b6fe7ba8cb6c19fb5744d256f9d36b91/scenarios/gen-ai/python/bedrock/opentelemetry-botocore/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf77d715b6fe7ba8cb6c19fb5744d256f9d36b91/.github/workflows/runner-scenarios.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7f171255854a3d2e6b25a102b5627236ddf0f803/tools/runner/src/opentelemetry/conformance/_session.py",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7f171255854a3d2e6b25a102b5627236ddf0f803/scenarios/gen-ai/python/bedrock/opentelemetry-botocore/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7f171255854a3d2e6b25a102b5627236ddf0f803/.github/workflows/runner-scenarios.yml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/f22ce08d545eb35dbb10f4565460994c8d667357"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    {\n      \"id\": \"deprecated\",\n      \"message\": \"Attribute 'rpc.service' is deprecated; reason = 'uncategorized', note = 'Value should be included in `rpc.method` which is expected to be a fully-qualified name.'.\",\n      \"signal_type\": \"span\",\n      \"signal_name\": \"chat anthropic.claude-3-5-sonnet-20240620-v1:0\",\n      \"context\": {\n        \"attribute_key\": \"rpc.service\",\n        \"deprecation_note\": \"Value should be included in `rpc.method` which is expected to be a fully-qualified name.\",\n        \"deprecation_reason\": \"uncategorized\"\n      }\n    },\n    {\n      \"id\": \"deprecated\",\n      \"message\": \"Attribute 'rpc.system' is deprecated; reason = 'renamed', note = 'Replaced by `rpc.system.name`.'.\",\n      \"signal_type\": \"span\",\n      \"signal_name\": \"chat anthropic.claude-3-5-sonnet-20240620-v1:0\",\n      \"context\": {\n        \"attribute_key\": \"rpc.system\",\n        \"deprecation_note\": \"Replaced by `rpc.system.name`.\",\n        \"deprecation_reason\": \"renamed\"\n      }\n    },",
+          "path": "scenarios/gen-ai/python/bedrock/opentelemetry-botocore/data.json",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/7f171255854a3d2e6b25a102b5627236ddf0f803/scenarios/gen-ai/python/bedrock/opentelemetry-botocore/data.json"
+        },
+        "reviewed": {
+          "excerpt": "    {\n      \"id\": \"missing_attribute\",\n      \"message\": \"Attribute 'rpc.service' does not exist in the registry.\",\n      \"signal_type\": \"span\",\n      \"signal_name\": \"chat anthropic.claude-3-5-sonnet-20240620-v1:0\",\n      \"context\": {\n        \"attribute_key\": \"rpc.service\"\n      }\n    },\n    {\n      \"id\": \"missing_attribute\",\n      \"message\": \"Attribute 'rpc.system' does not exist in the registry.\",\n      \"signal_type\": \"span\",\n      \"signal_name\": \"chat anthropic.claude-3-5-sonnet-20240620-v1:0\",\n      \"context\": {\n        \"attribute_key\": \"rpc.system\"\n      }\n    },",
+          "path": "scenarios/gen-ai/python/bedrock/opentelemetry-botocore/data.json",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bf77d715b6fe7ba8cb6c19fb5744d256f9d36b91/scenarios/gen-ai/python/bedrock/opentelemetry-botocore/data.json"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7GbSCT",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDOTuzK5c7GbSCk",
+      "kind": null,
+      "original": "PRRT_kwDOTuzK5c7GbMel",
+      "status": "duplicate"
+    }
+  ]
+}

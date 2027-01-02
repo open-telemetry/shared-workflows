@@ -1,0 +1,65 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "eb3c32b7f7511957e4f94468a8dcddc600d813773623ccc132b231802b0ae7e2",
+  "input_digest": "fecaf6cd4a70b02c6e94e28cda979aa8cee72eae7d3475dda2cf5371ff282b61",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c57e19606e88b826092e68d47c4ed76a3ed93a60/instrumentation/azure-core/azure-core-1.36/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/azurecore/v1_36/SuppressNestedClientHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a1be91e42586824c5adba2ed51e9cb9b2be73f27/instrumentation/azure-core/azure-core-1.36/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/azurecore/v1_36/SuppressNestedClientHelper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c57e19606e88b826092e68d47c4ed76a3ed93a60/instrumentation/spring/spring-batch-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/batch/v3_0/chunk/ChunkSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a1be91e42586824c5adba2ed51e9cb9b2be73f27/instrumentation/spring/spring-batch-3.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/batch/v3_0/chunk/ChunkSingletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c57e19606e88b826092e68d47c4ed76a3ed93a60/instrumentation/spring/spring-scheduling-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/scheduling/v3_1/SpringSchedulingRunnableWrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a1be91e42586824c5adba2ed51e9cb9b2be73f27/instrumentation/spring/spring-scheduling-3.1/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/spring/scheduling/v3_1/SpringSchedulingRunnableWrapper.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/14621c3c56025f7cb19270a8b1ab6f7da577d3ca"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  public static Scope disallowNestedClientSpanSync(com.azure.core.util.Context azContext) {\n    Context parentContext = Context.current();\n    boolean hasAzureClientSpan = azContext.getData(\"client-method-call-flag\").isPresent();",
+          "path": "instrumentation/azure-core/azure-core-1.36/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/azurecore/v1_36/SuppressNestedClientHelper.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a1be91e42586824c5adba2ed51e9cb9b2be73f27/instrumentation/azure-core/azure-core-1.36/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/azurecore/v1_36/SuppressNestedClientHelper.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  public static Scope disallowNestedClientSpanSync(com.azure.core.util.Context azContext) {\n    Context parentContext = currentContext();\n    boolean hasAzureClientSpan = azContext.getData(\"client-method-call-flag\").isPresent();",
+          "path": "instrumentation/azure-core/azure-core-1.36/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/azurecore/v1_36/SuppressNestedClientHelper.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c57e19606e88b826092e68d47c4ed76a3ed93a60/instrumentation/azure-core/azure-core-1.36/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/azurecore/v1_36/SuppressNestedClientHelper.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ZZCWw",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c57e19606e88b826092e68d47c4ed76a3ed93a60/.github/agents/knowledge/general-rules.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a1be91e42586824c5adba2ed51e9cb9b2be73f27/.github/agents/knowledge/general-rules.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/441b123392089046c6c302abc52518ce741d6d93"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "| Javaagent    | Advice patterns                                                                                                                                                                                                                                                                                                                                                                                               | `@Advice` classes or methods, helpers called by advice, or `Java8BytecodeBridge` usage                                                                          | `javaagent-advice-patterns.md`     |",
+          "path": ".github/agents/knowledge/general-rules.md",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a1be91e42586824c5adba2ed51e9cb9b2be73f27/.github/agents/knowledge/general-rules.md"
+        },
+        "reviewed": {
+          "excerpt": "| Javaagent    | Advice patterns                                                                                                                                                                                                                                                                                                                                                                                               | `@Advice` classes                                                                                                                                               | `javaagent-advice-patterns.md`     |",
+          "path": ".github/agents/knowledge/general-rules.md",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c57e19606e88b826092e68d47c4ed76a3ed93a60/.github/agents/knowledge/general-rules.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ZZCXE",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

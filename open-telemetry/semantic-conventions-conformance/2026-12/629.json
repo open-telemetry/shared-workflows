@@ -1,0 +1,57 @@
+{
+  "head": "601b0b376878320af5567c3560469ca8167c2782",
+  "merge": "cdf34cde27b1bf63b063414f8ae3a28ca5effd3d",
+  "merged": "2026-12-13T23:50:30Z",
+  "missing_roots": 0,
+  "number": 629,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This test only exercises `RESPONSES_RESPONSE`, although the PR also adds the split to the independent `RESPONSES_INCOMPLETE_RESPONSE` fixture. Existing incomplete-response tests do not assert the TTL details, so removing that second addition would leave the suite green. Parameterize this test with `[MOCK_INCOMPLETE]` and assert the expected status so both payloads are covered and an ignored trigger fails.",
+      "created": "2026-12-12T05:57:23Z",
+      "hunk": "@@ -2473,6 +2473,42 @@ def test_responses_reports_cache_write_tokens(client):\n     assert details[\"cached_tokens\"] > 0\n \n \n+def test_responses_reports_cache_writes_per_ttl(client):\n+    response = client.post(\n+        \"/v1/responses\", json={\"model\": \"gpt-4o-mini\", \"input\": \"hi\"}\n+    )\n+",
+      "id": "PRRT_kwDOTuzK5c7DNaDh",
+      "opened": "2026-12-12T05:57:23Z",
+      "path": "tools/gen-ai/mock-server/tests/test_mock_server.py",
+      "replies": [
+        {
+          "at": "2026-12-13T23:11:09Z",
+          "body": "30403321d1af63afbecff7f67924d4b058f6c825",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/629#discussion_r4906770150"
+        }
+      ],
+      "reviewed": "8e873779a1261a21aa0ade25b7d8785fa8e73fe7",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/629#discussion_r4897192866"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The `incomplete` case also passes with the completed response payload because both templates have identical cache usage. Assert the expected response status before checking the buckets so this test fails if the incomplete trigger is ignored, rather than silently testing the completed template twice.",
+      "created": "2026-12-12T06:06:04Z",
+      "hunk": "@@ -2473,6 +2473,48 @@ def test_responses_reports_cache_write_tokens(client):\n     assert details[\"cached_tokens\"] > 0\n \n \n+@pytest.mark.parametrize(\n+    \"request_input\",\n+    [\"hi\", \"[MOCK_INCOMPLETE] Tell me a long story\"],\n+    ids=[\"completed\", \"incomplete\"],\n+)\n+def test_responses_reports_cache_writes_per_ttl(client, request_input):\n+    response = client.post(\n+        \"/v1/responses\",\n+        json={\"model\": \"gpt-4o-mini\", \"input\": request_input},\n+    )\n+\n+    details = response.json[\"usage\"][\"input_tokens_details\"]",
+      "id": "PRRT_kwDOTuzK5c7DNh9f",
+      "opened": "2026-12-12T06:06:05Z",
+      "path": "tools/gen-ai/mock-server/tests/test_mock_server.py",
+      "replies": [
+        {
+          "at": "2026-12-12T19:02:58Z",
+          "body": "Locally I removed [MOCK_INCOMPLETE] from the requests without any tool, and it changed from incomplete to completed, but the counts remained 5 and 3. Also all the 8 test cases passed. The separate status test always includes a tool.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/629#discussion_r4900089092"
+        },
+        {
+          "at": "2026-12-13T23:11:09Z",
+          "body": "30403321d1af63afbecff7f67924d4b058f6c825",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/629#discussion_r4906770152"
+        }
+      ],
+      "reviewed": "47bb85d00878273731e7679753d08b354c5255a9",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/629#discussion_r4897241378"
+    }
+  ]
+}

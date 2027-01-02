@@ -1,0 +1,78 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "7799bfbe1279cf54f5dfee29a639179aa1185f0fdb797455d565bd2e9e434cff",
+  "input_digest": "86095720c361bf81fb427ce8a349a525b5bedcc9bfc18631a305538b2ebeb755",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bed6a5e6237389c590cfb91707e40eff7e82805d/scenarios/http/java/netty/obi/client/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fdd9cbf6457ee5ac75fc608a821f4449ca87359c/scenarios/http/java/netty/obi/client/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/102f74e3acdeb05e14f4ad5ed74b7565e886ac37"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "scenario_run: otel-conformance-obi run --exe '*/java' --args '*.netty.NettyClientScenario*' otel-conformance-java run netty:obi io.opentelemetry.conformance.http.netty.NettyClientScenario",
+          "path": "scenarios/http/java/netty/obi/client/conformance.yaml",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fdd9cbf6457ee5ac75fc608a821f4449ca87359c/scenarios/http/java/netty/obi/client/conformance.yaml"
+        },
+        "reviewed": {
+          "excerpt": "scenario_run: otel-conformance-obi run --exe '*/java' --args '*NettyClientScenario*' otel-conformance-java run netty:obi io.opentelemetry.conformance.http.netty.NettyClientScenario",
+          "path": "scenarios/http/java/netty/obi/client/conformance.yaml",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bed6a5e6237389c590cfb91707e40eff7e82805d/scenarios/http/java/netty/obi/client/conformance.yaml"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c67lVe2",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bed6a5e6237389c590cfb91707e40eff7e82805d/scenarios/http/java/spring-webflux/obi/client/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fdd9cbf6457ee5ac75fc608a821f4449ca87359c/scenarios/http/java/spring-webflux/obi/client/conformance.yaml",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bed6a5e6237389c590cfb91707e40eff7e82805d/scenarios/http/java/spring-webflux/scenarios/src/main/java/io/opentelemetry/conformance/http/springwebflux/SpringWebfluxClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fdd9cbf6457ee5ac75fc608a821f4449ca87359c/scenarios/http/java/spring-webflux/scenarios/src/main/java/io/opentelemetry/conformance/http/springwebflux/SpringWebfluxClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bed6a5e6237389c590cfb91707e40eff7e82805d/scenarios/http/java/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fdd9cbf6457ee5ac75fc608a821f4449ca87359c/scenarios/http/java/README.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bed6a5e6237389c590cfb91707e40eff7e82805d/scenarios/http/java/spring-webflux/obi/client/data.json",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fdd9cbf6457ee5ac75fc608a821f4449ca87359c/scenarios/http/java/spring-webflux/obi/client/data.json"
+      ],
+      "id": "PRRT_kwDOTuzK5c67lVet",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bed6a5e6237389c590cfb91707e40eff7e82805d/scenarios/http/java/armeria/scenarios/src/main/java/io/opentelemetry/conformance/http/armeria/ArmeriaClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fdd9cbf6457ee5ac75fc608a821f4449ca87359c/scenarios/http/java/armeria/scenarios/src/main/java/io/opentelemetry/conformance/http/armeria/ArmeriaClientScenario.java",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/487d4a7aa0687b8f4ac1e06fe286114458b7bc68"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  /** Runs it through a plain client, for a scenario whose instrumentation attaches itself. */\n  public static void main(String[] args) throws Exception {\n    run(WebClient::of);\n  }",
+          "path": "scenarios/http/java/armeria/scenarios/src/main/java/io/opentelemetry/conformance/http/armeria/ArmeriaClientScenario.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/fdd9cbf6457ee5ac75fc608a821f4449ca87359c/scenarios/http/java/armeria/scenarios/src/main/java/io/opentelemetry/conformance/http/armeria/ArmeriaClientScenario.java"
+        },
+        "reviewed": {
+          "excerpt": "  /** Runs it through a plain client, for a scenario whose instrumentation attaches itself. */\n  public static void main(String[] args) throws Exception {\n    run();\n  }\n\n  public static void run() throws Exception {\n    run(WebClient::of);\n  }",
+          "path": "scenarios/http/java/armeria/scenarios/src/main/java/io/opentelemetry/conformance/http/armeria/ArmeriaClientScenario.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/bed6a5e6237389c590cfb91707e40eff7e82805d/scenarios/http/java/armeria/scenarios/src/main/java/io/opentelemetry/conformance/http/armeria/ArmeriaClientScenario.java"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c67lVfJ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

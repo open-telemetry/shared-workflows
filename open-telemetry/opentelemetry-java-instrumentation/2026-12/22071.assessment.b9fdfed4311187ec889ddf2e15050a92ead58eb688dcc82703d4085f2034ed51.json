@@ -1,0 +1,93 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "295cd2ff72a8c18ac1cee027a7e0dd51b34c6d98b01131a4c9af4a087f92710c",
+  "input_digest": "b9fdfed4311187ec889ddf2e15050a92ead58eb688dcc82703d4085f2034ed51",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e062a149ec775fe9a3f93f82b8f567767be97113/instrumentation/vaadin-14.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vaadin/v14_2/NavigationStateRendererInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a1e1e8909fe5d3c09ebfe3dd3a24ee7b0c288401/instrumentation/vaadin-14.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vaadin/v14_2/NavigationStateRendererInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e062a149ec775fe9a3f93f82b8f567767be97113/instrumentation/vaadin-14.2/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/vaadin/v14_2/AbstractVaadin14Test.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a1e1e8909fe5d3c09ebfe3dd3a24ee7b0c288401/instrumentation/vaadin-14.2/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/vaadin/v14_2/AbstractVaadin14Test.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e8e4a9ef878ec7146077d9b22b305970d8830a48"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      VaadinRequest request = VaadinRequest.getCurrent();\n      // UIDL and internal bootstrap requests can also trigger PAGE_LOAD.\n      if (request != null\n          && request.getParameter(ApplicationConstants.REQUEST_TYPE_PARAMETER) == null) {\n        VaadinRoute.update(renderer.getNavigationState());\n      }",
+          "path": "instrumentation/vaadin-14.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vaadin/v14_2/NavigationStateRendererInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a1e1e8909fe5d3c09ebfe3dd3a24ee7b0c288401/instrumentation/vaadin-14.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vaadin/v14_2/NavigationStateRendererInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      // Client-side bootstrapping can also trigger PAGE_LOAD on a UI event POST.\n      VaadinRequest request = VaadinRequest.getCurrent();\n      if (request != null && \"GET\".equals(request.getMethod())) {\n        VaadinRoute.update(renderer.getNavigationState());\n      }",
+          "path": "instrumentation/vaadin-14.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vaadin/v14_2/NavigationStateRendererInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/e062a149ec775fe9a3f93f82b8f567767be97113/instrumentation/vaadin-14.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vaadin/v14_2/NavigationStateRendererInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87FXn76",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f31f14d806119d4795ca3cb5446474ebba8ed1b/instrumentation/vaadin-14.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vaadin/v14_2/VaadinRoute.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a1e1e8909fe5d3c09ebfe3dd3a24ee7b0c288401/instrumentation/vaadin-14.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vaadin/v14_2/VaadinRoute.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a1e1e8909fe5d3c09ebfe3dd3a24ee7b0c288401/instrumentation/vaadin-14.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vaadin/v14_2/ConfiguredRoutesInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a1e1e8909fe5d3c09ebfe3dd3a24ee7b0c288401/instrumentation/vaadin-14.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vaadin/v14_2/VaadinInstrumentationModule.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a1e1e8909fe5d3c09ebfe3dd3a24ee7b0c288401/instrumentation/vaadin-14.2/javaagent/src/vaadin14Test/java/test/vaadin/RestoreSessionRoutesView.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/1c8361e0bb604f756a7477e3234ed761fee00151"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static void recoverTemplate(Object match, Map<String, ?> routes) throws Throwable {\n    MethodHandle accessor = MatchedTarget.ACCESSOR;\n    if (accessor == null || TEMPLATE == null) {\n      return;\n    }\n    Object target = accessor.invoke(match);\n    if (target == null || TEMPLATE.get(target) != null) {\n      return;\n    }\n    // Restored route targets have no virtual field value. The snapshot shares each target\n    // instance between the resolver and the template map, including a distinct target per alias.\n    for (Map.Entry<String, ?> route : routes.entrySet()) {\n      if (route.getValue() == target) {\n        TEMPLATE.set(target, route.getKey());\n        return;\n      }\n    }\n  }\n\n  static void update(NavigationState state) throws Throwable {\n    String template = getRouteTemplate(state);\n    if (template != null) {\n      Context context = Context.current();\n      HttpServerRoute.update(\n          context,\n          HttpServerRouteSource.NESTED_CONTROLLER,\n          ServletContextPath.prepend(context, \"/\" + template));\n    }\n  }\n\n  @Nullable\n  private static String getRouteTemplate(NavigationState state) throws Throwable {\n    if (ROUTE_TARGET_TYPE == null) {\n      // The legacy resolver stores the matched registration (including aliases) separately\n      // from URL parameters. With RouteTarget, getResolvedPath() is the concrete URL instead.\n      if (HasUrlParameter.class.isAssignableFrom(state.getNavigationTarget())) {\n        return null;\n      }\n      return state.getResolvedPath();\n    }\n    if (GET_ROUTE_TARGET != null && TEMPLATE != null) {\n      Object target = GET_ROUTE_TARGET.invoke(state);\n      return target == null ? null : TEMPLATE.get(target);\n    }\n    return null;\n  }",
+          "path": "instrumentation/vaadin-14.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vaadin/v14_2/VaadinRoute.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a1e1e8909fe5d3c09ebfe3dd3a24ee7b0c288401/instrumentation/vaadin-14.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vaadin/v14_2/VaadinRoute.java"
+        },
+        "reviewed": {
+          "excerpt": "  static void update(NavigationState state) throws Throwable {\n    String template = getRouteTemplate(state);\n    if (template != null) {\n      Context context = Context.current();\n      HttpServerRoute.update(\n          context,\n          HttpServerRouteSource.NESTED_CONTROLLER,\n          ServletContextPath.prepend(context, \"/\" + template));\n    }\n  }\n\n  @Nullable\n  private static String getRouteTemplate(NavigationState state) throws Throwable {\n    if (ROUTE_TARGET_TYPE == null) {\n      // The legacy resolver stores the matched registration (including aliases) separately\n      // from URL parameters. With RouteTarget, getResolvedPath() is the concrete URL instead.\n      if (HasUrlParameter.class.isAssignableFrom(state.getNavigationTarget())) {\n        return null;\n      }\n      return state.getResolvedPath();\n    }\n    if (GET_ROUTE_TARGET != null && TEMPLATE != null) {\n      Object target = GET_ROUTE_TARGET.invoke(state);\n      return target == null ? null : TEMPLATE.get(target);\n    }\n    return null;\n  }",
+          "path": "instrumentation/vaadin-14.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vaadin/v14_2/VaadinRoute.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9f31f14d806119d4795ca3cb5446474ebba8ed1b/instrumentation/vaadin-14.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vaadin/v14_2/VaadinRoute.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87F3qI-",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2d6d1c4b1872ba6f05d17a5ccc68d552cb22890f/instrumentation/vaadin-14.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vaadin/v14_2/NavigationStateRendererInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a1e1e8909fe5d3c09ebfe3dd3a24ee7b0c288401/instrumentation/vaadin-14.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vaadin/v14_2/NavigationStateRendererInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a1e1e8909fe5d3c09ebfe3dd3a24ee7b0c288401/instrumentation/vaadin-14.2/testing/src/main/java/io/opentelemetry/javaagent/instrumentation/vaadin/v14_2/AbstractVaadin14Test.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/cc19d7606ffe15c88081293d64cc95afc25def3c"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      VaadinRequest request = VaadinRequest.getCurrent();\n      // UIDL and internal bootstrap requests can also trigger PAGE_LOAD.\n      if (request != null\n          && request.getParameter(ApplicationConstants.REQUEST_TYPE_PARAMETER) == null) {\n        VaadinRoute.update(renderer.getNavigationState());\n      }",
+          "path": "instrumentation/vaadin-14.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vaadin/v14_2/NavigationStateRendererInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/a1e1e8909fe5d3c09ebfe3dd3a24ee7b0c288401/instrumentation/vaadin-14.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vaadin/v14_2/NavigationStateRendererInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "      // Client-side bootstrapping can also trigger PAGE_LOAD on a UI event POST.\n      VaadinRequest request = VaadinRequest.getCurrent();\n      if (request == null) {\n        return;\n      }\n      String method = request.getMethod();\n      if (\"GET\".equals(method) || \"HEAD\".equals(method)) {\n        VaadinRoute.update(renderer.getNavigationState());\n      }",
+          "path": "instrumentation/vaadin-14.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vaadin/v14_2/NavigationStateRendererInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/2d6d1c4b1872ba6f05d17a5ccc68d552cb22890f/instrumentation/vaadin-14.2/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/vaadin/v14_2/NavigationStateRendererInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87F6ySi",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

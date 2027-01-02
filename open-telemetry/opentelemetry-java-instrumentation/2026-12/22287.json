@@ -1,0 +1,55 @@
+{
+  "head": "f4915f1a7f121c360854309beb9aaa5cc2ee9618",
+  "merge": "38f31532fd97c6e937950f5337eac31d580b1c22",
+  "merged": "2026-12-23T16:34:02Z",
+  "missing_roots": 0,
+  "number": 22287,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "chatgpt-codex-connector"
+      },
+      "body": "**<sub><sub>![P1 Badge](https://img.shields.io/badge/P1-orange?style=flat)</sub></sub>  Keep only the OpenTelemetry assertThat static import**\n\nThis shared Java test now imports `assertThat` from both assertion classes, although `.github/instructions/java-tests.instructions.md` explicitly prohibits that combination. `OpenTelemetryAssertions` already inherits AssertJ's ordinary overloads, so the second import adds no functionality and violates the required test convention. Remove `Assertions.assertThat` while retaining `assertThatThrownBy`.\n\nAGENTS.md reference: [AGENTS.md:L23-L27](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/cc87e8107ab802c356b5176657feea3e94833575/AGENTS.md#L23-L27)\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->",
+      "created": "2026-12-23T08:51:17Z",
+      "hunk": "@@ -30,26 +32,33 @@\n import static java.util.Arrays.asList;\n import static java.util.Collections.singletonList;\n import static java.util.stream.Collectors.toList;\n+import static org.assertj.core.api.Assertions.assertThat;",
+      "id": "PRRT_kwDODJKVX87IAqQy",
+      "opened": "2026-12-23T08:51:17Z",
+      "path": "instrumentation/cassandra/cassandra-common-4.0/testing/src/main/java/io/opentelemetry/cassandra/common/v4_0/AbstractCassandraTest.java",
+      "replies": [],
+      "reviewed": "cc87e8107ab802c356b5176657feea3e94833575",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22287#discussion_r5030011857"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Remove this `assertThat` import and keep the `OpenTelemetryAssertions.assertThat` import above, which also supplies the ordinary AssertJ overloads. Importing both explicitly violates `.github/instructions/java-tests.instructions.md:60–63`.",
+      "created": "2026-12-23T08:51:23Z",
+      "hunk": "@@ -30,26 +32,33 @@\n import static java.util.Arrays.asList;\n import static java.util.Collections.singletonList;\n import static java.util.stream.Collectors.toList;\n+import static org.assertj.core.api.Assertions.assertThat;",
+      "id": "PRRT_kwDODJKVX87IAqdM",
+      "opened": "2026-12-23T08:51:24Z",
+      "path": "instrumentation/cassandra/cassandra-common-4.0/testing/src/main/java/io/opentelemetry/cassandra/common/v4_0/AbstractCassandraTest.java",
+      "replies": [],
+      "reviewed": "cc87e8107ab802c356b5176657feea3e94833575",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22287#discussion_r5030013199"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** Removing the scope around the entire driver call breaks Cassandra-span correlation for driver diagnostics emitted while initiating a query. Those logs now identify the caller span, or have no trace correlation when the Cassandra operation is a root span.\n\n**Why:** Driver 4.4.0 [constructs CqlRequestHandler inline](https://github.com/apache/cassandra-java-driver/blob/4.4.0/core/src/main/java/com/datastax/oss/driver/internal/core/cql/CqlRequestAsyncProcessor.java#L39-L44), and its [constructor logs the request](https://github.com/apache/cassandra-java-driver/blob/4.4.0/core/src/main/java/com/datastax/oss/driver/internal/core/cql/CqlRequestHandler.java#L138-L152). The [Logback mapper obtains correlation from Context.current()](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4ccfb511d05f6dd3d6d249bc35e2be3b14224fe9/instrumentation/logback/logback-appender-1.0/library/src/main/java/io/opentelemetry/instrumentation/logback/appender/v1_0/internal/LoggingEventMapper.java#L213-L214), not the context later passed to instrumenter.end(). Preserve the operation context for driver-internal work and restore the caller context specifically at application-hook boundaries. The synchronous scope removals and the 4.0 wrapper need the same treatment.",
+      "created": "2026-12-23T09:52:36Z",
+      "hunk": "@@ -147,7 +147,7 @@ private CompletionStage<AsyncResultSet> executeAsync(\n     Context parentContext = Context.current();\n     Context context = instrumenter.start(parentContext, request);\n     CompletionStage<AsyncResultSet> stage;\n-    try (Scope ignored = context.makeCurrent()) {\n+    try {",
+      "id": "PRRT_kwDODJKVX87ICQci",
+      "opened": "2026-12-23T09:52:36Z",
+      "path": "instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/TracingCqlSession.java",
+      "replies": [],
+      "reviewed": "4ccfb511d05f6dd3d6d249bc35e2be3b14224fe9",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22287#discussion_r5030705826"
+    }
+  ]
+}

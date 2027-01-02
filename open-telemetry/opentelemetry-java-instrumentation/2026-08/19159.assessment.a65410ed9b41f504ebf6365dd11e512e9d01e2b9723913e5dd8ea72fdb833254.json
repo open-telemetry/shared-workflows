@@ -1,0 +1,151 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "803d6075011529d701f728dbabc5e1e844710b2dc87598147461605eba4abf3c",
+  "input_digest": "a65410ed9b41f504ebf6365dd11e512e9d01e2b9723913e5dd8ea72fdb833254",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5f0d3a0d7a2c9ed789b6e2ffafd353a69f97f512/instrumentation/c3p0-0.9/library/src/main/java/io/opentelemetry/instrumentation/c3p0/v0_9/ConnectionPoolMetrics.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c894c56e6dbace005ff12b4beb8ae8e4c83d5ff/instrumentation/c3p0-0.9/library/src/main/java/io/opentelemetry/instrumentation/c3p0/v0_9/ConnectionPoolMetrics.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0662f52cd64e6edc99ea5cb1d83fe9a43f5dea6a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  static void registerMetrics(OpenTelemetry openTelemetry, PooledDataSource dataSource) {\n    registerMetrics(openTelemetry, dataSource, dataSource.getDataSourceName());\n  }\n\n  static void registerMetrics(\n      OpenTelemetry openTelemetry, PooledDataSource dataSource, String dataSourceName) {\n    dataSourceMetrics.compute(\n        new IdentityDataSourceKey(dataSource),\n        (key, existingCallback) ->\n            createMeters(openTelemetry, key, dataSourceName, existingCallback));\n  }",
+          "path": "instrumentation/c3p0-0.9/library/src/main/java/io/opentelemetry/instrumentation/c3p0/v0_9/ConnectionPoolMetrics.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c894c56e6dbace005ff12b4beb8ae8e4c83d5ff/instrumentation/c3p0-0.9/library/src/main/java/io/opentelemetry/instrumentation/c3p0/v0_9/ConnectionPoolMetrics.java"
+        },
+        "reviewed": {
+          "excerpt": "  private static String getPoolName(IdentityDataSourceKey key) {\n    PooledDataSource dataSource = key.dataSource;\n    String dataSourceName = dataSource.getDataSourceName();\n    if (dataSourceName == null || dataSourceName.equals(dataSource.getIdentityToken())) {\n      return generatedPoolNames.computeIfAbsent(\n          key, unused -> DEFAULT_POOL_NAME + \"-\" + idGenerator.getAndIncrement());\n    }\n    return dataSourceName;\n  }",
+          "path": "instrumentation/c3p0-0.9/library/src/main/java/io/opentelemetry/instrumentation/c3p0/v0_9/ConnectionPoolMetrics.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/5f0d3a0d7a2c9ed789b6e2ffafd353a69f97f512/instrumentation/c3p0-0.9/library/src/main/java/io/opentelemetry/instrumentation/c3p0/v0_9/ConnectionPoolMetrics.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Qixf2",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b4e52b81d91b47251fe92576e39894b8aefaddfa/instrumentation/c3p0-0.9/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/c3p0/v0_9/C3p0Singletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c894c56e6dbace005ff12b4beb8ae8e4c83d5ff/instrumentation/c3p0-0.9/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/c3p0/v0_9/C3p0Singletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ea0d08229d67fecbcde18e6e0137a831a48655cd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    String serverAddress = dbInfo.getServerAddress();\n    Integer serverPort = dbInfo.getServerPort();\n    String dbNamespace = dbInfo.getDbNamespace();",
+          "path": "instrumentation/c3p0-0.9/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/c3p0/v0_9/C3p0Singletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c894c56e6dbace005ff12b4beb8ae8e4c83d5ff/instrumentation/c3p0-0.9/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/c3p0/v0_9/C3p0Singletons.java"
+        },
+        "reviewed": {
+          "excerpt": "    String serverAddress = dbInfo.getServerAddress();\n    Integer serverPort = dbInfo.getServerPort();\n    String dbNamespace =\n        dbInfo.getDbNamespace() != null ? dbInfo.getDbNamespace() : dbInfo.getDbName();",
+          "path": "instrumentation/c3p0-0.9/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/c3p0/v0_9/C3p0Singletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b4e52b81d91b47251fe92576e39894b8aefaddfa/instrumentation/c3p0-0.9/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/c3p0/v0_9/C3p0Singletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Vt8Y2",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b4e52b81d91b47251fe92576e39894b8aefaddfa/instrumentation/c3p0-0.9/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/c3p0/v0_9/C3p0Singletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c894c56e6dbace005ff12b4beb8ae8e4c83d5ff/instrumentation/c3p0-0.9/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/c3p0/v0_9/C3p0Singletons.java"
+      ],
+      "id": "PRRT_kwDODJKVX86Vt8Yu",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b4e52b81d91b47251fe92576e39894b8aefaddfa/instrumentation/c3p0-0.9/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/c3p0/v0_9/C3p0Singletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c894c56e6dbace005ff12b4beb8ae8e4c83d5ff/instrumentation/c3p0-0.9/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/c3p0/v0_9/C3p0Singletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c894c56e6dbace005ff12b4beb8ae8e4c83d5ff/instrumentation/c3p0-0.9/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/c3p0/v0_9/C3p0InstrumentationTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ea0d08229d67fecbcde18e6e0137a831a48655cd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    StringBuilder poolName = new StringBuilder();\n    if (serverAddress != null) {\n      if (serverAddress.indexOf(':') >= 0) {\n        poolName.append('[').append(serverAddress).append(']');\n      } else {\n        poolName.append(serverAddress);\n      }\n      if (serverPort != null) {\n        poolName.append(':').append(serverPort);\n      }\n    }",
+          "path": "instrumentation/c3p0-0.9/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/c3p0/v0_9/C3p0Singletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c894c56e6dbace005ff12b4beb8ae8e4c83d5ff/instrumentation/c3p0-0.9/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/c3p0/v0_9/C3p0Singletons.java"
+        },
+        "reviewed": {
+          "excerpt": "    StringBuilder result = new StringBuilder();\n    if (serverAddress != null) {\n      result.append(serverAddress);\n      if (serverPort != null) {\n        result.append(':').append(serverPort);\n      }\n    }",
+          "path": "instrumentation/c3p0-0.9/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/c3p0/v0_9/C3p0Singletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b4e52b81d91b47251fe92576e39894b8aefaddfa/instrumentation/c3p0-0.9/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/c3p0/v0_9/C3p0Singletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Vt8Y6",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b4e52b81d91b47251fe92576e39894b8aefaddfa/instrumentation/c3p0-0.9/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c894c56e6dbace005ff12b4beb8ae8e4c83d5ff/instrumentation/c3p0-0.9/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ea0d08229d67fecbcde18e6e0137a831a48655cd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  testImplementation(project(\":instrumentation:c3p0-0.9:testing\"))\n  testInstrumentation(project(\":instrumentation:jdbc:javaagent\"))",
+          "path": "instrumentation/c3p0-0.9/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c894c56e6dbace005ff12b4beb8ae8e4c83d5ff/instrumentation/c3p0-0.9/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "  testImplementation(project(\":instrumentation:c3p0-0.9:testing\"))\n  testInstrumentation(\n    project(\n      path = \":instrumentation:jdbc:library\",\n      configuration = \"shadow\",\n    ),\n  )",
+          "path": "instrumentation/c3p0-0.9/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/b4e52b81d91b47251fe92576e39894b8aefaddfa/instrumentation/c3p0-0.9/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Vt8Y8",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ea0d08229d67fecbcde18e6e0137a831a48655cd/instrumentation/c3p0-0.9/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/c3p0/v0_9/C3p0Singletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c894c56e6dbace005ff12b4beb8ae8e4c83d5ff/instrumentation/c3p0-0.9/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/c3p0/v0_9/C3p0Singletons.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/7c98eb848f5d8dfec1afda98acbeb9b9e5d34d33"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    StringBuilder poolName = new StringBuilder();\n    if (serverAddress != null) {\n      if (serverAddress.indexOf(':') >= 0) {\n        poolName.append('[').append(serverAddress).append(']');\n      } else {\n        poolName.append(serverAddress);\n      }",
+          "path": "instrumentation/c3p0-0.9/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/c3p0/v0_9/C3p0Singletons.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3c894c56e6dbace005ff12b4beb8ae8e4c83d5ff/instrumentation/c3p0-0.9/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/c3p0/v0_9/C3p0Singletons.java"
+        },
+        "reviewed": {
+          "excerpt": "    StringBuilder result = new StringBuilder();\n    if (serverAddress != null) {\n      if (serverAddress.indexOf(':') >= 0 && !serverAddress.startsWith(\"[\")) {\n        result.append('[').append(serverAddress).append(']');\n      } else {\n        result.append(serverAddress);\n      }",
+          "path": "instrumentation/c3p0-0.9/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/c3p0/v0_9/C3p0Singletons.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/ea0d08229d67fecbcde18e6e0137a831a48655cd/instrumentation/c3p0-0.9/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/c3p0/v0_9/C3p0Singletons.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Vz6h-",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

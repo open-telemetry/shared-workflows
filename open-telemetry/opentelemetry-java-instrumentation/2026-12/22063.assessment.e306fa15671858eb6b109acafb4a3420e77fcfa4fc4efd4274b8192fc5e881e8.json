@@ -1,0 +1,137 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "5a25dd4a22cba05aedc5c79c7f21e263b6cbf64d923a67bdba63d24e2c44c2f0",
+  "input_digest": "e306fa15671858eb6b109acafb4a3420e77fcfa4fc4efd4274b8192fc5e881e8",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7d868e098a8f313b4d411c8475c49a6dd02eac6a/instrumentation/ktor/ktor-1.0/library/src/test/kotlin/io/opentelemetry/instrumentation/ktor/v1_0/KtorHttpServerTest.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/731b5c5be232d319d409c3d8df813f09f2bb36db/instrumentation/ktor/ktor-1.0/library/src/test/kotlin/io/opentelemetry/instrumentation/ktor/v1_0/KtorHttpServerTest.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7d868e098a8f313b4d411c8475c49a6dd02eac6a/instrumentation/ktor/ktor-2.0/testing/src/main/kotlin/io/opentelemetry/instrumentation/ktor/v2_0/AbstractKtorHttpServerTest.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/731b5c5be232d319d409c3d8df813f09f2bb36db/instrumentation/ktor/ktor-2.0/testing/src/main/kotlin/io/opentelemetry/instrumentation/ktor/v2_0/AbstractKtorHttpServerTest.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/0fa40f01e9970ca58ce42a422eaae59c0f9e4d13",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f53b46c8fa9f2c1f51906b7eef0cb05f36bb6bbf"
+      ],
+      "id": "PRRT_kwDODJKVX87FSVAD",
+      "kind": "test coverage gap",
+      "regressed": true,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7d868e098a8f313b4d411c8475c49a6dd02eac6a/instrumentation/activej-http-6.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/activejhttp/v6_0/ActivejHttpServerAttributesGetterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/731b5c5be232d319d409c3d8df813f09f2bb36db/instrumentation/activej-http-6.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/activejhttp/v6_0/ActivejHttpServerAttributesGetterTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7d868e098a8f313b4d411c8475c49a6dd02eac6a/instrumentation/activej-http-6.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/activejhttp/v6_0/ActivejHttpServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/731b5c5be232d319d409c3d8df813f09f2bb36db/instrumentation/activej-http-6.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/activejhttp/v6_0/ActivejHttpServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f53b46c8fa9f2c1f51906b7eef0cb05f36bb6bbf"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": null,
+          "path": "instrumentation/activej-http-6.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/activejhttp/v6_0/ActivejHttpServerAttributesGetterTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/731b5c5be232d319d409c3d8df813f09f2bb36db/instrumentation/activej-http-6.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/activejhttp/v6_0/ActivejHttpServerAttributesGetterTest.java"
+        },
+        "reviewed": {
+          "excerpt": "  void extractsQuery(String url, @Nullable String expectedQuery) {\n    HttpRequest request = HttpRequest.get(url).build();\n\n    assertThat(new ActivejHttpServerAttributesGetter().getUrlQuery(request))\n        .isEqualTo(expectedQuery);\n  }",
+          "path": "instrumentation/activej-http-6.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/activejhttp/v6_0/ActivejHttpServerAttributesGetterTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7d868e098a8f313b4d411c8475c49a6dd02eac6a/instrumentation/activej-http-6.0/javaagent/src/test/java/io/opentelemetry/javaagent/instrumentation/activejhttp/v6_0/ActivejHttpServerAttributesGetterTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87FSVAz",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f53b46c8fa9f2c1f51906b7eef0cb05f36bb6bbf/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/731b5c5be232d319d409c3d8df813f09f2bb36db/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/9929e87ca0dab2559c4c81d5f54d938a339bae9b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    assertThat(response.status().code()).isEqualTo(SUCCESS.getStatus());\n    assertThat(response.contentUtf8()).isEqualTo(SUCCESS.getBody());\n\n    String spanId = assertResponseHasCustomizedHeaders(response, SUCCESS, null);\n    assertTheTraces(\n        1,\n        null,\n        null,\n        spanId,\n        \"GET\",\n        SUCCESS,\n        span ->\n            span.hasKind(SpanKind.SERVER)\n                .hasAttributesSatisfying(\n                    equalTo(URL_QUERY, options.preservesEmptyQuery ? \"\" : null)));",
+          "path": "testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpServerTest.java",
+          "source": "merged-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/731b5c5be232d319d409c3d8df813f09f2bb36db/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpServerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    assertThat(response.status().code()).isEqualTo(SUCCESS.getStatus());\n    testing.waitAndAssertTraces(trace ->\n        trace.anySatisfy(\n            span -> assertThat(span).hasKind(SpanKind.SERVER).hasAttribute(URL_QUERY, \"\")));",
+          "path": "testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpServerTest.java",
+          "source": "reviewed-lookup-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f53b46c8fa9f2c1f51906b7eef0cb05f36bb6bbf/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpServerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87FSenB",
+      "kind": "test coverage gap",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX87FWdNd",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/199b87c28bdfc683a62d3b8d477fc68eff32f0a4/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/731b5c5be232d319d409c3d8df813f09f2bb36db/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c283f7dcdee064c47d09018b7b90cf3617d1369b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "        assertThat(attrs.get(URL_QUERY)).isEqualTo(endpoint.getQuery());",
+          "path": "testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpServerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/731b5c5be232d319d409c3d8df813f09f2bb36db/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpServerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "        String expectedQuery = endpoint.getQuery();\n        if (expectedQuery == null) {\n          assertThat(attrs).doesNotContainKey(URL_QUERY);\n        } else {\n          assertThat(attrs).containsEntry(URL_QUERY, expectedQuery);\n        }",
+          "path": "testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpServerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/199b87c28bdfc683a62d3b8d477fc68eff32f0a4/testing/testing-common/src/main/java/io/opentelemetry/instrumentation/testing/junit/http/AbstractHttpServerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87FZAOZ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/199b87c28bdfc683a62d3b8d477fc68eff32f0a4/instrumentation/armeria/armeria-1.3/library/src/test/java/io/opentelemetry/instrumentation/armeria/v1_3/ArmeriaHttpServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/199b87c28bdfc683a62d3b8d477fc68eff32f0a4/instrumentation/armeria/armeria-1.3/library/src/test/java/io/opentelemetry/instrumentation/armeria/v1_3/ArmeriaHttp2ServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/731b5c5be232d319d409c3d8df813f09f2bb36db/instrumentation/armeria/armeria-1.3/library/src/test/java/io/opentelemetry/instrumentation/armeria/v1_3/ArmeriaHttpServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/731b5c5be232d319d409c3d8df813f09f2bb36db/instrumentation/armeria/armeria-1.3/library/src/test/java/io/opentelemetry/instrumentation/armeria/v1_3/ArmeriaHttp2ServerTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c283f7dcdee064c47d09018b7b90cf3617d1369b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    // Armeria 1.3 drops a trailing '?' when rebuilding the HTTP/1 request path.\n    options.setPreservesEmptyQuery(testLatestDeps());",
+          "path": "instrumentation/armeria/armeria-1.3/library/src/test/java/io/opentelemetry/instrumentation/armeria/v1_3/ArmeriaHttpServerTest.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/731b5c5be232d319d409c3d8df813f09f2bb36db/instrumentation/armeria/armeria-1.3/library/src/test/java/io/opentelemetry/instrumentation/armeria/v1_3/ArmeriaHttpServerTest.java"
+        },
+        "reviewed": {
+          "excerpt": "    // Armeria 1.3 drops a trailing '?' when rebuilding the HTTP/1 request path.\n    options.setPreservesEmptyQuery(testLatestDeps() || getClass() == ArmeriaHttp2ServerTest.class);",
+          "path": "instrumentation/armeria/armeria-1.3/library/src/test/java/io/opentelemetry/instrumentation/armeria/v1_3/ArmeriaHttpServerTest.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/199b87c28bdfc683a62d3b8d477fc68eff32f0a4/instrumentation/armeria/armeria-1.3/library/src/test/java/io/opentelemetry/instrumentation/armeria/v1_3/ArmeriaHttpServerTest.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87FZAOf",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

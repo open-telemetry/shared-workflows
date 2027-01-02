@@ -1,0 +1,197 @@
+{
+  "head": "714fe146ae282b0f7c6b594abb9cac2c01041570",
+  "merge": "501828f2d014ca07877b23e059ecae651499ed3a",
+  "merged": "2026-11-30T16:19:36Z",
+  "missing_roots": 0,
+  "number": 21549,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR directly on open-telemetry/opentelemetry-java-instrumentation's `copilot/rename-jaxrs-common-modules` branch. Add the three JAX-RS annotation module renames alongside the existing common-module renames. Keep the GitHub-assigned branch and do not rename it, create a replacement branch, or open a follow-up PR yourself. Keep any platform-assigned follow-up branch if GitHub creates one.\n\nRename `instrumentation/jaxrs/jaxrs-1.0-annotations` to `instrumentation/jaxrs/jaxrs-annotations-1.0`, `instrumentation/jaxrs/jaxrs-2.0/jaxrs-2.0-annotations` to `instrumentation/jaxrs/jaxrs-2.0/jaxrs-annotations-2.0`, and `instrumentation/jaxrs/jaxrs-3.0/jaxrs-3.0-annotations` to `instrumentation/jaxrs/jaxrs-3.0/jaxrs-annotations-3.0`. Keep the existing parents. Move the corresponding `jaxrs.v1_0.annotations`, `jaxrs.v2_0.annotations`, and `jaxrs.v3_0.annotations` Java packages to `jaxrs.annotations.v1_0`, `jaxrs.annotations.v2_0`, and `jaxrs.annotations.v3_0` and update their references, including tests.\n\nUpdate and keep alphabetical the Gradle includes, dependent Gradle wiring (including Dropwizard), `.github/scripts/instrumentations.sh` task paths, FOSSA targets using the generation task, and the affected metadata source paths in `docs/instrumentation-list.yaml` using repository conventions. In `.github/scripts/check-package-names.sh`, remove the remaining JAX-RS annotation-module name allowance and its explanatory comment. Keep the generic unversioned `-common`/`-common-javax`/`-common-jakarta` allowance, ordinary token-order package checking, and two-version provider names and packages unchanged.\n\nPreserve runtime instrumentation enablement names and aliases (`jaxrs-1.0-annotations`, `jaxrs-2.0-annotations`, `jaxrs-3.0-annotations`, `jaxrs-annotations`), telemetry scope identities and version lookup, and behavior. Distinguish references to Gradle projects, source paths, and Java packages from published names such as those in `TelemetryParser` and the instrumentation list. Leave the existing common-module changes intact. Run the package-name checker, verify Gradle wiring and generated references, and run narrowly targeted tests that cover the affected annotations instrumentation if feasible.",
+      "created": "2026-11-27T05:07:28Z",
+      "hunk": "@@ -89,11 +89,11 @@ check_source_set() {\n       esac\n     fi\n \n-    # JAX-RS roles may follow a major.minor version. Unversioned common modules may\n+    # JAX-RS annotations may follow a major.minor version. Unversioned common modules may\n     # have a javax/jakarta variant, but no numeric version token in their prefix.\n     # These rules allow module names; package layout is still checked below.\n     if [[ ! \"$module_name\" =~ [0-9]$\n-      && ! \"$module_name\" =~ ^jaxrs-[0-9]+\\.[0-9]+-(annotations|common)$\n+      && ! \"$module_name\" =~ ^jaxrs-[0-9]+\\.[0-9]+-annotations$",
+      "id": "PRRT_kwDODJKVX868pvnC",
+      "opened": "2026-11-27T05:07:28Z",
+      "path": ".github/scripts/check-package-names.sh",
+      "replies": [
+        {
+          "at": "2026-11-27T05:17:05Z",
+          "body": "Implemented and pushed as `0f47696`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21549#discussion_r4715929025"
+        }
+      ],
+      "reviewed": "474dcaac06daf3a38e34a77461d5c076f4d1882e",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21549#discussion_r4715878346"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The rename makes the build generate `io.opentelemetry.jaxrs-annotations-2.0.properties`, but the instrumenter still looks up `io.opentelemetry.jaxrs-2.0-annotations.properties`, so controller spans lose their instrumentation scope version. Preserve the resource names keyed to the existing scopes in the base convention's `computeInstrumentationName()`; do not rename the emitted scopes. The same issue affects the 3.0 and 1.0 annotation modules at `settings.gradle.kts:376,379`.",
+      "created": "2026-11-27T05:33:06Z",
+      "hunk": "@@ -372,11 +368,15 @@ include(\":instrumentation:jaxrs:jaxrs-2.0:jaxrs-2.0-resteasy-3.1:javaagent\")\n include(\":instrumentation:jaxrs:jaxrs-2.0:jaxrs-2.0-resteasy-common-3.0:javaagent\")\n include(\":instrumentation:jaxrs:jaxrs-2.0:jaxrs-2.0-tomee-testing\")\n include(\":instrumentation:jaxrs:jaxrs-2.0:jaxrs-2.0-wildfly-testing\")\n-include(\":instrumentation:jaxrs:jaxrs-3.0:jaxrs-3.0-annotations:javaagent\")\n-include(\":instrumentation:jaxrs:jaxrs-3.0:jaxrs-3.0-common:javaagent\")\n-include(\":instrumentation:jaxrs:jaxrs-3.0:jaxrs-3.0-common:testing\")\n+include(\":instrumentation:jaxrs:jaxrs-2.0:jaxrs-annotations-2.0:javaagent\")",
+      "id": "PRRT_kwDODJKVX868qD0k",
+      "opened": "2026-11-27T05:33:07Z",
+      "path": "settings.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-11-27T05:46:14Z",
+          "body": "Fixed in 176da69c. The three exact renamed paths now preserve their published identities and scopes; the analyzer regression test verifies controller-span attributes survive filtering.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21549#discussion_r4716098096"
+        },
+        {
+          "at": "2026-11-27T05:52:14Z",
+          "body": "Fixed in 176da69c. All three renamed Gradle projects still generate version properties under their existing telemetry scope names, so the instrumenter can resolve the version without changing the emitted scope.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21549#discussion_r4716131696"
+        }
+      ],
+      "reviewed": "0f47696c38019355331e3308fb7e7417bc4df20f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21549#discussion_r4716013546"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "After this rename, the metadata analyzer expects `io.opentelemetry.jaxrs-annotations-2.0`, but controller spans retain `io.opentelemetry.jaxrs-2.0-annotations`; its exact-name and trailing-version fallback match neither, so regeneration publishes the wrong scope and drops the controller-span documentation. Map each renamed annotation module to its preserved scope before scope selection and telemetry filtering. The same issue affects the 3.0 and 1.0 collection targets at `.github/scripts/instrumentations.sh:145-148`.",
+      "created": "2026-11-27T05:33:06Z",
+      "hunk": "@@ -138,14 +134,18 @@ readonly INSTRUMENTATIONS=(\n   \"jaxrs:jaxrs-2.0:jaxrs-2.0-resteasy-3.1:javaagent:test\"\n   \"jaxrs:jaxrs-2.0:jaxrs-2.0-resteasy-3.1:javaagent:testControllerTelemetry\"\n   \"jaxrs:jaxrs-2.0:jaxrs-2.0-resteasy-3.1:javaagent:testExperimental\"\n-  \"jaxrs:jaxrs-3.0:jaxrs-3.0-annotations:javaagent:test\"\n-  \"jaxrs:jaxrs-3.0:jaxrs-3.0-annotations:javaagent:testControllerTelemetry\"\n+  \"jaxrs:jaxrs-2.0:jaxrs-annotations-2.0:javaagent:test\"\n+  \"jaxrs:jaxrs-2.0:jaxrs-annotations-2.0:javaagent:testControllerTelemetry\"",
+      "id": "PRRT_kwDODJKVX868qD1T",
+      "opened": "2026-11-27T05:33:07Z",
+      "path": ".github/scripts/instrumentations.sh",
+      "replies": [
+        {
+          "at": "2026-11-27T05:46:15Z",
+          "body": "Fixed in 176da69c. The analyzer now resolves each renamed source path to its existing published name before scope selection and telemetry filtering, with regression coverage for controller spans.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21549#discussion_r4716098177"
+        },
+        {
+          "at": "2026-11-27T05:52:14Z",
+          "body": "Fixed in 176da69c. The analyzer now maps each renamed source path to its existing published name before selecting the scope and filtering spans. The regression test covers the new paths and preserved controller-span documentation.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21549#discussion_r4716131697"
+        }
+      ],
+      "reviewed": "0f47696c38019355331e3308fb7e7417bc4df20f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21549#discussion_r4716013612"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Fix both scope-preservation regressions from Copilot review 6083896679 directly on this existing PR, `open-telemetry/opentelemetry-java-instrumentation:copilot/rename-jaxrs-common-modules`. Keep the GitHub-assigned branch and do not rename it, create a replacement branch, or open a follow-up PR yourself. Keep any platform-assigned follow-up branch if GitHub creates one.\n\nThe annotation-module layout and packages in commit `0f47696` are correct and should stay as they are. Preserve all three published enablement names and the alias, and all three existing telemetry scope names, `io.opentelemetry.jaxrs-<version>-annotations` for versions 1.0, 2.0 and 3.0. Do not change span generation or the package checker to address the findings.\n\nFor https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21549#discussion_r4716013546, `generateInstrumentationVersionFile` currently uses `computeInstrumentationName()` in `conventions/src/main/kotlin/io.opentelemetry.instrumentation.base.gradle.kts` and derives the filename from the renamed parent directory. Make the three renamed projects generate the version properties under their existing published scope names so `EmbeddedInstrumentationProperties.findVersion(instrumentationName)` still finds the version. Keep unrelated Gradle projects' behavior unchanged. Check the actual generated resource paths for all three and cover version preservation in the narrowest appropriate validation.\n\nFor https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21549#discussion_r4716013612, the instrumentation-docs analyzer currently derives its expected name from the renamed path. The exact-name and trailing-version matching in `EmittedScopeParser` do not select the emitted old scope. Keep the module's actual source path pointing to the new directory, but preserve its existing published documentation identity and expected scope before scope selection and span filtering. Use the existing parser flow with a narrow mapping for these three renamed modules, not a broad fallback that guesses based on emitted telemetry. Add focused regression coverage in the existing instrumentation-docs tests that demonstrates the preserved scope and controller-span documentation for a renamed path. Verify regeneration retains the existing names, scope and telemetry while showing the new source paths. Do not broaden this change to unrelated module names.",
+      "created": "2026-11-27T05:35:24Z",
+      "hunk": "@@ -372,11 +368,15 @@ include(\":instrumentation:jaxrs:jaxrs-2.0:jaxrs-2.0-resteasy-3.1:javaagent\")\n include(\":instrumentation:jaxrs:jaxrs-2.0:jaxrs-2.0-resteasy-common-3.0:javaagent\")\n include(\":instrumentation:jaxrs:jaxrs-2.0:jaxrs-2.0-tomee-testing\")\n include(\":instrumentation:jaxrs:jaxrs-2.0:jaxrs-2.0-wildfly-testing\")\n-include(\":instrumentation:jaxrs:jaxrs-3.0:jaxrs-3.0-annotations:javaagent\")\n-include(\":instrumentation:jaxrs:jaxrs-3.0:jaxrs-3.0-common:javaagent\")\n-include(\":instrumentation:jaxrs:jaxrs-3.0:jaxrs-3.0-common:testing\")\n+include(\":instrumentation:jaxrs:jaxrs-2.0:jaxrs-annotations-2.0:javaagent\")",
+      "id": "PRRT_kwDODJKVX868qFol",
+      "opened": "2026-11-27T05:35:24Z",
+      "path": "settings.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-11-27T05:46:14Z",
+          "body": "Fixed and pushed in 176da69c. The renamed modules retain their existing scope-version resource names and published documentation identities while keeping the new source paths; focused tests and generated-reference checks passed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21549#discussion_r4716098088"
+        }
+      ],
+      "reviewed": "0f47696c38019355331e3308fb7e7417bc4df20f",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21549#discussion_r4716025584"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Remove only the `docs/instrumentation-list.yaml` changes from the diff of this existing draft PR, `open-telemetry/opentelemetry-java-instrumentation:copilot/rename-jaxrs-common-modules`. Keep the GitHub-assigned branch; do not rename it, create a replacement branch, or open a follow-up PR yourself. Keep any platform-assigned follow-up branch if GitHub creates one.\n\nThe full PR diff at `176da69c` changes three JAX-RS annotation `source_path` values in this catalog. `.github/instructions/instrumentation-list.instructions.md` says not to edit that file because the nightly `.github/workflows/metadata-update.yml` workflow regenerates it. Restore the catalog to the PR merge-base version so it drops out of the PR diff. Keep all module and package renames, the updated collection task inputs, the three existing instrumentation identities and scope-version resources, and the documentation analyzer's source-side mapping and test. The next nightly run should get the new paths from the renamed directories while preserving existing scopes and telemetry. Verify that only the catalog is changed in this follow-up and it is absent from the full PR diff. Do not commit any regenerated catalog or other output, and do not change unrelated files.",
+      "created": "2026-11-27T06:02:52Z",
+      "hunk": "@@ -10861,7 +10861,7 @@ libraries:\n   features:\n   - HTTP_ROUTE\n   - CONTROLLER_SPANS\n-  source_path: instrumentation/jaxrs/jaxrs-1.0-annotations\n+  source_path: instrumentation/jaxrs/jaxrs-annotations-1.0",
+      "id": "PRRT_kwDODJKVX868qdu2",
+      "opened": "2026-11-27T06:02:52Z",
+      "path": "docs/instrumentation-list.yaml",
+      "replies": [
+        {
+          "at": "2026-11-27T06:05:36Z",
+          "body": "Restored the catalog to the PR base in d5061278; it is absent from the full PR diff.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21549#discussion_r4716206814"
+        }
+      ],
+      "reviewed": "176da69c920ebbd7359c679c8a02eace83194f4e",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21549#discussion_r4716191921"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this existing PR directly on `open-telemetry/opentelemetry-java-instrumentation:copilot/rename-jaxrs-common-modules`. Keep the GitHub-assigned branch and do not rename it, create a replacement branch, or open a follow-up PR yourself. Keep any platform-assigned follow-up branch if GitHub creates one. Preserve the existing draft state.\n\nThe new decision supersedes the earlier direction to keep the emitted annotation scope names. Make the three JAX-RS annotation instrumenters emit `io.opentelemetry.jaxrs-annotations-1.0`, `io.opentelemetry.jaxrs-annotations-2.0`, and `io.opentelemetry.jaxrs-annotations-3.0`, matching their renamed Gradle module directories. Keep all existing instrumentation enablement names and aliases (`jaxrs-1.0-annotations`, `jaxrs-2.0-annotations`, `jaxrs-3.0-annotations`, and `jaxrs-annotations`), provider modules, module layout, packages, and span behavior unchanged.\n\nRemove the three old-name overrides in `conventions/src/main/kotlin/io.opentelemetry.instrumentation.base.gradle.kts` and `instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/parsers/ModuleParser.java` so the normal derivation provides the new version resource names and expected documentation scope. Update relevant scope assertions and telemetry collection or parser references as needed. Adjust the JAX-RS regression coverage in `InstrumentationAnalyzerTest.java` only as needed for distinct behavior; do not keep a test whose only purpose was preserving the superseded mapping. Check that the generated documentation uses the renamed module names and source paths and still includes the opt-in controller spans under the new scopes. Do not edit or commit `docs/instrumentation-list.yaml`; the nightly metadata workflow updates it.\n\nUpdate the existing scope migration notes under Unreleased breaking changes in `CHANGELOG.md` using the previous released scope names as the starting point. Verify the three emitted names and their version-resource lookup, and run narrowly targeted tests for the changed behavior where feasible. Do not change unrelated instrumentation or configuration.",
+      "created": "2026-11-27T18:50:27Z",
+      "hunk": "@@ -294,9 +294,17 @@ tasks {\n }\n \n fun computeInstrumentationName(): String {\n-  val name = when (projectDir.name) {\n-    \"javaagent\", \"library\", \"library-autoconfigure\" -> projectDir.parentFile.name\n-    else -> project.name\n+  val name = when (project.path) {\n+    \":instrumentation:jaxrs:jaxrs-annotations-1.0:javaagent\" -> \"jaxrs-1.0-annotations\"",
+      "id": "PRRT_kwDODJKVX86851MC",
+      "opened": "2026-11-27T18:50:27Z",
+      "path": "conventions/src/main/kotlin/io.opentelemetry.instrumentation.base.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-11-27T19:02:24Z",
+          "body": "Implemented in d9bb979a. The targeted default and controller-telemetry tests passed, including scope versions; isolated documentation generation retained the controller spans. The PR description still says scopes are unchanged and needs updating, along with the `breaking change` label.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21549#discussion_r4722867383"
+        }
+      ],
+      "reviewed": "fb2b62acae85d78c0dea10a3fbc49a8a67897d59",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21549#discussion_r4722785997"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n```",
+      "created": "2026-11-27T19:17:26Z",
+      "hunk": "@@ -37,6 +37,22 @@ void mongoScopes(String telemetryScope, boolean expected) {\n         .isEqualTo(expected);\n   }\n \n+  @ParameterizedTest\n+  @CsvSource({\n+    \"jaxrs-2.0-cxf-3.2, jaxrs-annotations-2.0\",\n+    \"jaxrs-2.0-jersey-2.0, jaxrs-annotations-2.0\",\n+    \"jaxrs-2.0-resteasy-3.0, jaxrs-annotations-2.0\",\n+    \"jaxrs-2.0-resteasy-3.1, jaxrs-annotations-2.0\",\n+    \"jaxrs-3.0-jersey-3.0, jaxrs-annotations-3.0\",\n+    \"jaxrs-3.0-resteasy-6.0, jaxrs-annotations-3.0\"\n+  })\n+  void jaxrsProviderScopes(String module, String annotationScope) {\n+    assertThat(\n+            TelemetryParser.scopeIsValid(\n+                \"io.opentelemetry.\" + annotationScope, \"io.opentelemetry.\" + module))\n+        .isTrue();\n+  }\n+",
+      "id": "PRRT_kwDODJKVX8686Qdv",
+      "opened": "2026-11-27T19:17:26Z",
+      "path": "instrumentation-docs/src/test/java/io/opentelemetry/instrumentation/docs/parsers/TelemetryParserTest.java",
+      "replies": [],
+      "reviewed": "d9bb979a3beaf75eb52d1862c296381d80d54c25",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21549#discussion_r4722968677"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\npublic class ModuleParser {\n\n```",
+      "created": "2026-11-27T19:17:52Z",
+      "hunk": "@@ -14,7 +14,6 @@\n \n /** Handles conversion of InstrumentationPath objects to InstrumentationModule objects. */\n public class ModuleParser {",
+      "id": "PRRT_kwDODJKVX8686Q4M",
+      "opened": "2026-11-27T19:17:51Z",
+      "path": "instrumentation-docs/src/main/java/io/opentelemetry/instrumentation/docs/parsers/ModuleParser.java",
+      "replies": [],
+      "reviewed": "bb0f8f98e0a4e0326fcfa537f185973428429655",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21549#discussion_r4722971399"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Revert the changes to `instrumentation-docs/src/test/java/io/opentelemetry/instrumentation/docs/InstrumentationAnalyzerTest.java` only, directly on this existing draft PR at `open-telemetry/opentelemetry-java-instrumentation:copilot/rename-jaxrs-common-modules`. Keep the GitHub-assigned branch and draft state. Do not rename the branch, create a replacement branch, or open a follow-up PR yourself. Keep any platform-assigned follow-up branch if GitHub creates one.\n\nRestore that file to the version at this PR's merge base so it disappears from the full PR diff. This removes `testAnalyzeJaxrsAnnotationControllerSpans` and its test-only imports and retains all pre-existing tests. Leave every other file unchanged, including `TelemetryParser.java`, `TelemetryParserTest.java`, the scope renames, and the generated catalog. Verify that only `InstrumentationAnalyzerTest.java` changes in your commit and that it is absent from the full PR diff. Run the instrumentation-docs analyzer tests if feasible.",
+      "created": "2026-11-27T19:19:20Z",
+      "hunk": "@@ -159,4 +161,70 @@ void testAnalyzeAppliesEmittedScopeBeforeFilteringTelemetry(@TempDir Path tempDi\n         .extracting(EmittedMetrics.Metric::getName)\n         .containsExactly(\"system.memory.usage\");\n   }\n+\n+  @Test\n+  void testAnalyzeJaxrsAnnotationControllerSpans(@TempDir Path tempDir) throws IOException {",
+      "id": "PRRT_kwDODJKVX8686SMt",
+      "opened": "2026-11-27T19:19:20Z",
+      "path": "instrumentation-docs/src/test/java/io/opentelemetry/instrumentation/docs/InstrumentationAnalyzerTest.java",
+      "replies": [
+        {
+          "at": "2026-11-27T19:24:14Z",
+          "body": "Restored in cdbd3a06. The focused analyzer tests passed, and the file is absent from the PR diff.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21549#discussion_r4723011125"
+        }
+      ],
+      "reviewed": "03489b371d562f1875d7516250c3b83bc48f9156",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21549#discussion_r4722980391"
+    }
+  ]
+}

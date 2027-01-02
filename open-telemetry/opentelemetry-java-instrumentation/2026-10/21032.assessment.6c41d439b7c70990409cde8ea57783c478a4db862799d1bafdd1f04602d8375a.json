@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "a8e09bc18ad4e03d67bdc8dc39d47faf6d08b17220154bb56f87627f220f3170",
+  "input_digest": "6c41d439b7c70990409cde8ea57783c478a4db862799d1bafdd1f04602d8375a",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9d6e6ef4b85c1407ccc4b20a81bdaf5d3a46b7/.github/agents/knowledge/java-reflection.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0aa389063721b3e14b69829e4913b494e4592864/.github/agents/knowledge/java-reflection.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/df7d4605a7ce41f02e07a6c8f931b6188fc75111"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Use reflective discovery only when the supported method signatures aren't known ahead of time or the\ncode needs reflective metadata. On HotSpot, `getMethod` obtains declared public methods on each class it\nsearches; `getDeclaredMethod` obtains all declared methods of the class. Constructing those `Method`\nobjects resolves their parameter, return, and declared exception types. A missing dependency in an\nunrelated method can therefore break the lookup with `NoClassDefFoundError`. Exact method-handle\nlookup avoids this broad enumeration.",
+          "path": ".github/agents/knowledge/java-reflection.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0aa389063721b3e14b69829e4913b494e4592864/.github/agents/knowledge/java-reflection.md"
+        },
+        "reviewed": {
+          "excerpt": "For runtime compatibility discovery, `getMethod` or `getDeclaredMethod` lets the actual method\nsupply its return type, instead of enumerating version-specific return types or selecting a\nsame-named type from another class loader. Classes with the same binary name but different defining\nclass loaders are different types. Mixing a declaring class with independently resolved signature\ntypes can introduce conflicting loader constraints.",
+          "path": ".github/agents/knowledge/java-reflection.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/bf9d6e6ef4b85c1407ccc4b20a81bdaf5d3a46b7/.github/agents/knowledge/java-reflection.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86xHXUO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df7d4605a7ce41f02e07a6c8f931b6188fc75111/.github/agents/knowledge/java-reflection.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0aa389063721b3e14b69829e4913b494e4592864/.github/agents/knowledge/java-reflection.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/e25744ef2ebbc1efc92a258625dcb34518a3f5ac"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "For compatibility code that needs a method handle, use `findStatic` or `findVirtual` when\nthe supported signatures are known. Enumerate known version-specific alternatives rather than using\nreflection to remove compatibility branches. Resolve non-JDK signature types without initialization\nthrough the method's declaring-class loader, for example\n`Class.forName(name, false, declaringClass.getClassLoader())`, rather than the helper's loader.",
+          "path": ".github/agents/knowledge/java-reflection.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0aa389063721b3e14b69829e4913b494e4592864/.github/agents/knowledge/java-reflection.md"
+        },
+        "reviewed": {
+          "excerpt": "For runtime compatibility discovery, `getMethod` or `getDeclaredMethod` can discover a\nversion-dependent return type without enumerating alternatives. On HotSpot, however, these lookups\nresolve parameter, return, and declared exception types for unrelated public or declared methods\ntoo. A missing dependency can make the lookup throw `NoClassDefFoundError`, even when the requested\nmethod does not use it. Resolving those types can also encounter loader-constraint violations.\nReflection is not inherently safer than exact method-handle lookup.",
+          "path": ".github/agents/knowledge/java-reflection.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/df7d4605a7ce41f02e07a6c8f931b6188fc75111/.github/agents/knowledge/java-reflection.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86xREjp",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

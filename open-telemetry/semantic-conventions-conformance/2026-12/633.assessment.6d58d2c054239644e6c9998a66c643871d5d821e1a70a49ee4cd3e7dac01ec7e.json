@@ -1,0 +1,87 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b65acd0812ad90c52cad46c57a63a3480cc3c7b122b4c1f1d4aa66e1f110b0b3",
+  "input_digest": "6d58d2c054239644e6c9998a66c643871d5d821e1a70a49ee4cd3e7dac01ec7e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/cc9ecd85e8cbed5b6af6d5cefcedcafae2e4d8da/.github/instructions/gen-ai-mock-server.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1a5954bd1aee78bb5d1d5289a4eb3f698ed977fe/.github/instructions/gen-ai-mock-server.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/765b30fe6aba0c49a72b7fdc9b1469e8be9b21b0"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Cover each distinct mock provider response and behavior in `tools/gen-ai/mock-server/tests`. Choose inputs, state, and assertions that make the test fail if the behavior is missing or its trigger is ignored. For example, test valid requests with and without the trigger. Check what clients or scenarios rely on, including stream framing, without pinning incidental details such as exact delta counts.",
+          "path": ".github/instructions/gen-ai-mock-server.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1a5954bd1aee78bb5d1d5289a4eb3f698ed977fe/.github/instructions/gen-ai-mock-server.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- Cover each distinct mock provider response and behavior in `tools/gen-ai/mock-server/tests`. Use inputs and assertions that catch a broken behavior, including when the mock ignores a request option or value that should change the response. Check what clients or scenarios rely on, including stream framing, without pinning incidental details such as exact delta counts. Use inputs or state that make the test fail if the behavior is missing or its trigger is ignored. For example, test valid requests with and without the trigger.",
+          "path": ".github/instructions/gen-ai-mock-server.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/cc9ecd85e8cbed5b6af6d5cefcedcafae2e4d8da/.github/instructions/gen-ai-mock-server.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Emaij",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/765b30fe6aba0c49a72b7fdc9b1469e8be9b21b0/.github/instructions/gen-ai-mock-server.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1a5954bd1aee78bb5d1d5289a4eb3f698ed977fe/.github/instructions/gen-ai-mock-server.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/90da8febec571ad47d4a46b5ac2cddf951601564"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Success-path fixtures representing real client calls use inputs the provider API accepts, including required fields and collection sizes. Check the entire request behind each new or changed success assertion, including unchanged setup and shared helpers. Tests of invalid input and intentional mock fallbacks are exempt.",
+          "path": ".github/instructions/gen-ai-mock-server.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1a5954bd1aee78bb5d1d5289a4eb3f698ed977fe/.github/instructions/gen-ai-mock-server.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- Success-path fixtures representing real client calls use inputs the provider API accepts, including required fields and collection sizes. This covers the whole request behind each new or changed success assertion, including unchanged setup lines and shared helpers. Tests of invalid input and intentional mock fallbacks are exempt.",
+          "path": ".github/instructions/gen-ai-mock-server.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/765b30fe6aba0c49a72b7fdc9b1469e8be9b21b0/.github/instructions/gen-ai-mock-server.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Gmn3b",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/765b30fe6aba0c49a72b7fdc9b1469e8be9b21b0/.github/instructions/gen-ai-mock-server.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1a5954bd1aee78bb5d1d5289a4eb3f698ed977fe/.github/instructions/gen-ai-mock-server.instructions.md",
+        "https://github.com/open-telemetry/semantic-conventions-conformance/commit/90da8febec571ad47d4a46b5ac2cddf951601564"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Expect the outcome the provider returns for the request. Successful responses must match the provider's format, including structured output, and requests the provider rejects must get an error rather than an invented success. Return a field or value only when the provider would, even when the value is canned. For example, don't report a positive thinking-token count when thinking is disabled.",
+          "path": ".github/instructions/gen-ai-mock-server.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/1a5954bd1aee78bb5d1d5289a4eb3f698ed977fe/.github/instructions/gen-ai-mock-server.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- Expect the outcome the provider returns for the request. Successful responses must match the provider's format, including structured output, and requests the provider rejects must get an error rather than an invented success. Match the provider's conditions for returning a field or value, even when the value is canned.",
+          "path": ".github/instructions/gen-ai-mock-server.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/blob/765b30fe6aba0c49a72b7fdc9b1469e8be9b21b0/.github/instructions/gen-ai-mock-server.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDOTuzK5c7Gmn3f",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

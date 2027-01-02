@@ -1,0 +1,40 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "60dae872c6663ea78caa1a7df4e05a9597e9a113930e94bf7b3e433d6cc25326",
+  "input_digest": "ada5203bc4ecb420b5bd021b7096e49d725f9b147ee520810dda1848e8dbddb9",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3f260757d4ae7c3ca61210a1e0c16dfbf9c2ae68/instrumentation/spring/spring-ws-2.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/08eae71e57c1e30ac3613db7cb357b47e07f9a0f/instrumentation/spring/spring-ws-2.0/javaagent/build.gradle.kts",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/62966b6f021455be802290fb7be7165fc997e89d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "dependencies {\n  library(\"org.springframework.ws:spring-ws-core:2.0.0.RELEASE\")\n  latestDepTestLibrary(\"org.springframework.ws:spring-ws-core:2.0.0.RELEASE\") // see test suite below",
+          "path": "instrumentation/spring/spring-ws-2.0/javaagent/build.gradle.kts",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/08eae71e57c1e30ac3613db7cb357b47e07f9a0f/instrumentation/spring/spring-ws-2.0/javaagent/build.gradle.kts"
+        },
+        "reviewed": {
+          "excerpt": "dependencies {\n  library(\"org.springframework.ws:spring-ws-core:2.0.0.RELEASE\")\n  // Keep the baseline fixed; springBootTest covers newer Spring WS versions.\n  latestDepTestLibrary(\"org.springframework.ws:spring-ws-core:2.0.0.RELEASE\") // see test suite below",
+          "path": "instrumentation/spring/spring-ws-2.0/javaagent/build.gradle.kts",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/3f260757d4ae7c3ca61210a1e0c16dfbf9c2ae68/instrumentation/spring/spring-ws-2.0/javaagent/build.gradle.kts"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87FWyJG",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX87FZtHm",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

@@ -1,0 +1,512 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "3512cc34e6b72b568c95ae5dafac512614793ada5c2494dd226d712a3164ff81",
+  "input_digest": "799cacb8d89066b1ba51237ebc6d43dcd47a2f6bb25117e56e6263ac01c69c96",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/180590407cde6d4bc69dd75b96f9d18c1f1b2db1/instrumentation/pekko/pekko-http-1.0/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/PekkoHttpServerRouteTest.scala",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/PekkoHttpServerRouteTest.scala"
+      ],
+      "id": "PRRT_kwDODJKVX857ypwO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/180590407cde6d4bc69dd75b96f9d18c1f1b2db1/instrumentation/pekko/pekko-http-1.0/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/PekkoHttpServerRouteTest.scala",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/PekkoHttpServerRouteTest.scala"
+      ],
+      "id": "PRRT_kwDODJKVX857ypwp",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/180590407cde6d4bc69dd75b96f9d18c1f1b2db1/instrumentation/pekko/pekko-http-1.0/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/PekkoHttpServerRouteTest.scala",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/PekkoHttpServerRouteTest.scala"
+      ],
+      "id": "PRRT_kwDODJKVX857ypwx",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/180590407cde6d4bc69dd75b96f9d18c1f1b2db1/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpServerTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/180590407cde6d4bc69dd75b96f9d18c1f1b2db1/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpServerTracer.java"
+      ],
+      "id": "PRRT_kwDODJKVX857ypxI",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unclear"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/180590407cde6d4bc69dd75b96f9d18c1f1b2db1/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c5308b5ff04fc1440227278c54e7b786a804e2a6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private boolean lastWasMatched = false;\n  @Nullable private final PekkoRouteHolder parent;\n  @Nullable private volatile PekkoRouteHolder override;",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java"
+        },
+        "reviewed": {
+          "excerpt": "  private boolean lastWasMatched = false;\n  private final PekkoRouteHolder parent;\n  private PekkoRouteHolder override;",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/180590407cde6d4bc69dd75b96f9d18c1f1b2db1/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX857ypx8",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/180590407cde6d4bc69dd75b96f9d18c1f1b2db1/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c5308b5ff04fc1440227278c54e7b786a804e2a6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable private final PekkoRouteHolder parent;\n  @Nullable private volatile PekkoRouteHolder override;",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java"
+        },
+        "reviewed": {
+          "excerpt": "  private final PekkoRouteHolder parent;\n  private PekkoRouteHolder override;",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/180590407cde6d4bc69dd75b96f9d18c1f1b2db1/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX857ypxZ",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/180590407cde6d4bc69dd75b96f9d18c1f1b2db1/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c5308b5ff04fc1440227278c54e7b786a804e2a6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable private final PekkoRouteHolder parent;\n  @Nullable private volatile PekkoRouteHolder override;",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java"
+        },
+        "reviewed": {
+          "excerpt": "  private final PekkoRouteHolder parent;\n  private PekkoRouteHolder override;",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/180590407cde6d4bc69dd75b96f9d18c1f1b2db1/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX857ypxp",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/180590407cde6d4bc69dd75b96f9d18c1f1b2db1/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoFallbackRouteHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/180590407cde6d4bc69dd75b96f9d18c1f1b2db1/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/180590407cde6d4bc69dd75b96f9d18c1f1b2db1/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpServerTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoFallbackRouteHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpServerTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c5308b5ff04fc1440227278c54e7b786a804e2a6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable private volatile PekkoRouteHolder fallback;",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java"
+        },
+        "reviewed": {
+          "excerpt": "  private PekkoRouteHolder fallback;",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoFallbackRouteHolder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/180590407cde6d4bc69dd75b96f9d18c1f1b2db1/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoFallbackRouteHolder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX857ypyO",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/180590407cde6d4bc69dd75b96f9d18c1f1b2db1/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoFallbackRouteHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoFallbackRouteHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/c5308b5ff04fc1440227278c54e7b786a804e2a6"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable private volatile PekkoRouteHolder fallback;",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java"
+        },
+        "reviewed": {
+          "excerpt": "  private PekkoRouteHolder fallback;",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoFallbackRouteHolder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/180590407cde6d4bc69dd75b96f9d18c1f1b2db1/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoFallbackRouteHolder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX857ypyj",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/180590407cde6d4bc69dd75b96f9d18c1f1b2db1/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/tapir/TapirPathInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/tapir/TapirPathInstrumentation.java"
+      ],
+      "id": "PRRT_kwDODJKVX857ypyr",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/180590407cde6d4bc69dd75b96f9d18c1f1b2db1/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/tapir/TapirRouteHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/tapir/TapirRouteHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/68731c3fb0e1be0f8cad9ebd53c1ad9b9e988d7a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "public class TapirRouteHandler<T, B> implements EndpointHandler<Future<T>, B> {",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/tapir/TapirRouteHandler.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/tapir/TapirRouteHandler.java"
+        },
+        "reviewed": {
+          "excerpt": "public final class TapirRouteHandler<T, B> implements EndpointHandler<Future<T>, B> {",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/tapir/TapirRouteHandler.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/180590407cde6d4bc69dd75b96f9d18c1f1b2db1/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/tapir/TapirRouteHandler.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX857zwMD",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/180590407cde6d4bc69dd75b96f9d18c1f1b2db1/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/DirectiveInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/DirectiveInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/68731c3fb0e1be0f8cad9ebd53c1ad9b9e988d7a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @Advice.OnMethodExit(suppress = Throwable.class, inline = false)\n    @Advice.AssignReturned.ToReturned\n    public static Function1<RequestContext, Future<RouteResult>> onExit(\n        @Advice.Return Function1<RequestContext, Future<RouteResult>> route) {\n      return new PekkoRouteWrapper(route);\n    }",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/DirectiveInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/DirectiveInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "    @Advice.OnMethodExit(onThrowable = Throwable.class, suppress = Throwable.class, inline = false)\n    @Advice.AssignReturned.ToReturned\n    public static Function1<RequestContext, Future<RouteResult>> onExit(\n        @Advice.Return Function1<RequestContext, Future<RouteResult>> route) {\n      return new PekkoRouteWrapper(route);\n    }",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/DirectiveInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/180590407cde6d4bc69dd75b96f9d18c1f1b2db1/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/DirectiveInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX857zwMS",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/180590407cde6d4bc69dd75b96f9d18c1f1b2db1/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoFallbackRouteHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoFallbackRouteHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpServerTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/68731c3fb0e1be0f8cad9ebd53c1ad9b9e988d7a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  public String route() {\n    if (override != null && override != this) {\n      return override.route();\n    }\n    if (fallback != null && fallback != this) {\n      return fallback.route();\n    }\n    if (!lastWasMatched) {\n      return null;\n    }",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java"
+        },
+        "reviewed": {
+          "excerpt": "  public String route() {\n    return fallback != null ? fallback.route() : null;\n  }",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoFallbackRouteHolder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/180590407cde6d4bc69dd75b96f9d18c1f1b2db1/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoFallbackRouteHolder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX857zwMX",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/180590407cde6d4bc69dd75b96f9d18c1f1b2db1/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/68731c3fb0e1be0f8cad9ebd53c1ad9b9e988d7a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable private final PekkoRouteHolder parent;\n  @Nullable private volatile PekkoRouteHolder override;",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java"
+        },
+        "reviewed": {
+          "excerpt": "  private final PekkoRouteHolder parent;\n  private PekkoRouteHolder override;",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/180590407cde6d4bc69dd75b96f9d18c1f1b2db1/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX857zwMd",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/180590407cde6d4bc69dd75b96f9d18c1f1b2db1/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/68731c3fb0e1be0f8cad9ebd53c1ad9b9e988d7a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  public String route() {\n    if (override != null && override != this) {\n      return override.route();\n    }\n    if (fallback != null && fallback != this) {\n      return fallback.route();\n    }\n    if (!lastWasMatched) {\n      return null;\n    }",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java"
+        },
+        "reviewed": {
+          "excerpt": "  public String route() {\n    if (override != null) {\n      return override.route();\n    }\n    if (!lastWasMatched) {\n      return null;\n    }",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/180590407cde6d4bc69dd75b96f9d18c1f1b2db1/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX857zwMh",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/180590407cde6d4bc69dd75b96f9d18c1f1b2db1/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java"
+      ],
+      "id": "PRRT_kwDODJKVX857zwMm",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c5308b5ff04fc1440227278c54e7b786a804e2a6/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/319d72642b0e2b9f4595bdc8417b6b55bb55740a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  private final List<String> paths = new ArrayList<>();",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java"
+        },
+        "reviewed": {
+          "excerpt": "  private final LinkedList<String> paths = new LinkedList<>();",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c5308b5ff04fc1440227278c54e7b786a804e2a6/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX858DymV",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c5308b5ff04fc1440227278c54e7b786a804e2a6/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/319d72642b0e2b9f4595bdc8417b6b55bb55740a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    Deque<String> routePaths = new ArrayDeque<>();\n\n    for (PekkoRouteHolder routeHolder = this;\n        routeHolder != null;\n        routeHolder = routeHolder.parent) {\n\n      for (int i = routeHolder.paths.size() - 1; i >= 0; i--) {\n        routePaths.addFirst(routeHolder.paths.get(i));\n      }\n    }",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java"
+        },
+        "reviewed": {
+          "excerpt": "    int size = shouldAddFinalWildcard ? 1 : 0;\n    LinkedList<PekkoRouteHolder> routeHolders = new LinkedList<>();\n    for (PekkoRouteHolder routeHolder = this;\n        routeHolder != null;\n        routeHolder = routeHolder.parent) {\n      routeHolders.addFirst(routeHolder);\n      for (String path : routeHolder.paths) {\n        size += path.length();\n      }\n    }",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c5308b5ff04fc1440227278c54e7b786a804e2a6/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX858DymZ",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c5308b5ff04fc1440227278c54e7b786a804e2a6/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/DirectiveInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/DirectiveInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/319d72642b0e2b9f4595bdc8417b6b55bb55740a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    transformer.applyAdviceToMethod(\n        named(\"tapply\").and(takesArguments(1)), getClass().getName() + \"$ApplyAdvice\");",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/DirectiveInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/DirectiveInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "    transformer.applyAdviceToMethod(\n        named(\"tapply\").and(takesArguments(1)), this.getClass().getName() + \"$ApplyAdvice\");",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/DirectiveInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c5308b5ff04fc1440227278c54e7b786a804e2a6/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/DirectiveInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX858Dymb",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c5308b5ff04fc1440227278c54e7b786a804e2a6/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/tapir/TapirPathInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/tapir/TapirPathInstrumentation.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/319d72642b0e2b9f4595bdc8417b6b55bb55740a"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    @Advice.OnMethodExit(suppress = Throwable.class, inline = false)\n    public static Object onExit(@Advice.Return PekkoHttpServerOptions options) {\n\n      return options.prependInterceptor((Interceptor) TapirRouteHandler.interceptor());",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/tapir/TapirPathInstrumentation.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/tapir/TapirPathInstrumentation.java"
+        },
+        "reviewed": {
+          "excerpt": "    @Advice.OnMethodExit(onThrowable = Throwable.class, suppress = Throwable.class, inline = false)\n    public static Object onExit(@Advice.Return PekkoHttpServerOptions options) {\n\n      return options.prependInterceptor((Interceptor) TapirRouteHandler.interceptor());",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/tapir/TapirPathInstrumentation.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c5308b5ff04fc1440227278c54e7b786a804e2a6/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/tapir/TapirPathInstrumentation.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX858Dymc",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/319d72642b0e2b9f4595bdc8417b6b55bb55740a/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpServerTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpServerTracer.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/319d72642b0e2b9f4595bdc8417b6b55bb55740a/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/f3a6e73383017546babbe43e50cb274757741e3d"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "                PekkoRouteHolder routeHolder = PekkoRouteHolder.create();\n                Context context = instrumenter().start(parentContext, request).with(routeHolder);\n                tracingRequest = new PekkoTracingRequest(context, request, routeHolder);",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpServerTracer.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpServerTracer.java"
+        },
+        "reviewed": {
+          "excerpt": "                PekkoRouteHolder routeHolder = PekkoRouteHolder.create();\n                Context context =\n                    instrumenter()\n                        .start(parentContext, request)\n                        .with(routeHolder)\n                        .with(new PekkoFallbackRouteHolder());\n                tracingRequest = new PekkoTracingRequest(context, request);",
+          "path": "instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpServerTracer.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/319d72642b0e2b9f4595bdc8417b6b55bb55740a/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/PekkoHttpServerTracer.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX859naaC",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/319d72642b0e2b9f4595bdc8417b6b55bb55740a/instrumentation/pekko/pekko-http-1.0/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/PekkoHttpServerRouteTest.scala",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/test/scala/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/PekkoHttpServerRouteTest.scala"
+      ],
+      "id": "PRRT_kwDODJKVX859nbCu",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX859nbZk",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX859nbwg",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "id": "PRRT_kwDODJKVX859ncMd",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/f3a6e73383017546babbe43e50cb274757741e3d/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/dfef60ec7ad1ade42ae4ded40fe1362b21cc7d2f/instrumentation/pekko/pekko-http-1.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/server/route/PekkoRouteHolder.java"
+      ],
+      "id": "PRRT_kwDODJKVX85_dkmB",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "unaddressed"
+    }
+  ]
+}

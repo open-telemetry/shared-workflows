@@ -1,0 +1,136 @@
+{
+  "head": "38268b13a3b985db7b4828a28474c8409e4e575e",
+  "merge": "45c88dc04630157f2a94ddcc648c7df709ab68cd",
+  "merged": "2026-12-16T05:06:42Z",
+  "missing_roots": 0,
+  "number": 797,
+  "repo": "open-telemetry/semantic-conventions-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "`make clean` no longer removes generated registry pages, so obsolete per-signal files remain after cleanup. Restore cleanup for `docs/*/registry` while preserving the hand-written namespace docs.",
+      "created": "2026-12-05T22:02:10Z",
+      "hunk": "@@ -166,7 +165,6 @@ package-dev:\n # `uv sync` which re-downloads every tooling dependency. Remove it manually\n # (`rm -rf reference/.venv`) for a full reset.\n clean:",
+      "id": "PRRT_kwDOSUeMrM7AMHVJ",
+      "opened": "2026-12-05T22:02:11Z",
+      "path": "Makefile",
+      "replies": [
+        {
+          "at": "2026-12-05T22:09:51Z",
+          "body": "addressed in https://github.com/open-telemetry/semantic-conventions-genai/pull/797/commits/b84d4af651bf2585941482ed6fff673d18ad75c5",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/797#discussion_r4813612490"
+        }
+      ],
+      "reviewed": "1ffe069800eaeb24f9bf6fb16e98708c667a22e7",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/797#discussion_r4813576330"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Shared signals are excluded from every operation index because `gen_ai.client.operation.duration` and `gen_ai.client.operation.exception` have no `markdown.operation` annotation. Memory and create-agent operations still use both signals, but their new pages list only a span; fetch-response also omits its duration metric. Support multiple operation associations for shared signals and include the corresponding metrics/events sections in those operation docs.",
+      "created": "2026-12-05T22:02:11Z",
+      "hunk": "@@ -0,0 +1,32 @@\n+# Filters for the generated registry and for snippets in hand-written docs.\n+\n+# Every signal defined in this registry, tagged with `signal` (spans, metrics,\n+# events, entities). Refinements are not included yet.\n+def _signals:\n+  [ (.registry.spans[] | . + {signal: \"spans\", id: .type}),\n+    (.registry.metrics[] | . + {signal: \"metrics\", id: .name}),\n+    (.registry.events[] | . + {signal: \"events\", id: .name}),\n+    (.registry.entities[] | . + {signal: \"entities\", id: .type}) ];\n+\n+def _ns: .id | split(\".\") | first;\n+\n+# Snippet: index table of an operation's signals, excluding deprecated ones.\n+def operation_index_table($operation; $signal):\n+  {signal_overview: [_signals[]\n+    | select(.signal == $signal and .deprecated == null\n+             and .annotations.markdown.operation == $operation)]};",
+      "id": "PRRT_kwDOSUeMrM7AMHVT",
+      "opened": "2026-12-05T22:02:11Z",
+      "path": "templates/registry/markdown/jq/docs.jq",
+      "replies": [
+        {
+          "at": "2026-12-05T22:11:30Z",
+          "body": "it's intentional. See #249",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/797#discussion_r4813620795"
+        }
+      ],
+      "reviewed": "1ffe069800eaeb24f9bf6fb16e98708c667a22e7",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/797#discussion_r4813576354"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This URL change leaves `test_execute_tool_scenario_reports_duration` failing. Its assertion at `reference/tests/test_metrics.py:88-91` still expects the old `execute-tool.md#metric-gen_aiexecute_toolduration` URL. Keep the new registry link and update that assertion to match.",
+      "created": "2026-12-05T22:17:32Z",
+      "hunk": "@@ -78,54 +78,54 @@ def _metrics_of(entry: ScenarioDataEntry) -> dict[str, dict[str, str]]:\n \n # Relative paths from reports/ to the semantic convention doc page + anchor.\n SEMCONV_DOC_LINKS: dict[str, str] = {\n-    \"a2a_client\": \"../../docs/gen-ai/a2a.md#client\",\n-    \"a2a_server\": \"../../docs/gen-ai/a2a.md#server\",\n-    \"mcp_client\": \"../../docs/gen-ai/mcp.md#client\",\n-    \"mcp_server\": \"../../docs/gen-ai/mcp.md#server\",\n-    \"create_agent\": \"../../docs/gen-ai/gen-ai-agent-spans.md#create-agent-span\",\n-    \"invoke_agent_client\": \"../../docs/gen-ai/client-invoke-agent.md#span-gen_aiclientinvoke_agent\",\n-    \"invoke_agent_internal\": \"../../docs/gen-ai/gen-ai-agent-spans.md#invoke-agent-internal-span\",\n-    \"plan\": \"../../docs/gen-ai/gen-ai-agent-spans.md#plan-span\",\n-    \"inference\": \"../../docs/gen-ai/client-inference.md#span-gen_aiclientinference\",\n-    \"embeddings\": \"../../docs/gen-ai/client-embeddings.md#span-gen_aiclientembeddings\",\n-    \"retrieval\": \"../../docs/gen-ai/retrieval.md#span-gen_airetrieval\",\n-    \"fetch_response\": \"../../docs/gen-ai/gen-ai-spans.md#fetch-response\",\n-    \"memory\": \"../../docs/gen-ai/gen-ai-spans.md#memory\",\n-    \"execute_tool\": \"../../docs/gen-ai/execute-tool.md#span-gen_aiexecute_tool\",\n-    \"gen_ai.client.embeddings.exception\": \"../../docs/gen-ai/client-embeddings.md#event-gen_aiclientembeddingsexception\",\n-    \"gen_ai.client.fetch_response.exception\": \"../../docs/gen-ai/gen-ai-spans.md#event-gen_aiclientfetch_responseexception\",\n-    \"gen_ai.client.inference.exception\": \"../../docs/gen-ai/client-inference.md#event-gen_aiclientinferenceexception\",\n-    \"gen_ai.client.inference.operation.details\": \"../../docs/gen-ai/client-inference.md#event-gen_aiclientinferenceoperationdetails\",\n-    \"gen_ai.client.invoke_agent.exception\": \"../../docs/gen-ai/client-invoke-agent.md#event-gen_aiclientinvoke_agentexception\",\n-    \"gen_ai.evaluation.result\": \"../../docs/gen-ai/gen-ai-events.md#event-gen_aievaluationresult\",\n-    \"gen_ai.execute_tool.exception\": \"../../docs/gen-ai/execute-tool.md#event-gen_aiexecute_toolexception\",\n-    \"gen_ai.invoke_agent.exception\": \"../../docs/gen-ai/gen-ai-agent-spans.md#event-gen_aiinvoke_agentexception\",\n-    \"gen_ai.main_agent\": \"../../docs/registry/entities/gen-ai.md#gen-ai-main-agent\",\n-    \"gen_ai.client.inference.usage.input_tokens\": \"../../docs/gen-ai/gen-ai-token-metrics.md#metric-gen_aiclientinferenceusageinput_tokens\",\n-    \"gen_ai.client.inference.usage.output_tokens\": \"../../docs/gen-ai/gen-ai-token-metrics.md#metric-gen_aiclientinferenceusageoutput_tokens\",\n-    \"gen_ai.client.inference.usage.cache_read.input_tokens\": \"../../docs/gen-ai/gen-ai-token-metrics.md#metric-gen_aiclientinferenceusagecache_readinput_tokens\",\n-    \"gen_ai.client.inference.usage.cache_write.input_tokens\": \"../../docs/gen-ai/gen-ai-token-metrics.md#metric-gen_aiclientinferenceusagecache_writeinput_tokens\",\n-    \"gen_ai.client.inference.usage.reasoning.output_tokens\": \"../../docs/gen-ai/gen-ai-token-metrics.md#metric-gen_aiclientinferenceusagereasoningoutput_tokens\",\n-    \"gen_ai.client.inference.operation.input_tokens\": \"../../docs/gen-ai/gen-ai-token-metrics.md#metric-gen_aiclientinferenceoperationinput_tokens\",\n-    \"gen_ai.client.inference.operation.output_tokens\": \"../../docs/gen-ai/gen-ai-token-metrics.md#metric-gen_aiclientinferenceoperationoutput_tokens\",\n-    \"gen_ai.client.operation.duration\": \"../../docs/gen-ai/gen-ai-metrics.md#metric-gen_aiclientoperationduration\",\n-    \"gen_ai.client.inference.duration\": \"../../docs/gen-ai/client-inference.md#metric-gen_aiclientinferenceduration\",\n-    \"gen_ai.client.inference.time_to_first_chunk\": \"../../docs/gen-ai/client-inference.md#metric-gen_aiclientinferencetime_to_first_chunk\",\n-    \"gen_ai.client.inference.time_per_output_chunk\": \"../../docs/gen-ai/client-inference.md#metric-gen_aiclientinferencetime_per_output_chunk\",\n-    \"gen_ai.client.embeddings.duration\": \"../../docs/gen-ai/client-embeddings.md#metric-gen_aiclientembeddingsduration\",\n-    \"gen_ai.client.embeddings.operation.input_tokens\": \"../../docs/gen-ai/client-embeddings.md#metric-gen_aiclientembeddingsoperationinput_tokens\",\n-    \"gen_ai.server.request.duration\": \"../../docs/gen-ai/gen-ai-metrics.md#metric-gen_aiserverrequestduration\",\n-    \"gen_ai.server.time_to_first_token\": \"../../docs/gen-ai/gen-ai-metrics.md#metric-gen_aiservertime_to_first_token\",\n-    \"gen_ai.server.time_per_output_token\": \"../../docs/gen-ai/gen-ai-metrics.md#metric-gen_aiservertime_per_output_token\",\n-    \"gen_ai.execute_tool.duration\": \"../../docs/gen-ai/execute-tool.md#metric-gen_aiexecute_toolduration\",\n-    \"gen_ai.retrieval.duration\": \"../../docs/gen-ai/retrieval.md#metric-gen_airetrievalduration\",\n-    \"gen_ai.client.invoke_agent.duration\": \"../../docs/gen-ai/client-invoke-agent.md#metric-gen_aiclientinvoke_agentduration\",\n-    \"gen_ai.invoke_agent.inference_calls\": \"../../docs/gen-ai/gen-ai-metrics.md#metric-gen_aiinvoke_agentinference_calls\",\n-    \"gen_ai.invoke_agent.tool_calls\": \"../../docs/gen-ai/gen-ai-metrics.md#metric-gen_aiinvoke_agenttool_calls\",\n-    \"mcp.client.operation.duration\": \"../../docs/gen-ai/mcp.md#metric-mcpclientoperationduration\",\n-    \"mcp.server.operation.duration\": \"../../docs/gen-ai/mcp.md#metric-mcpserveroperationduration\",\n-    \"mcp.client.session.duration\": \"../../docs/gen-ai/mcp.md#metric-mcpclientsessionduration\",\n-    \"mcp.server.session.duration\": \"../../docs/gen-ai/mcp.md#metric-mcpserversessionduration\",\n+    \"a2a_client\": \"../../docs/a2a/registry/spans/a2a.client.md\",\n+    \"a2a_server\": \"../../docs/a2a/registry/spans/a2a.server.md\",\n+    \"mcp_client\": \"../../docs/mcp/registry/spans/mcp.client.md\",\n+    \"mcp_server\": \"../../docs/mcp/registry/spans/mcp.server.md\",\n+    \"create_agent\": \"../../docs/gen-ai/registry/spans/gen_ai.create_agent.client.md\",\n+    \"invoke_agent_client\": \"../../docs/gen-ai/registry/spans/gen_ai.client.invoke_agent.md\",\n+    \"invoke_agent_internal\": \"../../docs/gen-ai/registry/spans/gen_ai.invoke_agent.internal.md\",\n+    \"plan\": \"../../docs/gen-ai/registry/spans/gen_ai.plan.internal.md\",\n+    \"inference\": \"../../docs/gen-ai/registry/spans/gen_ai.client.inference.md\",\n+    \"embeddings\": \"../../docs/gen-ai/registry/spans/gen_ai.client.embeddings.md\",\n+    \"retrieval\": \"../../docs/gen-ai/registry/spans/gen_ai.retrieval.md\",\n+    \"fetch_response\": \"../../docs/gen-ai/registry/spans/gen_ai.fetch_response.client.md\",\n+    \"memory\": \"../../docs/gen-ai/registry/spans/gen_ai.memory.client.md\",\n+    \"execute_tool\": \"../../docs/gen-ai/registry/spans/gen_ai.execute_tool.md\",\n+    \"gen_ai.client.embeddings.exception\": \"../../docs/gen-ai/registry/events/gen_ai.client.embeddings.exception.md\",\n+    \"gen_ai.client.fetch_response.exception\": \"../../docs/gen-ai/registry/events/gen_ai.client.fetch_response.exception.md\",\n+    \"gen_ai.client.inference.exception\": \"../../docs/gen-ai/registry/events/gen_ai.client.inference.exception.md\",\n+    \"gen_ai.client.inference.operation.details\": \"../../docs/gen-ai/registry/events/gen_ai.client.inference.operation.details.md\",\n+    \"gen_ai.client.invoke_agent.exception\": \"../../docs/gen-ai/registry/events/gen_ai.client.invoke_agent.exception.md\",\n+    \"gen_ai.evaluation.result\": \"../../docs/gen-ai/registry/events/gen_ai.evaluation.result.md\",\n+    \"gen_ai.execute_tool.exception\": \"../../docs/gen-ai/registry/events/gen_ai.execute_tool.exception.md\",\n+    \"gen_ai.invoke_agent.exception\": \"../../docs/gen-ai/registry/events/gen_ai.invoke_agent.exception.md\",\n+    \"gen_ai.main_agent\": \"../../docs/gen-ai/registry/entities/gen_ai.main_agent.md\",\n+    \"gen_ai.client.inference.usage.input_tokens\": \"../../docs/gen-ai/registry/metrics/gen_ai.client.inference.usage.input_tokens.md\",\n+    \"gen_ai.client.inference.usage.output_tokens\": \"../../docs/gen-ai/registry/metrics/gen_ai.client.inference.usage.output_tokens.md\",\n+    \"gen_ai.client.inference.usage.cache_read.input_tokens\": \"../../docs/gen-ai/registry/metrics/gen_ai.client.inference.usage.cache_read.input_tokens.md\",\n+    \"gen_ai.client.inference.usage.cache_write.input_tokens\": \"../../docs/gen-ai/registry/metrics/gen_ai.client.inference.usage.cache_write.input_tokens.md\",\n+    \"gen_ai.client.inference.usage.reasoning.output_tokens\": \"../../docs/gen-ai/registry/metrics/gen_ai.client.inference.usage.reasoning.output_tokens.md\",\n+    \"gen_ai.client.inference.operation.input_tokens\": \"../../docs/gen-ai/registry/metrics/gen_ai.client.inference.operation.input_tokens.md\",\n+    \"gen_ai.client.inference.operation.output_tokens\": \"../../docs/gen-ai/registry/metrics/gen_ai.client.inference.operation.output_tokens.md\",\n+    \"gen_ai.client.operation.duration\": \"../../docs/gen-ai/registry/metrics/gen_ai.client.operation.duration.md\",\n+    \"gen_ai.client.inference.duration\": \"../../docs/gen-ai/registry/metrics/gen_ai.client.inference.duration.md\",\n+    \"gen_ai.client.inference.time_to_first_chunk\": \"../../docs/gen-ai/registry/metrics/gen_ai.client.inference.time_to_first_chunk.md\",\n+    \"gen_ai.client.inference.time_per_output_chunk\": \"../../docs/gen-ai/registry/metrics/gen_ai.client.inference.time_per_output_chunk.md\",\n+    \"gen_ai.client.embeddings.duration\": \"../../docs/gen-ai/registry/metrics/gen_ai.client.embeddings.duration.md\",\n+    \"gen_ai.client.embeddings.operation.input_tokens\": \"../../docs/gen-ai/registry/metrics/gen_ai.client.embeddings.operation.input_tokens.md\",\n+    \"gen_ai.server.request.duration\": \"../../docs/gen-ai/registry/metrics/gen_ai.server.request.duration.md\",\n+    \"gen_ai.server.time_to_first_token\": \"../../docs/gen-ai/registry/metrics/gen_ai.server.time_to_first_token.md\",\n+    \"gen_ai.server.time_per_output_token\": \"../../docs/gen-ai/registry/metrics/gen_ai.server.time_per_output_token.md\",\n+    \"gen_ai.execute_tool.duration\": \"../../docs/gen-ai/registry/metrics/gen_ai.execute_tool.duration.md\",",
+      "id": "PRRT_kwDOSUeMrM7AMTMh",
+      "opened": "2026-12-05T22:17:32Z",
+      "path": "reference/src/semconv_genai/report.py",
+      "replies": [
+        {
+          "at": "2026-12-14T19:56:49Z",
+          "body": "resolved in rebase",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/797#discussion_r4919299108"
+        }
+      ],
+      "reviewed": "b84d4af651bf2585941482ed6fff673d18ad75c5",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/797#discussion_r4813652710"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** The new operation indexes omit applicable shared telemetry: create-agent, fetch-response, and memory pages list no duration metric, while create-agent and memory pages list no exception event. Include the shared signals on these pages so instrumentation authors do not miss recommended telemetry when following the operation-specific conventions.\n\n**Why:** The model explicitly assigns the shared [duration metric](https://github.com/open-telemetry/semantic-conventions-genai/blob/fbd8c23751ccc46f7dcdf502ad834f47d95ae2d2/model/gen-ai/metrics.yaml#L65-L87) and [exception event](https://github.com/open-telemetry/semantic-conventions-genai/blob/fbd8c23751ccc46f7dcdf502ad834f47d95ae2d2/model/gen-ai/events.yaml#L139-L166) to these operations, but neither carries the operation annotation required by this filter. The new create-agent and memory documents also request only span indexes, and fetch-response requests only spans and events, so those pages need corresponding sections or explicit shared-signal links.",
+      "created": "2026-12-15T03:22:58Z",
+      "hunk": "@@ -0,0 +1,32 @@\n+# Filters for the generated registry and for snippets in hand-written docs.\n+\n+# Every signal defined in this registry, tagged with `signal` (spans, metrics,\n+# events, entities). Refinements are not included yet.\n+def _signals:\n+  [ (.registry.spans[] | . + {signal: \"spans\", id: .type}),\n+    (.registry.metrics[] | . + {signal: \"metrics\", id: .name}),\n+    (.registry.events[] | . + {signal: \"events\", id: .name}),\n+    (.registry.entities[] | . + {signal: \"entities\", id: .type}) ];\n+\n+def _ns: .id | split(\".\") | first;\n+\n+# Snippet: index table of an operation's signals, excluding deprecated ones.\n+def operation_index_table($operation; $signal):\n+  {signal_overview: [_signals[]\n+    | select(.signal == $signal and .deprecated == null\n+             and .annotations.markdown.operation == $operation)]};",
+      "id": "PRRT_kwDOSUeMrM7ELoLf",
+      "opened": "2026-12-15T03:22:58Z",
+      "path": "templates/registry/markdown/jq/docs.jq",
+      "replies": [
+        {
+          "at": "2026-12-16T04:57:50Z",
+          "body": "Intentional. The shared `gen_ai.client.operation.duration` metric and `gen_ai.client.operation.exception` event are going away for these operations - #249 tracks replacing them with dedicated per-span signals. Listing the shared ones on these pages now won't help anyone; the dedicated metrics and events will show up here automatically once they carry the operation annotation.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/797#discussion_r4941007674"
+        }
+      ],
+      "reviewed": "fbd8c23751ccc46f7dcdf502ad834f47d95ae2d2",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/797#discussion_r4923787530"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Render the nonempty overview directly with the existing `st.render` helper, then delete the `overview` macro from `signal_table.j2`. Compared with the PR, this removes four-way regrouping and mutable output accumulation from a path that only renders one table.\n\n**Why:** Both [index queries](https://github.com/open-telemetry/semantic-conventions-genai/blob/fbd8c23751ccc46f7dcdf502ad834f47d95ae2d2/templates/registry/markdown/jq/docs.jq#L14-L21) select exactly one signal type. The guard preserves the current empty output when nothing matches.\n\n```suggestion\n{% if signal_overview is defined -%}\n{% if signal_overview %}{{ st.render(signal_overview, signal_overview[0].signal) | trim }}{% endif %}\n```",
+      "created": "2026-12-15T03:22:59Z",
+      "hunk": "@@ -25,7 +27,9 @@\n <!-- see templates/registry/markdown/snippet.md.j2 -->\n <!-- prettier-ignore-start -->\n \n-{% if _kind %}\n+{% if signal_overview is defined -%}\n+{{ st.overview(signal_overview) | trim }}",
+      "id": "PRRT_kwDOSUeMrM7ELoLn",
+      "opened": "2026-12-15T03:22:58Z",
+      "path": "templates/registry/markdown/snippet.md.j2",
+      "replies": [
+        {
+          "at": "2026-12-16T04:56:14Z",
+          "body": "Addressed in https://github.com/open-telemetry/semantic-conventions-genai/pull/797/commits/7dc834fcadf30b22ac440c7228e3bfe201842929",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/797#discussion_r4940994934"
+        }
+      ],
+      "reviewed": "fbd8c23751ccc46f7dcdf502ad834f47d95ae2d2",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/797#discussion_r4923787540"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Finding:** This line still describes the hand-written docs with embedded tables as living in `docs/gen-ai/`. The PR moved the MCP, A2A, OpenAI, Anthropic, AWS and Azure convention docs to `docs/<namespace>/README.md`. As a result, the `reference-coverage` instructions (`applyTo: \"model/**,docs/gen-ai/**,reference/scenarios/**\"`) no longer apply to those docs, even though they applied while the docs were under `docs/gen-ai/`.\n\n**Why:** Before this PR, `docs/gen-ai/mcp.md`, `a2a.md`, `openai.md` and the other moved docs matched `docs/gen-ai/**` in [reference-coverage.instructions.md](https://github.com/open-telemetry/semantic-conventions-genai/blob/fbd8c23751ccc46f7dcdf502ad834f47d95ae2d2/.github/instructions/reference-coverage.instructions.md#L2). In this PR they are moved to `docs/mcp/README.md`, `docs/a2a/README.md` and the other namespace READMEs, which that glob does not match. AGENTS.md says these rules 'apply automatically to model, docs, and scenario changes'. Separate edits: change that `applyTo` to `docs/**` and update the `docs/gen-ai/*.md` wording on line 58 of this file.\n\n```suggestion\n- `docs/<namespace>/` — hand-written docs with tables generated from the model via Weaver, and `docs/<namespace>/registry/` — pages fully generated from the model\n```",
+      "created": "2026-12-15T03:22:59Z",
+      "hunk": "@@ -13,7 +13,7 @@ through several coupled surfaces:\n \n - `model/<namespace>/*.yaml` — source of truth for attributes, spans, metrics,\n   and events. All attributes must be defined in `registry.yaml`.\n-- `docs/gen-ai/` and `docs/registry/` — generated from the model via Weaver\n+- `docs/gen-ai/` and `docs/<namespace>/registry/` — generated from the model via Weaver",
+      "id": "PRRT_kwDOSUeMrM7ELoLu",
+      "opened": "2026-12-15T03:22:58Z",
+      "path": ".github/copilot-instructions.md",
+      "replies": [
+        {
+          "at": "2026-12-16T04:56:15Z",
+          "body": "Addressed in https://github.com/open-telemetry/semantic-conventions-genai/pull/797/commits/7dc834fcadf30b22ac440c7228e3bfe201842929",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/797#discussion_r4940995168"
+        }
+      ],
+      "reviewed": "fbd8c23751ccc46f7dcdf502ad834f47d95ae2d2",
+      "url": "https://github.com/open-telemetry/semantic-conventions-genai/pull/797#discussion_r4923787557"
+    }
+  ]
+}

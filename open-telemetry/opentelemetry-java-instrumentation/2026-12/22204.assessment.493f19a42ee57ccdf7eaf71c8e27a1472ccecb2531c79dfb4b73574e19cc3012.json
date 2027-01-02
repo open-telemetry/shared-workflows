@@ -1,0 +1,61 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "6a3e41d6e3e7973c36f39e3a367f0463eed8ac2ec61a45b1111d0ab5089aafb1",
+  "input_digest": "493f19a42ee57ccdf7eaf71c8e27a1472ccecb2531c79dfb4b73574e19cc3012",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/24343461abb05ac77bad7f22ba24ffb8b5e4699b/conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/TestSuiteExecutions.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51a5bb750d91c8ef17c3a96994543ea5ec7357b1/conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/TestSuiteExecutions.kt"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      require(name in suites.names) { \"Test suite '$name' does not exist\" }\n      require(name in jvmSuites.names) { \"Test suite '$name' is not a JVM test suite\" }\n      planFor(name)",
+          "path": "conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/TestSuiteExecutions.kt",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51a5bb750d91c8ef17c3a96994543ea5ec7357b1/conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/TestSuiteExecutions.kt"
+        },
+        "reviewed": {
+          "excerpt": "      require(name in suites.names) { \"Test suite '$name' does not exist\" }\n      try {\n        suites.named(name, JvmTestSuite::class.java)\n      } catch (e: InvalidUserDataException) {\n        throw IllegalArgumentException(\"Test suite '$name' is not a JVM test suite\", e)\n      }\n      planFor(name)",
+          "path": "conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/TestSuiteExecutions.kt",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/24343461abb05ac77bad7f22ba24ffb8b5e4699b/conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/TestSuiteExecutions.kt"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87HTFte",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/24343461abb05ac77bad7f22ba24ffb8b5e4699b/.github/instructions/instrumentation-gradle.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51a5bb750d91c8ef17c3a96994543ea5ec7357b1/.github/instructions/instrumentation-gradle.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/24343461abb05ac77bad7f22ba24ffb8b5e4699b/conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/TestSuiteExecutions.kt",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51a5bb750d91c8ef17c3a96994543ea5ec7357b1/conventions/src/main/kotlin/io/opentelemetry/instrumentation/gradle/TestSuiteExecutions.kt"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Use `allSuites` when settings or variants should apply to every JVM suite, including later\n  registrations. Use named selectors such as `suites(\"suiteA\", \"suiteB\")` for\n  subsets or when a future unrelated suite should not inherit the settings, filters, or variants.\n  Add an overlapping named selector for subset-specific configuration rather than checking suite\n  names inside a shared block.\n\n- `allExecutions` applies to the default execution and every variant. `defaultExecution` applies\n  only to the existing test task. `execution(\"Suffix\")` adds a variant. Shared settings apply\n  once per task, in declaration order.",
+          "path": ".github/instructions/instrumentation-gradle.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/51a5bb750d91c8ef17c3a96994543ea5ec7357b1/.github/instructions/instrumentation-gradle.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- Use `allSuites` when settings or variants should apply to every JVM suite, including later\n  registrations. Use named selectors such as `suites(\"suiteA\", \"suiteB\")` for\n  subsets or when a future unrelated suite should not inherit the settings, filters, or variants.\n  Explicitly selected suites must already be declared. Add an overlapping named selector for\n  subset-specific configuration rather than checking suite names inside a shared block.\n\n- `allExecutions` applies to the default execution and every variant. `defaultExecution` applies\n  only to the existing test task. `execution(\"Suffix\")` adds a variant. For each suite, declare\n  shared settings before default or variant settings, including across overlapping selectors.\n  Shared settings apply once per task, in declaration order. Suffixes must be unique per suite.",
+          "path": ".github/instructions/instrumentation-gradle.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/24343461abb05ac77bad7f22ba24ffb8b5e4699b/.github/instructions/instrumentation-gradle.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX87HTFtr",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "b0307ee8d63e17d96d9bda1bf748a19e8a6625f2e82caa1d6c24d491d6d343bb",
+  "input_digest": "70f8a143843aef8d988f43621aea5b93a6ae06717c8586b22e92dfa8c02aeb3e",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7a2f6f1ff33e2f164dc9413688b655e16eae17c7/.github/instructions/java-style.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7a2f6f1ff33e2f164dc9413688b655e16eae17c7/docs/contributing/style-guide.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/146c7910b17df03b32cc92a8124e1f5c4ebb37fb/.github/instructions/java-style.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/146c7910b17df03b32cc92a8124e1f5c4ebb37fb/docs/contributing/style-guide.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/71d80373b0c13b5a27adbd14dd2cf3c7c64ea7ae"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- **`final` on classes**: declare\n  [public API classes](../../docs/contributing/style-guide.md#public-api) `final`\n  where possible.",
+          "path": ".github/instructions/java-style.instructions.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/146c7910b17df03b32cc92a8124e1f5c4ebb37fb/.github/instructions/java-style.instructions.md"
+        },
+        "reviewed": {
+          "excerpt": "- **`final` on classes**: declare public API classes `final` where possible.",
+          "path": ".github/instructions/java-style.instructions.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7a2f6f1ff33e2f164dc9413688b655e16eae17c7/.github/instructions/java-style.instructions.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ejmNP",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7a2f6f1ff33e2f164dc9413688b655e16eae17c7/docs/contributing/style-guide.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7a2f6f1ff33e2f164dc9413688b655e16eae17c7/.github/instructions/java-style.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/146c7910b17df03b32cc92a8124e1f5c4ebb37fb/docs/contributing/style-guide.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/146c7910b17df03b32cc92a8124e1f5c4ebb37fb/.github/instructions/java-style.instructions.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/71d80373b0c13b5a27adbd14dd2cf3c7c64ea7ae"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Static fields should be `private`, except for constant-like static fields with an\nuppercase (`SCREAMING_SNAKE_CASE`) name.\n\n### Public API\n\nPublic API consists of Java types that published artifacts intentionally expose for use by external\ncode. A `public` modifier alone does not make a class public API. Determine API status from the\nartifact's published contract and intended use, not source path or visibility alone.\n\n### Internal packages",
+          "path": "docs/contributing/style-guide.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/146c7910b17df03b32cc92a8124e1f5c4ebb37fb/docs/contributing/style-guide.md"
+        },
+        "reviewed": {
+          "excerpt": "Static fields should be `private`, except for constant-like static fields with an\nuppercase (`SCREAMING_SNAKE_CASE`) name.\n\n### Internal packages",
+          "path": "docs/contributing/style-guide.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/7a2f6f1ff33e2f164dc9413688b655e16eae17c7/docs/contributing/style-guide.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86ejmOA",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

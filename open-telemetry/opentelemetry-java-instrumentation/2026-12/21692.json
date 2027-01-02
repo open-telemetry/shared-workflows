@@ -1,0 +1,136 @@
+{
+  "head": "31d78cfcfd83bf9334288239b4f448b85eb00345",
+  "merge": "1073684d985e26a53f25d76c5c2c106e4b93f80b",
+  "merged": "2026-12-01T01:49:13Z",
+  "missing_roots": 0,
+  "number": 21692,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Update this PR directly in open-telemetry/opentelemetry-java-instrumentation on its existing head branch otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-36b9420781f7784715fbc53faa7e695526d527dd52462ab9f6b989054875d2b9. Refactor the Akka/Pekko HTTP header injection changes so injection completes before scope acquisition, removing the added try/catch cleanup blocks rather than moving them elsewhere.\r\n\r\nIn instrumentation/akka/akka-http-10.0/javaagent, make HttpHeaderSetter.inject accept the operation Context explicitly instead of reading Context.current(), and update its callers. Integrate header injection into AdviceScope.start(HttpRequest): start the context, inject into the immutable request using that explicit context, then acquire the scope last. Store the modified request in AdviceScope and return it through enter advice's existing argument replacement. Preserve the original request when instrumentation is skipped and preserve exit/asynchronous completion behavior.\r\n\r\nApply the corresponding explicit-context injection before makeCurrent() in instrumentation/pekko/pekko-http-1.0/javaagent, preserving its existing array-return state shape. Keep related comments accurate. Preserve the PR's other fixes and do not broaden the refactor.\r\n\r\nRun the narrow relevant formatting and tests, with focused coverage for explicit-context propagation and failure before scope acquisition where appropriate. Acceptance: both clients propagate the started operation context without requiring it to be current during injection; no added injection try/catch remains; original request/skip behavior and scope cleanup on normal/exceptional application exits remain correct.\r\n\r\nKeep the branch assigned by GitHub Copilot cloud agent. Do not rename it or create a replacement branch; keep any platform-assigned follow-up branch if GitHub creates one. Do not create a duplicate PR as a workaround.",
+      "created": "2026-11-30T23:15:05Z",
+      "hunk": "@@ -99,9 +99,16 @@ public static Object[] methodEnter(@Advice.Argument(0) HttpRequest request) {\n       with way of continuing to reusing it.\n        */\n       AdviceScope adviceScope = AdviceScope.start(request);\n-      return new Object[] {\n-        adviceScope, adviceScope == null ? request : adviceScope.injectHeaders(request)\n-      };\n+      try {",
+      "id": "PRRT_kwDODJKVX869yEvt",
+      "opened": "2026-11-30T23:15:05Z",
+      "path": "instrumentation/akka/akka-http-10.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/akkahttp/v10_0/client/HttpExtClientInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-11-30T23:28:04Z",
+          "body": "Updated in 919958c0. Focused advice and installed-agent client/callback tests pass; CodeQL analysis was skipped because its database was too large.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21692#discussion_r4746974444"
+        }
+      ],
+      "reviewed": "bfe753049df1f0ce2a4d6f05643ca5e3cbde6a31",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21692#discussion_r4746860788"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The PR description says Akka/Pekko retain the client scope during header injection and close it if injection fails, but both implementations now inject before acquiring the scope, passing the context explicitly. The new tests also assert that the parent remains current during injection. Please update the description and its rationale to match this implementation; they currently describe a different propagation-context behavior.",
+      "created": "2026-11-30T23:30:19Z",
+      "hunk": "@@ -60,15 +62,10 @@ public static AdviceScope start(HttpRequest request) {\n           return null;\n         }\n         Context context = instrumenter().start(parentContext, request);\n-        // Making context current is required for header context propagation to work as expected\n-        // because it implicitly relies on the current context when injecting headers.\n+        // Request is immutable, so we have to assign a new value once we update headers.\n+        HttpRequest modifiedRequest = setter().inject(context, request);\n         Scope scope = context.makeCurrent();",
+      "id": "PRRT_kwDODJKVX869yXzY",
+      "opened": "2026-11-30T23:30:19Z",
+      "path": "instrumentation/akka/akka-http-10.0/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/akkahttp/v10_0/client/HttpExtClientInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-11-30T23:32:01Z",
+          "body": "Updated the PR description and rationale to match 919958c0fa80098d3cc1ab8f9d81014d75b11cec: both clients pass the operation context explicitly and inject headers before acquiring the scope. The description no longer claims the client scope is current during injection or needs closing if injection fails.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21692#discussion_r4747007939"
+        }
+      ],
+      "reviewed": "919958c0fa80098d3cc1ab8f9d81014d75b11cec",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21692#discussion_r4746993074"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Revert the tests added in this PR, updating PR #21692 directly in open-telemetry/opentelemetry-java-instrumentation on its existing head branch otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-36b9420781f7784715fbc53faa7e695526d527dd52462ab9f6b989054875d2b9. Remove the newly added HttpExtClientAdviceTest.java files in both instrumentation/akka/akka-http-10.0/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/akkahttp/v10_0/client/ and instrumentation/pekko/pekko-http-1.0/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/pekkohttp/v1_0/client/. Revert the corresponding unitTests imports and unitTests suite/dependency blocks introduced by this PR in those two javaagent/build.gradle.kts files. Verify the full PR diff for any other tests or test-only setup added by this PR and revert those as well, without removing pre-existing tests or setup.\n\nPreserve all production instrumentation changes and the instruction-rule change. Do not add replacement tests, broaden the refactor, or change intended production behavior. Read CONTRIBUTING.md and applicable repository instructions. Run the narrow relevant formatting and existing tests. Acceptance: no test additions or test-only build configuration introduced by this PR remain, while all non-test changes are preserved.\n\nKeep the branch assigned by GitHub Copilot cloud agent. Do not rename it or create a replacement branch; keep any platform-assigned follow-up branch if GitHub creates one. Update this PR directly rather than creating a duplicate PR as a workaround.",
+      "created": "2026-11-30T23:34:46Z",
+      "hunk": "@@ -0,0 +1,121 @@\n+/*\n+ * Copyright The OpenTelemetry Authors\n+ * SPDX-License-Identifier: Apache-2.0\n+ */\n+\n+package io.opentelemetry.javaagent.instrumentation.akkahttp.v10_0.client;\n+\n+import static java.util.Collections.singleton;\n+import static org.assertj.core.api.Assertions.assertThat;\n+import static org.assertj.core.api.Assertions.assertThatThrownBy;\n+\n+import akka.http.scaladsl.model.HttpRequest;\n+import io.opentelemetry.api.GlobalOpenTelemetry;\n+import io.opentelemetry.api.trace.Span;\n+import io.opentelemetry.context.Context;\n+import io.opentelemetry.context.propagation.ContextPropagators;\n+import io.opentelemetry.context.propagation.TextMapGetter;\n+import io.opentelemetry.context.propagation.TextMapPropagator;\n+import io.opentelemetry.context.propagation.TextMapSetter;\n+import io.opentelemetry.javaagent.instrumentation.akkahttp.v10_0.client.HttpExtClientInstrumentation.SingleRequestAdvice;\n+import io.opentelemetry.sdk.OpenTelemetrySdk;\n+import io.opentelemetry.sdk.testing.exporter.InMemorySpanExporter;\n+import io.opentelemetry.sdk.trace.SdkTracerProvider;\n+import io.opentelemetry.sdk.trace.export.SimpleSpanProcessor;\n+import java.util.Collection;\n+import org.junit.jupiter.api.AfterAll;\n+import org.junit.jupiter.api.BeforeAll;\n+import org.junit.jupiter.api.Test;\n+\n+class HttpExtClientAdviceTest {",
+      "id": "PRRT_kwDODJKVX869yeri",
+      "opened": "2026-11-30T23:34:46Z",
+      "path": "instrumentation/akka/akka-http-10.0/javaagent/src/unitTests/java/io/opentelemetry/javaagent/instrumentation/akkahttp/v10_0/client/HttpExtClientAdviceTest.java",
+      "replies": [
+        {
+          "at": "2026-11-30T23:45:39Z",
+          "body": "Removed the two helper tests and their dedicated unit-test suite setup, preserving the existing production and instruction changes. Scoped formatting and existing module tests pass. Commit: `d6beb669`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21692#discussion_r4747123546"
+        }
+      ],
+      "reviewed": "919958c0fa80098d3cc1ab8f9d81014d75b11cec",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21692#discussion_r4747035681"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Fix the deterministic Kafka advice runtime access failure in PR #21692, updating this PR directly in open-telemetry/opentelemetry-java-instrumentation on its existing head branch otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-36b9420781f7784715fbc53faa7e695526d527dd52462ab9f6b989054875d2b9. Do not create a duplicate PR as a workaround.\n\nAll four latest-dependency test shards failed in attempts 1 and 2 of Actions run 46539173028 at head d6beb669416c45a9a8d1b5cde3ae54e650752720. The shared root cause is IllegalAccessError in KafkaProducerInstrumentation.SendAdvice.onEnter at line 111: SendAdvice tries to invoke AdviceScope's private constructor and runtime nest-host resolution fails under InstrumentationModuleClassLoader. Because context.makeCurrent() is evaluated first, this also leaks a scope. Representative evidence: https://github.com/open-telemetry/opentelemetry-java-instrumentation/actions/runs/46539173028/job/142273312213 . Failures affect Kafka clients, Kafka Streams, Reactor Kafka, Camel, and Vert.x Kafka.\n\nUse the repository-conventional public static AdviceScope.start(...) factory with a private constructor rather than making the constructor public. The existing ApacheHttpClientInstrumentation in instrumentation/apache-httpclient/apache-httpclient-5.0/javaagent uses that pattern, as do the Akka client AdviceScope and the javaagent-advice instructions. Keep construction inside AdviceScope so the caller does not depend on private nestmate access. Pass the already prepared request and operation context into the factory and let it acquire the scope as the final setup step. Preserve the PR's ordering: propagation and ProducerCallback creation must complete before scope acquisition. Preserve skipped instrumentation, callback behavior, and normal/exceptional exit cleanup. Scope the fix to instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaclients/v0_11/KafkaProducerInstrumentation.java and directly necessary changes; preserve the rest of the PR. Do not reintroduce the test additions or test-only build configuration already removed from this PR.\n\nRun the narrow relevant spotlessApply task and existing installed-agent Kafka producer tests, including the latest-dependency mode that exposed the access error if feasible. Acceptance: actual instrumented KafkaProducer.send no longer hits IllegalAccessError or leaks its scope, the factory follows repository convention, and all prior propagation/callback behavior is preserved. Do not broaden this into unrelated CI fixes.\n\nKeep the branch assigned by GitHub Copilot cloud agent. Do not rename it or create a replacement branch; keep any platform-assigned follow-up branch if GitHub creates one.",
+      "created": "2026-12-01T00:37:40Z",
+      "hunk": "@@ -119,18 +91,24 @@ public static Object[] onEnter(\n       boolean shouldPropagate = PRODUCER_PROPAGATION_ENABLED && canPropagateHeaders;\n       KafkaProducerRequest request =\n           KafkaProducerRequest.create(\n-              record,\n+              originalRecord,\n               clientId,\n               bootstrapServers,\n               PRODUCER_SPAN_CONTEXT_PROPAGATION_ENABLED && canPropagateHeaders,\n               KafkaUtil.getClusterId(producer),\n               producer);\n-      AdviceScope adviceScope = AdviceScope.start(request);\n-      if (adviceScope == null) {\n-        return new Object[] {null, record, callback};\n+      Context parentContext = Context.current();\n+      if (!producerInstrumenter().shouldStart(parentContext, request)) {\n+        return new Object[] {null, originalRecord, originalCallback};\n       }\n-      record = adviceScope.propagateContext(record, shouldPropagate);\n-      callback = adviceScope.wrapCallback(callback);\n+\n+      Context context = producerInstrumenter().start(parentContext, request);\n+      ProducerRecord<?, ?> record =\n+          shouldPropagate\n+              ? KafkaPropagation.propagateContext(context, originalRecord)\n+              : originalRecord;\n+      Callback callback = new ProducerCallback(originalCallback, parentContext, context, request);\n+      AdviceScope adviceScope = new AdviceScope(request, context, context.makeCurrent());",
+      "id": "PRRT_kwDODJKVX869zvow",
+      "opened": "2026-12-01T00:37:40Z",
+      "path": "instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaclients/v0_11/KafkaProducerInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-12-01T00:46:26Z",
+          "body": "Fixed in `3467a60c`: `SendAdvice` now calls the public `AdviceScope.start(request, context)` factory, which keeps the constructor private and acquires the scope after propagation and callback setup. Kafka’s installed-agent `KafkaClientDefaultTest` passed with `-PtestLatestDeps=true`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21692#discussion_r4747644920"
+        }
+      ],
+      "reviewed": "d6beb669416c45a9a8d1b5cde3ae54e650752720",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21692#discussion_r4747576554"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Make an ordering-only change in PR #21692, updating this PR directly in open-telemetry/opentelemetry-java-instrumentation on its existing head branch otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-36b9420781f7784715fbc53faa7e695526d527dd52462ab9f6b989054875d2b9. In instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaclients/v0_11/KafkaProducerInstrumentation.java, move the private AdviceScope constructor before the public static AdviceScope.start(KafkaProducerRequest request, Context context) factory. This restores the constructor-before-factory order used before the last fix and makes the diff easier to review.\n\nPreserve the exact constructor and factory bodies, visibility, signatures, and all call sites and behavior from the current head. Keep the public factory/private constructor fix, final-step scope acquisition, preallocated enter-result array, propagation, callback setup, and cleanup unchanged. Do not change any other code or documentation, and do not add tests or test-only configuration. Acceptance: the diff from this head only reorders these two members. Run the narrow applicable spotlessApply task; no new behavioral tests are needed for member reordering.\n\nDo not create a duplicate PR as a workaround. Keep the branch assigned by GitHub Copilot cloud agent. Do not rename it or create a replacement branch; keep any platform-assigned follow-up branch if GitHub creates one.",
+      "created": "2026-12-01T00:56:03Z",
+      "hunk": "@@ -55,36 +55,15 @@ public static class AdviceScope {\n       private final KafkaProducerRequest request;\n       private final Context context;\n       private final Scope scope;\n-      private final Context parentContext;\n \n-      private AdviceScope(\n-          Context parentContext, KafkaProducerRequest request, Context context, Scope scope) {\n-        this.parentContext = parentContext;\n-        this.request = request;\n-        this.context = context;\n-        this.scope = scope;\n-      }\n-\n-      @Nullable\n-      public static AdviceScope start(KafkaProducerRequest request) {\n-        Context parentContext = Context.current();\n-        if (!producerInstrumenter().shouldStart(parentContext, request)) {\n-          return null;\n-        }\n-        Context context = producerInstrumenter().start(parentContext, request);\n-        return new AdviceScope(parentContext, request, context, context.makeCurrent());\n-      }\n-\n-      public Callback wrapCallback(@Nullable Callback originalCallback) {\n-        return new ProducerCallback(originalCallback, parentContext, context, request);\n+      public static AdviceScope start(KafkaProducerRequest request, Context context) {",
+      "id": "PRRT_kwDODJKVX8690Fpr",
+      "opened": "2026-12-01T00:56:03Z",
+      "path": "instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaclients/v0_11/KafkaProducerInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-12-01T01:01:17Z",
+          "body": "Reordered the constructor before the factory, with bodies, visibility, signatures, and behavior unchanged. Spotless passed. Commit: `240af097`.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21692#discussion_r4747767868"
+        }
+      ],
+      "reviewed": "3467a60cd87892f0e1ec8808d840ff91dd07e009",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21692#discussion_r4747724871"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "@copilot Simplify the Kafka enter-advice return in PR #21692, updating this PR directly in open-telemetry/opentelemetry-java-instrumentation on its existing head branch otelbot/instruction-audit-6d981e98a5c95f7030bf172cb0bd2bf7fec25add-36b9420781f7784715fbc53faa7e695526d527dd52462ab9f6b989054875d2b9. In instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaclients/v0_11/KafkaProducerInstrumentation.java, replace the three statements `Object[] enterResult = new Object[] {null, record, callback};`, `enterResult[0] = AdviceScope.start(request, context);`, and `return enterResult;` with the single statement `return new Object[] {AdviceScope.start(request, context), record, callback};`.\n\nJava allocates the array before evaluating its initializer expressions, so this still allocates before the factory acquires the scope. See JLS 10.6: https://docs.oracle.com/javase/specs/jls/se25/html/jls-10.html#jls-10.6 . No temporary array variable or explanatory code comment is needed. Preserve the public factory/private constructor fix, constructor-before-factory member order, propagation and callback setup before scope acquisition, skip behavior, and cleanup. Change only this return simplification; do not add tests or test-only configuration or modify unrelated code. Run the narrow relevant spotlessApply task and relevant existing tests if needed. Acceptance: the incremental diff only replaces these three statements with the one-line return and preserves behavior.\n\nDo not create a duplicate PR as a workaround. Keep the branch assigned by GitHub Copilot cloud agent. Do not rename it or create a replacement branch; keep any platform-assigned follow-up branch if GitHub creates one.",
+      "created": "2026-12-01T01:18:05Z",
+      "hunk": "@@ -119,19 +95,26 @@ public static Object[] onEnter(\n       boolean shouldPropagate = PRODUCER_PROPAGATION_ENABLED && canPropagateHeaders;\n       KafkaProducerRequest request =\n           KafkaProducerRequest.create(\n-              record,\n+              originalRecord,\n               clientId,\n               bootstrapServers,\n               PRODUCER_SPAN_CONTEXT_PROPAGATION_ENABLED && canPropagateHeaders,\n               KafkaUtil.getClusterId(producer),\n               producer);\n-      AdviceScope adviceScope = AdviceScope.start(request);\n-      if (adviceScope == null) {\n-        return new Object[] {null, record, callback};\n+      Context parentContext = Context.current();\n+      if (!producerInstrumenter().shouldStart(parentContext, request)) {\n+        return new Object[] {null, originalRecord, originalCallback};\n       }\n-      record = adviceScope.propagateContext(record, shouldPropagate);\n-      callback = adviceScope.wrapCallback(callback);\n-      return new Object[] {adviceScope, record, callback};\n+\n+      Context context = producerInstrumenter().start(parentContext, request);\n+      ProducerRecord<?, ?> record =\n+          shouldPropagate\n+              ? KafkaPropagation.propagateContext(context, originalRecord)\n+              : originalRecord;\n+      Callback callback = new ProducerCallback(originalCallback, parentContext, context, request);\n+      Object[] enterResult = new Object[] {null, record, callback};",
+      "id": "PRRT_kwDODJKVX8690eOW",
+      "opened": "2026-12-01T01:18:05Z",
+      "path": "instrumentation/kafka/kafka-clients/kafka-clients-0.11/javaagent/src/main/java/io/opentelemetry/javaagent/instrumentation/kafkaclients/v0_11/KafkaProducerInstrumentation.java",
+      "replies": [
+        {
+          "at": "2026-12-01T01:22:34Z",
+          "body": "Simplified the enter advice return as requested, preserving setup order and scope acquisition timing. Commit: `",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21692#discussion_r4747921309"
+        }
+      ],
+      "reviewed": "240af097e53fafcaef22d8ebefab8c6c3f5a1d14",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/21692#discussion_r4747889439"
+    }
+  ]
+}

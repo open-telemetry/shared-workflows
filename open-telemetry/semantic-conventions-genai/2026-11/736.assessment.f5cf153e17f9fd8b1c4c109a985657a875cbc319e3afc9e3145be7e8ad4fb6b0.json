@@ -1,0 +1,103 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "83578e8bf2a5ee64dc226aa74cea00f02036fa149adad8a07eaae1cdc4b208ef",
+  "input_digest": "f5cf153e17f9fd8b1c4c109a985657a875cbc319e3afc9e3145be7e8ad4fb6b0",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/cd512ae9344ac247ae84f453151f8934e9f38084/docs/gen-ai/client-inference.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/cd512ae9344ac247ae84f453151f8934e9f38084/docs/registry/attributes/gen-ai.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/afd3ff6b73b60ca3744fd26739438d4e21fe527a/docs/gen-ai/gen-ai-token-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/afd3ff6b73b60ca3744fd26739438d4e21fe527a/docs/registry/attributes/gen-ai.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/ab1762f68567dcb79e6ea43e734884992579025b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "The same tokens can be reported on multiple types of spans. See\n[how to aggregate token usage](/docs/gen-ai/gen-ai-token-metrics.md#how-to-aggregate-token-usage).",
+          "path": "docs/registry/attributes/gen-ai.md",
+          "source": "merged-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/afd3ff6b73b60ca3744fd26739438d4e21fe527a/docs/registry/attributes/gen-ai.md"
+        },
+        "reviewed": {
+          "excerpt": "The same tokens can be reported on multiple types of spans. See\n[how to aggregate token usage](/docs/gen-ai/client-inference.md#how-to-aggregate-token-usage).",
+          "path": "docs/registry/attributes/gen-ai.md",
+          "source": "reviewed-2",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/cd512ae9344ac247ae84f453151f8934e9f38084/docs/registry/attributes/gen-ai.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65zEQ2",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/cd512ae9344ac247ae84f453151f8934e9f38084/docs/gen-ai/client-inference.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/cd512ae9344ac247ae84f453151f8934e9f38084/reference/scenarios/aws-bedrock-agent/scenario.py",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/ab1762f68567dcb79e6ea43e734884992579025b",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/afd3ff6b73b60ca3744fd26739438d4e21fe527a/docs/gen-ai/gen-ai-token-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/afd3ff6b73b60ca3744fd26739438d4e21fe527a/reference/scenarios/aws-bedrock-agent/scenario.py"
+      ],
+      "id": "PRRT_kwDOSUeMrM65zERM",
+      "kind": "bug",
+      "regressed": false,
+      "status": "unaddressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/ab1762f68567dcb79e6ea43e734884992579025b/changelog.d/736.clarification.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/afd3ff6b73b60ca3744fd26739438d4e21fe527a/changelog.d/736.clarification.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/fcf0cef6b217b8e4ba9e2496f175a26670efa4dd"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "Clarify that `gen_ai.usage.*` span attributes are not additive across spans of different types; token usage metrics should be used whenever possible.",
+          "path": "changelog.d/736.clarification.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/afd3ff6b73b60ca3744fd26739438d4e21fe527a/changelog.d/736.clarification.md"
+        },
+        "reviewed": {
+          "excerpt": "Clarify that `gen_ai.usage.*` span attributes are not additive across spans iwth different type; token usage metrics should be used whenever possible.",
+          "path": "changelog.d/736.clarification.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/ab1762f68567dcb79e6ea43e734884992579025b/changelog.d/736.clarification.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM65zO73",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/fcf0cef6b217b8e4ba9e2496f175a26670efa4dd/docs/gen-ai/gen-ai-token-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/blob/afd3ff6b73b60ca3744fd26739438d4e21fe527a/docs/gen-ai/gen-ai-token-metrics.md",
+        "https://github.com/open-telemetry/semantic-conventions-genai/commit/0d7a75091841e7ba6c0af61f1f6008c1adf7a58b"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "sum(gen_ai.usage.input_tokens)\n  where trace_id == \"<trace id>\"\n    and gen_ai.operation.name in (chat, generate_content, text_completion, realtime_inference)\n  group by service.namespace, service.name",
+          "path": "docs/gen-ai/gen-ai-token-metrics.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/afd3ff6b73b60ca3744fd26739438d4e21fe527a/docs/gen-ai/gen-ai-token-metrics.md"
+        },
+        "reviewed": {
+          "excerpt": "sum(gen_ai.usage.input_tokens)\n  where trace_id == \"<trace id>\"\n    and gen_ai.operation.name in (chat, generate_content, text_completion, realtime_inference)\n  group by service.name",
+          "path": "docs/gen-ai/gen-ai-token-metrics.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/fcf0cef6b217b8e4ba9e2496f175a26670efa4dd/docs/gen-ai/gen-ai-token-metrics.md"
+        }
+      },
+      "id": "PRRT_kwDOSUeMrM66G7Ri",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "8b300e2de831a6398edc6f51dc8bb5226d55ff10be782cdad789e5930a4e48fc",
+  "input_digest": "d5b1afbcba5ade87f8e8779f3e373692655034a131e0437d25a9a30bba77b181",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3d8d4150a4a53cac5ac8dfe941c329c68266df1/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0ae4cc70d2c2a2bd02f71a33f90b80db7e65ef99/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/92b43b9b7699e6d4ad862ce660525c7dbf24fb24"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- For library instrumentation users, deprecate configuring span suppression using the\n  `otel.instrumentation.experimental.span-suppression-strategy` system property in favor of\n  `Experimental.setSpanSuppressionStrategy(...)` or declarative instrumentation configuration.\n  The Java agent continues to support the system property through its declarative config bridge.",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0ae4cc70d2c2a2bd02f71a33f90b80db7e65ef99/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "- Deprecate `otel.instrumentation.experimental.span-suppression-strategy` in favor of\n  `Experimental.setSpanSuppressionStrategy(...)` or declarative instrumentation configuration.\n  The system property is ignored when v3 preview is enabled and will be removed in 3.0.",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3d8d4150a4a53cac5ac8dfe941c329c68266df1/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86P8yx0",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3d8d4150a4a53cac5ac8dfe941c329c68266df1/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0ae4cc70d2c2a2bd02f71a33f90b80db7e65ef99/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/92b43b9b7699e6d4ad862ce660525c7dbf24fb24"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    String result = commonConfig.getString(\"span_suppression_strategy/development\");\n    if (result == null && !SemconvStability.v3Preview(openTelemetry)) {\n      String deprecatedResult =\n          SystemProperty.getString(\"otel.instrumentation.experimental.span-suppression-strategy\");\n      if (deprecatedResult != null) {\n        if (spanSuppressionPropertyWarningLogged.compareAndSet(false, true)) {\n          logger.warning(\n              \"The otel.instrumentation.experimental.span-suppression-strategy setting is\"\n                  + \" deprecated and will be removed in 3.0. Use the programmatic API or equivalent\"\n                  + \" declarative instrumentation configuration instead.\");\n        }\n        result = deprecatedResult;\n      }\n    }\n    return SpanSuppressionStrategy.fromConfig(result);",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterBuilder.java",
+          "source": "merged-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0ae4cc70d2c2a2bd02f71a33f90b80db7e65ef99/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterBuilder.java"
+        },
+        "reviewed": {
+          "excerpt": "    String result = commonConfig.getString(\"span_suppression_strategy/development\");\n    if (result == null) {\n      result = getDeprecatedSpanSuppressionStrategyProperty(SemconvStability.v3Preview());\n    }\n    return SpanSuppressionStrategy.fromConfig(result);\n  }\n\n  @Nullable\n  @SuppressWarnings(\"deprecation\") // support deprecated config property until 3.0\n  static String getDeprecatedSpanSuppressionStrategyProperty(boolean v3Preview) {\n    if (v3Preview) {\n      return null;\n    }\n    String value =\n        ConfigPropertiesUtil.getString(\n            \"otel.instrumentation.experimental.span-suppression-strategy\");",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterBuilder.java",
+          "source": "reviewed-lookup-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d3d8d4150a4a53cac5ac8dfe941c329c68266df1/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterBuilder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86P8zb6",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/92b43b9b7699e6d4ad862ce660525c7dbf24fb24/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/92b43b9b7699e6d4ad862ce660525c7dbf24fb24/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0ae4cc70d2c2a2bd02f71a33f90b80db7e65ef99/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterBuilder.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0ae4cc70d2c2a2bd02f71a33f90b80db7e65ef99/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/internal/SemconvStability.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0ae4cc70d2c2a2bd02f71a33f90b80db7e65ef99/instrumentation-api/src/test/java/io/opentelemetry/instrumentation/api/instrumenter/SpanSuppressionStrategyTest.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/ff60c254bb282acee1056a953b94d3c7a3510a46"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    String result = commonConfig.getString(\"span_suppression_strategy/development\");\n    if (result == null && !SemconvStability.v3Preview(openTelemetry)) {\n      String deprecatedResult =\n          SystemProperty.getString(\"otel.instrumentation.experimental.span-suppression-strategy\");",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterBuilder.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0ae4cc70d2c2a2bd02f71a33f90b80db7e65ef99/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterBuilder.java"
+        },
+        "reviewed": {
+          "excerpt": "    String result = commonConfig.getString(\"span_suppression_strategy/development\");\n    if (result == null && !SemconvStability.v3Preview()) {\n      result = getDeprecatedSpanSuppressionStrategyProperty();",
+          "path": "instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterBuilder.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/92b43b9b7699e6d4ad862ce660525c7dbf24fb24/instrumentation-api/src/main/java/io/opentelemetry/instrumentation/api/instrumenter/InstrumenterBuilder.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86P8_dc",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86P9b6p",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4cf442caf1f34dfb969d322000f65fe64eb0488d/CHANGELOG.md",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0ae4cc70d2c2a2bd02f71a33f90b80db7e65ef99/CHANGELOG.md"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "- Add the experimental Cassandra JMX metrics target system.\n  ([#19080](https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19080))",
+          "path": "CHANGELOG.md",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/0ae4cc70d2c2a2bd02f71a33f90b80db7e65ef99/CHANGELOG.md"
+        },
+        "reviewed": {
+          "excerpt": "## Unreleased\n\n### 🚫 Deprecations\n\n- For library instrumentation users, deprecate configuring span suppression using the\n  `otel.instrumentation.experimental.span-suppression-strategy` system property in favor of\n  `Experimental.setSpanSuppressionStrategy(...)` or declarative instrumentation configuration.\n  The Java agent continues to support the system property through its declarative config bridge.\n  ([#19180](https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/19180))\n\n## Version 2.29.0 (2026-06-19)",
+          "path": "CHANGELOG.md",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/4cf442caf1f34dfb969d322000f65fe64eb0488d/CHANGELOG.md"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86P93it",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86YF4PI",
+      "kind": null,
+      "status": "other"
+    }
+  ]
+}

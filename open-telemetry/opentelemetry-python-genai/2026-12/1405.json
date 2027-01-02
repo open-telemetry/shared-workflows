@@ -1,0 +1,25 @@
+{
+  "head": "1115303d5b243224840650997926b901dd6d7770",
+  "merge": "c4ad97fbe8b344a5f31bf019803234faf51bf7be",
+  "merged": "2026-12-28T23:55:33Z",
+  "missing_roots": 0,
+  "number": 1405,
+  "repo": "open-telemetry/opentelemetry-python-genai",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This regression test only exercises `.invoke()`. Existing async/streaming stop-sequence tests use lists, so they do not detect per-character reporting of a string on those paths. Please extend the regression coverage to `.ainvoke()`, `.stream()`, and `.astream()`, asserting the exact `(\"END\",)` attribute and unchanged request value, as required by the [instrumentation test rules](../../instrumentation/AGENTS.md#tests).",
+      "created": "2026-12-27T08:01:28Z",
+      "hunk": "@@ -1780,6 +1782,36 @@ async def test_chat_request_service_tier(\n     assert attrs.get(\"gen_ai.request.service_tier\") == expected\n \n \n+@pytest.mark.parametrize(\"stop\", [\"END\", [\"END\"]], ids=[\"string\", \"list\"])\n+def test_chat_request_stop_sequences(",
+      "id": "PRRT_kwDOSbspP87JRIB8",
+      "opened": "2026-12-27T08:01:28Z",
+      "path": "instrumentation/opentelemetry-instrumentation-genai-langchain/tests/test_callback_handler.py",
+      "replies": [],
+      "reviewed": "96435d85518a9540157e245e64634ae12c9aecfe",
+      "url": "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1405#discussion_r5065196029"
+    }
+  ]
+}

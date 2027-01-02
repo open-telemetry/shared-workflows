@@ -1,0 +1,25 @@
+{
+  "head": "e9715a671515598ed132b0793158703db756610f",
+  "merge": "778e15e8827d0e315c9e8f20c5f9f51df0ef96c9",
+  "merged": "2026-12-21T18:09:44Z",
+  "missing_roots": 0,
+  "number": 22025,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "trask"
+      },
+      "body": "```suggestion\n```",
+      "created": "2026-12-16T01:14:49Z",
+      "hunk": "@@ -39,9 +39,13 @@ for the shading and JVM argument wiring.\n \n ## Checking span ownership\n \n-Use `AgentInstrumentationExtension.builder().useModuleScope()` to check each asserted span's\n-scope against the Gradle-derived module name. Synthetic spans with the exact scope `test` are\n-exempt. For tests that exercise more than one instrumentation, add\n-`.allowAdditionalSpanScopes(...)` before building the extension. These scope names are permitted,\n-not required. Keep exact per-span ownership assertions when swapping two allowed scopes would be\n-a bug.\n+`AgentInstrumentationExtension` and `LibraryInstrumentationExtension` check each span's scope in\n+`waitAndAssertTraces` and its variants against the Gradle-derived module scope. Synthetic spans\n+with the exact scope `test` are exempt. If a test asserts spans from cooperating instrumentations,\n+use the extension's `builder().allowAdditionalSpanScopes(...).build()` and list only those scopes.\n+These scopes are permitted, not required. Keep exact per-span ownership assertions when swapping\n+two allowed scopes would be a bug.\n+\n+The instrumentation Gradle convention sets `test.expectedInstrumentationScopeName` on JVM test\n+tasks. For other test runners or projects that do not use this convention, set the system property\n+to the expected scope name in the test process.",
+      "id": "PRRT_kwDODJKVX87EviwL",
+      "opened": "2026-12-16T01:14:49Z",
+      "path": "docs/contributing/javaagent-test-infra.md",
+      "replies": [],
+      "reviewed": "4111a8665603b50234eb302210df6c0dba3f920e",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22025#discussion_r4939368675"
+    }
+  ]
+}

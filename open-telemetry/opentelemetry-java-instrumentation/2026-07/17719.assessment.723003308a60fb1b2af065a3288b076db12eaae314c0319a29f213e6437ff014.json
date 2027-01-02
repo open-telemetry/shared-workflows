@@ -1,0 +1,247 @@
+{
+  "assessment_version": "323b98179262d674e343657f63588a0b3eebc1c750b1cbc8c27aac9b8eed4cca",
+  "evidence_digest": "d0f94110c8bbb105b7f89a2dd44643e07ce7eed5f4f612176984dd93a4fd2a42",
+  "input_digest": "723003308a60fb1b2af065a3288b076db12eaae314c0319a29f213e6437ff014",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "threads": [
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9c0e6c5fd404e6b633952c25536ea638d1e5168f/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/DefineClassHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/012ada1edc4f763a33524e43e24666eba655e731/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/DefineClassHandler.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Override\n  @Nullable\n  public DefineClassContext beforeDefineClass(\n      ClassLoader classLoader, String className, byte[] classBytes, int offset, int length) {\n    // with OpenJ9 class data sharing we don't get real class bytes\n    if (classBytes == null\n        || (classBytes.length == 40\n            && new String(classBytes, ISO_8859_1).startsWith(\"J9ROMCLASSCOOKIE\"))) {\n      return null;\n    }",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/DefineClassHandler.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/012ada1edc4f763a33524e43e24666eba655e731/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/DefineClassHandler.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Override\n  public DefineClassContext beforeDefineClass(\n      ClassLoader classLoader, String className, byte[] classBytes, int offset, int length) {\n    // with OpenJ9 class data sharing we don't get real class bytes\n    if (classBytes == null\n        || (classBytes.length == 40\n            && new String(classBytes, ISO_8859_1).startsWith(\"J9ROMCLASSCOOKIE\"))) {\n      return DefineClassContextImpl.NOP;\n    }",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/DefineClassHandler.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9c0e6c5fd404e6b633952c25536ea638d1e5168f/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/DefineClassHandler.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX858D11r",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9c0e6c5fd404e6b633952c25536ea638d1e5168f/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/OpenTelemetryInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/012ada1edc4f763a33524e43e24666eba655e731/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/OpenTelemetryInstaller.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "      AgentDistributionConfig.set(AgentDistributionConfig.fromConfigProperties(configProperties));\n    }\n\n    setForceFlush(sdk);\n    GlobalOpenTelemetry.set(sdk);\n\n    return SdkAutoconfigureAccess.create(\n        sdk, SdkAutoconfigureAccess.getResource(autoConfiguredSdk), configProperties);",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/OpenTelemetryInstaller.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/012ada1edc4f763a33524e43e24666eba655e731/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/OpenTelemetryInstaller.java"
+        },
+        "reviewed": {
+          "excerpt": "      AgentDistributionConfig.set(AgentDistributionConfig.fromConfigProperties(configProperties));\n    } else {\n      // Declarative config path: no ConfigProperties available, use empty defaults\n      configProperties = DefaultConfigProperties.createFromMap(emptyMap());\n    }\n\n    setForceFlush(sdk);\n    GlobalOpenTelemetry.set(sdk);\n\n    return SdkAutoconfigureAccess.create(\n        sdk, SdkAutoconfigureAccess.getResource(autoConfiguredSdk), configProperties);",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/OpenTelemetryInstaller.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9c0e6c5fd404e6b633952c25536ea638d1e5168f/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/OpenTelemetryInstaller.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX858D11t",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9c0e6c5fd404e6b633952c25536ea638d1e5168f/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/InstrumentationLoader.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9c0e6c5fd404e6b633952c25536ea638d1e5168f/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/InstrumentationModuleInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/012ada1edc4f763a33524e43e24666eba655e731/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/InstrumentationLoader.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/012ada1edc4f763a33524e43e24666eba655e731/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/InstrumentationModuleInstaller.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  public InstrumentationModuleInstaller(\n      Instrumentation instrumentation, ClassLoader extensionsClassLoader) {\n    this.instrumentation = instrumentation;\n    this.extensionsClassLoader = extensionsClassLoader;\n    this.adviceInspector =\n        new AdviceInspector(\n            new ClassFileLocator.Compound(\n                ClassFileLocator.ForClassLoader.of(Utils.getAgentClassLoader()),\n                ClassFileLocator.ForClassLoader.of(extensionsClassLoader)));\n  }",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/InstrumentationModuleInstaller.java",
+          "source": "merged-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/012ada1edc4f763a33524e43e24666eba655e731/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/InstrumentationModuleInstaller.java"
+        },
+        "reviewed": {
+          "excerpt": "  public InstrumentationModuleInstaller(Instrumentation instrumentation) {\n    this.instrumentation = requireNonNull(instrumentation, \"Instrumentation must not be null\");\n  }",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/InstrumentationModuleInstaller.java",
+          "source": "reviewed-1",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9c0e6c5fd404e6b633952c25536ea638d1e5168f/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/instrumentation/InstrumentationModuleInstaller.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX858D11u",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9c0e6c5fd404e6b633952c25536ea638d1e5168f/muzzle/src/main/java/io/opentelemetry/javaagent/tooling/HelperInjector.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/012ada1edc4f763a33524e43e24666eba655e731/muzzle/src/main/java/io/opentelemetry/javaagent/tooling/HelperInjector.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    List<HelperClassDefinition> helpers =\n        helperClassNames.stream()\n            .distinct()\n            .map(\n                className ->\n                    HelperClassDefinition.create(\n                        className, helpersSource, InjectionMode.CLASS_ONLY))\n            .collect(toList());",
+          "path": "muzzle/src/main/java/io/opentelemetry/javaagent/tooling/HelperInjector.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/012ada1edc4f763a33524e43e24666eba655e731/muzzle/src/main/java/io/opentelemetry/javaagent/tooling/HelperInjector.java"
+        },
+        "reviewed": {
+          "excerpt": "    List<HelperClassDefinition> helpers =\n        helperClassNames.stream()\n            .distinct()\n            .map(\n                className ->\n                    HelperClassDefinition.create(\n                        className,\n                        requireNonNull(\n                            helpersSource,\n                            \"helpersSource must not be null when helperClassNames is non-empty\"),\n                        InjectionMode.CLASS_ONLY))\n            .collect(toList());",
+          "path": "muzzle/src/main/java/io/opentelemetry/javaagent/tooling/HelperInjector.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/9c0e6c5fd404e6b633952c25536ea638d1e5168f/muzzle/src/main/java/io/opentelemetry/javaagent/tooling/HelperInjector.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX858D11w",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/19359aa4a0fc3e00a321996521a00482d7d059bb/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/util/Trie.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/012ada1edc4f763a33524e43e24666eba655e731/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/util/Trie.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable\n  @SuppressWarnings(\"NullAway\") // intentional null sentinel for \"no match\"\n  default V getOrNull(CharSequence str) {\n    return getOrDefault(str, null);\n  }\n\n  /**\n   * Returns the value associated with the longest matched prefix, or the {@code defaultValue} if\n   * there wasn't a match. For example: for a trie containing an {@code (\"abc\", 10)} entry {@code\n   * trie.getOrDefault(\"abcd\", -1)} will return {@code 10}.\n   */\n  V getOrDefault(CharSequence str, V defaultValue);",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/util/Trie.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/012ada1edc4f763a33524e43e24666eba655e731/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/util/Trie.java"
+        },
+        "reviewed": {
+          "excerpt": "  @Nullable\n  V getOrNull(CharSequence str);\n\n  /**\n   * Returns the value associated with the longest matched prefix, or the {@code defaultValue} if\n   * there wasn't a match. For example: for a trie containing an {@code (\"abc\", 10)} entry {@code\n   * trie.getOrDefault(\"abcd\", -1)} will return {@code 10}.\n   */\n  default V getOrDefault(CharSequence str, V defaultValue) {\n    V result = getOrNull(str);\n    return result != null ? result : defaultValue;\n  }",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/util/Trie.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/19359aa4a0fc3e00a321996521a00482d7d059bb/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/util/Trie.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86QatOY",
+      "kind": "bug",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86Qnvir",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/25b41454181097a0d1eb83824a73181a1217ce6c/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/field/FieldBackedImplementationInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/012ada1edc4f763a33524e43e24666eba655e731/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/field/FieldBackedImplementationInstaller.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "  @Nullable private final Instrumentation instrumentation;\n\n  public FieldBackedImplementationInstaller(\n      Class<?> instrumenterClass, VirtualFieldMappings virtualFieldMappings) {\n    this.instrumenterClass = instrumenterClass;\n    this.virtualFieldMappings = virtualFieldMappings;\n    this.instrumentation = InstrumentationHolder.getInstrumentation();",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/field/FieldBackedImplementationInstaller.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/012ada1edc4f763a33524e43e24666eba655e731/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/field/FieldBackedImplementationInstaller.java"
+        },
+        "reviewed": {
+          "excerpt": "  private final Instrumentation instrumentation;\n\n  public FieldBackedImplementationInstaller(\n      Class<?> instrumenterClass, VirtualFieldMappings virtualFieldMappings) {\n    this.instrumenterClass = instrumenterClass;\n    this.virtualFieldMappings = virtualFieldMappings;\n    // This class is used only when running with javaagent, thus this call is safe\n    this.instrumentation =\n        requireNonNull(\n            InstrumentationHolder.getInstrumentation(), \"Instrumentation must not be null\");",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/field/FieldBackedImplementationInstaller.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/25b41454181097a0d1eb83824a73181a1217ce6c/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/field/FieldBackedImplementationInstaller.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86QnxBk",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/25b41454181097a0d1eb83824a73181a1217ce6c/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/DefineClassHandler.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/012ada1edc4f763a33524e43e24666eba655e731/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/DefineClassHandler.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    private DefineClassContextImpl() {\n      previous = null;\n    }\n\n    private DefineClassContextImpl(DefineClassContextImpl previous) {\n      this.previous = previous;\n    }\n\n    static DefineClassContextImpl enter() {\n      DefineClassContextImpl previous = defineClassContext.get();\n      DefineClassContextImpl context = new DefineClassContextImpl(previous);\n      defineClassContext.set(context);\n      return context;\n    }",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/DefineClassHandler.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/012ada1edc4f763a33524e43e24666eba655e731/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/DefineClassHandler.java"
+        },
+        "reviewed": {
+          "excerpt": "    private DefineClassContextImpl() {\n      previous = null;\n    }\n\n    private DefineClassContextImpl(@Nullable DefineClassContextImpl previous) {\n      this.previous = previous;\n    }\n\n    static DefineClassContextImpl enter() {\n      DefineClassContextImpl previous = defineClassContext.get();\n      DefineClassContextImpl context = new DefineClassContextImpl(previous);\n      defineClassContext.set(context);\n      return context;\n    }",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/DefineClassHandler.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/25b41454181097a0d1eb83824a73181a1217ce6c/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/DefineClassHandler.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Qn2Fp",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "id": "PRRT_kwDODJKVX86Qn22t",
+      "kind": null,
+      "status": "other"
+    },
+    {
+      "change_timing": "unknown",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d5556e359bf0e497576ae2191b09af445e54828d/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/OpenTelemetryInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/012ada1edc4f763a33524e43e24666eba655e731/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/OpenTelemetryInstaller.java"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    ConfigProperties configProperties = AutoConfigureUtil.getConfig(autoConfiguredSdk);\n\n    if (configProperties != null) {\n      // Provide a fake declarative configuration based on config properties\n      // so that declarative configuration API can be used everywhere. In declarative-config mode\n      // there is no ConfigProperties instance to bridge here, so preserve the SDK as-is.\n      sdk =\n          new ExtendedOpenTelemetrySdkWrapper(\n              sdk, ConfigPropertiesBackedConfigProvider.create(configProperties));\n      AgentDistributionConfig.set(AgentDistributionConfig.fromConfigProperties(configProperties));\n    }",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/OpenTelemetryInstaller.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/012ada1edc4f763a33524e43e24666eba655e731/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/OpenTelemetryInstaller.java"
+        },
+        "reviewed": {
+          "excerpt": "    ConfigProperties configProperties = AutoConfigureUtil.getConfig(autoConfiguredSdk);\n    boolean declarativeConfigUsed = configProperties == null;\n\n    if (!declarativeConfigUsed) {\n      ConfigProperties nonNullConfigProperties = requireNonNull(configProperties);\n      // Provide a fake declarative configuration based on config properties\n      // so that declarative configuration API can be used everywhere\n      sdk =\n          new ExtendedOpenTelemetrySdkWrapper(\n              sdk, ConfigPropertiesBackedConfigProvider.create(nonNullConfigProperties));\n      AgentDistributionConfig.set(\n          AgentDistributionConfig.fromConfigProperties(nonNullConfigProperties));\n    }",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/OpenTelemetryInstaller.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/d5556e359bf0e497576ae2191b09af445e54828d/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/OpenTelemetryInstaller.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86Q3fTv",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    },
+    {
+      "change_timing": "dated_after_publication",
+      "evidence": [
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/36453afaee842fa6b9ad867636a24edc3ac4c828/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/OpenTelemetryInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/012ada1edc4f763a33524e43e24666eba655e731/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/OpenTelemetryInstaller.java",
+        "https://github.com/open-telemetry/opentelemetry-java-instrumentation/commit/425f8fd90615906bb528a71a5517719dbfe28e39"
+      ],
+      "example": {
+        "merged": {
+          "excerpt": "    if (configProperties != null) {\n      // Provide a fake declarative configuration based on config properties\n      // so that declarative configuration API can be used everywhere. In declarative-config mode\n      // there is no ConfigProperties instance to bridge here, so preserve the SDK as-is.\n      sdk =\n          new ExtendedOpenTelemetrySdkWrapper(\n              sdk, ConfigPropertiesBackedConfigProvider.create(configProperties));\n      AgentDistributionConfig.set(AgentDistributionConfig.fromConfigProperties(configProperties));\n    }",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/OpenTelemetryInstaller.java",
+          "source": "merged-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/012ada1edc4f763a33524e43e24666eba655e731/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/OpenTelemetryInstaller.java"
+        },
+        "reviewed": {
+          "excerpt": "    if (configProperties != null) {\n      ConfigProperties nonNullConfigProperties = requireNonNull(configProperties);\n      // Provide a fake declarative configuration based on config properties\n      // so that declarative configuration API can be used everywhere. In declarative-config mode\n      // there is no ConfigProperties instance to bridge here, so preserve the SDK as-is.\n      sdk =\n          new ExtendedOpenTelemetrySdkWrapper(\n              sdk, ConfigPropertiesBackedConfigProvider.create(nonNullConfigProperties));\n      AgentDistributionConfig.set(\n          AgentDistributionConfig.fromConfigProperties(nonNullConfigProperties));\n    }",
+          "path": "javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/OpenTelemetryInstaller.java",
+          "source": "reviewed-0",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/36453afaee842fa6b9ad867636a24edc3ac4c828/javaagent-tooling/src/main/java/io/opentelemetry/javaagent/tooling/OpenTelemetryInstaller.java"
+        }
+      },
+      "id": "PRRT_kwDODJKVX86RKHwO",
+      "kind": "improvement",
+      "regressed": false,
+      "status": "addressed"
+    }
+  ]
+}

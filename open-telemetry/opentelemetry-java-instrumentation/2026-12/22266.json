@@ -1,0 +1,46 @@
+{
+  "head": "2f85fcbc7c3955641d2452a1b9207b30195075f9",
+  "merge": "c86722213e0ca66087d4ddf8754595a38ad14caf",
+  "merged": "2026-12-23T07:49:59Z",
+  "missing_roots": 0,
+  "number": 22266,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "Please rename the caught `Throwable` to `t`, including its uses. The repository's catch-parameter convention reserves `t` for `Throwable`, as both synchronous handlers above already demonstrate.",
+      "created": "2026-12-23T00:11:31Z",
+      "hunk": "@@ -147,7 +147,13 @@ private CompletionStage<AsyncResultSet> executeAsync(\n     Context parentContext = Context.current();\n     Context context = instrumenter.start(parentContext, request);\n     try (Scope ignored = context.makeCurrent()) {\n-      CompletionStage<AsyncResultSet> stage = query.get();\n+      CompletionStage<AsyncResultSet> stage;\n+      try {\n+        stage = query.get();\n+      } catch (Throwable e) {\n+        instrumenter.end(context, request, getExecutionInfo(e), e);\n+        throw e;",
+      "id": "PRRT_kwDODJKVX87H2_X3",
+      "opened": "2026-12-23T00:11:32Z",
+      "path": "instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/TracingCqlSession.java",
+      "replies": [],
+      "reviewed": "13cbd0cdb4347d6cd2b0ff7001ffacfaae47bd6a",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22266#discussion_r5025762980"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Drop the nested `try` and the `stage` local. Instead, return `wrap(query.get().whenComplete(...), parentContext)` directly inside the scope and put `catch (Throwable t) { instrumenter.end(context, request, getExecutionInfo(t), t); throw t; }` on the existing try-with-resources. That matches the two sync `execute` methods in this class and removes one level of nesting.\n\n**Why:** This is equivalent because only `query.get()` can throw here. `whenComplete` reports an exception from its callback through the returned stage, and `wrap` only registers a callback, so the outer catch still runs only for synchronous driver failures. The edit needs a `catch` after the try-with-resources block's closing brace, which is outside this hunk, so there is no inline suggestion. The pattern to copy is in https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/c02c2f8e63134342ccdaf687b55259e0f98a3f03/instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/TracingCqlSession.java#L104-L116",
+      "created": "2026-12-23T01:07:55Z",
+      "hunk": "@@ -147,7 +147,13 @@ private CompletionStage<AsyncResultSet> executeAsync(\n     Context parentContext = Context.current();\n     Context context = instrumenter.start(parentContext, request);\n     try (Scope ignored = context.makeCurrent()) {\n-      CompletionStage<AsyncResultSet> stage = query.get();\n+      CompletionStage<AsyncResultSet> stage;\n+      try {\n+        stage = query.get();\n+      } catch (Throwable t) {\n+        instrumenter.end(context, request, getExecutionInfo(t), t);\n+        throw t;\n+      }",
+      "id": "PRRT_kwDODJKVX87H4A0Z",
+      "opened": "2026-12-23T01:07:55Z",
+      "path": "instrumentation/cassandra/cassandra-4.4/library/src/main/java/io/opentelemetry/instrumentation/cassandra/v4_4/TracingCqlSession.java",
+      "replies": [
+        {
+          "at": "2026-12-23T01:31:00Z",
+          "body": "Removed the nested `try` in 2f85fcbc7c3955641d2452a1b9207b30195075f9. I kept `stage` so the scope closes before callback registration. The catch handles synchronous submission failures, and `whenComplete` handles the returned stage’s outcome.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22266#discussion_r5026396030"
+        }
+      ],
+      "reviewed": "c02c2f8e63134342ccdaf687b55259e0f98a3f03",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22266#discussion_r5026220064"
+    }
+  ]
+}

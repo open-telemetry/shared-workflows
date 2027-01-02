@@ -1,0 +1,52 @@
+{
+  "head": "a3d4583fcb7382528fe2aa7f4d5ce64b0daef31c",
+  "merge": "143427b3f14287776ec192bf2b7c7003ca5a2101",
+  "merged": "2026-12-21T09:23:29Z",
+  "missing_roots": 0,
+  "number": 22142,
+  "repo": "open-telemetry/opentelemetry-java-instrumentation",
+  "threads": [
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Put the version checks back in this block instead of adding `isTestJavaVersionAllowed` and `defaultTestJavaVersion` to `TestSuiteExecutions.kt`. Each helper is a one-line comparison, and keeping the checks here shows the enable/launcher rule without opening another file.\n\n**Why:** Behavior stays the same: `testJavaVersion` and `maxJavaVersion` are local vals, so Kotlin can treat them as non-null after the null checks. This also needs three other edits: remove the two helper imports here, delete both helpers from `TestSuiteExecutions.kt`, and drop their assertions from `TestSuiteExecutionsTest`. Those assertions only repeat the comparisons. The `maxJavaVersionFor` assertions stay.",
+      "created": "2026-12-18T19:51:50Z",
+      "hunk": "@@ -400,26 +392,35 @@ class KeystoreArgumentsProvider(\n afterEvaluate {\n   val testJavaVersion = otelProps.testJavaVersion\n   val useJ9 = otelProps.testJavaVM == \"openj9\"\n+  val testSuiteExecutions = plugins.getPlugin(TestSuiteExecutionsPlugin::class.java)\n   tasks.withType<Test>().configureEach {\n+    val maxJavaVersion =\n+      testSuiteExecutions.maxJavaVersionFor(this, otelJava.maxJavaVersionForTests.orNull)\n     if (testJavaVersion != null) {\n       javaLauncher.set(\n         javaToolchains.launcherFor {\n           languageVersion.set(JavaLanguageVersion.of(testJavaVersion.majorVersion))\n           implementation.set(if (useJ9) JvmImplementation.J9 else JvmImplementation.VENDOR_SPECIFIC)\n         }\n       )\n-      isEnabled = isEnabled && isJavaVersionAllowed(testJavaVersion)\n-    } else if (\n-      otelJava.maxJavaVersionForTests.isPresent &&\n-      otelJava.maxJavaVersionForTests.get().compareTo(repositoryDefaultJavaToolchainVersion) < 0\n-    ) {\n-      // Tests capped below the repository default use their maximum supported test version,\n-      // so commands like `./gradlew check` can cover all projects.\n-      javaLauncher.set(\n-        javaToolchains.launcherFor {\n-          languageVersion.set(JavaLanguageVersion.of(otelJava.maxJavaVersionForTests.get().majorVersion))\n-        }\n-      )\n+      isEnabled =\n+        isEnabled &&\n+        isTestJavaVersionAllowed(\n+          testJavaVersion,\n+          otelJava.minJavaVersionSupported.get(),\n+          maxJavaVersion\n+        )\n+    } else {\n+      val fallbackJavaVersion = defaultTestJavaVersion(maxJavaVersion, repositoryDefaultJavaToolchainVersion)\n+      if (fallbackJavaVersion != null) {\n+        // Tests capped below the repository default use their maximum supported test version,\n+        // so commands like `./gradlew check` can cover all projects.\n+        javaLauncher.set(\n+          javaToolchains.launcherFor {\n+            languageVersion.set(JavaLanguageVersion.of(fallbackJavaVersion.majorVersion))\n+          }\n+        )",
+      "id": "PRRT_kwDODJKVX87GSzsV",
+      "opened": "2026-12-18T19:51:50Z",
+      "path": "conventions/src/main/kotlin/otel.java-conventions.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-18T20:30:56Z",
+          "body": "Inlined both version checks in 82d4f08 and removed the helpers, their imports, and their direct assertions. Kept the `maxJavaVersionFor` tests for suite defaults, variants, and project cap precedence.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22142#discussion_r4982927313"
+        }
+      ],
+      "reviewed": "4e4aab67ede4f658ca6ef8bb7b6710b2745335d5",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22142#discussion_r4982546762"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The new tests call `maxJavaVersionFor()` directly without applying `otel.java-conventions`, so they never exercise this launcher/enablement wiring. They would still pass if suite caps had no effect on actual test tasks. Please add convention-level regression coverage asserting the selected launcher and `enabled` state for capped defaults/variants and an uncapped sibling, both without `testJavaVersion` and with explicit versions below/above the cap.",
+      "created": "2026-12-18T20:34:12Z",
+      "hunk": "@@ -400,24 +390,27 @@ class KeystoreArgumentsProvider(\n afterEvaluate {\n   val testJavaVersion = otelProps.testJavaVersion\n   val useJ9 = otelProps.testJavaVM == \"openj9\"\n+  val testSuiteExecutions = plugins.getPlugin(TestSuiteExecutionsPlugin::class.java)\n   tasks.withType<Test>().configureEach {\n+    val maxJavaVersion =\n+      testSuiteExecutions.maxJavaVersionFor(this, otelJava.maxJavaVersionForTests.orNull)",
+      "id": "PRRT_kwDODJKVX87GTwx_",
+      "opened": "2026-12-18T20:34:12Z",
+      "path": "conventions/src/main/kotlin/otel.java-conventions.gradle.kts",
+      "replies": [
+        {
+          "at": "2026-12-18T21:46:20Z",
+          "body": "Addressed in a3d4583fcb. The tests now run the same `afterEvaluate` configuration as `otel.java-conventions` on real Gradle `Test` tasks. They check the launcher and `enabled` state for a capped default, its variant, and an uncapped sibling with no override, Java 21, and Java 24. The fixture supplies launcher metadata so it doesn't need each JDK installed.",
+          "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22142#discussion_r4983677690"
+        }
+      ],
+      "reviewed": "82d4f08af5a88133ec08d5bb484ffee49adcb984",
+      "url": "https://github.com/open-telemetry/opentelemetry-java-instrumentation/pull/22142#discussion_r4982962035"
+    }
+  ]
+}

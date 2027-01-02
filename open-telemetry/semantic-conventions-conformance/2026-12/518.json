@@ -1,0 +1,97 @@
+{
+  "head": "d3cb7d23f813bbd80ec036bc2b92925fdc114429",
+  "merge": "a555a5857a67cd809e86bb0e14ba4eea6e52615a",
+  "merged": "2026-12-15T20:15:39Z",
+  "missing_roots": 0,
+  "number": 518,
+  "repo": "open-telemetry/semantic-conventions-conformance",
+  "threads": [
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "Real Vertex returns `trafficType` on every generateContent response, but here it's only on the plain-text path, so tool, function-response, multimodal, structured and streaming scenarios won't report a tier. The OpenAI mock sets `service_tier` on all its responses, including streaming. What do you think about applying it to every Vertex response with a small helper?\n\n```python\ndef _with_traffic_type(response):\n    if \"usageMetadata\" not in response:\n        return response\n    return {\n        **response,\n        \"usageMetadata\": {**response[\"usageMetadata\"], \"trafficType\": \"ON_DEMAND\"},\n    }\n```\n\nThen wrap each `return` in `vertex_ai`, and add it to the final streaming chunk for the Vertex stream routes only (`_stream_chunks` is shared with Gemini).",
+      "created": "2026-12-05T01:47:40Z",
+      "hunk": "@@ -569,4 +569,7 @@ def vertex_ai(rest):\n         return _multimodal_response(body)\n     if _wants_json(body):\n         return _structured_response(body)\n-    return RESPONSE\n+    return {\n+        **RESPONSE,\n+        \"usageMetadata\": {**RESPONSE[\"usageMetadata\"], \"trafficType\": \"ON_DEMAND\"},\n+    }",
+      "id": "PRRT_kwDOTuzK5c6__nor",
+      "opened": "2026-12-05T01:49:31Z",
+      "path": "tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+      "replies": [],
+      "reviewed": "061a95fe6c5ad34b6b4bd77c5286229b83e396f2",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/518#discussion_r4808267576"
+    },
+    {
+      "author": {
+        "__typename": "User",
+        "login": "lmolkova"
+      },
+      "body": "nit: if the field moves to all Vertex paths, it'd be nice to also cover a streaming request here, e.g. the last chunk of `:streamGenerateContent` on the Vertex route.",
+      "created": "2026-12-05T01:47:40Z",
+      "hunk": "@@ -1868,6 +1868,18 @@ def test_responses_reports_cache_write_tokens(client):\n     assert details[\"cached_tokens\"] > 0\n \n \n+def test_vertex_reports_traffic_type_only_on_its_own_route(client):\n+    body = {\"contents\": [{\"role\": \"user\", \"parts\": [{\"text\": \"hi\"}]}]}\n+    model = \"models/gemini-2.0-flash:generateContent\"\n+    vertex = client.post(\n+        f\"/v1/projects/test/locations/us-central1/publishers/google/{model}\", json=body\n+    )\n+    gemini = client.post(f\"/v1beta/{model}\", json=body)\n+\n+    assert vertex.json[\"usageMetadata\"][\"trafficType\"] == \"ON_DEMAND\"\n+    assert \"trafficType\" not in gemini.json[\"usageMetadata\"]",
+      "id": "PRRT_kwDOTuzK5c6__nou",
+      "opened": "2026-12-05T01:49:31Z",
+      "path": "tools/gen-ai/mock-server/tests/test_mock_server.py",
+      "replies": [],
+      "reviewed": "061a95fe6c5ad34b6b4bd77c5286229b83e396f2",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/518#discussion_r4808267580"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "This also adds `trafficType` to code-execution, Google Search, and input-media responses, but those paths lack assertions for the new field. Extend the hosted-tool tests to check Vertex/Gemini traffic-type isolation, including Search with and without server-side invocation parts, and cover input media independently of requested output modalities.",
+      "created": "2026-12-12T19:22:10Z",
+      "hunk": "@@ -561,12 +574,4 @@ def vertex_ai(rest):\n             \"predictions\": predictions,\n             \"metadata\": {\"billableCharacterCount\": 13},\n         }\n-    if _has_function_response(body):\n-        return FUNCTION_RESPONSE\n-    if body.get(\"tools\"):\n-        return _tool_response(body)\n-    if _has_inline_media(body) or set(_response_modalities(body)) != {\"TEXT\"}:\n-        return _multimodal_response(body)\n-    if _wants_json(body):\n-        return _structured_response(body)\n-    return RESPONSE\n+    return _with_traffic_type(_generate_content_response(body))",
+      "id": "PRRT_kwDOTuzK5c7DUdTF",
+      "opened": "2026-12-12T19:22:10Z",
+      "path": "tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+      "replies": [
+        {
+          "at": "2026-12-12T23:27:46Z",
+          "body": "The tests now send nonempty user content and cover code execution, both Google Search modes and image input with text output. The corresponding Gemini responses omit `trafficType`.\r\n\r\n[c05e57f](https://github.com/open-telemetry/semantic-conventions-conformance/pull/518/commits/c05e57f8bdb7edda347196decf6ea8b4923e85c7) · [Full test results and AI disclosure](https://github.com/open-telemetry/semantic-conventions-conformance/pull/518#issuecomment-7661972943)",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/518#discussion_r4901213760"
+        }
+      ],
+      "reviewed": "0d85139d76c1d7a7e02c25043dd837cf367e7323",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/518#discussion_r4900162125"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "copilot-pull-request-reviewer"
+      },
+      "body": "The tool-call, multimodal, and structured cases omit the required nonempty `contents` field. They therefore exercise the mock's permissive fallback rather than valid successful `generateContent` calls. Add default user contents before sending either request, while preserving the explicit contents in the other cases.",
+      "created": "2026-12-12T19:22:10Z",
+      "hunk": "@@ -2605,6 +2605,44 @@ def test_responses_reports_cache_write_tokens(client):\n     assert details[\"cached_tokens\"] > 0\n \n \n+@pytest.mark.parametrize(\n+    \"body\",\n+    [\n+        {\"contents\": [{\"role\": \"user\", \"parts\": [{\"text\": \"hi\"}]}]},\n+        {\"tools\": [{\"functionDeclarations\": [{\"name\": \"get_weather\"}]}]},\n+        {\n+            \"contents\": [\n+                {\n+                    \"role\": \"user\",\n+                    \"parts\": [\n+                        {\n+                            \"functionResponse\": {\n+                                \"name\": \"get_weather\",\n+                                \"response\": {\"temp\": 70},\n+                            },\n+                        },\n+                    ],\n+                },\n+            ],\n+        },\n+        {\"generationConfig\": {\"responseModalities\": [\"TEXT\", \"IMAGE\"]}},\n+        {\"generationConfig\": {\"responseMimeType\": \"application/json\"}},\n+    ],\n+    ids=[\"text\", \"tool-call\", \"function-response\", \"multimodal\", \"structured\"],\n+)\n+def test_vertex_reports_traffic_type_only_on_its_own_route(client, body):\n+    model = \"models/gemini-2.0-flash:generateContent\"\n+    vertex = client.post(\n+        f\"/v1/projects/test/locations/us-central1/publishers/google/{model}\", json=body\n+    )",
+      "id": "PRRT_kwDOTuzK5c7DUdTe",
+      "opened": "2026-12-12T19:22:10Z",
+      "path": "tools/gen-ai/mock-server/tests/test_mock_server.py",
+      "replies": [],
+      "reviewed": "0d85139d76c1d7a7e02c25043dd837cf367e7323",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/518#discussion_r4900162158"
+    },
+    {
+      "author": {
+        "__typename": "Bot",
+        "login": "otelbot"
+      },
+      "body": "**Simplification:** Use the existing `sse()` helper so this loop reads as traffic-type decoration followed by SSE framing, instead of mixing JSON encoding and protocol delimiters in an f-string. Add `sse` to the `_common` import.\n\n**Why:** The [shared helper](https://github.com/open-telemetry/semantic-conventions-conformance/blob/c05e57f8bdb7edda347196decf6ea8b4923e85c7/tools/gen-ai/mock-server/src/genai_mock_server/_common.py#L8-L10) uses the same `json.dumps` call and emits identical `data: <json>\\n\\n` bytes, preserving the streaming response exactly.\n\n```suggestion\n        yield sse(_with_traffic_type(chunk))\n```",
+      "created": "2026-12-15T19:15:24Z",
+      "hunk": "@@ -438,7 +447,7 @@ def _stream_sse():\n     ``data: <json>\\\\n\\\\n`` framing.\n     \"\"\"\n     for chunk in _stream_chunks():\n-        yield f\"data: {json.dumps(chunk)}\\n\\n\"\n+        yield f\"data: {json.dumps(_with_traffic_type(chunk))}\\n\\n\"",
+      "id": "PRRT_kwDOTuzK5c7EmPXJ",
+      "opened": "2026-12-15T19:15:23Z",
+      "path": "tools/gen-ai/mock-server/src/genai_mock_server/google_genai.py",
+      "replies": [
+        {
+          "at": "2026-12-15T19:47:34Z",
+          "body": "Switched the Vertex stream to `sse(_with_traffic_type(chunk))` in 95a09e67. The response body is byte-for-byte identical.",
+          "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/518#discussion_r4935735714"
+        }
+      ],
+      "reviewed": "c05e57f8bdb7edda347196decf6ea8b4923e85c7",
+      "url": "https://github.com/open-telemetry/semantic-conventions-conformance/pull/518#discussion_r4935283163"
+    }
+  ]
+}
